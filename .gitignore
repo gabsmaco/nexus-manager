@@ -1,0 +1,6 @@
+photos/
+logos/
+*.zip
+.env*
+__pycache__/
+*.tmp

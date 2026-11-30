@@ -1,0 +1,3372 @@
+{
+  "source": "Inventário V7 30/11/2026",
+  "note": "Links de pesquisa, não retratos ou licenças verificados.",
+  "missing": [
+    {
+      "path": "photos/1334mat.webp",
+      "id": "1334mat",
+      "name": "1334mat",
+      "team": "PvB (Swiss Team)",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=1334mat"
+    },
+    {
+      "path": "photos/aadam.webp",
+      "id": "Aadam",
+      "name": "aadam",
+      "team": "Dorado Gaming",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Aadam"
+    },
+    {
+      "path": "photos/agile-simon-snamenskij.webp",
+      "id": "Agile (Simon Snamenskij)",
+      "name": "Agile",
+      "team": "Team 300",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Agile%20(Simon%20Snamenskij)"
+    },
+    {
+      "path": "photos/aiex.webp",
+      "id": "AIex",
+      "name": "AIex",
+      "team": "RogerSaMa",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=AIex"
+    },
+    {
+      "path": "photos/akaryu.webp",
+      "id": "AkaRyu",
+      "name": "AkaRyu",
+      "team": "PvB (Swiss Team)",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=AkaRyu"
+    },
+    {
+      "path": "photos/alaric.webp",
+      "id": "Alaric",
+      "name": "Alaric",
+      "team": "Karmine Corp Blue Stars",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Alaric"
+    },
+    {
+      "path": "photos/ale.webp",
+      "id": "Ale",
+      "name": "Ale",
+      "team": "Weibo Gaming",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Ale"
+    },
+    {
+      "path": "photos/alex-alexandre-afonso.webp",
+      "id": "Alex (Alexandre Afonso)",
+      "name": "Alex",
+      "team": "Spartans EU",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Alex%20(Alexandre%20Afonso)"
+    },
+    {
+      "path": "photos/aloxeo.webp",
+      "id": "Aloxeo",
+      "name": "Aloxeo",
+      "team": "University of Western Ontario",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Aloxeo"
+    },
+    {
+      "path": "photos/anto.webp",
+      "id": "Anto",
+      "name": "Anto",
+      "team": "BlueWhites",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Anto"
+    },
+    {
+      "path": "photos/antoniasra.webp",
+      "id": "Antoniasra",
+      "name": "Antoniasra",
+      "team": "DIVE Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Antoniasra"
+    },
+    {
+      "path": "photos/aojune.webp",
+      "id": "Aojune",
+      "name": "AoJune",
+      "team": "Maryville University",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Aojune"
+    },
+    {
+      "path": "photos/arbrio.webp",
+      "id": "Arbrio",
+      "name": "arbrio",
+      "team": "Contingent Esports",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Arbrio"
+    },
+    {
+      "path": "photos/archfiend.webp",
+      "id": "Archfiend",
+      "name": "Archfiend",
+      "team": "Esprit Shōnen",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Archfiend"
+    },
+    {
+      "path": "photos/arlant.webp",
+      "id": "Arlant",
+      "name": "Arlant",
+      "team": "Conviction",
+      "role": "analyst",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Arlant"
+    },
+    {
+      "path": "photos/artun.webp",
+      "id": "Artun",
+      "name": "Artun",
+      "team": "htp eSport Akademie Hannover",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Artun"
+    },
+    {
+      "path": "photos/asilah.webp",
+      "id": "Asilah",
+      "name": "Asilah",
+      "team": "Contingent Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Asilah"
+    },
+    {
+      "path": "photos/avellar.webp",
+      "id": "Avellar",
+      "name": "Avellar",
+      "team": "We Plash Trainee",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Avellar"
+    },
+    {
+      "path": "photos/aymen.webp",
+      "id": "Aymen",
+      "name": "Aymen",
+      "team": "Karmine Corp Blue Stars",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Aymen"
+    },
+    {
+      "path": "photos/azuka.webp",
+      "id": "Azuka",
+      "name": "Azuka",
+      "team": "Colossal Gaming",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Azuka"
+    },
+    {
+      "path": "photos/baiye.webp",
+      "id": "Baiye",
+      "name": "Baiye",
+      "team": "Ultra Prime",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Baiye"
+    },
+    {
+      "path": "photos/bambi-nils-hillerkus.webp",
+      "id": "Bambi (Nils Hillerkus)",
+      "name": "Bambi",
+      "team": "AceGaming",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Bambi%20(Nils%20Hillerkus)"
+    },
+    {
+      "path": "photos/banino.webp",
+      "id": "Banino",
+      "name": "Banino",
+      "team": "Aeterna Esports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Banino"
+    },
+    {
+      "path": "photos/bazz.webp",
+      "id": "Bazz",
+      "name": "Bazz",
+      "team": "Apex Mission Impossible",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Bazz"
+    },
+    {
+      "path": "photos/bbma.webp",
+      "id": "Bbma",
+      "name": "bbma",
+      "team": "Kanji Esports KIN",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Bbma"
+    },
+    {
+      "path": "photos/behner.webp",
+      "id": "Behner",
+      "name": "Behner",
+      "team": "Rich Gang (Norwegian Team)",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Behner"
+    },
+    {
+      "path": "photos/berryb.webp",
+      "id": "BerryB",
+      "name": "BerryB",
+      "team": "Team 300",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=BerryB"
+    },
+    {
+      "path": "photos/bin-falafil.webp",
+      "id": "Bin Falafil",
+      "name": "Bin Falafil",
+      "team": "HatTrick Gaming",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Bin%20Falafil"
+    },
+    {
+      "path": "photos/bio.webp",
+      "id": "Bio",
+      "name": "Bio",
+      "team": "Contingent Esports",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Bio"
+    },
+    {
+      "path": "photos/biostir.webp",
+      "id": "Biostir",
+      "name": "Biostir",
+      "team": "Daystar (Danish Team)",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Biostir"
+    },
+    {
+      "path": "photos/bladeshow.webp",
+      "id": "Bladeshow",
+      "name": "Bladeshow",
+      "team": "Eintracht Spandau Zwei",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Bladeshow"
+    },
+    {
+      "path": "photos/blazteurs.webp",
+      "id": "Blazteurs",
+      "name": "Blazteurs",
+      "team": "Crystal Rose (French Team)",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Blazteurs"
+    },
+    {
+      "path": "photos/boempel.webp",
+      "id": "Boempel",
+      "name": "Boempel",
+      "team": "MT1 Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Boempel"
+    },
+    {
+      "path": "photos/bonzajek.webp",
+      "id": "Bonzajek",
+      "name": "bonzajek",
+      "team": "Anonymo Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Bonzajek"
+    },
+    {
+      "path": "photos/brf.webp",
+      "id": "BrF",
+      "name": "BrF",
+      "team": "GM Gaming",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=BrF"
+    },
+    {
+      "path": "photos/brook-pascal-boyer.webp",
+      "id": "Brook (Pascal Boyer)",
+      "name": "Brook",
+      "team": "Bitfix RG",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Brook%20(Pascal%20Boyer)"
+    },
+    {
+      "path": "photos/buko-wiliam-wilhelm.webp",
+      "id": "Buko (Wiliam Wilhelm)",
+      "name": "Buko",
+      "team": "Kanji Esports",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Buko%20(Wiliam%20Wilhelm)"
+    },
+    {
+      "path": "photos/burningstar.webp",
+      "id": "Burningstar",
+      "name": "burningstar",
+      "team": "SPIKE Syndicate",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Burningstar"
+    },
+    {
+      "path": "photos/c0st0m.webp",
+      "id": "C0st0m",
+      "name": "c0st0m",
+      "team": "ROSSMANN Centaurs",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=C0st0m"
+    },
+    {
+      "path": "photos/cedric.webp",
+      "id": "Cedric",
+      "name": "Cedric",
+      "team": "Shadow Keepers Esports",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Cedric"
+    },
+    {
+      "path": "photos/certified.webp",
+      "id": "Certified",
+      "name": "Certified",
+      "team": "Volda E-Sport",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Certified"
+    },
+    {
+      "path": "photos/chain1.webp",
+      "id": "Chain1",
+      "name": "Chain1",
+      "team": "KH Tech",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Chain1"
+    },
+    {
+      "path": "photos/chimp.webp",
+      "id": "CHIMP",
+      "name": "CHIMP",
+      "team": "Spongecord prime",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=CHIMP"
+    },
+    {
+      "path": "photos/chinek.webp",
+      "id": "Chinek",
+      "name": "Chinek",
+      "team": "Neon eSports (Brazilian Team)",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Chinek"
+    },
+    {
+      "path": "photos/chover.webp",
+      "id": "Chover",
+      "name": "Chover",
+      "team": "Locked In (Dutch Team)",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Chover"
+    },
+    {
+      "path": "photos/cichociemny.webp",
+      "id": "Cichociemny",
+      "name": "Cichociemny",
+      "team": "Priority",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Cichociemny"
+    },
+    {
+      "path": "photos/cid.webp",
+      "id": "Cid",
+      "name": "Cid",
+      "team": "wangting",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Cid"
+    },
+    {
+      "path": "photos/clears.webp",
+      "id": "CLEARS",
+      "name": "CLEARS",
+      "team": "Team 300",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=CLEARS"
+    },
+    {
+      "path": "photos/clover-omer-ferati.webp",
+      "id": "Clover (Omer Ferati)",
+      "name": "Clover",
+      "team": "Black Lion",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Clover%20(Omer%20Ferati)"
+    },
+    {
+      "path": "photos/clown-moment.webp",
+      "id": "Clown moment",
+      "name": "clown moment",
+      "team": "TSV Hamelspringe Dorsch",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Clown%20moment"
+    },
+    {
+      "path": "photos/cluey.webp",
+      "id": "Cluey",
+      "name": "Cluey",
+      "team": "Babos Gaming Academy",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Cluey"
+    },
+    {
+      "path": "photos/coach-tim.webp",
+      "id": "Coach Tim",
+      "name": "Coach Tim",
+      "team": "Reveal Multigaming",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Coach%20Tim"
+    },
+    {
+      "path": "photos/cocytos.webp",
+      "id": "Cocytos",
+      "name": "Cocytos",
+      "team": "BvP",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Cocytos"
+    },
+    {
+      "path": "photos/corvus-korbinian-domnick.webp",
+      "id": "Corvus (Korbinian Domnick)",
+      "name": "Corvus",
+      "team": "Team 300",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Corvus%20(Korbinian%20Domnick)"
+    },
+    {
+      "path": "photos/cra.webp",
+      "id": "CRa",
+      "name": "cRa",
+      "team": "RMD Gaming",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=CRa"
+    },
+    {
+      "path": "photos/crack-noh-ji-seong.webp",
+      "id": "Crack (Noh Ji-seong)",
+      "name": "Crack",
+      "team": "Nongshim Esports Academy",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Crack%20(Noh%20Ji-seong)"
+    },
+    {
+      "path": "photos/crankshank.webp",
+      "id": "Crankshank",
+      "name": "crankshank",
+      "team": "Cupid Esports",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Crankshank"
+    },
+    {
+      "path": "photos/creal.webp",
+      "id": "Creal",
+      "name": "Creal",
+      "team": "Team Phoenix (Turkish Team)",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Creal"
+    },
+    {
+      "path": "photos/crimson-bilal-shoura.webp",
+      "id": "Crimson (Bilal Shoura)",
+      "name": "Crimson",
+      "team": "Maryville University",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Crimson%20(Bilal%20Shoura)"
+    },
+    {
+      "path": "photos/d1verse-sami-karkour.webp",
+      "id": "D1verse (Sami Karkour)",
+      "name": "D1verse",
+      "team": "Lausanne-Sport Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=D1verse%20(Sami%20Karkour)"
+    },
+    {
+      "path": "photos/daksider.webp",
+      "id": "Daksider",
+      "name": "Daksider",
+      "team": "All for One Gaming",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Daksider"
+    },
+    {
+      "path": "photos/daption.webp",
+      "id": "Daption",
+      "name": "Daption",
+      "team": "Contingent Esports",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Daption"
+    },
+    {
+      "path": "photos/darky-gilbert-chami.webp",
+      "id": "Darky (Gilbert Chami)",
+      "name": "Darky",
+      "team": "One More Esports",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Darky%20(Gilbert%20Chami)"
+    },
+    {
+      "path": "photos/daron.webp",
+      "id": "Daron",
+      "name": "Daron",
+      "team": "NebulaX",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Daron"
+    },
+    {
+      "path": "photos/dawciu.webp",
+      "id": "Dawciu",
+      "name": "Dawciu",
+      "team": "Vitality.Bee",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Dawciu"
+    },
+    {
+      "path": "photos/dawi.webp",
+      "id": "Dawi",
+      "name": "Dawi",
+      "team": "Cloud eSport",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Dawi"
+    },
+    {
+      "path": "photos/deadhound.webp",
+      "id": "Deadhound",
+      "name": "Deadhound",
+      "team": "MT1 Esports",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Deadhound"
+    },
+    {
+      "path": "photos/deletus.webp",
+      "id": "Deletus",
+      "name": "Deletus",
+      "team": "Lazy In Life",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Deletus"
+    },
+    {
+      "path": "photos/delphin.webp",
+      "id": "Delphin",
+      "name": "Delphin",
+      "team": "Ownage Gaming Black",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Delphin"
+    },
+    {
+      "path": "photos/dengleng.webp",
+      "id": "Dengleng",
+      "name": "Dengleng",
+      "team": "Embrace Whatever Happens",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Dengleng"
+    },
+    {
+      "path": "photos/denizzz.webp",
+      "id": "Denizzz",
+      "name": "denizzz",
+      "team": "Zerolag Esports",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Denizzz"
+    },
+    {
+      "path": "photos/der-schrank.webp",
+      "id": "Der Schrank",
+      "name": "Der Schrank",
+      "team": "MT1 Vision",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Der%20Schrank"
+    },
+    {
+      "path": "photos/dettol.webp",
+      "id": "Dettol",
+      "name": "Dettol",
+      "team": "Void Walkers",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Dettol"
+    },
+    {
+      "path": "photos/detas.webp",
+      "id": "Detas",
+      "name": "Detas",
+      "team": "Ownage Gaming Black",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Detas"
+    },
+    {
+      "path": "photos/devilpiotr.webp",
+      "id": "Devilpiotr",
+      "name": "Devilpiotr",
+      "team": "Vitality.Bee",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Devilpiotr"
+    },
+    {
+      "path": "photos/dotmm.webp",
+      "id": "Dotmm",
+      "name": "Dotmm",
+      "team": "wangting",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Dotmm"
+    },
+    {
+      "path": "photos/dova.webp",
+      "id": "Dova",
+      "name": "Dova",
+      "team": "Croatian Flair x RLX",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Dova"
+    },
+    {
+      "path": "photos/drali.webp",
+      "id": "Drali",
+      "name": "Drali",
+      "team": "Caldya Esport",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Drali"
+    },
+    {
+      "path": "photos/dream-julien-jasses.webp",
+      "id": "Dream (Julien Jasses)",
+      "name": "Dream",
+      "team": "Galions Sharks",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Dream%20(Julien%20Jasses)"
+    },
+    {
+      "path": "photos/dro.webp",
+      "id": "Dro",
+      "name": "Dro",
+      "team": "Oxygen Gaming",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Dro"
+    },
+    {
+      "path": "photos/eclipse-kim-min-jun.webp",
+      "id": "Eclipse (Kim Min-jun)",
+      "name": "Eclipse",
+      "team": "T1 Esports Academy",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Eclipse%20(Kim%20Min-jun)"
+    },
+    {
+      "path": "photos/eckbard.webp",
+      "id": "Eckbard",
+      "name": "Eckbard",
+      "team": "htp eSport Akademie Hannover",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Eckbard"
+    },
+    {
+      "path": "photos/effortless.webp",
+      "id": "Effortless",
+      "name": "Effortless",
+      "team": "Kanji Esports AKA",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Effortless"
+    },
+    {
+      "path": "photos/element-german-player.webp",
+      "id": "Element (German Player)",
+      "name": "Element",
+      "team": "Reveal Multigaming",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Element%20(German%20Player)"
+    },
+    {
+      "path": "photos/electricshoe.webp",
+      "id": "Electricshoe",
+      "name": "electricshoe",
+      "team": "Reveal Multigaming",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Electricshoe"
+    },
+    {
+      "path": "photos/elijah-elias-alexandrakis.webp",
+      "id": "Elijah (Elias Alexandrakis)",
+      "name": "Elijah",
+      "team": "Lundqvist Lightside",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Elijah%20(Elias%20Alexandrakis)"
+    },
+    {
+      "path": "photos/emok1ng.webp",
+      "id": "Emok1ng",
+      "name": "Emok1ng",
+      "team": "Ground Zero Academy",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Emok1ng"
+    },
+    {
+      "path": "photos/ephekles.webp",
+      "id": "Ephekles",
+      "name": "Ephekles",
+      "team": "DKB XPERION NXT",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Ephekles"
+    },
+    {
+      "path": "photos/eye-emre-ensar-yildiz.webp",
+      "id": "Eye (Emre Ensar Yildiz)",
+      "name": "Eye",
+      "team": "Babos Gaming",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Eye%20(Emre%20Ensar%20Yildiz)"
+    },
+    {
+      "path": "photos/excaliburt.webp",
+      "id": "Excaliburt",
+      "name": "Excaliburt",
+      "team": "Footprint Gaming",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Excaliburt"
+    },
+    {
+      "path": "photos/faake.webp",
+      "id": "FAAKE",
+      "name": "FAAKE",
+      "team": "GM Gaming",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=FAAKE"
+    },
+    {
+      "path": "photos/f1vty.webp",
+      "id": "F1VTY",
+      "name": "F1VTY",
+      "team": "Spongecord prime",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=F1VTY"
+    },
+    {
+      "path": "photos/faded-david-hodnik.webp",
+      "id": "Faded (David Hodnik)",
+      "name": "Faded",
+      "team": "Cloud eSport",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Faded%20(David%20Hodnik)"
+    },
+    {
+      "path": "photos/fabiox.webp",
+      "id": "Fabiox",
+      "name": "Fabiox",
+      "team": "Team Mentality",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Fabiox"
+    },
+    {
+      "path": "photos/fantomisto.webp",
+      "id": "Fantomisto",
+      "name": "fantomisto",
+      "team": "Esprit Shōnen",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Fantomisto"
+    },
+    {
+      "path": "photos/fatiko.webp",
+      "id": "Fatiko",
+      "name": "Fatiko",
+      "team": "Esport Factory",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Fatiko"
+    },
+    {
+      "path": "photos/fiji.webp",
+      "id": "Fiji",
+      "name": "Fiji",
+      "team": "CCG Esports",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Fiji"
+    },
+    {
+      "path": "photos/fikus.webp",
+      "id": "Fikus",
+      "name": "Fikus",
+      "team": "Panathinaikos Esports",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Fikus"
+    },
+    {
+      "path": "photos/fisher-moritz-fischer.webp",
+      "id": "FisheR (Moritz Fischer)",
+      "name": "FisheR",
+      "team": "regnum4games",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=FisheR%20(Moritz%20Fischer)"
+    },
+    {
+      "path": "photos/flamer.webp",
+      "id": "Flamer",
+      "name": "Flamer",
+      "team": "DKB XPERION NXT",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Flamer"
+    },
+    {
+      "path": "photos/flarke.webp",
+      "id": "Flarke",
+      "name": "Flarke",
+      "team": "The Secret Club",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Flarke"
+    },
+    {
+      "path": "photos/fledex.webp",
+      "id": "Fledex",
+      "name": "Fledex",
+      "team": "Team 300 Black",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Fledex"
+    },
+    {
+      "path": "photos/fliko.webp",
+      "id": "Fliko",
+      "name": "Fliko",
+      "team": "A One Man Army Prime Academy",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Fliko"
+    },
+    {
+      "path": "photos/fogzy.webp",
+      "id": "Fogzy",
+      "name": "Fogzy",
+      "team": "NICE GUYS",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Fogzy"
+    },
+    {
+      "path": "photos/fujita.webp",
+      "id": "Fujita",
+      "name": "Fujita",
+      "team": "Smoke Tram Academy",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Fujita"
+    },
+    {
+      "path": "photos/furkaan.webp",
+      "id": "Furkaan",
+      "name": "Furkaan",
+      "team": "Entropy x Teufel",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Furkaan"
+    },
+    {
+      "path": "photos/gago.webp",
+      "id": "Gago",
+      "name": "Gago",
+      "team": "SharkBite Furious Gaming Yellow",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Gago"
+    },
+    {
+      "path": "photos/garlic.webp",
+      "id": "Garlic",
+      "name": "Garlic",
+      "team": "Entropy x Teufel",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Garlic"
+    },
+    {
+      "path": "photos/gimko.webp",
+      "id": "Gimko",
+      "name": "Gimko",
+      "team": "Kanji Esports AKA",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Gimko"
+    },
+    {
+      "path": "photos/godlaik.webp",
+      "id": "Godlaik",
+      "name": "Godlaik",
+      "team": "Vitality Rising Bees",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Godlaik"
+    },
+    {
+      "path": "photos/gordinho.webp",
+      "id": "Gordinho",
+      "name": "Gordinho",
+      "team": "Esprit Shōnen",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Gordinho"
+    },
+    {
+      "path": "photos/gostozinho.webp",
+      "id": "Gostozinho",
+      "name": "gostozinho",
+      "team": "Locked In (Dutch Team)",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Gostozinho"
+    },
+    {
+      "path": "photos/guizin.webp",
+      "id": "Guizin",
+      "name": "Guizin",
+      "team": "SharkBite Furious Gaming Black",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Guizin"
+    },
+    {
+      "path": "photos/hadesx.webp",
+      "id": "HadesX",
+      "name": "HadesX",
+      "team": "SharkBite Furious Gaming Black",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=HadesX"
+    },
+    {
+      "path": "photos/hadonski.webp",
+      "id": "Hadonski",
+      "name": "Hadonski",
+      "team": "Cloud eSport",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Hadonski"
+    },
+    {
+      "path": "photos/hainell.webp",
+      "id": "Hainell",
+      "name": "Hainell",
+      "team": "Anubis Gaming",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Hainell"
+    },
+    {
+      "path": "photos/hamudis.webp",
+      "id": "Hamudis",
+      "name": "Hamudis",
+      "team": "Deacoy",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Hamudis"
+    },
+    {
+      "path": "photos/handidog.webp",
+      "id": "HandiDog",
+      "name": "HandiDog",
+      "team": "Spongecord prime",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=HandiDog"
+    },
+    {
+      "path": "photos/havim.webp",
+      "id": "Havim",
+      "name": "Havim",
+      "team": "SharkBite Furious Gaming Black",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Havim"
+    },
+    {
+      "path": "photos/hedonist.webp",
+      "id": "Hedonist",
+      "name": "Hedonist",
+      "team": "RogerSaMa",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Hedonist"
+    },
+    {
+      "path": "photos/henkindu.webp",
+      "id": "Henkindu",
+      "name": "Henkindu",
+      "team": "REH Gaming",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Henkindu"
+    },
+    {
+      "path": "photos/hexom.webp",
+      "id": "Hexom",
+      "name": "Hexom",
+      "team": "Lausanne-Sport Esports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Hexom"
+    },
+    {
+      "path": "photos/hiromiaya.webp",
+      "id": "Hiromiaya",
+      "name": "Hiromiaya",
+      "team": "Pratt Community College",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Hiromiaya"
+    },
+    {
+      "path": "photos/hoben.webp",
+      "id": "Hoben",
+      "name": "Hoben",
+      "team": "Clã NKZ VÓRAX",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Hoben"
+    },
+    {
+      "path": "photos/honest.webp",
+      "id": "Honest",
+      "name": "Honest",
+      "team": "DKB XPERION NXT",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Honest"
+    },
+    {
+      "path": "photos/horder.webp",
+      "id": "Horder",
+      "name": "Horder",
+      "team": "Cupid Esports",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Horder"
+    },
+    {
+      "path": "photos/hub-max-munday.webp",
+      "id": "Hub (Max Munday)",
+      "name": "Hub",
+      "team": "Dorado Gaming",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Hub%20(Max%20Munday)"
+    },
+    {
+      "path": "photos/hyuk.webp",
+      "id": "Hyuk",
+      "name": "Hyuk",
+      "team": "Juventus Gaming Gold",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Hyuk"
+    },
+    {
+      "path": "photos/ichloe.webp",
+      "id": "IChloe",
+      "name": "iChloe",
+      "team": "God Darkness Esports",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=IChloe"
+    },
+    {
+      "path": "photos/imb4h.webp",
+      "id": "Imb4h",
+      "name": "Imb4h",
+      "team": "Lausanne-Sport Esports",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Imb4h"
+    },
+    {
+      "path": "photos/impulse-fabio-wortmann.webp",
+      "id": "Impulse (Fabio Wortmann)",
+      "name": "Impulse",
+      "team": "A One Man Army Prime",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Impulse%20(Fabio%20Wortmann)"
+    },
+    {
+      "path": "photos/inori-marc-hidalgo.webp",
+      "id": "Inori (Marc Hidalgo)",
+      "name": "Inori",
+      "team": "Project Conquerors",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Inori%20(Marc%20Hidalgo)"
+    },
+    {
+      "path": "photos/inugami-david-gironde.webp",
+      "id": "Inugami (David Gironde)",
+      "name": "Inugami",
+      "team": "GWARDIAN BOX",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Inugami%20(David%20Gironde)"
+    },
+    {
+      "path": "photos/inzuh.webp",
+      "id": "Inzuh",
+      "name": "Inzuh",
+      "team": "Crystal Rose (French Team)",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Inzuh"
+    },
+    {
+      "path": "photos/ipaw.webp",
+      "id": "IPaw",
+      "name": "iPaw",
+      "team": "LOOKSMAXXER",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=IPaw"
+    },
+    {
+      "path": "photos/iroh-german-player.webp",
+      "id": "Iroh (German Player)",
+      "name": "Iroh",
+      "team": "Reveal Multigaming",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Iroh%20(German%20Player)"
+    },
+    {
+      "path": "photos/itim.webp",
+      "id": "Itim",
+      "name": "Itim",
+      "team": "SharkBite Furious Gaming White",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Itim"
+    },
+    {
+      "path": "photos/ivand.webp",
+      "id": "IvanD",
+      "name": "IvanD",
+      "team": "Babos Gaming Academy",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=IvanD"
+    },
+    {
+      "path": "photos/ivikus.webp",
+      "id": "Ivikus",
+      "name": "Ivikus",
+      "team": "Reveal Multigaming",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Ivikus"
+    },
+    {
+      "path": "photos/ivok.webp",
+      "id": "Ivok",
+      "name": "Ivok",
+      "team": "Panionios eSports",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Ivok"
+    },
+    {
+      "path": "photos/iwanan.webp",
+      "id": "Iwanan",
+      "name": "iwanan",
+      "team": "devils.one inStreamly",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Iwanan"
+    },
+    {
+      "path": "photos/iwtgankyou.webp",
+      "id": "IWTGankYou",
+      "name": "IWTGankYou",
+      "team": "Rich Gang (Norwegian Team)",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=IWTGankYou"
+    },
+    {
+      "path": "photos/jann-bruno-jann.webp",
+      "id": "Jann (Bruno Jann)",
+      "name": "Jann",
+      "team": "Vasco E-Sports",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Jann%20(Bruno%20Jann)"
+    },
+    {
+      "path": "photos/jerry-kang-sung-jun.webp",
+      "id": "Jerry (Kang Sung-jun)",
+      "name": "Jerry",
+      "team": "Gen.G Global Academy",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Jerry%20(Kang%20Sung-jun)"
+    },
+    {
+      "path": "photos/jeykup.webp",
+      "id": "Jeykup",
+      "name": "Jeykup",
+      "team": "Colossal Gaming",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Jeykup"
+    },
+    {
+      "path": "photos/jinjin-jin-guang-hua.webp",
+      "id": "JinJin (Jin Guang-Hua)",
+      "name": "JinJin",
+      "team": "Team WE",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=JinJin%20(Jin%20Guang-Hua)"
+    },
+    {
+      "path": "photos/jironot.webp",
+      "id": "Jironot",
+      "name": "Jironot",
+      "team": "TeamOrangeGaming Academy",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Jironot"
+    },
+    {
+      "path": "photos/jit.webp",
+      "id": "JiT",
+      "name": "JiT",
+      "team": "Babos Gaming",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=JiT"
+    },
+    {
+      "path": "photos/jonny227.webp",
+      "id": "Jonny227",
+      "name": "Jonny227",
+      "team": "MT1 Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Jonny227"
+    },
+    {
+      "path": "photos/jota-julio-degeniski.webp",
+      "id": "Jota (Júlio Degeniski)",
+      "name": "Jota",
+      "team": "GM Gaming",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Jota%20(J%C3%BAlio%20Degeniski)"
+    },
+    {
+      "path": "photos/jovian.webp",
+      "id": "Jovian",
+      "name": "Jovian",
+      "team": "HatTrick Gaming",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Jovian"
+    },
+    {
+      "path": "photos/joze.webp",
+      "id": "Joze",
+      "name": "joze",
+      "team": "IFSP Midas",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Joze"
+    },
+    {
+      "path": "photos/jxk.webp",
+      "id": "JxK",
+      "name": "JxK",
+      "team": "MT1 Esports",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=JxK"
+    },
+    {
+      "path": "photos/k-b.webp",
+      "id": "K B",
+      "name": "K B",
+      "team": "Reignfall",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=K%20B"
+    },
+    {
+      "path": "photos/kaboom.webp",
+      "id": "Kaboom",
+      "name": "Kaboom",
+      "team": "SU Esports",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kaboom"
+    },
+    {
+      "path": "photos/kaiba.webp",
+      "id": "Kaiba",
+      "name": "Kaiba",
+      "team": "Leviatan",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kaiba"
+    },
+    {
+      "path": "photos/kaido-canadian-player.webp",
+      "id": "Kaido (Canadian Player)",
+      "name": "Kaido",
+      "team": "Contingent Esports",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kaido%20(Canadian%20Player)"
+    },
+    {
+      "path": "photos/kalenboss.webp",
+      "id": "KalenBoss",
+      "name": "KalenBoss",
+      "team": "Münster Esports",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=KalenBoss"
+    },
+    {
+      "path": "photos/kamito.webp",
+      "id": "Kamito",
+      "name": "Kamito",
+      "team": "reGOLD eSport",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kamito"
+    },
+    {
+      "path": "photos/kamon.webp",
+      "id": "Kamon",
+      "name": "Kamon",
+      "team": "VININE",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kamon"
+    },
+    {
+      "path": "photos/kaplica.webp",
+      "id": "Kaplica",
+      "name": "Kaplica",
+      "team": "Lund Esports Organization",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kaplica"
+    },
+    {
+      "path": "photos/kartso.webp",
+      "id": "Kartso",
+      "name": "Kartso",
+      "team": "BvP",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kartso"
+    },
+    {
+      "path": "photos/kayleqlated.webp",
+      "id": "Kayleqlated",
+      "name": "Kayleqlated",
+      "team": "Locked In (Dutch Team)",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kayleqlated"
+    },
+    {
+      "path": "photos/kazing.webp",
+      "id": "Kazing",
+      "name": "Kazing",
+      "team": "Fortress Esports",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kazing"
+    },
+    {
+      "path": "photos/kerigan.webp",
+      "id": "Kerigan",
+      "name": "Kerigan",
+      "team": "Lille Esport",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kerigan"
+    },
+    {
+      "path": "photos/kiki-killian-gauchey.webp",
+      "id": "Kiki (Killian Gauchey)",
+      "name": "Kiki",
+      "team": "Caldya Esport",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kiki%20(Killian%20Gauchey)"
+    },
+    {
+      "path": "photos/killer2.webp",
+      "id": "Killer2",
+      "name": "Killer2",
+      "team": "wangting",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Killer2"
+    },
+    {
+      "path": "photos/kinaynne.webp",
+      "id": "Kinaynne",
+      "name": "Kinaynne",
+      "team": "Rich Gang Finland",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kinaynne"
+    },
+    {
+      "path": "photos/kingpo54.webp",
+      "id": "Kingpo54",
+      "name": "kingpo54",
+      "team": "Frank Esports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kingpo54"
+    },
+    {
+      "path": "photos/kirby-pedro-albarez.webp",
+      "id": "Kirby (Pedro Albarez)",
+      "name": "Kirby",
+      "team": "God Darkness Esports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kirby%20(Pedro%20Albarez)"
+    },
+    {
+      "path": "photos/kirneh.webp",
+      "id": "Kirneh",
+      "name": "Kirneh",
+      "team": "Neko Elite Kittens",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kirneh"
+    },
+    {
+      "path": "photos/kobayashi.webp",
+      "id": "Kobayashi",
+      "name": "Kobayashi",
+      "team": "PRAXIS",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kobayashi"
+    },
+    {
+      "path": "photos/kobs.webp",
+      "id": "Kobs",
+      "name": "Kobs",
+      "team": "ZYB Esport",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kobs"
+    },
+    {
+      "path": "photos/koni.webp",
+      "id": "Koni",
+      "name": "Koni",
+      "team": "REH Gaming",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Koni"
+    },
+    {
+      "path": "photos/kryra.webp",
+      "id": "KryRa",
+      "name": "KryRa",
+      "team": "Disguised",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=KryRa"
+    },
+    {
+      "path": "photos/kryzik.webp",
+      "id": "Kryzik",
+      "name": "Kryzik",
+      "team": "PvB (Swiss Team)",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Kryzik"
+    },
+    {
+      "path": "photos/leaf-rafael-da-silva.webp",
+      "id": "LeaF (Rafael da Silva)",
+      "name": "leaF",
+      "team": "SharkBite Furious Gaming White",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=LeaF%20(Rafael%20da%20Silva)"
+    },
+    {
+      "path": "photos/lebster.webp",
+      "id": "Lebster",
+      "name": "Lebster",
+      "team": "devils.one inStreamly",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Lebster"
+    },
+    {
+      "path": "photos/legend-matti.webp",
+      "id": "Legend Matti",
+      "name": "Legend Matti",
+      "team": "DIVIZON",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Legend%20Matti"
+    },
+    {
+      "path": "photos/legenden-lalle.webp",
+      "id": "Legenden Lalle",
+      "name": "Legenden Lalle",
+      "team": "AaB Esport",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Legenden%20Lalle"
+    },
+    {
+      "path": "photos/levit.webp",
+      "id": "LeviT",
+      "name": "leviT",
+      "team": "GM Gaming",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=LeviT"
+    },
+    {
+      "path": "photos/liang-ke-liang-dai.webp",
+      "id": "Liang (Ke Liang-Dai)",
+      "name": "Liang",
+      "team": "Reignfall",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Liang%20(Ke%20Liang-Dai)"
+    },
+    {
+      "path": "photos/lilv.webp",
+      "id": "Lilv",
+      "name": "Lilv",
+      "team": "Ground Zero Gaming",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Lilv"
+    },
+    {
+      "path": "photos/lind.webp",
+      "id": "Lind",
+      "name": "Lind",
+      "team": "Footprint Gaming",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Lind"
+    },
+    {
+      "path": "photos/linfeng.webp",
+      "id": "Linfeng",
+      "name": "Linfeng",
+      "team": "Oh My God",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Linfeng"
+    },
+    {
+      "path": "photos/linho.webp",
+      "id": "Linho",
+      "name": "Linho",
+      "team": "NebulaX",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Linho"
+    },
+    {
+      "path": "photos/lion-thiago-tavares.webp",
+      "id": "Lion (Thiago Tavares)",
+      "name": "Lion",
+      "team": "KaBuM! Trainee",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Lion%20(Thiago%20Tavares)"
+    },
+    {
+      "path": "photos/listo.webp",
+      "id": "Listo",
+      "name": "Listo",
+      "team": "Dplus Kia Youth",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Listo"
+    },
+    {
+      "path": "photos/lj.webp",
+      "id": "LJ",
+      "name": "LJ",
+      "team": "Vivo Keyd Stars",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=LJ"
+    },
+    {
+      "path": "photos/lojaz.webp",
+      "id": "Lojaz",
+      "name": "Lojaz",
+      "team": "Dorado Gaming",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Lojaz"
+    },
+    {
+      "path": "photos/lopon.webp",
+      "id": "Lopon",
+      "name": "Lopon",
+      "team": "Natus Vincere",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Lopon"
+    },
+    {
+      "path": "photos/lorenz.webp",
+      "id": "Lorenz",
+      "name": "Lorenz",
+      "team": "All for One Gaming",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Lorenz"
+    },
+    {
+      "path": "photos/louis-louis-coing.webp",
+      "id": "Louis (Louis Coing)",
+      "name": "Louis",
+      "team": "Lausanne-Sport Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Louis%20(Louis%20Coing)"
+    },
+    {
+      "path": "photos/lowkey-philipp-lorke.webp",
+      "id": "Lowkey (Philipp Lörke)",
+      "name": "Lowkey",
+      "team": "REH Gaming",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Lowkey%20(Philipp%20L%C3%B6rke)"
+    },
+    {
+      "path": "photos/lp.webp",
+      "id": "LP",
+      "name": "LP",
+      "team": "Ultra Prime",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=LP"
+    },
+    {
+      "path": "photos/lucifer-kim-jae-won.webp",
+      "id": "Lucifer (Kim Jae-won)",
+      "name": "Lucifer",
+      "team": "Embrace Whatever Happens",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Lucifer%20(Kim%20Jae-won)"
+    },
+    {
+      "path": "photos/lukish.webp",
+      "id": "Lukish",
+      "name": "Lukish",
+      "team": "TeamOrangeGaming",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Lukish"
+    },
+    {
+      "path": "photos/lupi.webp",
+      "id": "Lupi",
+      "name": "lupi",
+      "team": "NICE GUYS",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Lupi"
+    },
+    {
+      "path": "photos/lwolfyx.webp",
+      "id": "LWolfyx",
+      "name": "LWolfyx",
+      "team": "AceGaming",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=LWolfyx"
+    },
+    {
+      "path": "photos/m-n-m.webp",
+      "id": "M N M",
+      "name": "M N M",
+      "team": "VfB x Engines Stuttgart",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=M%20N%20M"
+    },
+    {
+      "path": "photos/magicpig.webp",
+      "id": "Magicpig",
+      "name": "Magicpig",
+      "team": "Ground Zero Academy",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Magicpig"
+    },
+    {
+      "path": "photos/malone.webp",
+      "id": "Malone",
+      "name": "Malone",
+      "team": "Reset E-Sports",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Malone"
+    },
+    {
+      "path": "photos/manuel.webp",
+      "id": "Manuel",
+      "name": "Manuel",
+      "team": "Babos Gaming Academy",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Manuel"
+    },
+    {
+      "path": "photos/maru-swiss-player.webp",
+      "id": "Maru (Swiss Player)",
+      "name": "Maru",
+      "team": "Lausanne-Sport Esports",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Maru%20(Swiss%20Player)"
+    },
+    {
+      "path": "photos/masake.webp",
+      "id": "Masake",
+      "name": "Masake",
+      "team": "Sphere Esports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Masake"
+    },
+    {
+      "path": "photos/mauki.webp",
+      "id": "Mauki",
+      "name": "Mauki",
+      "team": "Spongecord prime",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Mauki"
+    },
+    {
+      "path": "photos/menesis.webp",
+      "id": "Menesis",
+      "name": "Menesis",
+      "team": "Spongecord prime",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Menesis"
+    },
+    {
+      "path": "photos/mentos.webp",
+      "id": "Mentos",
+      "name": "Mentos",
+      "team": "Gamespace Mediterranean College Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Mentos"
+    },
+    {
+      "path": "photos/mese.webp",
+      "id": "Mese",
+      "name": "Mese",
+      "team": "Embrace Whatever Happens",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Mese"
+    },
+    {
+      "path": "photos/metroarcher.webp",
+      "id": "MetroArcher",
+      "name": "MetroArcher",
+      "team": "Guinea Pink",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=MetroArcher"
+    },
+    {
+      "path": "photos/milkshake.webp",
+      "id": "Milkshake",
+      "name": "Milkshake",
+      "team": "Reveal Multigaming",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Milkshake"
+    },
+    {
+      "path": "photos/mind.webp",
+      "id": "Mind",
+      "name": "Mind",
+      "team": "Black Lion",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Mind"
+    },
+    {
+      "path": "photos/missawa.webp",
+      "id": "Missawa",
+      "name": "Missawa",
+      "team": "Sphere Esports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Missawa"
+    },
+    {
+      "path": "photos/mixtsure.webp",
+      "id": "Mixtsure",
+      "name": "Mixtsure",
+      "team": "Savannah College of Art and Design",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Mixtsure"
+    },
+    {
+      "path": "photos/moeeb.webp",
+      "id": "Moeeb",
+      "name": "Moeeb",
+      "team": "Nuke E-Sports",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Moeeb"
+    },
+    {
+      "path": "photos/monster-henrique-iglesias.webp",
+      "id": "Monster (Henrique Iglesias)",
+      "name": "Monster",
+      "team": "Neo Gaming",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Monster%20(Henrique%20Iglesias)"
+    },
+    {
+      "path": "photos/moto-thomas-shuwei.webp",
+      "id": "Moto (Thomas Shuwei)",
+      "name": "Moto",
+      "team": "Lausanne-Sport Esports",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Moto%20(Thomas%20Shuwei)"
+    },
+    {
+      "path": "photos/muhahahahah.webp",
+      "id": "Muhahahahah",
+      "name": "Muhahahahah",
+      "team": "Münster Esports",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Muhahahahah"
+    },
+    {
+      "path": "photos/munchy.webp",
+      "id": "Munchy",
+      "name": "Munchy",
+      "team": "Blue Otter",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Munchy"
+    },
+    {
+      "path": "photos/murci.webp",
+      "id": "Murci",
+      "name": "Murci",
+      "team": "Falke Esports",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Murci"
+    },
+    {
+      "path": "photos/music-sean-wishko.webp",
+      "id": "Music (Sean Wishko)",
+      "name": "Music",
+      "team": "Cupid Esports",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Music%20(Sean%20Wishko)"
+    },
+    {
+      "path": "photos/nasut.webp",
+      "id": "Nasut",
+      "name": "Nasut",
+      "team": "Team Mentality",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Nasut"
+    },
+    {
+      "path": "photos/nato.webp",
+      "id": "Nato",
+      "name": "Nato",
+      "team": "We Plash Academy",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Nato"
+    },
+    {
+      "path": "photos/nayas.webp",
+      "id": "Nayas",
+      "name": "Nayas",
+      "team": "Karmine Corp Blue",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Nayas"
+    },
+    {
+      "path": "photos/neo-toan-tran.webp",
+      "id": "Neo (Toàn Trần)",
+      "name": "Neo",
+      "team": "Silent Storm Esports",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Neo%20(To%C3%A0n%20Tr%E1%BA%A7n)"
+    },
+    {
+      "path": "photos/newcosmo.webp",
+      "id": "NewCosmo",
+      "name": "NewCosmo",
+      "team": "Leviatan",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=NewCosmo"
+    },
+    {
+      "path": "photos/nicolle.webp",
+      "id": "Nicolle",
+      "name": "nicolle",
+      "team": "Reload Ragnarok",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Nicolle"
+    },
+    {
+      "path": "photos/niqkl.webp",
+      "id": "Niqkl",
+      "name": "Niqkl",
+      "team": "LUA Gaming",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Niqkl"
+    },
+    {
+      "path": "photos/nireo.webp",
+      "id": "Nireo",
+      "name": "Nireo",
+      "team": "Ancient Ones",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Nireo"
+    },
+    {
+      "path": "photos/noah-ayoub-ait-baala.webp",
+      "id": "Noah (Ayoub Ait Baala)",
+      "name": "Noah",
+      "team": "Esprit Shōnen",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Noah%20(Ayoub%20Ait%20Baala)"
+    },
+    {
+      "path": "photos/on-me.webp",
+      "id": "On me",
+      "name": "on me",
+      "team": "Team Rift",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=On%20me"
+    },
+    {
+      "path": "photos/on3sh0t.webp",
+      "id": "On3Sh0t",
+      "name": "On3Sh0t",
+      "team": "EPIC-DUDES",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=On3Sh0t"
+    },
+    {
+      "path": "photos/owpi.webp",
+      "id": "Owpi",
+      "name": "Owpi",
+      "team": "Vitality Rising Bees",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Owpi"
+    },
+    {
+      "path": "photos/pangjin.webp",
+      "id": "Pangjin",
+      "name": "Pangjin",
+      "team": "Ici Japon Corp. Esport",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Pangjin"
+    },
+    {
+      "path": "photos/path.webp",
+      "id": "Path",
+      "name": "Path",
+      "team": "The Bandits Prime",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Path"
+    },
+    {
+      "path": "photos/patouu.webp",
+      "id": "Patouu",
+      "name": "patouu",
+      "team": "LØS Academy",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Patouu"
+    },
+    {
+      "path": "photos/peaker.webp",
+      "id": "Peaker",
+      "name": "Peaker",
+      "team": "Kanji Esports AKA",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Peaker"
+    },
+    {
+      "path": "photos/peanutcoco.webp",
+      "id": "PeanutCoco",
+      "name": "PeanutCoco",
+      "team": "Ground Zero Academy",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=PeanutCoco"
+    },
+    {
+      "path": "photos/pesho.webp",
+      "id": "Pesho",
+      "name": "Pesho",
+      "team": "Reveal Multigaming",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Pesho"
+    },
+    {
+      "path": "photos/petersen.webp",
+      "id": "Petersen",
+      "name": "Petersen",
+      "team": "404 Multigaming e.V.",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Petersen"
+    },
+    {
+      "path": "photos/phanvanta.webp",
+      "id": "PhanVanTa",
+      "name": "PhanVanTa",
+      "team": "SN CyberCore Esports",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=PhanVanTa"
+    },
+    {
+      "path": "photos/phantasm.webp",
+      "id": "Phantasm",
+      "name": "Phantasm",
+      "team": "CGN Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Phantasm"
+    },
+    {
+      "path": "photos/phymini.webp",
+      "id": "PhyMini",
+      "name": "PhyMini",
+      "team": "NRG",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=PhyMini"
+    },
+    {
+      "path": "photos/pika1.webp",
+      "id": "Pika1",
+      "name": "Pika1",
+      "team": "HELL PIGS",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Pika1"
+    },
+    {
+      "path": "photos/pooya.webp",
+      "id": "Pooya",
+      "name": "Pooya",
+      "team": "Kanji Esports KIN",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Pooya"
+    },
+    {
+      "path": "photos/poro-arthur-baptiste.webp",
+      "id": "Poro (Arthur Baptiste)",
+      "name": "Poro",
+      "team": "Absolved",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Poro%20(Arthur%20Baptiste)"
+    },
+    {
+      "path": "photos/poro-francesco-serratore.webp",
+      "id": "Poro (Francesco Serratore)",
+      "name": "Poro",
+      "team": "Babos Gaming",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Poro%20(Francesco%20Serratore)"
+    },
+    {
+      "path": "photos/principe.webp",
+      "id": "Principe",
+      "name": "Principe",
+      "team": "Docta Esports Club",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Principe"
+    },
+    {
+      "path": "photos/proscot.webp",
+      "id": "Proscot",
+      "name": "proscot",
+      "team": "Locked In (Dutch Team)",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Proscot"
+    },
+    {
+      "path": "photos/qlibali.webp",
+      "id": "Qlibali",
+      "name": "qlibali",
+      "team": "AceGaming",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Qlibali"
+    },
+    {
+      "path": "photos/rabstar.webp",
+      "id": "Rabstar",
+      "name": "Rabstar",
+      "team": "Entropy x Teufel",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Rabstar"
+    },
+    {
+      "path": "photos/ranorr.webp",
+      "id": "Ranorr",
+      "name": "Ranorr",
+      "team": "Emperors Bremen",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Ranorr"
+    },
+    {
+      "path": "photos/raki.webp",
+      "id": "Raki",
+      "name": "Raki",
+      "team": "Neko Elite Kittens",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Raki"
+    },
+    {
+      "path": "photos/raon.webp",
+      "id": "Raon",
+      "name": "Raon",
+      "team": "Xu Ji Basalt",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Raon"
+    },
+    {
+      "path": "photos/raydio.webp",
+      "id": "Raydio",
+      "name": "Raydio",
+      "team": "404 Multigaming e.V.",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Raydio"
+    },
+    {
+      "path": "photos/redemption-jason-zhi.webp",
+      "id": "Redemption (Jason Zhi)",
+      "name": "Redemption",
+      "team": "Dorado Gaming",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Redemption%20(Jason%20Zhi)"
+    },
+    {
+      "path": "photos/redentor.webp",
+      "id": "Redentor",
+      "name": "Redentor",
+      "team": "Raizen E-Sports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Redentor"
+    },
+    {
+      "path": "photos/redstrike.webp",
+      "id": "Redstrike",
+      "name": "Redstrike",
+      "team": "Locked In (Dutch Team)",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Redstrike"
+    },
+    {
+      "path": "photos/rena-ana-pegan.webp",
+      "id": "Rena (Ana Pegan)",
+      "name": "Rena",
+      "team": "Mental Rush",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Rena%20(Ana%20Pegan)"
+    },
+    {
+      "path": "photos/remixer.webp",
+      "id": "Remixer",
+      "name": "Remixer",
+      "team": "Docta Esports Club",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Remixer"
+    },
+    {
+      "path": "photos/retrozing.webp",
+      "id": "Retrozing",
+      "name": "Retrozing",
+      "team": "Cumberland University",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Retrozing"
+    },
+    {
+      "path": "photos/rexat.webp",
+      "id": "Rexat",
+      "name": "Rexat",
+      "team": "MT1 Esports",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Rexat"
+    },
+    {
+      "path": "photos/reval.webp",
+      "id": "Reval",
+      "name": "Reval",
+      "team": "Eintracht Spandau Zwei",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Reval"
+    },
+    {
+      "path": "photos/rice-huy-nguyen.webp",
+      "id": "Rice (Huy Nguyen)",
+      "name": "Rice",
+      "team": "Verdant",
+      "role": "analyst",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Rice%20(Huy%20Nguyen)"
+    },
+    {
+      "path": "photos/riippp.webp",
+      "id": "Riippp",
+      "name": "Riippp",
+      "team": "ZYB Esport",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Riippp"
+    },
+    {
+      "path": "photos/richu.webp",
+      "id": "Richu",
+      "name": "Richu",
+      "team": "Eintracht Frankfurt",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Richu"
+    },
+    {
+      "path": "photos/rito.webp",
+      "id": "Rito",
+      "name": "Rito",
+      "team": "Oxygen Gaming",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Rito"
+    },
+    {
+      "path": "photos/robertoos.webp",
+      "id": "Robertoos",
+      "name": "Robertoos",
+      "team": "Barcząca Esports by Yumisu",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Robertoos"
+    },
+    {
+      "path": "photos/roger-fu-po-yu.webp",
+      "id": "Roger (Fu Po-Yu)",
+      "name": "Roger",
+      "team": "RogerSaMa",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Roger%20(Fu%20Po-Yu)"
+    },
+    {
+      "path": "photos/roo.webp",
+      "id": "Roo",
+      "name": "Roo",
+      "team": "Myth Esports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Roo"
+    },
+    {
+      "path": "photos/rossi.webp",
+      "id": "Rossi",
+      "name": "Rossi",
+      "team": "God Darkness Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Rossi"
+    },
+    {
+      "path": "photos/rozest.webp",
+      "id": "Rozest",
+      "name": "Rozest",
+      "team": "Deacoy",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Rozest"
+    },
+    {
+      "path": "photos/rush-marc-maroye.webp",
+      "id": "Rush (Marc Maroye)",
+      "name": "Rush",
+      "team": "Team High Ground",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Rush%20(Marc%20Maroye)"
+    },
+    {
+      "path": "photos/ryoshi.webp",
+      "id": "Ryoshi",
+      "name": "Ryoshi",
+      "team": "All for One Gaming",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Ryoshi"
+    },
+    {
+      "path": "photos/sashy.webp",
+      "id": "Sashy",
+      "name": "Sashy",
+      "team": "AZ Rising Eterna",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sashy"
+    },
+    {
+      "path": "photos/sardic.webp",
+      "id": "Sardic",
+      "name": "Sardic",
+      "team": "Kuma e-Sports",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sardic"
+    },
+    {
+      "path": "photos/sayn-tarek-djoghlaf.webp",
+      "id": "Sayn (Tarek Djoghlaf)",
+      "name": "Sayn",
+      "team": "Verdant",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sayn%20(Tarek%20Djoghlaf)"
+    },
+    {
+      "path": "photos/schastye.webp",
+      "id": "Schastye",
+      "name": "schastye",
+      "team": "Invictus Team",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Schastye"
+    },
+    {
+      "path": "photos/sebby.webp",
+      "id": "Sebby",
+      "name": "Sebby",
+      "team": "Bohemian Guardians",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sebby"
+    },
+    {
+      "path": "photos/sefi.webp",
+      "id": "SEFI",
+      "name": "SEFI",
+      "team": "Swiss Ghosts",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=SEFI"
+    },
+    {
+      "path": "photos/seki.webp",
+      "id": "Seki",
+      "name": "Seki",
+      "team": "Zerance",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Seki"
+    },
+    {
+      "path": "photos/severo.webp",
+      "id": "Severo",
+      "name": "Severo",
+      "team": "Invictus Team",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Severo"
+    },
+    {
+      "path": "photos/sethhs.webp",
+      "id": "SethHS",
+      "name": "SethHS",
+      "team": "Gamespace Mediterranean College Esports",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=SethHS"
+    },
+    {
+      "path": "photos/shift.webp",
+      "id": "Shift",
+      "name": "Shift",
+      "team": "Joblife",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Shift"
+    },
+    {
+      "path": "photos/silence-rafael-vital.webp",
+      "id": "Silence (Rafael Vital)",
+      "name": "Silence",
+      "team": "Botafogo Esports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Silence%20(Rafael%20Vital)"
+    },
+    {
+      "path": "photos/siegfried.webp",
+      "id": "Siegfried",
+      "name": "Siegfried",
+      "team": "404 Multigaming e.V.",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Siegfried"
+    },
+    {
+      "path": "photos/simsalabimon.webp",
+      "id": "Simsalabimon",
+      "name": "Simsalabimon",
+      "team": "Locked In (Dutch Team)",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Simsalabimon"
+    },
+    {
+      "path": "photos/skizzer.webp",
+      "id": "Skizzer",
+      "name": "Skizzer",
+      "team": "AceGaming Hearts",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Skizzer"
+    },
+    {
+      "path": "photos/sleyer-eric-xie.webp",
+      "id": "Sleyer (Eric Xie)",
+      "name": "Sleyer",
+      "team": "ZYB Esport",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sleyer%20(Eric%20Xie)"
+    },
+    {
+      "path": "photos/sloth-carlos-mateus.webp",
+      "id": "Sloth (Carlos Mateus)",
+      "name": "Sloth",
+      "team": "SharkBite Furious Gaming Black",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sloth%20(Carlos%20Mateus)"
+    },
+    {
+      "path": "photos/sneezes.webp",
+      "id": "Sneezes",
+      "name": "Sneezes",
+      "team": "Blue Otter",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sneezes"
+    },
+    {
+      "path": "photos/sniller.webp",
+      "id": "Sniller",
+      "name": "SniIIer",
+      "team": "Rich Gang Denmark",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sniller"
+    },
+    {
+      "path": "photos/snkarma.webp",
+      "id": "SnKarma",
+      "name": "snKarma",
+      "team": "No Need Orga",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=SnKarma"
+    },
+    {
+      "path": "photos/sojo.webp",
+      "id": "Sojo",
+      "name": "Sojo",
+      "team": "regnum4games",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sojo"
+    },
+    {
+      "path": "photos/softorious.webp",
+      "id": "Softorious",
+      "name": "Softorious",
+      "team": "Ruddy Corporation",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Softorious"
+    },
+    {
+      "path": "photos/soldier.webp",
+      "id": "Soldier",
+      "name": "Soldier",
+      "team": "Ici Japon Corp. Esport",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Soldier"
+    },
+    {
+      "path": "photos/soren-soren-pouyadou.webp",
+      "id": "Soren (Soren Pouyadou)",
+      "name": "Soren",
+      "team": "Babos Gaming Academy",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Soren%20(Soren%20Pouyadou)"
+    },
+    {
+      "path": "photos/sorrymbggff.webp",
+      "id": "Sorrymbggff",
+      "name": "Sorrymbggff",
+      "team": "One Round Specialists",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sorrymbggff"
+    },
+    {
+      "path": "photos/souley.webp",
+      "id": "Souley",
+      "name": "Souley",
+      "team": "LOOKSMAXXER",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Souley"
+    },
+    {
+      "path": "photos/spelldance.webp",
+      "id": "Spelldance",
+      "name": "Spelldance",
+      "team": "Good Chi Sakura",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Spelldance"
+    },
+    {
+      "path": "photos/sprotte.webp",
+      "id": "Sprotte",
+      "name": "Sprotte",
+      "team": "AceGaming",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sprotte"
+    },
+    {
+      "path": "photos/spy-pavlos-soulemezis.webp",
+      "id": "Spy (Pavlos Soulemezis)",
+      "name": "Spy",
+      "team": "Kanji Esports AKA",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Spy%20(Pavlos%20Soulemezis)"
+    },
+    {
+      "path": "photos/spyke.webp",
+      "id": "Spyke",
+      "name": "Spyke",
+      "team": "The Bandits Prime",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Spyke"
+    },
+    {
+      "path": "photos/sriffow.webp",
+      "id": "Sriffow",
+      "name": "Sriffow",
+      "team": "ZETA",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sriffow"
+    },
+    {
+      "path": "photos/staargazing.webp",
+      "id": "Staargazing",
+      "name": "Staargazing",
+      "team": "AceGaming",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Staargazing"
+    },
+    {
+      "path": "photos/suken.webp",
+      "id": "Suken",
+      "name": "Suken",
+      "team": "REH Gaming",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Suken"
+    },
+    {
+      "path": "photos/sunatchi.webp",
+      "id": "Sunatchi",
+      "name": "Sunatchi",
+      "team": "404 Multigaming e.V.",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sunatchi"
+    },
+    {
+      "path": "photos/sunfry.webp",
+      "id": "Sunfry",
+      "name": "Sunfry",
+      "team": "Project Conquerors",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sunfry"
+    },
+    {
+      "path": "photos/sushee.webp",
+      "id": "Sushee",
+      "name": "Sushee",
+      "team": "NRG",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Sushee"
+    },
+    {
+      "path": "photos/swit.webp",
+      "id": "SwiT",
+      "name": "SwiT",
+      "team": "Galions Sharks",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=SwiT"
+    },
+    {
+      "path": "photos/syklash.webp",
+      "id": "Syklash",
+      "name": "Syklash",
+      "team": "Crystal Rose (French Team)",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Syklash"
+    },
+    {
+      "path": "photos/teazing.webp",
+      "id": "TeaZing",
+      "name": "TeaZing",
+      "team": "Babos Gaming",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=TeaZing"
+    },
+    {
+      "path": "photos/the-rift-kid.webp",
+      "id": "The Rift Kid",
+      "name": "The Rift Kid",
+      "team": "Second Time Alive",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=The%20Rift%20Kid"
+    },
+    {
+      "path": "photos/tiger1.webp",
+      "id": "Tiger1",
+      "name": "Tiger1",
+      "team": "Babos Gaming Academy",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Tiger1"
+    },
+    {
+      "path": "photos/tijas.webp",
+      "id": "Tijas",
+      "name": "Tijas",
+      "team": "Clã NKZ Revengers",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Tijas"
+    },
+    {
+      "path": "photos/timon.webp",
+      "id": "Timon",
+      "name": "Timon",
+      "team": "Babos Gaming",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Timon"
+    },
+    {
+      "path": "photos/tisad.webp",
+      "id": "TiSaD",
+      "name": "TiSaD",
+      "team": "Ngựa Hí Esports",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=TiSaD"
+    },
+    {
+      "path": "photos/toasty.webp",
+      "id": "Toasty",
+      "name": "Toasty",
+      "team": "G2 NORD",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Toasty"
+    },
+    {
+      "path": "photos/tobbataco.webp",
+      "id": "TobbaTaco",
+      "name": "TobbaTaco",
+      "team": "Black Lion",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=TobbaTaco"
+    },
+    {
+      "path": "photos/tommyg.webp",
+      "id": "TommyG",
+      "name": "TommyG",
+      "team": "GD Esports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=TommyG"
+    },
+    {
+      "path": "photos/tomomaso.webp",
+      "id": "Tomomaso",
+      "name": "tomomaso",
+      "team": "CITA Kaizen",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Tomomaso"
+    },
+    {
+      "path": "photos/tommygun.webp",
+      "id": "Tommygun",
+      "name": "Tommygun",
+      "team": "Team 300",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Tommygun"
+    },
+    {
+      "path": "photos/torakle.webp",
+      "id": "Torakle",
+      "name": "Torakle",
+      "team": "Mind Blue eSports",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Torakle"
+    },
+    {
+      "path": "photos/toxy.webp",
+      "id": "Toxy",
+      "name": "Toxy",
+      "team": "Atruvia Münster Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Toxy"
+    },
+    {
+      "path": "photos/trailblazer-oskar-moreno.webp",
+      "id": "Trailblazer (Oskar Moreno)",
+      "name": "Trailblazer",
+      "team": "The Bandits Prime",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Trailblazer%20(Oskar%20Moreno)"
+    },
+    {
+      "path": "photos/tub.webp",
+      "id": "Tub",
+      "name": "Tub",
+      "team": "Contingent Esports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Tub"
+    },
+    {
+      "path": "photos/turtlaren.webp",
+      "id": "Turtlaren",
+      "name": "Turtlaren",
+      "team": "2 Massive",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Turtlaren"
+    },
+    {
+      "path": "photos/turtle-jo-dos-santos.webp",
+      "id": "Turtle (Jo dos Santos)",
+      "name": "Turtle",
+      "team": "Team Phoenix (Turkish Team)",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Turtle%20(Jo%20dos%20Santos)"
+    },
+    {
+      "path": "photos/twenty7.webp",
+      "id": "Twenty7",
+      "name": "Twenty7",
+      "team": "Shark Attack",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Twenty7"
+    },
+    {
+      "path": "photos/tyrant-michael-kovatchevsky.webp",
+      "id": "Tyrant (Michael Kovatchevsky)",
+      "name": "Tyrant",
+      "team": "Cloud eSport",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Tyrant%20(Michael%20Kovatchevsky)"
+    },
+    {
+      "path": "photos/unchained.webp",
+      "id": "Unchained",
+      "name": "Unchained",
+      "team": "BvP",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Unchained"
+    },
+    {
+      "path": "photos/undernexus.webp",
+      "id": "UnderNexus",
+      "name": "UnderNexus",
+      "team": "Babos Gaming Academy",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=UnderNexus"
+    },
+    {
+      "path": "photos/uniquecorn.webp",
+      "id": "UniqueCORN",
+      "name": "UniqueCORN",
+      "team": "Project Conquerors",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=UniqueCORN"
+    },
+    {
+      "path": "photos/universal.webp",
+      "id": "Universal",
+      "name": "Universal",
+      "team": "Babos Gaming",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Universal"
+    },
+    {
+      "path": "photos/uru.webp",
+      "id": "Uru",
+      "name": "Uru",
+      "team": "Smoke Tram",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Uru"
+    },
+    {
+      "path": "photos/veigar-v2.webp",
+      "id": "Veigar v2",
+      "name": "Veigar v2",
+      "team": "Cloud9",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Veigar%20v2"
+    },
+    {
+      "path": "photos/venkyu.webp",
+      "id": "Venkyu",
+      "name": "Venkyu",
+      "team": "TeamOrangeGaming Academy",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Venkyu"
+    },
+    {
+      "path": "photos/vibe-nick-berger.webp",
+      "id": "Vibe (Nick Berger)",
+      "name": "Vibe",
+      "team": "MT1 Esports",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Vibe%20(Nick%20Berger)"
+    },
+    {
+      "path": "photos/veyytix.webp",
+      "id": "Veyytix",
+      "name": "Veyytix",
+      "team": "Team 300",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Veyytix"
+    },
+    {
+      "path": "photos/vikes.webp",
+      "id": "Vikes",
+      "name": "Vikes",
+      "team": "htp eSport Akademie Hannover",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Vikes"
+    },
+    {
+      "path": "photos/vin-elvin-berisha.webp",
+      "id": "Vin (Elvin Berisha)",
+      "name": "Vin",
+      "team": "MT1 Esports",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Vin%20(Elvin%20Berisha)"
+    },
+    {
+      "path": "photos/vinni-wonka.webp",
+      "id": "Vinni Wonka",
+      "name": "Vinni Wonka",
+      "team": "Black Lion",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Vinni%20Wonka"
+    },
+    {
+      "path": "photos/vladsun.webp",
+      "id": "Vladsun",
+      "name": "Vladsun",
+      "team": "Hannover Esports e.V.",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Vladsun"
+    },
+    {
+      "path": "photos/vitin1.webp",
+      "id": "Vitin1",
+      "name": "vitin1",
+      "team": "LØS Academy",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Vitin1"
+    },
+    {
+      "path": "photos/vitu12.webp",
+      "id": "Vitu12",
+      "name": "Vitu12",
+      "team": "RMD Gaming Trainee",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Vitu12"
+    },
+    {
+      "path": "photos/wcd.webp",
+      "id": "WCD",
+      "name": "WCD",
+      "team": "AceGaming",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=WCD"
+    },
+    {
+      "path": "photos/wilson-william-benoit.webp",
+      "id": "Wilson (William Benoit)",
+      "name": "Wilson",
+      "team": "Winthrop University",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Wilson%20(William%20Benoit)"
+    },
+    {
+      "path": "photos/windblows.webp",
+      "id": "WindBlows",
+      "name": "WindBlows",
+      "team": "RogerSaMa",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=WindBlows"
+    },
+    {
+      "path": "photos/wntr.webp",
+      "id": "WNTR",
+      "name": "WNTR",
+      "team": "404 Multigaming e.V.",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=WNTR"
+    },
+    {
+      "path": "photos/xi-lai.webp",
+      "id": "XI LAI",
+      "name": "XI LAI",
+      "team": "Embrace Whatever Happens",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=XI%20LAI"
+    },
+    {
+      "path": "photos/xiao-yu.webp",
+      "id": "Xiao Yu",
+      "name": "Xiao Yu",
+      "team": "RogerSaMa",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Xiao%20Yu"
+    },
+    {
+      "path": "photos/xiaochiao.webp",
+      "id": "XiaoChiao",
+      "name": "XiaoChiao",
+      "team": "Ground Zero Academy",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=XiaoChiao"
+    },
+    {
+      "path": "photos/xinshou1.webp",
+      "id": "Xinshou1",
+      "name": "Xinshou1",
+      "team": "Hungkuang Falcon",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Xinshou1"
+    },
+    {
+      "path": "photos/xire.webp",
+      "id": "Xire",
+      "name": "xire",
+      "team": "404 Multigaming e.V.",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Xire"
+    },
+    {
+      "path": "photos/xyu.webp",
+      "id": "Xyu",
+      "name": "xyu",
+      "team": "RAMPAGE (Brazilian Team)",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Xyu"
+    },
+    {
+      "path": "photos/xyz-sebastian-rinner.webp",
+      "id": "XYZ (Sebastian Rinner)",
+      "name": "XYZ",
+      "team": "LOOKSMAXXER",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=XYZ%20(Sebastian%20Rinner)"
+    },
+    {
+      "path": "photos/yen-fadi-behnam.webp",
+      "id": "Yen (Fadi Behnam)",
+      "name": "Yen",
+      "team": "Esprit Shōnen",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Yen%20(Fadi%20Behnam)"
+    },
+    {
+      "path": "photos/yeti-szymon-wojcicki.webp",
+      "id": "Yeti (Szymon Wójcicki)",
+      "name": "Yeti",
+      "team": "Skillcamp",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Yeti%20(Szymon%20W%C3%B3jcicki)"
+    },
+    {
+      "path": "photos/yikesuo.webp",
+      "id": "Yikesuo",
+      "name": "Yikesuo",
+      "team": "BoostGate Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Yikesuo"
+    },
+    {
+      "path": "photos/yoms.webp",
+      "id": "Yoms",
+      "name": "Yoms",
+      "team": "Scald eSports",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Yoms"
+    },
+    {
+      "path": "photos/yong.webp",
+      "id": "Yong",
+      "name": "Yong",
+      "team": "Joblife",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Yong"
+    },
+    {
+      "path": "photos/yuhe.webp",
+      "id": "Yuhe",
+      "name": "Yuhe",
+      "team": "CTBC Flying Oyster Academy",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Yuhe"
+    },
+    {
+      "path": "photos/yuji-yang-xi-qi.webp",
+      "id": "Yuji (Yang Xi-Qi)",
+      "name": "Yuji",
+      "team": "Embrace Whatever Happens",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Yuji%20(Yang%20Xi-Qi)"
+    },
+    {
+      "path": "photos/yuros.webp",
+      "id": "Yuros",
+      "name": "Yuros",
+      "team": "DIA Ozarox Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Yuros"
+    },
+    {
+      "path": "photos/zagon.webp",
+      "id": "Zagon",
+      "name": "zagon",
+      "team": "AceGaming Wildcard",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Zagon"
+    },
+    {
+      "path": "photos/zartheit1.webp",
+      "id": "Zartheit1",
+      "name": "Zartheit1",
+      "team": "Viper Night Raider",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Zartheit1"
+    },
+    {
+      "path": "photos/zer0fa.webp",
+      "id": "Zer0Fa",
+      "name": "Zer0Fa",
+      "team": "Embrace Whatever Happens",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Zer0Fa"
+    },
+    {
+      "path": "photos/zeyfrom.webp",
+      "id": "Zeyfrom",
+      "name": "Zeyfrom",
+      "team": "God Darkness Esports",
+      "role": "adc",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Zeyfrom"
+    },
+    {
+      "path": "photos/zkyou.webp",
+      "id": "ZKyou",
+      "name": "zKyou",
+      "team": "Sphere Esports",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=ZKyou"
+    },
+    {
+      "path": "photos/zirreal.webp",
+      "id": "Zirreal",
+      "name": "Zirreal",
+      "team": "Clã NKZ Raccoons",
+      "role": "coach",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Zirreal"
+    },
+    {
+      "path": "photos/zoey.webp",
+      "id": "Zoey",
+      "name": "Zoey",
+      "team": "Embrace Whatever Happens",
+      "role": "mid",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Zoey"
+    },
+    {
+      "path": "photos/zs-zsombor-istvan-boros.webp",
+      "id": "Zs (Zsombor István Boros)",
+      "name": "zs",
+      "team": "Hannover Esports e.V.",
+      "role": "top",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Zs%20(Zsombor%20Istv%C3%A1n%20Boros)"
+    },
+    {
+      "path": "photos/zwickl.webp",
+      "id": "ZWICKL",
+      "name": "ZWICKL",
+      "team": "VfB eSports",
+      "role": "jungle",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=ZWICKL"
+    },
+    {
+      "path": "photos/zyres.webp",
+      "id": "Zyres",
+      "name": "Zyres",
+      "team": "Kanji Esports AKA",
+      "role": "sup",
+      "status": "missing_in_collection",
+      "wikiSearch": "https://lol.fandom.com/wiki/Special:Search?query=Zyres"
+    }
+  ]
+}

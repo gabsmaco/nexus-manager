@@ -416,7 +416,7 @@ function match(s,x,rng){
  E.initial=function(id){const s=initial(id);migrate(s);return s};
  E.clubOf=function(s,id){migrate(s);return club(s,id)};
  E.player=function(s,id){const p=player(s,id);if(!p)return null;const c=migrate(s),ct=own(c.contracts,id)?c.contracts[id]:null;
-  const morale=cap(Number(p.morale)||75,0,100),fatigue=cap(Number(s.edits[id]?.fatigue)||0,0,100);
+  const morale=cap(Number.isFinite(Number(p.morale))?Number(p.morale):75,0,100),fatigue=cap(Number(s.edits[id]?.fatigue)||0,0,100);
   return {...p,team:club(s,id),contract:ct,daysLeft:ct?Math.max(0,ct.until-s.day):null,morale,fatigue,overall:cap(Math.round(p.overall+(morale-75)*.06-fatigue*.045),1,99)}
  };
  E.lineup=s=>R.map(r=>[r,s.roster.includes(s.lineup[r])?E.player(s,s.lineup[r]):null]).filter(([r,p])=>p&&p.role===r);
@@ -453,7 +453,7 @@ function match(s,x,rng){
  E.train=function(s){
   const c=migrate(s),before=s.day,starters=new Set(Object.values(s.lineup));const played=c.justPlayed;delete c.justPlayed;
   train(s);
-  for(const id of s.roster){if(!P[id])continue;const p=player(s,id),old=s.edits[id]||{},fatigue=cap((old.fatigue||0)+(played&&starters.has(id)?11:s.training==="rest"?-16:s.training==="mechanics"?5:-5),0,100),morale=cap((p.morale||75)+(played&&starters.has(id)?(played==="win"?3:-4):s.training==="rest"?2:0),0,100);s.edits[id]={...old,morale,fatigue}}
+  for(const id of s.roster){if(!P[id])continue;const p=player(s,id),old=s.edits[id]||{},fatigue=cap((old.fatigue||0)+(played&&starters.has(id)?11:s.training==="rest"?-16:s.training==="mechanics"?5:-5),0,100),morale=cap((p.morale??75)+(played&&starters.has(id)?(played==="win"?3:-4):s.training==="rest"?2:0),0,100);s.edits[id]={...old,morale,fatigue}}
   // Each weekly payroll is processed once; balance cannot become negative through payroll.
   while(c.payDay<=s.day){const salary=s.roster.reduce((n,id)=>n+(c.contracts[id]?.weekly||0),0);if(!s.sandbox){const paid=Math.min(Math.max(0,s.money),salary);debit(s,"Folha salarial semanal",paid);c.debt+=salary-paid;if(salary>paid)s.log.unshift("Folha pendente: "+(salary-paid))}c.payDay+=7}
   for(const id of [...s.roster])if(c.contracts[id]?.until<=s.day){remove(s,id);s.log.unshift("Contrato expirado: "+P[id].name)}
@@ -467,5 +467,49 @@ function match(s,x,rng){
   for(const p of result.report?.players?.[0]||[]){const id=Object.values(s.lineup).find(id=>P[id]?.name===p.name&&E.player(s,id)?.role===p.role);if(!id)continue;const old=s.edits[id]||{};s.edits[id]={...old,morale:cap((old.morale??75)+(result.win?3:-4),0,100),fatigue:cap((old.fatigue||0)+11,0,100)}}
   if(!s.sandbox){const reward=result.win?140000:50000;c.earned+=reward;entry(s,"Premiação de partida",reward)}
   return result
+ };
+})(typeof window==='undefined'?globalThis:window);
+
+/* Original regional regular season. */
+(function leagueInstall(g){
+ "use strict";
+ const E=g.NexusEngine,{D,T,R}=E,initial=E.initial,migrate=E.migrateCareer,next=E.next,simulate=E.simulate;
+ const rosterPower=(s,id)=>{const own=id===s.team;if(own){const list=E.lineup(s).map(x=>x[1].overall);return list.length?list.reduce((a,b)=>a+b,0)/list.length:60}
+ const ps=D.players.filter(p=>p.role&&R.includes(p.role)&&(Object.prototype.hasOwnProperty.call(s.career.ownership,p.id)?s.career.ownership[p.id]:p.team)===id);
+ return R.reduce((a,r)=>a+Math.max(60,...ps.filter(p=>p.role===r).map(E.rating)),0)/5};
+ function schedule(ids){
+  const arr=ids.slice();if(arr.length%2)arr.push(null);
+  const rounds=[];for(let r=0;r<arr.length-1;r++){const pairs=[];for(let i=0;i<arr.length/2;i++){const a=arr[i],b=arr[arr.length-1-i];if(a&&b)pairs.push(r%2?[b,a]:[a,b])}rounds.push(pairs);arr.splice(1,0,arr.pop())}
+  return [...rounds,...rounds.map(row=>row.map(([a,b])=>[b,a]))];
+ }
+ function make(s,number){
+  const region=T[s.team]?.region,eligible=D.teams.filter(t=>t.id!==s.team&&t.region===region&&R.every(r=>D.players.some(p=>p.team===t.id&&p.role===r))).sort((a,b)=>a.name.localeCompare(b.name));
+  const ids=[s.team,...eligible.slice(0,7).map(t=>t.id)];
+  if(ids.length<2){const fallback=D.teams.filter(t=>t.id!==s.team&&R.every(r=>D.players.some(p=>p.team===t.id&&p.role===r)));if(fallback.length)ids.push(fallback[0].id)}
+  return {version:1,number,region:region||"Mista",teams:ids,round:0,rounds:schedule(ids),table:Object.fromEntries(ids.map(id=>[id,{wins:0,losses:0}])),results:[],finished:false,archives:[]};
+ }
+ function ensure(s){migrate(s);if(!s.season||s.season.version!==1||!Array.isArray(s.season.teams)||!s.season.teams.includes(s.team)||!Array.isArray(s.season.rounds)||!s.season.table)s.season=make(s,1);return s.season}
+ function record(q,a,b,winner){const loser=winner===a?b:a;q.table[winner].wins++;q.table[loser].losses++;q.results.push({round:q.round+1,a,b,winner})}
+ function ai(s,q,a,b,rng){const p=1/(1+Math.exp(-(rosterPower(s,a)-rosterPower(s,b))/8));record(q,a,b,rng()<p?a:b)}
+ function advanceBye(s,q,rng){while(q.round<q.rounds.length&&!q.rounds[q.round].some(pair=>pair.includes(s.team))){for(const [a,b] of q.rounds[q.round])ai(s,q,a,b,rng);q.round++}if(q.round>=q.rounds.length)q.finished=true}
+ E.seasonInfo=function(s){const q=ensure(s);return {number:q.number,region:q.region,round:q.round+1,total:q.rounds.length,finished:q.finished,standings:q.teams.map(id=>({id,...q.table[id]})).sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.id.localeCompare(b.id)),results:q.results.slice(),archives:q.archives||[],remaining:q.rounds.slice(q.round).flatMap((pairs,i)=>pairs.filter(p=>p.includes(s.team)).map(p=>({round:q.round+i+1,opponent:p.find(id=>id!==s.team)})))}};
+ E.initial=function(id){const s=initial(id);ensure(s);return s};
+ E.next=function(s){const q=ensure(s);const pair=q.rounds[q.round]?.find(p=>p.includes(s.team));const id=pair?.find(id=>id!==s.team);return id?T[id]:next(s)};
+ E.simulate=function(s,card=false,rng=Math.random){
+  if(card)return simulate(s,true,rng);
+  const q=ensure(s);if(q.finished)return {error:"Temporada regular encerrada. Inicie a próxima temporada na aba Temporada."};
+  advanceBye(s,q,rng);if(q.finished)return {error:"Temporada regular encerrada."};
+  const pair=q.rounds[q.round].find(p=>p.includes(s.team));if(!pair)return {error:"Calendário sem partida válida."};
+  const [a,b]=pair,op=pair.find(id=>id!==s.team);
+  const result=simulate(s,false,rng);if(result.error)return result;
+  record(q,a,b,result.win?s.team:op);
+  for(const [a,b] of q.rounds[q.round])if(a!==s.team&&b!==s.team)ai(s,q,a,b,rng);
+  result.season=q.number;result.round=q.round+1;q.round++;advanceBye(s,q,rng);
+  return result
+ };
+ E.newSeason=function(s){const q=ensure(s);if(!q.finished)return "Conclua a temporada atual.";
+  const final=E.seasonInfo(s).standings;
+  const a=[...(q.archives||[]),{number:q.number,standings:final}].slice(-12);
+  s.season=make(s,q.number+1);s.season.archives=a;s.draft={};s.bans=[];s.used=[];return ""
  };
 })(typeof window==='undefined'?globalThis:window);

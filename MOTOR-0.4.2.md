@@ -459,3 +459,7 @@ Compra por ameaça física/mágica, linha de frente, resistências adversárias 
 ## Oitava etapa — carreira e economia
 
 Contratos iniciais de 180 dias, negociação com limite determinístico, salário semanal, renovação, expiração, rescisão, dívida, extrato, moral, fadiga e descanso. Transferências alteram a propriedade no save e a escalação adversária usa essa propriedade. Valores fictícios; sem IA de mercado autônoma ou calendário competitivo completo. Migração de saves v1 sem alterar saldo inicial. Testes em memória: {"demo":{"checks":56,"games":15,"wins":4},"real":{"checks":116,"games":35,"wins":27}}. Interface com sintaxe validada; navegador e produção não homologados.
+
+## Nona etapa — calendário e classificação
+
+Fase regular regional de ida e volta, até oito equipes, classificação, rodadas, resultados de IA, histórico de temporadas e reinício sem perder elenco/finanças. Empates ordenados provisoriamente por nome; fallback inter-regional se não houver adversário elegível. A IA usa força agregada e não o motor completo. Playoffs e patrocínios ainda pendentes. Testes de temporadas completas em memória: {"demo":{"games":8,"seasons":2,"aiGames":4,"checks":36},"real":{"games":68,"seasons":6,"aiGames":162,"checks":196}}. Sem teste visual ou deploy de produção.

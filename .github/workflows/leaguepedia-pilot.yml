@@ -21,8 +21,11 @@ jobs:
           node --check app.js
           node --check leaguepedia-adapter.js
           node tests/leaguepedia.test.mjs
+          node --check engine.js
+          node --check premium.js
+          node tests/ratings.test.mjs
           python3 -m py_compile sync_leaguepedia.py
-          python3 sync_leaguepedia.py --limit 15 --write
+          python3 sync_leaguepedia.py --limit 20 --write
       - name: Commit verified snapshot only
         run: |
           git diff --quiet -- leaguepedia-data.js && exit 0

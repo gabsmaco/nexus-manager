@@ -139,14 +139,14 @@ g.NexusEngine={D,R,P,T,rating,initial,player,lineup,assign,swap,price,sign,autoL
     const strength=x.diff+.07*(x.a.early+x.a.mid+x.a.late-x.b.early-x.b.mid-x.b.late);
     return {...base,prob:cap(sig(strength),.05,.95),enemyDraft:x.red,own:x.a.power,oppPower:x.b.power,bonus:strength*9}};
 function match(s,x,rng){
- const scores=[0,1].map(()=>({kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0,vision:0,inhibitors:0,ganks:0,invasions:0,rotations:0,retreats:0,recalls:0,contests:0}));
+ const scores=[0,1].map(()=>({kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0,vision:0,inhibitors:0,ganks:0,invasions:0,rotations:0,retreats:0,recalls:0,contests:0,structureDamage:0,minionsSpawned:0,minionsLost:0}));
  const teams=[x.own,x.opp],picks=[x.blue,x.red],events=[],timeline=[];
  const tactics={balanced:{fight:1,vision:1,objective:1,push:1},aggressive:{fight:1.22,vision:.9,objective:.95,push:1.04},objectives:{fight:.88,vision:1.18,objective:1.22,push:1},split:{fight:.83,vision:1.02,objective:.92,push:1.27},scaling:{fight:.82,vision:1.04,objective:.98,push:.92}};
  const strat=[tactics[s.tactic]||tactics.balanced,tactics.balanced];
  const roles=R;
  const rows=teams.map((ps,i)=>roles.map(r=>{
   const c=C.get(picks[i][r]),p=ps[r];
-  return {role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000,shield:0,shieldUntil:0,controlledUntil:0,spellCounts:[0,0,0,0],healing:0,shielding:0,gear:[],zone:({top:"top",jungle:i?"redJungle":"blueJungle",mid:"mid",adc:"bot",sup:"bot"})[r],roams:0,gankKills:0,retreats:0,recalls:0,missedSpells:0,blockedSpells:0,focus:0,returning:false};
+  return {role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000,shield:0,shieldUntil:0,controlledUntil:0,spellCounts:[0,0,0,0],healing:0,shielding:0,gear:[],zone:({top:"top",jungle:i?"redJungle":"blueJungle",mid:"mid",adc:"bot",sup:"bot"})[r],roams:0,gankKills:0,retreats:0,recalls:0,missedSpells:0,blockedSpells:0,focus:0,returning:false,towerDamageTaken:0,structureDamage:0};
  }));
  const champions=rows.map(side=>side.map(p=>C.get(p.champion)));
  const log=(m,t)=>events.push(`${m} min · ${t}`);
@@ -159,6 +159,68 @@ function match(s,x,rng){
  const zones=["top","mid","bot","blueJungle","redJungle","riverTop","riverBot","blueBase","redBase"];
  const adjacent={top:["riverTop","blueJungle","redJungle"],mid:["riverTop","riverBot","blueJungle","redJungle"],bot:["riverBot","blueJungle","redJungle"],blueJungle:["top","mid","bot","riverTop","riverBot","blueBase"],redJungle:["top","mid","bot","riverTop","riverBot","redBase"],riverTop:["top","mid","blueJungle","redJungle"],riverBot:["bot","mid","blueJungle","redJungle"],blueBase:["blueJungle"],redBase:["redJungle"]};
  const snapshots=[],wards=[{},{}];
+ const lanes=["top","mid","bot"];
+ // Each structure belongs to its defending team. Waves are aggregate troop counts.
+ const structures=[0,1].map(()=>({lanes:Object.fromEntries(lanes.map(z=>[z,{towers:[1100,1350,1550],inhibitor:1150,respawn:0}])),baseTowers:[1600,1600],nexus:2200}));
+ const waves=[0,1].map(()=>Object.fromEntries(lanes.map(z=>[z,0])));
+ const buffs=[0,1].map(()=>({baronUntil:0,heraldUntil:0,dragonStacks:0}));
+ const activeBuff=(i,m)=>buffs[i].baronUntil>m;
+ const maxHP=p=>1000+p.level*60;
+ function structureSummary(){return structures.map(q=>({lanes:Object.fromEntries(lanes.map(z=>[z,{towers:[...q.lanes[z].towers],inhibitor:q.lanes[z].inhibitor,respawn:q.lanes[z].respawn}])),baseTowers:[...q.baseTowers],nexus:q.nexus}))}
+ function waveStep(m){
+  for(let i=0;i<2;i++)for(const z of lanes){
+   const enemy=structures[1-i].lanes[z];
+   const n=12+(m%3===0?2:0)+(enemy.inhibitor===0?4:0);
+   waves[i][z]+=n;scores[i].minionsSpawned+=n;
+   if(waves[i][z]>36){scores[i].minionsLost+=waves[i][z]-36;waves[i][z]=36}
+  }
+  for(const z of lanes){
+   const clash=Math.min(waves[0][z],waves[1][z],7);
+   for(let i=0;i<2;i++){waves[i][z]-=clash;scores[i].minionsLost+=clash}
+  }
+ }
+ function siege(m,t){
+  // Lane towers must fall in order, then inhibitors, then the two Nexus towers.
+  for(let i=0;i<2;i++)for(const z of lanes){
+   const target=structures[1-i].lanes[z];
+   if(target.inhibitor===0&&target.respawn<=m){target.inhibitor=1150;target.respawn=0;log(m,"Inibidor restaurado · "+(i?"Azul":"Vermelho")+" "+z)}
+  }
+  const attackers=[0,1].map(i=>alive(i,t).filter(j=>!rows[i][j].returning&&!rows[i][j].zone.endsWith("Base")));
+  function strike(i,z,arr,defenders,holder,key){
+   if(!arr.length||!waves[i][z]||holder[key]<=0)return false;
+   const q=scores[i],b=buffs[i],def=defenders.length;
+   const wave=waves[i][z],strength=arr.reduce((v,j)=>{const p=rows[i][j];return v+95+p.level*8+itemPower(p,"attack")*3+tstat(i,j,"splitpush")*9},0);
+   const power=Math.round((strength+wave*17)*(activeBuff(i,m)?1.40:1)*(b.heraldUntil>m?1.32:1)*strat[i].push*random(.85,1.15)/(1+def*.39));
+   const hit=Math.min(holder[key],Math.max(0,power));holder[key]-=hit;q.structureDamage+=hit;
+   const share=Math.floor(hit/arr.length);arr.forEach((j,k)=>rows[i][j].structureDamage+=share+(k===0?hit-share*arr.length:0));
+   const loss=Math.min(waves[i][z],3+def*2+(holder[key]>0?3:0));waves[i][z]-=loss;q.minionsLost+=loss;
+   // Defensive tower fire is absorbed by a wave first; surviving splash is nonlethal in this abstraction.
+   if(wave<8&&arr.length&&holder[key]>0){
+    const p=rows[i][arr[0]],dmg=Math.min(Math.max(0,p.hp-1),Math.round(65+def*12));p.hp-=dmg;p.towerDamageTaken+=dmg
+   }
+   return holder[key]===0
+  }
+  if(m<6)return -1;
+  for(const z of lanes)for(let i=0;i<2;i++){
+   const arr=attackers[i].filter(j=>rows[i][j].zone===z);
+   const defenders=attackers[1-i].filter(j=>rows[1-i][j].zone===z);
+   const q=structures[1-i].lanes[z],k=q.towers.findIndex(hp=>hp>0);
+   if(k>=0){if(strike(i,z,arr,defenders,q.towers,k)){scores[i].towers++;award(i,500);log(m,"Torre "+(k+1)+" "+z+" · "+(i?"Vermelho":"Azul"))}}
+   else if(q.inhibitor>0&&strike(i,z,arr,defenders,q,"inhibitor")){q.respawn=m+5;scores[i].inhibitors++;award(i,150);log(m,"Inibidor "+z+" · "+(i?"Vermelho":"Azul"))}
+  }
+  // Base attack requires at least one currently down inhibitor and its lane wave.
+  if(m>=18)for(const i of (m%2?[0,1]:[1,0])){
+   const target=structures[1-i],z=lanes.filter(z=>target.lanes[z].inhibitor===0&&waves[i][z]>0).sort((a,b)=>waves[i][b]-waves[i][a])[0];if(!z)continue;
+   const arr=attackers[i].filter(j=>rows[i][j].zone===z||near(rows[i][j].zone,z));
+   const def=attackers[1-i].filter(j=>near(rows[1-i][j].zone,z));
+   if(arr.length<2)continue;
+   const k=target.baseTowers.findIndex(hp=>hp>0);
+   if(k>=0){if(strike(i,z,arr,def,target.baseTowers,k)){scores[i].towers++;award(i,500);log(m,"Torre do Nexus · "+(i?"Vermelho":"Azul"))}}
+   else if(strike(i,z,arr,def,target,"nexus"))return i;
+  }
+  return -1
+ }
+
  const home=i=>i?"redBase":"blueBase",jungle=i=>i?"redJungle":"blueJungle";
  const near=(a,b)=>a===b||(adjacent[a]||[]).includes(b);
  const move=(i,p,goal)=>{if(p.zone===goal)return;const q=[[p.zone]],seen=new Set([p.zone]);while(q.length){const path=q.shift(),z=path.at(-1);if(z===goal){p.zone=path[1];p.roams++;scores[i].rotations++;return}for(const n of adjacent[z]||[])if(!seen.has(n)){seen.add(n);q.push([...path,n])}}};
@@ -180,7 +242,7 @@ function match(s,x,rng){
     if(p.hp<Math.max(240,(1000+p.level*60)*.24)&&m>3||p.returning){goal=home(i);if(!p.returning){p.returning=true;p.retreats++;scores[i].retreats++}}
     else if(p.role!=="jungle"&&obj&&m>=5&&rng()<(tactic==="objectives"?.74:p.role==="sup"?.66:m>=15?.54:.24))goal=obj;
     else if(p.role==="sup"&&m>=7&&rng()<.30)goal="mid";
-    else if(m>=15&&p.role!=="jungle"&&tactic!=="split"&&rng()<.32)goal="mid";
+    else if(m>=15&&p.role!=="jungle"&&tactic!=="split"&&rng()<.40){const target=structures[1-i].lanes;goal=lanes.slice().sort((a,b)=>(target[a].towers.reduce((n,h)=>n+h,0)+target[a].inhibitor)-(target[b].towers.reduce((n,h)=>n+h,0)+target[b].inhibitor))[0]}
     move(i,p,goal);
     if(p.zone===home(i)&&p.ready<=t){p.hp=1000+p.level*60;if(p.returning){p.recalls++;scores[i].recalls++;p.returning=false}purchase(p)}
    }
@@ -190,7 +252,7 @@ function match(s,x,rng){
    if(jg.ready<=t&&invade&&jg.zone===jungle(1-i)){scores[i].invasions++;money(i,1,65);if(rng()<.35)log(m,"Invasão · "+(i?"Vermelho":"Azul"))}
   }
  }
- function snap(m,t){snapshots.push({minute:m,blue:scores[0].gold,red:scores[1].gold,kills:[scores[0].kills,scores[1].kills],towers:[scores[0].towers,scores[1].towers],positions:rows.map(side=>side.map(p=>({role:p.role,zone:p.zone,hp:Math.max(0,Math.round(p.hp)),alive:p.ready<=t})))})}
+ function snap(m,t){snapshots.push({minute:m,blue:scores[0].gold,red:scores[1].gold,kills:[scores[0].kills,scores[1].kills],towers:[scores[0].towers,scores[1].towers],positions:rows.map(side=>side.map(p=>({role:p.role,zone:p.zone,hp:Math.max(0,Math.round(p.hp)),alive:p.ready<=t}))),structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x}))})}
 
  const gear=[{name:"Botas",cost:300,attack:0,defense:1},{name:"Componente",cost:850,attack:2,defense:1},{name:"Item principal",cost:2400,attack:6,defense:3},{name:"Item avançado",cost:2900,attack:7,defense:5},{name:"Item final",cost:3100,attack:8,defense:6},{name:"Item situacional",cost:2500,attack:5,defense:5}];
  function purchase(p){const build=buildAt(C.get(p.champion),p.role);const named=build[p.items.length];const generic=gear[p.items.length];const item=build.length?(named?{...generic,...named}:null):generic;if(item&&p.gold-p.spent>=item.cost){p.items.push(item.name);p.gear.push(item);p.spent+=item.cost}}
@@ -221,7 +283,7 @@ function match(s,x,rng){
    }
   }
   const defense=1+(tstat(other,def,"frontline")*3+itemPower(d,"defense")*2+d.level*2)/100;
-  damage=Math.round(damage*random(.78,1.22)/defense);
+  damage=Math.round(damage*random(.78,1.22)/defense*(1+buffs[side].dragonStacks*.035)*(activeBuff(side,m)?1.12:1));
   const hit=(q,amount)=>{const absorbed=d.shieldUntil>=t?Math.min(d.shield,amount):0;d.shield=Math.max(0,d.shield-absorbed);const actual=Math.max(0,Math.min(Math.max(0,d.hp),amount-absorbed));q.damage+=actual;d.damageTaken+=actual;d.hp-=actual;return actual};
   let finisher=atk;const firstHit=hit(a,damage);
   // Teammate contributions during a skirmish; assist eligibility follows actual contributions.
@@ -236,17 +298,17 @@ function match(s,x,rng){
    if(kind==="teamfight"&&rng()<.25)log(m,`Luta · ${killer.name} elimina ${d.name}`);
   }
  }
- function objective(m,t,type,amount){const z=type==="dragons"?"riverBot":"riverTop";const local=i=>alive(i,t).filter(j=>near(rows[i][j].zone,z)&&!rows[i][j].zone.endsWith("Base")).length;const a=local(0),b=local(1);if(!a&&!b)return false;if(a&&b){scores[0].contests++;scores[1].contests++}let p=pressure(m,(x.a.objective-x.b.objective)*.10+(a-b)*.25+((wards[0][z]>m?1:0)-(wards[1][z]>m?1:0))*.25+Math.log(strat[0].objective)*.5);const i=!b?0:!a?1:rng()<p?0:1;scores[i][type]++;award(i,amount);log(m,`${{dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type]} · ${i?"Vermelho":"Azul"}`);return true}
+ function objective(m,t,type,amount){const z=type==="dragons"?"riverBot":"riverTop";const local=i=>alive(i,t).filter(j=>near(rows[i][j].zone,z)&&!rows[i][j].zone.endsWith("Base")).length;const a=local(0),b=local(1);if(!a&&!b)return false;if(a&&b){scores[0].contests++;scores[1].contests++}let p=pressure(m,(x.a.objective-x.b.objective)*.10+(a-b)*.25+((wards[0][z]>m?1:0)-(wards[1][z]>m?1:0))*.25+Math.log(strat[0].objective)*.5);const i=!b?0:!a?1:rng()<p?0:1;scores[i][type]++;if(type==="dragons")buffs[i].dragonStacks++;else if(type==="barons")buffs[i].baronUntil=m+4;else if(type==="heralds")buffs[i].heraldUntil=m+3;award(i,amount);log(m,`${{dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type]} · ${i?"Vermelho":"Azul"}`);return true}
  let win=-1,minutes=60,lastDragon=0,lastBaron=0;
  for(let m=1;m<=60;m++){
-  let t=m*60;
+  let t=m*60;waveStep(m);
   for(let i=0;i<2;i++)for(let j=0;j<5;j++){
    let p=rows[i][j],c=champions[i][j];if(p.ready<=t&&p.hp<=0)p.hp=1000+p.level*60;
    let base=p.role==="sup"?1.5:p.role==="jungle"?5.5:6.8;
    let lane=laneEdge(c,champions[1-i][j],p.role);
    let n=cap(Math.round(base+(p.rating-70)*.05+lane*.25+random(-1.6,1.6)),0,11);
    if(p.ready>t||p.zone.endsWith("Base")||p.returning)n=0;else if(p.role!=="jungle"&&p.zone!==laneFor(p.role))n=Math.floor(n*.45);
-   p.cs+=n;money(i,j,115+n*20);
+   if(p.role!=="jungle"&&["top","mid","bot"].includes(p.zone)){n=Math.min(n,waves[1-i][p.zone]);waves[1-i][p.zone]-=n;scores[1-i].minionsLost+=n}p.cs+=n;money(i,j,115+n*20);
    p.xp+=(p.ready>t?0:Math.round((p.returning?.45:1)*(100+n*48)));p.level=cap(1+Math.floor(p.xp/560),1,18);
    if(m%3===0&&p.ready<=t)purchase(p);
    if(p.ready<=t){p.hp=Math.min(1000+p.level*60,p.hp+140+tstat(i,j,"sustain")*20);if(rng()<(.25+(p.role==="sup"?.46:p.role==="jungle"?.15:0))*strat[i].vision){p.wards++;scores[i].vision++;wards[i][p.zone]=m+2}}
@@ -256,22 +318,18 @@ function match(s,x,rng){
   if(m>=5&&m-lastDragon>=5&&scores.every(q=>q.dragons<4)&&rng()<.66&&objective(m,t+55,"dragons",350))lastDragon=m;
   if(m===15)objective(m,t+55,"heralds",450);
   if(m>=20&&m-lastBaron>=6&&rng()<.35&&objective(m,t+55,"barons",1250))lastBaron=m;
-  if(m>=10&&rng()<(m<20?.5:.85)){
-   const p=pressure(m,Math.log(strat[0].push)*.45),i=rng()<p?0:1,q=scores[i];
-   if(q.towers<11&&alive(i,t+55).length>=2){q.towers++;award(i,500);if(q.towers===1||q.towers===6||q.towers===9)log(m,`Torre ${q.towers} · ${i?"Vermelho":"Azul"}`)}
-   if(q.towers>=8&&q.inhibitors<3&&rng()<.38){q.inhibitors++;log(m,`Inibidor · ${i?"Vermelho":"Azul"}`)}
-  }
+  const siegeWinner=siege(m,t+55);
   snap(m,t+55);
   if(m%5===0)timeline.push({minute:m,blue:scores[0].gold,red:scores[1].gold});
-  if(m>=24){const candidates=[0,1].filter(i=>scores[i].towers>=9&&scores[i].inhibitors>=1&&alive(i,t+55).length>=2);
-   if(candidates.length&&rng()<.48){win=candidates.length===2?(rng()<pressure(m)?0:1):candidates[0];minutes=m;break}}
+  if(siegeWinner>=0){win=siegeWinner;minutes=m;break}
+
  }
  const capped=win<0;if(capped)win=rng()<pressure(60)?0:1;
  log(minutes,capped?`Limite de simulação · desempate ${win?"vermelho":"azul"}`:`Nexus ${win?"azul":"vermelho"} destruído`);
  if(timeline.at(-1)?.minute!==minutes)timeline.push({minute:minutes,blue:scores[0].gold,red:scores[1].gold});
  const mvp=rows[win].reduce((a,b)=>a.kills*3+a.assists-a.deaths+a.damage/250>b.kills*3+b.assists-b.deaths+b.damage/250?a:b).name;
  const clean=rows.map(side=>side.map(({ready,cd,hp,rating,xp,gear,shield,shieldUntil,controlledUntil,returning,...p})=>p));
- return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:5,reference:E.referenceSummary(),snapshots}};
+ return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:6,reference:E.referenceSummary(),snapshots,structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x}))}};
 }
   E.simulate=function(s,card=false,rng=Math.random){
     if(card)return oldSim(s,true);

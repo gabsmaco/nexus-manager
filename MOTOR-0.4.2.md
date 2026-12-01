@@ -329,3 +329,56 @@ Seleção de alvos por vulnerabilidade, distância, proteção e papel, recuo pe
     "avgMinutes": 30.32
   }
 }. O acervo tático usado no teste é sintético. Sem teste visual, sem publicação em produção.
+
+## Sexta etapa — ondas, estruturas e buffs
+
+Ondas agregadas por rota, consumo por farm e cerco; HP persistente de 11 torres, 3 inibidores com retorno após cinco minutos, e Nexus por lado. A destruição respeita a ordem da rota e exige inibidor aberto para atacar a base; vitória pelo HP zerado, salvo desempate explícito aos 60 minutos. Buffs próprios aproximados de dragão, Barão e Arauto, e dano defensivo não letal quando a onda é pequena. Estatísticas e replay mostram HP e ondas. Não são atributos oficiais; tropas não têm posições individuais e não há dano de torre letal ou buff específico por elemento. Testes em memória, acervo sintético no terceiro grupo: {
+  "demo": {
+    "games": 30,
+    "wins": 16,
+    "kills": 1119,
+    "minutes": 1061,
+    "capped": 0,
+    "towers": 452,
+    "inhibitors": 94,
+    "barons": 71,
+    "dragonStacks": 159,
+    "structureDamage": 855232,
+    "minionsSpawned": 81820,
+    "towerDamage": 48235,
+    "avgKills": 37.3,
+    "avgMinutes": 35.37
+  },
+  "real": {
+    "games": 100,
+    "wins": 65,
+    "kills": 3781,
+    "minutes": 3279,
+    "capped": 0,
+    "towers": 1345,
+    "inhibitors": 284,
+    "barons": 197,
+    "dragonStacks": 490,
+    "structureDamage": 2588166,
+    "minionsSpawned": 252220,
+    "towerDamage": 146573,
+    "avgKills": 37.81,
+    "avgMinutes": 32.79
+  },
+  "referenceFixture": {
+    "games": 60,
+    "wins": 39,
+    "kills": 1711,
+    "minutes": 2099,
+    "capped": 0,
+    "towers": 846,
+    "inhibitors": 188,
+    "barons": 139,
+    "dragonStacks": 305,
+    "structureDamage": 1630330,
+    "minionsSpawned": 161716,
+    "towerDamage": 100831,
+    "avgKills": 28.52,
+    "avgMinutes": 34.98
+  }
+}.

@@ -18,8 +18,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate Python and collect a bounded batch
         run: |
+          node --check app.js
+          node --check leaguepedia-adapter.js
+          node tests/leaguepedia.test.mjs
           python3 -m py_compile sync_leaguepedia.py
-          python3 sync_leaguepedia.py --limit 5 --write
+          python3 sync_leaguepedia.py --limit 15 --write
       - name: Commit verified snapshot only
         run: |
           git diff --quiet -- leaguepedia-data.js && exit 0

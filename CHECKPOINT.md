@@ -32,3 +32,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - CI 46658025328: identidade, atributos e draft aprovados; teste integrado falhou (3 titulares da paiN, esperava 5). Base real confirma Boal, Namiru, Ceos e técnico Sarkis; não inventar escalações nem substituir a base histórica.
 - Ajustado teste para preencher vagas com E.autoLine, verificar agentes livres, propriedade, contrato e saldo, antes de exigir cinco titulares. Nenhuma mudança na base ou produção. Regressão nova ainda pendente.
 - Próximo: verificar CI, investigar demais falhas antes de playoffs. Coleta Cargo segue pausada. Logos e navegador não homologados.
+
+## Ciclo manual — 2026-12-01 11:15 America/Bahia
+- CI 46662134074 aprovado no b5e4478. Regressão integrada de partidas, saves e tabela confirmada.
+- Implementados playoffs regionais simulados: top 4 com semifinais BO3 e final BO5 (top 2 se menos de 4 equipes), classificação regular separada, resultados IA, campeão, arquivo de temporadas e preservação de saves antigos encerrados. Interface e testes ampliados; nova regressão ainda não confirmada.
+- Próximo: verificar CI e corrigir falhas; testar Fearless em BO5, mercado IA, patrocínios e navegador. Coleta Cargo pausada. Produção intacta.

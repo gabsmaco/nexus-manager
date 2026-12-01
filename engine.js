@@ -489,18 +489,49 @@ function match(s,x,rng){
   const region=T[s.team]?.region,eligible=D.teams.filter(t=>t.id!==s.team&&t.region===region&&R.every(r=>D.players.some(p=>p.team===t.id&&p.role===r))).sort((a,b)=>a.name.localeCompare(b.name));
   const ids=[s.team,...eligible.slice(0,7).map(t=>t.id)];
   if(ids.length<2){const fallback=D.teams.filter(t=>t.id!==s.team&&R.every(r=>D.players.some(p=>p.team===t.id&&p.role===r)));if(fallback.length)ids.push(fallback[0].id)}
-  return {version:1,number,region:region||"Mista",teams:ids,round:0,rounds:schedule(ids),table:Object.fromEntries(ids.map(id=>[id,{wins:0,losses:0}])),results:[],finished:false,archives:[]};
+  return {version:1,number,region:region||"Mista",teams:ids,round:0,rounds:schedule(ids),table:Object.fromEntries(ids.map(id=>[id,{wins:0,losses:0}])),results:[],finished:false,phase:"regular",playoffs:null,archives:[]};
  }
  function ensure(s){migrate(s);if(!s.season||s.season.version!==1||!Array.isArray(s.season.teams)||!s.season.teams.includes(s.team)||!Array.isArray(s.season.rounds)||!s.season.table)s.season=make(s,1);return s.season}
  function record(q,a,b,winner){const loser=winner===a?b:a;q.table[winner].wins++;q.table[loser].losses++;q.results.push({round:q.round+1,a,b,winner})}
  function ai(s,q,a,b,rng){const p=1/(1+Math.exp(-(rosterPower(s,a)-rosterPower(s,b))/8));record(q,a,b,rng()<p?a:b)}
- function advanceBye(s,q,rng){while(q.round<q.rounds.length&&!q.rounds[q.round].some(pair=>pair.includes(s.team))){for(const [a,b] of q.rounds[q.round])ai(s,q,a,b,rng);q.round++}if(q.round>=q.rounds.length)q.finished=true}
- E.seasonInfo=function(s){const q=ensure(s);return {number:q.number,region:q.region,round:q.round+1,total:q.rounds.length,finished:q.finished,standings:q.teams.map(id=>({id,...q.table[id]})).sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.id.localeCompare(b.id)),results:q.results.slice(),archives:q.archives||[],remaining:q.rounds.slice(q.round).flatMap((pairs,i)=>pairs.filter(p=>p.includes(s.team)).map(p=>({round:q.round+i+1,opponent:p.find(id=>id!==s.team)})))}};
+ function advanceBye(s,q,rng){while(q.round<q.rounds.length&&!q.rounds[q.round].some(pair=>pair.includes(s.team))){for(const [a,b] of q.rounds[q.round])ai(s,q,a,b,rng);q.round++}if(q.round>=q.rounds.length)startPlayoffs(s,q,rng)}
+ function standings(q){return q.teams.map(id=>({id,...q.table[id]})).sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.id.localeCompare(b.id))}
+ function series(a,b,stage){return {a,b,stage,bestOf:stage==="final"?5:3,scoreA:0,scoreB:0,winner:null}}
+ function winGame(m,id){if(m.winner||![m.a,m.b].includes(id))throw Error("Invalid playoff result");if(id===m.a)m.scoreA++;else m.scoreB++;if(Math.max(m.scoreA,m.scoreB)>m.bestOf/2)m.winner=id}
+ function settle(s,q,rng){
+  const p=q.playoffs;
+  for(const m of p.series){if(m.winner||[m.a,m.b].includes(s.team))continue;
+   const chance=1/(1+Math.exp(-(rosterPower(s,m.a)-rosterPower(s,m.b))/8));
+   while(!m.winner)winGame(m,rng()<chance?m.a:m.b);
+  }
+  if(p.series.some(m=>!m.winner))return;
+  if(p.stage==="semifinal"){const [a,b]=p.series.map(m=>m.winner);p.stage="final";p.series.push(series(a,b,"final"));settle(s,q,rng);return}
+  p.champion=p.series.find(m=>m.stage==="final").winner;q.phase="finished";q.finished=true;
+ }
+ function startPlayoffs(s,q,rng){
+  if(q.phase==="playoffs"||q.finished)return;
+  const ranked=standings(q).map(x=>x.id);
+  if(ranked.length<2){q.finished=true;q.phase="finished";return}
+  const top=ranked.slice(0,ranked.length>=4?4:2);
+  q.phase="playoffs";q.playoffs={stage:top.length===4?"semifinal":"final",qualified:top,series:top.length===4?[series(top[0],top[3],"semifinal"),series(top[1],top[2],"semifinal")]:[series(top[0],top[1],"final")],champion:null};
+  // Fearless eligibility is series-local in the playoffs.
+  s.used=[];s.draft={};s.bans=[];settle(s,q,rng)
+ }
+ function activeSeries(s,q){return q.playoffs?.series.find(m=>!m.winner&&[m.a,m.b].includes(s.team))}
+ E.seasonInfo=function(s){const q=ensure(s);return {phase:q.phase||(q.finished?"finished":"regular"),playoffs:q.playoffs||null,number:q.number,region:q.region,round:Math.min(q.round+1,q.rounds.length),total:q.rounds.length,finished:q.finished,standings:standings(q),results:q.results.slice(),archives:q.archives||[],remaining:q.rounds.slice(q.round).flatMap((pairs,i)=>pairs.filter(p=>p.includes(s.team)).map(p=>({round:q.round+i+1,opponent:p.find(id=>id!==s.team)})))}};
  E.initial=function(id){const s=initial(id);ensure(s);return s};
- E.next=function(s){const q=ensure(s);const pair=q.rounds.slice(q.round).flatMap(row=>row.filter(p=>p.includes(s.team)))[0];const id=pair?.find(id=>id!==s.team);return id?T[id]:next(s)};
+ E.next=function(s){const q=ensure(s);const m=activeSeries(s,q);if(m)return T[m.a===s.team?m.b:m.a];const pair=q.rounds.slice(q.round).flatMap(row=>row.filter(p=>p.includes(s.team)))[0];const id=pair?.find(id=>id!==s.team);return id?T[id]:next(s)};
  E.simulate=function(s,card=false,rng=Math.random){
   if(card)return simulate(s,true,rng);
-  const q=ensure(s);if(q.finished)return {error:"Temporada regular encerrada. Inicie a próxima temporada na aba Temporada."};
+  const q=ensure(s);if(q.finished)return {error:"Temporada encerrada. Inicie a próxima temporada na aba Temporada."};
+  if(q.phase==="playoffs"){
+   const m=activeSeries(s,q);if(!m)return {error:"Não há série pendente."};
+   const op=m.a===s.team?m.b:m.a,priorUsed=[...(s.used||[])],picks=Object.values(s.draft||{});
+   const result=simulate(s,false,rng);if(result.error)return result;
+   if(s.fearless)s.used=[...new Set([...priorUsed,...picks,...Object.values(result.report?.enemyDraft||{})])];
+   winGame(m,result.win?s.team:op);result.season=q.number;result.stage=m.stage;result.seriesScore=[m.scoreA,m.scoreB];
+   if(m.winner){s.used=[];s.draft={};s.bans=[];settle(s,q,rng)}return result;
+  }
   const pair=q.rounds.slice(q.round).flatMap(row=>row.filter(p=>p.includes(s.team)))[0];
   if(!pair)return {error:"Calendário sem partida válida."};
   const [a,b]=pair,op=pair.find(id=>id!==s.team);
@@ -513,7 +544,7 @@ function match(s,x,rng){
  };
  E.newSeason=function(s){const q=ensure(s);if(!q.finished)return "Conclua a temporada atual.";
   const final=E.seasonInfo(s).standings;
-  const a=[...(q.archives||[]),{number:q.number,standings:final}].slice(-12);
+  const a=[...(q.archives||[]),{number:q.number,standings:final,champion:q.playoffs?.champion||null,playoffs:q.playoffs||null}].slice(-12);
   s.season=make(s,q.number+1);s.season.archives=a;s.draft={};s.bans=[];s.used=[];return ""
  };
 })(typeof window==='undefined'?globalThis:window);

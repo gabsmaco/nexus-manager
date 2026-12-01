@@ -47,14 +47,14 @@ for(const real of [false,true]){
  checkGame(E,a,ra,opponent);assert.equal(JSON.stringify(ra),JSON.stringify(rb));
  count++;
  let state=JSON.parse(JSON.stringify(a));
- const max=real?2:32;
+ const max=real?2:48;
  for(let i=1;i<max&&!E.seasonInfo(state).finished;i++){
    assert.ok(E.draft(state));const op=E.next(state).id;
-   const result=E.simulate(state,false,seed(700+i));checkGame(E,state,result,op);count++;
+   const prior=E.seasonInfo(state),result=E.simulate(state,false,seed(700+i));checkGame(E,state,result,op);if(prior.phase==="playoffs"){assert.equal(JSON.stringify(E.seasonInfo(state).standings),JSON.stringify(prior.standings));assert.ok(result.stage);assert.ok(result.seriesScore);}count++;
    state=JSON.parse(JSON.stringify(state));
  }
  const q=E.seasonInfo(state),w=q.standings.reduce((n,x)=>n+x.wins,0),l=q.standings.reduce((n,x)=>n+x.losses,0);
  assert.equal(w,l);assert.equal(w,q.results.length);
- if(!real){assert.ok(q.finished,'demo season must finish');const roster=JSON.stringify(state.roster),cash=state.money;assert.equal(E.newSeason(state),'');assert.equal(JSON.stringify(state.roster),roster);assert.equal(state.money,cash);assert.equal(E.seasonInfo(state).number,2);}
+ if(!real){assert.ok(q.finished,'demo season must finish');assert.ok(q.playoffs?.champion,'playoff champion required');assert.ok(q.playoffs.qualified.includes(q.playoffs.champion));for(const m of q.playoffs.series){assert.ok(m.winner);assert.equal(Math.max(m.scoreA,m.scoreB),Math.floor(m.bestOf/2)+1);assert.ok(Math.min(m.scoreA,m.scoreB)<Math.floor(m.bestOf/2)+1);}const roster=JSON.stringify(state.roster),cash=state.money;assert.equal(E.newSeason(state),'');assert.equal(JSON.stringify(state.roster),roster);assert.equal(state.money,cash);assert.equal(E.seasonInfo(state).number,2);}
 }
 console.log('NEXUS: '+count+' partidas completas, determinismo, save JSON e tabela verificados');

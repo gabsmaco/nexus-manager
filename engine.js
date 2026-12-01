@@ -25,6 +25,80 @@ g.NexusEngine={D,R,P,T,rating,initial,player,lineup,assign,swap,price,sign,autoL
   "use strict";
   const E=g.NexusEngine,{D,R}=E, oldSim=E.simulate, oldForecast=E.forecast;
   const C=new Map(D.champions.map(c=>[c.key,c]));
+  // Optional user-owned local reference data. Never execute imported content.
+  let reference=null;
+  const sourceRole=r=>r==="sup"?"support":r;
+  const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+  const validNum=(v,lo,hi)=>typeof v==="number"&&Number.isFinite(v)&&v>=lo&&v<=hi;
+  const boundedString=(v,n)=>typeof v==="string"&&v.length>0&&v.length<=n;
+  const refFor=c=>reference?.champions?.get(c?.name)||reference?.champions?.get(c?.key);
+  E.setReferenceData=function(data){
+    if(data===null){reference=null;return E.referenceSummary()}
+    if(!obj(data)||!obj(data.champions?.champions)||!obj(data.kits?.kits)||!obj(data.items?.items))throw Error("Acervo incompleto: champions.json, kits.json e items.json");
+    const ch=new Map(),kits=new Map(),items=new Map(),matchups=new Map(),pairs=new Map();
+    for(const [name,v] of Object.entries(data.items.items).slice(0,4000)){
+      if(!/^\d{1,8}$/.test(name)||!Array.isArray(v)||!boundedString(v[0],100)||!validNum(v[1],1,10000))continue;
+      items.set(name,{name:v[0],cost:Math.round(v[1])});
+    }
+    for(const [name,c] of Object.entries(data.champions.champions).slice(0,500)){
+      if(!boundedString(name,100)||!obj(c)||!obj(c.roles))continue;
+      const roles=new Map();
+      for(const [r,v] of Object.entries(c.roles)){
+        if(!["top","jungle","mid","adc","support"].includes(r)||!obj(v))continue;
+        const build=v.build||{},ids=[build.boots,...(Array.isArray(build.core)?build.core.slice(0,3):[]),...(Array.isArray(build.late)?build.late.slice(0,3):[])].map(String).filter(id=>items.has(id));
+        const scale=Array.isArray(v.scale)&&v.scale.length===5&&v.scale.every(x=>validNum(x,0,1))?v.scale.slice():null;
+        roles.set(r,{build:[...new Set(ids)].slice(0,6),scale});
+      }
+      ch.set(name,{roles});
+    }
+    for(const [name,v] of Object.entries(data.kits.kits).slice(0,500)){
+      if(!boundedString(name,100)||!Array.isArray(v))continue;
+      const slots=new Map();
+      for(const a of v.slice(0,4)){
+        if(!obj(a)||!["Q","W","E","R"].includes(a.k)||!validNum(a.cd,.1,600)||!validNum(a.rng,0,30000)||!boundedString(a.n,120)||!["cc","aoe","shot","shield","dash","buff","global"].includes(a.t))continue;
+        slots.set(a.k,{name:a.n,cd:Math.max(1,a.cd),range:a.rng,type:a.t});
+      }
+      if(slots.size)kits.set(name,slots);
+    }
+    const putPairs=(src,dst,allowed)=>{
+      if(!obj(src))return;
+      for(const [r,table] of Object.entries(src)){
+        if(!allowed.includes(r)||!obj(table))continue;
+        for(const [a,vs] of Object.entries(table).slice(0,500)){
+          if(!ch.has(a)||!obj(vs))continue;
+          for(const [b,v] of Object.entries(vs).slice(0,500)){
+            if(!ch.has(b)||!Array.isArray(v)||!validNum(v[0],1,10000000)||!validNum(v[1],0,1))continue;
+            dst.set(JSON.stringify([r,a,b]),{n:v[0],wr:v[1]});
+          }
+        }
+      }
+    };
+    putPairs(data.champions.matchups,matchups,["top","jungle","mid","adc","support"]);
+    putPairs(data.champions.synergy,pairs,["adc|support","jungle|mid","jungle|top","jungle|support","mid|support"]);
+    if(!ch.size||!kits.size||!items.size)throw Error("Não há registros válidos nos três arquivos.");
+    reference={champions:ch,kits,items,matchups,pairs,patch:boundedString(data.champions.patch,32)?data.champions.patch:"não informado"};
+    return E.referenceSummary()
+  };
+  E.referenceSummary=()=>reference?{active:true,patch:reference.patch,champions:reference.champions.size,kits:reference.kits.size,items:reference.items.size,matchups:reference.matchups.size,synergies:reference.pairs.size}:{active:false};
+  const shrink=row=>row?(row.wr-.5)*row.n/(row.n+200):0;
+  function historicalEdge(a,b,r){
+    if(!reference||!a||!b||!r)return 0;
+    const role=sourceRole(r),direct=reference.matchups.get(JSON.stringify([role,a.name,b.name])),reverse=reference.matchups.get(JSON.stringify([role,b.name,a.name]));
+    return direct&&reverse?(shrink(direct)-shrink(reverse))/2:direct?shrink(direct):-shrink(reverse);
+  }
+  function historicalPair(a,b,ra,rb){
+    if(!reference||!a||!b)return 0;
+    ra=sourceRole(ra);rb=sourceRole(rb);
+    const direct=reference.pairs.get(JSON.stringify([ra+"|"+rb,a.name,b.name]));
+    const reverse=reference.pairs.get(JSON.stringify([rb+"|"+ra,b.name,a.name]));
+    return shrink(direct||reverse);
+  }
+  function scaleAt(c,r,m){const a=refFor(c)?.roles.get(sourceRole(r))?.scale;return a? (a[Math.min(4,Math.floor(m/9))]-.5):0}
+  function skillAt(c,k){
+    return reference?.kits.get(c?.name)?.get(["Q","W","E","R"][k])||null
+  }
+  function buildAt(c,r){const ids=refFor(c)?.roles.get(sourceRole(r))?.build||[];return ids.map(id=>reference.items.get(id)).filter(Boolean)}
+
   const cap=(x,a,b)=>Math.max(a,Math.min(b,x)), mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
   const trait=(c,k)=>Number(c?.traits?.[k])||0;
   const sig=x=>1/(1+Math.exp(-x));
@@ -32,11 +106,11 @@ g.NexusEngine={D,R,P,T,rating,initial,player,lineup,assign,swap,price,sign,autoL
   const enemyTeam=s=>E.next(s);
   function enemyPlayers(s){const op=enemyTeam(s);return Object.fromEntries(R.map(r=>{const p=D.players.filter(x=>x.team===op?.id&&x.role===r).sort((a,b)=>E.rating(b)-E.rating(a))[0];return [r,p?{...p,overall:E.rating(p)}:{id:`ai-${r}`,name:"Reserva IA",role:r,overall:65,pool:[]}]}))}
   function synergy(c,other){return (trait(c,"engage")*trait(other,"burst")+trait(c,"peel")*trait(other,"dps")+trait(c,"cc")*trait(other,"poke"))/120}
-  function laneEdge(a,b){if(!a||!b)return 0;return cap((trait(a,"poke")+trait(a,"sustain")+trait(a,"burst")+trait(a,"waveclear")-trait(b,"poke")-trait(b,"sustain")-trait(b,"burst")-trait(b,"waveclear"))/8,-3,3)}
+  function laneEdge(a,b,r){if(!a||!b)return 0;return cap(historicalEdge(a,b,r)*12+(trait(a,"poke")+trait(a,"sustain")+trait(a,"burst")+trait(a,"waveclear")-trait(b,"poke")-trait(b,"sustain")-trait(b,"burst")-trait(b,"waveclear"))/8,-3,3)}
   function choose(players,excluded,against={},fixed={}){
     const out={...fixed},taken=new Set([...excluded,...Object.values(fixed)]), todo=R.filter(r=>!out[r]);
     // Most constrained role first; backtracking ensures legal flex assignments.
-    const options=r=>D.champions.filter(c=>c.roles.includes(r)&&!taken.has(c.key)).map(c=>({c,score:familiarity(players[r],c)+laneEdge(c,C.get(against[r]))+mean(Object.values(out).map(k=>synergy(c,C.get(k))))+0.14*(trait(c,"engage")+trait(c,"dps"))+(Object.values(out).length&&Object.values(out).every(k=>C.get(k)?.dmg===c.dmg)?-.5:0)})).sort((a,b)=>b.score-a.score||a.c.key.localeCompare(b.c.key));
+    const options=r=>D.champions.filter(c=>c.roles.includes(r)&&!taken.has(c.key)).map(c=>({c,score:familiarity(players[r],c)+laneEdge(c,C.get(against[r]),r)+mean(Object.entries(out).map(([otherRole,k])=>synergy(c,C.get(k))+historicalPair(c,C.get(k),r,otherRole)*10))+0.14*(trait(c,"engage")+trait(c,"dps"))+(Object.values(out).length&&Object.values(out).every(k=>C.get(k)?.dmg===c.dmg)?-.5:0)})).sort((a,b)=>b.score-a.score||a.c.key.localeCompare(b.c.key));
     function search(left){if(!left.length)return true;const r=[...left].sort((a,b)=>options(a).length-options(b).length)[0];for(const {c} of options(r)){out[r]=c.key;taken.add(c.key);if(search(left.filter(x=>x!==r)))return true;taken.delete(c.key);delete out[r]}return false}
     return search(todo)?out:null;
   }
@@ -53,7 +127,7 @@ g.NexusEngine={D,R,P,T,rating,initial,player,lineup,assign,swap,price,sign,autoL
     const power=mean(R.map(r=>Number(players[r]?.overall)||65));
     const comfort=mean(R.map(r=>C.has(picks[r])?familiarity(players[r],C.get(picks[r])):0));
     const mix=cs.some(c=>c.dmg==="AP")&&cs.some(c=>c.dmg==="AD");
-    const pair=mean(cs.flatMap((a,i)=>cs.filter((_,j)=>j!==i).map(b=>synergy(a,b))));
+    const pair=mean(R.flatMap(r=>R.filter(q=>q!==r&&C.has(picks[r])&&C.has(picks[q])).map(q=>synergy(C.get(picks[r]),C.get(picks[q]))+historicalPair(C.get(picks[r]),C.get(picks[q]),r,q)*10)));
     return {power,comfort,mix,pair,early:(t("poke")+t("burst")+t("waveclear"))/3,mid:(t("engage")+t("cc")+t("mobility"))/3,late:(t("dps")+t("peel")+t("frontline"))/3,objective:(t("dps")+t("sustain")+t("cc"))/3};
   }
   function context(s){
@@ -72,7 +146,7 @@ function match(s,x,rng){
  const roles=R;
  const rows=teams.map((ps,i)=>roles.map(r=>{
   const c=C.get(picks[i][r]),p=ps[r];
-  return {role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000};
+  return {role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000,shield:0,shieldUntil:0,controlledUntil:0,spellCounts:[0,0,0,0],healing:0,shielding:0,gear:[]};
  }));
  const champions=rows.map(side=>side.map(p=>C.get(p.champion)));
  const log=(m,t)=>events.push(`${m} min · ${t}`);
@@ -83,14 +157,14 @@ function match(s,x,rng){
  const sample=(arr,w)=>{if(!arr.length)return null;let weights=arr.map(j=>Math.max(.01,w(j))),r=rng()*weights.reduce((a,b)=>a+b,0);for(let k=0;k<arr.length;k++){r-=weights[k];if(r<=0)return arr[k]}return arr[arr.length-1]};
  const tstat=(i,j,k)=>trait(champions[i][j],k);
  const gear=[{name:"Botas",cost:300,attack:0,defense:1},{name:"Componente",cost:850,attack:2,defense:1},{name:"Item principal",cost:2400,attack:6,defense:3},{name:"Item avançado",cost:2900,attack:7,defense:5},{name:"Item final",cost:3100,attack:8,defense:6},{name:"Item situacional",cost:2500,attack:5,defense:5}];
- function purchase(p){const item=gear[p.items.length];if(item&&p.gold-p.spent>=item.cost){p.items.push(item.name);p.spent+=item.cost}}
- function itemPower(p,key){return gear.slice(0,p.items.length).reduce((a,b)=>a+b[key],0)}
+ function purchase(p){const build=buildAt(C.get(p.champion),p.role);const named=build[p.items.length];const generic=gear[p.items.length];const item=build.length?(named?{...generic,...named}:null):generic;if(item&&p.gold-p.spent>=item.cost){p.items.push(item.name);p.gear.push(item);p.spent+=item.cost}}
+ function itemPower(p,key){return p.gear.reduce((a,b)=>a+b[key],0)}
  function pressure(m,extra=0){let phase=m<15?"early":m<26?"mid":"late";let vision=cap((scores[0].vision-scores[1].vision)*.018,-.3,.3);let form=mean(Object.values(x.own).map(p=>p.form||0))*.025;let pace=s.tactic==="scaling"?(m<15?-.12:.15):0;return cap(sig(x.diff*.75+(x.a[phase]-x.b[phase])*.15+cap((scores[0].gold-scores[1].gold)/10000,-.52,.52)+vision+form+pace+extra),.18,.82)}
  function fight(m,t,kind){
   let aa=alive(0,t),bb=alive(1,t);if(!aa.length||!bb.length)return;
-  let pool=[aa,bb],edge=pressure(m,Math.log(strat[0].fight)*.35);
+  let pool=[aa,bb],edge=pressure(m,Math.log(strat[0].fight)*.35+mean(R.map(r=>scaleAt(C.get(x.blue[r]),r,m)-scaleAt(C.get(x.red[r]),r,m)))*1.5);
   const side=rng()<edge?0:1,other=1-side;
-  const atk=sample(pool[side],j=>{const p=rows[side][j];return (p.rating/70)*(1+tstat(side,j,"burst")*.09+tstat(side,j,"dps")*.09)*(1+p.items.length*.10)});
+  const available=pool[side].filter(j=>rows[side][j].controlledUntil<=t);if(!available.length)return;const atk=sample(available,j=>{const p=rows[side][j];return (p.rating/70)*(1+tstat(side,j,"burst")*.09+tstat(side,j,"dps")*.09)*(1+p.items.length*.10)});
   const def=sample(pool[other],j=>{const p=rows[other][j];return (1+tstat(other,j,"dps")*.05)/(1+tstat(other,j,"frontline")*.09+tstat(other,j,"mobility")*.05+p.items.length*.06)});
   const a=rows[side][atk],d=rows[other][def];
   // Original ability archetypes, not champion-specific spell formulas.
@@ -98,19 +172,28 @@ function match(s,x,rng){
   for(let k=0;k<4;k++){
    if(a.cd[k]>t||k===3&&a.level<6||k===1&&a.level<2||k===2&&a.level<3)continue;
    const traitKey=["burst","cc","mobility","engage"][k];
-   if(rng()<.67){damage+=30+a.level*7+tstat(side,atk,traitKey)*11;a.casts++;a.cd[k]=t+[8,12,10,85][k]}
+   const ability=skillAt(champions[side][atk],k);
+   if(rng()<.67){const amount=30+a.level*7+tstat(side,atk,traitKey)*11;
+     const type=ability?.type;
+     // The source type is an approximate classifier, not a complete LoL spell definition.
+     if(type==="shield"){a.shield=Math.max(a.shield,Math.round(amount));a.shieldUntil=t+8;a.shielding+=Math.round(amount)}
+     else if(type==="buff"){const heal=Math.max(0,Math.min(Math.round(amount*.65),1000+a.level*60-a.hp));a.hp+=heal;a.healing+=heal;damage+=amount*.2}
+     else{damage+=amount*(type==="aoe"?1.15:type==="dash"?.75:1);if(type==="cc")d.controlledUntil=Math.max(d.controlledUntil,t+2)}
+     a.casts++;a.spellCounts[k]++;a.cd[k]=t+(ability?.cd??[8,12,10,85][k])
+   }
   }
   const defense=1+(tstat(other,def,"frontline")*3+itemPower(d,"defense")*2+d.level*2)/100;
   damage=Math.round(damage*random(.78,1.22)/defense);
-  a.damage+=damage;d.damageTaken+=damage;d.hp-=damage;
+  const hit=(q,amount)=>{const absorbed=d.shieldUntil>=t?Math.min(d.shield,amount):0;d.shield=Math.max(0,d.shield-absorbed);const actual=Math.max(0,Math.min(Math.max(0,d.hp),amount-absorbed));q.damage+=actual;d.damageTaken+=actual;d.hp-=actual;return actual};
+  hit(a,damage);
   // Teammate contributions during a skirmish; assist eligibility follows actual contributions.
   const participants=[];
   for(const j of pool[side])if(j!==atk&&rng()<(kind==="teamfight"?.64:.25)){
    const q=rows[side][j],v=Math.round((45+q.level*8+tstat(side,j,"poke")*6)*random(.8,1.2));
-   q.damage+=v;d.damageTaken+=v;d.hp-=v;participants.push(j)
+   if(hit(q,v)>0)participants.push(j)
   }
   if(d.hp<=0){a.kills++;d.deaths++;scores[side].kills++;money(side,atk,300);for(const j of participants){rows[side][j].assists++;money(side,j,Math.round(150/participants.length))}
-   d.ready=t+Math.min(60,12+d.level*2);d.hp=0;
+   d.ready=t+Math.min(60,12+d.level*2);d.hp=0;d.shield=0;d.controlledUntil=0;
    if(scores[0].kills+scores[1].kills===1)log(m,`First blood · ${side?"Vermelho":"Azul"} · ${a.name}`);
    if(kind==="teamfight"&&rng()<.25)log(m,`Luta · ${a.name} elimina ${d.name}`);
   }
@@ -122,7 +205,7 @@ function match(s,x,rng){
   for(let i=0;i<2;i++)for(let j=0;j<5;j++){
    let p=rows[i][j],c=champions[i][j];if(p.ready<=t&&p.hp<=0)p.hp=1000+p.level*60;
    let base=p.role==="sup"?1.5:p.role==="jungle"?5.5:6.8;
-   let lane=laneEdge(c,champions[1-i][j]);
+   let lane=laneEdge(c,champions[1-i][j],p.role);
    let n=cap(Math.round(base+(p.rating-70)*.05+lane*.25+random(-1.6,1.6)),0,11);
    if(p.ready>t)n=0;
    p.cs+=n;money(i,j,115+n*20);
@@ -147,8 +230,8 @@ function match(s,x,rng){
  log(minutes,capped?`Limite de simulação · desempate ${win?"vermelho":"azul"}`:`Nexus ${win?"azul":"vermelho"} destruído`);
  if(timeline.at(-1)?.minute!==minutes)timeline.push({minute:minutes,blue:scores[0].gold,red:scores[1].gold});
  const mvp=rows[win].reduce((a,b)=>a.kills*3+a.assists-a.deaths+a.damage/250>b.kills*3+b.assists-b.deaths+b.damage/250?a:b).name;
- const clean=rows.map(side=>side.map(({ready,cd,hp,rating,xp,...p})=>p));
- return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:2}};
+ const clean=rows.map(side=>side.map(({ready,cd,hp,rating,xp,gear,shield,shieldUntil,controlledUntil,...p})=>p));
+ return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:3,reference:E.referenceSummary()}};
 }
   E.simulate=function(s,card=false,rng=Math.random){
     if(card)return oldSim(s,true);

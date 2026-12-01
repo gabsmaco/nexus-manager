@@ -20,3 +20,38 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(!b)r
 document.addEventListener('input',e=>{if(e.target.id!=='champsearch')return;draftQuery=e.target.value;let pos=e.target.selectionStart;render();$('champsearch')?.focus();$('champsearch')?.setSelectionRange(pos,pos);});render();
 
 function matchDetails(r){if(!r?.report)return "";const a=r.report.blue,b=r.report.red;return `<h3>Estatísticas da simulação</h3><p class="muted">Azul × Vermelho · motor experimental · MVP: ${h(r.report.mvp||"—")}</p><div class="grid">${metric("OURO",num(a.gold)+" × "+num(b.gold))}${metric("TORRES",a.towers+" × "+b.towers)}${metric("DRAGÕES",a.dragons+" × "+b.dragons)}${metric("BARÕES",a.barons+" × "+b.barons)}${metric("WARDS",String(a.vision??"—")+" × "+String(b.vision??"—"))}</div>${r.report.players.map((side,i)=>`<h4>${i?"Vermelho":"Azul"}</h4><div style="overflow-x:auto"><table><thead><tr><th>Jogador</th><th>K/D/A</th><th>CS</th><th>Nível</th><th>Dano</th><th>Ouro</th><th>Itens (simulados)</th></tr></thead><tbody>${side.map(p=>`<tr><td>${h(p.name)}</td><td>${p.kills}/${p.deaths}/${p.assists}</td><td>${p.cs}</td><td>${p.level??"—"}</td><td>${p.damage===undefined?"—":num(p.damage)}</td><td>${num(p.gold)}</td><td>${h((p.items||[]).join(", ")||"—")}</td></tr>`).join("")}</tbody></table></div>`).join("")}`}
+
+(function(){
+  const key="nexus-reference-v12-1", wanted=["champions","kits","items"];
+  let busy=false,message="Importação opcional. O motor base continua disponível.";
+  const prior=settings;
+  function summary(){const q=E.referenceSummary();return q.active?"Patch "+q.patch+" · "+q.kits+" kits · "+q.items+" itens · "+q.matchups+" confrontos · "+q.synergies+" sinergias":"Sem acervo de referência local";}
+  settings=function(){return prior()+`<section class="panel"><h3>Acervo tático local</h3><p>${h(summary())}</p><p class="muted">Importe somente recursos de uso autorizado. Selecione o primeiro ZIP V12 ou os três JSONs champions, kits e items. O acervo permanece neste navegador; fórmulas e efeitos completos continuam estimados.</p><input id="tacticalRefInput" type="file" accept=".zip,.json" multiple ${busy?"disabled":""}><button type="button" id="tacticalRefClear" ${busy?"disabled":""}>Remover acervo</button><p aria-live="polite">${h(message)}</p></section>`};
+  async function zipRead(file){
+    const end=Math.max(0,file.size-65557),tail=new Uint8Array(await file.slice(end).arrayBuffer()),tv=new DataView(tail.buffer);let e=tail.length-22;
+    while(e>=0&&(tv.getUint32(e,true)!==0x06054b50||e+22+tv.getUint16(e+20,true)!==tail.length))e--;
+    if(e<0||tv.getUint16(e+4,true)||tv.getUint16(e+6,true))throw Error("ZIP inválido ou multipartes");
+    const count=tv.getUint16(e+10,true),length=tv.getUint32(e+12,true),offset=tv.getUint32(e+16,true);
+    if(length>12*1024*1024||offset+length>end+e)throw Error("Diretório ZIP inválido");
+    const bytes=new Uint8Array(await file.slice(offset,offset+length).arrayBuffer()),dv=new DataView(bytes.buffer),decoder=new TextDecoder(),data={};let pos=0;
+    for(let i=0;i<count;i++){
+      if(pos+46>bytes.length||dv.getUint32(pos,true)!==0x02014b50)throw Error("Entrada ZIP inválida");
+      const flags=dv.getUint16(pos+8,true),method=dv.getUint16(pos+10,true),packed=dv.getUint32(pos+20,true),size=dv.getUint32(pos+24,true),n=dv.getUint16(pos+28,true),x=dv.getUint16(pos+30,true),comment=dv.getUint16(pos+32,true),loc=dv.getUint32(pos+42,true);
+      if(pos+46+n+x+comment>bytes.length)throw Error("Entrada truncada");
+      const name=decoder.decode(bytes.slice(pos+46,pos+46+n));pos+=46+n+x+comment;
+      const kind=wanted.find(k=>name==="data/game/"+k+".json");if(!kind)continue;
+      if(flags&1||method!==0||packed!==size||size>2*1024*1024)throw Error("Use o ZIP V12 original sem compressão ou os JSONs individuais.");
+      if(loc+30>offset)throw Error("Offset ZIP inválido");
+      const header=new DataView(await file.slice(loc,loc+30).arrayBuffer());if(header.getUint32(0,true)!==0x04034b50)throw Error("Cabeçalho ZIP inválido");
+      const start=loc+30+header.getUint16(26,true)+header.getUint16(28,true);
+      if(start+size>offset)throw Error("Arquivo ZIP truncado");
+      data[kind]=JSON.parse(await file.slice(start,start+size).text());
+    }return data;
+  }
+  document.addEventListener("change",async e=>{if(e.target.id!=="tacticalRefInput"||busy)return;busy=true;const files=[...e.target.files];try{let all={};for(const file of files){if(/\.zip$/i.test(file.name))Object.assign(all,await zipRead(file));else{const kind=wanted.find(k=>file.name.toLowerCase()===k+".json");if(!kind||file.size>2*1024*1024)throw Error("JSON não reconhecido");all[kind]=JSON.parse(await file.text())}}
+    E.setReferenceData(all);try{localStorage.setItem(key,JSON.stringify(all));message="Acervo validado e salvo localmente."}catch{message="Acervo ativo nesta sessão; armazenamento local cheio."}
+    }catch(err){message="Não foi possível importar: "+String(err.message||err)}finally{busy=false;render()}});
+  document.addEventListener("click",e=>{if(e.target.id!=="tacticalRefClear")return;E.setReferenceData(null);try{localStorage.removeItem(key)}catch{}message="Acervo removido.";render()});
+  try{const cached=localStorage.getItem(key);if(cached){E.setReferenceData(JSON.parse(cached));message="Acervo local restaurado."}}catch{message="Não foi possível restaurar o acervo. Importe novamente."}
+  render();
+})();

@@ -180,3 +180,60 @@ Corrigida reentrada após morte, sequência temporal de objetivos e frequência 
     "averageMinutes": 30.91
   }
 }.
+
+## Terceira etapa — acervo tático local
+
+Importação opcional de três JSONs autorizados no ZIP V12 (ou arquivos individuais), persistência local, remoção, validação de tipos e limites, sem execução de código importado. Matchups e sinergias ajustados por amostragem (n/(n+200)); interpretação da taxa como taxa de vitória do primeiro campeão, ainda não homologada. Builds por posição e preços, com atributos de item estimados (não estão no acervo). Recargas por campeão, categorias aproximadas de escudo, controle, área, deslocamento e buffs, escalonamento, contagem de QWER, dano efetivo e escudos. Os dados históricos permanecem locais e não são redistribuídos. Testes com dados reais de elenco e catálogo, mas acervo tático sintético no formato V12; importação do ZIP e interface no navegador ainda não homologadas. Resultados: {
+  "demo": {
+    "fallback": {
+      "games": 30,
+      "wins": 19,
+      "kills": 663,
+      "minutes": 931,
+      "capped": 0,
+      "casts": 6745,
+      "namedItems": 0,
+      "shields": 0,
+      "avgKills": 22.1,
+      "avgMinutes": 31.03
+    },
+    "referenceFixture": {
+      "games": 30,
+      "wins": 14,
+      "kills": 548,
+      "minutes": 921,
+      "capped": 0,
+      "casts": 6599,
+      "namedItems": 898,
+      "shields": 347867,
+      "avgKills": 18.27,
+      "avgMinutes": 30.7
+    }
+  },
+  "real": {
+    "fallback": {
+      "games": 60,
+      "wins": 38,
+      "kills": 1425,
+      "minutes": 1892,
+      "capped": 0,
+      "casts": 13739,
+      "namedItems": 0,
+      "shields": 0,
+      "avgKills": 23.75,
+      "avgMinutes": 31.53
+    },
+    "referenceFixture": {
+      "games": 60,
+      "wins": 35,
+      "kills": 1155,
+      "minutes": 1853,
+      "capped": 0,
+      "casts": 13323,
+      "namedItems": 1795,
+      "shields": 640423,
+      "avgKills": 19.25,
+      "avgMinutes": 30.88
+    }
+  }
+}.

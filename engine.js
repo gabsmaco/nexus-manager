@@ -79,7 +79,7 @@ function match(s,x,rng){
  const money=(i,j,n)=>{n=Math.max(0,Math.round(n));rows[i][j].gold+=n;scores[i].gold+=n};
  const award=(i,n)=>{let q=Math.floor(n/5);for(let j=0;j<5;j++)money(i,j,q+(j===0?n-q*5:0))};
  const random=(a,b)=>a+rng()*(b-a);
- const alive=(i,t)=>rows[i].map((p,j)=>p.ready<=t?j:-1).filter(j=>j>=0);
+ const alive=(i,t)=>rows[i].map((p,j)=>{if(p.ready>t)return -1;if(p.hp<=0)p.hp=1000+p.level*60;return j}).filter(j=>j>=0);
  const sample=(arr,w)=>{if(!arr.length)return null;let weights=arr.map(j=>Math.max(.01,w(j))),r=rng()*weights.reduce((a,b)=>a+b,0);for(let k=0;k<arr.length;k++){r-=weights[k];if(r<=0)return arr[k]}return arr[arr.length-1]};
  const tstat=(i,j,k)=>trait(champions[i][j],k);
  const gear=[{name:"Botas",cost:300,attack:0,defense:1},{name:"Componente",cost:850,attack:2,defense:1},{name:"Item principal",cost:2400,attack:6,defense:3},{name:"Item avançado",cost:2900,attack:7,defense:5},{name:"Item final",cost:3100,attack:8,defense:6},{name:"Item situacional",cost:2500,attack:5,defense:5}];
@@ -130,10 +130,10 @@ function match(s,x,rng){
    if(m%3===0)purchase(p);
    if(p.ready<=t){p.hp=Math.min(1000+p.level*60,p.hp+140+tstat(i,j,"sustain")*20);if(rng()<(.25+(p.role==="sup"?.46:p.role==="jungle"?.15:0))*strat[i].vision){p.wards++;scores[i].vision++}}
   }
-  if(m>=3){let rounds=m<14?2:m<24?3:4;for(let k=0;k<rounds;k++)if(rng()<.78)fight(m,t+k*13,m<15?"skirmish":"teamfight")}
-  if(m>=5&&m-lastDragon>=5&&scores.every(q=>q.dragons<4)&&rng()<.66&&objective(m,t,"dragons",350))lastDragon=m;
-  if(m===15)objective(m,t,"heralds",450);
-  if(m>=20&&m-lastBaron>=6&&rng()<.35&&objective(m,t,"barons",1250))lastBaron=m;
+  if(m>=3){let rounds=m<14?3:m<24?4:5;for(let k=0;k<rounds;k++)if(rng()<.84)fight(m,t+k*11,m<15?"skirmish":"teamfight")}
+  if(m>=5&&m-lastDragon>=5&&scores.every(q=>q.dragons<4)&&rng()<.66&&objective(m,t+55,"dragons",350))lastDragon=m;
+  if(m===15)objective(m,t+55,"heralds",450);
+  if(m>=20&&m-lastBaron>=6&&rng()<.35&&objective(m,t+55,"barons",1250))lastBaron=m;
   if(m>=10&&rng()<(m<20?.5:.85)){
    const p=pressure(m,Math.log(strat[0].push)*.45),i=rng()<p?0:1,q=scores[i];
    if(q.towers<11&&alive(i,t+55).length>=2){q.towers++;award(i,500);if(q.towers===1||q.towers===6||q.towers===9)log(m,`Torre ${q.towers} · ${i?"Vermelho":"Azul"}`)}

@@ -103,3 +103,80 @@ Combate por eventos com arquétipos QWER, recargas, vida, morte e retorno, dano 
     "averageMinutes": 31.58
   }
 }. Ultimate Team permanece no motor anterior. Sem teste visual ou deploy de produção.
+
+### Ajuste de frequência e cronologia
+
+Corrigida reentrada após morte, sequência temporal de objetivos e frequência de encontros. Comparação das táticas com as mesmas equipes e sementes, sem alegar validação competitiva. Resultados: {
+  "demo": {
+    "games": 100,
+    "wins": 72,
+    "kills": 2355,
+    "minutes": 3169,
+    "capped": 0,
+    "tactics": {
+      "balanced": {
+        "games": 20,
+        "wins": 13,
+        "averageKills": 23.4
+      },
+      "aggressive": {
+        "games": 20,
+        "wins": 16,
+        "averageKills": 24.1
+      },
+      "objectives": {
+        "games": 20,
+        "wins": 16,
+        "averageKills": 23.9
+      },
+      "split": {
+        "games": 20,
+        "wins": 12,
+        "averageKills": 22.9
+      },
+      "scaling": {
+        "games": 20,
+        "wins": 15,
+        "averageKills": 23.5
+      }
+    },
+    "averageKills": 23.55,
+    "averageMinutes": 31.69
+  },
+  "real": {
+    "games": 200,
+    "wins": 148,
+    "kills": 4633,
+    "minutes": 6182,
+    "capped": 0,
+    "tactics": {
+      "balanced": {
+        "games": 40,
+        "wins": 29,
+        "averageKills": 24.6
+      },
+      "aggressive": {
+        "games": 40,
+        "wins": 30,
+        "averageKills": 24.5
+      },
+      "objectives": {
+        "games": 40,
+        "wins": 30,
+        "averageKills": 23.8
+      },
+      "split": {
+        "games": 40,
+        "wins": 29,
+        "averageKills": 20.8
+      },
+      "scaling": {
+        "games": 40,
+        "wins": 30,
+        "averageKills": 22.2
+      }
+    },
+    "averageKills": 23.16,
+    "averageMinutes": 30.91
+  }
+}.

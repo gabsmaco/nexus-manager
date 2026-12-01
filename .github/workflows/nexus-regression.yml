@@ -16,5 +16,6 @@ jobs:
           node tests/leaguepedia.test.mjs
           node tests/ratings.test.mjs
           node tests/draft.test.mjs
+          node tests/season.test.mjs
           python3 -m py_compile sync_leaguepedia.py
           node build.mjs

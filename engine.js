@@ -497,14 +497,15 @@ function match(s,x,rng){
  function advanceBye(s,q,rng){while(q.round<q.rounds.length&&!q.rounds[q.round].some(pair=>pair.includes(s.team))){for(const [a,b] of q.rounds[q.round])ai(s,q,a,b,rng);q.round++}if(q.round>=q.rounds.length)q.finished=true}
  E.seasonInfo=function(s){const q=ensure(s);return {number:q.number,region:q.region,round:q.round+1,total:q.rounds.length,finished:q.finished,standings:q.teams.map(id=>({id,...q.table[id]})).sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.id.localeCompare(b.id)),results:q.results.slice(),archives:q.archives||[],remaining:q.rounds.slice(q.round).flatMap((pairs,i)=>pairs.filter(p=>p.includes(s.team)).map(p=>({round:q.round+i+1,opponent:p.find(id=>id!==s.team)})))}};
  E.initial=function(id){const s=initial(id);ensure(s);return s};
- E.next=function(s){const q=ensure(s);const pair=q.rounds[q.round]?.find(p=>p.includes(s.team));const id=pair?.find(id=>id!==s.team);return id?T[id]:next(s)};
+ E.next=function(s){const q=ensure(s);const pair=q.rounds.slice(q.round).flatMap(row=>row.filter(p=>p.includes(s.team)))[0];const id=pair?.find(id=>id!==s.team);return id?T[id]:next(s)};
  E.simulate=function(s,card=false,rng=Math.random){
   if(card)return simulate(s,true,rng);
   const q=ensure(s);if(q.finished)return {error:"Temporada regular encerrada. Inicie a próxima temporada na aba Temporada."};
-  advanceBye(s,q,rng);if(q.finished)return {error:"Temporada regular encerrada."};
-  const pair=q.rounds[q.round].find(p=>p.includes(s.team));if(!pair)return {error:"Calendário sem partida válida."};
+  const pair=q.rounds.slice(q.round).flatMap(row=>row.filter(p=>p.includes(s.team)))[0];
+  if(!pair)return {error:"Calendário sem partida válida."};
   const [a,b]=pair,op=pair.find(id=>id!==s.team);
   const result=simulate(s,false,rng);if(result.error)return result;
+  advanceBye(s,q,rng);
   record(q,a,b,result.win?s.team:op);
   for(const [a,b] of q.rounds[q.round])if(a!==s.team&&b!==s.team)ai(s,q,a,b,rng);
   result.season=q.number;result.round=q.round+1;q.round++;advanceBye(s,q,rng);

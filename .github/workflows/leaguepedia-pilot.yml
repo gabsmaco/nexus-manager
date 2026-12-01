@@ -1,0 +1,30 @@
+name: Leaguepedia pilot
+on:
+  push:
+    branches: [v0.4.2-match-engine]
+    paths: ['.github/workflows/leaguepedia-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: leaguepedia-pilot
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/v0.4.2-match-engine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Python and collect a bounded batch
+        run: |
+          python3 -m py_compile sync_leaguepedia.py
+          python3 sync_leaguepedia.py --limit 5 --write
+      - name: Commit verified snapshot only
+        run: |
+          git diff --quiet -- leaguepedia-data.js && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add leaguepedia-data.js
+          git commit -m 'Refresh verified Leaguepedia snapshot'
+          git push origin HEAD:refs/heads/v0.4.2-match-engine

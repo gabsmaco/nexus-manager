@@ -28,3 +28,78 @@ Testes determinísticos em memória: {
 }.
 
 Limitações: adversário é uma previsão recalculada, não um draft alternado; não há combate por habilidade, itemização, visão, pathfinding ou equivalência com outro jogo. Aos 60 minutos há desempate probabilístico explicitamente registrado. Economia e estatísticas são simuladas. Ultimate Team mantém motor anterior. Produção preservada para revisão visual e testes de navegador.
+
+## Segunda etapa — combate abstrato e economia
+
+Combate por eventos com arquétipos QWER, recargas, vida, morte e retorno, dano e assistência atribuídos aos participantes, XP e nível, compras de categorias genéricas, visão, inibidores e cinco estratégias selecionáveis. Os kits V12 serviram como referência de estrutura (recarga, alcance e categoria); não foram importadas fórmulas nem arquivos de terceiros. Itens e habilidades continuam genéricos, não equivalentes aos reais. A previsão pré-jogo permanece heurística. Testes de sintaxe e simulações em memória: {
+  "demo": {
+    "games": 100,
+    "wins": 62,
+    "kills": 1580,
+    "minutes": 3219,
+    "capped": 0,
+    "casts": 17101,
+    "items": 4460,
+    "damage": 6334545,
+    "errors": 0,
+    "tactics": {
+      "balanced": {
+        "games": 20,
+        "wins": 11
+      },
+      "aggressive": {
+        "games": 20,
+        "wins": 13
+      },
+      "objectives": {
+        "games": 20,
+        "wins": 13
+      },
+      "split": {
+        "games": 20,
+        "wins": 12
+      },
+      "scaling": {
+        "games": 20,
+        "wins": 13
+      }
+    },
+    "averageKills": 15.8,
+    "averageMinutes": 32.19
+  },
+  "real": {
+    "games": 250,
+    "wins": 154,
+    "kills": 4039,
+    "minutes": 7895,
+    "capped": 0,
+    "casts": 41563,
+    "items": 10840,
+    "damage": 15363869,
+    "errors": 0,
+    "tactics": {
+      "balanced": {
+        "games": 50,
+        "wins": 32
+      },
+      "aggressive": {
+        "games": 50,
+        "wins": 50
+      },
+      "objectives": {
+        "games": 50,
+        "wins": 11
+      },
+      "split": {
+        "games": 50,
+        "wins": 23
+      },
+      "scaling": {
+        "games": 50,
+        "wins": 38
+      }
+    },
+    "averageKills": 16.16,
+    "averageMinutes": 31.58
+  }
+}. Ultimate Team permanece no motor anterior. Sem teste visual ou deploy de produção.

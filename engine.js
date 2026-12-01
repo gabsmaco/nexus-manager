@@ -64,37 +64,92 @@ g.NexusEngine={D,R,P,T,rating,initial,player,lineup,assign,swap,price,sign,autoL
   E.forecast=function(s){const base=oldForecast(s),x=context(s);if(R.some(r=>!x.own[r]||!x.blue[r]||!x.red[r]))return {...base,prob:null,enemyDraft:x.red};
     const strength=x.diff+.07*(x.a.early+x.a.mid+x.a.late-x.b.early-x.b.mid-x.b.late);
     return {...base,prob:cap(sig(strength),.05,.95),enemyDraft:x.red,own:x.a.power,oppPower:x.b.power,bonus:strength*9}};
-  function match(s,x,rng){
-    const scores=[{kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0},{kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0}];
-    const rows=[x.own,x.opp].map((ps,i)=>R.map(r=>({role:r,name:ps[r].name,champion:(i?x.red:x.blue)[r],kills:0,deaths:0,assists:0,cs:0,gold:500})));
-    const events=[],timeline=[], log=(m,t)=>events.push(`${m} min · ${t}`);
-    const pick=a=>Math.floor(rng()*a);
-    const weight=(m,extra=0)=>{const phase=m<15?"early":m<26?"mid":"late";return cap(sig(x.diff+(x.a[phase]-x.b[phase])*.20+cap((scores[0].gold-scores[1].gold)/6500,-.65,.65)+extra),.14,.86)};
-    const winner=p=>rng()<p?0:1;
-    const award=(i,amount)=>{scores[i].gold+=amount;const q=Math.floor(amount/5);rows[i].forEach((p,j)=>p.gold+=q+(j===0?amount-q*5:0))};
-    function fight(m){let i=winner(weight(m)),j=1-i;let kill=pick(5),dead=pick(5);rows[i][kill].kills++;rows[j][dead].deaths++;scores[i].kills++;let assists=0;for(let k=0;k<5;k++)if(k!==kill&&rng()<.42){rows[i][k].assists++;assists++}const bonus=300+assists*45;scores[i].gold+=bonus;rows[i][kill].gold+=bonus;if(scores[0].kills+scores[1].kills===1)log(m,`First blood · ${i?"Vermelho":"Azul"}`)}
-    function objective(m,type,amount){let i=winner(weight(m,(x.a.objective-x.b.objective)*.12));scores[i][type]++;award(i,amount);const title={dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type];log(m,`${title} · ${i?"Vermelho":"Azul"}`)}
-    let win=-1,minutes=60,lastDragon=0,lastBaron=0;
-    for(let m=1;m<=60;m++){
-      for(let i=0;i<2;i++)for(let j=0;j<5;j++){
-        const q=rows[i][j],p=(i?x.opp:x.own)[q.role],edge=i?-1:1;
-        const c=cap(Math.round((q.role==="sup"?1.6:q.role==="jungle"?5.4:6.7)+(p.overall-70)*.045+(rng()-.5)*3+edge*(weight(m)-.5)*2),0,11);
-        q.cs+=c;let income=122+c*20;q.gold+=income;scores[i].gold+=income;
-      }
-      if(m>=3){const count=(rng()<(m<14?.47:.78)?1:0)+(m>=12&&rng()<.26?1:0)+(m>=25&&rng()<.20?1:0);for(let i=0;i<count;i++)fight(m)}
-      if(m>=5&&m-lastDragon>=5&&rng()<.62&&scores[0].dragons<4&&scores[1].dragons<4){objective(m,"dragons",350);lastDragon=m}
-      if(m===15)objective(m,"heralds",450);
-      if(m>=20&&m-lastBaron>=6&&rng()<.35){objective(m,"barons",1250);lastBaron=m}
-      if(m>=10&&rng()<(m<20?.42:.78)){
-        const i=winner(weight(m)),q=scores[i];if(q.towers<11){q.towers++;award(i,500);if(q.towers===1||q.towers===6||q.towers===9)log(m,`Torre ${q.towers} · ${i?"Vermelho":"Azul"}`)}
-      }
-      if(m%5===0)timeline.push({minute:m,blue:scores[0].gold,red:scores[1].gold});
-      if(m>=24){for(let i=0;i<2;i++){const q=scores[i],o=scores[1-i];if(q.towers>=8&&(q.gold-o.gold>2200||q.towers>=10)&&rng()<.27){win=i;break}}if(win>=0){minutes=m;break}}
-    }
-    const capped=win<0;if(capped)win=winner(weight(60));log(minutes,capped?`Limite de simulação · desempate ${win?"vermelho":"azul"}`:`Nexus ${win?"azul":"vermelho"} destruído`);
-    if(timeline.at(-1)?.minute!==minutes)timeline.push({minute:minutes,blue:scores[0].gold,red:scores[1].gold});
-    return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:rows,timeline,enemyDraft:{...x.red},capped}};
+function match(s,x,rng){
+ const scores=[0,1].map(()=>({kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0,vision:0,inhibitors:0}));
+ const teams=[x.own,x.opp],picks=[x.blue,x.red],events=[],timeline=[];
+ const tactics={balanced:{fight:1,vision:1,objective:1,push:1},aggressive:{fight:1.22,vision:.9,objective:.95,push:1.04},objectives:{fight:.88,vision:1.18,objective:1.22,push:1},split:{fight:.83,vision:1.02,objective:.92,push:1.27},scaling:{fight:.82,vision:1.04,objective:.98,push:.92}};
+ const strat=[tactics[s.tactic]||tactics.balanced,tactics.balanced];
+ const roles=R;
+ const rows=teams.map((ps,i)=>roles.map(r=>{
+  const c=C.get(picks[i][r]),p=ps[r];
+  return {role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000};
+ }));
+ const champions=rows.map(side=>side.map(p=>C.get(p.champion)));
+ const log=(m,t)=>events.push(`${m} min · ${t}`);
+ const money=(i,j,n)=>{n=Math.max(0,Math.round(n));rows[i][j].gold+=n;scores[i].gold+=n};
+ const award=(i,n)=>{let q=Math.floor(n/5);for(let j=0;j<5;j++)money(i,j,q+(j===0?n-q*5:0))};
+ const random=(a,b)=>a+rng()*(b-a);
+ const alive=(i,t)=>rows[i].map((p,j)=>p.ready<=t?j:-1).filter(j=>j>=0);
+ const sample=(arr,w)=>{if(!arr.length)return null;let weights=arr.map(j=>Math.max(.01,w(j))),r=rng()*weights.reduce((a,b)=>a+b,0);for(let k=0;k<arr.length;k++){r-=weights[k];if(r<=0)return arr[k]}return arr[arr.length-1]};
+ const tstat=(i,j,k)=>trait(champions[i][j],k);
+ const gear=[{name:"Botas",cost:300,attack:0,defense:1},{name:"Componente",cost:850,attack:2,defense:1},{name:"Item principal",cost:2400,attack:6,defense:3},{name:"Item avançado",cost:2900,attack:7,defense:5},{name:"Item final",cost:3100,attack:8,defense:6},{name:"Item situacional",cost:2500,attack:5,defense:5}];
+ function purchase(p){const item=gear[p.items.length];if(item&&p.gold-p.spent>=item.cost){p.items.push(item.name);p.spent+=item.cost}}
+ function itemPower(p,key){return gear.slice(0,p.items.length).reduce((a,b)=>a+b[key],0)}
+ function pressure(m,extra=0){let phase=m<15?"early":m<26?"mid":"late";let vision=cap((scores[0].vision-scores[1].vision)*.018,-.3,.3);let form=mean(Object.values(x.own).map(p=>p.form||0))*.025;let pace=s.tactic==="scaling"?(m<15?-.12:.15):0;return cap(sig(x.diff*.75+(x.a[phase]-x.b[phase])*.15+cap((scores[0].gold-scores[1].gold)/10000,-.52,.52)+vision+form+pace+extra),.18,.82)}
+ function fight(m,t,kind){
+  let aa=alive(0,t),bb=alive(1,t);if(!aa.length||!bb.length)return;
+  let pool=[aa,bb],edge=pressure(m,Math.log(strat[0].fight)*.35);
+  const side=rng()<edge?0:1,other=1-side;
+  const atk=sample(pool[side],j=>{const p=rows[side][j];return (p.rating/70)*(1+tstat(side,j,"burst")*.09+tstat(side,j,"dps")*.09)*(1+p.items.length*.10)});
+  const def=sample(pool[other],j=>{const p=rows[other][j];return (1+tstat(other,j,"dps")*.05)/(1+tstat(other,j,"frontline")*.09+tstat(other,j,"mobility")*.05+p.items.length*.06)});
+  const a=rows[side][atk],d=rows[other][def];
+  // Original ability archetypes, not champion-specific spell formulas.
+  let damage=70+a.level*13+itemPower(a,"attack")*8+tstat(side,atk,"dps")*10;
+  for(let k=0;k<4;k++){
+   if(a.cd[k]>t||k===3&&a.level<6||k===1&&a.level<2||k===2&&a.level<3)continue;
+   const traitKey=["burst","cc","mobility","engage"][k];
+   if(rng()<.67){damage+=30+a.level*7+tstat(side,atk,traitKey)*11;a.casts++;a.cd[k]=t+[8,12,10,85][k]}
   }
+  const defense=1+(tstat(other,def,"frontline")*3+itemPower(d,"defense")*2+d.level*2)/100;
+  damage=Math.round(damage*random(.78,1.22)/defense);
+  a.damage+=damage;d.damageTaken+=damage;d.hp-=damage;
+  // Teammate contributions during a skirmish; assist eligibility follows actual contributions.
+  const participants=[];
+  for(const j of pool[side])if(j!==atk&&rng()<(kind==="teamfight"?.64:.25)){
+   const q=rows[side][j],v=Math.round((45+q.level*8+tstat(side,j,"poke")*6)*random(.8,1.2));
+   q.damage+=v;d.damageTaken+=v;d.hp-=v;participants.push(j)
+  }
+  if(d.hp<=0){a.kills++;d.deaths++;scores[side].kills++;money(side,atk,300);for(const j of participants){rows[side][j].assists++;money(side,j,Math.round(150/participants.length))}
+   d.ready=t+Math.min(60,12+d.level*2);d.hp=0;
+   if(scores[0].kills+scores[1].kills===1)log(m,`First blood · ${side?"Vermelho":"Azul"} · ${a.name}`);
+   if(kind==="teamfight"&&rng()<.25)log(m,`Luta · ${a.name} elimina ${d.name}`);
+  }
+ }
+ function objective(m,t,type,amount){const a=alive(0,t).length,b=alive(1,t).length;if(!a&&!b)return false;let p=pressure(m,(x.a.objective-x.b.objective)*.10+(a-b)*.25+Math.log(strat[0].objective)*.5);const i=!b?0:!a?1:rng()<p?0:1;scores[i][type]++;award(i,amount);log(m,`${{dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type]} · ${i?"Vermelho":"Azul"}`);return true}
+ let win=-1,minutes=60,lastDragon=0,lastBaron=0;
+ for(let m=1;m<=60;m++){
+  let t=m*60;
+  for(let i=0;i<2;i++)for(let j=0;j<5;j++){
+   let p=rows[i][j],c=champions[i][j];if(p.ready<=t&&p.hp<=0)p.hp=1000+p.level*60;
+   let base=p.role==="sup"?1.5:p.role==="jungle"?5.5:6.8;
+   let lane=laneEdge(c,champions[1-i][j]);
+   let n=cap(Math.round(base+(p.rating-70)*.05+lane*.25+random(-1.6,1.6)),0,11);
+   if(p.ready>t)n=0;
+   p.cs+=n;money(i,j,115+n*20);
+   p.xp+=100+n*48;p.level=cap(1+Math.floor(p.xp/560),1,18);
+   if(m%3===0)purchase(p);
+   if(p.ready<=t){p.hp=Math.min(1000+p.level*60,p.hp+140+tstat(i,j,"sustain")*20);if(rng()<(.25+(p.role==="sup"?.46:p.role==="jungle"?.15:0))*strat[i].vision){p.wards++;scores[i].vision++}}
+  }
+  if(m>=3){let rounds=m<14?2:m<24?3:4;for(let k=0;k<rounds;k++)if(rng()<.78)fight(m,t+k*13,m<15?"skirmish":"teamfight")}
+  if(m>=5&&m-lastDragon>=5&&scores.every(q=>q.dragons<4)&&rng()<.66&&objective(m,t,"dragons",350))lastDragon=m;
+  if(m===15)objective(m,t,"heralds",450);
+  if(m>=20&&m-lastBaron>=6&&rng()<.35&&objective(m,t,"barons",1250))lastBaron=m;
+  if(m>=10&&rng()<(m<20?.5:.85)){
+   const p=pressure(m,Math.log(strat[0].push)*.45),i=rng()<p?0:1,q=scores[i];
+   if(q.towers<11&&alive(i,t+55).length>=2){q.towers++;award(i,500);if(q.towers===1||q.towers===6||q.towers===9)log(m,`Torre ${q.towers} · ${i?"Vermelho":"Azul"}`)}
+   if(q.towers>=8&&q.inhibitors<3&&rng()<.38){q.inhibitors++;log(m,`Inibidor · ${i?"Vermelho":"Azul"}`)}
+  }
+  if(m%5===0)timeline.push({minute:m,blue:scores[0].gold,red:scores[1].gold});
+  if(m>=24){const candidates=[0,1].filter(i=>scores[i].towers>=9&&scores[i].inhibitors>=1&&alive(i,t+55).length>=2);
+   if(candidates.length&&rng()<.48){win=candidates.length===2?(rng()<pressure(m)?0:1):candidates[0];minutes=m;break}}
+ }
+ const capped=win<0;if(capped)win=rng()<pressure(60)?0:1;
+ log(minutes,capped?`Limite de simulação · desempate ${win?"vermelho":"azul"}`:`Nexus ${win?"azul":"vermelho"} destruído`);
+ if(timeline.at(-1)?.minute!==minutes)timeline.push({minute:minutes,blue:scores[0].gold,red:scores[1].gold});
+ const mvp=rows[win].reduce((a,b)=>a.kills*3+a.assists-a.deaths+a.damage/250>b.kills*3+b.assists-b.deaths+b.damage/250?a:b).name;
+ const clean=rows.map(side=>side.map(({ready,cd,hp,rating,xp,...p})=>p));
+ return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:2}};
+}
   E.simulate=function(s,card=false,rng=Math.random){
     if(card)return oldSim(s,true);
     const x=context(s),picks=R.map(r=>x.blue[r]),excluded=blocked(s);

@@ -237,3 +237,36 @@ Importação opcional de três JSONs autorizados no ZIP V12 (ou arquivos individ
     }
   }
 }.
+
+## Quarta etapa — mapa tático e replay
+
+Grafo original de nove zonas, movimento por adjacência, rotações, ganks e invasões; visão temporária por zona, presença local nos confrontos e objetivos, retorno à base e replay por minuto com ouro, abates, torres e posições. Atribuição de eliminação ao último golpe dentro do encontro. Não representa coordenadas físicas, IA contínua ou pathfinding do LoL. O replay é manual, não transmissão em tempo real. Testes em memória com motor base (sem acervo tático importado): {
+  "demo": {
+    "games": 60,
+    "wins": 38,
+    "kills": 1088,
+    "minutes": 1926,
+    "ganks": 513,
+    "invasions": 96,
+    "rotations": 9765,
+    "snapshots": 1926,
+    "capped": 0,
+    "errors": 0,
+    "avgKills": 18.13,
+    "avgMinutes": 32.1
+  },
+  "real": {
+    "games": 160,
+    "wins": 106,
+    "kills": 2772,
+    "minutes": 4895,
+    "ganks": 1493,
+    "invasions": 264,
+    "rotations": 24647,
+    "snapshots": 4895,
+    "capped": 0,
+    "errors": 0,
+    "avgKills": 17.32,
+    "avgMinutes": 30.59
+  }
+}. Sem teste visual nem deploy de produção.

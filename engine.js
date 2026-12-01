@@ -139,14 +139,14 @@ g.NexusEngine={D,R,P,T,rating,initial,player,lineup,assign,swap,price,sign,autoL
     const strength=x.diff+.07*(x.a.early+x.a.mid+x.a.late-x.b.early-x.b.mid-x.b.late);
     return {...base,prob:cap(sig(strength),.05,.95),enemyDraft:x.red,own:x.a.power,oppPower:x.b.power,bonus:strength*9}};
 function match(s,x,rng){
- const scores=[0,1].map(()=>({kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0,vision:0,inhibitors:0,ganks:0,invasions:0,rotations:0,retreats:0,recalls:0,contests:0,structureDamage:0,minionsSpawned:0,minionsLost:0}));
+ const scores=[0,1].map(()=>({kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0,vision:0,inhibitors:0,ganks:0,invasions:0,rotations:0,retreats:0,recalls:0,contests:0,structureDamage:0,minionsSpawned:0,minionsLost:0,physicalDamage:0,magicDamage:0,mitigated:0}));
  const teams=[x.own,x.opp],picks=[x.blue,x.red],events=[],timeline=[];
  const tactics={balanced:{fight:1,vision:1,objective:1,push:1},aggressive:{fight:1.22,vision:.9,objective:.95,push:1.04},objectives:{fight:.88,vision:1.18,objective:1.22,push:1},split:{fight:.83,vision:1.02,objective:.92,push:1.27},scaling:{fight:.82,vision:1.04,objective:.98,push:.92}};
  const strat=[tactics[s.tactic]||tactics.balanced,tactics.balanced];
  const roles=R;
  const rows=teams.map((ps,i)=>roles.map(r=>{
   const c=C.get(picks[i][r]),p=ps[r];
-  return {role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000,shield:0,shieldUntil:0,controlledUntil:0,spellCounts:[0,0,0,0],healing:0,shielding:0,gear:[],zone:({top:"top",jungle:i?"redJungle":"blueJungle",mid:"mid",adc:"bot",sup:"bot"})[r],roams:0,gankKills:0,retreats:0,recalls:0,missedSpells:0,blockedSpells:0,focus:0,returning:false,towerDamageTaken:0,structureDamage:0};
+  return {role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000,shield:0,shieldUntil:0,controlledUntil:0,spellCounts:[0,0,0,0],healing:0,shielding:0,gear:[],zone:({top:"top",jungle:i?"redJungle":"blueJungle",mid:"mid",adc:"bot",sup:"bot"})[r],roams:0,gankKills:0,retreats:0,recalls:0,missedSpells:0,blockedSpells:0,focus:0,returning:false,towerDamageTaken:0,structureDamage:0,physicalDamage:0,magicDamage:0,mitigated:0,lifestealHealing:0,itemEffects:[]};
  }));
  const champions=rows.map(side=>side.map(p=>C.get(p.champion)));
  const log=(m,t)=>events.push(`${m} min · ${t}`);
@@ -254,9 +254,45 @@ function match(s,x,rng){
  }
  function snap(m,t){snapshots.push({minute:m,blue:scores[0].gold,red:scores[1].gold,kills:[scores[0].kills,scores[1].kills],towers:[scores[0].towers,scores[1].towers],positions:rows.map(side=>side.map(p=>({role:p.role,zone:p.zone,hp:Math.max(0,Math.round(p.hp)),alive:p.ready<=t}))),structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x}))})}
 
- const gear=[{name:"Botas",cost:300,attack:0,defense:1},{name:"Componente",cost:850,attack:2,defense:1},{name:"Item principal",cost:2400,attack:6,defense:3},{name:"Item avançado",cost:2900,attack:7,defense:5},{name:"Item final",cost:3100,attack:8,defense:6},{name:"Item situacional",cost:2500,attack:5,defense:5}];
- function purchase(p){const build=buildAt(C.get(p.champion),p.role);const named=build[p.items.length];const generic=gear[p.items.length];const item=build.length?(named?{...generic,...named}:null):generic;if(item&&p.gold-p.spent>=item.cost){p.items.push(item.name);p.gear.push(item);p.spent+=item.cost}}
- function itemPower(p,key){return p.gear.reduce((a,b)=>a+b[key],0)}
+ // Independent abstract gear effects. Named reference builds provide names/prices only.
+ const gear=[
+ {name:"Botas",cost:300,attack:0,armor:0,magicResist:0,penetration:0,haste:2,sustain:0,effect:"mobilidade"},
+ {name:"Componente ofensivo",cost:850,attack:3,armor:2,magicResist:2,penetration:0,haste:0,sustain:0,effect:"dano"},
+ {name:"Item principal",cost:2400,attack:7,armor:4,magicResist:4,penetration:3,haste:5,sustain:0,effect:"núcleo ofensivo"},
+ {name:"Item avançado",cost:2900,attack:8,armor:5,magicResist:5,penetration:4,haste:5,sustain:0,effect:"dano"},
+ {name:"Item final",cost:3100,attack:9,armor:6,magicResist:6,penetration:5,haste:5,sustain:0,effect:"dano"},
+ {name:"Item situacional",cost:2500,attack:5,armor:7,magicResist:7,penetration:0,haste:5,sustain:.03,effect:"equilibrado"}
+ ];
+ const alternatives=[
+ {name:"Proteção física",cost:2500,attack:3,armor:29,magicResist:3,penetration:0,haste:3,sustain:0,effect:"armadura"},
+ {name:"Proteção mágica",cost:2500,attack:3,armor:3,magicResist:29,penetration:0,haste:3,sustain:0,effect:"resistência mágica"},
+ {name:"Penetração",cost:2700,attack:7,armor:0,magicResist:0,penetration:20,haste:4,sustain:0,effect:"penetração"},
+ {name:"Sustentação",cost:2600,attack:5,armor:4,magicResist:4,penetration:0,haste:3,sustain:.08,effect:"cura por dano"},
+ {name:"Recarga e utilidade",cost:2400,attack:3,armor:7,magicResist:7,penetration:0,haste:20,sustain:0,effect:"aceleração"}
+ ];
+ const damageMix=c=>c?.dmg==="AP"?.25:c?.dmg==="AD"?.82:.55;
+ function itemPower(p,key){return p.gear.reduce((a,b)=>a+(Number(b[key])||0),0)}
+ function purchase(p){
+  const k=p.items.length;if(k>=6)return;
+  const side=rows[0].includes(p)?0:1,enemy=rows[1-side],own=rows[side],c=C.get(p.champion);
+  const physical=mean(champions[1-side].map(damageMix));
+  const enemyArmor=mean(enemy.map(q=>itemPower(q,damageMix(c)>.5?"armor":"magicResist")));
+  const enemyFront=mean(champions[1-side].map(q=>trait(q,"frontline")));
+  const roleTank=p.role==="sup"||trait(c,"frontline")>=6;
+  const options=alternatives.map(q=>({q,score:q.effect==="armadura"?(physical-.5)*5+(roleTank?1.3:0):q.effect==="resistência mágica"?(.5-physical)*5+(roleTank?1.3:0):q.effect==="penetração"?enemyArmor/13+enemyFront*.22:q.effect==="cura por dano"?1.3+(p.deaths>2?.6:0)+trait(c,"dps")*.09:q.effect==="aceleração"?(p.role==="sup"?2.3:1)+trait(c,"cc")*.09:0})).filter(o=>!p.gear.some(q=>q.effect===o.q.effect)).sort((a,b)=>b.score-a.score);
+  let item=gear[k];
+  if(k>=2&&options[0]&&options[0].score>1.45)item=options[0].q;
+  const named=buildAt(c,p.role)[k];
+  // A reference name is not a verified effect: show the modeled effect separately.
+  if(named&&item===gear[k])item={...item,name:named.name,cost:named.cost};
+  if(p.gold-p.spent>=item.cost){p.items.push(item.name);p.gear.push({...item});p.itemEffects.push(item.effect);p.spent+=item.cost}
+ }
+ function resistance(p,key,c){return 22+p.level*1.8+trait(c,"frontline")*2+itemPower(p,key)}
+ function reduceDamage(raw,attacker,defender,ac,dc){
+  const mix=damageMix(ac),pen=itemPower(attacker,"penetration");
+  const armor=Math.max(0,resistance(defender,"armor",dc)-pen),mr=Math.max(0,resistance(defender,"magicResist",dc)-pen);
+  return [Math.round(raw*mix*100/(100+armor)),Math.round(raw*(1-mix)*100/(100+mr))];
+ }
  function pressure(m,extra=0){let phase=m<15?"early":m<26?"mid":"late";let vision=cap((scores[0].vision-scores[1].vision)*.018,-.3,.3);let form=mean(Object.values(x.own).map(p=>p.form||0))*.025;let pace=s.tactic==="scaling"?(m<15?-.12:.15):0;return cap(sig(x.diff*.75+(x.a[phase]-x.b[phase])*.15+cap((scores[0].gold-scores[1].gold)/10000,-.52,.52)+vision+form+pace+extra),.18,.82)}
  function fight(m,t,kind){
   let aa=alive(0,t),bb=alive(1,t);if(!aa.length||!bb.length)return;const areas=zones.filter(z=>!z.endsWith("Base")&&((aa.some(j=>rows[0][j].zone===z)&&bb.some(j=>near(rows[1][j].zone,z)&&!rows[1][j].zone.endsWith("Base")))||(bb.some(j=>rows[1][j].zone===z)&&aa.some(j=>near(rows[0][j].zone,z)&&!rows[0][j].zone.endsWith("Base")))));if(!areas.length)return;const zone=areas[Math.floor(rng()*areas.length)];aa=aa.filter(j=>near(rows[0][j].zone,zone)&&!rows[0][j].zone.endsWith("Base"));bb=bb.filter(j=>near(rows[1][j].zone,zone)&&!rows[1][j].zone.endsWith("Base"));if(!aa.length||!bb.length)return;
@@ -279,12 +315,20 @@ function match(s,x,rng){
      if(type==="shield"){a.shield=Math.max(a.shield,Math.round(amount));a.shieldUntil=t+8;a.shielding+=Math.round(amount)}
      else if(type==="buff"){const heal=Math.max(0,Math.min(Math.round(amount*.65),1000+a.level*60-a.hp));a.hp+=heal;a.healing+=heal;damage+=amount*.2}
      else if(rng()<accuracy||type==="global"){damage+=amount*(type==="aoe"?1.15:type==="dash"?.75:1);if(type==="cc")d.controlledUntil=Math.max(d.controlledUntil,t+8)}else a.missedSpells++;
-     a.casts++;a.spellCounts[k]++;a.cd[k]=t+(ability?.cd??[8,12,10,85][k])
+     a.casts++;a.spellCounts[k]++;a.cd[k]=t+(ability?.cd??[8,12,10,85][k])*100/(100+itemPower(a,"haste"))
    }
   }
-  const defense=1+(tstat(other,def,"frontline")*3+itemPower(d,"defense")*2+d.level*2)/100;
-  damage=Math.round(damage*random(.78,1.22)/defense*(1+buffs[side].dragonStacks*.035)*(activeBuff(side,m)?1.12:1));
-  const hit=(q,amount)=>{const absorbed=d.shieldUntil>=t?Math.min(d.shield,amount):0;d.shield=Math.max(0,d.shield-absorbed);const actual=Math.max(0,Math.min(Math.max(0,d.hp),amount-absorbed));q.damage+=actual;d.damageTaken+=actual;d.hp-=actual;return actual};
+  damage=Math.round(damage*random(.78,1.22)*(1+buffs[side].dragonStacks*.035)*(activeBuff(side,m)?1.12:1));
+  const hit=(q,raw)=>{
+   const [ad,ap]=reduceDamage(raw,q,d,C.get(q.champion),C.get(d.champion)),total=ad+ap;
+   const mitigation=Math.max(0,raw-total);d.mitigated+=mitigation;scores[other].mitigated+=mitigation;
+   const absorbed=d.shieldUntil>=t?Math.min(d.shield,total):0;d.shield=Math.max(0,d.shield-absorbed);
+   const actual=Math.max(0,Math.min(Math.max(0,d.hp),total-absorbed)),physical=total?Math.round(actual*ad/total):0,magic=actual-physical;
+   q.damage+=actual;q.physicalDamage+=physical;q.magicDamage+=magic;scores[side].physicalDamage+=physical;scores[side].magicDamage+=magic;
+   d.damageTaken+=actual;d.hp-=actual;
+   const heal=Math.max(0,Math.min(Math.round(actual*itemPower(q,"sustain")),maxHP(q)-q.hp));q.hp+=heal;q.healing+=heal;q.lifestealHealing+=heal;
+   return actual
+  };
   let finisher=atk;const firstHit=hit(a,damage);
   // Teammate contributions during a skirmish; assist eligibility follows actual contributions.
   const participants=[];
@@ -328,8 +372,8 @@ function match(s,x,rng){
  log(minutes,capped?`Limite de simulação · desempate ${win?"vermelho":"azul"}`:`Nexus ${win?"azul":"vermelho"} destruído`);
  if(timeline.at(-1)?.minute!==minutes)timeline.push({minute:minutes,blue:scores[0].gold,red:scores[1].gold});
  const mvp=rows[win].reduce((a,b)=>a.kills*3+a.assists-a.deaths+a.damage/250>b.kills*3+b.assists-b.deaths+b.damage/250?a:b).name;
- const clean=rows.map(side=>side.map(({ready,cd,hp,rating,xp,gear,shield,shieldUntil,controlledUntil,returning,...p})=>p));
- return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:6,reference:E.referenceSummary(),snapshots,structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x}))}};
+ const clean=rows.map(side=>side.map(q=>{const armor=Math.round(resistance(q,"armor",C.get(q.champion))),magicResist=Math.round(resistance(q,"magicResist",C.get(q.champion)));const {ready,cd,hp,rating,xp,gear,shield,shieldUntil,controlledUntil,returning,...p}=q;return {...p,armor,magicResist}}));
+ return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:7,reference:E.referenceSummary(),snapshots,structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x}))}};
 }
   E.simulate=function(s,card=false,rng=Math.random){
     if(card)return oldSim(s,true);

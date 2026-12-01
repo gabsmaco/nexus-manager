@@ -382,3 +382,76 @@ Ondas agregadas por rota, consumo por farm e cerco; HP persistente de 11 torres,
     "avgMinutes": 34.98
   }
 }.
+
+## Sétima etapa — itemização adaptativa e replay automático
+
+Compra por ameaça física/mágica, linha de frente, resistências adversárias e função; categorias originais de armadura, RM, penetração, aceleração e cura por dano. Separação de dano físico/mágico e mitigação, inclusive para assistentes, com proporções heurísticas por campeão. Nomes/preços do acervo opcional são exibidos separadamente dos efeitos aproximados: não representam atributos oficiais. Replay automático por minuto com pausa e velocidades 1x/2x/4x, interrupção ao trocar a tela. Não é simulação em tempo real. Testes em memória (acervo sintético no terceiro grupo): {
+  "demo": {
+    "games": 30,
+    "wins": 20,
+    "kills": 967,
+    "minutes": 1082,
+    "capped": 0,
+    "physicalDamage": 1086569,
+    "magicDamage": 1891949,
+    "mitigated": 1670646,
+    "lifestealHealing": 85286,
+    "effects": {
+      "mobilidade": 300,
+      "dano": 335,
+      "resistência mágica": 66,
+      "penetração": 216,
+      "cura por dano": 253,
+      "aceleração": 164,
+      "equilibrado": 42
+    },
+    "avgKills": 32.23,
+    "avgMinutes": 36.07
+  },
+  "real": {
+    "games": 80,
+    "wins": 56,
+    "kills": 2455,
+    "minutes": 2645,
+    "capped": 0,
+    "physicalDamage": 3186390,
+    "magicDamage": 3658021,
+    "mitigated": 3644490,
+    "lifestealHealing": 181955,
+    "effects": {
+      "mobilidade": 800,
+      "dano": 1090,
+      "resistência mágica": 106,
+      "cura por dano": 652,
+      "aceleração": 373,
+      "penetração": 294,
+      "armadura": 10,
+      "equilibrado": 73
+    },
+    "avgKills": 30.69,
+    "avgMinutes": 33.06
+  },
+  "referenceFixture": {
+    "games": 50,
+    "wins": 32,
+    "kills": 1099,
+    "minutes": 1740,
+    "capped": 0,
+    "physicalDamage": 1723850,
+    "magicDamage": 2014553,
+    "mitigated": 2015989,
+    "lifestealHealing": 75233,
+    "effects": {
+      "mobilidade": 500,
+      "dano": 608,
+      "resistência mágica": 51,
+      "cura por dano": 380,
+      "aceleração": 192,
+      "penetração": 128,
+      "equilibrado": 8,
+      "armadura": 5
+    },
+    "avgKills": 21.98,
+    "avgMinutes": 34.8
+  }
+}. Sintaxe da UI verificada; navegador e ZIP real não homologados. Produção não alterada.

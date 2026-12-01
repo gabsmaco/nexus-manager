@@ -455,3 +455,7 @@ Compra por ameaça física/mágica, linha de frente, resistências adversárias 
     "avgMinutes": 34.8
   }
 }. Sintaxe da UI verificada; navegador e ZIP real não homologados. Produção não alterada.
+
+## Oitava etapa — carreira e economia
+
+Contratos iniciais de 180 dias, negociação com limite determinístico, salário semanal, renovação, expiração, rescisão, dívida, extrato, moral, fadiga e descanso. Transferências alteram a propriedade no save e a escalação adversária usa essa propriedade. Valores fictícios; sem IA de mercado autônoma ou calendário competitivo completo. Migração de saves v1 sem alterar saldo inicial. Testes em memória: {"demo":{"checks":56,"games":15,"wins":4},"real":{"checks":116,"games":35,"wins":27}}. Interface com sintaxe validada; navegador e produção não homologados.

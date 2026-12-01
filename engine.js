@@ -104,7 +104,7 @@ g.NexusEngine={D,R,P,T,rating,initial,player,lineup,assign,swap,price,sign,autoL
   const sig=x=>1/(1+Math.exp(-x));
   const familiarity=(p,c)=>{const row=(p?.pool||[]).find(x=>x[0]===c.name||x[0]===c.key);return Math.min(5,Math.log1p(Math.max(0,Number(row?.[1])||0))*1.1)};
   const enemyTeam=s=>E.next(s);
-  function enemyPlayers(s){const op=enemyTeam(s);return Object.fromEntries(R.map(r=>{const p=D.players.filter(x=>x.team===op?.id&&x.role===r).sort((a,b)=>E.rating(b)-E.rating(a))[0];return [r,p?{...p,overall:E.rating(p)}:{id:`ai-${r}`,name:"Reserva IA",role:r,overall:65,pool:[]}]}))}
+  function enemyPlayers(s){const op=enemyTeam(s);return Object.fromEntries(R.map(r=>{const p=D.players.filter(x=>(s.career?.ownership&&Object.prototype.hasOwnProperty.call(s.career.ownership,x.id)?s.career.ownership[x.id]:x.team)===op?.id&&x.role===r).sort((a,b)=>E.rating(b)-E.rating(a))[0];return [r,p?{...p,overall:E.rating(p)}:{id:`ai-${r}`,name:"Reserva IA",role:r,overall:65,pool:[]}]}))}
   function synergy(c,other){return (trait(c,"engage")*trait(other,"burst")+trait(c,"peel")*trait(other,"dps")+trait(c,"cc")*trait(other,"poke"))/120}
   function laneEdge(a,b,r){if(!a||!b)return 0;return cap(historicalEdge(a,b,r)*12+(trait(a,"poke")+trait(a,"sustain")+trait(a,"burst")+trait(a,"waveclear")-trait(b,"poke")-trait(b,"sustain")-trait(b,"burst")-trait(b,"waveclear"))/8,-3,3)}
   function choose(players,excluded,against={},fixed={}){
@@ -389,4 +389,83 @@ function match(s,x,rng){
     if((s.wins+s.losses)%3===0)s.used=[];
     s.draft={};s.bans=[];E.train(s);s.history.unshift(result);return result;
   };
+})(typeof window==='undefined'?globalThis:window);
+
+/* Career extension — original local economy. */
+(function career(g){
+ "use strict";
+ const E=g.NexusEngine,{D,R,P}=E,initial=E.initial,player=E.player,train=E.train,simulate=E.simulate;
+ const cap=(x,a,b)=>Math.max(a,Math.min(b,x)), round=n=>Math.round(n/100)*100;
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const isObj=o=>o&&typeof o==="object"&&!Array.isArray(o);
+ const wage=p=>Math.max(1000,round(1400+(E.rating(p)-40)**2*5));
+ function club(s,id){return own(s.career.ownership,id)?s.career.ownership[id]:P[id]?.team||null}
+ function entry(s,label,amount){s.career.ledger.unshift({day:s.day,label,amount});if(s.career.ledger.length>150)s.career.ledger.length=150}
+ function contract(p,day,days=180,salary=wage(p)){return {until:day+days,weekly:salary,signed:day}}
+ function migrate(s){
+  if(!isObj(s.career)||s.career.version!==1)s.career={version:1,contracts:{},ownership:{},ledger:[],debt:0,payDay:s.day+7,earned:0,spent:0};
+  const c=s.career;
+  for(const k of ["contracts","ownership"])if(!isObj(c[k]))c[k]={};
+  if(!Array.isArray(c.ledger))c.ledger=[];
+  for(const k of ["debt","earned","spent"])if(!Number.isFinite(c[k])||c[k]<0)c[k]=0;
+  if(!Number.isInteger(c.payDay)||c.payDay<1)c.payDay=s.day+7;
+  for(const id of s.roster){if(!P[id])continue;if(!own(c.contracts,id)||!Number.isInteger(c.contracts[id]?.until)||!Number.isFinite(c.contracts[id]?.weekly)||c.contracts[id].weekly<0)c.contracts[id]=contract(P[id],s.day);if(club(s,id)!==s.team)c.ownership[id]=s.team}
+  return c
+ }
+ E.migrateCareer=migrate;
+ E.initial=function(id){const s=initial(id);migrate(s);return s};
+ E.clubOf=function(s,id){migrate(s);return club(s,id)};
+ E.player=function(s,id){const p=player(s,id);if(!p)return null;const c=migrate(s),ct=own(c.contracts,id)?c.contracts[id]:null;
+  const morale=cap(Number(p.morale)||75,0,100),fatigue=cap(Number(s.edits[id]?.fatigue)||0,0,100);
+  return {...p,team:club(s,id),contract:ct,daysLeft:ct?Math.max(0,ct.until-s.day):null,morale,fatigue,overall:cap(Math.round(p.overall+(morale-75)*.06-fatigue*.045),1,99)}
+ };
+ E.lineup=s=>R.map(r=>[r,s.roster.includes(s.lineup[r])?E.player(s,s.lineup[r]):null]).filter(([r,p])=>p&&p.role===r);
+ E.assign=(s,id)=>{const p=E.player(s,id);if(!p||!s.roster.includes(id)||!R.includes(p.role))return;for(const r of R)if(s.lineup[r]===id)delete s.lineup[r];s.lineup[p.role]=id};
+ E.quote=function(s,id){const c=migrate(s),p=P[id];if(!p||!R.includes(p.role)||s.roster.includes(id))return null;
+  const team=club(s,id),free=!team,fee=free?0:Math.round(E.price(p)*(.85+E.rating(p)/300)/1000)*1000;
+  return {id,team,fee,weekly:wage(p),days:180,minFee:Math.round(fee*.9/100)*100,minWeekly:Math.round(wage(p)*.95/100)*100}
+ };
+ const valid=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b;
+ function debit(s,label,n){if(s.sandbox)return;s.money-=n;s.career.spent+=n;entry(s,label,-n)}
+ E.negotiate=function(s,id,fee,weekly,days=180){
+  const q=E.quote(s,id);if(!q)return "Jogador indisponível.";
+  if(!valid(fee,0,100000000)||!valid(weekly,100,1000000)||![90,180,360].includes(days))return "Proposta inválida.";
+  if(!s.sandbox&&(fee<q.minFee||weekly<q.minWeekly))return "Proposta recusada: aumente a taxa ou o salário.";
+  if(!s.sandbox&&(s.career.debt>0||s.money<fee+weekly))return "Saldo insuficiente para taxa e reserva de uma semana, ou dívida salarial pendente.";
+  debit(s,"Transferência: "+P[id].name,fee);
+  s.career.ownership[id]=s.team;s.career.contracts[id]=contract(P[id],s.day,days,weekly);s.roster.push(id);
+  s.edits[id]={...s.edits[id],morale:78,fatigue:0};
+  if(!s.lineup[P[id].role])E.assign(s,id);s.log.unshift("Contratação: "+P[id].name);return ""
+ };
+ E.sign=(s,id)=>{const q=E.quote(s,id);return q?E.negotiate(s,id,q.fee,q.weekly,q.days):"Jogador indisponível."};
+ E.renew=function(s,id,weekly,days){migrate(s);const ct=s.career.contracts[id];if(!s.roster.includes(id)||!ct||!valid(weekly,100,1000000)||![90,180,360].includes(days))return "Renovação inválida.";
+  if(!s.sandbox&&(weekly<Math.round(wage(P[id])*.95/100)*100||s.career.debt||s.money<weekly))return "Renovação recusada: salário ou saldo insuficiente.";
+  s.career.contracts[id]={...ct,until:Math.max(ct.until,s.day)+days,weekly};s.log.unshift("Renovação: "+P[id].name);return ""
+ };
+ function remove(s,id){s.roster=s.roster.filter(x=>x!==id);for(const r of R)if(s.lineup[r]===id)delete s.lineup[r];delete s.career.contracts[id];s.career.ownership[id]=null}
+ E.release=function(s,id){migrate(s);if(!s.roster.includes(id))return "Jogador indisponível.";const ct=s.career.contracts[id];const cost=ct?Math.min(4,Math.ceil(Math.max(0,ct.until-s.day)/7))*ct.weekly:0;
+  if(!s.sandbox&&s.money<cost)return "Saldo insuficiente para rescisão.";
+  debit(s,"Rescisão: "+P[id].name,cost);remove(s,id);s.log.unshift("Liberado: "+P[id].name);return ""
+ };
+ E.autoLine=function(s){migrate(s);for(const r of R){let best=s.roster.map(id=>E.player(s,id)).filter(p=>p?.role===r).sort((a,b)=>b.overall-a.overall)[0];if(!best){const pool=D.players.filter(p=>p.role===r&&!s.roster.includes(p.id)&&!club(s,p.id)).sort((a,b)=>E.rating(b)-E.rating(a));for(const p of pool){if(!E.sign(s,p.id)){best=E.player(s,p.id);break}}}if(best)E.assign(s,best.id)}};
+ E.finances=function(s){const c=migrate(s);return {weekly:s.roster.reduce((sum,id)=>sum+(c.contracts[id]?.weekly||0),0),debt:c.debt,payDay:c.payDay,earned:c.earned,spent:c.spent,expiring:s.roster.filter(id=>c.contracts[id]?.until-s.day<=30).length,ledger:c.ledger}};
+ E.payDebt=function(s){migrate(s);if(s.sandbox)return "Dívida não é cobrada no sandbox.";if(!s.career.debt)return "Sem dívida pendente.";const n=Math.min(Math.max(0,s.money),s.career.debt);if(!n)return "Saldo insuficiente.";debit(s,"Pagamento de dívida salarial",n);s.career.debt-=n;return ""};
+ E.train=function(s){
+  const c=migrate(s),before=s.day,starters=new Set(Object.values(s.lineup));const played=c.justPlayed;delete c.justPlayed;
+  train(s);
+  for(const id of s.roster){if(!P[id])continue;const p=player(s,id),old=s.edits[id]||{},fatigue=cap((old.fatigue||0)+(played&&starters.has(id)?11:s.training==="rest"?-16:s.training==="mechanics"?5:-5),0,100),morale=cap((p.morale||75)+(played&&starters.has(id)?(played==="win"?3:-4):s.training==="rest"?2:0),0,100);s.edits[id]={...old,morale,fatigue}}
+  // Each weekly payroll is processed once; balance cannot become negative through payroll.
+  while(c.payDay<=s.day){const salary=s.roster.reduce((n,id)=>n+(c.contracts[id]?.weekly||0),0);if(!s.sandbox){const paid=Math.min(Math.max(0,s.money),salary);debit(s,"Folha salarial semanal",paid);c.debt+=salary-paid;if(salary>paid)s.log.unshift("Folha pendente: "+(salary-paid))}c.payDay+=7}
+  for(const id of [...s.roster])if(c.contracts[id]?.until<=s.day){remove(s,id);s.log.unshift("Contrato expirado: "+P[id].name)}
+  return s.day-before
+ };
+ E.simulate=function(s,card=false,rng=Math.random){
+  const c=migrate(s),before=s.money,history=s.history.length,day=s.day;
+  const result=simulate(s,card,rng);
+  if(result.error||card)return result;
+  // Match engine called E.train before returning: apply match-specific morale/fatigue to players who participated.
+  for(const p of result.report?.players?.[0]||[]){const id=Object.values(s.lineup).find(id=>P[id]?.name===p.name&&E.player(s,id)?.role===p.role);if(!id)continue;const old=s.edits[id]||{};s.edits[id]={...old,morale:cap((old.morale??75)+(result.win?3:-4),0,100),fatigue:cap((old.fatigue||0)+11,0,100)}}
+  if(!s.sandbox){const reward=result.win?140000:50000;c.earned+=reward;entry(s,"Premiação de partida",reward)}
+  return result
+ };
 })(typeof window==='undefined'?globalThis:window);

@@ -114,13 +114,16 @@ g.NexusEngine={D,R,P,T,rating,initial,player,lineup,assign,swap,price,sign,autoL
     function search(left){if(!left.length)return true;const r=[...left].sort((a,b)=>options(a).length-options(b).length)[0];for(const {c} of options(r)){out[r]=c.key;taken.add(c.key);if(search(left.filter(x=>x!==r)))return true;taken.delete(c.key);delete out[r]}return false}
     return search(todo)?out:null;
   }
+  function plan(players,excluded,against={},tactic="balanced"){
+    return g.NexusDraft?.choose({roles:R,champions:D.champions,players,excluded,against,tactic,edge:laneEdge,pair:(a,b,r,q)=>(synergy(a,b)+synergy(b,a))/2+historicalPair(a,b,r,q)*10})||choose(players,excluded,against);
+  }
   const blocked=s=>new Set([...(s.bans||[]),...(s.fearless?(s.used||[]):[])]);
-  E.enemyDraft=function(s){return choose(enemyPlayers(s),new Set([...blocked(s),...Object.values(s.draft||{}).filter(Boolean)]),s.draft||{})||{}};
-  E.draft=function(s){const players=Object.fromEntries(E.lineup(s));const excluded=blocked(s);const candidate=choose(players,excluded);if(!candidate)return false;
-    const other=choose(enemyPlayers(s),new Set([...excluded,...Object.values(candidate)]),candidate);
+  E.enemyDraft=function(s){return plan(enemyPlayers(s),new Set([...blocked(s),...Object.values(s.draft||{}).filter(Boolean)]),s.draft||{})||{}};
+  E.draft=function(s){const players=Object.fromEntries(E.lineup(s));const excluded=blocked(s);const candidate=plan(players,excluded,{},s.tactic);if(!candidate)return false;
+    const other=plan(enemyPlayers(s),new Set([...excluded,...Object.values(candidate)]),candidate);
     if(!other)return false;
     // Re-evaluate own draft against a legal provisional enemy composition.
-    const refined=choose(players,new Set([...excluded,...Object.values(other)]),other);
+    const refined=plan(players,new Set([...excluded,...Object.values(other)]),other,s.tactic);
     s.draft=refined||candidate;return true};
   function comp(picks,players){
     const cs=R.map(r=>C.get(picks[r])).filter(Boolean),t=k=>mean(cs.map(c=>trait(c,k)));

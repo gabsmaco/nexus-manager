@@ -17,3 +17,8 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
 5. Se houver bloqueio de conta, custo, autorização, ou nenhuma etapa segura, parar e explicar.
 
 Automação de navegador: cada novo chat deve ler o estado real do GitHub, não depender de mensagens antigas. Não executar simultaneamente com outro ciclo ativo; se houver coleta/teste/build em andamento, não iniciar alterações conflitantes. 
+
+## Ciclo manual — 2026-12-01 10:13 America/Bahia
+- Mantido snapshot de 20 perfis. Coleta suspensa em pushes por rate limit; despacho manual de lote máximo 5, intervalo 12 s, sem retry imediato. Não executar até respeitar a pausa do provedor.
+- Separada regressão offline da coleta. Novo planejador de draft com busca em feixe limitada, conforto com amostra de vitórias, estratégia, composição e fallback legal anterior. Testes adicionados, execução ainda não confirmada no momento do commit.
+- Próximo: consultar CI offline e preview, corrigir falhas; testar partida inteira e preservar saves. Só retomar coleta após cooldown adequado.

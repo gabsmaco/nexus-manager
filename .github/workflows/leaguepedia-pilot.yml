@@ -1,8 +1,5 @@
 name: Leaguepedia pilot
 on:
-  push:
-    branches: [v0.4.2-match-engine]
-    paths: ['.github/workflows/leaguepedia-pilot.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,8 +21,9 @@ jobs:
           node --check engine.js
           node --check premium.js
           node tests/ratings.test.mjs
+          node tests/draft.test.mjs
           python3 -m py_compile sync_leaguepedia.py
-          python3 sync_leaguepedia.py --limit 20 --write
+          python3 sync_leaguepedia.py --limit 5 --write
       - name: Commit verified snapshot only
         run: |
           git diff --quiet -- leaguepedia-data.js && exit 0

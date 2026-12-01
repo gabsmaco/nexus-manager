@@ -1,0 +1,20 @@
+name: NEXUS offline regression
+on:
+  push:
+    branches: [v0.4.2-match-engine]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in engine.js app.js premium.js ratings.js draft-planner.js leaguepedia-adapter.js; do node --check "$f" || exit 1; done
+          node tests/leaguepedia.test.mjs
+          node tests/ratings.test.mjs
+          node tests/draft.test.mjs
+          python3 -m py_compile sync_leaguepedia.py
+          node build.mjs

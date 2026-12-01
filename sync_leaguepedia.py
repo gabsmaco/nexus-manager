@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 API = "https://lol.fandom.com/api.php"
 SOURCE = "https://lol.fandom.com/wiki/League_of_Legends_Esports_Wiki"
 PROFILE = "OverviewPage,ID,Role,RoleLast,Team,TeamLast,Country,Birthdate,Residency,IsRetired,IsPersonality,Image,Contract,IsSubstitute"
-DELAY = 3
+DELAY = 12
 LIMIT = 100
 MAX_PAGES = 8
 
@@ -30,6 +30,8 @@ def cargo(table, fields, where, order, group=None):
             headers={"User-Agent":"NEXUS-Manager/0.4.2 (https://github.com/gabsmaco/nexus-manager; Leaguepedia research)"})
         with urllib.request.urlopen(req, timeout=30) as res:
             data = json.load(res)
+        if data.get("error", {}).get("code") in ("ratelimited", "maxlag"):
+            raise RuntimeError("Leaguepedia pediu pausa; lote abortado sem alterar snapshot. Não repetir automaticamente.")
         if "error" in data or not isinstance(data.get("cargoquery"), list):
             raise RuntimeError("Cargo response error: "+str(data.get("error", "invalid response")))
         rows = [row["title"] for row in data["cargoquery"]]
@@ -72,8 +74,8 @@ def refresh(args):
     attempted = set(old.get("attempted", [])) | set(previous)
     requested = args.player or [k for k in by_id if k not in attempted][:args.limit]
     requested = list(dict.fromkeys(requested))
-    if len(requested)>20 or not requested:
-        print("No eligible players or batch exceeds 20")
+    if len(requested)>5 or not requested:
+        print("No eligible players or batch exceeds 5")
         return
     if any(k not in by_id for k in requested):
         raise ValueError("Only existing exact player IDs are accepted")
@@ -117,7 +119,7 @@ def refresh(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--limit",type=int,choices=range(1,21),default=5)
-    parser.add_argument("--player",action="append",help="Exact existing player ID; repeat up to 20 times")
+    parser.add_argument("--limit",type=int,choices=range(1,6),default=5)
+    parser.add_argument("--player",action="append",help="Exact existing player ID; repeat up to 5 times")
     parser.add_argument("--write",action="store_true",help="Replace snapshot atomically after successful collection")
     refresh(parser.parse_args())

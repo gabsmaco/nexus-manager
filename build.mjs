@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import {mkdir,copyFile,rm,readdir,readFile,writeFile} from "node:fs/promises";
 const names=["index.html","style.css","premium.css","data.js","leaguepedia-data.js","leaguepedia-adapter.js","engine.js","app.js","premium.js","real-base.js","real-players-0.js","real-players-1.js","real-players-2.js","real-players-3.js","real-players-4.js","real-players-5.js","real-players-6.js","data-switch.js","DATA-CREDITS.md","photo-local.js","photo-review.json","media-apply.js"];
 await rm("dist",{recursive:true,force:true});
@@ -16,6 +17,33 @@ for(const dir of ["photos","logos"]){
  if(b.length>5*1024*1024||!(webp||png||jpeg))continue;
  await copyFile(path,"dist/"+path);media.push(path)
  }
+}
+// Optional verified V12 portrait pack; no dependencies or network calls.
+let portraitPack;
+try { portraitPack = await readFile('nexus-portraits.zip'); } catch (err) { if (err.code !== 'ENOENT') throw err; }
+if (portraitPack) {
+  const expected = '92d2051b844929a08bd9c756bd19878ebc292b8a7e960d501df4839254b622eb';
+  const actual = createHash('sha256').update(portraitPack).digest('hex');
+  if (actual !== expected) throw new Error('NEXUS: pacote de retratos V12 não corresponde ao SHA-256 validado');
+  const seen = new Set();
+  let offset = 0;
+  while (offset + 4 <= portraitPack.length && portraitPack.readUInt32LE(offset) === 0x04034b50) {
+    if (offset + 30 > portraitPack.length) throw new Error('ZIP truncado');
+    const flags = portraitPack.readUInt16LE(offset + 6), method = portraitPack.readUInt16LE(offset + 8);
+    const compressed = portraitPack.readUInt32LE(offset + 18), size = portraitPack.readUInt32LE(offset + 22);
+    const nameLength = portraitPack.readUInt16LE(offset + 26), extraLength = portraitPack.readUInt16LE(offset + 28);
+    const start = offset + 30 + nameLength + extraLength, end = start + compressed;
+    if (flags !== 0 || method !== 0 || compressed !== size || size < 16 || size > 5*1024*1024 || end > portraitPack.length) throw new Error('Entrada de retrato inválida');
+    const path = portraitPack.toString('ascii', offset + 30, offset + 30 + nameLength);
+    const bytes = portraitPack.subarray(start, end);
+    if (!/^photos\/[-a-zA-Z0-9_.]+\.webp$/.test(path) || seen.has(path) || bytes.toString('ascii',0,4)!=='RIFF' || bytes.toString('ascii',8,12)!=='WEBP') throw new Error('Nome ou formato de retrato inválido');
+    seen.add(path);
+    await writeFile('dist/' + path, bytes);
+    if (!media.includes(path)) media.push(path);
+    offset = end;
+  }
+  if (seen.size !== 1281 || offset + 4 > portraitPack.length || portraitPack.readUInt32LE(offset) !== 0x02014b50) throw new Error('Pacote de retratos incompleto');
+  console.log('NEXUS: '+seen.size+' retratos V12 verificados e hospedados automaticamente.');
 }
 await writeFile("dist/media-hosted.js","window.NEXUS_HOSTED_MEDIA="+JSON.stringify(media)+";\n");
 console.log("NEXUS: "+media.length+" imagens autorizadas incluídas.");

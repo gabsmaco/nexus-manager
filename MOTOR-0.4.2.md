@@ -270,3 +270,62 @@ Grafo original de nove zonas, movimento por adjacência, rotações, ganks e inv
     "avgMinutes": 30.59
   }
 }. Sem teste visual nem deploy de produção.
+
+## Quinta etapa — decisões individuais e alcance
+
+Seleção de alvos por vulnerabilidade, distância, proteção e papel, recuo persistente até base, redução de farm fora da rota, precisão e alcance aproximados, assistências por dano efetivo e objetivos disputados. Alcance usa distâncias discretas de 350/900 unidades; CC é um bloqueio abstrato de oito segundos, não duração oficial. Compras periódicas continuam abstraídas. Ajuste de frequência dos encontros. Testes em memória: {
+  "demo": {
+    "games": 30,
+    "wins": 21,
+    "kills": 886,
+    "minutes": 931,
+    "capped": 0,
+    "retreats": 224,
+    "recalls": 99,
+    "contests": 216,
+    "missedSpells": 3758,
+    "blockedSpells": 0,
+    "focus": 4581,
+    "ganks": 241,
+    "invasions": 44,
+    "errors": 0,
+    "avgKills": 29.53,
+    "avgMinutes": 31.03
+  },
+  "real": {
+    "games": 100,
+    "wins": 65,
+    "kills": 3209,
+    "minutes": 3064,
+    "capped": 0,
+    "retreats": 655,
+    "recalls": 325,
+    "contests": 693,
+    "missedSpells": 11537,
+    "blockedSpells": 0,
+    "focus": 14891,
+    "ganks": 852,
+    "invasions": 147,
+    "errors": 0,
+    "avgKills": 32.09,
+    "avgMinutes": 30.64
+  },
+  "referenceFixture": {
+    "games": 100,
+    "wins": 68,
+    "kills": 2179,
+    "minutes": 3032,
+    "capped": 0,
+    "retreats": 602,
+    "recalls": 249,
+    "contests": 702,
+    "missedSpells": 6282,
+    "blockedSpells": 9077,
+    "focus": 14685,
+    "ganks": 868,
+    "invasions": 173,
+    "errors": 0,
+    "avgKills": 21.79,
+    "avgMinutes": 30.32
+  }
+}. O acervo tático usado no teste é sintético. Sem teste visual, sem publicação em produção.

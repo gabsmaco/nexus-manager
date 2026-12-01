@@ -139,14 +139,14 @@ g.NexusEngine={D,R,P,T,rating,initial,player,lineup,assign,swap,price,sign,autoL
     const strength=x.diff+.07*(x.a.early+x.a.mid+x.a.late-x.b.early-x.b.mid-x.b.late);
     return {...base,prob:cap(sig(strength),.05,.95),enemyDraft:x.red,own:x.a.power,oppPower:x.b.power,bonus:strength*9}};
 function match(s,x,rng){
- const scores=[0,1].map(()=>({kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0,vision:0,inhibitors:0,ganks:0,invasions:0,rotations:0}));
+ const scores=[0,1].map(()=>({kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0,vision:0,inhibitors:0,ganks:0,invasions:0,rotations:0,retreats:0,recalls:0,contests:0}));
  const teams=[x.own,x.opp],picks=[x.blue,x.red],events=[],timeline=[];
  const tactics={balanced:{fight:1,vision:1,objective:1,push:1},aggressive:{fight:1.22,vision:.9,objective:.95,push:1.04},objectives:{fight:.88,vision:1.18,objective:1.22,push:1},split:{fight:.83,vision:1.02,objective:.92,push:1.27},scaling:{fight:.82,vision:1.04,objective:.98,push:.92}};
  const strat=[tactics[s.tactic]||tactics.balanced,tactics.balanced];
  const roles=R;
  const rows=teams.map((ps,i)=>roles.map(r=>{
   const c=C.get(picks[i][r]),p=ps[r];
-  return {role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000,shield:0,shieldUntil:0,controlledUntil:0,spellCounts:[0,0,0,0],healing:0,shielding:0,gear:[],zone:({top:"top",jungle:i?"redJungle":"blueJungle",mid:"mid",adc:"bot",sup:"bot"})[r],roams:0,gankKills:0};
+  return {role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000,shield:0,shieldUntil:0,controlledUntil:0,spellCounts:[0,0,0,0],healing:0,shielding:0,gear:[],zone:({top:"top",jungle:i?"redJungle":"blueJungle",mid:"mid",adc:"bot",sup:"bot"})[r],roams:0,gankKills:0,retreats:0,recalls:0,missedSpells:0,blockedSpells:0,focus:0,returning:false};
  }));
  const champions=rows.map(side=>side.map(p=>C.get(p.champion)));
  const log=(m,t)=>events.push(`${m} min · ${t}`);
@@ -175,14 +175,14 @@ function match(s,x,rng){
    else if(m>=3&&rng()<(tactic==="aggressive"?.66:.49)){jungleGoal=gankLane;gank=true}
    else if(m>=4&&rng()<.20&&laneLead(i,"mid")>=-800){jungleGoal=jungle(1-i);invade=true}
    for(let j=0;j<5;j++){
-    const p=rows[i][j];if(p.ready>t){p.zone=home(i);continue}
+    const p=rows[i][j];if(p.ready>t){p.zone=home(i);p.returning=false;continue}
     let goal=p.role==="jungle"?jungleGoal:laneFor(p.role);
-    if(p.hp<240&&m>3)goal=home(i);
+    if(p.hp<Math.max(240,(1000+p.level*60)*.24)&&m>3||p.returning){goal=home(i);if(!p.returning){p.returning=true;p.retreats++;scores[i].retreats++}}
     else if(p.role!=="jungle"&&obj&&m>=5&&rng()<(tactic==="objectives"?.74:p.role==="sup"?.66:m>=15?.54:.24))goal=obj;
     else if(p.role==="sup"&&m>=7&&rng()<.30)goal="mid";
     else if(m>=15&&p.role!=="jungle"&&tactic!=="split"&&rng()<.32)goal="mid";
     move(i,p,goal);
-    if(p.zone===home(i)&&p.ready<=t)p.hp=1000+p.level*60;
+    if(p.zone===home(i)&&p.ready<=t){p.hp=1000+p.level*60;if(p.returning){p.recalls++;scores[i].recalls++;p.returning=false}purchase(p)}
    }
    if(jg.ready<=t&&gank&&jg.zone===gankLane&&rows[1-i].some(p=>p.zone===gankLane&&p.ready<=t)){
      scores[i].ganks++;if(rng()<.35)log(m,"Gank "+gankLane+" · "+(i?"Vermelho":"Azul"))
@@ -197,44 +197,46 @@ function match(s,x,rng){
  function itemPower(p,key){return p.gear.reduce((a,b)=>a+b[key],0)}
  function pressure(m,extra=0){let phase=m<15?"early":m<26?"mid":"late";let vision=cap((scores[0].vision-scores[1].vision)*.018,-.3,.3);let form=mean(Object.values(x.own).map(p=>p.form||0))*.025;let pace=s.tactic==="scaling"?(m<15?-.12:.15):0;return cap(sig(x.diff*.75+(x.a[phase]-x.b[phase])*.15+cap((scores[0].gold-scores[1].gold)/10000,-.52,.52)+vision+form+pace+extra),.18,.82)}
  function fight(m,t,kind){
-  let aa=alive(0,t),bb=alive(1,t);if(!aa.length||!bb.length)return;const areas=zones.filter(z=>!z.endsWith("Base")&&aa.some(j=>rows[0][j].zone===z)&&bb.some(j=>rows[1][j].zone===z));if(!areas.length)return;const zone=areas[Math.floor(rng()*areas.length)];aa=aa.filter(j=>near(rows[0][j].zone,zone)&&!rows[0][j].zone.endsWith("Base"));bb=bb.filter(j=>near(rows[1][j].zone,zone)&&!rows[1][j].zone.endsWith("Base"));if(!aa.length||!bb.length)return;
+  let aa=alive(0,t),bb=alive(1,t);if(!aa.length||!bb.length)return;const areas=zones.filter(z=>!z.endsWith("Base")&&((aa.some(j=>rows[0][j].zone===z)&&bb.some(j=>near(rows[1][j].zone,z)&&!rows[1][j].zone.endsWith("Base")))||(bb.some(j=>rows[1][j].zone===z)&&aa.some(j=>near(rows[0][j].zone,z)&&!rows[0][j].zone.endsWith("Base")))));if(!areas.length)return;const zone=areas[Math.floor(rng()*areas.length)];aa=aa.filter(j=>near(rows[0][j].zone,zone)&&!rows[0][j].zone.endsWith("Base"));bb=bb.filter(j=>near(rows[1][j].zone,zone)&&!rows[1][j].zone.endsWith("Base"));if(!aa.length||!bb.length)return;
   let pool=[aa,bb],edge=pressure(m,Math.log(strat[0].fight)*.35+mean(R.map(r=>scaleAt(C.get(x.blue[r]),r,m)-scaleAt(C.get(x.red[r]),r,m)))*1.5);
   const side=rng()<edge?0:1,other=1-side;
-  const available=pool[side].filter(j=>rows[side][j].controlledUntil<=t);if(!available.length)return;const atk=sample(available,j=>{const p=rows[side][j];return (p.rating/70)*(1+tstat(side,j,"burst")*.09+tstat(side,j,"dps")*.09)*(1+p.items.length*.10)});
-  const def=sample(pool[other],j=>{const p=rows[other][j];return (1+tstat(other,j,"dps")*.05)/(1+tstat(other,j,"frontline")*.09+tstat(other,j,"mobility")*.05+p.items.length*.06)});
-  const a=rows[side][atk],d=rows[other][def];
+  const available=pool[side].filter(j=>rows[side][j].controlledUntil<=t&&!rows[side][j].returning);if(!available.length)return;const atk=sample(available,j=>{const p=rows[side][j];return (p.rating/70)*(1+tstat(side,j,"burst")*.09+tstat(side,j,"dps")*.09)*(1+p.items.length*.10)});
+  const def=sample(pool[other],j=>{const p=rows[other][j],a=rows[side][atk],distance=p.zone===a.zone?1:.55;const vulnerable=1+1.8*(1-cap(p.hp/(1000+p.level*60),0,1));const carry=p.role==="adc"||p.role==="mid"?1.3:1;const frontline=1+tstat(other,j,"frontline")*.08+tstat(other,j,"mobility")*.05+p.items.length*.06;const screen=pool[other].some(k=>k!==j&&rows[other][k].zone===p.zone&&tstat(other,k,"peel")>=6)?1.25:1;return distance*vulnerable*carry/(frontline*screen)});
+  const a=rows[side][atk],d=rows[other][def];a.focus++;const distance=a.zone===d.zone?350:900;
   // Original ability archetypes, not champion-specific spell formulas.
   let damage=70+a.level*13+itemPower(a,"attack")*8+tstat(side,atk,"dps")*10;
   for(let k=0;k<4;k++){
    if(a.cd[k]>t||k===3&&a.level<6||k===1&&a.level<2||k===2&&a.level<3)continue;
    const traitKey=["burst","cc","mobility","engage"][k];
    const ability=skillAt(champions[side][atk],k);
-   if(rng()<.67){const amount=30+a.level*7+tstat(side,atk,traitKey)*11;
+   const type0=ability?.type;const defensive=type0==="shield"||type0==="buff";if(ability&&!defensive&&type0!=="global"&&type0!=="dash"&&ability.range>0&&ability.range<distance){a.blockedSpells++;continue}
+   const accuracy=cap(.69+(a.rating-70)*.006+tstat(side,atk,"cc")*.012-tstat(other,def,"mobility")*.018,.38,.94);
+   if(rng()<.82){const amount=30+a.level*7+tstat(side,atk,traitKey)*11;
      const type=ability?.type;
      // The source type is an approximate classifier, not a complete LoL spell definition.
      if(type==="shield"){a.shield=Math.max(a.shield,Math.round(amount));a.shieldUntil=t+8;a.shielding+=Math.round(amount)}
      else if(type==="buff"){const heal=Math.max(0,Math.min(Math.round(amount*.65),1000+a.level*60-a.hp));a.hp+=heal;a.healing+=heal;damage+=amount*.2}
-     else{damage+=amount*(type==="aoe"?1.15:type==="dash"?.75:1);if(type==="cc")d.controlledUntil=Math.max(d.controlledUntil,t+2)}
+     else if(rng()<accuracy||type==="global"){damage+=amount*(type==="aoe"?1.15:type==="dash"?.75:1);if(type==="cc")d.controlledUntil=Math.max(d.controlledUntil,t+8)}else a.missedSpells++;
      a.casts++;a.spellCounts[k]++;a.cd[k]=t+(ability?.cd??[8,12,10,85][k])
    }
   }
   const defense=1+(tstat(other,def,"frontline")*3+itemPower(d,"defense")*2+d.level*2)/100;
   damage=Math.round(damage*random(.78,1.22)/defense);
   const hit=(q,amount)=>{const absorbed=d.shieldUntil>=t?Math.min(d.shield,amount):0;d.shield=Math.max(0,d.shield-absorbed);const actual=Math.max(0,Math.min(Math.max(0,d.hp),amount-absorbed));q.damage+=actual;d.damageTaken+=actual;d.hp-=actual;return actual};
-  let finisher=atk;hit(a,damage);
+  let finisher=atk;const firstHit=hit(a,damage);
   // Teammate contributions during a skirmish; assist eligibility follows actual contributions.
   const participants=[];
-  for(const j of pool[side])if(j!==atk&&rng()<(kind==="teamfight"?.64:.25)){
+  for(const j of pool[side])if(j!==atk&&d.hp>0&&!rows[side][j].returning&&rows[side][j].controlledUntil<=t&&near(rows[side][j].zone,d.zone)&&rng()<(kind==="teamfight"?.72:.32)){
    const q=rows[side][j],v=Math.round((45+q.level*8+tstat(side,j,"poke")*6)*random(.8,1.2));
    if(hit(q,v)>0){participants.push(j);if(d.hp<=0)finisher=j}
   }
-  if(d.hp<=0){const killer=rows[side][finisher];killer.kills++;d.deaths++;scores[side].kills++;money(side,finisher,300);const helpers=[...new Set([atk,...participants])].filter(j=>j!==finisher);for(const j of helpers){rows[side][j].assists++;money(side,j,Math.round(150/helpers.length))}if(m<15&&zone===killer.zone&&pool[side].includes(1)&&zone!==jungle(side))rows[side][1].gankKills++;
-   d.ready=t+Math.min(60,12+d.level*2);d.hp=0;d.shield=0;d.controlledUntil=0;d.zone=home(other);
+  if(d.hp<=0){const killer=rows[side][finisher];killer.kills++;d.deaths++;scores[side].kills++;money(side,finisher,300);const helpers=[...new Set([...(firstHit>0?[atk]:[]),...participants])].filter(j=>j!==finisher);for(const j of helpers){rows[side][j].assists++;money(side,j,Math.round(150/helpers.length))}if(m<15&&["top","mid","bot"].includes(zone)&&rows[side][1].zone===zone&&[finisher,...helpers].includes(1))rows[side][1].gankKills++;
+   d.ready=t+Math.min(60,12+d.level*2);d.hp=0;d.shield=0;d.controlledUntil=0;d.zone=home(other);d.returning=false;
    if(scores[0].kills+scores[1].kills===1)log(m,`First blood · ${side?"Vermelho":"Azul"} · ${killer.name}`);
    if(kind==="teamfight"&&rng()<.25)log(m,`Luta · ${killer.name} elimina ${d.name}`);
   }
  }
- function objective(m,t,type,amount){const z=type==="dragons"?"riverBot":"riverTop";const local=i=>alive(i,t).filter(j=>near(rows[i][j].zone,z)&&!rows[i][j].zone.endsWith("Base")).length;const a=local(0),b=local(1);if(!a&&!b)return false;let p=pressure(m,(x.a.objective-x.b.objective)*.10+(a-b)*.25+((wards[0][z]>m?1:0)-(wards[1][z]>m?1:0))*.25+Math.log(strat[0].objective)*.5);const i=!b?0:!a?1:rng()<p?0:1;scores[i][type]++;award(i,amount);log(m,`${{dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type]} · ${i?"Vermelho":"Azul"}`);return true}
+ function objective(m,t,type,amount){const z=type==="dragons"?"riverBot":"riverTop";const local=i=>alive(i,t).filter(j=>near(rows[i][j].zone,z)&&!rows[i][j].zone.endsWith("Base")).length;const a=local(0),b=local(1);if(!a&&!b)return false;if(a&&b){scores[0].contests++;scores[1].contests++}let p=pressure(m,(x.a.objective-x.b.objective)*.10+(a-b)*.25+((wards[0][z]>m?1:0)-(wards[1][z]>m?1:0))*.25+Math.log(strat[0].objective)*.5);const i=!b?0:!a?1:rng()<p?0:1;scores[i][type]++;award(i,amount);log(m,`${{dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type]} · ${i?"Vermelho":"Azul"}`);return true}
  let win=-1,minutes=60,lastDragon=0,lastBaron=0;
  for(let m=1;m<=60;m++){
   let t=m*60;
@@ -243,14 +245,14 @@ function match(s,x,rng){
    let base=p.role==="sup"?1.5:p.role==="jungle"?5.5:6.8;
    let lane=laneEdge(c,champions[1-i][j],p.role);
    let n=cap(Math.round(base+(p.rating-70)*.05+lane*.25+random(-1.6,1.6)),0,11);
-   if(p.ready>t)n=0;
+   if(p.ready>t||p.zone.endsWith("Base")||p.returning)n=0;else if(p.role!=="jungle"&&p.zone!==laneFor(p.role))n=Math.floor(n*.45);
    p.cs+=n;money(i,j,115+n*20);
-   p.xp+=100+n*48;p.level=cap(1+Math.floor(p.xp/560),1,18);
-   if(m%3===0)purchase(p);
+   p.xp+=(p.ready>t?0:Math.round((p.returning?.45:1)*(100+n*48)));p.level=cap(1+Math.floor(p.xp/560),1,18);
+   if(m%3===0&&p.ready<=t)purchase(p);
    if(p.ready<=t){p.hp=Math.min(1000+p.level*60,p.hp+140+tstat(i,j,"sustain")*20);if(rng()<(.25+(p.role==="sup"?.46:p.role==="jungle"?.15:0))*strat[i].vision){p.wards++;scores[i].vision++;wards[i][p.zone]=m+2}}
   }
   rotate(m,t);
-  if(m>=3){let rounds=m<14?3:m<24?4:5;for(let k=0;k<rounds;k++)if(rng()<.84)fight(m,t+k*11,m<15?"skirmish":"teamfight")}
+  if(m>=3){let rounds=m<14?5:m<24?6:7;for(let k=0;k<rounds;k++)if(rng()<.89)fight(m,t+k*7,m<15?"skirmish":"teamfight")}
   if(m>=5&&m-lastDragon>=5&&scores.every(q=>q.dragons<4)&&rng()<.66&&objective(m,t+55,"dragons",350))lastDragon=m;
   if(m===15)objective(m,t+55,"heralds",450);
   if(m>=20&&m-lastBaron>=6&&rng()<.35&&objective(m,t+55,"barons",1250))lastBaron=m;
@@ -268,8 +270,8 @@ function match(s,x,rng){
  log(minutes,capped?`Limite de simulação · desempate ${win?"vermelho":"azul"}`:`Nexus ${win?"azul":"vermelho"} destruído`);
  if(timeline.at(-1)?.minute!==minutes)timeline.push({minute:minutes,blue:scores[0].gold,red:scores[1].gold});
  const mvp=rows[win].reduce((a,b)=>a.kills*3+a.assists-a.deaths+a.damage/250>b.kills*3+b.assists-b.deaths+b.damage/250?a:b).name;
- const clean=rows.map(side=>side.map(({ready,cd,hp,rating,xp,gear,shield,shieldUntil,controlledUntil,...p})=>p));
- return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:4,reference:E.referenceSummary(),snapshots}};
+ const clean=rows.map(side=>side.map(({ready,cd,hp,rating,xp,gear,shield,shieldUntil,controlledUntil,returning,...p})=>p));
+ return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:5,reference:E.referenceSummary(),snapshots}};
 }
   E.simulate=function(s,card=false,rng=Math.random){
     if(card)return oldSim(s,true);

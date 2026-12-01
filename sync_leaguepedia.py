@@ -69,7 +69,8 @@ def refresh(args):
     by_id = {str(p["id"]):p for p in players}
     previous = {p["OverviewPage"]:p for p in old["profiles"]}
     history = old.get("history", {})
-    requested = args.player or [k for k in by_id if k not in previous][:args.limit]
+    attempted = set(old.get("attempted", [])) | set(previous)
+    requested = args.player or [k for k in by_id if k not in attempted][:args.limit]
     requested = list(dict.fromkeys(requested))
     if len(requested)>20 or not requested:
         print("No eligible players or batch exceeds 20")
@@ -104,7 +105,8 @@ def refresh(args):
         history[k] = {"matches":[m for m in matches if m["Link"]==k],
                       "changes":[c for c in changes if c["Player"]==k]}
     out = {"source":SOURCE,"license":"CC BY-SA 3.0","retrievedAt":stamp,
-           "profiles":list(previous.values()),"history":history,"teams":[],"images":{}}
+           "profiles":list(previous.values()),"history":history,"teams":[],"images":{},
+           "attempted":sorted(attempted | set(safe))}
     print(json.dumps({"requested":len(safe),"matched":len(found),"roleGroups":len(matches),
                       "rosterChanges":len(changes),"totalProfiles":len(previous)},ensure_ascii=False))
     if args.write:

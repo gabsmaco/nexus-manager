@@ -29,6 +29,13 @@ function checkGame(E,s,result,op){
 let count=0;
 for(const real of [false,true]){
  const E=load(real),s=E.initial(real?'paiN Gaming':undefined);
+ // Real snapshots may have incomplete rosters. No fabricated starters.
+ if(E.lineup(s).length<5){
+  const existing=new Set(s.roster),cash=s.money;
+  E.autoLine(s);
+  assert.ok(s.money<=cash,'automatic recruitment must not create money');
+  for(const id of s.roster.filter(id=>!existing.has(id))){assert.ok(!E.P[id].team,'only free agents fill vacancies');assert.equal(E.clubOf(s,id),s.team);assert.ok(s.career.contracts[id]);}
+ }
  assert.equal(E.lineup(s).length,5);
  // Invalid draft must not advance season or affect finances.
  s.draft={};const before=JSON.stringify(s.season),money=s.money;

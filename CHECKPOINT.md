@@ -27,3 +27,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - CI offline do f45c6f9 aprovado (run 46654257858); preview Vercel READY. Coleta Leaguepedia continua pausada; 20 perfis preservados.
 - Corrigido adversário em rodada de folga e ordem de avanço do calendário para não avançar por draft inválido. Adicionado teste integrado em VM Node: partidas completas, determinismo com seed, totais de K/D, tabela, serialização e nova temporada. Ainda não executado nesta revisão; consultar CI antes de considerar aprovado.
 - Próximo: validar nova regressão, corrigir falhas, avançar playoffs/mercado IA e testes no navegador. Produção preservada.
+
+## Ciclo manual — 2026-12-01 10:57 America/Bahia
+- CI 46658025328: identidade, atributos e draft aprovados; teste integrado falhou (3 titulares da paiN, esperava 5). Base real confirma Boal, Namiru, Ceos e técnico Sarkis; não inventar escalações nem substituir a base histórica.
+- Ajustado teste para preencher vagas com E.autoLine, verificar agentes livres, propriedade, contrato e saldo, antes de exigir cinco titulares. Nenhuma mudança na base ou produção. Regressão nova ainda pendente.
+- Próximo: verificar CI, investigar demais falhas antes de playoffs. Coleta Cargo segue pausada. Logos e navegador não homologados.

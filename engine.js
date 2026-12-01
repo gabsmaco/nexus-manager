@@ -548,3 +548,59 @@ function match(s,x,rng){
   s.season=make(s,q.number+1);s.season.archives=a;s.draft={};s.bans=[];s.used=[];return ""
  };
 })(typeof window==='undefined'?globalThis:window);
+
+/* Original AI offseason market; isolated simulated budgets, no changes to source records. */
+(function(g){
+ "use strict";
+ const E=g.NexusEngine,{D,R,P,T}=E,newSeason=E.newSeason;
+ const owns=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ function plan({players,clubs,user,protectedIds,ownership,budgets,rating,price}){
+  const teams=new Set(clubs.filter(t=>t!==user)), protectedSet=new Set(protectedIds), moved=new Set(), moves=[];
+  const members=players.filter(p=>R.includes(p.role));
+  const owner=p=>owns(ownership,p.id)?ownership[p.id]:p.team||null;
+  const roster=(team,role)=>members.filter(p=>owner(p)===team&&(!role||p.role===role));
+  const sorted=(a,b)=>rating(b)-rating(a)||String(a.id).localeCompare(String(b.id));
+  for(const to of [...teams].sort()){
+   let count=0;
+   const needs=R.map(role=>({role,best:roster(to,role).sort(sorted)[0]})).sort((a,b)=>(a.best?rating(a.best):0)-(b.best?rating(b.best):0));
+   for(const {role,best} of needs){
+    if(count>=2)break;
+    const current=best?rating(best):0;
+    const candidates=members.filter(p=>{
+     if(p.role!==role||protectedSet.has(p.id)||moved.has(p.id)||rating(p)<current+4)return false;
+     const from=owner(p);
+     if(from===to||from===user)return false;
+     if(!from)return true;
+     if(!teams.has(from))return false;
+     // Only surplus: keep the seller's strongest player in this role.
+     const same=roster(from,role).sort(sorted);
+     return same.length>1&&same[0].id!==p.id;
+    }).map(p=>({p,from:owner(p),fee:owner(p)?Math.max(0,Math.round(price(p))):0,bonus:owner(p)?0:25000}))
+    .filter(x=>x.fee+x.bonus<=budgets[to]).sort((a,b)=>sorted(a.p,b.p)||a.fee-b.fee);
+    const x=candidates[0];if(!x)continue;
+    budgets[to]-=x.fee+x.bonus;
+    if(x.from)budgets[x.from]+=x.fee;
+    ownership[x.p.id]=to;moved.add(x.p.id);count++;
+    moves.push({id:x.p.id,from:x.from,to,role,fee:x.fee,bonus:x.bonus});
+   }
+  }
+  return moves;
+ }
+ E.planAiMarket=plan;
+ E.aiMarket=function(s,seasonNumber){
+  const c=E.migrateCareer(s),clubs=(s.season?.teams||[]).filter(id=>id!==s.team&&T[id]);
+  if(!c.aiMarket||c.aiMarket.version!==1)c.aiMarket={version:1,lastSeason:0,budgets:Object.create(null),history:[]};
+  const m=c.aiMarket;
+  if(!m.budgets||typeof m.budgets!=="object"||Array.isArray(m.budgets))m.budgets=Object.create(null);
+  if(!Array.isArray(m.history))m.history=[];
+  if(!Number.isSafeInteger(seasonNumber)||seasonNumber<2||m.lastSeason>=seasonNumber)return [];
+  for(const id of clubs){const n=owns(m.budgets,id)?m.budgets[id]:null;Object.defineProperty(m.budgets,id,{value:Number.isFinite(n)&&n>=0?Math.min(3000000,n+500000):1000000,writable:true,enumerable:true,configurable:true})}
+  const moves=plan({players:D.players,clubs,user:s.team,protectedIds:s.roster,ownership:c.ownership,budgets:m.budgets,rating:E.rating,price:E.price});
+  m.lastSeason=seasonNumber;
+  m.history=[...moves.map(x=>({...x,season:seasonNumber})),...m.history].slice(0,100);
+  if(moves.length)s.log.unshift("Mercado IA: "+moves.length+" contratações na temporada "+seasonNumber);
+  return moves;
+ };
+ E.marketNews=function(s){return E.migrateCareer(s).aiMarket?.history||[]};
+ E.newSeason=function(s){const err=newSeason(s);if(err)return err;E.aiMarket(s,s.season.number);return ""};
+})(typeof window==="undefined"?globalThis:window);

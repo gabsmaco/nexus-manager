@@ -37,3 +37,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - CI 46662134074 aprovado no b5e4478. Regressão integrada de partidas, saves e tabela confirmada.
 - Implementados playoffs regionais simulados: top 4 com semifinais BO3 e final BO5 (top 2 se menos de 4 equipes), classificação regular separada, resultados IA, campeão, arquivo de temporadas e preservação de saves antigos encerrados. Interface e testes ampliados; nova regressão ainda não confirmada.
 - Próximo: verificar CI e corrigir falhas; testar Fearless em BO5, mercado IA, patrocínios e navegador. Coleta Cargo pausada. Produção intacta.
+
+## Ciclo manual — 2026-12-01 11:17 America/Bahia
+- CI 46665579021 aprovado no f2179a1: playoffs e regressão offline confirmados. Fearless BO5 integral ainda não isolado em teste específico.
+- Implementado mercado de IA entre equipes da temporada na virada do calendário, com orçamentos simulados separados, agentes livres e reservas excedentes, até duas compras por clube, proteção do elenco do usuário, persistência e histórico visível. Testes adicionados; nova execução CI ainda não confirmada. A economia dos adversários ainda é simplificada e não contabiliza salários ou receitas de negociações do usuário.
+- Próximo: confirmar CI, corrigir se necessário, validar Fearless BO5 e avançar patrocínios, logos e navegador. Cargo pausado, produção preservada.

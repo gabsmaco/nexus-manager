@@ -1,13 +1,13 @@
 /* Staff market, step 4 (ROADMAP): offers to real professionals from the staff base (NexusStaff), inside the user's
    career only. Everything here is simulated and labelled: asking wages come from the game's formula (never a real
-   salary), the release fee is a fictional compensation to the current club, rival interest is fictional.
+   salary), the release fee is a simulated compensation to the current club, rival interest is a simulated event (no invented person).
    Rules:
    - LIVRE_CONFIRMADO: direct offer to the professional;
    - EMPREGADO (even unverified): the club must be compensated (release fee) and the professional accept the wage;
    - DESCONHECIDO, RUMOR, APOSENTADO: no offer. Missing information never means "free".
    Decision is deterministic: wage >= ask and fee >= release -> signed atomically through E.staffInstall; within 85%
    -> one counter-offer at the asking terms; below -> refused, with a 7-day wait before a new offer to the same person.
-   Real hires occupy the same slots as fictional ones (coach or physio), so payroll, contract end and effects are the
+   Hires occupy the staff.js slots (coach or physio), so payroll, contract end and effects are the
    ones in staff.js. Renewal keeps the slot and needs a wage at least equal to the current ask. */
 (function(){
  'use strict';

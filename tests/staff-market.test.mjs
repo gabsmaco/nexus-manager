@@ -43,7 +43,7 @@ const base=E.initial('paiN Gaming');E.autoLine(base);base.money=5e6;
  assert.equal(s.money,m0-t2.release-t2.ask*2);const m=s.staff.hired.coach;
  assert.ok(m.real&&m.person==='lp:Emp'&&m.until===s.day+90);assert.equal(s.staffDeals.offers['lp:Emp'],undefined);
  assert.equal(E.staffTerms(s,'lp:Emp').ok,false,'no double signing');
- assert.ok(E.devBoost(s)>=1,'real coach drives the same effect as a fictional one');
+ assert.ok(E.devBoost(s)>=1,'real coach drives the development effect');
  // Payroll follows staff.js.
  const before=s.money;s.day=s.staff.payDay;E.simulate(s,true);E.migrateStaff(s);
  E.staffInfo(s);assert.equal(E.staffInfo(s).weekly,m.weekly);
@@ -54,7 +54,7 @@ const base=E.initial('paiN Gaming');E.autoLine(base);base.money=5e6;
 
 // 4. Atomicity: occupied slot or missing cash -> nothing charged, nothing stored.
 {const s=J(base),f=E.staffTerms(s,'lp:Free');
- const fict=E.staffInfo(s).market.find(x=>x.role==='physio');assert.equal(E.hireStaff(s,fict.id),'');
+ assert.equal(E.staffInstall(s,{id:'real:lp:Occ',person:'lp:Occ',role:'physio',name:'Occ',skill:60,weekly:1000,real:true},0,'fixture'),'');
  const m0=s.money,r=E.staffOffer(s,'lp:Free',{weekly:f.ask,fee:0});assert.equal(r.status,'erro');assert.match(r.msg,/ocupada/);assert.equal(s.money,m0);
  const p=J(base);p.money=10;assert.equal(E.staffOffer(p,'lp:Free',{weekly:f.ask}).status,'erro');assert.equal(p.money,10);assert.deepEqual(J(p.staff.hired),{});}
 
@@ -63,6 +63,6 @@ const base=E.initial('paiN Gaming');E.autoLine(base);base.money=5e6;
  s.staffDeals={version:1,offers:{a:null,b:{status:'x',day:1},c:{status:'recusada',day:3}}};E.migrateStaffDeals(s);
  assert.deepEqual(Object.keys(s.staffDeals.offers),['c']);const once=J(s.staffDeals);E.migrateStaffDeals(s);assert.deepEqual(J(s.staffDeals),once);}
 
-// 6. Rival interest is fictional, deterministic and only raises the ask.
+// 6. Rival interest is a simulated event (no invented person), deterministic and only raises the ask.
 {let seen=0;for(let d=0;d<28*12;d+=28){const s=J(base);s.day=d;const t=E.staffTerms(s,'lp:Free');if(t.rival){seen++;assert.ok(t.ask>=E.staffWage(t.skill))}}assert.ok(seen>=0);}
 console.log('staff-market ok');

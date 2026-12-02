@@ -22,14 +22,14 @@
  }
  function start(id){if(run)return;const label=MODES.find(m=>m[0]===id)[1];run={st:E.advanceStepper(s,planOf(id),Math.random),label,n:0};render();setTimeout(loop,0)}
 
+ // Summary of the real-only club staff; hiring, offers and renewal live on the Comissão técnica screen (ui-staff.js).
  function staffPanel(){
   if(!E.staffInfo)return '';
   const q=E.staffInfo(s),fmt=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
-  const hired=Object.keys(E.staffRoles).map(r=>{const m=q.hired[r];return m?`<li class="sm-st on"><div><b>${h(m.name)} <small class="sm-tag">fictício</small></b><span>${h(m.label)} · nível ${m.skill} · ${fmt(m.weekly)}/sem · até o dia ${m.until}</span><em>${h(m.effect)}</em></div>${btn('Dispensar','smfire',r,'ghost')}</li>`:`<li class="sm-st"><div><b>${h(E.staffRoles[r])}</b><span>Vaga aberta</span></div></li>`}).join('');
-  const market=q.market.map(m=>`<li class="sm-st"><div><b>${h(m.name)} <small class="sm-tag">fictício</small></b><span>${h(m.label)} · nível ${m.skill} · ${fmt(m.weekly)}/sem · luvas ${fmt(m.fee)}</span><em>${h(m.effect)}</em></div>${btn('Contratar','smhire',m.id,q.hired[m.role]?'ghost':'primary')}</li>`).join('');
+  const hired=Object.keys(E.staffRoles).map(r=>{const m=q.hired[r];if(m&&m.legacy)return `<li class="sm-st"><div><b>${h(m.name)} <small class="sm-tag">fictício · versão anterior</small></b><span>${h(m.label)} · sem salário e sem efeito</span></div>${btn('Remover (sem custo)','cwlegacy',r,'ghost')}</li>`;return m?`<li class="sm-st on"><div><b>${h(m.name)} <small class="sm-tag">real</small></b><span>${h(m.label)} · nível simulado ${m.skill} · ${fmt(m.weekly)}/sem · até o dia ${m.until}</span><em>${h(m.effect)}</em></div>${btn('Dispensar','smfire',r,'ghost')}</li>`:`<li class="sm-st"><div><b>${h(E.staffRoles[r])}</b><span>Vaga aberta</span></div></li>`}).join('');
   return `<section class="panel sm-card" id="staffPanel"><div class="eyebrow">Comissão técnica</div><h3>Contratados · ${fmt(q.weekly)} por semana</h3><ul class="sm-staff">${hired}</ul>
-   <div class="eyebrow" style="margin-top:10px">Disponíveis até o dia ${q.nextRefresh}</div><ul class="sm-staff">${market||'<li class="muted">Nenhum candidato neste período.</li>'}</ul>
-   <p class="muted sm-hint">Profissionais fictícios gerados pelo jogo. Contrato de 180 dias, luvas de 2 semanas, rescisão de 4 semanas; com 2 semanas de salário atrasado, o profissional sai.</p></section>`;
+   ${btn('Buscar profissionais reais','go','crew','primary')}
+   <p class="muted sm-hint">Só profissionais reais da base CBLOL/Academy; nível, salário e efeito são simulados. Contrato de 90 a 360 dias, luvas de 2 semanas, rescisão de 4 semanas; com 2 semanas de salário atrasado, o profissional sai.</p></section>`;
  }
  views.staff=function(){
   const q=E.migrateDelegation(s),f=E.staffFocus(s),seg=(area)=>['manual','staff'].map(m=>`<button class="sm-seg ${q.areas[area]===m?'on':''}" data-a="smdel" data-id="${area}|${m}">${m==='manual'?'Eu decido':'Comissão técnica'}</button>`).join('');

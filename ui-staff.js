@@ -1,6 +1,6 @@
-// DOM Premium V4 — Comissão técnica (staff step 3, ROADMAP). Two clearly separated worlds:
-// - "Sua comissão" and "Candidatos": the game's hireable professionals from staff.js (fictional, deterministic), with
-//   the existing smhire/smfire actions handled by ui-sim.js, so contracts, wages and effects stay in one place;
+// DOM Premium V4 — Comissão técnica (staff step 3, ROADMAP). Two parts:
+// - "Sua comissão": real professionals hired in the career (staff.js slots, no generated candidates), with
+//   smfire handled by ui-sim.js, so contracts, wages and effects stay in one place;
 // - "Base real": CBLOL/Academy coaching staff from staff-data.js via NexusStaff (Leaguepedia, unverified), with
 //   filters, profile and comparison. Step 4 (staff-market.js): offers inside the user's career only, employed people
 //   via a fictional release fee to the club, confirmed free agents directly, unknown status never (a missing record
@@ -15,14 +15,22 @@ const S=()=>window.NexusStaff;
 const stLabel=p=>p.status==='EMPREGADO'&&p.verified?'Empregado (verificado)':ST_LABEL[p.status]||p.status;
 const roles=p=>(p.roles||[]).map(r=>S().ROLES[r]||r).join(' · ');
 const opts=(o,cur)=>Object.entries(o).map(([k,v])=>`<option value="${h(k)}"${k===cur?' selected':''}>${h(v)}</option>`).join('');
+// Real-only club staff (CHATGPT-REVIEW 7361781529): hired real professionals, legacy generated members from older saves
+// (free explicit removal), and for each open slot the best eligible real candidates; no eligible person -> slot stays open.
+function suggestions(role){
+ if(!E.staffTerms||!window.NexusStaff)return [];
+ return NexusStaff.people().map(p=>E.staffTerms(s,p.id)).filter(t=>t&&t.ok&&t.role===role).sort((x,y)=>y.skill-x.skill||x.ask-y.ask||String(x.nick).localeCompare(String(y.nick))).slice(0,3);
+}
 function game(){
  if(!E.staffInfo)return '';
  const q=E.staffInfo(s);
- const hired=Object.keys(E.staffRoles).map(r=>{const m=q.hired[r];return m?`<li class="cw-g on"><div><b>${h(m.name)}${m.real?' <span class="cw-badge nv">Real · carreira</span>':''}</b><small>${h(m.label)} · nível ${m.skill} · ${money(m.weekly)}/sem · até o dia ${m.until}</small><em>${h(m.effect)}</em></div><span class="cw-act">${btn('Renovar','cwrenew',r)}${btn('Dispensar','smfire',r,'ghost')}</span></li>`:`<li class="cw-g"><div><b>${h(E.staffRoles[r])}</b><small>Vaga aberta</small></div></li>`}).join('');
- const market=q.market.map(m=>`<li class="cw-g"><div><b>${h(m.name)}</b><small>${h(m.label)} · nível ${m.skill} · ${money(m.weekly)}/sem · luvas ${money(m.fee)}</small><em>${h(m.effect)}</em></div>${btn('Contratar','smhire',m.id,'cw-go')}</li>`).join('');
- return `<section class="cw-card"><div class="cw-h"><b>Sua comissão</b><span class="cw-badge sim">Fictício</span></div><ul class="cw-glist">${hired}</ul>
- <div class="cw-h"><b>Candidatos disponíveis</b><small>novos no dia ${q.nextRefresh}</small></div><ul class="cw-glist">${market||'<li class="cw-empty">Nenhum candidato neste período.</li>'}</ul>
- <small class="cw-note">Profissionais gerados pelo jogo. Efeitos verificáveis no motor; rescisão custa 4 semanas de salário.</small></section>`;
+ const slot=r=>{const m=q.hired[r];
+  if(m&&m.legacy)return `<li class="cw-g legacy"><div><b>${h(m.name)} <span class="cw-badge nv">Fictício · versão anterior</span></b><small>${h(m.label)} · sem salário e sem efeito desde a atualização</small></div>${btn('Remover (sem custo)','cwlegacy',r,'cw-go')}</li>`;
+  if(m)return `<li class="cw-g on"><div><b>${h(m.name)} <span class="cw-badge sim">Real · carreira</span></b><small>${h(m.label)} · nível simulado ${m.skill} · ${money(m.weekly)}/sem · até o dia ${m.until}</small><em>${h(m.effect)}</em></div><span class="cw-act">${btn('Renovar','cwrenew',r)}${btn('Dispensar','smfire',r,'ghost')}</span></li>`;
+  const sug=suggestions(r);
+  return `<li class="cw-g open"><div><b>${h(E.staffRoles[r])}</b><small>Vaga aberta</small></div></li>${sug.length?sug.map(t=>`<li class="cw-g sug"><div><b>${h(t.nick)}</b><small>${t.team?h(t.team)+' · ':''}nível simulado ${t.skill} · pede ${money(t.ask)}/sem${t.release?' · liberação '+money(t.release):''}</small><em>${h(t.effect)}</em></div>${btn('Proposta','cwoffer',t.pid,'cw-go')}</li>`).join(''):'<li class="cw-empty">Nenhum profissional real elegível agora: a vaga fica aberta.</li>'}`};
+ return `<section class="cw-card"><div class="cw-h"><b>Sua comissão</b><span class="cw-badge sim">Só profissionais reais</span></div><ul class="cw-glist">${Object.keys(E.staffRoles).map(slot).join('')}</ul>
+ <small class="cw-note">Identidades reais da base; nível, salário e efeito são simulados pelo jogo. Rescisão custa 4 semanas de salário. Situação desconhecida não recebe proposta.</small></section>`;
 }
 function row(p){
  const a=S().attributes(p),on=ui.cmp.includes(p.id);
@@ -65,11 +73,11 @@ function offerModal(id){
  $('modal').innerHTML=`<div class="row"><h2>Proposta · ${h(t.nick)}</h2><span class="spacer"></span>${btn('Fechar','close')}</div>
  <p><span class="cw-badge nv">Pessoa real · negociação simulada na sua carreira</span></p>
  ${t.ok?`<p>Função no clube: <b>${h(t.label)}</b> · nível simulado ${t.skill} · ${h(t.effect)}</p>
- <p>Pedida: <b>${money(t.ask)}/sem</b>${t.release?` · liberação para ${h(t.team)}: <b>${money(t.release)}</b>`:' · sem clube a compensar'} · luvas: 2 semanas de salário${t.rival?' · <em class="cw-rival">outro clube também fez proposta (fictício)</em>':''}</p>
+ <p>Pedida: <b>${money(t.ask)}/sem</b>${t.release?` · liberação para ${h(t.team)}: <b>${money(t.release)}</b>`:' · sem clube a compensar'} · luvas: 2 semanas de salário${t.rival?' · <em class="cw-rival">outro clube também fez proposta (simulado)</em>':''}</p>
  ${c?`<p class="cw-counter">Contraproposta: ${money(c.weekly)}/sem${c.fee?' e liberação de '+money(c.fee):''}.</p>`:''}
  <label>Salário semanal <input id="cwW" type="number" min="100" step="100" value="${c?c.weekly:t.ask}"></label>
  ${t.release?`<label>Liberação ao clube <input id="cwF" type="number" min="0" step="1000" value="${c?c.fee:t.release}"></label>`:''}${days()}
- <p class="cw-note">Valores fictícios (fórmula do jogo); salários reais não são importados. Abaixo de 85% do pedido a proposta é recusada e só pode ser refeita após 7 dias.</p>
+ <p class="cw-note">Valores simulados (fórmula do jogo); salários reais não são importados. Abaixo de 85% do pedido a proposta é recusada e só pode ser refeita após 7 dias.</p>
  ${btn(c?'Aceitar contraproposta':'Enviar proposta','cwsend',id,'primary')}`:`<p>${h(t.reason||'Sem proposta possível.')}</p>`}`;
  if(!$('modal').open)$('modal').showModal();
 }
@@ -96,6 +104,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='cwclr')ui.cmp=[];
  else if(a==='cwoffer')return offerModal(id);
  else if(a==='cwrenew')return renewModal(id);
+ else if(a==='cwlegacy'){const err=E.removeLegacyStaff(s,id);toast(err||'Profissional fictício removido, sem custo');if(!err)save()}
  else if(a==='cwsend'){const res=E.staffOffer(s,id,{weekly:+$('cwW').value,fee:+($('cwF')?.value||0),days:+$('cwD').value});toast(res.msg);save();if(res.status==='contraproposta')return offerModal(id);$('modal').close()}
  else if(a==='cwrenewgo'){const err=E.staffRenew(s,id,{weekly:+$('cwW').value,days:+$('cwD').value});toast(err||'Contrato renovado');if(err)return;save();$('modal').close()}
  render();

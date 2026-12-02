@@ -12,7 +12,7 @@
  const teamTag=p=>{const t=T[p?.team];return t?(t.short||t.name.split(' ').map(w=>w[0]).join('').slice(0,4).toUpperCase()):'LIVRE'};
  function card(c,{flip=false,idx=0,act=''}={}){
   const p=P[c.id]||{},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE';
-  const face=`<div class="ut-face"><div class="ut-top"><b class="ut-ovr">${c.rating}</b><span class="ut-role" title="${h(role(c.role))}">${ROLEICON[c.role]||'•'}<small>${h(String(c.role).toUpperCase())}</small></span></div>
+  const face=`<div class="ut-face"><div class="ut-top"><b class="ut-ovr">${c.rating}</b><span class="ut-role" title="${h(role(c.role))}">${ROLEICON[c.role]||'•'}<small>${({top:"TOP",jungle:"JGL",mid:"MID",adc:"ADC",sup:"SUP"})[c.role]||h(String(c.role).toUpperCase())}</small></span></div>
    <div class="ut-photo">${avatar(p)}</div><div class="ut-name">${h(p.name||c.id)}</div><div class="ut-meta"><span>${h(teamTag(p))}</span><span>${RLABEL[rar]}</span></div>${act}</div>`;
   return flip?`<button class="ut-card ut-${rar} ut-flip ${revealed.has(c.uid)?'open':''}" data-a="utreveal" data-id="${h(c.uid)}" style="--i:${idx}"><div class="ut-inner"><div class="ut-back"><span>DOM</span></div>${face}</div></button>`
    :`<div class="ut-card ut-${rar}">${face}</div>`;

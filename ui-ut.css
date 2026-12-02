@@ -25,7 +25,7 @@ button.ut-card{cursor:pointer}
 .ut-face:before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#ffffff30,transparent 38%,transparent 70%,#ffffff12);pointer-events:none}
 .ut-top{width:100%;display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
 .ut-ovr{font-size:30px;line-height:1;font-weight:900;color:var(--ink);text-shadow:0 1px 0 #0004}
-.ut-role{display:grid;justify-items:center;font-size:15px;color:var(--ink)}.ut-role small{font-size:8.5px;letter-spacing:1px}
+.ut-role{display:grid;justify-items:center;gap:2px;font-size:15px;color:var(--ink)}.ut-role small{font-size:10.5px;font-weight:900;letter-spacing:1px;line-height:1;padding:2px 5px;border-radius:5px;background:#08130de6;color:#d2fb76;border:1px solid #d2fb7666}
 .ut-photo{width:74%;aspect-ratio:1;margin:-4px 0 2px;border-radius:50%;overflow:hidden;background:#0004;border:2px solid #ffffff30;position:relative;z-index:1}
 .ut-photo img,.ut-photo .avatar{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .ut-name{font-weight:800;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;z-index:1}

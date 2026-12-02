@@ -22,7 +22,8 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
   - Testes: regressão 22/22.
   - **Próximo:**
     1. Pedidos 1–2 falharam no Cargo (OR e LIKE em campo de lista); corrigido com consulta por time. Pedido 3 coletou o lote 1 (48 pessoas: 11 empregadas, 37 desconhecidas, 0 problemas). Atributos recalibrados (c81beb9). Pedidos 4 e 5 completaram os 12 times: 107 pessoas (29 empregadas não verificadas, 78 desconhecidas), 0 problemas (63217fe).
-    2. Etapa 3: perfil e mercado V4 de comissão técnica, ligados ao `staff.js`.
+    2. **Etapa 3 feita** (9b7d4d5): tela Comissão técnica (base real com filtros, perfil e comparação; comissão fictícia contratável). Regressão 22/22, Live Demo 25/25, Central 764 ms.
+    3. Próximo: etapa 4, propostas e negociação com profissionais reais (livres confirmados direto; empregados via clube), folha e concorrência da IA.
 - **Ciclo 38:**
   - **Patrocínios V4** (adbbee9): palco com reputação, receita, recebido e propostas abertas; contratos e propostas na paleta noturna. ui-perf: 640 → 649 ms.
   - **UT V4** (9c6e776): abas e botões dourados, hero, números, painéis e mapa da squad na paleta noturna. ui-perf: 727 → 738 ms.

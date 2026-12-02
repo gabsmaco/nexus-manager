@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **Tela Comissão técnica:** base real CBLOL/Academy (não verificada) com busca, filtros, perfil com atributos simulados e histórico com fonte, comparação de até 3 pessoas; a comissão fictícia contratável aparece na mesma tela.
 - **Comissão técnica real (etapa 2):** coletor CBLOL/Academy no CI a partir da Leaguepedia, por pedido em arquivo; vínculos não verificados, nenhum agente livre inferido. Atributos simulados seguem as funções documentadas.
 - **Gate RELEASE-SECURITY** (`docs/security/`) e **kit de divulgação** não publicado (`docs/marketing/`).
 - **DOM Premium V4** (direção aprovada pelo responsável):

@@ -81,3 +81,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - 26aa442: NEXUS Inbox fase 1 (inbox.js, ui-inbox.js/.css) + faixa da Central. Nenhum comentário CHATGPT-REVIEW novo desde 12:03.
 - Testes: inbox.test.mjs aprovado; build; Live Demo headless 13/13, 0 erros; capturas 1366/1920/celular sem rolagem horizontal.
 - Próximo: Inbox fase 2 (ações com consequência no motor, idempotentes) ou pendências P2 da DOM Arena; depois complexo do clube.
+
+## Ciclo 7 — 2026-12-02
+- 9f9211c: Inbox fase 2 (escolhas com consequência na moral, promessas com prazo, efeitos únicos e à prova de save adulterado). Sem comentários CHATGPT-REVIEW novos.
+- Testes: inbox.test.mjs e inbox-actions.test.mjs aprovados; build; Live Demo headless 14/14, 0 erros.
+- Próximo: pendências P2 da DOM Arena (personagens com corpo e animação, ícones de itens, fotos dos adversários no draft) ou complexo do clube.

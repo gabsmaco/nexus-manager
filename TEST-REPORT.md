@@ -35,6 +35,9 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 22:35: `tests/staff-sync.test.mjs` (sem rede).
+  - Cobre mapeamento de funções, exclusão de jogadores, reconstrução do histórico, situação conservadora, fechamento inferido, idempotência, nenhum agente livre vindo da coleta, precedência da revisão e ida e volta do arquivo.
+  - Regressão 22/22. O coletor roda só no CI.
 - 2026-12-02 22:25: `tests/staff-base.test.mjs`, com pessoas fictícias.
   - Cobre validação (vínculos simultâneos, EMPREGADO sem equipe, livre com vínculo aberto, situação sem fonte, salário real, funções e situação inválidas, entrada corrompida), agentes livres só confirmados, e atributos determinísticos de 1 a 100 com confiança.
   - Regressão 21/21.

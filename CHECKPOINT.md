@@ -13,8 +13,13 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
     - Atributos 1–100 simulados, com nível de confiança.
     - `staff-data.js` está vazio, e `tests/staff-base.test.mjs` está no CI.
   - Testes: regressão 21/21.
+  - **Etapa 2 feita** (ee423ba): `tools/sync-staff.mjs` + `tools/staff-sync-lib.mjs` + `tests/staff-sync.test.mjs`.
+    - O workflow `staff-cblol.yml` é disparado por `staff-request.json`; o pedido 1 foi enviado em bc728a9.
+    - Vínculo aberto vira EMPREGADO com `verified:false`; sem vínculo, DESCONHECIDO (nunca livre).
+    - `reviewed` prevalece sobre a coleta.
+  - Testes: regressão 22/22.
   - **Próximo:**
-    1. Etapa 2: coletor de staff CBLOL/Academy no CI, no mesmo molde do `sync-rosters`, com pedido por arquivo.
+    1. Conferir o run do pedido 1 e pedir os lotes seguintes, um por vez.
     2. Etapa 3: perfil e mercado V4 de comissão técnica, ligados ao `staff.js`.
 - **Ciclo 38:**
   - **Patrocínios V4** (adbbee9): palco com reputação, receita, recebido e propostas abertas; contratos e propostas na paleta noturna. ui-perf: 640 → 649 ms.

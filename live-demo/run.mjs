@@ -265,6 +265,22 @@ async function transferTalks(){
   await click('#modal [data-a="close"]');
   return ok;
  });
+ await feature('Comissão técnica: proposta a profissional real (contraproposta e contratação)',async()=>{
+  await nav('crew');
+  await page.evaluate(()=>{s.money=Math.max(s.money,5e6);for(const r of Object.keys(s.staff?.hired||{}))delete s.staff.hired[r];render()});
+  const pid=await game(()=>NexusStaff.query({status:'EMPREGADO'}).map(p=>p.id).find(id=>E.staffTerms(s,id).ok&&E.staffTerms(s,id).role==='coach'));
+  if(!pid)return false;
+  await page.selectOption('#cwStatus','EMPREGADO');await click('[data-a="cwgo"]');
+  await click(`.cw-row [data-a="cwoffer"][data-id="${pid}"]`);
+  const t=await page.evaluate(id=>E.staffTerms(s,id),pid);
+  await page.fill('#cwW',String(Math.ceil(t.ask*0.9)));await page.fill('#cwF',String(Math.ceil(t.release*0.9)));
+  await click('#modal [data-a="cwsend"]');
+  if(!await page.locator('#modal .cw-counter').count())return false;
+  const m0=await game(()=>s.money);
+  await click('#modal [data-a="cwsend"]');
+  const hired=await game(()=>s.staff.hired.coach);
+  return !!(hired&&hired.real&&hired.person===pid&&await game(()=>s.money)===m0-t.release-t.ask*2&&await page.locator('.cw-side .cw-badge.nv').count());
+ });
  await feature('Mercado: negociação em fases (clube, atleta, registro)',async()=>{
   await nav('market');
   const id=await page.evaluate(()=>{s.money=Math.max(s.money,8e7);const mine=new Set(s.roster);return E.D.players.filter(p=>E.R.includes(p.role)&&p.team&&!mine.has(p.id)&&E.quote(s,p.id)).sort((a,b)=>E.rating(a)-E.rating(b))[0].id});

@@ -65,6 +65,16 @@
   if(!charge(s,`Contratação: ${m.name}`,m.weekly*2))return 'Caixa insuficiente para as luvas (2 semanas de salário).';
   q.market.splice(i,1);q.hired[m.role]={...m,hired:fin(s.day),until:fin(s.day)+CONTRACT};q.unpaid[m.role]=0;s.log?.unshift(`Contratado: ${m.name} (${ROLES[m.role].label})`);return '';
  };
+ // Atomic install used by staff-market.js for real professionals: every check runs before the single charge, so a
+ // failure changes nothing. The member then follows the same payroll, contract end and effects as anyone else.
+ E.staffInstall=function(s,m,cost,label,days=CONTRACT){
+  const q=migrateStaff(s);if(!validMember(m))return 'Profissional inválido.';
+  if(q.hired[m.role])return 'A função já está ocupada. Dispense o atual antes.';
+  if(Object.values(q.hired).some(x=>x.id===m.id))return 'Profissional já está na sua comissão.';
+  if(!charge(s,label,Math.max(0,fin(cost))))return 'Caixa insuficiente para a contratação.';
+  q.hired[m.role]={...m,hired:fin(s.day),until:fin(s.day)+Math.max(1,fin(days,CONTRACT))};q.unpaid[m.role]=0;s.log?.unshift(`Contratado: ${m.name} (${ROLES[m.role].label})`);return '';
+ };
+ E.staffWage=wageOf;
  E.fireStaff=function(s,role){
   const q=migrateStaff(s),m=q.hired[role];if(!m)return 'Ninguém nessa função.';
   if(!charge(s,`Rescisão: ${m.name}`,m.weekly*4))return 'Caixa insuficiente para a rescisão (4 semanas de salário).';

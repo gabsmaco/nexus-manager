@@ -35,3 +35,4 @@
 @media (max-width:760px){.cw-stage{grid-template-columns:minmax(0,1fr)}.cw-title h1{font-size:40px}.cw-kvs{grid-template-columns:repeat(2,minmax(0,1fr))}.cw-row{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.cw-team,.cw-conf{display:none}.cw-act{grid-column:1/-1}.cw-bars div{grid-template-columns:120px minmax(0,1fr) 30px}.cw-cmp th,.cw-cmp td{padding:5px 4px;font-size:11.5px;letter-spacing:0}.cw-cmp td{font-size:15px}}
 #modal .cw-bars div{display:grid;grid-template-columns:170px minmax(0,1fr) 34px;align-items:center;gap:8px}#modal .cw-bars i{display:block;flex:1 1 auto;min-width:60px;height:8px}
 #modal .cw-bars i,.cw-bars i{background-color:#ffffff14;background-image:linear-gradient(90deg,#ff9f1c,#ffc94d);background-size:var(--v) 100%;background-repeat:no-repeat;border-radius:4px}
+.cw-rival{color:#ff8fb8;font-style:normal}.cw-counter{padding:8px 10px;border-left:3px solid #ffc94d;background:#ffc94d14;color:#ffd970}

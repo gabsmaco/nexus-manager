@@ -2,8 +2,9 @@
 // - "Sua comissão" and "Candidatos": the game's hireable professionals from staff.js (fictional, deterministic), with
 //   the existing smhire/smfire actions handled by ui-sim.js, so contracts, wages and effects stay in one place;
 // - "Base real": CBLOL/Academy coaching staff from staff-data.js via NexusStaff (Leaguepedia, unverified), with
-//   filters, profile and comparison. Real people are not hireable yet: offers and club negotiation are step 4, and a
-//   missing record never means "free". Ratings shown for real people are simulated and labelled.
+//   filters, profile and comparison. Step 4 (staff-market.js): offers inside the user's career only, employed people
+//   via a fictional release fee to the club, confirmed free agents directly, unknown status never (a missing record
+//   never means "free"); counter-offer and renewal modals. Ratings and money for real people are simulated, labelled.
 (()=>{
 const V=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
 if(!nav.some(x=>x[0]==='crew'))nav.splice(Math.max(0,nav.findIndex(x=>x[0]==='market'))+1,0,['crew','✪  Comissão técnica']);
@@ -17,7 +18,7 @@ const opts=(o,cur)=>Object.entries(o).map(([k,v])=>`<option value="${h(k)}"${k==
 function game(){
  if(!E.staffInfo)return '';
  const q=E.staffInfo(s);
- const hired=Object.keys(E.staffRoles).map(r=>{const m=q.hired[r];return m?`<li class="cw-g on"><div><b>${h(m.name)}</b><small>${h(m.label)} · nível ${m.skill} · ${money(m.weekly)}/sem · até o dia ${m.until}</small><em>${h(m.effect)}</em></div>${btn('Dispensar','smfire',r,'ghost')}</li>`:`<li class="cw-g"><div><b>${h(E.staffRoles[r])}</b><small>Vaga aberta</small></div></li>`}).join('');
+ const hired=Object.keys(E.staffRoles).map(r=>{const m=q.hired[r];return m?`<li class="cw-g on"><div><b>${h(m.name)}${m.real?' <span class="cw-badge nv">Real · carreira</span>':''}</b><small>${h(m.label)} · nível ${m.skill} · ${money(m.weekly)}/sem · até o dia ${m.until}</small><em>${h(m.effect)}</em></div><span class="cw-act">${btn('Renovar','cwrenew',r)}${btn('Dispensar','smfire',r,'ghost')}</span></li>`:`<li class="cw-g"><div><b>${h(E.staffRoles[r])}</b><small>Vaga aberta</small></div></li>`}).join('');
  const market=q.market.map(m=>`<li class="cw-g"><div><b>${h(m.name)}</b><small>${h(m.label)} · nível ${m.skill} · ${money(m.weekly)}/sem · luvas ${money(m.fee)}</small><em>${h(m.effect)}</em></div>${btn('Contratar','smhire',m.id,'cw-go')}</li>`).join('');
  return `<section class="cw-card"><div class="cw-h"><b>Sua comissão</b><span class="cw-badge sim">Fictício</span></div><ul class="cw-glist">${hired}</ul>
  <div class="cw-h"><b>Candidatos disponíveis</b><small>novos no dia ${q.nextRefresh}</small></div><ul class="cw-glist">${market||'<li class="cw-empty">Nenhum candidato neste período.</li>'}</ul>
@@ -25,7 +26,7 @@ function game(){
 }
 function row(p){
  const a=S().attributes(p),on=ui.cmp.includes(p.id);
- return `<li class="cw-row"><div class="cw-id"><b>${h(p.nick)}</b><small>${h(roles(p))}</small></div><span class="cw-team">${p.team?h(p.team):'—'}</span><span class="cw-st ${p.status.toLowerCase()}">${h(stLabel(p))}</span><span class="cw-conf" title="Confiança da estimativa simulada">${h(a?.confidence||'—')}</span><span class="cw-act">${btn('Perfil','cwprof',p.id)}${btn(on?'Remover':'Comparar','cwcmp',p.id,on?'cw-on':'')}</span></li>`;
+ return `<li class="cw-row"><div class="cw-id"><b>${h(p.nick)}</b><small>${h(roles(p))}</small></div><span class="cw-team">${p.team?h(p.team):'—'}</span><span class="cw-st ${p.status.toLowerCase()}">${h(stLabel(p))}</span><span class="cw-conf" title="Confiança da estimativa simulada">${h(a?.confidence||'—')}</span><span class="cw-act">${btn('Perfil','cwprof',p.id)}${E.staffTerms&&E.staffTerms(s,p.id).ok?btn('Proposta','cwoffer',p.id,'cw-go'):''}${btn(on?'Remover':'Comparar','cwcmp',p.id,on?'cw-on':'')}</span></li>`;
 }
 function compare(){
  if(!ui.cmp.length)return '';
@@ -44,7 +45,7 @@ function base(){
  <div class="cw-sec"><small>${all.length?`${ui.off+1}–${Math.min(ui.off+PAGE,all.length)} de ${all.length}`:'Nenhum resultado'}</small></div>
  <ul class="cw-list">${page.map(row).join('')}</ul>
  <div class="cw-pager">${ui.off>0?btn('Anteriores','cwprev'):''}${ui.off+PAGE<all.length?btn('Mais','cwmore'):''}</div>
- <small class="cw-note">Fonte: Leaguepedia (CC BY-SA)${upd?' · coleta de '+fmtDay(upd):''}. "Empregado" vem do último vínculo registrado; sem registro a situação é desconhecida, nunca livre. Salários reais não são importados. Contratar profissionais reais depende de proposta e negociação com o clube (próxima etapa).</small></section>`;
+ <small class="cw-note">Fonte: Leaguepedia (CC BY-SA)${upd?' · coleta de '+fmtDay(upd):''}. "Empregado" vem do último vínculo registrado; sem registro a situação é desconhecida, nunca livre. Salários reais não são importados. Propostas a pessoas reais acontecem só na sua carreira, com valores fictícios: empregados exigem liberação do clube; situação desconhecida não recebe proposta.</small></section>`;
 }
 function profile(id){
  const N=S(),p=N&&N.byId(id);if(!p)return;const a=N.attributes(p);
@@ -56,6 +57,28 @@ function profile(id){
  <small class="cw-note">Estimativa do jogo a partir de ${a.years} anos documentados em ${a.clubs} equipe(s). Não é avaliação real da pessoa.</small>
  <h3>Histórico documentado</h3><ul class="cw-hist">${(p.history||[]).slice().reverse().map(x=>`<li><b>${h(x.team)}</b> · ${h(N.ROLES[x.role]||x.role)} · ${fmtDay(x.from)} a ${x.to?fmtDay(x.to):'atual (não verificado)'}${x.inferred?' · <em>fim inferido</em>':''}</li>`).join('')}</ul>
  ${p.source?.url?`<small><a href="${h(p.source.url)}" target="_blank" rel="noopener noreferrer">${h(p.source.name||'Fonte')}</a> · CC BY-SA 3.0 · registro de ${fmtDay(p.source.published)}</small>`:''}`;
+ if(!$('modal').open)$('modal').showModal();
+}
+const days=()=>`<label>Prazo <select id="cwD">${(E.staffDays||[180]).map(d=>`<option value="${d}"${d===180?' selected':''}>${d} dias</option>`).join('')}</select></label>`;
+function offerModal(id){
+ const t=E.staffTerms(s,id);if(!t)return;const c=t.offer&&t.offer.status==='contraproposta'?t.offer:null;
+ $('modal').innerHTML=`<div class="row"><h2>Proposta · ${h(t.nick)}</h2><span class="spacer"></span>${btn('Fechar','close')}</div>
+ <p><span class="cw-badge nv">Pessoa real · negociação simulada na sua carreira</span></p>
+ ${t.ok?`<p>Função no clube: <b>${h(t.label)}</b> · nível simulado ${t.skill} · ${h(t.effect)}</p>
+ <p>Pedida: <b>${money(t.ask)}/sem</b>${t.release?` · liberação para ${h(t.team)}: <b>${money(t.release)}</b>`:' · sem clube a compensar'} · luvas: 2 semanas de salário${t.rival?' · <em class="cw-rival">outro clube também fez proposta (fictício)</em>':''}</p>
+ ${c?`<p class="cw-counter">Contraproposta: ${money(c.weekly)}/sem${c.fee?' e liberação de '+money(c.fee):''}.</p>`:''}
+ <label>Salário semanal <input id="cwW" type="number" min="100" step="100" value="${c?c.weekly:t.ask}"></label>
+ ${t.release?`<label>Liberação ao clube <input id="cwF" type="number" min="0" step="1000" value="${c?c.fee:t.release}"></label>`:''}${days()}
+ <p class="cw-note">Valores fictícios (fórmula do jogo); salários reais não são importados. Abaixo de 85% do pedido a proposta é recusada e só pode ser refeita após 7 dias.</p>
+ ${btn(c?'Aceitar contraproposta':'Enviar proposta','cwsend',id,'primary')}`:`<p>${h(t.reason||'Sem proposta possível.')}</p>`}`;
+ if(!$('modal').open)$('modal').showModal();
+}
+function renewModal(role){
+ const m=s.staff?.hired?.[role];if(!m)return;const ask=E.staffWage(m.skill);
+ $('modal').innerHTML=`<div class="row"><h2>Renovar · ${h(m.name)}</h2><span class="spacer"></span>${btn('Fechar','close')}</div>
+ <p>Contrato até o dia ${m.until} · salário atual ${money(m.weekly)}/sem · pedida para renovar ${money(ask)}/sem</p>
+ <label>Salário semanal <input id="cwW" type="number" min="100" step="100" value="${Math.max(ask,m.weekly)}"></label>${days()}
+ ${btn('Renovar contrato','cwrenewgo',role,'primary')}`;
  if(!$('modal').open)$('modal').showModal();
 }
 V.crew=function(){
@@ -71,6 +94,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='cwprof')return profile(id);
  else if(a==='cwcmp'){const i=ui.cmp.indexOf(id);if(i>=0)ui.cmp.splice(i,1);else{if(ui.cmp.length>=3)return toast('Compare até 3 pessoas.');ui.cmp.push(id)}}
  else if(a==='cwclr')ui.cmp=[];
+ else if(a==='cwoffer')return offerModal(id);
+ else if(a==='cwrenew')return renewModal(id);
+ else if(a==='cwsend'){const res=E.staffOffer(s,id,{weekly:+$('cwW').value,fee:+($('cwF')?.value||0),days:+$('cwD').value});toast(res.msg);save();if(res.status==='contraproposta')return offerModal(id);$('modal').close()}
+ else if(a==='cwrenewgo'){const err=E.staffRenew(s,id,{weekly:+$('cwW').value,days:+$('cwD').value});toast(err||'Contrato renovado');if(err)return;save();$('modal').close()}
  render();
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target?.id==='cwQ'){read();render()}});

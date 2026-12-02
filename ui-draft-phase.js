@@ -13,7 +13,7 @@
  const icon=k=>window.NexusChampionIcon?.(k);
  const splash=k=>window.NexusChampionSplash?.(k);
  const por=(k,cls='')=>{const u=icon(k);return `<span class="bd-por ${cls}">${u?`<img src="${h(u)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${h((champ(k)?.name||k||'?').slice(0,2))}</b></span>`};
- const photo=p=>p?.photo?`<img class="bd-photo" src="${h(p.photo)}" alt="" onerror="this.remove()">`:`<span class="bd-photo bd-nophoto">${h((p?.name||'?').slice(0,1))}</span>`;
+ const photo=p=>p?.photo?`<img class="bd-photo" src="${h(p.photo)}" alt="" data-fb="bd-photo bd-nophoto" data-i="${h((p?.name||'?').slice(0,1))}" onerror="photoFail(this)">`:`<span class="bd-photo bd-nophoto" title="Sem retrato autorizado">${h((p?.name||'?').slice(0,1))}</span>`;
  const crest=id=>T[id]?.logo?`<img class="bd-crest" src="${h(T[id].logo)}" alt="">`:`<span class="bd-crest">${h((T[id]?.name||'?').slice(0,3).toUpperCase())}</span>`;
 
  /* ---------- Last match (grades) ---------- */

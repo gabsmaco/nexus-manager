@@ -55,3 +55,4 @@
 @media (max-width:1180px){.hm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-xi{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.hm-banner{grid-template-columns:1fr}.hm-xi{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-grid{grid-template-columns:1fr}.hm-club{flex-direction:column;align-items:flex-start}.hm-club>.hm-lg{width:56px;height:56px;font-size:20px}}
 @media (prefers-reduced-motion:reduce){.hm-p{transition:none}}
+.hm-ph .avatar.nophoto>span,.hm-ph .avatar.photo-failed>span{place-items:end center;padding-bottom:10px;font-size:16px;color:#d2fb76}

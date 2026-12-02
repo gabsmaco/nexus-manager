@@ -143,3 +143,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Redesign (CHATGPT-REVIEW 15:06), segunda entrega: Central (ui-home.js/.css) com titulares, calendário, classificação, mensagens e clube; painel clássico preservado.
 - Testes: regressão 18/18; build; Live Demo headless 21/21; capturas em 3 resoluções.
 - Próximo: complexo em pixel art próprio; depois landing/hub de modos e mercado com filtros (liga, nacionalidade, idade) e detalhes lado a lado.
+
+## Ciclo 18 — 2026-12-02
+- Redesign, terceira entrega: complexo em pixel art própria (ui-complex.js reescrito, mesmos destinos, teclado e lista de atalhos).
+- Testes: regressão 18/18; build; Live Demo headless 21/21; capturas dia, noite e celular.
+- Próximo: landing/hub de modos (Carreira, Ultimate Team, Carregar, Configurações) e mercado com filtros e comparação.

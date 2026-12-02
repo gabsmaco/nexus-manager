@@ -151,7 +151,8 @@ function match(s,x,rng){
  const roles=R;
  const rows=teams.map((ps,i)=>roles.map(r=>{
   const c=C.get(picks[i][r]),p=ps[r];
-  return {role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000,shield:0,shieldUntil:0,controlledUntil:0,spellCounts:[0,0,0,0],healing:0,shielding:0,gear:[],zone:({top:"top",jungle:i?"redJungle":"blueJungle",mid:"mid",adc:"bot",sup:"bot"})[r],roams:0,gankKills:0,retreats:0,recalls:0,missedSpells:0,blockedSpells:0,focus:0,returning:false,towerDamageTaken:0,structureDamage:0,physicalDamage:0,magicDamage:0,mitigated:0,lifestealHealing:0,itemEffects:[]};
+  const st=p.stats||{},agg=((Number(st.k)||2.5)/2.5+(Number(st.d)||2.6)/2.6)/2+((Number(st.kp)||.6)-.6)*.5,style=!p.stats?"equilibrado":agg>1.12?"agressivo":agg<.88?"seguro":"equilibrado";
+  return {style,role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000,shield:0,shieldUntil:0,controlledUntil:0,spellCounts:[0,0,0,0],healing:0,shielding:0,gear:[],zone:({top:"top",jungle:i?"redJungle":"blueJungle",mid:"mid",adc:"bot",sup:"bot"})[r],roams:0,gankKills:0,retreats:0,recalls:0,missedSpells:0,blockedSpells:0,focus:0,returning:false,towerDamageTaken:0,structureDamage:0,physicalDamage:0,magicDamage:0,mitigated:0,lifestealHealing:0,itemEffects:[]};
  }));
  const champions=rows.map(side=>side.map(p=>C.get(p.champion)));
  const log=(m,t)=>events.push(`${m} min · ${t}`);
@@ -168,7 +169,7 @@ function match(s,x,rng){
  // Each structure belongs to its defending team. Waves are aggregate troop counts.
  const structures=[0,1].map(()=>({lanes:Object.fromEntries(lanes.map(z=>[z,{towers:[1100,1350,1550],inhibitor:1150,respawn:0}])),baseTowers:[1600,1600],nexus:2200}));
  const waves=[0,1].map(()=>Object.fromEntries(lanes.map(z=>[z,0])));
- const buffs=[0,1].map(()=>({baronUntil:0,heraldUntil:0,dragonStacks:0}));
+ const buffs=[0,1].map(()=>({baronUntil:0,heraldUntil:0,dragonStacks:0,soul:false,elderUntil:0,elders:0}));
  const activeBuff=(i,m)=>buffs[i].baronUntil>m;
  const maxHP=p=>1000+p.level*60;
  function structureSummary(){return structures.map(q=>({lanes:Object.fromEntries(lanes.map(z=>[z,{towers:[...q.lanes[z].towers],inhibitor:q.lanes[z].inhibitor,respawn:q.lanes[z].respawn}])),baseTowers:[...q.baseTowers],nexus:q.nexus}))}
@@ -233,7 +234,7 @@ function match(s,x,rng){
  const laneLead=(i,z)=>{const ps=rows[i].filter(p=>p.role!=="jungle"&&laneFor(p.role)===z),op=rows[1-i].filter(p=>p.role!=="jungle"&&laneFor(p.role)===z);return mean(ps.map(p=>p.gold))-mean(op.map(p=>p.gold))};
  function rotate(m,t){
   for(let i=0;i<2;i++){
-   const jg=rows[i][1],dragonDue=m>=5&&m-lastDragon>=4&&scores.every(q=>q.dragons<4),baronDue=m>=20&&m-lastBaron>=5;
+   const jg=rows[i][1],dragonDue=m>=5&&m-lastDragon>=(buffs.some(b=>b.soul)?6:4),baronDue=m>=20&&m-lastBaron>=5;
    const obj=baronDue?"riverTop":dragonDue?"riverBot":null;
    const tactic=i?"balanced":s.tactic;
    const gankLane=["top","mid","bot"].map(z=>({z,v:laneLead(i,z)*.001+(rng()-.5)*1.8-(wards[1-i][z]>m?.5:0)})).sort((a,b)=>b.v-a.v)[0].z;
@@ -244,7 +245,7 @@ function match(s,x,rng){
    for(let j=0;j<5;j++){
     const p=rows[i][j];if(p.ready>t){p.zone=home(i);p.returning=false;continue}
     let goal=p.role==="jungle"?jungleGoal:laneFor(p.role);
-    if(p.hp<Math.max(240,(1000+p.level*60)*.24)&&m>3||p.returning){goal=home(i);if(!p.returning){p.returning=true;p.retreats++;scores[i].retreats++}}
+    if(p.hp<Math.max(240,(1000+p.level*60)*(p.style==="agressivo"?.16:p.style==="seguro"?.32:.24))&&m>3||p.returning){goal=home(i);if(!p.returning){p.returning=true;p.retreats++;scores[i].retreats++}}
     else if(p.role!=="jungle"&&obj&&m>=5&&rng()<(tactic==="objectives"?.74:p.role==="sup"?.66:m>=15?.54:.24))goal=obj;
     else if(p.role==="sup"&&m>=7&&rng()<.30)goal="mid";
     else if(m>=15&&p.role!=="jungle"&&tactic!=="split"&&rng()<.40){const target=structures[1-i].lanes;goal=lanes.slice().sort((a,b)=>(target[a].towers.reduce((n,h)=>n+h,0)+target[a].inhibitor)-(target[b].towers.reduce((n,h)=>n+h,0)+target[b].inhibitor))[0]}
@@ -303,7 +304,7 @@ function match(s,x,rng){
   let aa=alive(0,t),bb=alive(1,t);if(!aa.length||!bb.length)return;const areas=zones.filter(z=>!z.endsWith("Base")&&((aa.some(j=>rows[0][j].zone===z)&&bb.some(j=>near(rows[1][j].zone,z)&&!rows[1][j].zone.endsWith("Base")))||(bb.some(j=>rows[1][j].zone===z)&&aa.some(j=>near(rows[0][j].zone,z)&&!rows[0][j].zone.endsWith("Base")))));if(!areas.length)return;const zone=areas[Math.floor(rng()*areas.length)];aa=aa.filter(j=>near(rows[0][j].zone,zone)&&!rows[0][j].zone.endsWith("Base"));bb=bb.filter(j=>near(rows[1][j].zone,zone)&&!rows[1][j].zone.endsWith("Base"));if(!aa.length||!bb.length)return;
   let pool=[aa,bb],edge=pressure(m,Math.log(strat[0].fight)*.35+mean(R.map(r=>scaleAt(C.get(x.blue[r]),r,m)-scaleAt(C.get(x.red[r]),r,m)))*1.5);
   const side=rng()<edge?0:1,other=1-side;
-  const available=pool[side].filter(j=>rows[side][j].controlledUntil<=t&&!rows[side][j].returning);if(!available.length)return;const atk=sample(available,j=>{const p=rows[side][j];return (p.rating/70)*(1+tstat(side,j,"burst")*.09+tstat(side,j,"dps")*.09)*(1+p.items.length*.10)});
+  const available=pool[side].filter(j=>rows[side][j].controlledUntil<=t&&!rows[side][j].returning);if(!available.length)return;const atk=sample(available,j=>{const p=rows[side][j];return (p.rating/70)*(p.style==="agressivo"?1.2:p.style==="seguro"?.85:1)*(1+tstat(side,j,"burst")*.09+tstat(side,j,"dps")*.09)*(1+p.items.length*.10)});
   const def=sample(pool[other],j=>{const p=rows[other][j],a=rows[side][atk],distance=p.zone===a.zone?1:.55;const vulnerable=1+1.8*(1-cap(p.hp/(1000+p.level*60),0,1));const carry=p.role==="adc"||p.role==="mid"?1.3:1;const frontline=1+tstat(other,j,"frontline")*.08+tstat(other,j,"mobility")*.05+p.items.length*.06;const screen=pool[other].some(k=>k!==j&&rows[other][k].zone===p.zone&&tstat(other,k,"peel")>=6)?1.25:1;return distance*vulnerable*carry/(frontline*screen)});
   const a=rows[side][atk],d=rows[other][def];a.focus++;const distance=a.zone===d.zone?350:900;
   // Original ability archetypes, not champion-specific spell formulas.
@@ -323,7 +324,7 @@ function match(s,x,rng){
      a.casts++;a.spellCounts[k]++;a.cd[k]=t+(ability?.cd??[8,12,10,85][k])*100/(100+itemPower(a,"haste"))
    }
   }
-  damage=Math.round(damage*random(.78,1.22)*(1+buffs[side].dragonStacks*.035)*(activeBuff(side,m)?1.12:1));
+  damage=Math.round(damage*random(.78,1.22)*(1+Math.min(4,buffs[side].dragonStacks)*.035)*(buffs[side].soul?1.08:1)*(buffs[side].elderUntil>m?1.2:1)*(activeBuff(side,m)?1.12:1));
   const hit=(q,raw)=>{
    const [ad,ap]=reduceDamage(raw,q,d,C.get(q.champion),C.get(d.champion)),total=ad+ap;
    const mitigation=Math.max(0,raw-total);d.mitigated+=mitigation;scores[other].mitigated+=mitigation;
@@ -347,7 +348,7 @@ function match(s,x,rng){
    if(kind==="teamfight"&&rng()<.25)log(m,`Luta · ${killer.name} elimina ${d.name}`);
   }
  }
- function objective(m,t,type,amount){const z=type==="dragons"?"riverBot":"riverTop";const local=i=>alive(i,t).filter(j=>near(rows[i][j].zone,z)&&!rows[i][j].zone.endsWith("Base")).length;const a=local(0),b=local(1);if(!a&&!b)return false;if(a&&b){scores[0].contests++;scores[1].contests++}let p=pressure(m,(x.a.objective-x.b.objective)*.10+(a-b)*.25+((wards[0][z]>m?1:0)-(wards[1][z]>m?1:0))*.25+Math.log(strat[0].objective)*.5);const i=!b?0:!a?1:rng()<p?0:1;scores[i][type]++;if(type==="dragons")buffs[i].dragonStacks++;else if(type==="barons")buffs[i].baronUntil=m+4;else if(type==="heralds")buffs[i].heraldUntil=m+3;award(i,amount);log(m,`${{dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type]} · ${i?"Vermelho":"Azul"}`);return true}
+ function objective(m,t,type,amount){const z=type==="dragons"?"riverBot":"riverTop";const local=i=>alive(i,t).filter(j=>near(rows[i][j].zone,z)&&!rows[i][j].zone.endsWith("Base")).length;const a=local(0),b=local(1);if(!a&&!b)return false;if(a&&b){scores[0].contests++;scores[1].contests++}let p=pressure(m,(x.a.objective-x.b.objective)*.10+(a-b)*.25+((wards[0][z]>m?1:0)-(wards[1][z]>m?1:0))*.25+Math.log(strat[0].objective)*.5);const i=!b?0:!a?1:rng()<p?0:1;scores[i][type]++;if(type==="dragons"){if(buffs.some(b=>b.soul)){buffs[i].elderUntil=m+3;buffs[i].elders++;log(m,`Dragão Ancião · ${i?"Vermelho":"Azul"}`)}else{buffs[i].dragonStacks++;if(buffs[i].dragonStacks>=4){buffs[i].soul=true;log(m,`Alma do dragão · ${i?"Vermelho":"Azul"}`)}}}else if(type==="barons")buffs[i].baronUntil=m+4;else if(type==="heralds")buffs[i].heraldUntil=m+3;award(i,amount);log(m,`${{dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type]} · ${i?"Vermelho":"Azul"}`);return true}
  let win=-1,minutes=60,lastDragon=0,lastBaron=0;
  for(let m=1;m<=60;m++){
   let t=m*60;waveStep(m);
@@ -364,7 +365,8 @@ function match(s,x,rng){
   }
   rotate(m,t);
   if(m>=3){let rounds=m<14?5:m<24?6:7;for(let k=0;k<rounds;k++)if(rng()<.89)fight(m,t+k*7,m<15?"skirmish":"teamfight")}
-  if(m>=5&&m-lastDragon>=5&&scores.every(q=>q.dragons<4)&&rng()<.66&&objective(m,t+55,"dragons",350))lastDragon=m;
+  // Elemental dragons until a soul; afterwards only the Elder spawns (every 6 minutes).
+  if(m>=5&&m-lastDragon>=(buffs.some(b=>b.soul)?6:5)&&rng()<.66&&objective(m,t+55,"dragons",350))lastDragon=m;
   if(m===15)objective(m,t+55,"heralds",450);
   if(m>=20&&m-lastBaron>=6&&rng()<.35&&objective(m,t+55,"barons",1250))lastBaron=m;
   const siegeWinner=siege(m,t+55);

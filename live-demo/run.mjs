@@ -118,7 +118,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function gate(){
  while(ctl.state!=='running'){if(ctl.restart)break;await sleep(150)}
  if(ctl.restart){ctl.restart=false;throw new Restart()}
- if(reloadPending)await applyReload();
+ // Reloads happen only between features (see feature()), never in the middle of a step.
 }
 const pace=ms=>sleep(ms/ctl.speed);
 
@@ -158,7 +158,12 @@ async function toastText(){return (await page.textContent('#toast').catch(()=>''
 /* ---------- Features (pass/fail, timing, screenshot on failure) ---------- */
 let curFeature=null;
 async function feature(name,fn){
- await gate();stepName=name;await status();
+ await gate();if(reloadPending&&!inFeature)await applyReload();
+ inFeature=true;try{return await runFeature(name,fn)}finally{inFeature=false}
+}
+let inFeature=false;
+async function runFeature(name,fn){
+ stepName=name;await status();
  const v=report.features[name]??={pass:0,fail:0,ms:0,lastError:''};curFeature={errors:[]};
  const t=Date.now(),before=report.errors.length;let ok=true,err='';
  try{const r=await fn();if(r===false){ok=false;err='verificação falhou'}}
@@ -238,6 +243,13 @@ async function playMatch(){
   const r=await game(()=>s.history[0]);report.matches++;played=true;
   await status(`${r.win?'Vitória':'Derrota'} ${r.kills}×${r.enemy} contra ${r.opponent}`);
   return r.draftMode==='alternado'&&Number.isFinite(r.kills);
+ });
+ if(played)await feature('Partida: notas e MVP',async()=>{
+  await page.waitForSelector('.nx-last',{timeout:5000});
+  const box=await page.locator('.nx-last').boundingBox();if(box)await moveTo(box.x+box.width*.7,box.y+40);
+  await pace(1600); // time to read the grades
+  const n=await page.locator('.nx-last .nx-grade').count(),mvp=await page.textContent('.nx-last .tag');
+  return n===10&&/MVP/.test(mvp||'');
  });
  if(played)await feature('Temporada: tabela e calendário',async()=>{
   await nav('league');await pace(900);

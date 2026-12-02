@@ -16,12 +16,21 @@
    <div class="eyebrow">BANS</div><div class="nx-bans">${i.bans[side].map(k=>chip(k,'ban')).join('')||'<small class="muted">nenhum</small>'}</div>
    <div class="eyebrow">PICKS</div>${rows}${!mine&&!i.done?'<small class="muted">Posições da IA ficam ocultas até o fim (flex picks).</small>':''}</section>`;
  }
+ const STYLE={agressivo:'Agressivo',seguro:'Seguro',equilibrado:'Equilibrado'};
+ function lastMatch(){
+  const r=s.history.find(x=>!x.card&&x.report?.grades);if(!r)return '';
+  const g=r.report.grades,b=r.report.buffs||[];
+  const side=(i,title)=>`<div><div class="eyebrow">${title}</div>${g[i].map(p=>`<div class="nx-grade"><span>${role(p.role)}</span><b>${h(p.name)}</b><small>${h(champ(p.champion)?.name||p.champion)} · ${STYLE[p.style]||''}</small><em class="${p.grade>=7.5?'hi':p.grade<5.5?'lo':''}">${p.grade.toFixed(1)}</em></div>`).join('')}</div>`;
+  const obj=i=>[b[i]?.soul?'alma do dragão':'',b[i]?.elders?b[i].elders+'× Ancião':''].filter(Boolean).join(' · ');
+  return `<section class="panel nx-last"><div class="row"><h3>Última partida · ${r.win?'Vitória':'Derrota'} ${r.kills} × ${r.enemy} contra ${h(r.opponent)}</h3><span class="spacer"></span><span class="tag lime">MVP ${h(r.report.mvp)} · ${Number(r.report.mvpGrade).toFixed(1)}</span></div>
+   <small class="muted">${r.minutes} min${obj(0)?' · Azul: '+obj(0):''}${obj(1)?' · Vermelho: '+obj(1):''} · notas simuladas de 0 a 10</small><div class="nx-grades">${side(0,team(s.team))}${side(1,h(r.opponent))}</div></section>`;
+ }
  views.pickban=function(){
   const i=E.phaseInfo(s);
   if(!i)return `<section class="hero"><div class="eyebrow">DRAFT DE TORNEIO</div><h2>Draft alternado contra ${h(E.next(s)?.name||'o adversário')}</h2>
    <p>Bans e picks na ordem oficial: 3 bans por lado, picks 1-2-2-1, mais 2 bans por lado e os últimos 4 picks. A IA responde a cada escolha: bane seus campeões de conforto e faz counter picks.${s.fearless?' <b>Fearless ativo:</b> campeões já usados na série ficam bloqueados.':''}</p>
    <div class="actions">${btn('Começar no lado azul','pbstart','blue','primary')}${btn('Começar no lado vermelho','pbstart','red')}</div>
-   ${E.lineup(s).length<5?'<p class="muted">Complete as cinco posições no Elenco antes do draft.</p>':''}</section>`;
+   ${E.lineup(s).length<5?'<p class="muted">Complete as cinco posições no Elenco antes do draft.</p>':''}</section>`+lastMatch();
   const sug=i.yourTurn?E.phaseSuggest(s):null;
   if(i.type==='pick'&&(!roleSel||!i.openRoles.includes(roleSel)))roleSel=sug?.role||i.openRoles[0];
   const turn=i.done?'Draft concluído':i.yourTurn?(i.type==='ban'?'Sua vez: banir':'Sua vez: escolher para '+ROLE_NAMES[roleSel]):'Adversário escolhendo…';

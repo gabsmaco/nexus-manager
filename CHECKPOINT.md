@@ -2,7 +2,18 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 36 termina no commit de documentação após aa9e96d); árvore limpa.
+- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 37 termina no commit de documentação após e010e2f); árvore limpa.
+- **Ciclo 37:**
+  - **Draft, ao vivo, pós-jogo e DOM Arena na paleta V4** (e010e2f). Só CSS.
+  - Corrigidos dois estouros horizontais no celular: bans do draft (152 px) e placar da Arena (27 px).
+  - A dedicatória "Dedicada ao DOM" foi mantida.
+  - ui-perf pickban: 672 → 680 ms, heap 14,5 → 14,6 MB.
+  - Testes: regressão 20/20, build, Live Demo `--ci` 24/24.
+  - **Próximo:**
+    1. Patrocínios V4.
+    2. UT V4.
+    3. Nova carreira 2027.
+    4. Centralizar o mapa da Arena na coluna do desktop: há espaço vazio à direita do mapa; já existia antes.
 - **Ciclo 36:**
   - **Complexo V4** (5bbcdc5): moldura noturna em volta do mapa em pixel art, que ficou intacto. ui-perf: utilizável 698 → 692 ms, heap igual.
   - **Temporada V4** (aa9e96d): `ui-league.js`/`ui-league.css` com palco, classificação com linha de playoffs, próximas rodadas, playoffs, resultados e histórico. O CTA leva ao fluxo único (pickban). ui-perf: utilizável 643 → 673 ms (+4,6%), heap igual, essenciais +3,3 KB gzip.

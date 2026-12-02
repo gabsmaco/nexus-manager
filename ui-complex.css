@@ -23,3 +23,32 @@
 .cx-card b{font-size:13px}
 .cx-card small{color:#8fa89b;font-size:11.5px}
 @media (prefers-reduced-motion:reduce){.cx-b>rect,.cx-b>circle{transition:none}}
+/* Campus v2: tools, side panel, interiors, decorative motion */
+.cx-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cx-tools button{padding:4px 10px;min-width:30px;font-size:13px;border-radius:8px}
+.cx-tools button.on{background:#d2fb76;color:#0b1606}
+.cx-tools #cxZoom{font-size:11.5px;color:#9fb5a8;min-width:38px;text-align:center}
+.cx-clock{font-size:12px;color:#d9e6de;background:#0b1a13;border:1px solid #1f3a2c;border-radius:8px;padding:4px 8px}
+.cx-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+.cx-stage{position:relative;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}
+.cx-stage:active{cursor:grabbing}
+.cx-b.on .cx-hit{stroke:#d2fb76;stroke-width:3}
+.cx-side{background:linear-gradient(170deg,#11271b,#0a1711);border:1px solid #1f3a2c;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cx-side h3{margin:0}.cx-side .eyebrow{color:#e7c46d;letter-spacing:1.8px;text-transform:uppercase;font-size:9.5px}
+.cx-int{width:100%;height:auto;border-radius:8px;border:1px solid #2f5a46;image-rendering:pixelated;background:#1a1410}
+.cx-info,.cx-legend{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.cx-info li{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;border-bottom:1px solid #ffffff0d;padding-bottom:4px}
+.cx-info li span{color:#9fb5a8}.cx-info li b{text-align:right}
+.cx-info li.na b{color:#c9a46a;font-weight:600;font-size:11.5px}
+.cx-acts{display:flex;flex-wrap:wrap;gap:6px}
+.cx-legend li{display:flex;gap:8px;align-items:center;font-size:12px;color:#b9cbc1}
+.cx-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}.cx-legend .real{background:#d2fb76}.cx-legend .na{background:#c9a46a}.cx-legend .deco{background:#3f6fd1}
+.cx-mv{animation:cxMove var(--d) linear var(--o) infinite alternate}
+.cx-car{animation-name:cxDrive;animation-direction:normal}
+.cx-car.back{animation-direction:reverse}
+@keyframes cxMove{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
+@keyframes cxDrive{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
+.cx-wrap.paused .cx-mv,.cx-wrap.still .cx-mv{animation-play-state:paused}
+.cx-wrap.still .cx-traffic{opacity:.9}
+@media (prefers-reduced-motion:reduce){.cx-mv{animation:none}}
+@media (max-width:1100px){.cx-wrap{grid-template-columns:1fr}}

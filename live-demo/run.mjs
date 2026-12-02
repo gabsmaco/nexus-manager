@@ -215,8 +215,12 @@ async function complex(){
   await nav('complex');
   const n=await page.evaluate(()=>document.querySelectorAll('.cx-b').length);
   if(n<6)return false;
-  await click('.cx-b[data-id="inbox"]');
-  const ok1=await game(()=>page==='inbox');
+  await click('.cx-b[data-id="shop"]');
+  if(!await page.locator('.cx-side .cx-int').count())return false;
+  await click('[data-a="cxzoom"][data-id="in"]');
+  if((await page.evaluate(()=>window.DomComplex.zoom()))<=1)return false;
+  await click('.cx-side [data-a="go"]');
+  const ok1=await game(()=>page==='cards');
   await nav('complex');await click('.cx-card[data-id="roster"]');
   return ok1&&await game(()=>page==='roster');
  });

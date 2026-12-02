@@ -3,6 +3,10 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Corrigido
+- **Retratos da Central**: moldura 4:5 com a foto inteira (contain, alinhada embaixo, fundo verde do clube); sem corte, esticamento ou zoom.
+- **Cartas UT**: posição TOP/JGL/MID/ADC/SUP legível em selo de alto contraste.
+
 ### Adicionado
 - **Campus vivo (v2)**: DOM Arena no centro com anel viário e 11 prédios (Gaming House, Casa do treinador, Centro de análise, Sala de scrims, Sede e diretoria, Imprensa, Escritório, Clínica, Mercado, Loja oficial, Museu). Arrastar para mover, zoom por botões ou roda, centralizar, focar no prédio, relógio. Selecionar um prédio abre painel lateral sem sair do mapa, com dados reais do save, a ação existente e interior em pixel art (loja e museu animados; troféus do museu = títulos reais). O que o motor não simula aparece como Indisponível (receita/estoque da loja, expansão do museu, lesões, olheiros, feed de imprensa). Pedestres e carros são decoração rotulada: animação CSS limitada, pausada fora de vista ou em aba oculta, parada no modo leve ou com movimento reduzido.
 - **Complexo em pixel art própria**: campus desenhado em código (tiles de 8 px, sem arquivos de imagem) com avenidas, calçadas, faixas de pedestre, praça com brasão DOM em mosaico, prédios com telhado, janelas, porta e placa, DOM Arena oval com arquibancadas e telão, estacionamento, árvores, canteiros, postes e pessoas paradas. À noite, janelas e postes acendem. Cenário estático (sem movimento decorativo). Rótulos sobre os telhados; o mapa deixou de chamar E.sponsorInfo (leitura direta, sem alterar o save).

@@ -154,3 +154,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Vercel: status do commit 22b5a7d = success (painel Vercel); preview por etapa informado no PR.
 - Testes: regressão 18/18; build; Live Demo headless 21/21.
 - Próximo: landing/hub de modos; mercado com abas e filtros; polimento UT (partículas, sons opcionais).
+
+## Ciclo 20 — 2026-12-02
+- CHATGPT-REVIEW 16:11 (retratos Central) corrigido; 16:16 consolidado (sidebar, cartas, retratos ausentes, Arena UT, mercado UT, admin, monetização futura bloqueada) registrado; 16:17 relatório de uso: métricas de cota não acessíveis de dentro da sessão (informado como indisponível).
+- Testes: regressão 18/18; build; Live Demo 21/21.
+- Próximo: novo shell/sidebar premium recolhível; auditoria de retratos ausentes (Liang, Bio, Turtlaren, Kaido, Trailblazer, Xiao Yu, PhyMini) e fallback de silhueta; depois Arena UT offline com o motor da carreira.

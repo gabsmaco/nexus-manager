@@ -4,6 +4,7 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
 ## Resumo operacional (topo — atualizar a cada ciclo)
 - HEAD real: `34eb8be` no fim do ciclo 25 (sempre conferir com `git rev-parse HEAD`); árvore limpa.
 - Último comentário tratado: CHATGPT-REVIEW 2026-12-02 18:24 (ZenGM Legacy, P2, registrado).
+- Ciclo 26: fluxo da partida persistente ao recarregar (P1) entregue.
 - Tarefa ativa: **tela piloto visual** (Central + barra superior + entrada da partida) aguardando feedback visual do responsável antes de replicar o padrão nas outras telas. Status visual: **parcial / não aprovado**.
 - CI remoto: run de 8d16cc6 **verde** (regression e live-demo). Pushes de ad42a7f e 75a1bfb não geraram run; uma execução manual (workflow_dispatch) foi disparada no HEAD.
 - Testes locais do ciclo: regressão 18/18; build; Live Demo `--ci` 24/24.

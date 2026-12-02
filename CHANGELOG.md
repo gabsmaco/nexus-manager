@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **Fluxo da partida persistente**: a etapa (ao vivo / pós-jogo) fica no save (s.matchFlow) e sobrevive a recarregar; saves antigos e valores corrompidos tolerados; resultado gravado uma única vez.
 - **Tela piloto visual** (aguardando aprovação): Central densa com cartão de próxima partida, JOGAR dourado e SIMULAR rápido, titulares em cartas altas, entrosamento, mensagens, classificação e faixa de rodadas; barra superior com o clube em destaque e caixa; pré-jogo no mesmo padrão.
 - **Uma só entrada de partida**: menu, barra superior, Central, campus e atalhos levam ao fluxo único; o Draft Lab legado saiu do menu (código mantido); modo rápido no pré-jogo (draft automático e simular sem assistir).
 

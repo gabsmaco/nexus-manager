@@ -92,3 +92,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Testes: arena-model.test.mjs (ampliado) aprovado; build; Live Demo headless 14/14, 0 erros; capturas de perto.
 - Pendente da auditoria: teste de fallback de retratos e validação visual celular da Arena.
 - Próximo: complexo do clube (mapa original de esports com atalhos) ou Inbox fase 3.
+
+## Ciclo 9 — 2026-12-02
+- Complexo do clube v1 (ui-complex.js/.css, item "Complexo" no menu, tecla 2). Sem comentários CHATGPT-REVIEW novos.
+- Testes: build; Live Demo headless 15/15, 0 erros; capturas 1920/1366/celular.
+- Próximo: Inbox fase 3 (personalidade e ambição, pedidos de transferência, propostas de clubes, metas da diretoria) ou delegação/simulação longa (ROADMAP bloco 2).

@@ -30,6 +30,7 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 13:08: `--ci` 15/15 (novo passo: complexo, clique em prédio e em atalho), 0 erros. Capturas do complexo em 1920, 1366 e celular, sem rolagem horizontal.
 - 2026-12-02 12:55: `--ci` 14/14, 0 erros (personagens, ícones, faixa do draft). Capturas de perto da Arena e do draft em 1920×1080.
 - 2026-12-02 12:36: `--ci` 14/14 (novo passo: responder mensagem com consequência), 0 erros de página.
 - 2026-12-02 12:27: `--ci` 13/13 (novo passo Mensagens: filtrar, abrir, arquivar; Central com 4 painéis), 0 erros de página.

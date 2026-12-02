@@ -358,6 +358,9 @@ async function squad(){
  await feature('Elenco: montar escalação',async()=>{
   await nav('roster');
   if(await game(()=>E.lineup(s).length)<5)await click('[data-a="autoline"]');
+  // V4 layout: five filled lane cards and one card per contracted player.
+  const lay=await page.evaluate(()=>[document.querySelectorAll('.er-board .er-lane:not(.ghost)').length,document.querySelectorAll('.er-grid .er-card').length,s.roster.length]);
+  if(lay[0]!==5||lay[1]!==lay[2])return false;
   return await game(()=>E.lineup(s).length)===5;
  });
  await feature('Elenco: treino de mecânica',async()=>{

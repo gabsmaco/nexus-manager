@@ -102,3 +102,23 @@
 .bd-start [data-a=pbstart][data-id=red]{background:linear-gradient(180deg,#ff7d89,#d8505c);color:#1f0407}
 .bd-start [data-a=pbquick]{grid-column:1/-1;height:42px!important;background:#13261c;color:#d9e6de;font-size:13px!important}
 .bd-tname{font-family:var(--dm-cond,system-ui);letter-spacing:2px}
+
+/* Pre-game lobby in the V4 language (approved direction): night stage with side glows and diagonal stripes,
+   crest duel in the centre, lane cards in the same style. CSS only; no extra requests. */
+.bd-lobby{position:relative;isolation:isolate;overflow:hidden;border-color:#ffffff14;background:radial-gradient(ellipse 45% 60% at 0 55%,#1d4f9a55,transparent 70%),radial-gradient(ellipse 45% 60% at 100% 55%,#9a1d3a55,transparent 70%),radial-gradient(ellipse 40% 50% at 50% 70%,#ffb34722,transparent 70%),linear-gradient(180deg,#0a1230,#070b16)}
+.bd-lobby:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 38%,#ff3d8b1c 38% 41%,transparent 41% 44%,#ff3d8b12 44% 45%,transparent 45%),linear-gradient(115deg,transparent 64%,#19d3c514 64% 66%,transparent 66%);pointer-events:none}
+.bd-lobby .bd-top{border-bottom-color:#ffffff12}
+.bd-lobby .bd-tname{font:900 30px var(--dm-cond,system-ui);letter-spacing:2px;text-transform:uppercase}
+.bd-lobby .bd-vs{font:italic 900 34px var(--dm-cond,system-ui);background:linear-gradient(180deg,#fff,#ffc94d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bd-lobby .bd-lcard{border-color:#ffffff14;background:#0d1426d9;border-radius:4px;clip-path:polygon(0 0,96% 0,100% 18%,100% 100%,0 100%)}
+.bd-lobby .bd-lcard small{color:#19d3c5;font-family:var(--dm-cond,system-ui);letter-spacing:2px}
+.bd-lobby .bd-lcard b{font:800 16px var(--dm-cond,system-ui);letter-spacing:.5px;text-transform:uppercase}
+.bd-duel{display:flex;align-items:center;justify-content:center;gap:22px;margin:0 0 14px}
+.bd-duel .bd-crest{width:92px;height:92px;font-size:28px;border-radius:50%;box-shadow:0 0 0 3px #ffffff14,0 18px 36px #000a}
+.bd-duel .bd-crest:first-child{box-shadow:0 0 0 3px #5fb0ff88,0 0 40px #2f7fd655}
+.bd-duel .bd-crest:last-child{box-shadow:0 0 0 3px #ff7d8988,0 0 40px #d8505c55}
+.bd-duel span{font:italic 900 40px var(--dm-cond,system-ui);color:#ffc94d;text-shadow:0 0 24px #ff9f1c66}
+.bd-start p{color:#c3cede}
+.bd-start [data-a=pbquick]{background:#ffffff16!important}
+@media (max-width:760px){.bd-duel .bd-crest{width:64px;height:64px;font-size:20px}.bd-duel span{font-size:28px}.bd-lobby .bd-tname{font-size:20px}}
+.mf-steps li:not(.on){background:#0d1426;border-color:#ffffff1a;color:#a9b6c9}

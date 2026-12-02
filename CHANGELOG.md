@@ -3,7 +3,12 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado
+- **Fluxo único da partida**: Pré-jogo → Draft → Partida (DOM Arena ao vivo na mesma tela) → Pós-jogo, sem toast que revele o placar; só um draft concluído inicia a partida, e o duplo clique é ignorado. A DOM Arena pelo menu passou a ser um replay rotulado que abre pausado.
+
 ### Corrigido
+- **Retratos ausentes ou quebrados**: silhueta própria com iniciais ("Sem retrato autorizado"); a falha de carregamento mantém o espaço, ganha borda âmbar e é registrada em window.NEXUS_PHOTO_FAIL.
+- Cronômetro do draft parava de rodar só ao recarregar; agora para ao sair da tela.
 - **Retratos da Central**: moldura 4:5 com a foto inteira (contain, alinhada embaixo, fundo verde do clube); sem corte, esticamento ou zoom.
 - **Cartas UT**: posição TOP/JGL/MID/ADC/SUP legível em selo de alto contraste.
 

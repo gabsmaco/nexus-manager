@@ -83,3 +83,33 @@ Ordem planejada; cada bloco começa por um núcleo testável e cresce por etapas
 4. Desktop (Tauri): adaptador SQLite embarcado com a mesma interface, transações atômicas, sem serviço separado.
 5. Online autoritativo (NEXUS Shield): PostgreSQL só quando houver backend; avaliar cotas gratuitas antes de escolher provedor. Dados offline nunca contam para ranking; servidor separado por modo e conta; nenhum segredo no cliente.
 Imagens nunca entram no banco de saves (retratos seguem como arquivos/cache próprios).
+
+## Matriz consolidada de requisitos (2026-12-02, revisão 7351696806)
+Estado: **E** entregue e validado localmente · **P** parcial · **—** pendente. Nenhum pedido anterior foi substituído.
+
+| Requisito (ref. PR #1) | Estado | Onde / falta | Depende de |
+|---|---|---|---|
+| Inbox (7337308608) | P | fases 1–2 (inbox.js, ui-inbox.js); falta fase 3 | — |
+| Shield anti-cheat (7337329054) | — | requer servidor autoritativo | backend |
+| Desktop Tauri (7337342706) | — | — | aprovação do nome |
+| Social, UT, login (7337396790) | P | UT offline: lobby, squad, coleção, pacotes (ui-ut.js); falta Social e login | backend, OAuth |
+| Mercado realista (7337454984) | P | negociação em fases (transfer-talks.js); faltam cláusulas, empréstimos, IA × IA | — |
+| Seleções, SAF, IA multiagente (7337494218) | — | — | — |
+| Delegação (7337539118) | P | treino e escalação (ui-sim.js); faltam mercado, renovações, imprensa | — |
+| Simulação longa (7337539118) | E | sim-long.js, benchmark de 20 temporadas | — |
+| Roleswap (7337561531) | — | — | — |
+| Intelligence Feed (7337597930) | — | só no CI ou servidor | CI |
+| Live LoL Esports (7344541461) | — | — | fonte autorizada |
+| Menus, shell (7344613847, 7351696806) | P | shell DOM; falta a sidebar premium recolhível | — |
+| Identidade DOM (7344651212) | E | marca, dedicatória, DOM Arena | — |
+| Fantasy e rankings (7344710953) | — | — | — |
+| Determinismo (7346977738) | E | rng injetado, determinism.test.mjs | — |
+| Persistência (7347474924) | P | NexusStore etapa 1; falta histórico por temporada no IndexedDB | — |
+| RAM (7347562186) | E | mem-guard.mjs, execução sequencial | — |
+| Visual: Central, complexo, UT (7349727353, 7351365569) | P | Central, campus v2, UT; faltam landing de modos e mercado com filtros | — |
+| Retratos (7351570722, 16:21) | E | enquadramento 4:5, silhueta, falha de carregamento explícita; 374 jogadores sem retrato autorizado | fonte licenciada |
+| Fluxo único Draft → Arena (16:21) | P | etapas numa tela, guarda de duplo clique, replay rotulado; falta mapa da Arena com rio, bases e legenda | — |
+| Arena UT com o motor da carreira (7351696806) | — | offline vs IA primeiro | fluxo único |
+| Mercado UT entre usuários | — | simulado offline primeiro; online só no servidor | backend |
+| Painel administrativo e flags | — | protótipo local rotulado como demonstração | backend, RBAC |
+| Monetização real | bloqueado | só com aprovação, parecer jurídico e orçamento | — |

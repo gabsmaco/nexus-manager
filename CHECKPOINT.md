@@ -159,3 +159,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - CHATGPT-REVIEW 16:11 (retratos Central) corrigido; 16:16 consolidado (sidebar, cartas, retratos ausentes, Arena UT, mercado UT, admin, monetização futura bloqueada) registrado; 16:17 relatório de uso: métricas de cota não acessíveis de dentro da sessão (informado como indisponível).
 - Testes: regressão 18/18; build; Live Demo 21/21.
 - Próximo: novo shell/sidebar premium recolhível; auditoria de retratos ausentes (Liang, Bio, Turtlaren, Kaido, Trailblazer, Xiao Yu, PhyMini) e fallback de silhueta; depois Arena UT offline com o motor da carreira.
+
+## Ciclo 21 — 2026-12-02
+- CHATGPT-REVIEW 16:21 (fluxo único e retratos): fallback de retrato (bd1eaf0) e fluxo único Draft → Arena (f82366a). Matriz consolidada no ROADMAP.
+- Testes: regressão 18/18; build; Live Demo headless 22/22.
+- Próximo: mapa da Arena com rio, selva, bases, inibidores, Nexus e legenda, ligado aos snapshots; depois a sidebar premium recolhível; depois a Arena UT offline reutilizando o fluxo.

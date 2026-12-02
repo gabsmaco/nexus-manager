@@ -132,7 +132,12 @@ async function moveTo(x,y){
   await page.mouse.move(mouse.x+(x-mouse.x)*e,mouse.y+(y-mouse.y)*e);await sleep(8/ctl.speed)}
  mouse={x,y};
 }
-async function click(selector,{timeout=6000}={}){
+// Panels that re-render asynchronously (e.g. the backup list read from IndexedDB) can detach the element between
+// locating and clicking: retry with a fresh locator instead of failing the feature.
+async function click(selector,opts={}){
+ for(let i=0;;i++){try{return await clickOnce(selector,opts)}catch(e){if(i>=2||!/not attached|detached/i.test(String(e?.message)))throw e;await page.waitForTimeout(250)}}
+}
+async function clickOnce(selector,{timeout=6000}={}){
  await gate();
  const el=page.locator(selector).first();
  await el.waitFor({state:'visible',timeout});

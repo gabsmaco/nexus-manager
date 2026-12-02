@@ -4,3 +4,6 @@ logos/
 .env*
 __pycache__/
 *.tmp
+referencias/
+node_modules/
+dist/

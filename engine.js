@@ -604,3 +604,17 @@ function match(s,x,rng){
  E.marketNews=function(s){return E.migrateCareer(s).aiMarket?.history||[]};
  E.newSeason=function(s){const err=newSeason(s);if(err)return err;E.aiMarket(s,s.season.number);return ""};
 })(typeof window==="undefined"?globalThis:window);
+
+/* Fearless capacity guard: a full series needs, per role, one champion for each side in every game. */
+(function(g){
+ "use strict";
+ const E=g.NexusEngine,{D,R}=E;
+ E.fearlessCapacity=function(s,bestOf){
+  const info=E.seasonInfo?E.seasonInfo(s):null;
+  const m=info?.playoffs?.series?.find(x=>!x.winner&&[x.a,x.b].includes(s.team));
+  const n=bestOf||m?.bestOf||3, need=2*n;
+  const perRole=Object.fromEntries(R.map(r=>[r,D.champions.filter(c=>c.roles.includes(r)).length]));
+  const short=R.filter(r=>perRole[r]<need);
+  return {ok:short.length===0&&D.champions.length>=10*n,bestOf:n,needPerRole:need,perRole,short,total:D.champions.length};
+ };
+})(typeof window==='undefined'?globalThis:window);

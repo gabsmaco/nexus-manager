@@ -8,7 +8,7 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -18,5 +18,6 @@ jobs:
           node tests/draft.test.mjs
           node tests/season.test.mjs
           node tests/ai-market.test.mjs
+          node tests/fearless.test.mjs
           python3 -m py_compile sync_leaguepedia.py
           node build.mjs

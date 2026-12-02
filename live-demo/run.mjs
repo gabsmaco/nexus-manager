@@ -267,6 +267,7 @@ async function transferTalks(){
 async function ultimateTeam(){
  await feature('Ultimate Team: abrir pacote com revelação, squad e escalação automática',async()=>{
   await nav('cards');
+  if(!await page.locator('.ut-v4 .ut-tabs').count())return false; // V4 wrapper
   await page.evaluate(()=>{s.coins=Math.max(s.coins,1000);render()});
   await click('[data-a="pack"]');
   await page.waitForSelector('.ut-pack .ut-flip',{timeout:6000});

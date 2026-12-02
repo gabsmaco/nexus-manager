@@ -56,7 +56,7 @@
   if(lastPack.length&&shown!==lastPack[0].uid){shown=lastPack[0].uid;revealed=new Set();if(reduce())for(const c of lastPack)revealed.add(c.uid)}
   const tabs=[['lobby','Lobby'],['squad','Squad'],['collection','Coleção']];
   const body=lastPack.length&&shown===lastPack[0].uid&&tab!=='closed-pack'?opening():tab==='squad'?squad():tab==='collection'?collection():lobby();
-  return `<nav class="ut-tabs">${tabs.map(([k,l])=>`<button class="${tab===k&&!lastPack.length?'on':''}" data-a="utab" data-id="${k}">${l}</button>`).join('')}</nav>${body}`;
+  return `<div class="ut-v4"><nav class="ut-tabs">${tabs.map(([k,l])=>`<button class="${tab===k&&!lastPack.length?'on':''}" data-a="utab" data-id="${k}">${l}</button>`).join('')}</nav>${body}</div>`;
  };
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
   if(a==='pack'&&page==='cards'){tab='lobby';return} // app handles the pack; the view then shows the opening

@@ -10,7 +10,7 @@ function load(real){
  const run=f=>vm.runInContext(readFileSync(f,'utf8'),ctx,{filename:f});
  run('data.js');
  if(real){run('real-base.js');for(let i=0;i<7;i++)run('real-players-'+i+'.js');ctx.window.NEXUS_DATA=ctx.window.NEXUS_REAL;}
- for(const f of ['leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js'])run(f);
+ for(const f of ['leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','career-growth.js'])run(f);
  return ctx.window.NexusEngine;
 }
 const clone=o=>JSON.parse(JSON.stringify(o));

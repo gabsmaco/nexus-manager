@@ -35,6 +35,14 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 23:18: etapa 4 da comissão técnica.
+  - Novo `tests/staff-market.test.mjs`. Cobre:
+    - regras de situação e termos determinísticos;
+    - propostas inválidas sem efeito;
+    - recusa e espera, contraproposta e contratação atômica com débito exato;
+    - sem contratação dupla, efeito igual ao fictício, folha e renovação;
+    - atomicidade (vaga ocupada, sem caixa) e migração idempotente.
+  - Regressão 23/23. Live Demo `--ci` 26/26, 0 erros de página. Novo passo: proposta a 90%, contraproposta, aceite.
 - 2026-12-02 23:06: etapa 3 da comissão técnica.
   - Regressão 22/22 (`staff-base` com filtros, ordenação e comparação).
   - Live Demo `--ci` 25/25, 0 erros de página. Novo passo: filtrar, comparar duas pessoas, abrir o perfil.

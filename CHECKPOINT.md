@@ -2,7 +2,25 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 32 termina no commit de documentação após 16a57d0); árvore limpa.
+- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 33 termina no commit de documentação após 2e8c325); árvore limpa.
+- **Ciclo 33:**
+  - **Elenco V4** (2e8c325): `ui-roster.js`/`ui-roster.css`, com os mesmos controles e IDs.
+  - ui-perf, clássico → V4:
+
+    | Métrica | Clássico | V4 |
+    |---|---|---|
+    | Utilizável | 744 ms | 668 ms |
+    | Heap | 12,8 MB | 14,5 MB (+13%, perto do limite de 15%; vigiar) |
+    | Essenciais | — | +3,7 KB gzip |
+    | Fluidez | 144 fps | 144 fps |
+
+  - **Elencos CBLOL 2027:** os 12 times de referência foram coletados (pedidos 1 a 4), somando 32 entradas, todas NÃO VERIFICADO e nenhuma promovida. A próxima coleta só reinicia o ciclo se `roster-request.json` mudar.
+  - Testes: regressão 20/20, build, Live Demo `--ci` 24/24.
+  - **Próximo:**
+    1. Mercado V4.
+    2. Mensagens, Complexo, Temporada, Draft/Arena, Patrocínios e UT.
+    3. Revisar anúncios oficiais antes de qualquer promoção a CONFIRMADO.
+    4. Criar a tela de "Novidades do mercado" (feed dos não verificados, rotulados) e a opção Nova carreira 2027.
 - **Ciclo 32** (CHATGPT-REVIEW 7357995325):
   - Feedback do responsável: "mudou o menu inicial, mas as outras abas continuam a mesma coisa. Tá bem legal, só precisa ajustar os jogadores, tá colado no simular." A Central V4 está aprovada; a direção é expandir para os demais módulos sem novos protótipos e sem pedir aprovação a cada ajuste menor.
   - **Sobreposição corrigida** (16a57d0): retratos limitados à própria área e botões Jogar/Simular contidos na coluna. Verificado com 5/5 e com vagas, a 1366, 1920 e 390.

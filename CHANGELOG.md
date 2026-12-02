@@ -8,6 +8,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
   - Central nova: palco, manchete, placar de transmissão, titulares em grupo, coluna editorial com dados do jogo, modos ilustrados e letreiro;
   - navegação horizontal no lugar do menu lateral;
   - pré-jogo no mesmo padrão;
+  - Elenco com palco, cartões de lane e cartões de jogador;
+  - correção dos retratos que cobriam o botão Simular;
   - painel clássico montado só quando aberto.
 - **Benchmark de interface** (`tests/bench/ui-perf.mjs`) e orçamento de desempenho no ROADMAP.
 - **Base de elencos versionada** (`roster-base.js`), com status CONFIRMADO, REPORTADO, RUMOR ou NÃO VERIFICADO e fonte obrigatória para confirmações. Por enquanto vazia.

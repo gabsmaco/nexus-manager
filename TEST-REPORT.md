@@ -35,6 +35,11 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 21:00: correção de sobreposição da Central e Elenco V4.
+  - Hit-test (`elementFromPoint`) de Jogar, Simular e notícias com 5/5 e com vagas, a 1366, 1920 e 390: nenhuma cobertura. O hit-test entrou no passo Central da Live Demo.
+  - Elenco V4: capturas a 1366 e 390 sem estouro. ui-perf roster, clássico → V4: utilizável 744 → 668 ms, heap 12,8 → 14,5 MB, nós 3.156 → 3.455, essenciais +3,7 KB gzip, 144 fps.
+  - Regressão 20/20 e Live Demo `--ci` 24/24 após cada mudança.
+  - Coleta CBLOL no CI: 4 runs bem-sucedidos e 32 entradas, todas não verificadas.
 - 2026-12-02 20:45: coletor de elencos.
   - `tests/roster-sync.test.mjs` (sem rede): mapeamento de posições, mesclagem idempotente sem rebaixar entradas revisadas, cursor de 5 times com reinício, lista branca de literais Cargo, ida e volta do arquivo, validação e elenco só com confirmados.
   - Regressão 20/20.

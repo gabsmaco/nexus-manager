@@ -395,6 +395,9 @@ async function market(){
 async function sponsors(){
  await feature('Patrocínios: avaliar e assinar',async()=>{
   await nav('sponsors');
+  // V4 stage: the open-offers counter matches the engine.
+  const st=await page.evaluate(()=>[document.querySelectorAll('.sp-kvs b')[2]?.textContent,String(E.sponsorInfo(s).offers.length)]);
+  if(st[0]!==st[1])return false;
   const offers=await page.locator('[data-a="spaccept"]').count();
   if(offers){const a0=await game(()=>s.sponsors.active.length);await click('[data-a="spaccept"]');return await game(()=>s.sponsors.active.length)===a0+1}
   return await page.locator('.nx-deals').count()>0;

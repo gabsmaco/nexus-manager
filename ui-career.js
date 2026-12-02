@@ -23,9 +23,10 @@
   const info=E.sponsorInfo(s),rep=info.reputation;
   const squad=s.roster.map(id=>E.player(s,id)).filter(Boolean).sort((a,b)=>(b.age===null)-(a.age===null)||b.overall-a.overall);
   const starters=new Set(Object.values(s.lineup));
-  return `<section class="hero"><div class="eyebrow">CLUBE · REPUTAÇÃO SIMULADA</div><h2>${team(s.team)}</h2>
-   <div class="nx-rep"><div style="width:${rep}%"></div></div><small>Reputação ${rep}/100: média dos titulares, campanha da temporada e títulos. Valores maiores trazem propostas melhores.</small></section>
-  <div class="grid">${metric('RECEITA SEMANAL DE PATROCÍNIO',money(info.weekly),info.active.length+' de 3 cotas ocupadas')}${metric('RECEBIDO ATÉ AGORA',money(info.earned),'desde o primeiro contrato')}${metric('PRÓXIMAS PROPOSTAS','dia '+info.nextOffer,'hoje é o dia '+s.day)}</div>
+  // V4 stage: club, simulated reputation and sponsorship figures; the sections below keep their controls.
+  return `<div class="sp-v4"><section class="sp-stage"><div><span class="sp-eyebrow">Patrocínios · reputação simulada</span><h1>${team(s.team)}</h1>
+   <div class="sp-rep"><div class="nx-rep"><div style="width:${rep}%"></div></div><b>${rep}<small>/100</small></b></div><small class="sp-note">Reputação: média dos titulares, campanha da temporada e títulos. Valores maiores trazem propostas melhores.</small></div>
+  <div class="sp-kvs"><div><small>Receita semanal</small><b>${money(info.weekly)}</b><em>${info.active.length} de 3 cotas ocupadas</em></div><div><small>Recebido até agora</small><b>${money(info.earned)}</b><em>desde o primeiro contrato</em></div><div class="${info.offers.length?'hot':''}"><small>Propostas abertas</small><b>${info.offers.length}</b><em>próximas no dia ${info.nextOffer} · hoje ${s.day}</em></div></div></section>
   <section class="panel"><div class="row"><h3>Contratos ativos</h3><span class="spacer"></span><small class="muted">Pagamento semanal junto da folha. Marcas fictícias.</small></div>
    <div class="nx-deals">${info.active.map(d=>deal(d,false)).join('')||'<p class="muted">Nenhum contrato assinado.</p>'}</div></section>
   <section class="panel"><h3>Propostas</h3><div class="nx-deals">${info.offers.map(o=>deal(o,true)).join('')||'<p class="muted">Sem propostas abertas. Novas chegam a cada 14 dias para as cotas livres.</p>'}</div></section>
@@ -34,7 +35,7 @@
    ${squad.map(p=>`<tr><td>${btn(p.name,'profile',p.id,'nx-link')}</td><td>${role(p.role)}</td><td>${p.age??'<span class="muted">não informada</span>'}</td><td><b>${p.rating}</b></td><td>${p.potential}</td>
     <td class="${p.growth>0?'green':p.growth<0?'nx-down':''}">${p.growth>0?'+':''}${p.growth}</td><td>${spark(E.growthHistory(s,p.id))}</td><td>${starters.has(p.id)?'Titular':'<span class="muted">Reserva: evolui mais devagar</span>'}</td></tr>`).join('')}
    </tbody></table></div>
-   <small>Até 19 anos evolui mais rápido; o auge vai dos 23 aos 26; a partir dos 27 a nota tende a cair. O treino de mecânica acelera a evolução. Mais de 3 semanas sem jogar custa ritmo.</small></section>`;
+   <small>Até 19 anos evolui mais rápido; o auge vai dos 23 aos 26; a partir dos 27 a nota tende a cair. O treino de mecânica acelera a evolução. Mais de 3 semanas sem jogar custa ritmo.</small></section></div>`;
  };
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;

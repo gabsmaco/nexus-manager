@@ -77,3 +77,25 @@
 .da-team{min-width:0}.da-team>b,.da-team>span:not(.da-crest){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .da-crest,.da-team img{background:#0d1426;border-color:#ffffff1f}.da-map{border-color:#ffffff1f}
 @media (max-width:560px){.da-score{gap:8px;padding:8px}.da-team{font-size:14px;gap:6px}.da-team img,.da-crest{width:26px;height:26px}}
+
+/* DOM Premium V4 — Patrocínios. Stage on top; deal cards and the development table in the night palette. */
+.sp-v4{display:grid;gap:16px;color:#f5f7fb}
+.sp-stage{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.2fr);align-items:end;gap:16px 24px;padding:22px;border-radius:8px;background:radial-gradient(ellipse 45% 80% at 100% 0,#ffc94d24,transparent 70%),radial-gradient(ellipse 40% 70% at 0 100%,#ff3d8b1a,transparent 70%),linear-gradient(180deg,#0a1230,#070b16)}
+.sp-stage:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 56%,#ffc94d16 56% 59%,transparent 59% 62%,#19d3c512 62% 63%,transparent 63%)}
+.sp-eyebrow{display:block;font:700 12px var(--dm-cond,system-ui);letter-spacing:2.5px;text-transform:uppercase;color:#19d3c5}
+.sp-stage h1{margin:4px 0 10px;font:900 54px/0.95 var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:1px;background:linear-gradient(180deg,#fff 40%,#ffc94d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp-rep{display:flex;align-items:center;gap:12px}.sp-rep .nx-rep{flex:1;margin:0;background:#ffffff14}.sp-rep .nx-rep>div{background:linear-gradient(90deg,#ff9f1c,#ffc94d)}
+.sp-rep b{font:900 26px var(--dm-cond,system-ui);color:#ffc94d}.sp-rep b small{font-size:13px;color:#a9b6c9}
+.sp-note{display:block;margin-top:6px;color:#a9b6c9;font-size:12px}
+.sp-kvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sp-kvs>div{padding:10px 12px;border-left:3px solid #ffffff22;background:#ffffff0a}
+.sp-kvs small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#a9b6c9}.sp-kvs b{display:block;font:800 22px var(--dm-cond,system-ui)}.sp-kvs em{font-style:normal;font-size:11.5px;color:#a9b6c9}
+.sp-kvs .hot{border-left-color:#ff3d8b}.sp-kvs .hot b{color:#ff8fb8}
+.sp-v4>.panel{border:1px solid #ffffff12;border-radius:8px;background:#0b1122;box-shadow:none}
+.sp-v4>.panel h3{font:900 18px var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:1px}
+.sp-v4 .nx-deal{border:1px solid #ffffff14;border-radius:6px;background:#0d1426;box-shadow:none}
+.sp-v4 .nx-deal.offer{border-color:#ffc94d55;box-shadow:inset 3px 0 0 #ffc94d}
+.sp-v4 .nx-deal .eyebrow{color:#19d3c5}.sp-v4 .nx-deal h3{font:900 22px var(--dm-cond,system-ui);text-transform:uppercase}
+.sp-v4 .nx-terms b{color:#ffc94d;font-family:var(--dm-cond,system-ui)}
+.sp-v4 .nx-deal .primary{background:linear-gradient(180deg,#ffd970,#ff9f1c);border:0;color:#1b1100;font-weight:800}
+@media (max-width:980px){.sp-stage{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.sp-stage h1{font-size:40px}.sp-kvs{grid-template-columns:minmax(0,1fr)}}

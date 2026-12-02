@@ -215,6 +215,9 @@ async function complex(){
   await nav('complex');
   const n=await page.evaluate(()=>document.querySelectorAll('.cx-b').length);
   if(n<6)return false;
+  // At night the lighting overlay must not swallow clicks (the CI runner, on UTC, hit this at 18:00).
+  const nightOk=await page.evaluate(()=>{window.__domHour=21;render();const e=document.querySelector('.cx-b[data-id="shop"] .cx-hit'),b=e.getBoundingClientRect(),top=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);delete window.__domHour;render();return !!top?.closest('.cx-b[data-id="shop"]')});
+  if(!nightOk)return false;
   await click('.cx-b[data-id="shop"]');
   if(!await page.locator('.cx-side .cx-int').count())return false;
   await click('[data-a="cxzoom"][data-id="in"]');

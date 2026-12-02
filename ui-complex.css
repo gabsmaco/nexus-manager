@@ -52,3 +52,4 @@
 .cx-wrap.still .cx-traffic{opacity:.9}
 @media (prefers-reduced-motion:reduce){.cx-mv{animation:none}}
 @media (max-width:1100px){.cx-wrap{grid-template-columns:1fr}}
+.cx-shade,.cx-traffic,.cx-lights{pointer-events:none}

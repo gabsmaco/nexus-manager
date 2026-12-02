@@ -122,7 +122,8 @@
   const labels=B.map(b=>{const badge=b.badge?b.badge(d):0,lx=(b.x+b.w/2)*T,ly=b.arena?(b.y+b.h)*T-50:b.y*T+Math.round(b.h*T*.26),lw=Math.min(132,Math.max(76,b.w*T+8)),sub=b.sub(d).slice(0,32);
    const fit=(txt,px)=>txt.length*px>lw-8?` textLength="${lw-8}" lengthAdjust="spacingAndGlyphs"`:'';
    return `<g class="cx-b cx-lab ${sel===b.key?'on':''}" data-a="cxsel" data-id="${b.key}" aria-hidden="true"><g class="cx-label" transform="translate(${lx} ${ly})"><rect x="${-lw/2}" y="-9" width="${lw}" height="23" rx="2"/><text x="${-(lw-8)/2}" y="1" class="t"${fit(b.name,5.3)}>${h(b.name)}</text><text x="${-(lw-8)/2}" y="10" class="s"${fit(sub,4)}>${h(sub)}</text></g>${badge?`<g transform="translate(${lx+lw/2} ${ly-9})"><rect x="-7" y="-7" width="14" height="14" fill="#e7c46d"/><text y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#1a1405">${badge}</text></g>`:''}</g>`}).join('');
-  const shade=night?R(0,0,MW,MH,'#020c14',' opacity=".55"'):dusk?R(0,0,MW,MH,'#3a1f0a',' opacity=".18"'):'';
+  // Lighting overlays are visual only: they must never take clicks meant for the buildings underneath.
+  const shade=night?R(0,0,MW,MH,'#020c14',' opacity=".55" class="cx-shade"'):dusk?R(0,0,MW,MH,'#3a1f0a',' opacity=".18" class="cx-shade"'):'';
   return `<svg id="cxMap" class="cx-map pixel ${night?'night':''}" viewBox="${vb().join(' ')}" shape-rendering="crispEdges" role="img" aria-label="Mapa do campus do clube em pixel art">
    <defs><radialGradient id="cxLamp"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient></defs>
    ${ground(night)}${lot}${deco}${lamps}${blds}${people}${traffic()}${shade}<g class="cx-lights">${lights.join('')}</g>${labels}</svg>`;
@@ -170,7 +171,8 @@
  const focus=key=>{const b=B.find(x=>x.key===key);if(!b)return;view.z=Math.max(view.z,2);view.cx=(b.x+b.w/2)*T;view.cy=(b.y+b.h/2)*T;apply()};
 
  views.complex=function(){
-  const d=data(),hr=new Date().getHours(),night=hr<6||hr>=19,dusk=!night&&(hr>=17||hr<8);
+  const d=data(),hr=Number.isInteger(window.__domHour)?window.__domHour:new Date().getHours(),// __domHour: test hook for lighting only
+  night=hr<6||hr>=19,dusk=!night&&(hr>=17||hr<8);
   const clock=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const list=B.map(b=>`<button class="cx-card" data-a="go" data-id="${b.go}"><span class="cx-sw" style="background:${b.c[0]}"></span><b>${h(b.name)}</b><small>${h(b.sub(d))}</small></button>`).join('');
   return `<section class="panel cx-panel"><div class="cx-head"><div><div class="eyebrow">Campus ${h(team(s.team))}</div><h3>Seu clube</h3></div>

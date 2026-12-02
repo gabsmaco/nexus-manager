@@ -9,3 +9,10 @@ Retratos de campeões na DOM Arena vêm do Riot Games Data Dragon, carregados di
 - Toda entrada coletada fica como **não verificada**. Só vira **confirmada** por revisão com o anúncio oficial do clube ou da liga, com link e data.
 - Rumores e reportagens nunca formam o elenco inicial de uma carreira.
 - A coleta é manual, roda no CI em lotes de até 5 times, com 12 s entre requisições e sem nova tentativa automática.
+
+## Comissão técnica (base de profissionais)
+`staff-data.js` é gerado por `tools/sync-staff.mjs` a partir das tabelas TournamentRosters e RosterChanges da Leaguepedia (CC BY-SA 3.0), com atribuição aos colaboradores.
+- **Fatos coletados:** um vínculo aberto aparece como "empregado (não verificado)". Sem vínculo aberto, a situação é "desconhecida", nunca "livre".
+- **Confirmações:** só a revisão com anúncio oficial marca uma pessoa como verificada.
+- **Salários:** salários reais não são importados.
+- **Atributos:** são simulados pelo jogo e rotulados como tal.

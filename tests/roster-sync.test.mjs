@@ -12,6 +12,8 @@ const coach=toEntry({Player:'Técnico C',Team:'Time X',Date_Sort:'2026-11-22',Di
 assert.equal(join.status,'NAO_VERIFICADO');assert.equal(join.slot,'indefinido');assert.equal(join.direction,'entrada');assert.equal(join.role,'mid');
 assert.equal(leave.direction,'saida');assert.equal(coach.slot,'comissao');
 assert.equal(join.source.url,'https://lol.fandom.com/wiki/Fict%C3%ADcio_A');
+// Real Cargo responses name the field 'Date Sort' (space): the first CI run dropped every row because of it.
+assert.equal(toEntry({Player:'P',Team:'X','Date Sort':'2026-11-20',Direction:'Join',RolesIngame:'Top',RosterChangeId:'9'},t).effective,'2026-11-20');
 assert.equal(toEntry({Player:'',Team:'X',Date_Sort:'2026-11-20'},t),null);assert.equal(toEntry({Player:'P',Team:'X',Date_Sort:'?'},t),null);
 // Idempotent merge; a reviewed entry is never downgraded by a later collection.
 let list=merge([],[join,leave,coach]);assert.equal(list.length,3);

@@ -11,7 +11,9 @@ export function mapRole(raw){
 // Leaguepedia Date_Sort is "YYYY-MM-DD" (sometimes with time). Returns null when it is not a date.
 export function day(raw){const m=String(raw||'').match(/^(\d{4}-\d{2}-\d{2})/);return m?m[1]:null}
 // One RosterChanges row -> one roster-base entry (NAO_VERIFICADO). Rows without player/team/date are skipped.
-export function toEntry(row,retrievedAt){
+// Cargo returns field names with underscores turned into spaces (Date_Sort -> "Date Sort"): normalise first.
+export function toEntry(raw,retrievedAt){
+ const row=Object.fromEntries(Object.entries(raw||{}).map(([k,v])=>[k.replace(/ /g,'_'),v]));
  const player=String(row.Player||'').trim(),team=String(row.Team||'').trim(),date=day(row.Date_Sort);
  if(!player||!team||!date)return null;
  const dir=String(row.Direction||'').toLowerCase();

@@ -31,4 +31,9 @@ assert.equal(a.confidence,'média');assert.equal(b.confidence,'baixa');
 assert.ok(a.values.experience>b.values.experience,'longer documented history => more experience');
 assert.ok(b.values.analysis>b.values.management,'analyst specialty');
 assert.equal(S.attributes(null),null);
+// Calibration: seniority amplifies the role's specialty; it does not make a long-tenured performance coach a better
+// drafter than a head coach (regression from the first real batch).
+const perf={id:'lp:P',roles:['performance'],history:[{team:'T',role:'performance',from:'2020-12-01',to:null}]},head={id:'lp:H',roles:['head'],history:[{team:'U',role:'head',from:'2024-06-01',to:null}]};
+assert.ok(S.attributes(head).values.draft>S.attributes(perf).values.draft);
+assert.ok(S.attributes(perf).values.training>S.attributes(head).values.training);
 console.log('staff-base ok');

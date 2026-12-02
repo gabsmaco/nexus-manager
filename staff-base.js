@@ -39,18 +39,20 @@
  function unit(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1274126177);return ((h^(h>>>16))>>>0)/4294967296}
  const clamp=v=>Math.max(1,Math.min(100,Math.round(v)));
  // Simulated ratings. Experience grows with documented years and clubs; each role adds its specialty. A small
- // id-derived offset (±4) separates people with identical histories. Sparse history => low confidence.
- const SPEC={head:{management:10,draft:6},assistant:{training:6,management:4},strategic:{draft:12,analysis:4},positional:{training:10},analyst:{analysis:12,draft:4},performance:{training:8,management:4},manager:{management:12}};
+ // id-derived offset (±3) separates people with identical histories. Sparse history => low confidence.
+ const SPEC={head:{management:10,draft:8},assistant:{training:6,management:4},strategic:{draft:12,analysis:4},positional:{training:10},analyst:{analysis:12,draft:4},performance:{training:8,management:4},manager:{management:12}};
  function attributes(p,today='2026-12-02'){
   if(!isObj(p)||!Array.isArray(p.history))return null;
   const hist=p.history.filter(x=>isObj(x)&&day(x.from));
   const years=hist.reduce((n,x)=>n+Math.max(0,(Date.parse(x.to||today)-Date.parse(x.from))/31557600000),0);
   const clubs=new Set(hist.map(x=>x.team)).size;
-  const base=38+Math.min(30,years*4)+Math.min(8,clubs*2);
+  // Seniority lifts every attribute a little; it mostly amplifies the specialties of the documented roles (first
+  // real batch: a long-tenured performance coach rated above head coaches in draft under the old flat formula).
+  const base=38+Math.min(8,years*2)+Math.min(6,clubs*2),amp=1+Math.min(1,years/4);
   const out={};for(const k of Object.keys(ATTR))out[k]=base;
   out.experience=clamp(35+Math.min(55,years*7+clubs*2));
-  for(const r of new Set([...(p.roles||[]),...hist.map(x=>x.role)]))for(const [k,v] of Object.entries(SPEC[r]||{}))out[k]+=v;
-  for(const k of Object.keys(ATTR))if(k!=='experience')out[k]=clamp(out[k]+(unit(p.id+':'+k)-.5)*8);
+  for(const r of new Set([...(p.roles||[]),...hist.map(x=>x.role)]))for(const [k,v] of Object.entries(SPEC[r]||{}))out[k]+=v*amp;
+  for(const k of Object.keys(ATTR))if(k!=='experience')out[k]=clamp(out[k]+(unit(p.id+':'+k)-.5)*6);
   const confidence=hist.length>=3&&years>=3?'alta':hist.length>=2||years>=1.5?'média':'baixa';
   return {simulated:true,confidence,years:Math.round(years*10)/10,clubs,values:out};
  }

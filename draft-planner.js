@@ -16,11 +16,15 @@ function choose({roles,champions,players,excluded,against={},tactic="balanced",e
  if(roles.some(r=>!eligible[r].length))return null;
  const order=[...roles].sort((a,b)=>eligible[a].length-eligible[b].length||roles.indexOf(a)-roles.indexOf(b));
  const w=weights[tactic]||weights.balanced;
+ // edge, pair and comfort are pure for one call; the beam asks the same questions thousands of times.
+ // Memoizing returns the very same numbers in the same order, so results are bit-identical.
+ const tcache=new Map(),traitsOf=c=>{let v=tcache.get(c);if(!v){v={};for(const k of ["burst","poke","waveclear","engage","cc","dps","peel","frontline","sustain"])v[k]=trait(c,k);tcache.set(c,v)}return v};
+ const memo=new Map(),once=(k,f)=>{let v=memo.get(k);if(v===undefined){v=f();memo.set(k,v)}return v};
  function score(picks){
   const entries=Object.entries(picks),cs=entries.map(([,k])=>byKey.get(k)),n=cs.length;
-  const t=k=>mean(cs.map(c=>trait(c,k)));
-  const individual=entries.reduce((sum,[r,k])=>sum+comfort(players[r],byKey.get(k))+edge(byKey.get(k),byKey.get(against[r]),r),0);
-  const synergy=mean(entries.flatMap(([r,k],i)=>entries.slice(i+1).map(([q,l])=>pair(byKey.get(k),byKey.get(l),r,q))));
+  const t=k=>mean(cs.map(c=>traitsOf(c)[k]));
+  const individual=entries.reduce((sum,[r,k])=>sum+once("c|"+r+"|"+k,()=>comfort(players[r],byKey.get(k)))+once("e|"+r+"|"+k,()=>edge(byKey.get(k),byKey.get(against[r]),r)),0);
+  const synergy=mean(entries.flatMap(([r,k],i)=>entries.slice(i+1).map(([q,l])=>once("p|"+r+"|"+k+"|"+q+"|"+l,()=>pair(byKey.get(k),byKey.get(l),r,q)))));
   const mix=cs.some(c=>c.dmg==="AP")&&cs.some(c=>c.dmg==="AD");
   const phases=[(t("burst")+t("poke")+t("waveclear"))/3,(t("engage")+t("cc"))/2,(t("dps")+t("peel")+t("frontline"))/3,(t("dps")+t("sustain"))/2];
   const coverage=(mix?2:0)+Math.min(2,Math.max(0,t("frontline")-2))*.6+Math.min(2,Math.max(0,t("engage")-2))*.6;

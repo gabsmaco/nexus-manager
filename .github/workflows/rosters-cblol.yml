@@ -1,7 +1,11 @@
 name: CBLOL rosters (Leaguepedia, unverified)
-# Manual only. One bounded batch (<= 5 teams, 12 s between requests, no retry) per run; entries enter as
+# Runs only on request: a manual dispatch (once this file reaches main) or a commit that changes
+# roster-request.json on the experimental branch (one batch per request). One bounded batch (<= 5 teams, 12 s between requests, no retry) per run; entries enter as
 # NAO_VERIFICADO and are promoted to CONFIRMADO only by a reviewed commit with the official announcement.
 on:
+  push:
+    branches: [v0.4.2-match-engine]
+    paths: [roster-request.json]
   workflow_dispatch:
     inputs:
       season:
@@ -31,6 +35,7 @@ jobs:
           REF: ${{ inputs.ref }}
           SINCE: ${{ inputs.since }}
         run: |
+          if [ -z "$SEASON" ]; then REQ="$(node -e "const q=require('./roster-request.json');for(const k of ['season','ref','since'])if(!/^[0-9-]{4,10}$/.test(String(q[k])))process.exit(2);console.log('SEASON='+q.season+' REF='+q.ref+' SINCE='+q.since)")" || { echo 'roster-request.json inválido'; exit 2; }; eval "$REQ"; fi
           node tests/rosters.test.mjs
           node tests/roster-sync.test.mjs
           node tools/sync-rosters.mjs --season "$SEASON" --ref "$REF" --since "$SINCE" --write
@@ -42,4 +47,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add roster-data.js
           git commit -m 'Roster data: one Leaguepedia batch (unverified)'
+          git pull --rebase origin v0.4.2-match-engine
           git push origin HEAD:refs/heads/v0.4.2-match-engine

@@ -1,0 +1,75 @@
+/* Ultimate Team, redesigned: lobby, squad builder on a lane map, collection with filters, and a pack opening with
+   progressive reveal (click a card, "Revelar tudo" or skip; reduced motion respected). Same engine actions as before
+   (pack, cardassign, cardplay): only presentation changes. Virtual coins only, no real purchases. */
+(function(){
+ 'use strict';
+ const views=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
+ const ORDER=['FLASH','ELITE','OURO','PRATA','BRONZE'],RANK=Object.fromEntries(ORDER.map((r,i)=>[r,5-i]));
+ const RLABEL={FLASH:'Flash',ELITE:'Elite',OURO:'Ouro',PRATA:'Prata',BRONZE:'Bronze'};
+ const ROLEICON={top:'⛰',jungle:'❦',mid:'✦',adc:'➶',sup:'⛨'};
+ let tab='lobby',fRole='',fRar='',shown=null,revealed=new Set(),pick=null;
+ const reduce=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const teamTag=p=>{const t=T[p?.team];return t?(t.short||t.name.split(' ').map(w=>w[0]).join('').slice(0,4).toUpperCase()):'LIVRE'};
+ function card(c,{flip=false,idx=0,act=''}={}){
+  const p=P[c.id]||{},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE';
+  const face=`<div class="ut-face"><div class="ut-top"><b class="ut-ovr">${c.rating}</b><span class="ut-role" title="${h(role(c.role))}">${ROLEICON[c.role]||'•'}<small>${h(String(c.role).toUpperCase())}</small></span></div>
+   <div class="ut-photo">${avatar(p)}</div><div class="ut-name">${h(p.name||c.id)}</div><div class="ut-meta"><span>${h(teamTag(p))}</span><span>${RLABEL[rar]}</span></div>${act}</div>`;
+  return flip?`<button class="ut-card ut-${rar} ut-flip ${revealed.has(c.uid)?'open':''}" data-a="utreveal" data-id="${h(c.uid)}" style="--i:${idx}"><div class="ut-inner"><div class="ut-back"><span>DOM</span></div>${face}</div></button>`
+   :`<div class="ut-card ut-${rar}">${face}</div>`;
+ }
+ const squadCards=()=>R.map(r=>s.cards.find(c=>c.uid===s.squad?.[r])||null);
+ const ovr=()=>{const xs=squadCards().filter(Boolean).map(c=>c.rating);return xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.length):0};
+ function lobby(){
+  const sq=squadCards(),best=[...s.cards].sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity])[0];
+  const counts=ORDER.map(r=>[r,s.cards.filter(c=>c.rarity===r).length]);
+  return `<section class="ut-hero"><div class="ut-hero-txt"><div class="eyebrow">Ultimate Team · modo separado da carreira</div><h1>Seu time. Suas lendas.</h1>
+   <p>Abra pacotes com moedas ganhas jogando, monte cinco titulares e desafie a IA. Sem compras reais.</p>
+   <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}</div></div>
+   <div class="ut-hero-card">${best?card(best):'<div class="ut-empty-card">Abra seu primeiro pacote</div>'}</div></section>
+   <div class="ut-stats"><div><small>Overall do squad</small><b>${ovr()||'—'}</b></div><div><small>Coleção</small><b>${s.cards.length}</b></div><div><small>Batalhas</small><b>${s.cardWins||0}V · ${s.cardLosses||0}D</b></div><div><small>Moedas</small><b>${s.sandbox?'∞':num(s.coins)}</b></div></div>
+   <section class="panel ut-rar"><h3>Raridades</h3><div class="ut-rar-row">${counts.map(([r,n])=>`<div class="ut-chip ut-${r}"><b>${RLABEL[r]}</b><span>${n}</span></div>`).join('')}</div>
+   <p class="muted">Flash: versão especial (+8 sobre a avaliação simulada, 3,5% por carta). Elite ≥ 85, Ouro ≥ 75, Prata ≥ 65, Bronze abaixo disso. Avaliações são simuladas.</p></section>`;
+ }
+ function squad(){
+  const sq=squadCards(),pos={top:[16,22],jungle:[30,60],mid:[52,40],adc:[83,74],sup:[62,76]};
+  const options=pick?s.cards.filter(c=>c.role===pick).sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity]).slice(0,18):[];
+  return `<div class="ut-squad"><section class="ut-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 92 L8 8 L92 8" class="lane"/><path d="M8 92 L92 8" class="lane"/><path d="M8 92 L92 92 L92 8" class="lane"/><path d="M20 30 Q35 55 50 50 T80 70" class="river"/></svg>
+   ${R.map((r,i)=>{const c=sq[i],[x,y]=pos[r]||[50,50];return `<div class="ut-slot ${pick===r?'on':''}" style="left:${x}%;top:${y}%"><button data-a="utpick" data-id="${r}" title="Escolher ${h(role(r))}">${c?card(c):`<div class="ut-empty">${ROLEICON[r]}<small>${h(role(r))}</small></div>`}</button></div>`}).join('')}
+   <div class="ut-ovr-badge"><small>Overall</small><b>${ovr()||'—'}</b></div></section>
+   <section class="panel ut-pick"><h3>${pick?`Escolher ${h(role(pick))}`:'Toque numa posição'}</h3>${btn('Escalar os melhores','utauto','','primary')}
+   <div class="ut-grid small">${options.map(c=>card(c,{act:btn(s.squad?.[c.role]===c.uid?'Titular':'Escalar','cardassign',c.uid,s.squad?.[c.role]===c.uid?'ghost':'')})).join('')||(pick?'<p class="muted">Nenhuma carta desta posição. Abra pacotes.</p>':'')}</div></section></div>`;
+ }
+ function collection(){
+  const list=s.cards.filter(c=>(!fRole||c.role===fRole)&&(!fRar||c.rarity===fRar)).sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity]);
+  const dup={};for(const c of s.cards)dup[c.id]=(dup[c.id]||0)+1;
+  const chip=(k,v,cur,l)=>`<button class="ut-f ${cur===v?'on':''}" data-a="${k}" data-id="${v}">${l}</button>`;
+  return `<section class="panel"><div class="ut-filters">${chip('utrole','',fRole,'Todas')}${R.map(r=>chip('utrole',r,fRole,role(r))).join('')}<span class="spacer"></span>${chip('utrar','',fRar,'Todas')}${ORDER.map(r=>chip('utrar',r,fRar,RLABEL[r])).join('')}</div>
+   <p class="muted">${list.length} de ${s.cards.length} cartas</p><div class="ut-grid">${list.slice(0,120).map(c=>card(c,{act:`${dup[c.id]>1?`<i class="ut-dup">×${dup[c.id]}</i>`:''}${btn(s.squad?.[c.role]===c.uid?'Titular':'Escalar','cardassign',c.uid,s.squad?.[c.role]===c.uid?'ghost':'')}`})).join('')||'<p class="muted">Nenhuma carta com esses filtros.</p>'}</div></section>`;
+ }
+ function opening(){
+  const cs=[...lastPack].sort((a,b)=>a.rating-b.rating);const all=cs.every(c=>revealed.has(c.uid)),best=cs[cs.length-1];
+  return `<section class="ut-open ${reduce()?'still':''}"><div class="eyebrow">Pacote aberto</div><h2>${all?`Melhor carta: ${h(P[best.id]?.name||'')} · ${best.rating}`:'Toque nas cartas para revelar'}</h2>
+   <div class="ut-pack">${cs.map((c,i)=>card(c,{flip:true,idx:i})).join('')}</div>
+   <div class="ut-actions">${all?btn('Abrir outro','pack','','primary')+btn('Ir para o squad','utab','squad','')+btn('Fechar','utclose','',''):btn('Revelar tudo','utrevealall','','primary')+btn('Pular','utrevealall','','ghost')}</div></section>`;
+ }
+ views.cards=function(){
+  if(lastPack.length&&shown!==lastPack[0].uid){shown=lastPack[0].uid;revealed=new Set();if(reduce())for(const c of lastPack)revealed.add(c.uid)}
+  const tabs=[['lobby','Lobby'],['squad','Squad'],['collection','Coleção']];
+  const body=lastPack.length&&shown===lastPack[0].uid&&tab!=='closed-pack'?opening():tab==='squad'?squad():tab==='collection'?collection():lobby();
+  return `<nav class="ut-tabs">${tabs.map(([k,l])=>`<button class="${tab===k&&!lastPack.length?'on':''}" data-a="utab" data-id="${k}">${l}</button>`).join('')}</nav>${body}`;
+ };
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='pack'&&page==='cards'){tab='lobby';return} // app handles the pack; the view then shows the opening
+  if(!/^ut/.test(a))return;e.stopImmediatePropagation();
+  if(a==='utab'){tab=id;lastPack.length=0;pick=tab==='squad'?pick:null}
+  else if(a==='utclose'){lastPack.length=0}
+  else if(a==='utreveal'){revealed.add(id);b.classList.add('open');if(lastPack.every(c=>revealed.has(c.uid)))render();return}
+  else if(a==='utrevealall'){for(const c of lastPack)revealed.add(c.uid)}
+  else if(a==='utpick'){pick=id}
+  else if(a==='utrole'){fRole=id}
+  else if(a==='utrar'){fRar=id}
+  else if(a==='utauto'){s.squad=s.squad||{};for(const r of R){const c=s.cards.filter(x=>x.role===r).sort((x,y)=>y.rating-x.rating||RANK[y.rarity]-RANK[x.rarity])[0];if(c)s.squad[r]=c.uid}toast('Melhores cartas escaladas')}
+  render();
+ },true);
+ window.DomUT={tab:()=>tab,revealedAll:()=>lastPack.every(c=>revealed.has(c.uid))};
+})();

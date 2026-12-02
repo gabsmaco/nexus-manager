@@ -247,6 +247,24 @@ async function transferTalks(){
   return ok&&await page.locator('#talksPanel').count()>0;
  });
 }
+async function ultimateTeam(){
+ await feature('Ultimate Team: abrir pacote com revelação, squad e escalação automática',async()=>{
+  await nav('cards');
+  await page.evaluate(()=>{s.coins=Math.max(s.coins,1000);render()});
+  await click('[data-a="pack"]');
+  await page.waitForSelector('.ut-pack .ut-flip',{timeout:6000});
+  if(await page.locator('.ut-pack .ut-flip').count()!==5)return false;
+  await click('.ut-pack .ut-flip');
+  await click('[data-a="utrevealall"]');
+  if(!await page.evaluate(()=>window.DomUT.revealedAll()))return false;
+  await pace(600);
+  await click('[data-a="utab"][data-id="squad"]');
+  await click('[data-a="utauto"]');
+  const ok=await page.evaluate(()=>{const roles=new Set(s.cards.map(c=>c.role));return E.R.filter(r=>roles.has(r)).every(r=>s.cards.some(c=>c.uid===s.squad[r]))});
+  await click('[data-a="utab"][data-id="lobby"]');
+  return ok&&await page.locator('.ut-hero').count()===1;
+ });
+}
 async function storage(){
  await feature('Armazenamento: cópia de segurança e restauração',async()=>{
   await nav('settings');
@@ -401,6 +419,7 @@ async function cycle(){
  await simulation();
  await staffHire();
  await transferTalks();
+ await ultimateTeam();
  await storage();
  await saveReport();
 }

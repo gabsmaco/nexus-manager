@@ -66,7 +66,7 @@
    const r=step(s,rng);
    if(r.error){out.detail=r.error;return finish('error')}
    out.played++;r.result.win?out.wins++:out.losses++;
-   out.log.push(`Dia ${s.day} · ${r.result.win?'Vitória':'Derrota'} ${r.result.kills}×${r.result.enemy} contra ${E.T?.[r.result.opponent||'']?.name||r.result.opponent||'adversário'}${r.focus?' · treino: '+r.focus.focus:''}`);
+   out.log.push(`Dia ${s.day} · ${r.result.win?'Vitória':'Derrota'} ${r.result.kills}×${r.result.enemy} contra ${E.T?.[r.result.opponent||'']?.name||r.result.opponent||'adversário'}${r.focus?' · treino: '+({rest:'descanso',role:'posição',mechanics:'mecânica'}[r.focus.focus]||r.focus.focus):''}`);
    if(out.log.length>60)out.log.shift();
    info=E.seasonInfo(s);
    if(mode==='years'&&info.finished)return false;

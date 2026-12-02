@@ -7,11 +7,11 @@
  document.title=BRAND;
  const GROUPS=[
   ['Carreira',['home','complex','inbox','roster','market','sponsors']],
-  ['Competição',['draft','pickban','arena','league']],
+  ['Competição',['staff','draft','pickban','arena','league']],
   ['Ultimate Team',['cards']],
   ['Sistema',['settings']]];
- const LABEL={home:'Central',complex:'Complexo',inbox:'Mensagens',roster:'Elenco',market:'Mercado',sponsors:'Patrocínios',draft:'Partida',pickban:'Draft alternado',arena:'DOM Arena',league:'Temporada',cards:'Ultimate Team',settings:'Configurações'};
- const HINT={home:'Visão geral do clube',complex:'Mapa do clube com atalhos',inbox:'Diretoria, comissão, comercial e mercado',roster:'Jogadores, contratos e escalação',market:'Contratações e propostas',sponsors:'Patrocínios, reputação e evolução',draft:'Escalação, táticas e partida',pickban:'Picks e bans alternados',arena:'Partida visual em 2D',league:'Tabela, calendário e playoffs',cards:'Coleção e desafios',settings:'Saves e preferências'};
+ const LABEL={home:'Central',staff:'Simulação',complex:'Complexo',inbox:'Mensagens',roster:'Elenco',market:'Mercado',sponsors:'Patrocínios',draft:'Partida',pickban:'Draft alternado',arena:'DOM Arena',league:'Temporada',cards:'Ultimate Team',settings:'Configurações'};
+ const HINT={home:'Visão geral do clube',staff:'Delegar à comissão e simular semanas, meses ou anos',complex:'Mapa do clube com atalhos',inbox:'Diretoria, comissão, comercial e mercado',roster:'Jogadores, contratos e escalação',market:'Contratações e propostas',sponsors:'Patrocínios, reputação e evolução',draft:'Escalação, táticas e partida',pickban:'Picks e bans alternados',arena:'Partida visual em 2D',league:'Tabela, calendário e playoffs',cards:'Coleção e desafios',settings:'Saves e preferências'};
  // Original mark: geometric crown over a "D" monogram inside a faceted shield.
  const MARK=`<svg class="dm-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="dmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d98b"/><stop offset="1" stop-color="#b8892f"/></linearGradient><linearGradient id="dmS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14382a"/><stop offset="1" stop-color="#071710"/></linearGradient></defs><path d="M32 6 54 14v18c0 13-9 22-22 27C19 54 10 45 10 32V14Z" fill="url(#dmS)" stroke="url(#dmG)" stroke-width="2.4"/><path d="m20 15 5 5 7-8 7 8 5-5-2 9H22Z" fill="url(#dmG)"/><path d="M24 28h8.5c6.4 0 10.5 4.2 10.5 10s-4.1 10-10.5 10H24Zm5.4 4.6v10.8h3c3.3 0 5.3-2 5.3-5.4s-2-5.4-5.3-5.4Z" fill="#d2fb76"/></svg>`;
 

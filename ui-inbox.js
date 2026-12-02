@@ -37,7 +37,7 @@
   let strip='';
   try{
    const info=E.seasonInfo(s),op=info.finished?null:E.next(s),f=op?E.forecast(s):null,pct=f&&f.prob!==null?Math.round(f.prob*100):null;
-   const next=op?`<div class="db-match">${logo(s.team)}<b>${team(s.team)}</b><em>vs</em><b>${team(op.id)}</b>${logo(op.id)}</div><p class="muted">${info.phase==='playoffs'?'Playoffs':'Rodada '+info.round+' de '+info.total} · ${h(dayLabel(s.day))}${pct!==null?` · chance simulada ${pct}%`:''}</p>${btn('Preparar partida','go','draft','primary')}`
+   const next=op?`<div class="db-match">${logo(s.team)}<b>${team(s.team)}</b><em>vs</em><b>${team(op.id)}</b>${logo(op.id)}</div><p class="muted">${info.phase==='playoffs'?'Playoffs':'Rodada '+info.round+' de '+info.total} · ${h(dayLabel(s.day))}${pct!==null?` · chance simulada ${pct}%`:''}</p>${btn('Preparar partida','go','draft','primary')}${btn('Simular','go','staff','ghost')}`
     :`<p>${info.finished?'Temporada encerrada.':'Sem partida marcada.'}</p>${btn('Ver temporada','go','league')}`;
    const cal=(info.remaining||[]).slice(0,4).map(x=>`<li><span>R${x.round}</span>${logo(x.opponent)}<b>${team(x.opponent)}</b></li>`).join('')||'<li class="muted">Nada agendado.</li>';
    const msgs=E.inbox(s,{view:'unread'}).slice(0,3);

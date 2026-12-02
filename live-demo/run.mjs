@@ -219,6 +219,19 @@ async function complex(){
   return ok1&&await game(()=>page==='roster');
  });
 }
+async function simulation(){
+ await feature('Simulação: delegar treino e simular uma semana',async()=>{
+  await nav('staff');
+  await click('[data-a="smdel"][data-id="training|staff"]');
+  if(await game(()=>E.migrateDelegation(s).areas.training)!=='staff')return false;
+  const before=await game(()=>s.wins+s.losses);
+  await click('[data-a="smgo"][data-id="week"]');
+  await page.waitForFunction(()=>!window.DomSim.running(),null,{timeout:120000});
+  const last=await page.evaluate(()=>window.DomSim.last());
+  await click('[data-a="smdel"][data-id="training|manual"]');
+  return !!last&&last.played>0&&await game(()=>s.wins+s.losses)===before+last.played;
+ });
+}
 async function shell(){
  await feature('Shell DOM: marca, menu agrupado e atalhos',async()=>{
   await nav('home');
@@ -345,6 +358,7 @@ async function cycle(){
  await shell();await complex();await inbox();await squad();await sponsors();await market();
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
  await inboxChoice();
+ await simulation();
  await saveReport();
 }
 

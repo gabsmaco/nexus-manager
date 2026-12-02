@@ -53,3 +53,16 @@
 @media (prefers-reduced-motion:reduce){.cx-mv{animation:none}}
 @media (max-width:1100px){.cx-wrap{grid-template-columns:1fr}}
 .cx-shade,.cx-traffic,.cx-lights{pointer-events:none}
+
+/* DOM Premium V4 frame: the pixel map stays; header, tools and side panel move to the night palette. */
+.cx-panel.cx-v4{position:relative;isolation:isolate;overflow:hidden;padding:20px 22px 22px;border:1px solid #ffffff12;border-radius:8px;background:radial-gradient(ellipse 45% 60% at 100% 0,#19d3c51c,transparent 70%),radial-gradient(ellipse 40% 60% at 0 0,#ff9f1c1a,transparent 70%),linear-gradient(180deg,#0a1230,#070b16)}
+.cx-v4 .cx-head{align-items:flex-end;margin-bottom:14px}
+.cx-v4 .cx-head .eyebrow{color:#19d3c5;font:700 12px var(--dm-cond,system-ui);letter-spacing:2.5px;text-transform:uppercase}
+.cx-v4 .cx-h1{margin:4px 0 0;font:900 56px/0.95 var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:1px;background:linear-gradient(180deg,#fff 40%,#ffc94d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cx-v4 .cx-tools button,.cx-v4 .cx-clock{border-color:#ffffff1a;background:#0d1426;color:#e6ecf5}
+.cx-v4 .cx-tools button.on{background:#ffc94d;border-color:#ffc94d;color:#1b1100}
+.cx-v4 .cx-stage{border-radius:6px;box-shadow:0 0 0 1px #ffffff14,0 18px 40px #0008}
+.cx-v4 .cx-side{background:#0b1122;border-color:#ffffff14;border-radius:8px}
+.cx-v4 .cx-side .eyebrow{color:#19d3c5}.cx-v4 .cx-side h3{font:900 20px var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:.5px}
+.cx-v4 .cx-card{border-color:#ffffff14;background:#0d1426;border-radius:6px}.cx-v4 .cx-card:hover{border-color:#ffc94d77}
+@media (max-width:760px){.cx-v4 .cx-h1{font-size:40px}.cx-panel.cx-v4{padding:16px 14px}}

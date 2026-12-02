@@ -222,6 +222,7 @@ async function inboxChoice(){
 async function complex(){
  await feature('Complexo do clube: mapa e atalhos',async()=>{
   await nav('complex');
+  if(!await page.locator('.cx-v4 .cx-h1').count())return false; // V4 frame around the pixel map
   const n=await page.evaluate(()=>document.querySelectorAll('.cx-b').length);
   if(n<6)return false;
   // At night the lighting overlay must not swallow clicks (the CI runner, on UTC, hit this at 18:00).

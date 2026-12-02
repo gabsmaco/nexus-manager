@@ -11,14 +11,12 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 - [x] Draft alternado com ordem oficial, IA de bans/picks (counter, flex, negação) e lock na partida — `draft-phase.js`
 - [x] NEXUS Live Demo: navegador visível jogando sozinho, controles, relatórios, recarga por build — `live-demo/`
 
-## Agora (próximos ciclos)
-0. **DOM Arena — partida visual 2D** (requisito permanente, ver CLAUDE.md): mapa animado guiado pelos eventos reais do motor, retratos, HUD de jogadores, narração, destaques, replay e controles. Dados já disponíveis: `report.feed` (abates com tempo, autor, vítima, assistências, zona) e snapshots por minuto com nível, ouro, KDA, itens e renascimento.
-0. **Draft de transmissão** (requisito permanente): broadcast com fotos, retratos de todos os campeões, logos, placar da série, cronômetro, Fearless, counters, sinergias, recomendações e histórico.
-0. **Redesign premium** de toda a experiência competitiva com qualidade de jogo comercial.
-1. **Motor de partida:** evitar decisão só pela soma de atributos. Comportamento por perfil (agressivo, seguro, shotcaller), fase do jogo, matchups de rota. Alma de dragão, Ancião, Vastilarvas. Relatório de MVP e notas por partida.
-2. **Scouting:** potencial escondido até relatório do olheiro; custo e prazo.
-3. **Finanças mensais:** fluxo de caixa, previsão de 6 meses, gráfico de receitas × despesas.
-4. Confirmar o job `live-demo` no CI (Chrome do runner Ubuntu).
+## Agora (prioridade VISUAL, definida pelo responsável em 2026-12-02)
+1. **DOM Arena** — primeira versão entregue (mapa 2D próprio, 10 campeões com retratos, HUD com foto, vida, nível, KDA, ouro e itens, narração, abates, multi-kills, team fights, ACE, dragões, alma, Ancião, Barão, Arauto, torres, inibidores, Nexus, câmera de destaque, replay, velocidade, som opcional). Próximo: animação de combate mais rica (projéteis por tipo de campeão), farm visível por jogador, minimapa de visão, transições de entrada.
+2. **Draft de transmissão:** layout broadcast com fotos dos 10 jogadores, retratos de todos os campeões, logos, placar da série, cronômetro regressivo, filtros por posição, busca, counters, sinergias, recomendações do treinador e histórico de escolhas.
+3. **Redesign premium** de toda a interface (dashboard, menu, elenco, cartas, perfil, mercado, calendário, classificação, finanças) com qualidade de jogo comercial.
+4. **Escritório virtual** (central do técnico: e-mails, propostas, diretoria, comissão).
+5. Depois do visual: scouting, finanças mensais, confirmar job `live-demo` no CI.
 
 ## Depois
 - Comissão técnica (analista, auxiliar, olheiros) com efeitos medidos em teste.

@@ -37,7 +37,13 @@
   return s;
  };
  E.simulate=function(s,card=false,rng=Math.random){
+  // Player ids by role for both sides (photos in the DOM Arena), captured before the match changes state.
+  let ids=null;
+  if(!card){try{const own=Object.fromEntries(E.lineup(s).map(([r,p])=>[r,p.id])),opp=E.draftTools?.enemyPlayers(s)||{};
+   ids=[E.R.map(r=>own[r]||null),E.R.map(r=>opp[r]?.id&&!String(opp[r].id).startsWith('ai-')?opp[r].id:null)];
+   ids.teams=[s.team,E.next(s)?.id||null];}catch{ids=null}}
   const r=baseSimulate(s,card,rng);
+  if(r&&!r.error&&!card&&ids&&r.report){r.report.playerIds=[ids[0],ids[1]];r.report.teams=ids.teams}
   if(r&&!r.error&&!card&&Array.isArray(r.report?.players)&&r.report.players.length===2){
    const winner=r.win?0:1,gs=grades(r.report.players,winner,r.minutes||30);
    const best=gs[winner].reduce((a,b)=>b.grade>a.grade?b:a);

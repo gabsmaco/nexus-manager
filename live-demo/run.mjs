@@ -237,14 +237,31 @@ async function playMatch(){
  });
  await feature('Partida: simulação',async()=>{
   const h0=await game(()=>s.history.length),t=Date.now();
-  await click('[data-a="play"]');
+  await click('[data-a="pbarena"]');
   await page.waitForFunction(n=>s.history.length>n,h0,{timeout:15000});
   const ms=Date.now()-t;report.perf.lastMatchMs=ms;report.perf.maxMatchMs=Math.max(report.perf.maxMatchMs||0,ms);
   const r=await game(()=>s.history[0]);report.matches++;played=true;
   await status(`${r.win?'Vitória':'Derrota'} ${r.kills}×${r.enemy} contra ${r.opponent}`);
   return r.draftMode==='alternado'&&Number.isFinite(r.kills);
  });
+ if(played)await feature('DOM Arena: partida visual',async()=>{
+  await page.waitForSelector('#domArenaCanvas',{timeout:6000});
+  // Watch like a viewer: visible runs at 2x (about a minute per game); CI jumps through the timeline.
+  await click('[data-a="daspeed"][data-id="'+(CI?'8':'2')+'"]');
+  const t0=Date.now();let shot=false;
+  for(;;){
+   await gate();
+   const st=await game(()=>window.__domArena);
+   if(!st)return false;
+   if(!shot&&st.t>st.duration*.45){shot=true;await page.screenshot({path:join(out,'shots','arena-'+String(report.matches).padStart(3,'0')+'.png')}).catch(()=>{})}
+   if(st.done){report.perf.arenaWatchMs=Date.now()-t0;return st.shownKills===st.totalKills&&st.narration>0}
+   const limit=st.duration/((st.speed||1)*20)*1000*2+20000; // twice the expected watch time
+   if(Date.now()-t0>limit*(st.playing?1:3))throw Error('a partida visual não terminou a tempo: '+JSON.stringify(st));
+   await sleep(400);
+  }
+ });
  if(played)await feature('Partida: notas e MVP',async()=>{
+  await nav('pickban');
   await page.waitForSelector('.nx-last',{timeout:5000});
   const box=await page.locator('.nx-last').boundingBox();if(box)await moveTo(box.x+box.width*.7,box.y+40);
   await pace(1600); // time to read the grades
@@ -271,7 +288,7 @@ async function playMatch(){
 async function cycle(){
  ctl.cycle++;report.cycles++;
  await feature('Abertura: telas principais',async()=>{
-  for(const id of ['home','roster','market','pickban','league','sponsors','cards','settings']){await nav(id);await pace(250)}
+  for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;
  });
  await squad();await sponsors();await market();

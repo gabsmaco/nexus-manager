@@ -4,6 +4,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **DOM Arena**, dedicada ao DOM: partida em mapa 2D com os 10 campeões (retratos), movimento pelas zonas reais de cada minuto, frente das rotas pelas torres reais, abates com tempo exato, multi-kills, team fights, ACE, objetivos, quedas de torres e inibidores, Nexus; HUD de transmissão (placar, foto, vida, nível, KDA, ouro, itens), narração, câmera de destaque, linha do tempo para replay, velocidades 0,5x a 8x e som sintetizado opcional.
+- Motor de partida: alma do dragão, Dragão Ancião, perfis de jogador a partir de estatísticas reais, notas 0–10 e MVP.
 - **Draft alternado** na ordem oficial de torneio (3-3 bans, picks 1-2-2-1, 2-2 bans, 4 picks), lado azul ou vermelho, IA que bane seus campeões de conforto e responde com counter e flex picks; posições da IA ocultas até o fim; composição adversária travada na partida.
 - **NEXUS Live Demo** (`live-demo.cmd`): navegador visível joga sozinho com cursor, cliques e painel de controle (iniciar, pausar, continuar, velocidade, reiniciar); save de teste isolado; relatórios com funcionalidades aprovadas/reprovadas, erros, desempenho e capturas; recarrega a mesma aba a cada build.
 - Tela **Patrocínios e evolução**: reputação do clube, três cotas (master, camisa, parceiro), propostas, pagamento semanal, bônus por vitória e por título. Marcas fictícias.
@@ -13,6 +15,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 - Documentação permanente: `CLAUDE.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `FEATURE-COMPARISON.md`, `TEST-REPORT.md`, `SUPPORT.md`, `SECURITY.md`, `DEPLOYMENT.md`, `DISASTER-RECOVERY.md`.
 
 ### Corrigido
+- O save crescia sem limite (relatório completo de cada partida) e parava de salvar em silêncio depois de ~80 partidas.
+- Dragões limitados a 4 por time; o Dragão Ancião nunca existia.
 - Fearless na base demo travava no segundo jogo; agora o interruptor explica por que está indisponível.
 - Treino de mecânica levava o elenco inteiro a 99 em meia temporada.
 - Texto do interruptor Fearless agora descreve o comportamento real (série nos playoffs; ciclos de 3 jogos na fase regular).

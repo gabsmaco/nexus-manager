@@ -58,3 +58,10 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - dae1671: draft alternado oficial com IA responsiva (`draft-phase.js`, `ui-draft-phase.js`, `tests/draft-phase.test.mjs`).
 - Live Demo (`live-demo/`, `live-demo.cmd`): roda visível na máquina do usuário em modo contínuo, porta 5199; recarrega a mesma aba a cada `node build.mjs`. Rodar build só com testes verdes.
 - Próximo: ROADMAP "Agora" item 1 (motor de partida: comportamento por perfil, alma de dragão, Ancião, MVP).
+
+## Ciclo 3 — 2026-12-02 (prioridade visual)
+- e0c399f motor (alma, Ancião, perfis, notas/MVP); 1cb8e5c save limitado + feed estruturado + requisitos permanentes; commit seguinte: DOM Arena.
+- DOM Arena validada na Live Demo headless: 11/11 funcionalidades, 0 erros de página, todos os abates do motor exibidos em cada partida.
+- Homenagem: DOM é filho do responsável; central de simulação = DOM Arena (ver CLAUDE.md). Não remover.
+- Retratos de campeões via Riot Data Dragon (política de conteúdo de fãs), carregados pelo navegador, não redistribuídos; aviso na tela. Revisar antes de qualquer monetização.
+- Próximo: draft de transmissão (ROADMAP Agora 2).

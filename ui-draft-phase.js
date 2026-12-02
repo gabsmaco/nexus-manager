@@ -38,7 +38,7 @@
   const grid=D.champions.filter(c=>avail.has(c.key)&&(i.type!=='pick'||c.roles.includes(roleSel))&&(!q||c.name.toLowerCase().includes(q)))
    .sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<button class="nx-tile ${sug?.key===c.key?'sug':''}" data-a="pbpick" data-id="${h(c.key)}" ${i.yourTurn?'':'disabled'}>${h(c.name)}<small>${c.roles.map(role).join(' / ')}</small></button>`).join('');
   return `<section class="panel nx-draftbar"><div class="row"><div><div class="eyebrow">PASSO ${Math.min(i.step+1,i.total)} DE ${i.total}</div><h3 data-turn="${i.done?'done':i.yourTurn?'you':'ai'}">${turn}</h3></div><span class="spacer"></span>
-   ${i.done?btn('Simular partida','play','','primary'):`${sug?btn('Sugestão: '+(champ(sug.key)?.name||''),'pbpick',sug.key):''}${btn('Completar automaticamente','pbauto')}`}${btn('Cancelar draft','pbcancel')}</div>
+   ${i.done?btn('▶ Jogar na DOM Arena','pbarena','','primary')+btn('Simular sem assistir','play'):`${sug?btn('Sugestão: '+(champ(sug.key)?.name||''),'pbpick',sug.key):''}${btn('Completar automaticamente','pbauto')}`}${btn('Cancelar draft','pbcancel')}</div>
    <div class="nx-progress"><div style="width:${i.step/i.total*100}%"></div></div></section>
   <div class="nx-draftgrid">${sidePanel(i,'blue')}${sidePanel(i,'red')}</div>
   ${i.done?'':`<section class="panel"><div class="row">${i.type==='pick'?i.openRoles.map(r=>btn(ROLE_NAMES[r],'pbrole',r,r===roleSel?'primary':'')).join(' '):'<b>Escolha um campeão para banir</b>'}<span class="spacer"></span><input id="pbsearch" placeholder="Buscar campeão" value="${h(search)}"></div>
@@ -46,8 +46,9 @@
  };
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
-  if(!['pbstart','pbpick','pbrole','pbauto','pbcancel'].includes(a))return;
+  if(!['pbstart','pbpick','pbrole','pbauto','pbcancel','pbarena'].includes(a))return;
   e.stopImmediatePropagation();let msg='';
+  if(a==='pbarena'){if(run())go(window.NEXUS_VIEWS.arena?'arena':'pickban');else render();return}
   if(a==='pbstart'){msg=E.phaseStart(s,id);roleSel=null;search=''}
   else if(a==='pbpick'){const i=E.phaseInfo(s);msg=E.phaseAct(s,id,i?.type==='pick'?roleSel:undefined);search=''}
   else if(a==='pbrole')roleSel=id;

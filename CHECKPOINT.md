@@ -138,3 +138,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - CHATGPT-REVIEW 15:06 (P1 redesign visual). Primeira entrega: Ultimate Team (ui-ut.js/.css) — lobby, squad em mapa, coleção com filtros, abertura de pacote com revelação progressiva, raridades distintas.
 - Testes: regressão 18/18; build; Live Demo headless 20/20; capturas 1366 e celular.
 - Próximo no redesign: Central de carreira com 5 titulares, calendário, notícias e forma; depois complexo em pixel art próprio e landing/hub de modos.
+
+## Ciclo 17 — 2026-12-02
+- Redesign (CHATGPT-REVIEW 15:06), segunda entrega: Central (ui-home.js/.css) com titulares, calendário, classificação, mensagens e clube; painel clássico preservado.
+- Testes: regressão 18/18; build; Live Demo headless 21/21; capturas em 3 resoluções.
+- Próximo: complexo em pixel art próprio; depois landing/hub de modos e mercado com filtros (liga, nacionalidade, idade) e detalhes lado a lado.

@@ -132,3 +132,34 @@ header h2{font:900 24px/1.1 var(--dm-cond,system-ui);letter-spacing:1.5px;text-t
 @media (max-width:1100px){.dm-stats{display:none}}
 @media (max-width:900px){.dm-cash{display:none}.dm-club small{display:none}}
 @media (max-width:560px){.dm-club b{font-size:15px;max-width:120px}.dm-cta{padding:0 14px;font-size:13px;letter-spacing:2px}}
+
+/* V4 shell (approved direction): horizontal navigation strip under the top bar on every width, night palette.
+   Same #nav buttons (ids, shortcuts and tests unchanged); "Compactar" keeps icons only. */
+body.dm-h{grid-template-columns:minmax(0,1fr);grid-template-rows:64px auto 1fr;background:radial-gradient(ellipse 60% 40% at 55% 0,#10283f 0,transparent 70%),radial-gradient(ellipse 50% 50% at 100% 100%,#0c2a2a 0,transparent 70%),#060a14}
+body.dm-h.dm-collapsed{grid-template-columns:minmax(0,1fr)}
+body.dm-h .topbar{grid-column:1;background:linear-gradient(180deg,#070d1cf5,#060b17f0);border-bottom:1px solid #ffffff12}
+body.dm-h aside{grid-row:2;grid-column:1;position:sticky;top:0;z-index:20;height:auto;display:flex;flex-direction:row;align-items:stretch;padding:0 22px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid #ffffff12;background:#070c18f2;box-shadow:0 8px 20px #0006;scrollbar-width:thin}
+body.dm-h #nav{display:flex;flex-direction:row;align-items:stretch;gap:0;min-width:max-content}
+body.dm-h .dm-group{display:flex;flex-direction:row;align-items:stretch;margin:0;padding:0 0 0 6px;border-top:0;border-left:1px solid #ffffff12}
+body.dm-h .dm-group:first-of-type{border-left:0}
+body.dm-h .dm-group-title{display:none}
+body.dm-h .nav.dm-nav{position:relative;height:46px;margin:0;padding:0 11px;gap:8px;border:0;border-radius:0;border-bottom:3px solid transparent;background:none;box-shadow:none;color:#a9b6c9;font:700 12.5px var(--dm-cond,"Bahnschrift",system-ui);letter-spacing:1.4px;text-transform:uppercase;white-space:nowrap}
+body.dm-h .nav.dm-nav span{font:inherit;letter-spacing:inherit}
+body.dm-h .nav.dm-nav i{width:17px;height:17px;color:#7f8ca3}
+body.dm-h .nav.dm-nav:hover{color:#fff;background:#ffffff08;transform:none}
+body.dm-h .nav.dm-nav.active{color:#fff;border-bottom-color:#ffc94d;background:linear-gradient(0deg,#ffc94d26,transparent)}
+body.dm-h .nav.dm-nav.active i{color:#ffc94d}
+body.dm-h .nav.dm-nav.active::before,body.dm-h .nav.dm-nav kbd{display:none}
+body.dm-h .nav.dm-nav .dm-badge{position:static;margin-left:2px;background:#ff3d8b;color:#fff}
+body.dm-h .dm-collapse{display:flex;align-items:center;gap:6px;align-self:center;height:30px;margin:0 10px 0 0;padding:0 9px;border-radius:3px;border:1px solid #ffffff1a;background:none;color:#a9b6c9;font:700 11px var(--dm-cond,system-ui);letter-spacing:1px;text-transform:uppercase}
+body.dm-h .dm-collapse svg{width:14px;height:14px}
+body.dm-h.dm-collapsed .nav.dm-nav span{display:none}
+body.dm-h.dm-collapsed .nav.dm-nav{padding:0 12px}
+body.dm-h main{grid-column:1;grid-row:3}
+body.dm-h main>header{border-bottom-color:#ffffff12}
+main>footer .dm-dedication{display:inline-flex;align-items:center;gap:6px;font-style:italic;color:#c9b27a}
+main>footer .dm-heart{position:static;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:900 10px var(--dm-cond,system-ui);font-style:normal;color:#1b1100;background:linear-gradient(135deg,#ffd970,#ff9f1c)}
+@media (max-width:1400px){body.dm-h aside{padding:0 12px}body.dm-h .nav.dm-nav{padding:0 8px;letter-spacing:1px;font-size:12px}}
+@media (max-width:900px){body.dm-h{grid-template-rows:auto auto 1fr}body.dm-h aside{position:static;padding:0 8px}body.dm-h .dm-collapse{display:none}body.dm-h .nav.dm-nav{height:42px}}
+@media (max-width:560px){body.dm-h .nav.dm-nav span{display:none}}
+@media (max-width:1500px){body.dm-h .nav.dm-nav[data-id="settings"] span{display:none}}

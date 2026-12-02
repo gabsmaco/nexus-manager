@@ -305,13 +305,13 @@ async function matchEntries(){
  });
 }
 async function sidebar(){
- await feature('Menu lateral: recolher e expandir',async()=>{
+ await feature('Menu horizontal: compactar e expandir',async()=>{
   await nav('home');
   await click('[data-a="dmcollapse"]');await pace(400);
-  const col=await page.evaluate(()=>[DomShell.collapsed(),document.querySelector('aside').getBoundingClientRect().width]);
+  const col=await page.evaluate(()=>[DomShell.collapsed(),getComputedStyle(document.querySelector('#nav .dm-nav[data-id="roster"] span')).display]);
   await click('[data-a="dmcollapse"]');await pace(300);
-  const back=await page.evaluate(()=>[DomShell.collapsed(),document.querySelector('aside').getBoundingClientRect().width]);
-  return col[0]===true&&col[1]<100&&back[0]===false&&back[1]>150;
+  const back=await page.evaluate(()=>[DomShell.collapsed(),getComputedStyle(document.querySelector('#nav .dm-nav[data-id="roster"] span')).display]);
+  return col[0]===true&&col[1]==='none'&&back[0]===false&&back[1]!=='none';
  });
 }
 async function storage(){

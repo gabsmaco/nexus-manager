@@ -62,9 +62,12 @@
    top.innerHTML=`<div class="dm-brand">${MARK}<div><b>DOM</b><span>Esports Manager</span></div></div><div id="dmContext" class="dm-context"></div><div class="dm-tools"><button class="dm-help" data-a="dmhelp" title="Atalhos de teclado (?)" aria-label="Atalhos de teclado">?</button></div><div id="topnav" hidden></div>`;
    const side=document.querySelector('aside');
    if(side){side.querySelector('.brand')?.remove();const foot=side.querySelector('.sidefoot');
-    if(foot)foot.outerHTML=`<div class="dm-foot" title="${h(DEDICATION)}"><span class="dm-heart" aria-hidden="true">D</span><p class="dm-slogan">${h(SLOGAN)}</p><p class="dm-dedication">${h(DEDICATION)}</p><small>Projeto independente · avaliações simuladas</small></div>`;}
+    // V4: horizontal navigation; the dedication moves to the page footer (discreet, always visible).
+    document.body.classList.add('dm-h');
+    const pf=document.querySelector('main>footer');if(pf&&!pf.querySelector('.dm-dedication'))pf.insertAdjacentHTML('afterbegin',`<span class="dm-dedication" title="${h(SLOGAN)}"><b class="dm-heart" aria-hidden="true">D</b>${h(DEDICATION)}</span> · `);
+    if(foot)foot.remove();}
   }
-  $('nav').innerHTML=`<button class="dm-collapse" data-a="dmcollapse" aria-label="${collapsed?'Expandir menu':'Recolher menu'}" title="${collapsed?'Expandir menu':'Recolher menu'}" aria-expanded="${!collapsed}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="${collapsed?'M9 6l6 6-6 6':'M15 6l-6 6 6 6'}"/></svg><span>Recolher</span></button>`+sidebar();applyCollapse();
+  $('nav').innerHTML=`<button class="dm-collapse" data-a="dmcollapse" aria-label="${collapsed?'Mostrar nomes do menu':'Compactar menu'}" title="${collapsed?'Mostrar nomes do menu':'Compactar menu (só ícones)'}" aria-expanded="${!collapsed}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="${collapsed?'M9 6l6 6-6 6':'M15 6l-6 6 6 6'}"/></svg><span>Compactar</span></button>`+sidebar();applyCollapse();
   const c=$('dmContext');if(c)c.innerHTML=context();
   const t=$('pageTitle');if(t)t.textContent=label(page);
   const eb=document.querySelector('header .eyebrow');if(eb)eb.textContent=(order().find(([,items])=>items.includes(page))?.[0]||'Carreira')+' · temporada simulada';

@@ -164,3 +164,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - CHATGPT-REVIEW 16:21 (fluxo único e retratos): fallback de retrato (bd1eaf0) e fluxo único Draft → Arena (f82366a). Matriz consolidada no ROADMAP.
 - Testes: regressão 18/18; build; Live Demo headless 22/22.
 - Próximo: mapa da Arena com rio, selva, bases, inibidores, Nexus e legenda, ligado aos snapshots; depois a sidebar premium recolhível; depois a Arena UT offline reutilizando o fluxo.
+
+## Ciclo 22 — 2026-12-02
+- CHATGPT-REVIEW 16:59 (benchmark) registrada em FEATURE-COMPARISON. Mapa da Arena: rótulos, plataformas e legenda.
+- Testes: regressão 18/18; build; Live Demo 22/22.
+- Próximo: sidebar premium recolhível; depois Arena UT offline reutilizando o fluxo único; persistir o estado do fluxo para sobreviver a recarregar a página.

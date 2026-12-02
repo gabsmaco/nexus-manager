@@ -4,6 +4,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **Shell DOM Esports Manager**: marca original (coroa geométrica e monograma D), barra superior com rodada, data, próximo adversário e ação principal; menu lateral agrupado (Carreira, Competição, Ultimate Team, Sistema) com rótulos, dicas e atalhos 1–9; tecla ? lista atalhos; slogan e dedicatória ao DOM. Navegação superior duplicada removida. Nomes internos, chaves de save e IDs inalterados.
+- `arena-model.js`: lógica de replay da DOM Arena testável sem navegador.
+### Corrigido
+- DOM Arena: partida decidida por desempate aos 60 min não mostra mais Nexus destruído; renascimento usa o instante exato registrado pelo motor; KDA do HUD vem do mesmo feed do placar (coerente em cada abate e após replay).
+- `live-demo.cmd`: parênteses não escapados dentro do bloco IF causavam "foi inesperado neste momento".
 - **Draft de transmissão**: placar e série no topo, emblemas, cronômetro regressivo de 30 s (ao zerar o treinador escolhe), bans com retratos riscados, colunas com foto dos jogadores e arte do campeão travado, grade com retratos de todos os campeões, filtros por posição, busca, recomendações do treinador com motivos (conforto, counter, sinergia, flex), análise de counters e sinergias ao passar o mouse e histórico de escolhas. Botão "Jogar na DOM Arena".
 - `champion-art.js`: retratos compartilhados (Data Dragon carregado pelo navegador, com monograma de reserva).
 - **DOM Arena**, dedicada ao DOM: partida em mapa 2D com os 10 campeões (retratos), movimento pelas zonas reais de cada minuto, frente das rotas pelas torres reais, abates com tempo exato, multi-kills, team fights, ACE, objetivos, quedas de torres e inibidores, Nexus; HUD de transmissão (placar, foto, vida, nível, KDA, ouro, itens), narração, câmera de destaque, linha do tempo para replay, velocidades 0,5x a 8x e som sintetizado opcional.

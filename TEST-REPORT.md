@@ -14,6 +14,7 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 | `growth-sponsors.test.mjs` | **Novo.** Idade real, jovem evolui, veterano cai, limites 45 e potencial, reserva evolui menos, determinismo; patrocínios: propostas, cotas, pagamento semanal exato, expiração, sandbox, bônus de vitória, saves antigos e campos corrompidos | Aprovado |
 
 | `draft-phase.test.mjs` | **Novo.** Ordem oficial dos 20 passos, legalidade, ações ilegais recusadas, IA bane conforto do adversário, lock na partida, save no meio do draft, estado corrompido, Fearless BO5 por draft alternado, determinismo | Aprovado |
+| `arena-model.test.mjs` | **Novo.** 60 partidas: renascimento exato no feed, ninguém morre duas vezes antes de renascer, KDA = placar em cada instante de abate (3.970 verificações), totais finais = linha do motor, seek independente da ordem, desempate sem Nexus destruído (sintético; nenhum desempate real nas sementes), saves antigos sem o campo novo | Aprovado |
 
 `node build.mjs`: aprovado (26 arquivos, 1.281 retratos com SHA-256 conferido).
 
@@ -22,7 +23,11 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1 erro de console: 404 sem requisição visível pela página, provavelmente `/favicon.ico` (não existe no projeto). Não investigado a fundo.
 - Ainda não roda no CI.
 
+## Shell (capturas Edge headless, 2026-12-02)
+- 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
+
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 12:18: `--ci` 12/12 funcionalidades (inclui novo passo do shell), 0 erros de página.
 - Headless (modo CI, Edge 158): 9/9 funcionalidades aprovadas, 0 erros de página. Carga inicial ~0,7 s, partida ~0,45 s, heap ~15 MB, save ~112 KB.
 - Visível: a primeira execução falhou no treino porque o painel da demo cobria o botão; o executor agora confere o alvo real do clique. Demo contínua reaberta na tela do usuário.
 - Job `live-demo` adicionado ao CI; ainda não confirmado no GitHub.

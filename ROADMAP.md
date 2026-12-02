@@ -11,6 +11,13 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 - [x] Draft alternado com ordem oficial, IA de bans/picks (counter, flex, negação) e lock na partida — `draft-phase.js`
 - [x] NEXUS Live Demo: navegador visível jogando sozinho, controles, relatórios, recarga por build — `live-demo/`
 
+## GATE OBRIGATÓRIO: RELEASE-SECURITY (CHATGPT-REVIEW 7360717918, 2026-12-02)
+
+**Nenhuma divulgação, publicação pública, landing, beta aberto ou merge na main** antes de login e proteção anti-cheat nas versões de navegador e PC instalável.
+- Modelo de ameaças, arquitetura-alvo e critérios de aceite: `docs/security/RELEASE-SECURITY.md`.
+- O Denuvo é referência de resistência, não promessa de equivalência. O custo continua zero.
+- O kit de divulgação (`docs/marketing/`) fica preparado, mas só pode ser usado depois deste gate, de revisão de direitos e da aprovação do responsável.
+
 ## Agora: profundidade funcional (CHATGPT-REVIEW 7360528297, 2026-12-02)
 
 O responsável escreveu: "O design está super aprovado". A **identidade DOM Premium V4 está aprovada** e a fase de reformulação geral está encerrada. A partir de agora:

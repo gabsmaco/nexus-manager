@@ -3,6 +3,8 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
 - HEAD real: conferir com `git rev-parse HEAD` (o ciclo 39 termina no commit de documentação); árvore limpa.
+- **GATE RELEASE-SECURITY** (CHATGPT-REVIEW 7360717918): nada público (divulgação, landing, beta, merge) antes de login e anti-cheat no navegador e no desktop. Ver `docs/security/RELEASE-SECURITY.md`.
+- **Divulgação no X** (CHATGPT-REVIEW 7360687779): kit preparado em `docs/marketing/`. Não publicar nem criar contas; o responsável cria e controla a conta.
 - **Ciclo 39** (CHATGPT-REVIEW 7360528297 e 7360569773):
   - O responsável escreveu: "O design está super aprovado". **A identidade V4 está aprovada e a fase de reformulação encerrada.** Isso não é homologação funcional nem autoriza merge.
   - Prioridade agora: profundidade funcional.

@@ -122,3 +122,17 @@
 .bd-start [data-a=pbquick]{background:#ffffff16!important}
 @media (max-width:760px){.bd-duel .bd-crest{width:64px;height:64px;font-size:20px}.bd-duel span{font-size:28px}.bd-lobby .bd-tname{font-size:20px}}
 .mf-steps li:not(.on){background:#0d1426;border-color:#ffffff1a;color:#a9b6c9}
+
+/* V4 night palette for every broadcast shell (draft, live, post-game), not only the lobby. Same structure. */
+.bd-shell{background:radial-gradient(ellipse 45% 50% at 0 30%,#1d4f9a33,transparent 70%),radial-gradient(ellipse 45% 50% at 100% 30%,#9a1d3a33,transparent 70%),radial-gradient(ellipse 50% 40% at 50% 0,#ffb3471a,transparent 70%),linear-gradient(180deg,#0a1230,#070b16);border-color:#ffffff14;border-radius:8px}
+.bd-crest,.bd-photo{background:#0d1426;border-color:#ffffff1f}
+.bd-phase{background:#0d1426;border-color:#ffffff22}
+.bd-ban{background:#0d1426;border-color:#ffffff2a}
+.bd-slot,.bd-lcard{background:#0d1426d9;border-color:#ffffff14}
+.bd-slot.active{box-shadow:0 0 0 2px #ffc94d,0 0 24px #ffc94d55}
+.bd-tile{background:#0d1426!important;border-color:#ffffff14!important}
+.bd-tile:hover{border-color:#ffc94d88!important}
+.bd-tile.sug{border-color:#ffc94d!important;box-shadow:0 0 14px #ffc94d55}
+/* Narrow screens: the ten ban slots wrap instead of pushing the page sideways. */
+@media (max-width:760px){.bd-bans{grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px}.bd-banrow{flex-wrap:wrap;justify-content:center!important}.bd-ban{width:34px;height:34px}}
+.bd-tabs .primary{background:#ffc94d!important;border-color:#ffc94d!important;color:#1b1100!important}

@@ -14,6 +14,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
   - Mensagens com palco e contadores (não lidas, decisões pendentes, promessas);
   - Complexo com moldura noturna em volta do mapa;
   - draft, partida ao vivo, pós-jogo e DOM Arena na paleta noturna, sem estouro lateral no celular;
+  - Patrocínios com palco de reputação e propostas;
+  - Ultimate Team na paleta noturna com destaques dourados;
   - Temporada com palco, classificação com zona de playoffs, próximas rodadas, resultados e histórico;
   - correção dos retratos que cobriam o botão Simular;
   - painel clássico montado só quando aberto.

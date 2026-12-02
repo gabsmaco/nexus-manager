@@ -2,7 +2,16 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 37 termina no commit de documentação após e010e2f); árvore limpa.
+- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 38 termina no commit de documentação após 9c6e776); árvore limpa.
+- **Ciclo 38:**
+  - **Patrocínios V4** (adbbee9): palco com reputação, receita, recebido e propostas abertas; contratos e propostas na paleta noturna. ui-perf: 640 → 649 ms.
+  - **UT V4** (9c6e776): abas e botões dourados, hero, números, painéis e mapa da squad na paleta noturna. ui-perf: 727 → 738 ms.
+  - Com isso, **todos os módulos da lista do review 7357995325 estão no padrão V4**: Central, shell, pré-jogo, Elenco, Mercado, Mensagens, Complexo, Temporada, draft, partida, Arena, Patrocínios e UT.
+  - Testes: regressão 20/20, build, Live Demo `--ci` 24/24.
+  - **Próximo:**
+    1. Opção **Nova carreira 2027** (oferecida, nunca forçada; backup antes).
+    2. Centralizar o mapa da Arena.
+    3. Telas ainda não revisadas: Simulação (staff) e Configurações.
 - **Ciclo 37:**
   - **Draft, ao vivo, pós-jogo e DOM Arena na paleta V4** (e010e2f). Só CSS.
   - Corrigidos dois estouros horizontais no celular: bans do draft (152 px) e placar da Arena (27 px).

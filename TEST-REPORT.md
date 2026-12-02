@@ -35,6 +35,11 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 22:17: Patrocínios e UT V4.
+  - Capturas a 1366 e 390 sem estouro nem erros.
+  - Live Demo: o passo de Patrocínios confere que o contador de propostas bate com o motor; o do UT confere o invólucro V4.
+  - ui-perf (5 execuções): sponsors 640 → 649 ms; cards 727 → 738 ms; heap estável.
+  - Regressão 20/20 e Live Demo `--ci` 24/24.
 - 2026-12-02 21:58: draft e DOM Arena V4.
   - Capturas do draft e do replay da Arena (após partida rápida) a 1366 e 390. Os estouros de 152 px e 27 px a 390 foram corrigidos.
   - ui-perf pickban (5 execuções): 672 → 680 ms.

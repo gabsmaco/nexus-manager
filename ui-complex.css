@@ -1,0 +1,21 @@
+/* Club complex */
+.cx-panel{padding:14px;min-height:0}
+.cx-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px}
+.cx-head h3{margin:2px 0 0}
+.cx-head .eyebrow{color:#e7c46d;letter-spacing:1.8px;text-transform:uppercase;font-size:9.5px}
+.cx-head .muted{font-size:11.5px}
+.cx-map{width:100%;height:auto;display:block;border-radius:12px;border:1px solid #1f3a2c;background:#0a1f17}
+.cx-b{cursor:pointer;outline:none}
+.cx-b polygon{transition:filter .15s}
+.cx-b:hover polygon,.cx-b:focus-visible polygon{filter:brightness(1.18)}
+.cx-label rect{fill:#06130dd9;stroke:#1f3a2c}
+.cx-b:hover .cx-label rect,.cx-b:focus-visible .cx-label rect{stroke:#e7c46d}
+.cx-label .t{fill:#f1f7f3;font:800 12.5px system-ui}
+.cx-label .s{fill:#9fb8ab;font:500 10px system-ui}
+.cx-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.cx-card{display:grid;grid-template-columns:10px 1fr;column-gap:10px;text-align:left;padding:11px 12px;border-radius:11px;background:linear-gradient(150deg,#0e2219,#09160f);border:1px solid #1f3a2c;color:#eaf3ee}
+.cx-card:hover{border-color:#d2fb7655}
+.cx-sw{grid-row:1/3;border-radius:4px}
+.cx-card b{font-size:13px}
+.cx-card small{color:#8fa89b;font-size:11.5px}
+@media (prefers-reduced-motion:reduce){.cx-b polygon{transition:none}}

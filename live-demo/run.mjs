@@ -208,6 +208,17 @@ async function inboxChoice(){
   return !!resolved&&after>before;
  });
 }
+async function complex(){
+ await feature('Complexo do clube: mapa e atalhos',async()=>{
+  await nav('complex');
+  const n=await page.evaluate(()=>document.querySelectorAll('.cx-b').length);
+  if(n<6)return false;
+  await click('.cx-b[data-id="inbox"]');
+  const ok1=await game(()=>page==='inbox');
+  await nav('complex');await click('.cx-card[data-id="roster"]');
+  return ok1&&await game(()=>page==='roster');
+ });
+}
 async function shell(){
  await feature('Shell DOM: marca, menu agrupado e atalhos',async()=>{
   await nav('home');
@@ -217,7 +228,7 @@ async function shell(){
   const second=await page.evaluate(()=>document.querySelector('#nav .dm-nav.active')?.dataset.id);
   await page.keyboard.press('?');await pace(300);const help=await page.evaluate(()=>document.getElementById('modal').open);
   await page.keyboard.press('Escape');await pace(200);
-  return second==='inbox'&&help;
+  return second==='complex'&&help;
  });
 }
 async function squad(){
@@ -331,7 +342,7 @@ async function cycle(){
   for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;
  });
- await shell();await inbox();await squad();await sponsors();await market();
+ await shell();await complex();await inbox();await squad();await sponsors();await market();
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
  await inboxChoice();
  await saveReport();

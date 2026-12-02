@@ -1,0 +1,31 @@
+# Relatório de testes
+
+Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
+
+## Regressão offline (`tests/*.test.mjs`)
+| Suíte | O que cobre | Resultado |
+|---|---|---|
+| `leaguepedia.test.mjs` | Identidade, fotos, adaptação de dados | Aprovado |
+| `ratings.test.mjs` | Calibração por posição, amostras pequenas, dados ausentes | Aprovado |
+| `draft.test.mjs` | Draft determinístico, elegibilidade, bans, conforto | Aprovado |
+| `season.test.mjs` | 11 partidas completas, determinismo, save JSON, tabela, playoffs, nova temporada | Aprovado |
+| `ai-market.test.mjs` | Mercado de IA, orçamento, proteção do elenco, persistência | Aprovado |
+| `fearless.test.mjs` | **Novo.** Final BO5 forçada a 2-2 e jogo 5 na base real: 50 campeões distintos, sem repetição na série, bans e posições respeitados, reset ao fim da série. Base demo sinalizada como insuficiente | Aprovado |
+| `growth-sponsors.test.mjs` | **Novo.** Idade real, jovem evolui, veterano cai, limites 45 e potencial, reserva evolui menos, determinismo; patrocínios: propostas, cotas, pagamento semanal exato, expiração, sandbox, bônus de vitória, saves antigos e campos corrompidos | Aprovado |
+
+`node build.mjs`: aprovado (26 arquivos, 1.281 retratos com SHA-256 conferido).
+
+## Navegador (`tests/browser/smoke.mjs`, Edge headless)
+- Desktop 1440×900 e celular 390×844: 8 telas renderizam; tela de patrocínios mostra 3 propostas; assinar funciona; contrato persiste após recarregar.
+- 1 erro de console: 404 sem requisição visível pela página, provavelmente `/favicon.ico` (não existe no projeto). Não investigado a fundo.
+- Ainda não roda no CI.
+
+## Falhas encontradas e corrigidas neste ciclo
+1. **Fearless na base demo:** com 4 campeões por posição, o draft travava no jogo 2. Agora o interruptor recusa e explica.
+2. **Inflação de notas:** o treino de mecânica dava +1 com 18% de chance por dia, com potencial móvel (`rating+6`). O elenco chegava a 99 em meia temporada e o resultado não era reproduzível.
+3. **Propostas de patrocínio perdidas:** a migração trocava o array no meio de um `push`. Agora filtra no próprio array.
+
+## Lacunas conhecidas
+- Bônus de título dos patrocinadores não tem teste ponta a ponta (exige ganhar playoffs); só a recusa de partida após o fim da temporada foi testada.
+- Sem testes de desempenho, carga, segurança ou temporadas múltiplas longas.
+- A CI no GitHub ainda não rodou sobre estes commits até o push.

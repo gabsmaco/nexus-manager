@@ -42,3 +42,13 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - CI 46665579021 aprovado no f2179a1: playoffs e regressão offline confirmados. Fearless BO5 integral ainda não isolado em teste específico.
 - Implementado mercado de IA entre equipes da temporada na virada do calendário, com orçamentos simulados separados, agentes livres e reservas excedentes, até duas compras por clube, proteção do elenco do usuário, persistência e histórico visível. Testes adicionados; nova execução CI ainda não confirmada. A economia dos adversários ainda é simplificada e não contabiliza salários ou receitas de negociações do usuário.
 - Próximo: confirmar CI, corrigir se necessário, validar Fearless BO5 e avançar patrocínios, logos e navegador. Cargo pausado, produção preservada.
+
+## Ciclo autônomo — 2026-12-02 (Claude Code, máquina local)
+- **Commits:** c8c4911 (Fearless BO5 + guarda), 01f2cdb (evolução por idade, patrocínios, reputação), seguinte com documentação e CI.
+- **Testes executados localmente:** as 7 suítes de `tests/*.test.mjs` e `node build.mjs`, todos aprovados. Teste de navegador (Edge headless, desktop e celular) aprovado; detalhes e lacunas em `TEST-REPORT.md`. CI do GitHub ainda não confirmado para estes commits.
+- **Fearless BO5:** validado ponta a ponta na base real. A base demo (20 campeões) não comporta Fearless; o interruptor agora recusa e explica.
+- **Bug corrigido:** treino de mecânica levava o elenco a 99 em meia temporada (rolagem diária com Math.random e potencial móvel).
+- **Referências:** os 6 ZIPs em `referencias/` são uma cópia do site do TransferLoL (V12). Só foram listados e tiveram arquivos de texto extraídos para `referencias/_analise/` (ignorado). Nenhum script executado, nada copiado. Resultado em `FEATURE-COMPARISON.md`.
+- **Novos documentos:** CLAUDE.md, ARCHITECTURE.md, ROADMAP.md, FEATURE-COMPARISON.md, TEST-REPORT.md, CHANGELOG.md, SUPPORT.md, SECURITY.md, DEPLOYMENT.md, DISASTER-RECOVERY.md.
+- **Próximo:** confirmar CI e preview da Vercel; depois o item 1 do ROADMAP (draft alternado com ordem oficial, counter e flex pick, com testes de regras).
+- Produção (`main`) intocada. Coleta Cargo continua pausada.

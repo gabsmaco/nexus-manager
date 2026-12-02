@@ -12,12 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          for f in engine.js app.js premium.js ratings.js draft-planner.js leaguepedia-adapter.js; do node --check "$f" || exit 1; done
+          for f in engine.js career-growth.js app.js premium.js ui-career.js ratings.js draft-planner.js leaguepedia-adapter.js; do node --check "$f" || exit 1; done
           node tests/leaguepedia.test.mjs
           node tests/ratings.test.mjs
           node tests/draft.test.mjs
           node tests/season.test.mjs
           node tests/ai-market.test.mjs
           node tests/fearless.test.mjs
+          node tests/growth-sponsors.test.mjs
           python3 -m py_compile sync_leaguepedia.py
           node build.mjs

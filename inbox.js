@@ -90,6 +90,8 @@
    if(info.finished){const champ=info.playoffs?.champion;out.push({id:`season:${info.number}:end`,day,cat:'board',subject:champ===s.team?`Campeões da temporada ${info.number}!`:`Temporada ${info.number} encerrada`,
     body:champ===s.team?`A diretoria parabeniza toda a equipe pelo título. Os bônus de título dos patrocinadores foram pagos automaticamente.`:`${champ?teamName(champ)+' ficou com o título. ':''}A diretoria aguarda o planejamento para a próxima temporada.`,action:{page:'league',label:'Iniciar próxima temporada'}})}
   }catch(e){}
+  // Other modules add messages here (stable ids, so the seen set keeps them from repeating on reload).
+  for(const src of E.inboxSources||[]){try{for(const m of src(s)||[])if(isObj(m)&&typeof m.id==='string'&&FROM[m.cat])out.push({...m,subject:str(m.subject,160),body:str(m.body)})}catch(e){}}
   return out;
  }
 

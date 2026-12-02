@@ -57,4 +57,17 @@ const base=E.initial('paiN Gaming');E.autoLine(base);
 // 6. Nobody hired: identical game to the build without staff.js (also after opening the staff screen).
 {const a=clone(base),b=clone(base);E.staffInfo(a);play(E,a,4,seed(9));play(E0,b,4,seed(9));
  delete a.staff;assert.equal(JSON.stringify(a),JSON.stringify(b),'no staff = no change');}
+// 7. Inbox: contract ending, salary late and departure, each once; no repeats after re-sync or reload.
+{const s=clone(base),m=E.staffInfo(s).market[0];E.hireStaff(s,m.id);s.staff.hired[m.role].until=s.day+10;
+ s.training='rest';E.train(s);
+ const count=(x,re)=>E.inbox(x).filter(i=>re.test(i.id)).length;
+ assert.equal(count(s,/^staff-end:/),1,'contract ending message');E.inboxSync(s);
+ const re=clone(s);E.inboxSync(re);assert.equal(count(re,/^staff-end:/),1,'no repeat after reload');
+ const u=clone(base),n=E.staffInfo(u).market[1];E.hireStaff(u,n.id);u.money=0;
+ for(let d=0;d<8;d++){u.training='rest';E.train(u)}
+ assert.equal(count(u,/^staff-unpaid:/),1,'salary late message');
+ for(let d=0;d<8;d++){u.training='rest';E.train(u)}
+ assert.equal(count(u,/^staff-ev:left:/),1,'departure message');
+ const msg=E.inbox(u).find(i=>/^staff-ev:left:/.test(i.id));assert.equal(msg.fiction,true);assert.equal(msg.action.page,'staff');
+ E.inboxSync(u);assert.equal(count(u,/^staff-ev:left:/),1);}
 console.log('staff: migração, mercado fictício determinístico, contratação/salário/rescisão, atrasos, fim de contrato, efeitos e neutralidade ok');

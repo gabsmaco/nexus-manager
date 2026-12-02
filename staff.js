@@ -21,7 +21,7 @@
   const q=s.staff;
   if(!isObj(q.hired))q.hired={};for(const r of Object.keys(q.hired))if(!ROLES[r]||!validMember(q.hired[r]))delete q.hired[r];
   if(!Array.isArray(q.market))q.market=[];q.market=q.market.filter(validMember);
-  if(!isObj(q.unpaid))q.unpaid={};q.period=fin(q.period,-1);q.payDay=fin(q.payDay,fin(s.day,1)+7);q.seq=fin(q.seq);
+  if(!isObj(q.unpaid))q.unpaid={};if(!Array.isArray(q.events))q.events=[];q.events=q.events.filter(x=>isObj(x)&&typeof x.id==='string').slice(-20);q.period=fin(q.period,-1);q.payDay=fin(q.payDay,fin(s.day,1)+7);q.seq=fin(q.seq);
   return q;
  }
  function refreshMarket(s){
@@ -37,13 +37,16 @@
  }
  function ledger(s,label,amount){const c=E.migrateCareer?E.migrateCareer(s):s.career;if(!c||!Array.isArray(c.ledger))return;c.ledger.unshift({day:s.day,label,amount});if(c.ledger.length>150)c.ledger.length=150}
  function charge(s,label,amount){if(s.sandbox)return true;if(s.money<amount)return false;s.money-=amount;const c=s.career;if(c)c.spent=fin(c.spent)+amount;ledger(s,label,-amount);return true}
+ function event(q,id,day,subject,body){if(q.events.some(x=>x.id===id))return;q.events.push({id,day,subject,body});if(q.events.length>20)q.events.splice(0,q.events.length-20)}
+ // Sync the inbox only when staff has something to say, so an empty staff block changes nothing.
+ const syncInbox=s=>{const q=s.staff;if(E.inboxSync&&(Object.keys(q.hired||{}).length||(q.events||[]).length))E.inboxSync(s)};
  function tick(s){
   const q=migrateStaff(s);
   while(q.payDay<=fin(s.day)){
    for(const [role,m] of Object.entries(q.hired)){
-    if(m.until<q.payDay){delete q.hired[role];delete q.unpaid[role];s.log?.unshift(`Contrato encerrado: ${m.name} (${ROLES[role].label})`);continue}
+    if(m.until<q.payDay){delete q.hired[role];delete q.unpaid[role];s.log?.unshift(`Contrato encerrado: ${m.name} (${ROLES[role].label})`);event(q,`end:${m.id}:${m.hired}`,q.payDay,`Contrato encerrado: ${m.name}`,`O contrato de ${m.name} (${ROLES[role].label}, profissional fictício) terminou e a função ficou vaga.`);continue}
     if(charge(s,`Comissão: ${m.name}`,m.weekly))q.unpaid[role]=0;
-    else if((q.unpaid[role]=fin(q.unpaid[role])+1)>=2){delete q.hired[role];delete q.unpaid[role];s.log?.unshift(`${m.name} deixou o clube por salários atrasados`)}
+    else if((q.unpaid[role]=fin(q.unpaid[role])+1)>=2){delete q.hired[role];delete q.unpaid[role];s.log?.unshift(`${m.name} deixou o clube por salários atrasados`);event(q,`left:${m.id}:${m.hired}`,q.payDay,`${m.name} deixou o clube`,`${m.name} (${ROLES[role].label}, profissional fictício) saiu após duas semanas de salário atrasado.`)}
    }
    q.payDay+=7;
   }
@@ -71,8 +74,17 @@
  E.train=function(s){
   const r=baseTrain.apply(this,arguments),m=s?.staff?.hired?.physio;
   if(validMember(m)){const cut=Math.max(0,Math.floor((m.skill-40)/25));if(cut)for(const id of s.roster||[]){const e=s.edits?.[id];if(e&&fin(e.fatigue)>0)e.fatigue=Math.max(0,fin(e.fatigue)-cut)}}
-  if(s?.staff)tick(s);return r;
+  if(s?.staff){tick(s);syncInbox(s)}return r;
  };
  const baseSim=E.simulate;
- E.simulate=function(s,card=false,rng){const r=baseSim.apply(this,arguments);if(!card&&s?.staff)tick(s);return r};
+ E.simulate=function(s,card=false,rng){const r=baseSim.apply(this,arguments);if(!card&&s?.staff){tick(s);syncInbox(s)}return r};
+ // Inbox: contract ending soon, salary late, departures. Ids are stable per contract and pay week.
+ (E.inboxSources=E.inboxSources||[]).push(function(s){
+  const q=s?.staff;if(!isObj(q)||!isObj(q.hired))return [];const out=[],day=fin(s.day,1);
+  for(const [role,m] of Object.entries(q.hired)){if(!validMember(m))continue;
+   if(fin(m.until)-day<=14&&fin(m.until)>=day)out.push({id:`staff-end:${m.id}:${m.hired}`,day,cat:'board',fiction:true,subject:`Contrato de ${m.name} termina no dia ${m.until}`,body:`${m.name} (${ROLES[role].label}, profissional fictício) encerra o contrato em ${m.until-day} dia(s). Sem renovação automática: contrate outro profissional na tela Simulação quando a vaga abrir.`,action:{page:'staff',label:'Ver comissão'}});
+   if(fin(q.unpaid?.[role])>=1)out.push({id:`staff-unpaid:${m.id}:${q.payDay}`,day,cat:'legal',fiction:true,subject:`Salário atrasado: ${m.name}`,body:`O caixa não cobriu o salário semanal de ${m.name}. Mais uma semana sem pagamento e o profissional deixa o clube.`,action:{page:'staff',label:'Ver comissão'}});}
+  for(const e of Array.isArray(q.events)?q.events:[])out.push({id:`staff-ev:${e.id}`,day:fin(e.day,day),cat:'board',fiction:true,subject:e.subject,body:e.body,action:{page:'staff',label:'Ver comissão'}});
+  return out;
+ });
 })();

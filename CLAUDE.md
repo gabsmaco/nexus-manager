@@ -11,6 +11,8 @@ Simulador próprio de gestão de equipes de League of Legends, em português (pt
 ```sh
 for t in tests/*.test.mjs; do node "$t" || break; done   # regressão offline, ~15 s
 node build.mjs                                           # gera dist/ (o que a Vercel publica)
+live-demo.cmd                                            # Live Demo visível (Windows); ver live-demo/README.md
+node live-demo/run.mjs --ci                              # mesmo cenário, headless, sai com 1 se falhar
 # Navegador (opcional): npm i --no-save playwright-core
 # NEXUS_BROWSER="<caminho do Edge ou Chrome>" node tests/browser/smoke.mjs dist <pasta-de-prints>
 ```
@@ -31,6 +33,9 @@ Não há `package.json` nem passo de instalação. Python não é necessário lo
 ## Como estender
 - **Lógica de jogo:** crie um módulo próprio (ex.: `career-growth.js`) que embrulha só a API pública `window.NexusEngine` (`E.player`, `E.train`, `E.simulate`, `E.initial`…). Não edite o miolo de `engine.js` sem necessidade.
 - **Tela nova:** registre em `window.NEXUS_VIEWS` e adicione ao array `nav` (exemplo: `ui-career.js`). As ações próprias usam um listener `click` em fase de captura com `stopImmediatePropagation`.
+
+## Live Demo
+Se a Live Demo estiver aberta, cada `node build.mjs` recarrega a mesma aba mantendo o save de teste. Rode o build só depois de os testes passarem. Todo fluxo novo de interface deve ganhar um passo em `live-demo/run.mjs` (função `feature`).
 
 ## Ao terminar um ciclo
 Atualize `CHECKPOINT.md` (commit, testes executados, falhas, próximo passo), `CHANGELOG.md` e `TEST-REPORT.md`. Se uma funcionalidade da matriz mudou, atualize `FEATURE-COMPARISON.md`.

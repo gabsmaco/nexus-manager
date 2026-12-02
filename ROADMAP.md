@@ -8,13 +8,14 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 - [x] Evolução por idade real, potencial simulado, reputação e patrocínios — `career-growth.js`
 - [x] Correção: treino de mecânica inflava elencos até 99
 - [x] Matriz comparativa com a referência
+- [x] Draft alternado com ordem oficial, IA de bans/picks (counter, flex, negação) e lock na partida — `draft-phase.js`
+- [x] NEXUS Live Demo: navegador visível jogando sozinho, controles, relatórios, recarga por build — `live-demo/`
 
 ## Agora (próximos ciclos)
-1. **Draft alternado de verdade:** ordem oficial de bans (3-3, 2-2) e picks (1-2-2-1 / 2-2-1), lado azul/vermelho, IA que responde a cada pick, counter pick e flex pick. Testes de regras (nenhum campeão repetido, ordem respeitada, Fearless).
-2. **Motor de partida:** evitar decisão só pela soma de atributos. Comportamento por perfil (agressivo, seguro, shotcaller), fase do jogo, matchups de rota. Alma de dragão, Ancião, Vastilarvas. Relatório de MVP e notas por partida.
-3. **Scouting:** potencial escondido até relatório do olheiro; custo e prazo.
-4. **Finanças mensais:** fluxo de caixa, previsão de 6 meses, gráfico de receitas × despesas.
-5. Teste de navegador no CI (Playwright com Chromium do runner).
+1. **Motor de partida:** evitar decisão só pela soma de atributos. Comportamento por perfil (agressivo, seguro, shotcaller), fase do jogo, matchups de rota. Alma de dragão, Ancião, Vastilarvas. Relatório de MVP e notas por partida.
+2. **Scouting:** potencial escondido até relatório do olheiro; custo e prazo.
+3. **Finanças mensais:** fluxo de caixa, previsão de 6 meses, gráfico de receitas × despesas.
+4. Confirmar o job `live-demo` no CI (Chrome do runner Ubuntu).
 
 ## Depois
 - Comissão técnica (analista, auxiliar, olheiros) com efeitos medidos em teste.

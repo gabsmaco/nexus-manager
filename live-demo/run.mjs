@@ -1,0 +1,307 @@
+// NEXUS Live Demo — a visible browser plays the game like a person would.
+// Local only: serves dist/ on 127.0.0.1, isolated browser context (test saves only), never touches production.
+//
+//   live-demo.cmd                      (Windows: build + install + run, visible, continuous)
+//   node live-demo/run.mjs [--headless] [--cycles N] [--speed 2] [--ci] [--no-watch]
+//
+// --ci      headless, 1 cycle (a full season by default is too long: plays --matches games), exit code 1 on failure
+// Controls in the page (bottom-right): Iniciar, Pausar, Continuar, velocidade, Reiniciar.
+// While running, a rebuild of dist/ (node build.mjs) reloads the same tab and the test save continues.
+import http from 'node:http';
+import {readFile,stat,readdir,mkdir,writeFile} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import {extname,join,normalize,dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {execSync} from 'node:child_process';
+
+const here=dirname(fileURLToPath(import.meta.url)),root=resolve(here,'..'),dist=join(root,'dist');
+const args=process.argv.slice(2),flag=k=>args.includes('--'+k),opt=(k,d)=>{const i=args.indexOf('--'+k);return i>=0?args[i+1]:d};
+const CI=flag('ci'),HEADLESS=CI||flag('headless'),WATCH=!CI&&!flag('no-watch');
+const MAX_CYCLES=Number(opt('cycles',CI?1:Infinity)),MATCHES=Number(opt('matches',CI?4:Infinity));
+const {chromium}=await import('playwright-core').catch(()=>{console.error('playwright-core não instalado. Rode: npm install --prefix live-demo');process.exit(2)});
+
+/* ---------- Browser discovery (installed browsers only; nothing is downloaded) ---------- */
+function browserPath(){
+ const c=[process.env.NEXUS_BROWSER,
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',process.env.LOCALAPPDATA&&join(process.env.LOCALAPPDATA,'Google/Chrome/Application/chrome.exe'),
+  '/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
+ const p=c.find(x=>x&&existsSync(x));if(!p)throw Error('Nenhum Edge/Chrome encontrado. Defina NEXUS_BROWSER com o caminho do navegador.');return p;
+}
+
+/* ---------- Static server for dist/ ---------- */
+if(!existsSync(join(dist,'index.html')))throw Error('dist/ não existe. Rode: node build.mjs');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.md':'text/plain; charset=utf-8','.svg':'image/svg+xml'};
+const server=http.createServer(async(q,r)=>{try{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/')p='/index.html';
+ if(p==='/favicon.ico'){r.writeHead(204);return r.end()}
+ const f=normalize(join(dist,p));if(!f.startsWith(normalize(dist)))throw 0;const b=await readFile(f);
+ r.writeHead(200,{'content-type':types[extname(f)]||'application/octet-stream','cache-control':'no-store'});r.end(b)}catch{r.writeHead(404);r.end()}});
+await new Promise(ok=>server.listen(Number(opt('port',0)),'127.0.0.1',ok));
+const URL_=`http://127.0.0.1:${server.address().port}/`;
+
+/* ---------- Report ---------- */
+const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19),out=join(here,'reports',stamp);
+await mkdir(join(out,'shots'),{recursive:true});
+let commit='?';try{commit=execSync('git rev-parse --short HEAD',{cwd:root}).toString().trim()}catch{}
+const report={started:new Date().toISOString(),commit,url:URL_,browser:'',headless:HEADLESS,builds:[],cycles:0,matches:0,seasons:0,steps:[],features:{},errors:[],perf:{}};
+let shotN=0;
+async function saveReport(){
+ const f=Object.entries(report.features),pass=f.filter(([,v])=>v.fail===0).length;
+ report.summary={features:f.length,passing:pass,failing:f.length-pass,steps:report.steps.length,errors:report.errors.length};
+ await writeFile(join(out,'report.json'),JSON.stringify(report,null,1));
+ const md=[`# NEXUS Live Demo — ${report.started}`,'',`Commit ${commit} · ${report.browser} · ${HEADLESS?'headless':'visível'} · ciclos ${report.cycles} · partidas ${report.matches} · temporadas concluídas ${report.seasons}`,'',
+  '| Funcionalidade | Aprovado | Reprovado | Tempo médio (ms) | Último erro |','|---|---|---|---|---|',
+  ...f.map(([k,v])=>`| ${k} | ${v.pass} | ${v.fail} | ${Math.round(v.ms/Math.max(1,v.pass+v.fail))} | ${(v.lastError||'').replace(/\|/g,'/').slice(0,120)} |`),
+  '','## Erros da página',...(report.errors.slice(-40).map(e=>`- ${e.at} [${e.step}] ${e.text.slice(0,200)}`)),report.errors.length?'':'Nenhum.',
+  '','## Desempenho',...Object.entries(report.perf).map(([k,v])=>`- ${k}: ${typeof v==='number'?Math.round(v):JSON.stringify(v)}`)].join('\n');
+ await writeFile(join(out,'report.md'),md);
+ await writeFile(join(here,'reports','latest.json'),JSON.stringify({dir:out,...report.summary,commit,updated:new Date().toISOString()}));
+}
+
+/* ---------- Controls shared with the page overlay ---------- */
+const ctl={state:CI?'running':'idle',speed:Number(opt('speed',1)),restart:false,step:'',cycle:0};
+class Restart extends Error{}
+const OVERLAY=`(()=>{const boot=()=>{if(window.__nxDemo)return;window.__nxDemo=1;
+ const css=document.createElement('style');css.textContent=\`
+ #nx-cursor{position:fixed;left:0;top:0;width:22px;height:22px;pointer-events:none;z-index:2147483647;transform:translate(-3px,-2px);transition:none}
+ #nx-cursor svg{filter:drop-shadow(0 2px 3px #000a)}
+ .nx-ripple{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #53e1c3;border-radius:50%;pointer-events:none;z-index:2147483646;animation:nxr .5s ease-out forwards}
+ @keyframes nxr{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+ #nx-demo{position:fixed;right:14px;bottom:14px;z-index:2147483645;background:#08130fef;border:1px solid #2a8f6f;border-radius:12px;padding:10px 12px;color:#e9eef9;font:12px/1.4 system-ui,sans-serif;width:300px;box-shadow:0 10px 30px #000a}
+ #nx-demo.left{right:auto;left:14px}#nx-demo b{color:#53e1c3;letter-spacing:1px}#nx-demo .r{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+ #nx-demo button{all:unset;cursor:pointer;background:#16302a;border:1px solid #2a8f6f;border-radius:7px;padding:4px 8px;font-weight:650}
+ #nx-demo button.on{background:#53e1c3;color:#08130f}#nx-demo .s{color:#9fb3c8;margin-top:6px;white-space:pre-line;max-height:84px;overflow:hidden}\`;
+ document.documentElement.appendChild(css);
+ const c=document.createElement('div');c.id='nx-cursor';c.innerHTML='<svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 2 L2 18 L7 13.5 L10.5 20.5 L13.5 19 L10 12 L17 12 Z" fill="#fff" stroke="#08130f" stroke-width="1.5"/></svg>';
+ document.documentElement.appendChild(c);
+ addEventListener('mousemove',e=>{c.style.left=e.clientX+'px';c.style.top=e.clientY+'px'},true);
+ addEventListener('mousedown',e=>{const r=document.createElement('div');r.className='nx-ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.documentElement.appendChild(r);setTimeout(()=>r.remove(),600)},true);
+ const p=document.createElement('div');p.id='nx-demo';
+ p.innerHTML='<b>◈ NEXUS LIVE DEMO</b> <small>save de teste · local</small><div class="r"><button data-c="start">▶ Iniciar</button><button data-c="pause">⏸ Pausar</button><button data-c="resume">⏵ Continuar</button><button data-c="restart">↺ Reiniciar</button></div><div class="r" id="nx-speed">'+[0.5,1,2,4].map(v=>'<button data-c="speed:'+v+'">'+v+'x</button>').join('')+'</div><div class="s" id="nx-status">aguardando…</div>';
+ document.documentElement.appendChild(p);
+ p.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&window.nexusDemoCtl)window.nexusDemoCtl(b.dataset.c)});
+ window.__nxStatus=(t,speed,state)=>{const s=document.getElementById('nx-status');if(s)s.textContent=t;p.querySelectorAll('#nx-speed button').forEach(b=>b.classList.toggle('on',b.dataset.c==='speed:'+speed));
+  p.querySelectorAll('[data-c=start],[data-c=pause],[data-c=resume]').forEach(b=>b.classList.toggle('on',{start:'idle',pause:'paused',resume:'running'}[b.dataset.c]===state))};
+};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();`;
+
+/* ---------- Browser session ---------- */
+const browser=await chromium.launch({executablePath:browserPath(),headless:HEADLESS,args:HEADLESS?[]:['--start-maximized','--new-window']});
+report.browser=browser.version();
+let ctx,page,stepName='boot';
+async function openSession(){
+ if(ctx)await ctx.close().catch(()=>{});
+ ctx=await browser.newContext({viewport:HEADLESS?{width:1440,height:900}:null}); // fresh, isolated storage = test save only
+ await ctx.exposeBinding('nexusDemoCtl',(_src,cmd)=>{
+  if(cmd==='start'||cmd==='resume')ctl.state='running';else if(cmd==='pause')ctl.state='paused';
+  else if(cmd==='restart'){ctl.restart=true;ctl.state='running'}else if(cmd?.startsWith('speed:'))ctl.speed=Number(cmd.slice(6))||1;
+  status();
+ });
+ await ctx.addInitScript(OVERLAY);
+ page=await ctx.newPage();
+ page.on('pageerror',e=>logError('pageerror',e.message));
+ page.on('console',m=>{if(m.type()==='error')logError('console',m.text())});
+ page.on('dialog',d=>d.accept().catch(()=>{}));
+ const t=Date.now();await page.goto(URL_,{waitUntil:'load'});report.perf.firstLoadMs=Date.now()-t;
+ await page.bringToFront();
+ await page.waitForSelector('#nav button');
+}
+function logError(kind,text){report.errors.push({at:new Date().toISOString(),step:stepName,kind,text});if(curFeature)curFeature.errors.push(text)}
+async function status(extra=''){
+ const f=Object.values(report.features),pass=f.reduce((n,v)=>n+v.pass,0),fail=f.reduce((n,v)=>n+v.fail,0);
+ const label={idle:'pronto · clique em Iniciar',running:'rodando',paused:'pausado'}[ctl.state];
+ const txt=`${label} · ${ctl.speed}x · ciclo ${ctl.cycle} · commit ${commit}\npasso: ${stepName}\nok ${pass} · falhas ${fail} · partidas ${report.matches} · temporadas ${report.seasons}${extra?'\n'+extra:''}`;
+ await page?.evaluate(([t,s,st])=>window.__nxStatus?.(t,s,st),[txt,ctl.speed,ctl.state]).catch(()=>{});
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function gate(){
+ while(ctl.state!=='running'){if(ctl.restart)break;await sleep(150)}
+ if(ctl.restart){ctl.restart=false;throw new Restart()}
+ if(reloadPending)await applyReload();
+}
+const pace=ms=>sleep(ms/ctl.speed);
+
+/* ---------- Human-like input ---------- */
+let mouse={x:200,y:200};
+async function moveTo(x,y){
+ const d=Math.hypot(x-mouse.x,y-mouse.y),steps=Math.max(6,Math.min(40,Math.round(d/25/ctl.speed)));
+ for(let i=1;i<=steps;i++){const t=i/steps,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  await page.mouse.move(mouse.x+(x-mouse.x)*e,mouse.y+(y-mouse.y)*e);await sleep(8/ctl.speed)}
+ mouse={x,y};
+}
+async function click(selector,{timeout=6000}={}){
+ await gate();
+ const el=page.locator(selector).first();
+ await el.waitFor({state:'visible',timeout});
+ await el.scrollIntoViewIfNeeded();
+ // Never click through something else (e.g. the demo panel): check what is really under the point.
+ let x,y;
+ for(let tries=0;;tries++){
+  const b=await el.boundingBox();if(!b)throw Error('sem área clicável: '+selector);
+  x=b.x+b.width/2+(Math.random()*4-2);y=b.y+b.height/2+(Math.random()*2-1);
+  const hit=await el.evaluate((n,[x,y])=>{const h=document.elementFromPoint(x,y);return !h?'none':n.contains(h)?'ok':h.closest('#nx-demo')?'overlay':'other'},[x,y]);
+  if(hit==='ok')break;
+  if(tries>=3)throw Error('alvo encoberto ('+hit+'): '+selector);
+  if(hit==='overlay')await page.evaluate(()=>document.getElementById('nx-demo')?.classList.toggle('left'));
+  else await el.evaluate(n=>n.scrollIntoView({block:'center',inline:'center'}));
+  await sleep(120);
+ }
+ await moveTo(x,y);
+ await pace(180);await page.mouse.down();await sleep(60);await page.mouse.up();
+ await pace(450);
+}
+async function nav(id){await click(`#nav button[data-id="${id}"]`);await page.waitForFunction(i=>document.querySelector(`#nav button[data-id="${i}"]`)?.classList.contains('active'),id,{timeout:5000})}
+const game=fn=>page.evaluate(fn);
+async function toastText(){return (await page.textContent('#toast').catch(()=>''))||''}
+
+/* ---------- Features (pass/fail, timing, screenshot on failure) ---------- */
+let curFeature=null;
+async function feature(name,fn){
+ await gate();stepName=name;await status();
+ const v=report.features[name]??={pass:0,fail:0,ms:0,lastError:''};curFeature={errors:[]};
+ const t=Date.now(),before=report.errors.length;let ok=true,err='';
+ try{const r=await fn();if(r===false){ok=false;err='verificação falhou'}}
+ catch(e){if(e instanceof Restart)throw e;ok=false;err=e.message.split('\n')[0]}
+ if(ok&&report.errors.length>before){ok=false;err='erro na página: '+report.errors.at(-1).text}
+ const ms=Date.now()-t;v.ms+=ms;ok?v.pass++:v.fail++;if(!ok)v.lastError=err;
+ const step={at:new Date().toISOString(),cycle:ctl.cycle,name,ok,ms,error:err||undefined};
+ if(!ok||CI&&shotN<40){step.shot=`shots/${String(++shotN).padStart(4,'0')}-${name.replace(/\W+/g,'_')}${ok?'':'-FALHA'}.png`;await page.screenshot({path:join(out,step.shot)}).catch(()=>{})}
+ report.steps.push(step);if(report.steps.length>3000)report.steps.splice(0,1000);
+ if(!ok){console.log(`✗ ${name}: ${err}`);await page.keyboard.press('Escape').catch(()=>{})}
+ await status(ok?'':'falhou: '+err.slice(0,80));
+ if(report.steps.length%10===0)await saveReport();
+ return ok;
+}
+
+/* ---------- Scenario ---------- */
+async function squad(){
+ await feature('Elenco: montar escalação',async()=>{
+  await nav('roster');
+  if(await game(()=>E.lineup(s).length)<5)await click('[data-a="autoline"]');
+  return await game(()=>E.lineup(s).length)===5;
+ });
+ await feature('Elenco: treino de mecânica',async()=>{
+  await nav('roster');await gate();
+  await moveTo(...await page.locator('#training').boundingBox().then(b=>[b.x+b.width/2,b.y+b.height/2]));
+  await page.selectOption('#training','mechanics');await pace(300);
+  const d0=await game(()=>s.day);
+  for(let i=0;i<3;i++)await click('[data-a="train"]');
+  return await game(()=>s.day)===d0+3&&await game(()=>s.training)==='mechanics';
+ });
+}
+async function market(){
+ await feature('Mercado: negociar agente livre',async()=>{
+  await nav('market');
+  await click('#filter');await page.selectOption('#filter','sup');await click('[data-a="search"]');
+  await click('[data-a="sign"]');
+  await page.waitForSelector('dialog#modal[open]',{timeout:4000});
+  const n0=await game(()=>s.roster.length);
+  if(await page.locator('#offerFee').count())await click('[data-a="negotiate"],[data-a="confirmrenew"]');
+  const msg=await toastText();
+  if(await page.locator('dialog#modal[open]').count())await click('dialog#modal [data-a="close"]');
+  return msg.length>0||await game(()=>s.roster.length)>n0;
+ });
+}
+async function sponsors(){
+ await feature('Patrocínios: avaliar e assinar',async()=>{
+  await nav('sponsors');
+  const offers=await page.locator('[data-a="spaccept"]').count();
+  if(offers){const a0=await game(()=>s.sponsors.active.length);await click('[data-a="spaccept"]');return await game(()=>s.sponsors.active.length)===a0+1}
+  return await page.locator('.nx-deals').count()>0;
+ });
+}
+let sideFlip=0;
+async function playMatch(){
+ let played=false;
+ await feature('Draft alternado: bans e picks',async()=>{
+  await nav('pickban');
+  if(await page.locator('[data-a="pbcancel"]').count())await click('[data-a="pbcancel"]');
+  const side=sideFlip++%2?'red':'blue';
+  await click(`[data-a="pbstart"][data-id="${side}"]`);
+  for(let guard=0;guard<30;guard++){
+   const st=await game(()=>{const i=E.phaseInfo(s);return i&&{done:i.done,you:i.yourTurn,type:i.type}});
+   if(!st)return false;if(st.done)break;
+   if(!st.you){await pace(300);continue}
+   // Like a person: look at the grid, then take the analyst's highlighted suggestion.
+   await click('.nx-tile.sug');
+  }
+  const i=await game(()=>E.phaseInfo(s));
+  const all=[...i.bans.blue,...i.bans.red,...i.picks.blue.map(p=>p.key),...i.picks.red.map(p=>p.key)];
+  return i.done&&all.length===20&&new Set(all).size===20;
+ });
+ await feature('Partida: simulação',async()=>{
+  const h0=await game(()=>s.history.length),t=Date.now();
+  await click('[data-a="play"]');
+  await page.waitForFunction(n=>s.history.length>n,h0,{timeout:15000});
+  const ms=Date.now()-t;report.perf.lastMatchMs=ms;report.perf.maxMatchMs=Math.max(report.perf.maxMatchMs||0,ms);
+  const r=await game(()=>s.history[0]);report.matches++;played=true;
+  await status(`${r.win?'Vitória':'Derrota'} ${r.kills}×${r.enemy} contra ${r.opponent}`);
+  return r.draftMode==='alternado'&&Number.isFinite(r.kills);
+ });
+ if(played)await feature('Temporada: tabela e calendário',async()=>{
+  await nav('league');await pace(900);
+  const q=await game(()=>{const q=E.seasonInfo(s);return {finished:q.finished,phase:q.phase,w:q.standings.reduce((n,x)=>n+x.wins,0),l:q.standings.reduce((n,x)=>n+x.losses,0)}});
+  return q.w===q.l;
+ });
+ const fin=await game(()=>E.seasonInfo(s).finished).catch(()=>false);
+ if(fin)await feature('Temporada: concluir e iniciar a próxima',async()=>{
+  const n=await game(()=>E.seasonInfo(s).number);
+  await click('[data-a="newseason"]');report.seasons++;
+  return await game(()=>E.seasonInfo(s).number)===n+1;
+ });
+ await feature('Desempenho: memória e DOM',async()=>{
+  const m=await game(()=>({heapMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,dom:document.getElementsByTagName('*').length,saveKB:Math.round(JSON.stringify(s).length/1024)}));
+  report.perf.heapMB=m.heapMB;report.perf.domNodes=m.dom;report.perf.saveKB=m.saveKB;report.perf.maxHeapMB=Math.max(report.perf.maxHeapMB||0,m.heapMB||0);
+  return m.saveKB<4096;
+ });
+}
+async function cycle(){
+ ctl.cycle++;report.cycles++;
+ await feature('Abertura: telas principais',async()=>{
+  for(const id of ['home','roster','market','pickban','league','sponsors','cards','settings']){await nav(id);await pace(250)}
+  return true;
+ });
+ await squad();await sponsors();await market();
+ for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
+ await saveReport();
+}
+
+/* ---------- Reload the same tab when dist/ changes ---------- */
+let reloadPending=false,lastBuild=0;
+async function buildTime(){let t=0;for(const f of await readdir(dist))if(/\.(js|css|html)$/.test(f))t=Math.max(t,(await stat(join(dist,f))).mtimeMs);return t}
+async function applyReload(){
+ reloadPending=false;stepName='recarregando novo build';
+ try{commit=execSync('git rev-parse --short HEAD',{cwd:root}).toString().trim()}catch{}
+ report.builds.push({at:new Date().toISOString(),commit});
+ await feature('Novo build: recarregar e manter save',async()=>{
+  const before=await game(()=>JSON.stringify({team:s.team,day:s.day,history:s.history.length}));
+  await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button');
+  const after=await game(()=>JSON.stringify({team:s.team,day:s.day,history:s.history.length}));
+  return before===after;
+ });
+ console.log('↻ novo build carregado na mesma aba ('+commit+')');
+}
+if(WATCH){lastBuild=await buildTime();setInterval(async()=>{try{const t=await buildTime();if(t>lastBuild+500){lastBuild=t;await sleep(1500);reloadPending=true}}catch{}},3000)}
+
+/* ---------- Main loop ---------- */
+process.on('SIGINT',async()=>{await saveReport();await browser.close().catch(()=>{});process.exit(0)});
+await openSession();
+console.log(`NEXUS Live Demo em ${URL_} · relatório: ${out}`);
+if(!CI&&!flag('autostart'))await status();else ctl.state='running';
+let exit=0;
+try{
+ while(report.cycles<MAX_CYCLES){
+  try{await cycle()}
+  catch(e){
+   if(e instanceof Restart){console.log('↺ reiniciando com save novo');await openSession();continue}
+   if(/Target .*closed|browser has been closed/i.test(e.message)){console.log('Navegador fechado.');break}
+   logError('runner',e.message);console.log('erro do executor:',e.message);await sleep(1000);
+  }
+ }
+}finally{
+ await saveReport();
+ const f=report.summary;exit=f.failing>0||f.errors>0?1:0;
+ console.log(`Resumo: ${f.passing}/${f.features} funcionalidades aprovadas, ${f.errors} erros de página. ${join(out,'report.md')}`);
+ if(MAX_CYCLES!==Infinity){await browser.close().catch(()=>{});server.close();process.exit(CI?exit:0)}
+}

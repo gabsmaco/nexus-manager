@@ -23,3 +23,18 @@ jobs:
           node tests/draft-phase.test.mjs
           python3 -m py_compile sync_leaguepedia.py
           node build.mjs
+  live-demo:
+    # Browser scenario (headless) with the Chrome preinstalled on the runner. Separate job: regression stays independent.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node build.mjs
+      - run: npm install --prefix live-demo --no-audit --no-fund
+      - run: NEXUS_BROWSER=/usr/bin/google-chrome node live-demo/run.mjs --ci --matches 3 --speed 4
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-demo-report
+          path: live-demo/reports/
+          retention-days: 7

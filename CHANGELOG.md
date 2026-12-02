@@ -4,6 +4,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **Draft alternado** na ordem oficial de torneio (3-3 bans, picks 1-2-2-1, 2-2 bans, 4 picks), lado azul ou vermelho, IA que bane seus campeões de conforto e responde com counter e flex picks; posições da IA ocultas até o fim; composição adversária travada na partida.
+- **NEXUS Live Demo** (`live-demo.cmd`): navegador visível joga sozinho com cursor, cliques e painel de controle (iniciar, pausar, continuar, velocidade, reiniciar); save de teste isolado; relatórios com funcionalidades aprovadas/reprovadas, erros, desempenho e capturas; recarrega a mesma aba a cada build.
 - Tela **Patrocínios e evolução**: reputação do clube, três cotas (master, camisa, parceiro), propostas, pagamento semanal, bônus por vitória e por título. Marcas fictícias.
 - Evolução semanal dos jogadores pela idade real (data de nascimento da base), potencial simulado, tempo de jogo, foco de treino, moral e perda de ritmo no banco. Gráfico das últimas semanas.
 - Teste completo de Fearless BO5 e teste de evolução e patrocínios.

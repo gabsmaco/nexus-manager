@@ -52,3 +52,9 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - **Novos documentos:** CLAUDE.md, ARCHITECTURE.md, ROADMAP.md, FEATURE-COMPARISON.md, TEST-REPORT.md, CHANGELOG.md, SUPPORT.md, SECURITY.md, DEPLOYMENT.md, DISASTER-RECOVERY.md.
 - **Próximo:** confirmar CI e preview da Vercel; depois o item 1 do ROADMAP (draft alternado com ordem oficial, counter e flex pick, com testes de regras).
 - Produção (`main`) intocada. Coleta Cargo continua pausada.
+
+## Ciclo autônomo 2 — 2026-12-02
+- CI do GitHub não pôde ser consultado (repositório privado, sem gh). Passos do CI reproduzidos localmente: aprovados. Preview efb9f40 READY (confirmado pelo usuário).
+- dae1671: draft alternado oficial com IA responsiva (`draft-phase.js`, `ui-draft-phase.js`, `tests/draft-phase.test.mjs`).
+- Live Demo (`live-demo/`, `live-demo.cmd`): roda visível na máquina do usuário em modo contínuo, porta 5199; recarrega a mesma aba a cada `node build.mjs`. Rodar build só com testes verdes.
+- Próximo: ROADMAP "Agora" item 1 (motor de partida: comportamento por perfil, alma de dragão, Ancião, MVP).

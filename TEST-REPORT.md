@@ -13,12 +13,19 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 | `fearless.test.mjs` | **Novo.** Final BO5 forçada a 2-2 e jogo 5 na base real: 50 campeões distintos, sem repetição na série, bans e posições respeitados, reset ao fim da série. Base demo sinalizada como insuficiente | Aprovado |
 | `growth-sponsors.test.mjs` | **Novo.** Idade real, jovem evolui, veterano cai, limites 45 e potencial, reserva evolui menos, determinismo; patrocínios: propostas, cotas, pagamento semanal exato, expiração, sandbox, bônus de vitória, saves antigos e campos corrompidos | Aprovado |
 
+| `draft-phase.test.mjs` | **Novo.** Ordem oficial dos 20 passos, legalidade, ações ilegais recusadas, IA bane conforto do adversário, lock na partida, save no meio do draft, estado corrompido, Fearless BO5 por draft alternado, determinismo | Aprovado |
+
 `node build.mjs`: aprovado (26 arquivos, 1.281 retratos com SHA-256 conferido).
 
 ## Navegador (`tests/browser/smoke.mjs`, Edge headless)
 - Desktop 1440×900 e celular 390×844: 8 telas renderizam; tela de patrocínios mostra 3 propostas; assinar funciona; contrato persiste após recarregar.
 - 1 erro de console: 404 sem requisição visível pela página, provavelmente `/favicon.ico` (não existe no projeto). Não investigado a fundo.
 - Ainda não roda no CI.
+
+## Live Demo (`live-demo/run.mjs`)
+- Headless (modo CI, Edge 158): 9/9 funcionalidades aprovadas, 0 erros de página. Carga inicial ~0,7 s, partida ~0,45 s, heap ~15 MB, save ~112 KB.
+- Visível: a primeira execução falhou no treino porque o painel da demo cobria o botão; o executor agora confere o alvo real do clique. Demo contínua reaberta na tela do usuário.
+- Job `live-demo` adicionado ao CI; ainda não confirmado no GitHub.
 
 ## Falhas encontradas e corrigidas neste ciclo
 1. **Fearless na base demo:** com 4 campeões por posição, o draft travava no jogo 2. Agora o interruptor recusa e explica.

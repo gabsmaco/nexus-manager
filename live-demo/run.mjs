@@ -284,6 +284,20 @@ async function careerHome(){
   return ok;
  });
 }
+async function matchEntries(){
+ await feature('Partida: todos os pontos de entrada levam ao fluxo único',async()=>{
+  // Central, top bar, menu, keyboard shortcut and the campus card: none may open the legacy Draft Lab.
+  const land=async()=>{await pace(250);return await game(()=>page)};const seen=[];
+  await nav('home');if(await page.locator('.hm-cta [data-id="draft"]').count()){await click('.hm-cta [data-id="draft"]');seen.push(await land())}
+  await nav('home');if(await page.locator('.dm-cta[data-id="draft"]').count()){await click('.dm-cta[data-id="draft"]');seen.push(await land())}
+  await nav('home');await click('#nav [data-a="go"][data-id="pickban"]');seen.push(await land());
+  await nav('home');const k=await page.evaluate(()=>DomShell.order().flatMap(([,x])=>x).indexOf('pickban')+1);if(k>0&&k<10){await page.keyboard.press(String(k));seen.push(await land())}
+  await nav('complex');await click('.cx-card[data-id="pickban"]');seen.push(await land());
+  const legacyInMenu=await page.locator('#nav [data-id="draft"]').count();
+  await status('entradas: '+seen.join(', '));
+  return seen.length>=4&&seen.every(p=>p==='pickban')&&legacyInMenu===0;
+ });
+}
 async function sidebar(){
  await feature('Menu lateral: recolher e expandir',async()=>{
   await nav('home');
@@ -467,6 +481,7 @@ async function cycle(){
  await careerHome();
  await storage();
  await sidebar();
+ await matchEntries();
  await saveReport();
 }
 

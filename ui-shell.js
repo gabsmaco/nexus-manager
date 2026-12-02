@@ -7,11 +7,11 @@
  document.title=BRAND;
  const GROUPS=[
   ['Carreira',['home','complex','inbox','roster','market','sponsors']],
-  ['Competição',['staff','draft','pickban','arena','league']],
+  ['Competição',['staff','pickban','arena','league']],
   ['Ultimate Team',['cards']],
   ['Sistema',['settings']]];
- const LABEL={home:'Central',staff:'Simulação',complex:'Complexo',inbox:'Mensagens',roster:'Elenco',market:'Mercado',sponsors:'Patrocínios',draft:'Partida',pickban:'Draft alternado',arena:'DOM Arena',league:'Temporada',cards:'Ultimate Team',settings:'Configurações'};
- const HINT={home:'Visão geral do clube',staff:'Delegar à comissão e simular semanas, meses ou anos',complex:'Mapa do clube com atalhos',inbox:'Diretoria, comissão, comercial e mercado',roster:'Jogadores, contratos e escalação',market:'Contratações e propostas',sponsors:'Patrocínios, reputação e evolução',draft:'Escalação, táticas e partida',pickban:'Picks e bans alternados',arena:'Partida visual em 2D',league:'Tabela, calendário e playoffs',cards:'Coleção e desafios',settings:'Saves e preferências'};
+ const LABEL={home:'Central',staff:'Simulação',complex:'Complexo',inbox:'Mensagens',roster:'Elenco',market:'Mercado',sponsors:'Patrocínios',draft:'Partida',pickban:'Partida',arena:'DOM Arena',league:'Temporada',cards:'Ultimate Team',settings:'Configurações'};
+ const HINT={home:'Visão geral do clube',staff:'Delegar à comissão e simular semanas, meses ou anos',complex:'Mapa do clube com atalhos',inbox:'Diretoria, comissão, comercial e mercado',roster:'Jogadores, contratos e escalação',market:'Contratações e propostas',sponsors:'Patrocínios, reputação e evolução',draft:'Escalação, táticas e partida',pickban:'Pré-jogo, draft, partida ao vivo e pós-jogo',arena:'Replays das partidas já disputadas',league:'Tabela, calendário e playoffs',cards:'Coleção e desafios',settings:'Saves e preferências'};
  // Original mark: geometric crown over a "D" monogram inside a faceted shield.
  const MARK=`<svg class="dm-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="dmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d98b"/><stop offset="1" stop-color="#b8892f"/></linearGradient><linearGradient id="dmS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14382a"/><stop offset="1" stop-color="#071710"/></linearGradient></defs><path d="M32 6 54 14v18c0 13-9 22-22 27C19 54 10 45 10 32V14Z" fill="url(#dmS)" stroke="url(#dmG)" stroke-width="2.4"/><path d="m20 15 5 5 7-8 7 8 5-5-2 9H22Z" fill="url(#dmG)"/><path d="M24 28h8.5c6.4 0 10.5 4.2 10.5 10s-4.1 10-10.5 10H24Zm5.4 4.6v10.8h3c3.3 0 5.3-2 5.3-5.4s-2-5.4-5.3-5.4Z" fill="#d2fb76"/></svg>`;
 
@@ -26,6 +26,7 @@
   staff:'M5 5l7 7-7 7zM13 5l7 7-7 7z',draft:'M5 21V4M5 4h11l-2 4 2 4H5',pickban:'M4 20L15 9M15 9l2-5 3 3-5 2M20 20L9 9M9 9L7 4 4 7l5 2M6 15l3 3M18 15l-3 3',
   arena:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 3v5M12 16v5',league:'M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8',
   cards:'M8 4h11v15H8zM5 7v13h11',settings:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1'};
+ P_.pickban=P_.draft;
  const glyph=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${P_[id]?`<path d="${P_[id]}"/>`:'<circle cx="12" cy="12" r="3"/>'}</svg>`;
  // Collapsed rail (icons only) keeps the content wide; the choice is a local display preference, not game state.
  let collapsed=(()=>{try{return localStorage.getItem('dom-nav-collapsed')==='1'}catch(e){return false}})();

@@ -4,7 +4,10 @@
  'use strict';
  if(!E.phaseStart)return;
  const views=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
- nav.splice(nav.findIndex(x=>x[0]==='league'),0,['pickban','⚔  Draft alternado']);
+ nav.splice(nav.findIndex(x=>x[0]==='league'),0,['pickban','⚔  Partida']);
+ {const k=nav.findIndex(x=>x[0]==='draft');if(k>=0)nav.splice(k,1)}
+ const baseGo=go;go=function(p){return baseGo(p==='draft'?'pickban':p)};
+ if(page==='draft')page='pickban';
  const ROLE_NAMES={top:'Topo',jungle:'Caçador',mid:'Meio',adc:'Atirador',sup:'Suporte'};
  const STYLE={agressivo:'Agressivo',seguro:'Seguro',equilibrado:'Equilibrado'};
  const STEP_SECONDS=30;
@@ -46,7 +49,7 @@
    <div class="bd-tname red">${h(opp?.name||'Adversário')}</div>${crest(opp?.id)}</div>
    <div class="bd-lobbygrid"><div>${R.map(r=>card(lineup[r],r)).join('')}</div>
     <div class="bd-start"><h2>Draft de torneio</h2><p>3 bans por lado, picks 1-2-2-1, mais 2 bans e os 4 últimos picks. A IA responde a cada escolha. Você tem ${STEP_SECONDS} s por decisão; ao zerar, o treinador escolhe por você.</p>
-     <div class="actions">${btn('Lado azul','pbstart','blue','primary')}${btn('Lado vermelho','pbstart','red')}</div>${E.lineup(s).length<5?'<p class="muted">Complete as cinco posições no Elenco antes do draft.</p>':''}</div>
+     <div class="actions">${btn('Lado azul','pbstart','blue','primary')}${btn('Lado vermelho','pbstart','red')}${btn('Modo rápido: draft automático e simular','pbquick','blue','ghost')}</div>${E.lineup(s).length<5?'<p class="muted">Complete as cinco posições no Elenco antes do draft.</p>':''}</div>
     <div>${R.map(r=>card(enemy[r]&&!String(enemy[r].id).startsWith('ai-')?{...enemy[r],photo:P[enemy[r].id]?.photo}:enemy[r],r)).join('')}</div></div></section>`+lastMatch();
  }
  function teamColumn(i,side){
@@ -128,13 +131,15 @@
  /* ---------- Actions ---------- */
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
-  if(!['pbstart','pbpick','pbrole','pbauto','pbcancel','pbarena','pbfilter','pbrec','pbtimer','mfpost','mfnext','mfreplay'].includes(a))return;
+  if(!['pbstart','pbpick','pbrole','pbauto','pbcancel','pbarena','pbquick','pbfilter','pbrec','pbtimer','mfpost','mfnext','mfreplay'].includes(a))return;
   e.stopImmediatePropagation();let msg='';
-  if(a==='pbarena'){
+  if(a==='pbarena'||a==='pbquick'){
    // Only a completed draft starts a match, once: a second click while simulating is ignored.
-   if(busy)return;const i=E.phaseInfo(s);if(!i||!i.done){toast('Conclua o draft antes de iniciar a partida.');render();return}
+   if(busy)return;
+   if(a==='pbquick'){if(E.lineup(s).length<5){toast('Complete as cinco posições no Elenco antes da partida.');return}if(!E.phaseInfo(s)){flow=null;E.phaseStart(s,id||'blue')}E.phaseAuto(s)}
+   const i=E.phaseInfo(s);if(!i||!i.done){toast('Conclua o draft antes de iniciar a partida.');render();return}
    busy=true;try{const h0=s.history.length,res=E.simulate(s);if(res?.error)toast(res.error);else if(s.history.length>h0){save(); /* no result toast: the score is revealed by the match itself */const r=window.NexusArena?.latest?.();
-     if(r&&window.NEXUS_VIEWS.arena){flow={key:window.NexusArena.key(r),stage:'live'};window.NexusArena.live()}}}finally{busy=false}
+     if(r&&window.NEXUS_VIEWS.arena){flow={key:window.NexusArena.key(r),stage:a==='pbquick'?'post':'live'};if(a==='pbarena')window.NexusArena.live()}}}finally{busy=false}
    render();return}
   if(a==='mfpost'){if(flow){flow.stage='post';window.NexusArena?.stop()}render();return}
   if(a==='mfreplay'){if(flow){flow.stage='live';window.NexusArena.live()}render();return}

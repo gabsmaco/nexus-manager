@@ -122,3 +122,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Sem revisões novas. staff.js + painel na tela Simulação: comissão contratável (2 funções), efeitos verificáveis no motor, neutra quando vazia. Gancho E.devBoost em developWeek.
 - Testes: staff.test.mjs; regressão 17/17; build; Live Demo headless 18/18 (memória livre ~9,6 GB).
 - Próximo: avisos da comissão na Inbox (contrato terminando, salário atrasado) e analista; depois histórico fora do save principal.
+
+## Ciclo 14 — 2026-12-02
+- Sem revisões novas. Avisos da comissão na Inbox via E.inboxSources (ids estáveis, sincronização só com comissão ativa para manter neutralidade).
+- Testes: regressão 17/17; build; Live Demo headless 18/18.
+- Próximo: analista com efeito verificável (relatório de tendências do adversário usado pelo planejador de draft) ou histórico fora do save principal.

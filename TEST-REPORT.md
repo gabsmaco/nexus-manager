@@ -34,6 +34,7 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 14:55: staff.test.mjs ampliado (mensagens de fim de contrato, atraso e saída; sem repetição após nova sincronização e recarga; neutralidade mantida); regressão 17/17; build; `--ci` 18/18, 0 erros.
 - 2026-12-02 14:47: regressão offline 17/17; build; `--ci` 18/18 (novo passo: contratar e dispensar), 0 erros.
 - 2026-12-02 14:25: `--ci` 17/17 (novo passo: cópia, alteração, restauração e save íntegro), 0 erros; memória livre 9,6 GB antes da execução.
 - Benchmark de persistência `tests/bench/persist.mjs 20 2026,7`: ver tabela em ROADMAP (Persistência).

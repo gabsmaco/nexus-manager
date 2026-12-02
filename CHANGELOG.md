@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- Mensagens da comissão técnica: contrato terminando (14 dias antes), salário atrasado e saída do profissional chegam à Inbox uma única vez, sem repetir ao recarregar. Novo ponto de extensão E.inboxSources para outros módulos.
 - **Comissão técnica contratável**: treinador de desenvolvimento (desenvolvimento semanal até +18%) e preparador físico (até −2 de cansaço por jogador a cada dia de treino), com nível, salário semanal, luvas, rescisão, contrato de 180 dias e saída após 2 semanas de salário atrasado. Candidatos fictícios e rotulados, renovados a cada 28 dias. Sem ninguém contratado, os resultados do jogo são idênticos aos de antes.
 - **Saves e cópias de segurança**: camada de persistência própria (localStorage + espelho IndexedDB). Recupera automaticamente a cópia mais recente se o save principal sumir, corromper ou falhar por cota; cópias automáticas ao abrir o jogo (antes de migrações), antes de importar, reiniciar ou restaurar; painel em Configurações para restaurar ou baixar. Falhas de gravação agora aparecem na tela.
 - `tools/mem-guard.mjs`: verificação de memória livre antes de etapas pesadas; a Live Demo não abre o navegador sem margem.

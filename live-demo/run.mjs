@@ -281,6 +281,16 @@ async function careerHome(){
   return ok;
  });
 }
+async function sidebar(){
+ await feature('Menu lateral: recolher e expandir',async()=>{
+  await nav('home');
+  await click('[data-a="dmcollapse"]');await pace(400);
+  const col=await page.evaluate(()=>[DomShell.collapsed(),document.querySelector('aside').getBoundingClientRect().width]);
+  await click('[data-a="dmcollapse"]');await pace(300);
+  const back=await page.evaluate(()=>[DomShell.collapsed(),document.querySelector('aside').getBoundingClientRect().width]);
+  return col[0]===true&&col[1]<100&&back[0]===false&&back[1]>150;
+ });
+}
 async function storage(){
  await feature('Armazenamento: cópia de segurança e restauração',async()=>{
   await nav('settings');
@@ -453,6 +463,7 @@ async function cycle(){
  await ultimateTeam();
  await careerHome();
  await storage();
+ await sidebar();
  await saveReport();
 }
 

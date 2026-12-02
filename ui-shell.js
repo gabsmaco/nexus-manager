@@ -20,13 +20,22 @@
   const rest=ids.filter(id=>!seen.has(id));if(rest.length)out[0][1].push(...rest);
   return out.filter(([,items])=>items.length)};
  const flat=()=>order().flatMap(([,items])=>items);
- const glyph=id=>(nav.find(x=>x[0]===id)?.[1]||'').split(/\s{2,}/)[0]||'•';
+ const P_={home:'M4 11l8-7 8 7M6 10v10h4v-6h4v6h4V10',complex:'M3 20h18M5 20V9l5-3v14M10 20V4l9 4v12M13 10h3M13 14h3',inbox:'M4 6h16v12H4zM4 7l8 6 8-6',
+  roster:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6M16 4.5a3.3 3.3 0 010 6.3M18.5 14.5c1.6.9 2.7 2.9 3 5.5',
+  market:'M4 8h13l-3-3M20 16H7l3 3',sponsors:'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z',
+  staff:'M5 5l7 7-7 7zM13 5l7 7-7 7z',draft:'M5 21V4M5 4h11l-2 4 2 4H5',pickban:'M4 20L15 9M15 9l2-5 3 3-5 2M20 20L9 9M9 9L7 4 4 7l5 2M6 15l3 3M18 15l-3 3',
+  arena:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 3v5M12 16v5',league:'M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8',
+  cards:'M8 4h11v15H8zM5 7v13h11',settings:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1'};
+ const glyph=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${P_[id]?`<path d="${P_[id]}"/>`:'<circle cx="12" cy="12" r="3"/>'}</svg>`;
+ // Collapsed rail (icons only) keeps the content wide; the choice is a local display preference, not game state.
+ let collapsed=(()=>{try{return localStorage.getItem('dom-nav-collapsed')==='1'}catch(e){return false}})();
+ const applyCollapse=()=>document.body.classList.toggle('dm-collapsed',collapsed);
  const label=id=>LABEL[id]||(nav.find(x=>x[0]===id)?.[1]||id).split(/\s{2,}/).pop();
 
  function sidebar(){
   let n=0;
   return order().map(([g,items])=>`<div class="dm-group"><div class="dm-group-title">${h(g)}</div>${items.map(id=>{n++;const on=page===id;
-   return `<button class="nav dm-nav ${on?'active':''}" data-a="go" data-id="${h(id)}" title="${h(label(id))} — ${h(HINT[id]||'')} (tecla ${n<10?n:'—'})" aria-label="${h(label(id))}" ${on?'aria-current="page"':''}><i aria-hidden="true">${h(glyph(id))}</i><span>${h(label(id))}</span>${id==='inbox'&&E.inboxUnread&&E.inboxUnread(s)?`<b class="dm-badge">${E.inboxUnread(s)}</b>`:''}${n<10?`<kbd>${n}</kbd>`:''}</button>`}).join('')}</div>`).join('');
+   return `<button class="nav dm-nav ${on?'active':''}" data-a="go" data-id="${h(id)}" title="${h(label(id))} — ${h(HINT[id]||'')} (tecla ${n<10?n:'—'})" aria-label="${h(label(id))}" ${on?'aria-current="page"':''}><i aria-hidden="true">${glyph(id)}</i><span>${h(label(id))}</span>${id==='inbox'&&E.inboxUnread&&E.inboxUnread(s)?`<b class="dm-badge">${E.inboxUnread(s)}</b>`:''}${n<10?`<kbd>${n}</kbd>`:''}</button>`}).join('')}</div>`).join('');
  }
 
  function context(){
@@ -47,9 +56,9 @@
    top.innerHTML=`<div class="dm-brand">${MARK}<div><b>DOM</b><span>Esports Manager</span></div></div><div id="dmContext" class="dm-context"></div><div class="dm-tools"><button class="dm-help" data-a="dmhelp" title="Atalhos de teclado (?)" aria-label="Atalhos de teclado">?</button></div><div id="topnav" hidden></div>`;
    const side=document.querySelector('aside');
    if(side){side.querySelector('.brand')?.remove();const foot=side.querySelector('.sidefoot');
-    if(foot)foot.outerHTML=`<div class="dm-foot"><p class="dm-slogan">${h(SLOGAN)}</p><p class="dm-dedication">${h(DEDICATION)}</p><small>Projeto independente · avaliações simuladas</small></div>`;}
+    if(foot)foot.outerHTML=`<div class="dm-foot" title="${h(DEDICATION)}"><span class="dm-heart" aria-hidden="true">D</span><p class="dm-slogan">${h(SLOGAN)}</p><p class="dm-dedication">${h(DEDICATION)}</p><small>Projeto independente · avaliações simuladas</small></div>`;}
   }
-  $('nav').innerHTML=sidebar();
+  $('nav').innerHTML=`<button class="dm-collapse" data-a="dmcollapse" aria-label="${collapsed?'Expandir menu':'Recolher menu'}" title="${collapsed?'Expandir menu':'Recolher menu'}" aria-expanded="${!collapsed}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="${collapsed?'M9 6l6 6-6 6':'M15 6l-6 6 6 6'}"/></svg><span>Recolher</span></button>`+sidebar();applyCollapse();
   const c=$('dmContext');if(c)c.innerHTML=context();
   const t=$('pageTitle');if(t)t.textContent=label(page);
   const eb=document.querySelector('header .eyebrow');if(eb)eb.textContent=(order().find(([,items])=>items.includes(page))?.[0]||'Carreira')+' · temporada simulada';
@@ -64,6 +73,7 @@
   if(!m.open)m.showModal();
  }
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='dmcollapse'){e.stopImmediatePropagation();collapsed=!collapsed;try{localStorage.setItem('dom-nav-collapsed',collapsed?'1':'0')}catch(err){}shell();return}
   if(a!=='dmhelp'&&a!=='dmclose')return;e.stopImmediatePropagation();
   if(a==='dmhelp')help();else $('modal')?.close();},true);
  document.addEventListener('keydown',e=>{
@@ -74,5 +84,5 @@
   if(/^[1-9]$/.test(e.key)){const id=flat()[+e.key-1];if(id&&id!==page){e.preventDefault();go(id)}}
  });
  try{shell()}catch(e){}
- window.DomShell={BRAND,SLOGAN,DEDICATION,order,label};
+ window.DomShell={BRAND,SLOGAN,DEDICATION,order,label,collapsed:()=>collapsed};
 })();

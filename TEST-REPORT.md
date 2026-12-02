@@ -35,6 +35,14 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 23:35: comissão só real (P1).
+  - `tests/staff.test.mjs` reescrito. Cobre:
+    - nenhum mercado gerado;
+    - legado sem salário nem efeito, remoção sem custo e migração idempotente;
+    - contratação atômica, folha, rescisão e duplicidade;
+    - atrasos, fim de contrato, efeitos, neutralidade e mensagens.
+  - As fixtures existem só no teste.
+  - Regressão 23/23. Live Demo `--ci` 26/26, 0 erros de página. O passo antigo de contratação fictícia virou remoção de legado sem custo + rescisão de real com 4 semanas exatas.
 - 2026-12-02 23:18: etapa 4 da comissão técnica.
   - Novo `tests/staff-market.test.mjs`. Cobre:
     - regras de situação e termos determinísticos;

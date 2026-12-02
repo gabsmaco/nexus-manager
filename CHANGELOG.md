@@ -3,6 +3,9 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Alterado
+- **Comissão técnica só com profissionais reais:** candidatos fictícios gerados foram removidos da carreira; vagas sem profissional real elegível ficam abertas; fictícios de saves antigos viram legado sem salário nem efeito e são removidos pelo usuário sem custo.
+
 ### Adicionado
 - **Propostas à comissão técnica real** (só na carreira, termos simulados): liberação fictícia ao clube para empregados, nenhuma proposta para situação desconhecida, contraproposta, renovação e interesse rival fictício.
 - **Tela Comissão técnica:** base real CBLOL/Academy (não verificada) com busca, filtros, perfil com atributos simulados e histórico com fonte, comparação de até 3 pessoas; a comissão fictícia contratável aparece na mesma tela.

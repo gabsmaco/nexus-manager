@@ -117,3 +117,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Persistência: benchmark (CPU domina; JSON ≤ 6 ms; save ≤ 1,25 MB). nexus-store.js + ui-store.js: espelho IndexedDB, recuperação, backups e falhas visíveis. Plano por etapas em ROADMAP.
 - Testes: store.test.mjs; regressão completa; build; Live Demo headless 17/17.
 - Próximo: histórico de partidas fora do save principal (IndexedDB por temporada), depois comissão contratável.
+
+## Ciclo 13 — 2026-12-02
+- Sem revisões novas. staff.js + painel na tela Simulação: comissão contratável (2 funções), efeitos verificáveis no motor, neutra quando vazia. Gancho E.devBoost em developWeek.
+- Testes: staff.test.mjs; regressão 17/17; build; Live Demo headless 18/18 (memória livre ~9,6 GB).
+- Próximo: avisos da comissão na Inbox (contrato terminando, salário atrasado) e analista; depois histórico fora do save principal.

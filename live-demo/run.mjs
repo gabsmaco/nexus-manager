@@ -87,6 +87,8 @@ const OVERLAY=`(()=>{const boot=()=>{if(window.__nxDemo)return;window.__nxDemo=1
 })();`;
 
 /* ---------- Browser session ---------- */
+// RAM guard (permanent rule, CLAUDE.md): do not open a browser without a safe margin; never kill other processes.
+{const {memStatus}=await import('../tools/mem-guard.mjs');const m=memStatus();console.log('memória livre',m.free,'GB de',m.total,'GB');if(!m.ok&&!process.env.NEXUS_IGNORE_MEM){console.error('Memória insuficiente (mínimo '+m.min+' GB). Live Demo adiada; nada foi encerrado.');process.exit(3)}}
 const browser=await chromium.launch({executablePath:browserPath(),headless:HEADLESS,args:HEADLESS?[]:['--start-maximized','--new-window']});
 report.browser=browser.version();
 let ctx,page,stepName='boot';
@@ -217,6 +219,18 @@ async function complex(){
   const ok1=await game(()=>page==='inbox');
   await nav('complex');await click('.cx-card[data-id="roster"]');
   return ok1&&await game(()=>page==='roster');
+ });
+}
+async function storage(){
+ await feature('Armazenamento: cópia de segurança e restauração',async()=>{
+  await nav('settings');
+  await page.evaluate(()=>NexusStore.backup(store,'Cópia da demo',JSON.stringify(s)));
+  const day=await game(()=>s.day);
+  await page.evaluate(()=>{s.day+=1;save();render()});
+  await page.waitForSelector('#storePanel [data-a="stbrestore"]',{timeout:6000});
+  await click('#storePanel [data-a="stbrestore"]');
+  await page.waitForFunction(d=>s.day===d,day,{timeout:6000});
+  return await page.evaluate(()=>NexusStore.status().ok&&localStorage.getItem(store)===JSON.stringify(s));
  });
 }
 async function simulation(){
@@ -359,6 +373,7 @@ async function cycle(){
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
  await inboxChoice();
  await simulation();
+ await storage();
  await saveReport();
 }
 

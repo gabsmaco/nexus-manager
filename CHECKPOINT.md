@@ -86,3 +86,9 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - 9f9211c: Inbox fase 2 (escolhas com consequência na moral, promessas com prazo, efeitos únicos e à prova de save adulterado). Sem comentários CHATGPT-REVIEW novos.
 - Testes: inbox.test.mjs e inbox-actions.test.mjs aprovados; build; Live Demo headless 14/14, 0 erros.
 - Próximo: pendências P2 da DOM Arena (personagens com corpo e animação, ícones de itens, fotos dos adversários no draft) ou complexo do clube.
+
+## Ciclo 8 — 2026-12-02
+- 7f84016: personagens da DOM Arena com corpo e poses vindas de eventos, ícones próprios de itens, titulares adversários no draft, correção do vão em páginas curtas. Sem comentários CHATGPT-REVIEW novos.
+- Testes: arena-model.test.mjs (ampliado) aprovado; build; Live Demo headless 14/14, 0 erros; capturas de perto.
+- Pendente da auditoria: teste de fallback de retratos e validação visual celular da Arena.
+- Próximo: complexo do clube (mapa original de esports com atalhos) ou Inbox fase 3.

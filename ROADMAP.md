@@ -19,9 +19,9 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 5. Depois do visual: scouting, finanças mensais, confirmar job `live-demo` no CI.
 
 ### Correções de auditoria (CHATGPT-REVIEW 2026-12-02, f97b9c2)
-- [ ] P1 DOM Arena: partida decidida por desempate aos 60 min (`report.capped`) não pode mostrar Nexus destruído; estruturas reais preservadas.
-- [ ] P1 DOM Arena: respawn exato registrado no feed (nível no instante do abate); KDA do HUD coerente com o placar em cada abate e no seek.
-- [ ] P2 Personagens com corpo e animação próprios (não só círculos), ícones de itens próprios, fotos dos adversários no draft.
+- [x] P1 DOM Arena: partida decidida por desempate aos 60 min (`report.capped`) não pode mostrar Nexus destruído; estruturas reais preservadas.
+- [x] P1 DOM Arena: respawn exato registrado no feed (nível no instante do abate); KDA do HUD coerente com o placar em cada abate e no seek.
+- [x] P2 Personagens com corpo e animação próprios, ícones de itens próprios, fotos dos adversários no draft (7f84016). Próximo: sprites mais ricos por classe de campeão, projéteis.
 - [ ] P2 Testes: replay capped, seek, respawn, KDA, cronômetro, fallback de retratos; validação visual desktop/celular.
 
 ## Próximos grandes blocos (requisitos do responsável, 2026-12-02)

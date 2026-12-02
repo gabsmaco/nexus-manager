@@ -4,12 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **DOM Arena**: personagens com corpo próprio (sombra, pernas, tronco na cor do time, arma por função) e retrato do campeão como cabeça; passada só durante deslocamento entre zonas, golpe e impacto só em abates reais, corpo caído enquanto morto. Ícones próprios de itens (SVG por família) no lugar das duas letras. Aviso de que as trajetórias entre zonas são interpoladas.
+- **Draft alternado**: fotos e nomes dos titulares adversários visíveis desde o início; o campeão de cada um continua oculto até o fim.
 - **NEXUS Inbox (fase 2)**: mensagens com respostas que mudam a moral dos jogadores no motor. Reserva pede minutos a cada 4 partidas (prometer titularidade em 3 partidas: +5 se cumprida, −10 se quebrada; ou explicar: −3); conversa de renovação (prometer: +4/−8; recusar: −2); entrevista após três derrotas (assumir a responsabilidade: titulares +2; apontar erros: pior nota −4, demais +1). Promessas em aberto visíveis na caixa de entrada. Cada efeito é aplicado uma única vez e decidido pelo código, não pelo save.
 - **NEXUS Inbox (fase 1)**: tela Mensagens com lista e leitura, filtros (todas, não lidas, arquivadas, categorias), busca, ler todas, arquivar/restaurar, marcar como não lida. Mensagens nascem de eventos reais do save (relatório de cada partida, propostas de patrocínio, contratos perto do fim, mercado simulado da IA, playoffs e fim de temporada), com IDs estáveis, sem duplicar ao recarregar, limite de 150 e conteúdo simulado rotulado. Contador de não lidas no menu.
 - **Central**: faixa com próxima partida e chance simulada, calendário das próximas rodadas, mensagens novas e resultados da liga.
 - **Shell DOM Esports Manager**: marca original (coroa geométrica e monograma D), barra superior com rodada, data, próximo adversário e ação principal; menu lateral agrupado (Carreira, Competição, Ultimate Team, Sistema) com rótulos, dicas e atalhos 1–9; tecla ? lista atalhos; slogan e dedicatória ao DOM. Navegação superior duplicada removida. Nomes internos, chaves de save e IDs inalterados.
 - `arena-model.js`: lógica de replay da DOM Arena testável sem navegador.
 ### Corrigido
+- Páginas curtas (draft antes de começar) ficavam centralizadas verticalmente com grande vão no topo.
 - DOM Arena: partida decidida por desempate aos 60 min não mostra mais Nexus destruído; renascimento usa o instante exato registrado pelo motor; KDA do HUD vem do mesmo feed do placar (coerente em cada abate e após replay).
 - `live-demo.cmd`: parênteses não escapados dentro do bloco IF causavam "foi inesperado neste momento".
 - **Draft de transmissão**: placar e série no topo, emblemas, cronômetro regressivo de 30 s (ao zerar o treinador escolhe), bans com retratos riscados, colunas com foto dos jogadores e arte do campeão travado, grade com retratos de todos os campeões, filtros por posição, busca, recomendações do treinador com motivos (conforto, counter, sinergia, flex), análise de counters e sinergias ao passar o mouse e histórico de escolhas. Botão "Jogar na DOM Arena".

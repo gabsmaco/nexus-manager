@@ -2,7 +2,24 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 31 termina no commit de documentação após 2f72a68); árvore limpa.
+- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 32 termina no commit de documentação após 16a57d0); árvore limpa.
+- **Ciclo 32** (CHATGPT-REVIEW 7357995325):
+  - Feedback do responsável: "mudou o menu inicial, mas as outras abas continuam a mesma coisa. Tá bem legal, só precisa ajustar os jogadores, tá colado no simular." A Central V4 está aprovada; a direção é expandir para os demais módulos sem novos protótipos e sem pedir aprovação a cada ajuste menor.
+  - **Sobreposição corrigida** (16a57d0): retratos limitados à própria área e botões Jogar/Simular contidos na coluna. Verificado com 5/5 e com vagas, a 1366, 1920 e 390.
+  - A Live Demo agora faz hit-test real de Jogar, Simular e das notícias.
+  - **Elencos CBLOL 2027:** a coleta corrigida (campo "Date Sort") rodou em 3 lotes e cobriu 10 dos 12 times. São 23 entradas, todas NÃO VERIFICADO e quase todas saídas; nenhuma foi promovida. O pedido 4, com os 2 últimos times, foi enviado.
+  - Testes: regressão 20/20, build, Live Demo `--ci` 24/24.
+  - **Próximo** (ordem do review):
+    1. Elenco no padrão V4, com layout próprio.
+    2. Mercado.
+    3. Mensagens.
+    4. Complexo.
+    5. Temporada.
+    6. Draft/Arena.
+    7. Patrocínios.
+    8. UT.
+
+    Em paralelo, revisar os anúncios oficiais para promover entradas confirmadas.
 - **Ciclo 31:**
   - **Shell V4** (62acb9a): navegação horizontal fixa sob a barra superior, com os mesmos botões `#nav`; "Compactar" deixa só os ícones; dedicatória ao DOM no rodapé. ui-perf da Central: utilizável 891 ms, heap 12,5 MB, interação 39,3 ms, essenciais 637,5 KB gzip.
   - **Pré-jogo V4** (2f72a68): palco noturno, duelo de escudos e cartões de lane.

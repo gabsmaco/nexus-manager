@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo C — Broadcast competitivo (não funcional)</title>
+<style>
+/* Direction C: competitive broadcast. High contrast black + lime, asymmetric composition, angled graphics,
+   numbered right-hand rail, lower-third score bug and a news ticker. */
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:#050606;color:#f4f7f4;font-family:"Bahnschrift","Segoe UI",system-ui,sans-serif;overflow:hidden}
+.proto{position:fixed;left:12px;top:10px;z-index:9;padding:5px 10px;border-radius:3px;background:#d4ff3a;color:#050606;font:700 11px system-ui}
+.stage{display:grid;grid-template-columns:1fr 230px;height:100vh}
+.main{position:relative;overflow:hidden;padding:52px 0 0 48px}
+.main:before{content:"";position:absolute;right:-120px;top:-60px;width:720px;height:900px;background:linear-gradient(160deg,#0f3d26,#06140d 70%);transform:skewX(-14deg)}
+.main>*{position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 13px;letter-spacing:5px;text-transform:uppercase;color:#d4ff3a}
+.eyebrow:before{content:"";width:34px;height:3px;background:#d4ff3a}
+h1{margin-top:10px;font:900 84px/.9 "Bahnschrift";letter-spacing:-1px;text-transform:uppercase}
+h1 span{display:block;color:transparent;-webkit-text-stroke:2px #f4f7f4}
+.bug{display:flex;align-items:stretch;margin-top:26px;width:max-content;transform:skewX(-12deg);box-shadow:0 20px 40px #000a}
+.bug>*{transform:skewX(12deg)}
+.bug .t{display:flex;align-items:center;gap:12px;padding:0 22px;height:64px;background:#f4f7f4;color:#050606;font:900 26px;text-transform:uppercase;transform:none}
+.bug .t i{font-style:normal;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#0f3d26;color:#d4ff3a;font-size:15px}
+.bug .t.o{background:#1a1d20;color:#f4f7f4}.bug .t.o i{background:#3a3f46;color:#fff}
+.bug .s{display:grid;place-items:center;width:110px;background:#d4ff3a;color:#050606;font:900 15px;letter-spacing:2px;transform:none}
+.cta{display:flex;gap:12px;margin-top:22px}
+.cta button{height:54px;padding:0 34px;border:0;font:900 17px "Bahnschrift";letter-spacing:4px;text-transform:uppercase;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);cursor:pointer}
+.go{background:#d4ff3a;color:#050606}.sim{background:#ffffff14;color:#f4f7f4}
+.duelart{position:absolute;right:40px;top:60px;width:480px;height:280px}
+.lineup{position:absolute;right:30px;bottom:56px;display:flex;gap:10px}
+.card{position:relative;width:132px;height:250px;background:linear-gradient(180deg,#16251d,#070c09);clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);overflow:hidden}
+.card img{position:absolute;bottom:0;left:50%;height:78%;transform:translateX(-50%)}
+.card b{position:absolute;left:20px;top:12px;font:900 34px/1 "Bahnschrift";color:#d4ff3a}
+.card small{position:absolute;left:20px;top:48px;font:700 11px;letter-spacing:2px;text-transform:uppercase;color:#9aa7a0}
+.card span{position:absolute;left:0;right:0;bottom:0;padding:8px 0;text-align:center;background:#050606d0;font:800 12px;letter-spacing:1px;text-transform:uppercase}
+.card.empty{background:repeating-linear-gradient(135deg,#0c120f 0 10px,#111a15 10px 20px)}
+.card.empty span{color:#d4ff3a}
+.table{position:absolute;left:48px;bottom:56px;width:360px}
+.table h4{font:800 12px;letter-spacing:4px;color:#9aa7a0;margin-bottom:6px}
+.row{display:grid;grid-template-columns:30px 1fr 40px;gap:8px;align-items:center;height:30px;padding:0 10px;margin-bottom:3px;background:#ffffff08;font-size:14px}
+.row b{font:900 15px}.row em{font-style:normal;text-align:right;color:#9aa7a0}
+.row.me{background:#d4ff3a;color:#050606}.row.me em{color:#050606}
+.rail{display:flex;flex-direction:column;padding:52px 0 0;background:#0a0d0c;border-left:1px solid #ffffff12}
+.rail a{display:flex;gap:14px;align-items:baseline;padding:13px 26px;font:800 16px;letter-spacing:2px;text-transform:uppercase;color:#9aa7a0}
+.rail a i{font-style:normal;font-size:12px;color:#4d5a53}
+.rail a.on{color:#050606;background:#d4ff3a}.rail a.on i{color:#050606}
+.rail .cash{margin-top:auto;padding:18px 26px 70px;border-top:1px solid #ffffff12}.rail .cash small{font:700 11px;letter-spacing:3px;color:#9aa7a0}.rail .cash b{display:block;font:900 26px;color:#d4ff3a}
+.ticker{position:fixed;left:0;right:0;bottom:0;display:flex;height:40px;background:#d4ff3a;color:#050606;font:800 14px;letter-spacing:1px;text-transform:uppercase;align-items:center;z-index:5}
+.ticker b{white-space:nowrap;height:100%;display:grid;place-items:center;padding:0 18px;background:#050606;color:#d4ff3a;letter-spacing:3px}
+.ticker span{padding:0 22px;border-right:2px solid #0506063a;white-space:nowrap}
+</style></head><body>
+<div class="proto">PROTÓTIPO C · não funcional · dados ilustrativos do save de teste</div>
+<div class="stage">
+ <section class="main">
+  <span class="eyebrow">CBLOL · Rodada 1 de 14 · MD1</span>
+  <h1>Dia de<span>estreia</span></h1>
+  <div class="bug"><div class="t"><i>PG</i>paiN</div><div class="s">HOJE</div><div class="t o">LOUD<i>LO</i></div></div>
+  <div class="cta"><button class="go">▷ Jogar</button><button class="sim">▷▷ Simular</button></div>
+  <svg class="duelart" viewBox="0 0 520 300" aria-hidden="true"><circle cx="150" cy="150" r="118" fill="#0f3d26" stroke="#d4ff3a" stroke-width="3"/><text x="150" y="176" text-anchor="middle" font-family="Bahnschrift" font-weight="900" font-size="78" fill="#d4ff3a">PG</text><circle cx="390" cy="150" r="96" fill="#1a1d20" stroke="#ffffff33" stroke-width="3"/><text x="390" y="172" text-anchor="middle" font-family="Bahnschrift" font-weight="900" font-size="60" fill="#f4f7f4">LO</text><text x="272" y="168" text-anchor="middle" font-family="Bahnschrift" font-style="italic" font-weight="900" font-size="54" fill="#f4f7f4" opacity=".85">VS</text></svg>
+  <div class="table"><h4>CLASSIFICAÇÃO</h4>
+   <div class="row"><b>1</b>9z Globant<em>0-0</em></div><div class="row"><b>2</b>Ei Nerd Esports<em>0-0</em></div><div class="row"><b>7</b>LOUD<em>0-0</em></div><div class="row me"><b>8</b>paiN Gaming<em>0-0</em></div></div>
+  <div class="lineup">
+   <div class="card"><b>73</b><small>Topo</small><img src="../../dist/photos/boal.webp" alt=""><span>Boal</span></div>
+   <div class="card empty"><b>—</b><small>Selva</small><span>Vaga</span></div>
+   <div class="card"><b>74</b><small>Meio</small><img src="../../dist/photos/namiru.webp" alt=""><span>Namiru</span></div>
+   <div class="card empty"><b>—</b><small>Atirador</small><span>Vaga</span></div>
+   <div class="card"><b>70</b><small>Suporte</small><img src="../../dist/photos/ceos.webp" alt=""><span>Ceos</span></div>
+  </div>
+ </section>
+ <nav class="rail"><a class="on"><i>01</i>Central</a><a><i>02</i>Elenco</a><a><i>03</i>Mercado</a><a><i>04</i>Competição</a><a><i>05</i>Complexo</a><a><i>06</i>DOM Arena</a><a><i>07</i>Ultimate</a><a><i>08</i>Ajustes</a>
+  <div class="cash"><small>CAIXA</small><b>R$ 2,50 mi</b></div></nav>
+</div>
+<div class="ticker"><b>CAIXA DE ENTRADA</b><span>Kairo Banco Digital propõe parceria oficial</span><span>Vértice Hardware quer a camisa</span><span>Aurorel Telecom: patrocínio master</span><span>Dedicado ao DOM</span></div>
+</body></html>

@@ -2,13 +2,14 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real: `34eb8be` no fim do ciclo 25 (sempre conferir com `git rev-parse HEAD`); árvore limpa.
-- Último comentário tratado: CHATGPT-REVIEW 2026-12-02 18:24 (ZenGM Legacy, P2, registrado).
-- Ciclo 26: fluxo da partida persistente ao recarregar (P1) entregue.
-- Tarefa ativa: **tela piloto visual** (Central + barra superior + entrada da partida) aguardando feedback visual do responsável antes de replicar o padrão nas outras telas. Status visual: **parcial / não aprovado**.
-- CI remoto: run de 8d16cc6 **verde** (regression e live-demo). Pushes de ad42a7f e 75a1bfb não geraram run; uma execução manual (workflow_dispatch) foi disparada no HEAD.
-- Testes locais do ciclo: regressão 18/18; build; Live Demo `--ci` 24/24.
-- Bloqueios: nenhum. Próximo passo exato: aguardar feedback da piloto; em paralelo, correções funcionais independentes (estado do fluxo persistente ao recarregar; terreno da Arena).
+- HEAD real: conferir com `git rev-parse HEAD` (ciclo 27 termina no commit dos protótipos); árvore limpa.
+- Último comentário tratado: CHATGPT-REVIEW 7355841794 (19:14), segundo aceite visual **reprovado**.
+- **Central V3 (2c09e25) foi reprovada pelo responsável** ("ainda parece ser a mesma coisa que antes"). Não replicar a V3. A lógica, os testes e as rotas da V3 continuam no app; o design será substituído pela direção escolhida.
+- Ciclo 26: fluxo da partida persistente ao recarregar (P1) entregue (16d7446).
+- Tarefa ativa (ciclo 27): três protótipos estáticos e não funcionais da Central + navegação em `prototypes/central/` (A hub cinematográfico, B clube editorial, C broadcast competitivo), fora do build. Status visual: **aguardando a escolha do responsável**. Não implementar amplamente antes da escolha.
+- CI remoto: ad42a7f, 75a1bfb e 85a9381 verdes; run de 2c09e25 em andamento na última consulta.
+- Testes locais do ciclo 27: capturas headless dos três protótipos a 1366×768, sem estouro de layout e sem imagem quebrada. Regressão sem alteração de código do app, então não foi repetida.
+- Bloqueios: escolha visual do responsável. Próximo passo exato: aplicar a direção escolhida à Central + navegação (separando design de implementação); em paralelo, só correções funcionais independentes.
 - P2 registrados e não iniciados: fontes de dados (GRID, Oracle's Elixir, chaincc, HF, PandaScore, Liquipedia), modelagem SBD1, ZenGM Legacy/Soccer Sim/Dynasty/Openfoot; DOM Editor só após a finalização (7354403570).
 
 ## Última verificação

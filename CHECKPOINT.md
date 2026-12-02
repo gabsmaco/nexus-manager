@@ -5,6 +5,7 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
 - HEAD real: conferir com `git rev-parse HEAD` (ciclo 28 termina no commit da V4); árvore limpa.
 - Últimos comentários tratados: CHATGPT-REVIEW 7356206992 (acervo de 42 imagens) e 7356305500 (avaliação A 7, B 6, C 8; pedido da V4).
 - **Ciclo 28:** criado o protótipo estático **DOM Premium V4** (`prototypes/central/v4-premium.html`), com capturas a 1366×768 e 390. A, B e C foram mantidos para comparação. Status visual: **aguardando o responsável**; nenhuma aprovação declarada.
+- Ciclo 29: corrigida a falha intermitente do CI live-demo (passo Armazenamento, elemento desanexado por re-render assíncrono), em c047f72; local `--ci` 24/24.
 - Imagens do acervo novo efetivamente examinadas (IDs do RELATORIO.csv): 02, 03, 04, 06, 07, 18, 24, 36. As demais ficam para estudo por módulo (elenco, mercado, draft, arena, campus, UT) nos ciclos seguintes. A pasta auditoria-hardware não foi acessada.
 - Último comentário tratado antes deste ciclo: CHATGPT-REVIEW 7355841794 (19:14), segundo aceite visual **reprovado**.
 - **Central V3 (2c09e25) foi reprovada pelo responsável** ("ainda parece ser a mesma coisa que antes"). Não replicar a V3. A lógica, os testes e as rotas da V3 continuam no app; o design será substituído pela direção escolhida.

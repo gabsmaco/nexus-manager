@@ -233,6 +233,20 @@ async function staffHire(){
   return await game(()=>Object.keys(E.staffInfo(s).hired).length)===0;
  });
 }
+async function transferTalks(){
+ await feature('Mercado: negociação em fases (clube, atleta, registro)',async()=>{
+  await nav('market');
+  const id=await page.evaluate(()=>{s.money=Math.max(s.money,8e7);const mine=new Set(s.roster);return E.D.players.filter(p=>E.R.includes(p.role)&&p.team&&!mine.has(p.id)&&E.quote(s,p.id)).sort((a,b)=>E.rating(a)-E.rating(b))[0].id});
+  await page.evaluate(i=>negotiation(i,false),id);
+  await click('#modal [data-a="tkstart"]');
+  await click('#modal [data-a="tkclub"]');
+  await click('#modal [data-a="tkplayer"]');
+  await click('#modal [data-a="tkdone"]');
+  const ok=await page.evaluate(i=>s.roster.includes(i)&&E.talks(s)[0].stage==='done',id);
+  if(await page.locator('dialog#modal[open]').count())await click('dialog#modal [data-a="close"]');
+  return ok&&await page.locator('#talksPanel').count()>0;
+ });
+}
 async function storage(){
  await feature('Armazenamento: cópia de segurança e restauração',async()=>{
   await nav('settings');
@@ -386,6 +400,7 @@ async function cycle(){
  await inboxChoice();
  await simulation();
  await staffHire();
+ await transferTalks();
  await storage();
  await saveReport();
 }

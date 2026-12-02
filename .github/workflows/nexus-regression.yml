@@ -30,6 +30,7 @@ jobs:
           node tests/determinism.test.mjs
           node tests/store.test.mjs
           node tests/staff.test.mjs
+          node tests/transfer-talks.test.mjs
           python3 -m py_compile sync_leaguepedia.py
           node build.mjs
   live-demo:

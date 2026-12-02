@@ -1,6 +1,15 @@
 # NEXUS Manager — checkpoint de continuidade
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
+## Resumo operacional (topo — atualizar a cada ciclo)
+- HEAD real:  (consultar HEAD); árvore limpa após o commit de documentação.
+- Último comentário tratado: CHATGPT-REVIEW 2026-12-02 18:24 (ZenGM Legacy, P2, registrado).
+- Tarefa ativa: **tela piloto visual** (Central + barra superior + entrada da partida) aguardando feedback visual do responsável antes de replicar o padrão nas outras telas. Status visual: **parcial / não aprovado**.
+- CI remoto: run de 8d16cc6 **verde** (regression e live-demo). Pushes de ad42a7f e 75a1bfb não geraram run; uma execução manual (workflow_dispatch) foi disparada no HEAD.
+- Testes locais do ciclo: regressão 18/18; build; Live Demo  24/24.
+- Bloqueios: nenhum. Próximo passo exato: aguardar feedback da piloto; em paralelo, correções funcionais independentes (estado do fluxo persistente ao recarregar; terreno da Arena).
+- P2 registrados e não iniciados: fontes de dados (GRID, Oracle's Elixir, chaincc, HF, PandaScore, Liquipedia), modelagem SBD1, ZenGM Legacy/Soccer Sim/Dynasty/Openfoot; DOM Editor só após a finalização (7354403570).
+
 ## Última verificação
 - 1.281 retratos V12 extraídos, validados por SHA-256 e hospedados no deploy experimental 6e79449. Não reenviar o ZIP.
 - Leaguepedia: 20 perfis, 3.287 partidas contabilizadas por posição, 289 movimentações. Snapshot salvo.
@@ -181,3 +190,7 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Revisões P2 de dados (GRID, Oracle's Elixir, chaincc, etc.) e de redesign por tela registradas para ciclos seguintes; nada baixado nem integrado.
 - Testes: regressão 18/18; build; Live Demo 24/24.
 - Próximo: terreno da Arena (rio curvo, caminhos de selva, obstáculos); persistir o estado do fluxo; Arena UT offline.
+
+## Ciclo 25 — 2026-12-02
+- Tela piloto visual (2c09e25): Central, barra superior e pré-jogo. Referências lidas: transferlol-central.jpg, brfc-modos.jpg, brfc-landing.jpg (além de auditoria.md, draft-legado, draft-iniciais e índice de quadros no ciclo 24).
+- Testes: regressão 18/18; build; Live Demo 24/24 (passo da Central atualizado para a nova estrutura).

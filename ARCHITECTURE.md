@@ -2,7 +2,7 @@
 
 ## Hoje (v0.4.x)
 
-Site estático, sem build de bundling e sem dependências. `build.mjs` só copia arquivos para `dist/`, valida imagens e extrai os retratos do pacote com hash fixado. Todo o estado do jogo vive no navegador (`localStorage`).
+Site estático, sem build de bundling e sem dependências. `build.mjs` só copia arquivos para `dist/`, valida imagens e extrai os retratos do pacote com hash fixado. Todo o estado do jogo vive no navegador: `localStorage` é o armazenamento primário, e `nexus-store.js` (NexusStore) mantém um espelho em IndexedDB, recuperação automática e até 5 backups (ver `ui-store.js`, `tests/store.test.mjs`). Preferências de exibição (menu recolhido, modo leve do campus) ficam em chaves locais separadas e não fazem parte do save.
 
 Ordem de carga em `index.html`, e o papel de cada arquivo:
 

@@ -11,7 +11,8 @@
 (function(root){
  'use strict';
  const STATUS=['CONFIRMADO','REPORTADO','RUMOR','NAO_VERIFICADO'];
- const SLOT=['titular','reserva','comissao'];
+ const SLOT=['titular','reserva','comissao','indefinido'];
+ const DIRECTION=['entrada','saida'];
  const ROLE=['top','jungle','mid','adc','sup','coach','staff'];
  const DATE=/^\d{4}-\d{2}-\d{2}$/;
  // Data: filled only by reviewed updates. Shape documented in validate().
@@ -37,6 +38,8 @@
      if(!ROLE.includes(e.role))out.push(at+': role inválido');
      if(!SLOT.includes(e.slot))out.push(at+': slot inválido');
      if(!STATUS.includes(e.status))out.push(at+': status inválido');
+     if(e.slot==='indefinido'&&e.status==='CONFIRMADO')out.push(at+': CONFIRMADO exige titular, reserva ou comissão definidos');
+     if(e.direction!=null&&!DIRECTION.includes(e.direction))out.push(at+': direção inválida');
      const src=e.source||{};
      if(e.status==='CONFIRMADO'&&(!isUrl(src.url)||!DATE.test(src.published||'')))out.push(at+': CONFIRMADO exige fonte (url https) e data de publicação');
      if(e.status==='REPORTADO'&&(!src.name||!isUrl(src.url)))out.push(at+': REPORTADO exige nome e url da fonte');
@@ -52,14 +55,14 @@
  // Starting roster for a new career: confirmed entries only, grouped by team, latest publication wins.
  function confirmedRoster(season,region,data=DATA){
   const teams={};
-  for(const e of entries(season,region,data).filter(e=>e&&e.status==='CONFIRMADO').sort((a,b)=>String(a.source?.published).localeCompare(String(b.source?.published)))){
+  for(const e of entries(season,region,data).filter(e=>e&&e.status==='CONFIRMADO'&&e.direction!=='saida').sort((a,b)=>String(a.source?.published).localeCompare(String(b.source?.published)))){
    const t=teams[e.team]=teams[e.team]||{titular:{},reserva:[],comissao:[]};
    if(e.slot==='titular')t.titular[e.role]=e.player;else if(e.slot==='reserva')t.reserva.push(e.player);else t.comissao.push(e.player);
   }
   return teams;
  }
  // Market feed: everything that is not confirmed, always labelled with its status and source.
- const marketFeed=(season,region,data=DATA)=>entries(season,region,data).filter(e=>e&&e.status!=='CONFIRMADO').map(e=>({team:e.team,player:e.player,role:e.role,status:e.status,source:e.source||null}));
+ const marketFeed=(season,region,data=DATA)=>entries(season,region,data).filter(e=>e&&e.status!=='CONFIRMADO').map(e=>({team:e.team,player:e.player,role:e.role,direction:e.direction||null,status:e.status,source:e.source||null}));
  // Coverage report for the homologation checklist: how far each region is from a confirmed starting five.
  function coverage(season,data=DATA){
   const regions=data?.seasons?.[season]?.regions||{};const out={};
@@ -67,5 +70,5 @@
    out[region]={teams:Object.keys(teams).length,complete:Object.values(teams).filter(t=>['top','jungle','mid','adc','sup'].every(r=>t.titular[r])).length,pending:marketFeed(season,region,data).length}}
   return out;
  }
- root.NexusRosters={STATUS,SLOT,ROLE,data:DATA,validate,entries,confirmedRoster,marketFeed,coverage};
+ root.NexusRosters={STATUS,SLOT,ROLE,DIRECTION,data:DATA,validate,entries,confirmedRoster,marketFeed,coverage};
 })(typeof window!=='undefined'?window:globalThis);

@@ -35,6 +35,8 @@ jobs:
           node tests/staff.test.mjs
           node tests/transfer-talks.test.mjs
           node tests/rosters.test.mjs
+          node tests/roster-sync.test.mjs
+          node --check tools/sync-rosters.mjs
           python3 -m py_compile sync_leaguepedia.py
           node build.mjs
   live-demo:

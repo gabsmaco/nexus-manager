@@ -3,3 +3,9 @@ Dados competitivos e históricos adaptados da base fornecida de 2026-11-30T18:00
 
 ## Imagens de campeões
 Retratos de campeões na DOM Arena vêm do Riot Games Data Dragon, carregados diretamente pelo navegador do jogador (não são copiados nem redistribuídos pelo NEXUS), conforme a política de conteúdo de fãs de League of Legends. NEXUS Manager não é endossado pela Riot Games e não reflete as opiniões da Riot Games. Revisar esta base legal antes de qualquer monetização.
+
+## Elencos 2027 (base versionada)
+`roster-data.js` é gerado por `tools/sync-rosters.mjs` a partir das tabelas TournamentRosters e RosterChanges da [Leaguepedia](https://lol.fandom.com/wiki/League_of_Legends_Esports_Wiki), sob [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), com atribuição aos colaboradores da Leaguepedia.
+- Toda entrada coletada fica como **não verificada**. Só vira **confirmada** por revisão com o anúncio oficial do clube ou da liga, com link e data.
+- Rumores e reportagens nunca formam o elenco inicial de uma carreira.
+- A coleta é manual, roda no CI em lotes de até 5 times, com 12 s entre requisições e sem nova tentativa automática.

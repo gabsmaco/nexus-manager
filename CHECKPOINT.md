@@ -2,14 +2,17 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real: conferir com `git rev-parse HEAD` (ciclo 27 termina no commit dos protótipos); árvore limpa.
-- Último comentário tratado: CHATGPT-REVIEW 7355841794 (19:14), segundo aceite visual **reprovado**.
+- HEAD real: conferir com `git rev-parse HEAD` (ciclo 28 termina no commit da V4); árvore limpa.
+- Últimos comentários tratados: CHATGPT-REVIEW 7356206992 (acervo de 42 imagens) e 7356305500 (avaliação A 7, B 6, C 8; pedido da V4).
+- **Ciclo 28:** criado o protótipo estático **DOM Premium V4** (`prototypes/central/v4-premium.html`), com capturas a 1366×768 e 390. A, B e C foram mantidos para comparação. Status visual: **aguardando o responsável**; nenhuma aprovação declarada.
+- Imagens do acervo novo efetivamente examinadas (IDs do RELATORIO.csv): 02, 03, 04, 06, 07, 18, 24, 36. As demais ficam para estudo por módulo (elenco, mercado, draft, arena, campus, UT) nos ciclos seguintes. A pasta auditoria-hardware não foi acessada.
+- Último comentário tratado antes deste ciclo: CHATGPT-REVIEW 7355841794 (19:14), segundo aceite visual **reprovado**.
 - **Central V3 (2c09e25) foi reprovada pelo responsável** ("ainda parece ser a mesma coisa que antes"). Não replicar a V3. A lógica, os testes e as rotas da V3 continuam no app; o design será substituído pela direção escolhida.
 - Ciclo 26: fluxo da partida persistente ao recarregar (P1) entregue (16d7446).
 - Tarefa ativa (ciclo 27): três protótipos estáticos e não funcionais da Central + navegação em `prototypes/central/` (A hub cinematográfico, B clube editorial, C broadcast competitivo), fora do build. Status visual: **aguardando a escolha do responsável**. Não implementar amplamente antes da escolha.
 - CI remoto: ad42a7f, 75a1bfb e 85a9381 verdes; run de 2c09e25 em andamento na última consulta.
 - Testes locais do ciclo 27: capturas headless dos três protótipos a 1366×768, sem estouro de layout e sem imagem quebrada. Regressão sem alteração de código do app, então não foi repetida.
-- Bloqueios: escolha visual do responsável. Próximo passo exato: aplicar a direção escolhida à Central + navegação (separando design de implementação); em paralelo, só correções funcionais independentes.
+- Bloqueios: escolha visual do responsável (V4 ou ajustes). Próximo passo exato: com o aceite, aplicar a direção à Central + navegação (separando design de implementação); em paralelo, só correções funcionais independentes.
 - P2 registrados e não iniciados: fontes de dados (GRID, Oracle's Elixir, chaincc, HF, PandaScore, Liquipedia), modelagem SBD1, ZenGM Legacy/Soccer Sim/Dynasty/Openfoot; DOM Editor só após a finalização (7354403570).
 
 ## Última verificação

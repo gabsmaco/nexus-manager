@@ -56,5 +56,20 @@
   const confidence=hist.length>=3&&years>=3?'alta':hist.length>=2||years>=1.5?'média':'baixa';
   return {simulated:true,confidence,years:Math.round(years*10)/10,clubs,values:out};
  }
- root.NexusStaff={ROLES,STATUS,ATTR,data:DATA,validate,people,byId,freeAgents,attributes,empty};
+ // Filtered, stably sorted list for the staff screen: role (any of the person's roles), status, team, free text over
+ // nick, name and current/past teams. Employed first, then documented seniority, then nick.
+ const RANK={EMPREGADO:0,LIVRE_CONFIRMADO:1,RUMOR:2,DESCONHECIDO:3,APOSENTADO:4};
+ function query(opts={},data=DATA){
+  const o=isObj(opts)?opts:{},q=String(o.q||'').trim().toLowerCase();
+  return people(data).filter(p=>(!o.role||(p.roles||[]).includes(o.role))&&(!o.status||p.status===o.status)&&(!o.team||p.team===o.team)&&(!q||[p.nick,p.name,p.team,...(Array.isArray(p.history)?p.history:[]).map(x=>x&&x.team)].filter(Boolean).join(' ').toLowerCase().includes(q)))
+   .map(p=>({p,a:attributes(p)})).sort((x,y)=>(RANK[x.p.status]??9)-(RANK[y.p.status]??9)||(y.a?.years||0)-(x.a?.years||0)||String(x.p.nick).localeCompare(String(y.p.nick))).map(x=>x.p);
+ }
+ // Side-by-side comparison of up to 3 people; per attribute, the best value(s) are flagged.
+ function compare(ids,data=DATA){
+  const list=[...new Set(Array.isArray(ids)?ids:[])].map(id=>byId(id,data)).filter(p=>p&&attributes(p)).slice(0,3).map(p=>({id:p.id,nick:p.nick,attr:attributes(p)}));
+  const best={};for(const k of Object.keys(ATTR)){const m=Math.max(...list.map(x=>x.attr.values[k]));best[k]=list.filter(x=>x.attr.values[k]===m).map(x=>x.id)}
+  return {people:list,best};
+ }
+ const teams=(data=DATA)=>[...new Set(people(data).map(p=>p.team).filter(Boolean))].sort();
+ root.NexusStaff={ROLES,STATUS,ATTR,data:DATA,validate,people,byId,freeAgents,attributes,empty,query,compare,teams};
 })(typeof window!=='undefined'?window:globalThis);

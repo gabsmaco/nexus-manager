@@ -251,6 +251,20 @@ async function staffHire(){
  });
 }
 async function transferTalks(){
+ await feature('Comissão técnica: base real, filtro, perfil e comparação',async()=>{
+  await nav('crew');
+  const total=await game(()=>NexusStaff.people().length);
+  if(!total||await page.locator('.cw-row').count()<1)return false;
+  await page.selectOption('#cwStatus','EMPREGADO');await click('[data-a="cwgo"]');
+  const shown=await game(()=>NexusStaff.query({status:'EMPREGADO'}).length);
+  if(!(await page.locator('.cw .cw-sec small').innerText()).includes(String(shown)))return false;
+  await click('.cw-row [data-a="cwcmp"]');await click('.cw-row:nth-child(2) [data-a="cwcmp"]');
+  if(await page.locator('.cw-cmp thead th').count()!==3)return false;
+  await click('.cw-row [data-a="cwprof"]');
+  const ok=await page.locator('#modal .cw-bars div').count()===5&&(await page.locator('#modal').innerText()).includes('Não é avaliação real');
+  await click('#modal [data-a="close"]');
+  return ok;
+ });
  await feature('Mercado: negociação em fases (clube, atleta, registro)',async()=>{
   await nav('market');
   const id=await page.evaluate(()=>{s.money=Math.max(s.money,8e7);const mine=new Set(s.roster);return E.D.players.filter(p=>E.R.includes(p.role)&&p.team&&!mine.has(p.id)&&E.quote(s,p.id)).sort((a,b)=>E.rating(a)-E.rating(b))[0].id});

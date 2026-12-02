@@ -36,4 +36,14 @@ assert.equal(S.attributes(null),null);
 const perf={id:'lp:P',roles:['performance'],history:[{team:'T',role:'performance',from:'2020-12-01',to:null}]},head={id:'lp:H',roles:['head'],history:[{team:'U',role:'head',from:'2024-06-01',to:null}]};
 assert.ok(S.attributes(head).values.draft>S.attributes(perf).values.draft);
 assert.ok(S.attributes(perf).values.training>S.attributes(head).values.training);
+// Screen helpers: filters, ordering, comparison (fictitious people from ok).
+{const ids=x=>J(x.map(p=>p.id));
+assert.deepEqual(ids(S.query({},ok)),['lp:A','lp:B','lp:C']);
+assert.deepEqual(ids(S.query({role:'analyst'},ok)),['lp:B']);
+assert.deepEqual(ids(S.query({status:'DESCONHECIDO'},ok)),['lp:C']);
+assert.deepEqual(ids(S.query({q:'time y'},ok)),['lp:A']);
+assert.deepEqual(ids(S.query(null,ok)),['lp:A','lp:B','lp:C']);
+const c=S.compare(['lp:A','lp:B','lp:A','lp:X','lp:C'],ok);assert.equal(c.people.length,3);assert.deepEqual(J(c.best.experience),['lp:A']);
+assert.equal(S.compare('x',ok).people.length,0);assert.deepEqual(J(S.teams(ok)),['Time X']);
+assert.ok(S.query({}).length>50,'shipped base has the collected people');}
 console.log('staff-base ok');

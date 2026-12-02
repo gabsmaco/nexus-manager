@@ -1,0 +1,77 @@
+// DOM Premium V4 — Comissão técnica (staff step 3, ROADMAP). Two clearly separated worlds:
+// - "Sua comissão" and "Candidatos": the game's hireable professionals from staff.js (fictional, deterministic), with
+//   the existing smhire/smfire actions handled by ui-sim.js, so contracts, wages and effects stay in one place;
+// - "Base real": CBLOL/Academy coaching staff from staff-data.js via NexusStaff (Leaguepedia, unverified), with
+//   filters, profile and comparison. Real people are not hireable yet: offers and club negotiation are step 4, and a
+//   missing record never means "free". Ratings shown for real people are simulated and labelled.
+(()=>{
+const V=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
+if(!nav.some(x=>x[0]==='crew'))nav.splice(Math.max(0,nav.findIndex(x=>x[0]==='market'))+1,0,['crew','✪  Comissão técnica']);
+const PAGE=24,ui={role:'',status:'',team:'',q:'',off:0,cmp:[]};
+const ST_LABEL={EMPREGADO:'Empregado · não verificado',LIVRE_CONFIRMADO:'Livre (confirmado)',DESCONHECIDO:'Situação desconhecida',APOSENTADO:'Aposentado',RUMOR:'Rumor'};
+const fmtDay=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:'—'};
+const S=()=>window.NexusStaff;
+const stLabel=p=>p.status==='EMPREGADO'&&p.verified?'Empregado (verificado)':ST_LABEL[p.status]||p.status;
+const roles=p=>(p.roles||[]).map(r=>S().ROLES[r]||r).join(' · ');
+const opts=(o,cur)=>Object.entries(o).map(([k,v])=>`<option value="${h(k)}"${k===cur?' selected':''}>${h(v)}</option>`).join('');
+function game(){
+ if(!E.staffInfo)return '';
+ const q=E.staffInfo(s);
+ const hired=Object.keys(E.staffRoles).map(r=>{const m=q.hired[r];return m?`<li class="cw-g on"><div><b>${h(m.name)}</b><small>${h(m.label)} · nível ${m.skill} · ${money(m.weekly)}/sem · até o dia ${m.until}</small><em>${h(m.effect)}</em></div>${btn('Dispensar','smfire',r,'ghost')}</li>`:`<li class="cw-g"><div><b>${h(E.staffRoles[r])}</b><small>Vaga aberta</small></div></li>`}).join('');
+ const market=q.market.map(m=>`<li class="cw-g"><div><b>${h(m.name)}</b><small>${h(m.label)} · nível ${m.skill} · ${money(m.weekly)}/sem · luvas ${money(m.fee)}</small><em>${h(m.effect)}</em></div>${btn('Contratar','smhire',m.id,'cw-go')}</li>`).join('');
+ return `<section class="cw-card"><div class="cw-h"><b>Sua comissão</b><span class="cw-badge sim">Fictício</span></div><ul class="cw-glist">${hired}</ul>
+ <div class="cw-h"><b>Candidatos disponíveis</b><small>novos no dia ${q.nextRefresh}</small></div><ul class="cw-glist">${market||'<li class="cw-empty">Nenhum candidato neste período.</li>'}</ul>
+ <small class="cw-note">Profissionais gerados pelo jogo. Efeitos verificáveis no motor; rescisão custa 4 semanas de salário.</small></section>`;
+}
+function row(p){
+ const a=S().attributes(p),on=ui.cmp.includes(p.id);
+ return `<li class="cw-row"><div class="cw-id"><b>${h(p.nick)}</b><small>${h(roles(p))}</small></div><span class="cw-team">${p.team?h(p.team):'—'}</span><span class="cw-st ${p.status.toLowerCase()}">${h(stLabel(p))}</span><span class="cw-conf" title="Confiança da estimativa simulada">${h(a?.confidence||'—')}</span><span class="cw-act">${btn('Perfil','cwprof',p.id)}${btn(on?'Remover':'Comparar','cwcmp',p.id,on?'cw-on':'')}</span></li>`;
+}
+function compare(){
+ if(!ui.cmp.length)return '';
+ const c=S().compare(ui.cmp),A=S().ATTR;
+ return `<section class="cw-card cw-cmp"><div class="cw-h"><b>Comparação</b><span class="cw-badge sim">Notas simuladas</span>${btn('Limpar','cwclr','','ghost')}</div>
+ <table><thead><tr><th></th>${c.people.map(x=>`<th>${h(x.nick)}<small>confiança ${h(x.attr.confidence)}</small></th>`).join('')}</tr></thead><tbody>
+ ${Object.entries(A).map(([k,l])=>`<tr><th>${h(l)}</th>${c.people.map(x=>`<td class="${c.best[k].includes(x.id)&&c.people.length>1?'best':''}">${x.attr.values[k]}</td>`).join('')}</tr>`).join('')}
+ <tr><th>Anos documentados</th>${c.people.map(x=>`<td>${x.attr.years}</td>`).join('')}</tr></tbody></table>
+ <small class="cw-note">Estimativas do jogo derivadas do histórico público; não são avaliação real das pessoas.</small></section>`;
+}
+function base(){
+ const N=S();if(!N)return '';
+ const all=N.query(ui),page=all.slice(ui.off,ui.off+PAGE),upd=N.data.updatedAt;
+ return `<section class="cw-card"><div class="cw-h"><b>Base real · CBLOL e Academy</b><span class="cw-badge nv">Dados reais · não verificados</span></div>
+ <div class="cw-filters"><input id="cwQ" placeholder="Buscar nick ou equipe" value="${h(ui.q)}" aria-label="Buscar na comissão técnica"><select id="cwRole" aria-label="Função"><option value="">Todas as funções</option>${opts(N.ROLES,ui.role)}</select><select id="cwStatus" aria-label="Situação"><option value="">Todas as situações</option>${opts(ST_LABEL,ui.status)}</select><select id="cwTeam" aria-label="Equipe atual"><option value="">Todas as equipes</option>${opts(Object.fromEntries(N.teams().map(t=>[t,t])),ui.team)}</select>${btn('Filtrar','cwgo','','cw-gold')}</div>
+ <div class="cw-sec"><small>${all.length?`${ui.off+1}–${Math.min(ui.off+PAGE,all.length)} de ${all.length}`:'Nenhum resultado'}</small></div>
+ <ul class="cw-list">${page.map(row).join('')}</ul>
+ <div class="cw-pager">${ui.off>0?btn('Anteriores','cwprev'):''}${ui.off+PAGE<all.length?btn('Mais','cwmore'):''}</div>
+ <small class="cw-note">Fonte: Leaguepedia (CC BY-SA)${upd?' · coleta de '+fmtDay(upd):''}. "Empregado" vem do último vínculo registrado; sem registro a situação é desconhecida, nunca livre. Salários reais não são importados. Contratar profissionais reais depende de proposta e negociação com o clube (próxima etapa).</small></section>`;
+}
+function profile(id){
+ const N=S(),p=N&&N.byId(id);if(!p)return;const a=N.attributes(p);
+ $('modal').innerHTML=`<div class="row"><h2>${h(p.nick)}</h2><span class="spacer"></span>${btn('Fechar','close')}</div>
+ <p>${p.name?h(p.name)+' · ':''}${h(roles(p))} · ${h(p.region||'')}</p>
+ <p><span class="cw-st ${p.status.toLowerCase()}">${h(stLabel(p))}</span>${p.team?' · '+h(p.team):''}</p>
+ <h3>Atributos simulados <small>(confiança ${h(a.confidence)})</small></h3>
+ <div class="cw-bars">${Object.entries(N.ATTR).map(([k,l])=>`<div><span>${h(l)}</span><i style="--v:${a.values[k]}%"></i><b>${a.values[k]}</b></div>`).join('')}</div>
+ <small class="cw-note">Estimativa do jogo a partir de ${a.years} anos documentados em ${a.clubs} equipe(s). Não é avaliação real da pessoa.</small>
+ <h3>Histórico documentado</h3><ul class="cw-hist">${(p.history||[]).slice().reverse().map(x=>`<li><b>${h(x.team)}</b> · ${h(N.ROLES[x.role]||x.role)} · ${fmtDay(x.from)} a ${x.to?fmtDay(x.to):'atual (não verificado)'}${x.inferred?' · <em>fim inferido</em>':''}</li>`).join('')}</ul>
+ ${p.source?.url?`<small><a href="${h(p.source.url)}" target="_blank" rel="noopener noreferrer">${h(p.source.name||'Fonte')}</a> · CC BY-SA 3.0 · registro de ${fmtDay(p.source.published)}</small>`:''}`;
+ if(!$('modal').open)$('modal').showModal();
+}
+V.crew=function(){
+ const N=S(),q=E.staffInfo?E.staffInfo(s):null,list=N?N.people():[];
+ return `<div class="cw">
+ <section class="cw-stage"><div class="cw-title"><span class="cw-eyebrow">Treinadores, analistas e gestão</span><h1>Comissão técnica</h1></div>
+  <div class="cw-kvs"><div><small>Contratados</small><b>${q?Object.keys(q.hired).length:0}/${E.staffRoles?Object.keys(E.staffRoles).length:0}</b></div><div><small>Folha da comissão</small><b>${money(q?.weekly||0)}</b></div><div><small>Base real</small><b>${list.length}</b></div><div><small>Empregados na base</small><b>${list.filter(p=>p.status==='EMPREGADO').length}</b></div></div></section>
+ <div class="cw-body"><div class="cw-main">${compare()}${base()}</div><div class="cw-side">${game()}</div></div></div>`;
+};
+const read=()=>{ui.q=$('cwQ')?.value||'';ui.role=$('cwRole')?.value||'';ui.status=$('cwStatus')?.value||'';ui.team=$('cwTeam')?.value||'';ui.off=0};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!/^cw/.test(b.dataset.a))return;e.stopImmediatePropagation();const a=b.dataset.a,id=b.dataset.id;
+ if(a==='cwgo')read();else if(a==='cwmore')ui.off+=PAGE;else if(a==='cwprev')ui.off=Math.max(0,ui.off-PAGE);
+ else if(a==='cwprof')return profile(id);
+ else if(a==='cwcmp'){const i=ui.cmp.indexOf(id);if(i>=0)ui.cmp.splice(i,1);else{if(ui.cmp.length>=3)return toast('Compare até 3 pessoas.');ui.cmp.push(id)}}
+ else if(a==='cwclr')ui.cmp=[];
+ render();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target?.id==='cwQ'){read();render()}});
+})();

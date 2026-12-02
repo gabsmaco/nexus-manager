@@ -4,6 +4,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **Uma só entrada de partida**: menu, barra superior, Central, campus e atalhos levam ao fluxo único; o Draft Lab legado saiu do menu (código mantido); modo rápido no pré-jogo (draft automático e simular sem assistir).
+
+### Corrigido
+- **CI remoto vermelho** (regression): determinism.test.mjs gerava um diff de ~10 GB nos casos negativos e derrubava o runner; agora aponta só o primeiro caminho divergente (pico 227 MB). Heap do Node limitado a 1,5 GB no CI.
+- **CI remoto vermelho** (live-demo) e bug real à noite: a camada de iluminação do campus engolia os cliques nos prédios a partir das 17h (runner em UTC).
 - **Menu lateral v2**: ícones de linha próprios, estado ativo refinado, selo de mensagens dourado e botão Recolher (trilho de 76 px só com ícones, preferência local). A dedicatória virou um cartão dourado e, com o menu recolhido, um brasão D.
 - **Mapa da DOM Arena mais legível**: rótulos de rotas, Barão, Dragão, selvas e bases fora das rotas; plataformas das bases; legenda abaixo do mapa. Narração com "na selva" e "na base".
 - FEATURE-COMPARISON: benchmark atualizado (myriftmanager.com como concorrente direto; anunciado × observado × testado).

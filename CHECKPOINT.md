@@ -174,3 +174,10 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Menu lateral v2 recolhível (pedido do consolidado 7351696806).
 - Testes: regressão 18/18; build; Live Demo 23/23.
 - Próximo: Arena UT offline reutilizando o fluxo único (adaptador de cartas → escalação do motor, sem alterar a carreira); persistir o estado do fluxo.
+
+## Ciclo 24 — 2026-12-02
+- CI remoto: causa raiz dos dois jobs vermelhos corrigida (5d57c79, 8d16cc6); run de 8d16cc6 verde.
+- Pacote local DOM-Review-2026-12-02 lido (auditoria.md, draft-legado, draft-iniciais, índice de quadros); achado P1 confirmado e corrigido: entradas de partida unificadas (ad42a7f).
+- Revisões P2 de dados (GRID, Oracle's Elixir, chaincc, etc.) e de redesign por tela registradas para ciclos seguintes; nada baixado nem integrado.
+- Testes: regressão 18/18; build; Live Demo 24/24.
+- Próximo: terreno da Arena (rio curvo, caminhos de selva, obstáculos); persistir o estado do fluxo; Arena UT offline.

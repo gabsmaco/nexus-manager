@@ -9,7 +9,7 @@ import {nextBatch,quoted} from './roster-sync-lib.mjs';
 import {toEvent,buildPeople,emptyStaff,toStaffScript,fromStaffScript} from './staff-sync-lib.mjs';
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d};
 const ref=arg('ref','2026'),write=process.argv.includes('--write');
-const API='https://lol.fandom.com/api.php',DELAY=12000,LIMIT=100,MAX_PAGES=4;
+const API='https://lol.fandom.com/api.php',DELAY=12000,LIMIT=100,MAX_PAGES=10;
 const UA='NEXUS-Manager/0.4.2 (https://github.com/gabsmaco/nexus-manager; staff research)';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function cargo(tables,fields,where,order){
@@ -36,8 +36,10 @@ if(!data.meta.teams.length){
  if(!data.meta.teams.length)throw new Error('Nenhum time encontrado; nada foi gravado.');
 }
 const {batch,restart}=nextBatch(data.meta.teams,data.meta.attempted,5);
-// One query per staff role pattern (no OR); rows are merged by RosterChangeId below.
-const rows=[];for(const pat of ['%Coach%','%Analyst%','%Manager%'])rows.push(...await cargo('RosterChanges','Player,Date_Sort,Direction,Team,Roles,RosterChangeId',`Team IN (${batch.map(quoted).join(',')}) AND Roles LIKE ${quoted(pat)}`,'Date_Sort,RosterChangeId'));
+// Roles is a list field: a LIKE on it raised a Cargo exception (request 2). Query one team at a time since --since
+// without a role filter; toEvent() keeps staff roles only.
+const since=arg('since','2020-01-01');
+const rows=[];for(const t of batch)rows.push(...await cargo('RosterChanges','Player,Date_Sort,Direction,Team,Roles,RosterChangeId',`Team=${quoted(t)} AND Date_Sort >= ${quoted(since)}`,'Date_Sort,RosterChangeId'));
 let added=0;for(const ev of rows.map(toEvent).filter(Boolean)){if(!data.meta.events[ev.id])added++;data.meta.events[ev.id]=ev}
 data.people=buildPeople(data.meta.events,data.reviewed);
 data.meta.attempted=restart?batch:[...data.meta.attempted,...batch];data.updatedAt=stamp;

@@ -127,3 +127,9 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Sem revisões novas. Avisos da comissão na Inbox via E.inboxSources (ids estáveis, sincronização só com comissão ativa para manter neutralidade).
 - Testes: regressão 17/17; build; Live Demo headless 18/18.
 - Próximo: analista com efeito verificável (relatório de tendências do adversário usado pelo planejador de draft) ou histórico fora do save principal.
+
+## Ciclo 15 — 2026-12-02
+- Sem revisões novas. Analista: rodadas extras de draft não deram ganho (28/48 vs 29/48); não implementado.
+- Mercado realista fase 1: transfer-talks.js + ui-talks.js (+css), passo na Live Demo, teste no CI.
+- Testes: regressão 18/18; build; Live Demo headless 19/19.
+- Próximo: cláusulas (buyout) e empréstimos; IA vs IA usando as mesmas regras.

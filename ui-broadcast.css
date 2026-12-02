@@ -91,3 +91,14 @@
 .da-mode{margin-left:14px;font-size:11px;letter-spacing:1px;padding:4px 10px;border-radius:12px;background:#0b1a13;border:1px solid #2f5a46;color:#b9cbc1;align-self:center}
 .da-mode.live{color:#ff8a8a;border-color:#ff8a8a66}
 .mf-post h2{margin:4px 0}
+
+/* Pre-game in the pilot language: condensed caps, gold primary, angled buttons */
+.mf-steps li{border-radius:3px;font:700 12px var(--dm-cond,system-ui);letter-spacing:1.5px;text-transform:uppercase;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);padding:6px 16px}
+.mf-steps li.on{background:linear-gradient(180deg,#ffe08a,#e2b13f);border-color:#e2b13f;color:#1d1503}
+.bd-start h2{font:900 34px/1 var(--dm-cond,system-ui);letter-spacing:3px;text-transform:uppercase}
+.bd-start .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px;margin:6px auto 0}
+.bd-start .actions button{height:50px;border:0;border-radius:3px;font:800 15px var(--dm-cond,system-ui);letter-spacing:2.5px;text-transform:uppercase;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
+.bd-start [data-a=pbstart][data-id=blue]{background:linear-gradient(180deg,#5fb0ff,#2f7fd6);color:#04111f}
+.bd-start [data-a=pbstart][data-id=red]{background:linear-gradient(180deg,#ff7d89,#d8505c);color:#1f0407}
+.bd-start [data-a=pbquick]{grid-column:1/-1;height:42px!important;background:#13261c;color:#d9e6de;font-size:13px!important}
+.bd-tname{font-family:var(--dm-cond,system-ui);letter-spacing:2px}

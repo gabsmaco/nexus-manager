@@ -39,18 +39,23 @@
    return `<button class="nav dm-nav ${on?'active':''}" data-a="go" data-id="${h(id)}" title="${h(label(id))} — ${h(HINT[id]||'')} (tecla ${n<10?n:'—'})" aria-label="${h(label(id))}" ${on?'aria-current="page"':''}><i aria-hidden="true">${glyph(id)}</i><span>${h(label(id))}</span>${id==='inbox'&&E.inboxUnread&&E.inboxUnread(s)?`<b class="dm-badge">${E.inboxUnread(s)}</b>`:''}${n<10?`<kbd>${n}</kbd>`:''}</button>`}).join('')}</div>`).join('');
  }
 
+ // Top bar v3: the club leads (crest + name), then season stats in condensed caps, cash, and one gold PLAY action
+ // that opens the unified match flow.
  function context(){
   try{
    const info=E.seasonInfo(s),op=info.finished?null:E.next(s),date=E.gameDate?E.gameDate(s):null;
    const when=date?date.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.',''):'Dia '+s.day;
-   const phase=info.finished?'Temporada encerrada':info.phase==='playoffs'?'Playoffs':`Rodada ${info.round}/${info.total}`;
-   const match=op?`<div class="dm-next"><span class="dm-k">Próxima partida</span><div class="dm-vs">${logo(s.team)}<b>${team(s.team)}</b><em>vs</em><b>${team(op.id)}</b>${logo(op.id)}</div></div>`
-    :`<div class="dm-next"><span class="dm-k">Calendário</span><div class="dm-vs"><b>${info.finished?'Inicie a próxima temporada':'Sem partida marcada'}</b></div></div>`;
-   const go=info.finished?btn('Nova temporada','go','league','primary dm-cta'):btn('Avançar para a partida','go','draft','primary dm-cta');
-   return `<div class="dm-date"><span class="dm-k">${h(phase)}</span><b>${h(when)}</b></div>${match}${go}`;
+   const st=info.standings||[],pos=st.findIndex(x=>x.id===s.team)+1;
+   const ini=String(team(s.team)).replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+   const crest=logo(s.team)||`<span class="dm-crest">${h(ini)}</span>`;
+   const m=Number(s.money)||0,cash=s.sandbox?'∞':Math.abs(m)>=1e6?'R$ '+(m/1e6).toFixed(2).replace('.',',')+' mi':'R$ '+Math.round(m/1e3)+' mil';
+   const phase=info.finished?'Encerrada':info.phase==='playoffs'?'Playoffs':`${info.round}/${info.total}`;
+   const go=info.finished?btn('Nova temporada','go','league','dm-cta'):btn('▷  Jogar','go','pickban','dm-cta');
+   return `<div class="dm-club">${crest}<div><b>${team(s.team)}</b><small>${h(info.region||'')}${pos?' · '+pos+'º':''} · ${h(when)}</small></div></div>
+    <div class="dm-stats"><span><em>Temporada</em><b>${info.number}</b></span><span><em>Rodada</em><b>${h(phase)}</b></span>${op?`<span class="dm-op"><em>Próximo</em><b>${team(op.id)}</b></span>`:''}</div>
+    <div class="dm-cash"><em>Caixa</em><b>${cash}</b></div>${go}`;
   }catch(e){return ''}
  }
-
  function shell(){
   const top=document.querySelector('.topbar');if(!top)return;
   if(!top.dataset.dm){top.dataset.dm='1';

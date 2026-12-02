@@ -273,11 +273,11 @@ async function ultimateTeam(){
  });
 }
 async function careerHome(){
- await feature('Central: titulares, calendário, classificação e perfil',async()=>{
+ await feature('Central: próxima partida, titulares, agenda, classificação e perfil',async()=>{
   await nav('home');
   await page.evaluate(()=>{E.autoLine(s);render()});
   if(await page.locator('.hm-xi .hm-p[data-a="profile"]').count()!==5)return false;
-  if(!await page.locator('.hm-banner .hm-kpis').count()||!await page.locator('.hm-tab li').count())return false;
+  if(!await page.locator('.hm-next .hm-play').count()||!await page.locator('.hm-chem').count()||!await page.locator('.hm-tab li.me').count()||!await page.locator('.hm-rounds li.next').count())return false;
   await click('.hm-xi .hm-p[data-a="profile"]');
   const ok=await page.locator('dialog#modal[open]').count()===1;
   if(ok)await click('dialog#modal [data-a="close"]');
@@ -288,14 +288,14 @@ async function matchEntries(){
  await feature('Partida: todos os pontos de entrada levam ao fluxo único',async()=>{
   // Central, top bar, menu, keyboard shortcut and the campus card: none may open the legacy Draft Lab.
   const land=async()=>{await pace(250);return await game(()=>page)};const seen=[];
-  await nav('home');if(await page.locator('.hm-cta [data-id="draft"]').count()){await click('.hm-cta [data-id="draft"]');seen.push(await land())}
-  await nav('home');if(await page.locator('.dm-cta[data-id="draft"]').count()){await click('.dm-cta[data-id="draft"]');seen.push(await land())}
+  await nav('home');await click('.hm-play');seen.push(await land());
+  await nav('home');await click('.dm-cta');seen.push(await land());
   await nav('home');await click('#nav [data-a="go"][data-id="pickban"]');seen.push(await land());
   await nav('home');const k=await page.evaluate(()=>DomShell.order().flatMap(([,x])=>x).indexOf('pickban')+1);if(k>0&&k<10){await page.keyboard.press(String(k));seen.push(await land())}
   await nav('complex');await click('.cx-card[data-id="pickban"]');seen.push(await land());
   const legacyInMenu=await page.locator('#nav [data-id="draft"]').count();
   await status('entradas: '+seen.join(', '));
-  return seen.length>=4&&seen.every(p=>p==='pickban')&&legacyInMenu===0;
+  return seen.length>=5&&seen.every(p=>p==='pickban')&&legacyInMenu===0;
  });
 }
 async function sidebar(){

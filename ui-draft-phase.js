@@ -140,6 +140,7 @@
    const i=E.phaseInfo(s);if(!i||!i.done){toast('Conclua o draft antes de iniciar a partida.');render();return}
    busy=true;try{const h0=s.history.length,res=E.simulate(s);if(res?.error)toast(res.error);else if(s.history.length>h0){save(); /* no result toast: the score is revealed by the match itself */const r=window.NexusArena?.latest?.();
      if(r&&window.NEXUS_VIEWS.arena){flow={key:window.NexusArena.key(r),stage:a==='pbquick'?'post':'live'};if(a==='pbarena')window.NexusArena.live()}}}finally{busy=false}
+   if(a==='pbquick'&&flow&&page!=='pickban'){go('pickban');return} // quick play from the Central shows the post-game
    render();return}
   if(a==='mfpost'){if(flow){flow.stage='post';window.NexusArena?.stop()}render();return}
   if(a==='mfreplay'){if(flow){flow.stage='live';window.NexusArena.live()}render();return}

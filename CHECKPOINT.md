@@ -2,7 +2,16 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 34 termina no commit de documentação após 390fc7e); árvore limpa.
+- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 35 termina no commit de documentação após c1c16c8); árvore limpa.
+- **Ciclo 35:**
+  - **Mensagens V4** (c1c16c8): palco com não lidas, decisões pendentes, promessas e total; painéis na paleta noturna; mesmos controles.
+  - ui-perf inbox, clássico → V4, 5 execuções: utilizável 645 → 667 ms, heap 14,6 → 14,7 MB. Uma primeira leitura de 3 execuções (+23%) foi investigada e era ruído.
+  - Testes: regressão 20/20, build, Live Demo `--ci` 24/24.
+  - **Próximo:**
+    1. Complexo V4.
+    2. Depois Temporada, Draft/Arena, Patrocínios e UT.
+    3. Nova carreira 2027.
+    4. No benchmark, usar 5 execuções sempre que a variação passar de 10%.
 - **Ciclo 34:**
   - **Mercado V4** (25fac0e): `ui-market.js`/`ui-market.css`, com os mesmos controles.
     - Coluna lateral com o **Radar CBLOL 2027** (dados reais rotulados como não verificados, com link da fonte, sem efeito na carreira) e as movimentações fictícias das equipes IA.

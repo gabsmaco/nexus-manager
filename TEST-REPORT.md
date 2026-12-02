@@ -35,6 +35,10 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 21:30: Mensagens V4.
+  - Capturas a 1366 e 390 sem estouro. O passo da Live Demo confere que o contador de não lidas do palco bate com o motor.
+  - ui-perf inbox, 5 execuções: 645 → 667 ms e heap 14,6 → 14,7 MB. Uma leitura inicial de 3 execuções (+23%) foi ruído.
+  - Regressão 20/20 e Live Demo `--ci` 24/24.
 - 2026-12-02 21:18: Mercado V4 e lazy-load de retratos.
   - Capturas a 1366 e 390 sem estouro; busca por "loud" retorna 23 linhas; radar com 10 entradas rotuladas.
   - ui-perf market (mediana de 3):

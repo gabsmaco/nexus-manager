@@ -7,8 +7,9 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
   - **Shell V4** (62acb9a): navegação horizontal fixa sob a barra superior, com os mesmos botões `#nav`; "Compactar" deixa só os ícones; dedicatória ao DOM no rodapé. ui-perf da Central: utilizável 891 ms, heap 12,5 MB, interação 39,3 ms, essenciais 637,5 KB gzip.
   - **Pré-jogo V4** (2f72a68): palco noturno, duelo de escudos e cartões de lane.
   - Testes: regressão 19/19, build, Live Demo `--ci` 24/24 (após cada etapa), capturas a 1366 e 390 sem estouro.
+  - **Coletor de elencos CBLOL** (bc5351d, 547368f): `tools/sync-rosters.mjs` (Node) com a biblioteca pura `tools/roster-sync-lib.mjs` e `tests/roster-sync.test.mjs`. Workflow `rosters-cblol.yml`: cada commit que altera `roster-request.json` na branch experimental pede **um** lote. O disparo manual só funciona quando o workflow estiver na main. Tudo entra como NÃO VERIFICADO; promoção só por revisão com o anúncio oficial. Pedido 1 enviado em 547368f; conferir o resultado do run e o `roster-data.js` gerado pelo bot.
   - **Próximo:**
-    1. Coleta incremental CBLOL 2027 no CI para a base de elencos.
+    1. Revisar o lote coletado; novos pedidos para os times seguintes, um por vez.
     2. V4 nas telas de Elenco e Mercado, estudando as referências 07, 09–13 e 15–20 por módulo.
     3. Medir o RSS do navegador, lacuna registrada.
 - Últimos comentários tratados: CHATGPT-REVIEW 7356587060 (**direção V4 APROVADA** pelo responsável; desempenho obrigatório) e 7356655205 (save de teste descartável; elencos 2027 confirmados).

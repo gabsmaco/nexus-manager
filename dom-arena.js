@@ -19,6 +19,7 @@
  /* ---------- Map geometry (normalized 0..1, blue base bottom-left) ---------- */
  const LANES={top:[[.11,.82],[.11,.11],[.82,.11]],mid:[[.17,.83],[.83,.17]],bot:[[.18,.89],[.89,.89],[.89,.18]]};
  const ANCHOR={riverTop:[.31,.30],riverBot:[.69,.70],blueJungle:[.33,.67],redJungle:[.67,.33],blueBase:[.085,.915],redBase:[.915,.085]};
+ const IN_ZONE=z=>(/^(selva|base)/.test(z)?'na ':'no ')+z;
  const ZONE_NAME={top:'topo',mid:'meio',bot:'bot',riverTop:'rio do Barão',riverBot:'rio do Dragão',blueJungle:'selva azul',redJungle:'selva vermelha',blueBase:'base azul',redBase:'base vermelha'};
  const TOWER_U=[.40,.27,.15],INHIB_U=.085;
  function lanePoint(z,u){const p=LANES[z];const seg=[];let L=0;for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(d);L+=d}
@@ -83,7 +84,7 @@
    const help=e.assists.length?' com '+e.assists.map(j=>nameOf(e.side,j)).join(', '):'';
    const first=M.events.filter(x=>x.type==='kill'&&x.t<=e.t).length===1;
    const zone=ZONE_NAME[e.zone]||e.zone;
-   say(e.t,first?`PRIMEIRO SANGUE! ${killer} (${champ}) abate ${victim} no ${zone}${help}.`:pick([`${killer} encontra ${victim} no ${zone} e não perdoa${help}.`,`${champ} de ${killer} derruba ${victim}${help}!`,`Abate para o ${sideName(e.side)}: ${killer} elimina ${victim} no ${zone}.`],e.t+e.victim),first?'big':'');
+   say(e.t,first?`PRIMEIRO SANGUE! ${killer} (${champ}) abate ${victim} ${IN_ZONE(zone)}${help}.`:pick([`${killer} encontra ${victim} ${IN_ZONE(zone)} e não perdoa${help}.`,`${champ} de ${killer} derruba ${victim}${help}!`,`Abate para o ${sideName(e.side)}: ${killer} elimina ${victim} ${IN_ZONE(zone)}.`],e.t+e.victim),first?'big':'');
    const A=playerState(e.side,e.killer,e.t),V=playerState(1-e.side,e.victim,e.t-0.01);
    fx.push({type:'kill',t:e.t,ax:A.x,ay:A.y,x:V.x,y:V.y,side:e.side});
    for(const j of e.assists){const S=playerState(e.side,j,e.t);fx.push({type:'assist',t:e.t,ax:S.x,ay:S.y,x:V.x,y:V.y,side:e.side})}
@@ -92,7 +93,7 @@
    const same=M.lastKill.filter(k=>k.side===e.side&&k.killer===e.killer).length;
    if(same>=2)banner(e.t,['','','ABATE DUPLO','ABATE TRIPLO','ABATE QUÁDRUPLO','PENTAKILL'][Math.min(5,same)]+' · '+killer,e.side);
    const recent=M.lastKill.length;
-   if(recent===3){banner(e.t,'TEAMFIGHT',null);say(e.t,`TEAMFIGHT no ${zone}! As duas equipes se jogam na luta.`,'big');M.focus={x:V.x,y:V.y,until:e.t+14}}
+   if(recent===3){banner(e.t,'TEAMFIGHT',null);say(e.t,`TEAMFIGHT ${IN_ZONE(zone)}! As duas equipes se jogam na luta.`,'big');M.focus={x:V.x,y:V.y,until:e.t+14}}
    const deadAll=[0,1,2,3,4].every(j=>deadAt(1-e.side,j,e.t+0.01));
    if(deadAll){banner(e.t,'ACE · '+sideName(e.side).toUpperCase(),e.side);say(e.t,`ACE! O ${sideName(e.side)} limpou o time adversário.`,'big')}
    blip(e.side?330:440,.07);
@@ -103,7 +104,7 @@
    else if(/^Dragão/.test(tx)){say(e.t,`Dragão para o ${sideName(side)}.`);pit('riverBot',e.t,'#ff9a4a')}
    else if(/^Barão/.test(tx)){banner(e.t,'BARÃO NASHOR',side);say(e.t,`BARÃO NASHOR com o ${sideName(side)}! Hora de empurrar as rotas.`,'big');pit('riverTop',e.t,'#a06bff')}
    else if(/^Arauto/.test(tx)){say(e.t,`Arauto do Vale garantido pelo ${sideName(side)}.`);pit('riverTop',e.t,'#7ad7ff')}
-   else if(/^Gank (\w+)/.test(tx)){const lane=tx.match(/^Gank (\w+)/)[1];say(e.t,`${nameOf(side??0,1)} aparece para o gank no ${ZONE_NAME[lane]||lane}!`)}
+   else if(/^Gank (\w+)/.test(tx)){const lane=tx.match(/^Gank (\w+)/)[1];say(e.t,`${nameOf(side??0,1)} aparece para o gank ${IN_ZONE(ZONE_NAME[lane]||lane)}!`)}
    else if(/^Invasão/.test(tx))say(e.t,`${nameOf(side??0,1)} invade a selva inimiga.`);
    else if(/^Torre do Nexus/.test(tx))say(e.t,`Torre do Nexus caiu! O ${sideName(side)} está na porta da base.`,'big');
    else if(/^Inibidor restaurado/.test(tx))say(e.t,tx+'.');
@@ -136,13 +137,20 @@
    if(inLane||Math.hypot(x-S*.085,y-S*.915)<S*.13||Math.hypot(x-S*.915,y-S*.085)<S*.13)continue;
    g.fillStyle=`rgba(${20+r()*25|0},${70+r()*50|0},${45+r()*25|0},${.35+r()*.35})`;g.beginPath();g.arc(x,y,S*(.006+r()*.012),0,7);g.fill()}
   // river
-  g.strokeStyle='rgba(60,170,190,.35)';g.lineWidth=S*.07;g.lineCap='round';g.beginPath();g.moveTo(S*.06,S*.06);g.quadraticCurveTo(S*.48,S*.52,S*.94,S*.94);g.stroke();
+  g.strokeStyle='rgba(60,170,190,.28)';g.lineWidth=S*.055;g.lineCap='round';g.beginPath();g.moveTo(S*.06,S*.06);g.quadraticCurveTo(S*.48,S*.52,S*.94,S*.94);g.stroke();
   g.strokeStyle='rgba(120,220,230,.18)';g.lineWidth=S*.025;g.stroke();
   // lanes
-  for(const p of Object.values(LANES)){g.beginPath();g.moveTo(p[0][0]*S,p[0][1]*S);for(const q of p.slice(1))g.lineTo(q[0]*S,q[1]*S);g.strokeStyle='rgba(190,170,120,.20)';g.lineWidth=S*.055;g.lineJoin='round';g.stroke();g.strokeStyle='rgba(230,215,170,.10)';g.lineWidth=S*.02;g.stroke()}
+  for(const p of Object.values(LANES)){g.beginPath();g.moveTo(p[0][0]*S,p[0][1]*S);for(const q of p.slice(1))g.lineTo(q[0]*S,q[1]*S);g.strokeStyle='rgba(200,180,125,.30)';g.lineWidth=S*.055;g.lineJoin='round';g.stroke();g.strokeStyle='rgba(230,215,170,.10)';g.lineWidth=S*.02;g.stroke()}
   // pits and bases
   for(const [z,col] of [['riverTop','rgba(160,107,255,.35)'],['riverBot','rgba(255,154,74,.35)']]){const p=ANCHOR[z];g.fillStyle=col;g.beginPath();g.arc(p[0]*S,p[1]*S,S*.035,0,7);g.fill()}
   for(const [i,p] of [[0,ANCHOR.blueBase],[1,ANCHOR.redBase]]){const gr=g.createRadialGradient(p[0]*S,p[1]*S,0,p[0]*S,p[1]*S,S*.13);gr.addColorStop(0,i?'rgba(255,93,108,.35)':'rgba(74,163,255,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(p[0]*S,p[1]*S,S*.13,0,7);g.fill()}
+  for(const [i,p] of [[0,ANCHOR.blueBase],[1,ANCHOR.redBase]]){g.fillStyle='rgba(8,20,14,.75)';g.strokeStyle=i?'rgba(255,93,108,.7)':'rgba(74,163,255,.7)';g.lineWidth=Math.max(1.5,S*.003);g.beginPath();g.arc(p[0]*S,p[1]*S,S*.075,0,7);g.fill();g.stroke()}
+  const label=(t,x,y,col,size=.024)=>{g.font=`800 ${Math.round(S*size)}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=Math.max(2,S*.006);g.strokeStyle='rgba(3,10,7,.85)';g.strokeText(t,x*S,y*S);g.fillStyle=col;g.fillText(t,x*S,y*S)};
+  const lane='rgba(240,228,190,.85)';
+  label('TOPO',.21,.2,lane);label('MEIO',.43,.67,lane);label('INFERIOR',.79,.8,lane);
+  label('BARÃO',ANCHOR.riverTop[0],ANCHOR.riverTop[1]-.055,'rgba(196,160,255,.95)',.022);label('DRAGÃO',ANCHOR.riverBot[0],ANCHOR.riverBot[1]+.055,'rgba(255,184,120,.95)',.022);
+  label('selva',.24,.55,'rgba(150,200,170,.6)',.018);label('selva',.76,.45,'rgba(150,200,170,.6)',.018);label('selva',.55,.24,'rgba(150,200,170,.6)',.018);label('selva',.45,.79,'rgba(150,200,170,.6)',.018);
+  label('BASE AZUL',.13,.985,'rgba(140,195,255,.95)',.02);label('BASE VERMELHA',.85,.018,'rgba(255,150,160,.95)',.02);
   return c;
  }
  // Character: original simplified figure (shadow, legs, team-colored body, role weapon) with the champion
@@ -308,6 +316,7 @@
    <div class="da-score" id="domArenaScore"></div>
    <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
    <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"> ${btn('Câmera de destaque','dahl')} ${btn('Som','dasound')} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):btn('Nova partida','go','pickban')}</div>
+   <ul class="da-legend" aria-label="Legenda do mapa"><li><i class="b"></i>Seu time (azul)</li><li><i class="r"></i>Adversário (vermelho)</li><li><b>▲</b>Torre</li><li><b>○</b>Inibidor</li><li><b>◆</b>Nexus</li><li><i class="baron"></i>Barão</li><li><i class="drag"></i>Dragão</li><li>Personagem = campeão com o retrato; caído = morto até renascer</li><li>Cinza = estrutura destruída</li></ul>
    <div class="da-feed" id="domArenaFeed"></div>
    <small class="da-legal">Retratos de campeões: Riot Games Data Dragon, conforme a política de conteúdo de fãs de League of Legends. DOM Esports Manager não é endossado pela Riot Games. Trajetórias entre zonas são interpoladas; posições por minuto e eventos vêm do motor. Fotos de jogadores: acervo autorizado do projeto.</small></section>`;
  }

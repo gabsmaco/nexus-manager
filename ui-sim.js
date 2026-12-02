@@ -22,6 +22,15 @@
  }
  function start(id){if(run)return;const label=MODES.find(m=>m[0]===id)[1];run={st:E.advanceStepper(s,planOf(id),Math.random),label,n:0};render();setTimeout(loop,0)}
 
+ function staffPanel(){
+  if(!E.staffInfo)return '';
+  const q=E.staffInfo(s),fmt=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
+  const hired=Object.keys(E.staffRoles).map(r=>{const m=q.hired[r];return m?`<li class="sm-st on"><div><b>${h(m.name)} <small class="sm-tag">fictício</small></b><span>${h(m.label)} · nível ${m.skill} · ${fmt(m.weekly)}/sem · até o dia ${m.until}</span><em>${h(m.effect)}</em></div>${btn('Dispensar','smfire',r,'ghost')}</li>`:`<li class="sm-st"><div><b>${h(E.staffRoles[r])}</b><span>Vaga aberta</span></div></li>`}).join('');
+  const market=q.market.map(m=>`<li class="sm-st"><div><b>${h(m.name)} <small class="sm-tag">fictício</small></b><span>${h(m.label)} · nível ${m.skill} · ${fmt(m.weekly)}/sem · luvas ${fmt(m.fee)}</span><em>${h(m.effect)}</em></div>${btn('Contratar','smhire',m.id,q.hired[m.role]?'ghost':'primary')}</li>`).join('');
+  return `<section class="panel sm-card" id="staffPanel"><div class="eyebrow">Comissão técnica</div><h3>Contratados · ${fmt(q.weekly)} por semana</h3><ul class="sm-staff">${hired}</ul>
+   <div class="eyebrow" style="margin-top:10px">Disponíveis até o dia ${q.nextRefresh}</div><ul class="sm-staff">${market||'<li class="muted">Nenhum candidato neste período.</li>'}</ul>
+   <p class="muted sm-hint">Profissionais fictícios gerados pelo jogo. Contrato de 180 dias, luvas de 2 semanas, rescisão de 4 semanas; com 2 semanas de salário atrasado, o profissional sai.</p></section>`;
+ }
  views.staff=function(){
   const q=E.migrateDelegation(s),f=E.staffFocus(s),seg=(area)=>['manual','staff'].map(m=>`<button class="sm-seg ${q.areas[area]===m?'on':''}" data-a="smdel" data-id="${area}|${m}">${m==='manual'?'Eu decido':'Comissão técnica'}</button>`).join('');
   const stops=Object.entries(E.delegationStops).filter(([k])=>k!=='error').map(([k,v])=>`<label class="sm-chk"><input type="checkbox" data-a="smstop" data-id="${k}" ${q.stopOn[k]?'checked':''}> ${h(v)}</label>`).join('');
@@ -38,7 +47,7 @@
     <div id="smRun">${run?progressBar():''}</div>
     <div class="eyebrow" style="margin-top:14px">Parar quando houver</div><div class="sm-stops">${stops}</div>
     <p class="muted sm-hint">Cada partida é jogada de verdade pelo motor (sem pular datas). Progresso salvo a cada 5 partidas.</p></section>
-   ${sum}</div>`;
+   ${staffPanel()}${sum}</div>`;
  };
 
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
@@ -46,6 +55,7 @@
   if(a==='smdel'){const [area,m]=id.split('|');E.delegate(s,area,m);save();render()}
   else if(a==='smstop'){E.setStop(s,id,b.checked);save()}
   else if(a==='smgo')start(id);
+  else if(a==='smhire'||a==='smfire'){const err=a==='smhire'?E.hireStaff(s,id):E.fireStaff(s,id);toast(err||(a==='smhire'?'Profissional contratado':'Profissional dispensado'));if(!err)save();render()}
   else if(a==='smcancel'&&run){run.st.cancel();last=run.st.state();last.label=run.label;run=null;save();paint();render()}
  },true);
  // Global progress chip so a long run stays visible on any screen.

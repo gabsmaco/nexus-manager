@@ -221,6 +221,18 @@ async function complex(){
   return ok1&&await game(()=>page==='roster');
  });
 }
+async function staffHire(){
+ await feature('Comissão técnica: contratar e dispensar um profissional fictício',async()=>{
+  await nav('staff');
+  await page.evaluate(()=>{s.money=Math.max(s.money,5e6);render()});
+  const m0=await game(()=>s.money);
+  await click('#staffPanel [data-a="smhire"]');
+  const hired=await game(()=>Object.keys(E.staffInfo(s).hired)[0]);
+  if(!hired||await game(()=>s.money)>=m0)return false;
+  await click('#staffPanel [data-a="smfire"]');
+  return await game(()=>Object.keys(E.staffInfo(s).hired).length)===0;
+ });
+}
 async function storage(){
  await feature('Armazenamento: cópia de segurança e restauração',async()=>{
   await nav('settings');
@@ -373,6 +385,7 @@ async function cycle(){
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
  await inboxChoice();
  await simulation();
+ await staffHire();
  await storage();
  await saveReport();
 }

@@ -21,5 +21,11 @@
 #smGlobal{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;background:#0b1a13f2;border:1px solid #d2fb7655;border-radius:22px;padding:7px 8px 7px 14px;font-size:12.5px;color:#eaf3ee;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px #0008}
 #smGlobal[hidden]{display:none}
 #smGlobal button{padding:4px 10px;font-size:12px;border-radius:14px}
+.sm-staff{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.sm-st{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border:1px solid #1f3a2c;border-radius:9px;background:#0b1a13}
+.sm-st.on{border-color:#d2fb7666}
+.sm-st div{display:grid;gap:2px}.sm-st span{font-size:12px;color:#9fb5a8}.sm-st em{font-size:12px;color:#d2fb76;font-style:normal}
+.sm-st button{padding:5px 10px;font-size:12px;white-space:nowrap}
+.sm-tag{font-size:9.5px;color:#e7c46d;border:1px solid #e7c46d55;border-radius:6px;padding:0 4px}
 @media (max-width:560px){.sm-modes{grid-template-columns:repeat(2,1fr)}.sm-stops{grid-template-columns:1fr}.sm-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.sm-bar i{transition:none}}

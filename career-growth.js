@@ -85,6 +85,7 @@
     rate*=cap((pot-now)/6,0,1);                             // slows down near the ceiling
     if(s.training==="mechanics")rate*=1.25;
     rate*=starters.has(id)?1.2:.6;                          // playing time matters
+    if(E.devBoost)rate*=E.devBoost(s,id);                   // hired development coach (staff.js); 1 when none
    }
    const benchWeeks=starters.has(id)?0:fin(q.bench[id])+1;q.bench[id]=benchWeeks;
    const rust=benchWeeks>3?-.1:0;                           // long bench spells cost sharpness

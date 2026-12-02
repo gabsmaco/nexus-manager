@@ -11,7 +11,7 @@ function load(){
  // Trap: count every Math.random call made inside the game context, with its call site.
  vm.runInContext(`globalThis.__calls=new Map();const __r=Math.random;Math.random=function(){const st=(new Error().stack||'').split('\\n').slice(2,4).map(x=>x.trim()).join(' <- ');__calls.set(st,(__calls.get(st)||0)+1);return __r()}`,ctx);
  run('data.js');run('real-base.js');for(let i=0;i<7;i++)run('real-players-'+i+'.js');ctx.window.NEXUS_DATA=ctx.window.NEXUS_REAL;
- for(const f of ['leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','career-growth.js','draft-phase.js','match-report.js','inbox.js','sim-long.js'])run(f);
+ for(const f of ['leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','career-growth.js','draft-phase.js','match-report.js','inbox.js','staff.js','sim-long.js'])run(f);
  return {E:ctx.window.NexusEngine,calls:()=>[...vm.runInContext('__calls',ctx)]};
 }
 const {E,calls}=load();

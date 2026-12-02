@@ -24,6 +24,7 @@ jobs:
           node tests/match-engine.test.mjs
           node tests/save-size.test.mjs
           node tests/arena-model.test.mjs
+          node tests/inbox.test.mjs
           python3 -m py_compile sync_leaguepedia.py
           node build.mjs
   live-demo:

@@ -180,6 +180,22 @@ async function runFeature(name,fn){
 }
 
 /* ---------- Scenario ---------- */
+async function inbox(){
+ await feature('Mensagens: ler, filtrar e arquivar',async()=>{
+  await nav('inbox');
+  const n0=await game(()=>E.inbox(s).length);if(n0<1)return false;
+  const unread0=await game(()=>E.inboxUnread(s));
+  await click('[data-a="ibview"][data-id="unread"]');
+  await click('.ib-row');
+  const opened=await page.evaluate(()=>window.DomInbox.state().open);
+  await click('[data-a="ibarchive"]');
+  const archived=await game(()=>E.inbox(s,{view:'archived'}).map(m=>m.id));
+  await click('[data-a="ibview"][data-id="all"]');
+  await nav('home');
+  const strip=await page.evaluate(()=>document.querySelectorAll('.db-strip .db-card').length);
+  return !!opened&&archived.includes(opened)&&strip===4&&await game(()=>E.inboxUnread(s))<unread0;
+ });
+}
 async function shell(){
  await feature('Shell DOM: marca, menu agrupado e atalhos',async()=>{
   await nav('home');
@@ -189,7 +205,7 @@ async function shell(){
   const second=await page.evaluate(()=>document.querySelector('#nav .dm-nav.active')?.dataset.id);
   await page.keyboard.press('?');await pace(300);const help=await page.evaluate(()=>document.getElementById('modal').open);
   await page.keyboard.press('Escape');await pace(200);
-  return second==='roster'&&help;
+  return second==='inbox'&&help;
  });
 }
 async function squad(){
@@ -303,7 +319,7 @@ async function cycle(){
   for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;
  });
- await shell();await squad();await sponsors();await market();
+ await shell();await inbox();await squad();await sponsors();await market();
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
  await saveReport();
 }

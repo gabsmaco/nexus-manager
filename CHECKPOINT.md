@@ -21,7 +21,7 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
     - `reviewed` prevalece sobre a coleta.
   - Testes: regressão 22/22.
   - **Próximo:**
-    1. Conferir o run do pedido 1 e pedir os lotes seguintes, um por vez.
+    1. Pedidos 1–2 falharam no Cargo (OR e LIKE em campo de lista); corrigido com consulta por time. Pedido 3 coletou o lote 1 (48 pessoas: 11 empregadas, 37 desconhecidas, 0 problemas). Atributos recalibrados (c81beb9). Pedido 4 (lote 2) enviado em e52c9bc.
     2. Etapa 3: perfil e mercado V4 de comissão técnica, ligados ao `staff.js`.
 - **Ciclo 38:**
   - **Patrocínios V4** (adbbee9): palco com reputação, receita, recebido e propostas abertas; contratos e propostas na paleta noturna. ui-perf: 640 → 649 ms.

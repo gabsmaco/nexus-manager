@@ -199,8 +199,9 @@ async function inbox(){
   const archived=await game(()=>E.inbox(s,{view:'archived'}).map(m=>m.id));
   await click('[data-a="ibview"][data-id="all"]');
   await nav('home');
-  const strip=await page.evaluate(()=>document.querySelectorAll('.db-strip .db-card').length);
-  return !!opened&&archived.includes(opened)&&strip===4&&await game(()=>E.inboxUnread(s))<unread0;
+  // The Central V4 editorial column shows the unread count and never lists an archived message.
+  const strip=await page.evaluate(id=>{const n=E.inboxUnread(s),t=document.querySelector('.v4-news .v4-more')?.textContent||'';return (n?t.includes(String(n)):true)&&!document.querySelector('.v4-news [data-a="ibjump"][data-id="'+id+'"]')},opened);
+  return !!opened&&archived.includes(opened)&&strip&&await game(()=>E.inboxUnread(s))<unread0;
  });
 }
 async function inboxChoice(){
@@ -281,9 +282,9 @@ async function careerHome(){
  await feature('Central: próxima partida, titulares, agenda, classificação e perfil',async()=>{
   await nav('home');
   await page.evaluate(()=>{E.autoLine(s);render()});
-  if(await page.locator('.hm-xi .hm-p[data-a="profile"]').count()!==5)return false;
-  if(!await page.locator('.hm-next .hm-play').count()||!await page.locator('.hm-chem').count()||!await page.locator('.hm-tab li.me').count()||!await page.locator('.hm-rounds li.next').count())return false;
-  await click('.hm-xi .hm-p[data-a="profile"]');
+  if(await page.locator('.v4-squad .v4-p[data-a="profile"]').count()!==5)return false;
+  if(!await page.locator('.v4-left .v4-play').count()||!await page.locator('.v4-chem').count()||await page.locator('.v4-mode').count()!==6||!await page.locator('.hm-tab li.me').count()||!await page.locator('.hm-rounds li.next').count())return false;
+  await click('.v4-squad .v4-p.c[data-a="profile"]');
   const ok=await page.locator('dialog#modal[open]').count()===1;
   if(ok)await click('dialog#modal [data-a="close"]');
   return ok;
@@ -293,7 +294,7 @@ async function matchEntries(){
  await feature('Partida: todos os pontos de entrada levam ao fluxo único',async()=>{
   // Central, top bar, menu, keyboard shortcut and the campus card: none may open the legacy Draft Lab.
   const land=async()=>{await pace(250);return await game(()=>page)};const seen=[];
-  await nav('home');await click('.hm-play');seen.push(await land());
+  await nav('home');await click('.v4-play');seen.push(await land());
   await nav('home');await click('.dm-cta');seen.push(await land());
   await nav('home');await click('#nav [data-a="go"][data-id="pickban"]');seen.push(await land());
   await nav('home');const k=await page.evaluate(()=>DomShell.order().flatMap(([,x])=>x).indexOf('pickban')+1);if(k>0&&k<10){await page.keyboard.press(String(k));seen.push(await land())}

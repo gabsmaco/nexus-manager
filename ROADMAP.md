@@ -18,6 +18,26 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 4. **Escritório virtual** (central do técnico: e-mails, propostas, diretoria, comissão).
 5. Depois do visual: scouting, finanças mensais, confirmar job `live-demo` no CI.
 
+### Correções de auditoria (CHATGPT-REVIEW 2026-12-02, f97b9c2)
+- [ ] P1 DOM Arena: partida decidida por desempate aos 60 min (`report.capped`) não pode mostrar Nexus destruído; estruturas reais preservadas.
+- [ ] P1 DOM Arena: respawn exato registrado no feed (nível no instante do abate); KDA do HUD coerente com o placar em cada abate e no seek.
+- [ ] P2 Personagens com corpo e animação próprios (não só círculos), ícones de itens próprios, fotos dos adversários no draft.
+- [ ] P2 Testes: replay capped, seek, respawn, KDA, cronômetro, fallback de retratos; validação visual desktop/celular.
+
+## Próximos grandes blocos (requisitos do responsável, 2026-12-02)
+Ordem planejada; cada bloco começa por um núcleo testável e cresce por etapas.
+1. **NEXUS Inbox** — mensagens persistentes por save (IDs estáveis, deduplicação, limite de histórico), categorias, filtros, busca, lidas/arquivadas, ações com consequências no motor (moral, confiança, promessas com prazo, renovação, transferências, entrevistas) aplicadas uma única vez.
+2. **Delegação e simulação longa** — central de responsabilidades (manual / delegado / com aprovação), comissão contratável, simular semana/mês/temporada/5–20 anos com pausa, autosave e condições de parada; modo rápido sem DOM Arena com resultado idêntico ao avanço manual.
+3. **Mercado realista** — fases de negociação, valor × pedido × buyout × multa, empréstimo com opção, perfis de clube configuráveis (sem valores reais inventados), IA vs IA, rumores com credibilidade.
+4. **IA multiagente** — utilidade, memória por save, informação limitada, objetivos distintos, explicações; sem LLM pago.
+5. **Roleswap** — familiaridade por posição, consentimento, período de teste, regressão.
+6. **NEXUS Social** — feed interno de rumores, imprensa e torcida ligado ao save; ficção sempre rotulada.
+7. **Seleções (ENC)** e **investidores / SAF / parcerias** com propostas ficcionais rotuladas.
+8. **Cartas originais e Ultimate Team** (bronze/prata/ouro, ídolos com dados verificáveis, pacotes só jogando).
+9. **NEXUS Shield + contas** — threat model, backend gratuito server-authoritative, login Google/e-mail (X após avaliação de custo), testes de adulteração e LGPD.
+10. **Desktop (Tauri 2)** — instalador Windows, saves locais com backup, atualização assinada, GitHub Releases após homologação.
+11. **Intelligence Feed** — coleta agendada de fontes públicas autorizadas (RSS/APIs oficiais), proveniência, rumor × fato, fixtures offline; só atualiza base de novos saves.
+
 ## Depois
 - Comissão técnica (analista, auxiliar, olheiros) com efeitos medidos em teste.
 - Base / academia com jogadores gerados claramente marcados como fictícios.

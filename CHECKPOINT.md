@@ -2,11 +2,11 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real:  (consultar HEAD); árvore limpa após o commit de documentação.
+- HEAD real: `34eb8be` no fim do ciclo 25 (sempre conferir com `git rev-parse HEAD`); árvore limpa.
 - Último comentário tratado: CHATGPT-REVIEW 2026-12-02 18:24 (ZenGM Legacy, P2, registrado).
 - Tarefa ativa: **tela piloto visual** (Central + barra superior + entrada da partida) aguardando feedback visual do responsável antes de replicar o padrão nas outras telas. Status visual: **parcial / não aprovado**.
 - CI remoto: run de 8d16cc6 **verde** (regression e live-demo). Pushes de ad42a7f e 75a1bfb não geraram run; uma execução manual (workflow_dispatch) foi disparada no HEAD.
-- Testes locais do ciclo: regressão 18/18; build; Live Demo  24/24.
+- Testes locais do ciclo: regressão 18/18; build; Live Demo `--ci` 24/24.
 - Bloqueios: nenhum. Próximo passo exato: aguardar feedback da piloto; em paralelo, correções funcionais independentes (estado do fluxo persistente ao recarregar; terreno da Arena).
 - P2 registrados e não iniciados: fontes de dados (GRID, Oracle's Elixir, chaincc, HF, PandaScore, Liquipedia), modelagem SBD1, ZenGM Legacy/Soccer Sim/Dynasty/Openfoot; DOM Editor só após a finalização (7354403570).
 

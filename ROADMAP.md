@@ -11,7 +11,31 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 - [x] Draft alternado com ordem oficial, IA de bans/picks (counter, flex, negação) e lock na partida — `draft-phase.js`
 - [x] NEXUS Live Demo: navegador visível jogando sozinho, controles, relatórios, recarga por build — `live-demo/`
 
-## Agora (prioridade VISUAL, definida pelo responsável em 2026-12-02)
+## Agora: profundidade funcional (CHATGPT-REVIEW 7360528297, 2026-12-02)
+
+O responsável escreveu: "O design está super aprovado". A **identidade DOM Premium V4 está aprovada** e a fase de reformulação geral está encerrada. A partir de agora:
+- **Visual:** apenas refinamentos pontuais, acessibilidade e consistência.
+- **Prioridade:** motor e Arena, carreira e mercado, elencos CBLOL 2027 verificados com fontes, notícias e rumores separados de fatos, UT e os demais requisitos.
+- **Limites:** aprovação estética não é homologação funcional nem autoriza merge ou lançamento. A main continua intacta.
+
+**Comissão técnica real e mercado de profissionais** (CHATGPT-REVIEW 7360569773). Expande `staff.js`; não é um sistema paralelo. Entra depois de estabilizar a base de elencos, em etapas com testes:
+1. **Base de profissionais** (`staff-base.js`): pessoa com ID estável, nick, nome público se houver, funções múltiplas (Head, Assistant, Strategic, Positional Coach, Analyst, Performance Coach, Team Manager), região, histórico de clubes e fonte.
+   - Situação do vínculo: EMPREGADO, LIVRE_CONFIRMADO, DESCONHECIDO, APOSENTADO ou RUMOR. **Ausência de informação não significa livre.**
+   - Sem salários reais inventados.
+2. **Coleta CBLOL/Academy na Leaguepedia** (TournamentRosters/RosterChanges com funções de staff), com os mesmos limites do coletor de elencos.
+3. **Atributos simulados 1–100**, rotulados como tal: experiência, estratégia/draft, análise de adversário, treino/desenvolvimento, comunicação/gestão e lane quando couber.
+   - Calibração transparente pelo histórico, com incerteza quando o histórico é escasso.
+   - Nenhuma afirmação pessoal negativa.
+4. **Mercado de comissão técnica V4**: filtros, perfil, comparação e proposta (salário, duração, bônus e multa simulados), contraproposta e recusa, renovação e rescisão, folha e concorrência da IA.
+5. **Delegação por função e nível**, com efeitos determinísticos calibrados e sem decisões duplicadas.
+6. **Ex-jogadores promovidos a treinador** no universo simulado.
+
+**Invariantes:**
+- uma pessoa não ocupa vínculos incompatíveis ao mesmo tempo;
+- transações atômicas e migração de save;
+- testes de contrato, folha, duplicidade, IA, delegação e temporadas.
+
+## Concluído: reformulação visual (prioridade de 2026-12-02)
 1. **DOM Arena** — primeira versão entregue (mapa 2D próprio, 10 campeões com retratos, HUD com foto, vida, nível, KDA, ouro e itens, narração, abates, multi-kills, team fights, ACE, dragões, alma, Ancião, Barão, Arauto, torres, inibidores, Nexus, câmera de destaque, replay, velocidade, som opcional). Próximo: animação de combate mais rica (projéteis por tipo de campeão), farm visível por jogador, minimapa de visão, transições de entrada.
 2. **Draft de transmissão** — primeira versão entregue (cronômetro, retratos, fotos, recomendações com motivos, counters/sinergias, histórico). Próximo: animação de pick em tela cheia, logos reais quando houver acervo autorizado. layout broadcast com fotos dos 10 jogadores, retratos de todos os campeões, logos, placar da série, cronômetro regressivo, filtros por posição, busca, counters, sinergias, recomendações do treinador e histórico de escolhas.
 3. **Redesign premium** de toda a interface (dashboard, menu, elenco, cartas, perfil, mercado, calendário, classificação, finanças) com qualidade de jogo comercial.

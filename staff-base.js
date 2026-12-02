@@ -1,0 +1,58 @@
+// Real coaching-staff base (step 1 of the staff market, ROADMAP). Facts and gameplay are kept apart:
+// - facts (staff-data.js, NEXUS_STAFF_DATA): stable id, nick, public name if known, roles, region, employment status,
+//   club history with source. No real salaries. Absence of information is DESCONHECIDO, never "free".
+// - gameplay (attributes()): simulated 1-100 ratings derived deterministically from the documented history, with a
+//   confidence level; always labelled as simulated and never a personal judgement.
+(function(root){
+ const ROLES={head:'Treinador principal',assistant:'Treinador assistente',strategic:'Treinador estratégico',positional:'Treinador de posição',analyst:'Analista',performance:'Preparador de performance',manager:'Gerente de equipe'};
+ const STATUS={EMPREGADO:'Empregado',LIVRE_CONFIRMADO:'Livre (confirmado)',DESCONHECIDO:'Situação desconhecida',APOSENTADO:'Aposentado',RUMOR:'Rumor'};
+ const ATTR={experience:'Experiência',draft:'Estratégia e draft',analysis:'Análise de adversário',training:'Treino e desenvolvimento',management:'Comunicação e gestão'};
+ const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o),day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v),https=u=>typeof u==='string'&&/^https:\/\//.test(u);
+ const empty=()=>({schema:1,updatedAt:null,people:{}});
+ const DATA=isObj(root.NEXUS_STAFF_DATA)?root.NEXUS_STAFF_DATA:empty();
+ // Returns a list of problems; never throws (corrupted input is reported, not fatal).
+ function validate(data){
+  const out=[];if(!isObj(data)||!isObj(data.people))return ['people ausente'];
+  for(const [key,p] of Object.entries(data.people)){
+   const at='pessoa '+key;if(!isObj(p)){out.push(at+': não é objeto');continue}
+   if(p.id!==key)out.push(at+': id diferente da chave');
+   if(typeof p.nick!=='string'||!p.nick.trim())out.push(at+': nick ausente');
+   if(!Array.isArray(p.roles)||!p.roles.length||p.roles.some(r=>!ROLES[r]))out.push(at+': funções inválidas');
+   if(!STATUS[p.status])out.push(at+': situação inválida');
+   if('salary' in p||'weekly' in p)out.push(at+': salário real não é importado');
+   const hist=Array.isArray(p.history)?p.history:null;if(!hist){out.push(at+': histórico ausente');continue}
+   for(const [i,x] of hist.entries()){if(!isObj(x)||typeof x.team!=='string'||!x.team||!ROLES[x.role]||!day(x.from)||(x.to!=null&&!day(x.to))||(x.to&&x.to<x.from))out.push(at+`: histórico ${i} inválido`)}
+   const open=hist.filter(x=>isObj(x)&&x.to==null).map(x=>x.team);
+   // One person cannot hold incompatible links at the same time.
+   if(new Set(open).size>1)out.push(at+': vínculos simultâneos em equipes diferentes');
+   if(p.status==='EMPREGADO'&&(typeof p.team!=='string'||!p.team))out.push(at+': EMPREGADO exige equipe');
+   if(p.status==='EMPREGADO'&&open.length&&open[0]!==p.team)out.push(at+': equipe atual difere do vínculo aberto');
+   if(['LIVRE_CONFIRMADO','APOSENTADO'].includes(p.status)&&(p.team||open.length))out.push(at+': livre ou aposentado não pode ter vínculo aberto');
+   if(['EMPREGADO','LIVRE_CONFIRMADO','APOSENTADO'].includes(p.status)&&!(isObj(p.source)&&https(p.source.url)&&day(p.source.published)))out.push(at+': situação afirmada exige fonte com link e data');
+  }
+  return out;
+ }
+ const people=(data=DATA)=>isObj(data?.people)?Object.values(data.people).filter(isObj):[];
+ const byId=(id,data=DATA)=>isObj(data?.people?.[id])?data.people[id]:null;
+ // Only confirmed free agents can be offered a contract without a club negotiation.
+ const freeAgents=(data=DATA)=>people(data).filter(p=>p.status==='LIVRE_CONFIRMADO');
+ function unit(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1274126177);return ((h^(h>>>16))>>>0)/4294967296}
+ const clamp=v=>Math.max(1,Math.min(100,Math.round(v)));
+ // Simulated ratings. Experience grows with documented years and clubs; each role adds its specialty. A small
+ // id-derived offset (±4) separates people with identical histories. Sparse history => low confidence.
+ const SPEC={head:{management:10,draft:6},assistant:{training:6,management:4},strategic:{draft:12,analysis:4},positional:{training:10},analyst:{analysis:12,draft:4},performance:{training:8,management:4},manager:{management:12}};
+ function attributes(p,today='2026-12-02'){
+  if(!isObj(p)||!Array.isArray(p.history))return null;
+  const hist=p.history.filter(x=>isObj(x)&&day(x.from));
+  const years=hist.reduce((n,x)=>n+Math.max(0,(Date.parse(x.to||today)-Date.parse(x.from))/31557600000),0);
+  const clubs=new Set(hist.map(x=>x.team)).size;
+  const base=38+Math.min(30,years*4)+Math.min(8,clubs*2);
+  const out={};for(const k of Object.keys(ATTR))out[k]=base;
+  out.experience=clamp(35+Math.min(55,years*7+clubs*2));
+  for(const r of new Set([...(p.roles||[]),...hist.map(x=>x.role)]))for(const [k,v] of Object.entries(SPEC[r]||{}))out[k]+=v;
+  for(const k of Object.keys(ATTR))if(k!=='experience')out[k]=clamp(out[k]+(unit(p.id+':'+k)-.5)*8);
+  const confidence=hist.length>=3&&years>=3?'alta':hist.length>=2||years>=1.5?'média':'baixa';
+  return {simulated:true,confidence,years:Math.round(years*10)/10,clubs,values:out};
+ }
+ root.NexusStaff={ROLES,STATUS,ATTR,data:DATA,validate,people,byId,freeAgents,attributes,empty};
+})(typeof window!=='undefined'?window:globalThis);

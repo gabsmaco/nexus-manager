@@ -2,7 +2,11 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 38 termina no commit de documentação após 9c6e776); árvore limpa.
+- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 39 termina no commit de documentação); árvore limpa.
+- **Ciclo 39** (CHATGPT-REVIEW 7360528297 e 7360569773):
+  - O responsável escreveu: "O design está super aprovado". **A identidade V4 está aprovada e a fase de reformulação encerrada.** Isso não é homologação funcional nem autoriza merge.
+  - Prioridade agora: profundidade funcional.
+  - Pedido novo: comissão técnica real e mercado de profissionais, em 6 etapas registradas no ROADMAP.
 - **Ciclo 38:**
   - **Patrocínios V4** (adbbee9): palco com reputação, receita, recebido e propostas abertas; contratos e propostas na paleta noturna. ui-perf: 640 → 649 ms.
   - **UT V4** (9c6e776): abas e botões dourados, hero, números, painéis e mapa da squad na paleta noturna. ui-perf: 727 → 738 ms.

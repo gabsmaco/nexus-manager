@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          for f in engine.js career-growth.js draft-phase.js champion-art.js match-report.js app.js premium.js ui-career.js ui-draft-phase.js dom-arena.js ratings.js draft-planner.js leaguepedia-adapter.js ui-home.js ui-roster.js ui-market.js ui-league.js roster-base.js; do node --check "$f" || exit 1; done
+          for f in engine.js career-growth.js draft-phase.js champion-art.js match-report.js app.js premium.js ui-career.js ui-draft-phase.js dom-arena.js ratings.js draft-planner.js leaguepedia-adapter.js ui-home.js ui-roster.js ui-market.js ui-league.js roster-base.js staff-base.js; do node --check "$f" || exit 1; done
           node tests/leaguepedia.test.mjs
           node tests/ratings.test.mjs
           node tests/draft.test.mjs
@@ -36,6 +36,7 @@ jobs:
           node tests/transfer-talks.test.mjs
           node tests/rosters.test.mjs
           node tests/roster-sync.test.mjs
+          node tests/staff-base.test.mjs
           node --check tools/sync-rosters.mjs
           python3 -m py_compile sync_leaguepedia.py
           node build.mjs

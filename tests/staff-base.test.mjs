@@ -1,0 +1,34 @@
+// Real coaching-staff base: validation rules, status semantics, simulated attributes (fictitious sample people).
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';
+const J=x=>JSON.parse(JSON.stringify(x));
+const load=extra=>{const c=vm.createContext({...extra});c.window=c;for(const f of ['staff-data.js','staff-base.js'])vm.runInContext(readFileSync(new URL('../'+f,import.meta.url),'utf8'),c);return c.NexusStaff};
+const S=load({});
+// Shipped data is valid (empty until the collector runs).
+assert.deepEqual(J(S.validate(S.data)),[]);
+const src={name:'Anúncio do clube',url:'https://example.org/a',published:'2026-11-20'};
+const ok={schema:1,people:{
+ 'lp:A':{id:'lp:A',nick:'Fictício A',name:null,roles:['head'],region:'Brazil',status:'EMPREGADO',team:'Time X',source:src,history:[{team:'Time Y',role:'assistant',from:'2021-01-01',to:'2023-12-31'},{team:'Time X',role:'head',from:'2024-01-10',to:null}]},
+ 'lp:B':{id:'lp:B',nick:'Fictício B',roles:['analyst'],region:'Brazil',status:'LIVRE_CONFIRMADO',team:null,source:src,history:[{team:'Time Z',role:'analyst',from:'2025-06-01',to:'2026-11-18'}]},
+ 'lp:C':{id:'lp:C',nick:'Fictício C',roles:['strategic'],region:'Brazil',status:'DESCONHECIDO',history:[{team:'Time W',role:'strategic',from:'2026-03-01',to:'2026-11-01'}]}}};
+assert.deepEqual(J(S.validate(ok)),[]);
+// Free agents: only LIVRE_CONFIRMADO, never DESCONHECIDO.
+assert.deepEqual(J(S.freeAgents(ok).map(p=>p.id)),['lp:B']);
+const bad=(patch,re)=>{const d=J(ok);Object.assign(d.people['lp:A'],patch);assert.ok(S.validate(d).some(e=>re.test(e)),re)};
+bad({status:'EMPREGADO',team:null},/exige equipe/);
+bad({history:[{team:'Time X',role:'head',from:'2024-01-10',to:null},{team:'Time Q',role:'analyst',from:'2025-01-01',to:null}]},/simultâneos/);
+bad({status:'LIVRE_CONFIRMADO',team:null},/vínculo aberto/);
+bad({source:null},/exige fonte/);
+bad({weekly:5000},/salário real/);
+bad({roles:['wizard']},/funções/);
+bad({status:'TALVEZ'},/situação/);
+// Corrupted input never throws.
+assert.deepEqual(J(S.validate(null)),['people ausente']);assert.ok(S.validate({people:{x:5}}).length>0);
+// Simulated attributes: deterministic, 1-100, labelled, confidence by history.
+const a=S.attributes(ok.people['lp:A']),b=S.attributes(ok.people['lp:B']);
+assert.equal(a.simulated,true);assert.deepEqual(J(S.attributes(ok.people['lp:A'])),J(a));
+for(const v of [...Object.values(a.values),...Object.values(b.values)])assert.ok(v>=1&&v<=100);
+assert.equal(a.confidence,'média');assert.equal(b.confidence,'baixa');
+assert.ok(a.values.experience>b.values.experience,'longer documented history => more experience');
+assert.ok(b.values.analysis>b.values.management,'analyst specialty');
+assert.equal(S.attributes(null),null);
+console.log('staff-base ok');

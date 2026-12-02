@@ -406,6 +406,21 @@ async function playMatch(){
   const n=await page.locator('.nx-last .nx-grade').count(),mvp=await page.textContent('.nx-last .tag');
   return n===10&&/MVP/.test(mvp||'');
  });
+ if(played)await feature('Fluxo da partida: pós-jogo, próxima partida e replay pausado',async()=>{
+  // Same screen: post-game step is active, "Próxima partida" returns to the pre-game lobby.
+  const post=await page.textContent('.mf-steps li.on').catch(()=>'');
+  if(!/Pós-jogo/.test(post||''))return false;
+  const n0=await game(()=>s.history.length);
+  await click('[data-a="mfnext"]');
+  if(!/Pré-jogo/.test(await page.textContent('.mf-steps li.on')||''))return false;
+  // A match cannot start without a completed draft.
+  await page.evaluate(()=>{const b=document.createElement('button');b.dataset.a='pbarena';document.body.append(b);b.click();b.remove()});
+  if(await game(()=>s.history.length)!==n0)return false;
+  // The menu entry is a replay: labelled and paused.
+  await nav('arena');await page.waitForSelector('#domArenaCanvas',{timeout:6000});await pace(400);
+  const tag=await page.textContent('.da-mode').catch(()=>'');
+  return /REPLAY/.test(tag||'')&&await game(()=>window.__domArena&&!window.__domArena.playing);
+ });
  if(played)await feature('Temporada: tabela e calendário',async()=>{
   await nav('league');await pace(900);
   const q=await game(()=>{const q=E.seasonInfo(s);return {finished:q.finished,phase:q.phase,w:q.standings.reduce((n,x)=>n+x.wins,0),l:q.standings.reduce((n,x)=>n+x.losses,0)}});

@@ -9,6 +9,10 @@
  const STYLE={agressivo:'Agressivo',seguro:'Seguro',equilibrado:'Equilibrado'};
  const STEP_SECONDS=30;
  let roleSel=null,roleFilter='all',search='',timerOn=true,deadline=0,timerStep=-1,timerHandle=null;
+ // Match flow: {key,stage:'live'|'post'} for the match just played from this screen. Old matches are replays only.
+ let flow=null,busy=false;
+ const STEPS=['Pré-jogo','Draft','Partida','Pós-jogo'];
+ const steps=n=>`<ol class="mf-steps" aria-label="Etapas da partida">${STEPS.map((x,k)=>`<li class="${k<n?'done':k===n?'on':''}">${k<n?'✓':k+1} ${x}</li>`).join('')}</ol>`;
  const champ=k=>D.champions.find(c=>c.key===k);
  const icon=k=>window.NexusChampionIcon?.(k);
  const splash=k=>window.NexusChampionSplash?.(k);
@@ -22,7 +26,7 @@
   const g=r.report.grades,b=r.report.buffs||[];
   const side=(i,title)=>`<div><div class="eyebrow">${title}</div>${g[i].map(p=>`<div class="nx-grade"><span>${role(p.role)}</span><b>${h(p.name)}</b><small>${h(champ(p.champion)?.name||p.champion)} · ${STYLE[p.style]||''}</small><em class="${p.grade>=7.5?'hi':p.grade<5.5?'lo':''}">${p.grade.toFixed(1)}</em></div>`).join('')}</div>`;
   const obj=i=>[b[i]?.soul?'alma do dragão':'',b[i]?.elders?b[i].elders+'× Ancião':''].filter(Boolean).join(' · ');
-  return `<section class="panel nx-last"><div class="row"><h3>Última partida · ${r.win?'Vitória':'Derrota'} ${r.kills} × ${r.enemy} contra ${h(r.opponent)}</h3><span class="spacer"></span>${window.NEXUS_VIEWS.arena&&r.report.feed?btn('Rever na DOM Arena','go','arena'):''}<span class="tag lime">MVP ${h(r.report.mvp)} · ${Number(r.report.mvpGrade).toFixed(1)}</span></div>
+  return `<section class="panel nx-last"><div class="row"><h3>Última partida · ${r.win?'Vitória':'Derrota'} ${r.kills} × ${r.enemy} contra ${h(r.opponent)}</h3><span class="spacer"></span>${window.NEXUS_VIEWS.arena&&r.report.feed?btn('Replay da partida (já disputada)','go','arena'):''}<span class="tag lime">MVP ${h(r.report.mvp)} · ${Number(r.report.mvpGrade).toFixed(1)}</span></div>
    <small class="muted">${r.minutes} min${obj(0)?' · Azul: '+obj(0):''}${obj(1)?' · Vermelho: '+obj(1):''} · notas simuladas de 0 a 10</small><div class="nx-grades">${side(0,team(s.team))}${side(1,h(r.opponent))}</div></section>`;
  }
 
@@ -96,7 +100,16 @@
     <div class="bd-box bd-hist"><div class="eyebrow">HISTÓRICO DE ESCOLHAS</div>${i.log.slice().reverse().map(x=>`<p><em>${x.step+1}</em> ${x.side==='blue'?'<span class="blue">Azul</span>':'<span class="red">Vermelho</span>'} ${x.type==='ban'?'bane':'escolhe'} <b>${h(champ(x.key)?.name)}</b>${x.role?` · ${ROLE_NAMES[x.role]}`:''}</p>`).join('')||'<p class="muted">Nenhuma escolha ainda.</p>'}</div></div>`}
   </section>`+(i.done?lastMatch():'');
  }
- views.pickban=function(){const i=E.phaseInfo(s);armTimer(i);return i?board(i):lobby()};
+ function liveView(){return steps(2)+window.NexusArena.view('live')}
+ function postView(){const r=s.history.find(x=>!x.card);if(!r)return lobby();
+  return steps(3)+`<section class="panel mf-post"><div class="eyebrow">Pós-jogo</div><h2>${r.win?'Vitória':'Derrota'} · ${r.kills} × ${r.enemy}</h2><p class="muted">${team(s.team)} contra ${h(r.opponent)} · ${r.minutes} min · resultado final registrado uma única vez no save.</p>
+   <div class="actions">${btn('Próxima partida','mfnext','','primary')}${window.NexusArena&&r.report?.feed?btn('Rever esta partida','mfreplay'):''}${btn('Temporada','go','league')}</div></section>`+lastMatch();
+ }
+ views.pickban=function(){
+  const i=E.phaseInfo(s);
+  if(flow){const r=window.NexusArena?.latest?.();if(!r||window.NexusArena.key(r)!==flow.key)flow=null;
+   else{if(flow.stage==='live'&&window.__domArena?.done)flow.stage='post';armTimer(null);return flow.stage==='live'?liveView():postView()}}
+  armTimer(i);return i?steps(1)+board(i):steps(0)+lobby()};
 
  /* ---------- Countdown: when it reaches zero the coach locks the top recommendation ---------- */
  function armTimer(i){
@@ -105,7 +118,7 @@
   if(!timerHandle)timerHandle=setInterval(tick,250);
  }
  function tick(){
-  const el=document.getElementById('bdTimer');if(!el||!deadline)return;
+  const el=document.getElementById('bdTimer');if(!el&&timerHandle&&page!=='pickban'){clearInterval(timerHandle);timerHandle=null}if(!el||!deadline)return;
   const left=Math.max(0,deadline-Date.now()),sec=Math.ceil(left/1000);el.textContent=sec;
   const arc=document.getElementById('bdTimerArc');if(arc)arc.style.strokeDashoffset=String(97.4*(1-left/(STEP_SECONDS*1000)));
   el.parentElement.classList.toggle('low',sec<=8);
@@ -115,10 +128,18 @@
  /* ---------- Actions ---------- */
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
-  if(!['pbstart','pbpick','pbrole','pbauto','pbcancel','pbarena','pbfilter','pbrec','pbtimer'].includes(a))return;
+  if(!['pbstart','pbpick','pbrole','pbauto','pbcancel','pbarena','pbfilter','pbrec','pbtimer','mfpost','mfnext','mfreplay'].includes(a))return;
   e.stopImmediatePropagation();let msg='';
-  if(a==='pbarena'){if(run())go(window.NEXUS_VIEWS.arena?'arena':'pickban');else render();return}
-  if(a==='pbstart'){msg=E.phaseStart(s,id);roleSel=null;search='';timerStep=-1}
+  if(a==='pbarena'){
+   // Only a completed draft starts a match, once: a second click while simulating is ignored.
+   if(busy)return;const i=E.phaseInfo(s);if(!i||!i.done){toast('Conclua o draft antes de iniciar a partida.');render();return}
+   busy=true;try{const h0=s.history.length,res=E.simulate(s);if(res?.error)toast(res.error);else if(s.history.length>h0){save(); /* no result toast: the score is revealed by the match itself */const r=window.NexusArena?.latest?.();
+     if(r&&window.NEXUS_VIEWS.arena){flow={key:window.NexusArena.key(r),stage:'live'};window.NexusArena.live()}}}finally{busy=false}
+   render();return}
+  if(a==='mfpost'){if(flow){flow.stage='post';window.NexusArena?.stop()}render();return}
+  if(a==='mfreplay'){if(flow){flow.stage='live';window.NexusArena.live()}render();return}
+  if(a==='mfnext'){flow=null;render();return}
+  if(a==='pbstart'){flow=null;msg=E.phaseStart(s,id);roleSel=null;search='';timerStep=-1}
   else if(a==='pbpick'){const i=E.phaseInfo(s);msg=E.phaseAct(s,id,i?.type==='pick'?roleSel:undefined);search=''}
   else if(a==='pbrec'){const [k,r]=String(id).split('|');msg=E.phaseAct(s,k,r||undefined);search=''}
   else if(a==='pbrole')roleSel=id;

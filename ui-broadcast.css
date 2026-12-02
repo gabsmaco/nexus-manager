@@ -82,3 +82,12 @@
 .bd-roster span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;flex:1}
 .bd-roster .bd-photo{width:38px;height:38px;border-radius:50%}
 .bd-roster b{font-size:10px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f3d6db}
+
+/* Match flow steps and arena mode tag */
+.mf-steps{display:flex;gap:6px;list-style:none;margin:0 0 12px;padding:0;flex-wrap:wrap}
+.mf-steps li{padding:5px 12px;border-radius:16px;font-size:12px;background:#0b1a13;border:1px solid #1f3a2c;color:#8fa79a;letter-spacing:.4px}
+.mf-steps li.done{color:#bff36a;border-color:#2f5a46}
+.mf-steps li.on{background:#d2fb76;color:#0b1606;font-weight:800;border-color:#d2fb76}
+.da-mode{margin-left:14px;font-size:11px;letter-spacing:1px;padding:4px 10px;border-radius:12px;background:#0b1a13;border:1px solid #2f5a46;color:#b9cbc1;align-self:center}
+.da-mode.live{color:#ff8a8a;border-color:#ff8a8a66}
+.mf-post h2{margin:4px 0}

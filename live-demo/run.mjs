@@ -180,6 +180,18 @@ async function runFeature(name,fn){
 }
 
 /* ---------- Scenario ---------- */
+async function shell(){
+ await feature('Shell DOM: marca, menu agrupado e atalhos',async()=>{
+  await nav('home');
+  const info=await page.evaluate(()=>({title:document.title,groups:document.querySelectorAll('.dm-group-title').length,ded:document.querySelector('.dm-dedication')?.textContent,cta:!!document.querySelector('#dmContext .dm-cta'),dup:!!document.querySelector('#topnav:not([hidden])')}));
+  if(info.title!=='DOM Esports Manager'||info.groups<3||!/DOM/.test(info.ded||'')||!info.cta||info.dup)return false;
+  await page.keyboard.press('2');await pace(300);
+  const second=await page.evaluate(()=>document.querySelector('#nav .dm-nav.active')?.dataset.id);
+  await page.keyboard.press('?');await pace(300);const help=await page.evaluate(()=>document.getElementById('modal').open);
+  await page.keyboard.press('Escape');await pace(200);
+  return second==='roster'&&help;
+ });
+}
 async function squad(){
  await feature('Elenco: montar escalação',async()=>{
   await nav('roster');
@@ -291,7 +303,7 @@ async function cycle(){
   for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;
  });
- await squad();await sponsors();await market();
+ await shell();await squad();await sponsors();await market();
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
  await saveReport();
 }

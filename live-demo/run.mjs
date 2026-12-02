@@ -473,7 +473,9 @@ async function playMatch(){
  if(played)await feature('Temporada: tabela e calendário',async()=>{
   await nav('league');await pace(900);
   const q=await game(()=>{const q=E.seasonInfo(s);return {finished:q.finished,phase:q.phase,w:q.standings.reduce((n,x)=>n+x.wins,0),l:q.standings.reduce((n,x)=>n+x.losses,0)}});
-  return q.w===q.l;
+  // V4 view: one row per team, our row highlighted, results listed after a played match.
+  const v=await page.evaluate(()=>({rows:document.querySelectorAll('.lg-table tbody tr').length,me:document.querySelectorAll('.lg-table tr.me').length,res:document.querySelectorAll('.lg-res li').length,n:E.seasonInfo(s).standings.length}));
+  return q.w===q.l&&v.rows===v.n&&v.me===1&&v.res>0;
  });
  const fin=await game(()=>E.seasonInfo(s).finished).catch(()=>false);
  if(fin)await feature('Temporada: concluir e iniciar a próxima',async()=>{

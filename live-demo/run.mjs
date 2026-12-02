@@ -272,7 +272,7 @@ async function transferTalks(){
   await click('#modal [data-a="close"]');
   return ok;
  });
- await feature('Comissão técnica: proposta a profissional real (contraproposta e contratação)',async()=>{
+ await feature('Comissão técnica: proposta a profissional real (contraproposta, contratação e delegação)',async()=>{
   await nav('crew');
   await page.evaluate(()=>{s.money=Math.max(s.money,5e6);for(const r of Object.keys(s.staff?.hired||{}))delete s.staff.hired[r];render()});
   const pid=await game(()=>NexusStaff.query({status:'EMPREGADO'}).map(p=>p.id).find(id=>E.staffTerms(s,id).ok&&E.staffTerms(s,id).role==='coach'));
@@ -286,7 +286,7 @@ async function transferTalks(){
   const m0=await game(()=>s.money);
   await click('#modal [data-a="cwsend"]');
   const hired=await game(()=>s.staff.hired.coach);
-  return !!(hired&&hired.real&&hired.person===pid&&await game(()=>s.money)===m0-t.release-t.ask*2&&await page.locator('.cw-side .cw-g.on').count());
+  return !!(hired&&hired.real&&hired.person===pid&&await game(()=>s.money)===m0-t.release-t.ask*2&&await page.locator('.cw-side .cw-g.on').count()&&await game(()=>E.staffFocus(s).by===s.staff.hired.coach.name)&&(await page.locator('.cw-side').innerText()).includes('Treino delegado'));
  });
  await feature('Mercado: negociação em fases (clube, atleta, registro)',async()=>{
   await nav('market');

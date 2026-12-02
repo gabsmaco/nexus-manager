@@ -18,13 +18,21 @@
   return q;
  }
  // Staff training rule (explained to the user): rest a tired squad, fix weak role familiarity, else mechanics.
+ // Thresholds without a hired coach: rest at average fatigue 55, role training below 80% familiarity (unchanged).
+ // With an active real development coach (staff step 5), the simulated level sets them deterministically: every 5
+ // points above 50 rests one point earlier and raises the familiarity bar one point (bounded 45-60 and 75-90).
+ function thresholds(s){
+  const c=E.staffActive?E.staffActive(s,'coach'):null;if(!c)return {rest:55,prof:80,by:null};
+  const k=Math.round((c.skill-50)/5);return {rest:Math.max(45,Math.min(60,55-k)),prof:Math.max(75,Math.min(90,80+k)),by:c.name};
+ }
  function staffFocus(s){
-  const ps=E.lineup(s).map(x=>x[1]).filter(Boolean);if(!ps.length)return {focus:'mechanics',reason:'Elenco incompleto: treino de mecânica.'};
+  const t=thresholds(s),who=t.by?`Decisão de ${t.by}: `:'';
+  const ps=E.lineup(s).map(x=>x[1]).filter(Boolean);if(!ps.length)return {focus:'mechanics',reason:who+'Elenco incompleto: treino de mecânica.',by:t.by};
   const fat=ps.reduce((n,p)=>n+(p.fatigue||0),0)/ps.length;
-  if(fat>=55)return {focus:'rest',reason:`Cansaço médio ${Math.round(fat)}: descanso.`};
-  const weak=ps.find(p=>Number.isFinite(p.prof)&&p.prof<80);
-  if(weak)return {focus:'role',reason:`${weak.name} com ${Math.round(weak.prof)}% de familiaridade na posição: treino de posição.`};
-  return {focus:'mechanics',reason:'Elenco descansado e adaptado: treino de mecânica.'};
+  if(fat>=t.rest)return {focus:'rest',reason:who+`Cansaço médio ${Math.round(fat)}: descanso.`,by:t.by};
+  const weak=ps.find(p=>Number.isFinite(p.prof)&&p.prof<t.prof);
+  if(weak)return {focus:'role',reason:who+`${weak.name} com ${Math.round(weak.prof)}% de familiaridade na posição: treino de posição.`,by:t.by};
+  return {focus:'mechanics',reason:who+'Elenco descansado e adaptado: treino de mecânica.',by:t.by};
  }
  // One calendar step: delegated training day, lineup, draft, match. Returns the match result or an error.
  function step(s,rng){
@@ -85,7 +93,7 @@
     if(mode==='years')return Math.min(1,(out.seasons+(i.round-1)/Math.max(1,i.total)*.9)/years);if(mode==='season')return Math.min(1,(i.round-1)/Math.max(1,i.total));return 0}};
  };
  E.advance=function(s,plan={},rng=Math.random){const st=E.advanceStepper(s,plan,rng);while(!st.tick());return st.state()};
- E.migrateDelegation=migrateDelegation;E.staffFocus=staffFocus;E.delegationAreas=AREAS;E.delegationStops=STOPS;
+ E.migrateDelegation=migrateDelegation;E.staffFocus=staffFocus;E.staffThresholds=thresholds;E.delegationAreas=AREAS;E.delegationStops=STOPS;
  E.delegate=function(s,area,mode){const q=migrateDelegation(s);if(!AREAS[area]||!['manual','staff'].includes(mode))return false;q.areas[area]=mode;return true};
  E.setStop=function(s,key,on){const q=migrateDelegation(s);if(!(key in q.stopOn))return false;q.stopOn[key]=!!on;return true};
 })(typeof window==='undefined'?globalThis:window);

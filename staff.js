@@ -70,6 +70,8 @@
   q.hired[m.role]={...clean,hired:fin(s.day),until:fin(s.day)+Math.max(1,fin(days,CONTRACT))};q.unpaid[m.role]=0;s.log?.unshift(`Contratado: ${m.name} (${ROLES[m.role].label})`);return '';
  };
  E.staffWage=wageOf;
+ // The active real professional in a slot, or null (legacy generated members never act). Used by delegation.
+ E.staffActive=(s,role)=>{const m=s?.staff?.hired?.[role];return active(m)?m:null};
  E.fireStaff=function(s,role){
   const q=migrateStaff(s),m=q.hired[role];if(!m)return 'Ninguém nessa função.';
   if(m.legacy)return E.removeLegacyStaff(s,role);

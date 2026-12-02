@@ -88,4 +88,15 @@ const hire=(s,role,skill,n)=>{const m=fx(role,skill,n);return [E.staffInstall(s,
  E.inboxSync(u);assert.equal(count(u,/^staff-ev:left:/),1);
  const l=clone(base);l.staff={version:1,hired:{coach:{id:'st-1',role:'coach',name:'Gerado',skill:80,weekly:1}}};E.migrateStaff(l);E.inboxSync(l);
  assert.equal(count(l,/^staff-legacy:/),1,'legacy removal message');E.inboxSync(l);assert.equal(count(l,/^staff-legacy:/),1);}
-console.log('staff: só profissionais reais, legado fictício sem custo nem efeito, contratação atômica, folha, rescisão, duplicidade, atrasos, fim de contrato, efeitos, neutralidade e mensagens ok');
+// 9. Delegation (step 5): no coach -> unchanged thresholds; an active real coach sets them by level; legacy never decides.
+{const s=clone(base);s.money=1e9;assert.deepEqual(clone(E.staffThresholds(s)),{rest:55,prof:80,by:null});
+ const set=f=>{for(const id of s.roster){s.edits[id]=s.edits[id]||{};s.edits[id].fatigue=f}};
+ set(50);assert.notEqual(E.staffFocus(s).focus,'rest','no coach: 50 is below the default rest threshold');
+ hire(s,'coach',90);const t=E.staffThresholds(s);assert.deepEqual(clone(t),{rest:47,prof:88,by:'Fixture coach'});
+ assert.equal(E.staffFocus(s).focus,'rest');assert.match(E.staffFocus(s).reason,/^Decisão de Fixture coach: /);
+ const w=clone(base);w.money=1e9;hire(w,'coach',30);assert.deepEqual(clone(E.staffThresholds(w)),{rest:59,prof:76,by:'Fixture coach'},'weak coach: later rest, lower bar');
+ const b=clone(base);hire(b,'coach',100);assert.deepEqual(clone(E.staffThresholds(b)),{rest:45,prof:90,by:'Fixture coach'},'bounded');
+ const l=clone(base);l.staff={version:1,hired:{coach:{id:'st-1',role:'coach',name:'Gerado',skill:99,weekly:1}}};E.migrateStaff(l);
+ assert.equal(E.staffThresholds(l).by,null,'legacy generated member never decides');
+ const r1=clone(s),r2=clone(s);assert.deepEqual(clone(E.staffFocus(r1)),clone(E.staffFocus(r2)),'deterministic');}
+console.log('staff: só profissionais reais, legado fictício sem custo nem efeito, contratação atômica, folha, rescisão, duplicidade, atrasos, fim de contrato, efeitos, neutralidade e mensagens e delegação ok');

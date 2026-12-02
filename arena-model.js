@@ -47,7 +47,24 @@
 
  function duration(r){const n=(r.report?.snapshots||[]).length;return Math.max(120,((r.minutes||n)+1)*60)}
 
- const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn};
+ // Item icon family from the item name (engine generic names or reference build names). Original glyphs
+ // are drawn by the renderer; no third-party item art is used.
+ const KINDS=[['boots',/bota|boot|greaves|grevas|passos|treads/i],['shield',/escudo|shield|égide|egide|aegis|guarda|placa|plate|armadura|armor|colete|malha|mail|situacional/i],
+  ['staff',/cajado|staff|varinha|wand|tomo|tome|orbe|orb|chama|flame|capuz|cap|grimório|grimoire|ampulheta|hourglass|tiara|máscara|mask/i],
+  ['bow',/arco|bow|canhão|cannon|furacão|hurricane|dente|fang|lança|lance|tiro|shot/i],
+  ['blade',/lâmina|lamina|blade|espada|sword|machado|axe|cutelo|cleaver|gume|edge|faca|dagger|adaga|ofensivo|principal|avançado|final/i],
+  ['support',/ward|sentinela|amuleto|amulet|medalhão|locket|redenção|redemption|bênção|ardente|censer|turíbulo/i]];
+ function itemKind(name){const n=String(name||'');if(!n)return null;for(const [k,re] of KINDS)if(re.test(n))return k;
+  let h=0;for(const ch of n)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;return ['blade','staff','shield','support'][h%4]}
+ // Combat pose at second t, from the kill feed only: 'attack' while the player takes part in a kill
+ // (killer or assist), 'hit' for the victim right before falling. No pose without a real event.
+ function actionAt(feed,i,j,t,win=1.2){
+  for(const e of feed||[]){if(e.type!=='kill')continue;if(e.t>t+win)break;if(t-e.t>win)continue;
+   if(e.side===i&&(e.killer===j||(e.assists||[]).includes(j)))return 'attack';
+   if(e.side===1-i&&e.victim===j&&t<=e.t)return 'hit'}
+  return null}
+
+ const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn,itemKind,actionAt};
  root.NexusArenaModel=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

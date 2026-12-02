@@ -72,4 +72,17 @@ assert.deepEqual(AM.deaths([{type:'kill',m:0,t:30,side:1,killer:0,victim:0,assis
 // Snapshot indexing is bounded.
 assert.deepEqual(clone(AM.snapIndex(30,10)),[-1,-1,.5]);assert.deepEqual(clone(AM.snapIndex(99999,10).slice(0,2)),[9,9]);
 
+// Item icon families: deterministic, every engine item name gets a family.
+for(const n of ['Botas','Componente ofensivo','Item principal','Item avançado','Item final','Item situacional'])assert.ok(AM.itemKind(n),'family for '+n);
+assert.equal(AM.itemKind('Botas'),'boots');assert.equal(AM.itemKind('Item situacional'),'shield');assert.equal(AM.itemKind(''),null);
+assert.equal(AM.itemKind('Nome qualquer'),AM.itemKind('Nome qualquer'));
+// Combat poses come only from kill events.
+{const s2=clone(base),r=E.simulate(s2,false,seed(4242)),feed=r.report.feed,k=feed.find(e=>e.type==='kill');
+ assert.equal(AM.actionAt(feed,k.side,k.killer,k.t),'attack','killer attacks at the kill');
+ for(const j of k.assists)assert.equal(AM.actionAt(feed,k.side,j,k.t),'attack','assist attacks');
+ assert.equal(AM.actionAt(feed,1-k.side,k.victim,k.t-.5),'hit','victim is hit before falling');
+ // Outside every kill window nobody is in combat.
+ const times=feed.filter(e=>e.type==='kill').map(e=>e.t);const quiet=[...Array(AM.duration(r)).keys()].find(t=>times.every(x=>Math.abs(x-t)>2));
+ if(quiet!==undefined)for(const i of [0,1])for(let j=0;j<5;j++)assert.equal(AM.actionAt(feed,i,j,quiet),null,'no pose without an event');}
+
 console.log(`arena-model: ${games} partidas, ${checkedKills} verificações de placar, desempate ${capped?'real e sintético':'sintético'} ok`);

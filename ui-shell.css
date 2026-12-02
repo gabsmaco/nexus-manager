@@ -65,3 +65,4 @@ header h2{font-size:20px;font-weight:850;letter-spacing:-.3px}
 }
 @media (max-width:560px){.dm-brand span,.nav.dm-nav span,.dm-tools{display:none}.dm-brand b{font-size:18px}.dm-mark{width:32px;height:32px}.dm-cta{padding:8px 10px;font-size:12px}}
 @media (prefers-reduced-motion:reduce){.nav.dm-nav,.dm-cta,.nav.dm-nav kbd{transition:none}.dm-cta:hover{transform:none}}
+main{margin:0 auto}

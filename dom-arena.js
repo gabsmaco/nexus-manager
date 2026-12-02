@@ -145,22 +145,47 @@
   for(const [i,p] of [[0,ANCHOR.blueBase],[1,ANCHOR.redBase]]){const gr=g.createRadialGradient(p[0]*S,p[1]*S,0,p[0]*S,p[1]*S,S*.13);gr.addColorStop(0,i?'rgba(255,93,108,.35)':'rgba(74,163,255,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(p[0]*S,p[1]*S,S*.13,0,7);g.fill()}
   return c;
  }
+ // Character: original simplified figure (shadow, legs, team-colored body, role weapon) with the champion
+ // portrait as the head. Poses come only from engine data: walking while the interpolated position between
+ // two minute snapshots changes, attacking/hit from the kill feed, lying down while dead.
+ const WEAPON={top:'blade',jungle:'blade',mid:'orb',adc:'bow',sup:'orb'};
  function token(g,S,x,y,i,j,st,t){
-  const R=S*.024,px=x*S,py=y*S,champ=M.names[i][j].champion;
-  g.save();if(st.dead)g.globalAlpha=.45;
-  g.shadowColor=COL[i];g.shadowBlur=st.dead?0:12;
-  g.beginPath();g.arc(px,py,R+3,0,7);g.fillStyle=COL[i];g.fill();g.shadowBlur=0;
-  g.save();g.beginPath();g.arc(px,py,R,0,7);g.clip();
+  const R=S*.017,px=x*S,py=y*S,champ=M.names[i][j].champion,role=M.names[i][j].role,col=COL[i];
+  const prev=st.dead?null:playerState(i,j,Math.max(0,t-.35)),moving=prev&&Math.hypot(prev.x-x,prev.y-y)>.0008;
+  const act=st.dead?null:window.NexusArenaModel.actionAt(M.feed,i,j,t),face=prev&&prev.x>x?-1:1;
+  const stride=moving?Math.sin(t*9+j)*.9:0,body=R*1.3,HR=R*.82;
+  g.save();
+  if(st.dead){g.globalAlpha=.5;g.translate(px,py+body*.55);g.rotate(Math.PI/2*(i?-1:1));g.translate(-px,-(py+body*.55))}
+  // shadow
+  g.fillStyle='#0008';g.beginPath();g.ellipse(px,py+R*1.45,R*1.1,R*.32,0,0,7);g.fill();
+  // legs (stride only while moving)
+  g.strokeStyle='#0d1b16';g.lineWidth=Math.max(2,R*.32);g.lineCap='round';
+  for(const k of [-1,1]){g.beginPath();g.moveTo(px+k*R*.3,py+R*.7);g.lineTo(px+k*R*.32+stride*k*R*.4,py+R*1.38);g.stroke()}
+  // body: cloak/torso in team color
+  const grd=g.createLinearGradient(px,py-R*.2,px,py+R*.85);grd.addColorStop(0,col);grd.addColorStop(1,i?'#5a1d27':'#173a5c');
+  g.fillStyle=grd;g.strokeStyle='#0008';g.lineWidth=1;g.beginPath();g.moveTo(px-R*.5,py-R*.2);g.lineTo(px+R*.5,py-R*.2);g.lineTo(px+R*.85,py+R*.85);g.lineTo(px-R*.85,py+R*.85);g.closePath();g.fill();g.stroke();
+  // weapon arm: rests at the side; swings only during a real kill event
+  const swing=act==='attack'?Math.sin(t*14)*.9-.4:.35,wx=px+face*R*.8,wy=py+R*.2;
+  g.save();g.translate(wx,wy);g.rotate(face*swing);g.strokeStyle='#e9eef9';g.fillStyle=col;g.lineWidth=Math.max(1.5,R*.18);
+  const w=WEAPON[role]||'blade';
+  if(w==='blade'){g.beginPath();g.moveTo(0,0);g.lineTo(face*R*.2,-R*1.2);g.stroke()}
+  else if(w==='bow'){g.beginPath();g.arc(face*R*.25,-R*.35,R*.6,-1.3,1.3);g.stroke()}
+  else{g.beginPath();g.moveTo(0,0);g.lineTo(0,-R*.9);g.stroke();g.shadowColor=col;g.shadowBlur=act?14:4;g.beginPath();g.arc(0,-R*1.05,R*.25,0,7);g.fill()}
+  g.restore();
+  // head: champion portrait
+  const hy=py-R*1.05+(moving?Math.abs(stride)*-R*.1:0);
+  if(act==='hit'){g.shadowColor='#fff';g.shadowBlur=16}else{g.shadowColor=col;g.shadowBlur=st.dead?0:10}
+  g.beginPath();g.arc(px,hy,HR+2.5,0,7);g.fillStyle=act==='hit'?'#fff':col;g.fill();g.shadowBlur=0;
+  g.save();g.beginPath();g.arc(px,hy,HR,0,7);g.clip();
   const im=champImg(champ);
-  if(im){if(st.dead)g.filter='grayscale(1)';g.drawImage(im,px-R,py-R,R*2,R*2);g.filter='none'}
-  else{g.fillStyle='#0d1b16';g.fillRect(px-R,py-R,R*2,R*2);g.fillStyle='#e9eef9';g.font=`700 ${R*.8}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(champName(champ).slice(0,2),px,py+1)}
-  g.restore();
-  // HP bar and level
-  const w=R*2.4;g.fillStyle='#000a';g.fillRect(px-w/2,py-R-11,w,5);g.fillStyle=st.hp>.5?'#53e1c3':st.hp>.25?'#f5c542':'#ff5d6c';g.fillRect(px-w/2,py-R-11,w*st.hp,5);
-  g.fillStyle='#08130f';g.beginPath();g.arc(px+R*.85,py+R*.85,R*.42,0,7);g.fill();g.fillStyle='#e9eef9';g.font=`700 ${R*.45}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(st.level,px+R*.85,py+R*.87);
-  if(st.dead&&st.respawnIn>0){g.fillStyle='#fff';g.font=`800 ${R*.7}px system-ui`;g.fillText(st.respawnIn,px,py)}
-  g.restore();
-  g.fillStyle='rgba(233,238,249,.85)';g.font=`600 ${Math.max(9,S*.014)}px system-ui`;g.textAlign='center';g.fillText(M.names[i][j].name,px,py+R+12);
+  if(im){if(st.dead)g.filter='grayscale(1)';g.drawImage(im,px-HR,hy-HR,HR*2,HR*2);g.filter='none'}
+  else{g.fillStyle='#0d1b16';g.fillRect(px-HR,hy-HR,HR*2,HR*2);g.fillStyle='#e9eef9';g.font=`700 ${HR*.8}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(champName(champ).slice(0,2),px,hy+1)}
+  g.restore();g.restore();
+  // HP bar, level, respawn and name stay upright
+  const w2=R*2.6,top=hy-HR-3;g.fillStyle='#000a';g.fillRect(px-w2/2,top-6,w2,5);g.fillStyle=st.hp>.5?'#53e1c3':st.hp>.25?'#f5c542':'#ff5d6c';g.fillRect(px-w2/2,top-6,w2*st.hp,5);
+  g.fillStyle='#08130f';g.beginPath();g.arc(px+R*.95,hy+R*.75,R*.45,0,7);g.fill();g.fillStyle='#e9eef9';g.font=`700 ${R*.5}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(st.level,px+R*.95,hy+R*.77);
+  if(st.dead&&st.respawnIn>0){g.fillStyle='#fff';g.font=`800 ${R*.8}px system-ui`;g.fillText(st.respawnIn,px,py-R*.2)}
+  g.fillStyle='rgba(233,238,249,.85)';g.font=`600 ${Math.max(9,S*.014)}px system-ui`;g.textAlign='center';g.textBaseline='alphabetic';g.fillText(M.names[i][j].name,px,py+R*1.45+13);
  }
  function structures(g,S,snapB){
   for(let i=0;i<2;i++){const st=snapB?.structures?.[i];
@@ -228,6 +253,12 @@
   fx.length=0;banners.length=0;if(clock>=M.duration)finish();
  }
 
+ /* ---------- Item icons (original glyphs) ---------- */
+ const GLYPH={boots:'<path d="M7 3h5v8l6 3v3H6z"/>',blade:'<path d="M19 3v4L10 16l-2-2 9-9zM6 13l5 5-1.5 1.5-1.2-1.2L5.6 21 3 18.4l2.7-2.7-1.2-1.2z"/>',bow:'<path d="M6 3c9 2 12 7 12 9s-3 7-12 9M6 3v18" fill="none" stroke="currentColor" stroke-width="2"/>',
+  staff:'<circle cx="15" cy="7" r="4"/><path d="M13 10 5 20" stroke="currentColor" stroke-width="2.4"/>',shield:'<path d="M12 3 19 6v6c0 5-3 8-7 9-4-1-7-4-7-9V6z"/>',support:'<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16l-5.4 3.2 1.3-6-4.5-4 6-.6z"/>'};
+ const GCOL={boots:'#9fe3c3',blade:'#ff9c7a',bow:'#f5c542',staff:'#c9a7ff',shield:'#7ad7ff',support:'#e7c46d'};
+ function itemIcon(name){const k=window.NexusArenaModel.itemKind(name)||'blade';return `<span class="da-it" title="${h(name)}" style="color:${GCOL[k]}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${GLYPH[k]}</svg></span>`}
+
  /* ---------- HUD ---------- */
  const money=n=>n>=1000?(n/1000).toFixed(1)+'k':String(n);
  function hud(){
@@ -249,7 +280,7 @@
      <div class="da-info"><div class="da-name">${ph?`<img class="da-ph" src="${h(ph)}" alt="" onerror="this.remove()">`:''}<b>${h(n.name)}</b><small>${h(champName(n.champion))}</small></div>
      <div class="da-hp"><div style="width:${Math.round(st.hp*100)}%"></div></div>
      <div class="da-stats"><span>${st.k}/${st.d}/${st.a}</span><span>${money(st.gold)}</span>${st.dead?`<span class="da-resp">${st.respawnIn}s</span>`:''}</div>
-     <div class="da-items">${[0,1,2,3,4,5].map(x=>st.items[x]?`<span title="${h(st.items[x])}">${h(String(st.items[x]).slice(0,2))}</span>`:'<span class="e"></span>').join('')}</div></div></div>`}).join('');
+     <div class="da-items">${[0,1,2,3,4,5].map(x=>st.items[x]?itemIcon(st.items[x]):'<span class="e"></span>').join('')}</div></div></div>`}).join('');
   }
   document.getElementById('domArenaFeed').innerHTML=narration.slice(0,7).map(n=>`<p class="${n.cls}"><em>${String(Math.floor(n.t/60)).padStart(2,'0')}:${String(Math.floor(n.t%60)).padStart(2,'0')}</em>${h(n.text)}</p>`).join('')||'<p class="muted">A partida vai começar…</p>';
   const sl=document.getElementById('domArenaSeek');if(sl&&document.activeElement!==sl){sl.max=M.duration;sl.value=Math.floor(clock)}
@@ -276,7 +307,7 @@
    <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
    <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"> ${btn('Câmera de destaque','dahl')} ${btn('Som','dasound')} ${btn('Novo draft','go','pickban')}</div>
    <div class="da-feed" id="domArenaFeed"></div>
-   <small class="da-legal">Retratos de campeões: Riot Games Data Dragon, conforme a política de conteúdo de fãs de League of Legends. NEXUS Manager não é endossado pela Riot Games. Fotos de jogadores: acervo autorizado do projeto.</small></section>`;
+   <small class="da-legal">Retratos de campeões: Riot Games Data Dragon, conforme a política de conteúdo de fãs de League of Legends. DOM Esports Manager não é endossado pela Riot Games. Trajetórias entre zonas são interpoladas; posições por minuto e eventos vêm do motor. Fotos de jogadores: acervo autorizado do projeto.</small></section>`;
  };
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||!b.dataset.a.startsWith('da'))return;

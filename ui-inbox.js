@@ -24,8 +24,10 @@
   return `<div class="ib-wrap"><section class="panel ib-list"><div class="ib-head"><h3>Caixa de entrada</h3><span class="tag lime">${unread} não lida${unread===1?'':'s'}</span><span class="spacer"></span>${unread?btn('Ler todas','ibreadall','','ib-mini'):''}</div>
    <input id="ibsearch" class="ib-search" type="search" placeholder="Buscar mensagens" value="${h(ib.query)}" aria-label="Buscar mensagens">
    <div class="ib-chips">${chip('all','Todas')}${chip('unread','Não lidas')}${chip('archived','Arquivadas')}${Object.entries(CATS).map(([k,v])=>cat(k,v)).join('')}</div>
+   ${(()=>{const p=E.inboxPromises(s).filter(x=>x.status==='open');return p.length?`<div class="ib-promises"><div class="eyebrow">Promessas em aberto</div>${p.map(x=>`<span>${h(E.player(s,x.player)?.name||x.player)} · ${x.kind==='start'?'titularidade até a partida '+x.untilMatch:'renovação até o dia '+x.untilDay}</span>`).join('')}</div>`:''})()}
    <div class="ib-rows">${list.length?list.map(row).join(''):'<p class="muted">Nenhuma mensagem neste filtro.</p>'}</div></section>
    <section class="panel ib-read">${open?`<div class="eyebrow">${h(CATS[open.cat]||'')}${open.fiction?' · conteúdo simulado':''}</div><h2>${h(open.subject)}</h2><p class="ib-meta">De <b>${h(open.from)}</b> · ${h(dayLabel(open.day))}</p><div class="ib-body">${h(open.body)}</div>
+    ${open.choices&&open.choices.length?`<div class="ib-choices"><div class="eyebrow">${open.resolved?'Sua resposta':'Sua resposta · escolha uma vez'}</div>${open.choices.map(c=>`<button class="ib-choice ${open.resolved===c.id?'chosen':''}" data-a="ibchoice" data-id="${h(open.id+'|'+c.id)}" ${open.resolved?'disabled':''}><b>${h(c.label)}</b><small>${h(c.hint||'')}</small></button>`).join('')}</div>`:''}
     <div class="ib-actions">${open.action?btn(open.action.label,'ibgo',open.action.page,'primary'):''}${open.archived?btn('Restaurar','ibunarchive',open.id):btn('Arquivar','ibarchive',open.id)}${btn('Marcar como não lida','ibunread',open.id)}</div>`:'<p class="muted">Selecione uma mensagem.</p>'}</section></div>`;
  };
 
@@ -59,10 +61,12 @@
   else if(a==='ibunarchive')E.inboxArchive(s,id,false);
   else if(a==='ibunread'){E.inboxRead(s,id,false);ib.keepUnread=id}
   else if(a==='ibreadall')E.inboxReadAll(s);
+  else if(a==='ibchoice'){const k=id.lastIndexOf('|'),r=E.inboxRespond(s,id.slice(0,k),id.slice(k+1));toast(r.ok?'Resposta registrada.':r.error)}
   else if(a==='ibgo')return go(id);
   else if(a==='ibjump'){ib={view:'all',cat:'',query:'',open:id};return go('inbox')}
   render();
  },true);
  document.addEventListener('input',e=>{if(e.target.id!=='ibsearch')return;ib.query=e.target.value;ib.open=null;const pos=e.target.selectionStart;render();const el=document.getElementById('ibsearch');if(el){el.focus();el.setSelectionRange(pos,pos)}});
  window.DomInbox={state:()=>({...ib})};
+ window.DomInboxOpen=id=>{ib={view:'all',cat:'',query:'',open:id};go('inbox')};
 })();

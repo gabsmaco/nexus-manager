@@ -196,6 +196,18 @@ async function inbox(){
   return !!opened&&archived.includes(opened)&&strip===4&&await game(()=>E.inboxUnread(s))<unread0;
  });
 }
+async function inboxChoice(){
+ const target=await game(()=>(E.inbox(s).find(m=>m.choices&&m.choices.length&&!m.resolved)||{}).id);
+ if(!target)return;
+ await feature('Mensagens: responder com consequência',async()=>{
+  const before=await game(()=>E.inboxEffects(s).length+E.inboxPromises(s).length);
+  await page.evaluate(id=>window.DomInboxOpen(id),target);
+  await click('.ib-choice:not([disabled])');
+  const after=await game(()=>E.inboxEffects(s).length+E.inboxPromises(s).length);
+  const resolved=await page.evaluate(id=>E.inbox(s).concat(E.inbox(s,{view:'archived'})).find(m=>m.id===id)?.resolved,target);
+  return !!resolved&&after>before;
+ });
+}
 async function shell(){
  await feature('Shell DOM: marca, menu agrupado e atalhos',async()=>{
   await nav('home');
@@ -321,6 +333,7 @@ async function cycle(){
  });
  await shell();await inbox();await squad();await sponsors();await market();
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
+ await inboxChoice();
  await saveReport();
 }
 

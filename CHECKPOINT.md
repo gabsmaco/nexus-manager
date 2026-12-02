@@ -72,9 +72,7 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 
 ## Ciclo 5 — 2026-12-02 (auditoria ChatGPT + shell)
 - Commits: 401dcf6 (protocolo e requisitos no plano), 896f055 (P1 DOM Arena: respawn exato, KDA pelo feed, desempate sem Nexus), 2d3e26d (live-demo.cmd + requisitos da tarde), f9abe86 (shell DOM Esports Manager).
-- Testes executados: regressão offline 11/11 (inclui novo ), NEXUS: 35 arquivos de interface preparados.
-NEXUS: 1281 retratos V12 verificados e hospedados automaticamente.
-NEXUS: 1281 imagens autorizadas incluídas., Live Demo headless 12/12 e 0 erros, capturas 1366/1920/celular. Padrão do launcher CMD testado no cmd.exe real.
+- Testes executados: regressão offline 11/11 (inclui novo `arena-model.test.mjs`), `node build.mjs`, Live Demo headless 12/12 e 0 erros, capturas 1366/1920/celular. Padrão do launcher CMD testado no cmd.exe real.
 - Comentários do PR lidos via API REST (credencial do git, sem gh). Live Demo visível mantida desligada (pressão de memória).
 - Pendências P2 da auditoria: personagens com corpo/animação, ícones de itens, fotos dos adversários no draft, teste de fallback de retratos.
 - Próximo: dashboard (Central) com próxima partida, calendário, notícias e mensagens → base da NEXUS Inbox; depois complexo do clube.

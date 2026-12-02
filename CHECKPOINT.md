@@ -169,3 +169,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - CHATGPT-REVIEW 16:59 (benchmark) registrada em FEATURE-COMPARISON. Mapa da Arena: rótulos, plataformas e legenda.
 - Testes: regressão 18/18; build; Live Demo 22/22.
 - Próximo: sidebar premium recolhível; depois Arena UT offline reutilizando o fluxo único; persistir o estado do fluxo para sobreviver a recarregar a página.
+
+## Ciclo 23 — 2026-12-02
+- Menu lateral v2 recolhível (pedido do consolidado 7351696806).
+- Testes: regressão 18/18; build; Live Demo 23/23.
+- Próximo: Arena UT offline reutilizando o fluxo único (adaptador de cartas → escalação do motor, sem alterar a carreira); persistir o estado do fluxo.

@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **Menu lateral v2**: ícones de linha próprios, estado ativo refinado, selo de mensagens dourado e botão Recolher (trilho de 76 px só com ícones, preferência local). A dedicatória virou um cartão dourado e, com o menu recolhido, um brasão D.
 - **Mapa da DOM Arena mais legível**: rótulos de rotas, Barão, Dragão, selvas e bases fora das rotas; plataformas das bases; legenda abaixo do mapa. Narração com "na selva" e "na base".
 - FEATURE-COMPARISON: benchmark atualizado (myriftmanager.com como concorrente direto; anunciado × observado × testado).
 - **Fluxo único da partida**: Pré-jogo → Draft → Partida (DOM Arena ao vivo na mesma tela) → Pós-jogo, sem toast que revele o placar; só um draft concluído inicia a partida, e o duplo clique é ignorado. A DOM Arena pelo menu passou a ser um replay rotulado que abre pausado.

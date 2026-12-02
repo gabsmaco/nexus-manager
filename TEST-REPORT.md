@@ -35,6 +35,7 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 17:23: menu v2 a 1366, 1920 e 390 sem estouro horizontal; recolher 76 px e expandir conferidos; rótulos cortados (espaço do atalho) corrigidos. Regressão 18/18; build; `--ci` 23/23 (novo passo do menu).
 - 2026-12-02 17:10: mapa da Arena capturado aos 15 min de uma partida ao vivo (1366); rótulos inicialmente sob torres e personagens, reposicionados. Regressão 18/18; build; `--ci` 22/22.
 - 2026-12-02 16:56: auditoria de retratos: 1655 jogadores, 1281 retratos no pacote V12, 0 órfãos e 374 sem retrato autorizado; 404 simulado → 2 marcações photo-failed registradas; busca de Turtlaren mostra a silhueta. Fluxo: azul e vermelho, segundo clique não duplica a partida (histórico 1), sem toast de placar. Corrigido durante a validação: estado "terminada" da Arena vazando da partida anterior (pós-jogo prematuro em 2 de 4 partidas). Regressão 18/18; build; `--ci` 22/22 (novo passo do fluxo).
 - 2026-12-02 16:23: retratos da Central antes/depois a 1366, 1920, 1093 (equivale a 125%) e 390; scrollWidth = clientWidth em todas; 3 fotos 220×220 sem falha; vagas abertas preservadas. Selo de posição UT conferido. Regressão 18/18; build; `--ci` 21/21.

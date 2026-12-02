@@ -131,6 +131,45 @@
   const q=state(s);if(!q||q.step>=ORDER.length||ORDER[q.step][0]!==q.side)return null;
   return ORDER[q.step][1]==="ban"?{key:aiBan(s,q.side)}:aiPick(s,q.side);
  };
+ // Coach recommendations for the user's step, with reasons (comfort, counter, synergy, flex, denial).
+ E.phaseRecommend=function(s,n=3){
+  const q=state(s);if(!q||q.step>=ORDER.length||ORDER[q.step][0]!==q.side)return [];
+  const type=ORDER[q.step][1],me=q.side,foe=other(me),no=blocked(s,q),mine=players(s,me),theirs=players(s,foe);
+  const C2=k=>C.get(k),gamesOn=(p,c)=>Number((p?.pool||[]).find(x=>x[0]===c.name||x[0]===c.key)?.[1])||0;
+  const out=[];
+  if(type==="ban"){
+   const roles=openRoles(q,foe);
+   for(const c of D.champions){if(no.has(c.key))continue;let best=null;
+    for(const r of roles)if(c.roles.includes(r)){const v=comfort(theirs[r],c);if(!best||v>best.v)best={v,r}}
+    if(!best)continue;
+    out.push({key:c.key,score:best.v+(c.roles.filter(r=>roles.includes(r)).length-1)*.4,reasons:[`${theirs[best.r]?.name||'Adversário'} tem ${gamesOn(theirs[best.r],c)} jogos com ele`,...(c.roles.filter(r=>roles.includes(r)).length>1?['ameaça flex']:[])]});
+   }
+  }else{
+   const roles=openRoles(q,me),against=Object.fromEntries(q.picks[foe].map(p=>[p.role,p.key])),ownPicks=q.picks[me].map(p=>({c:C2(p.key),r:p.role}));
+   for(const c of D.champions){if(no.has(c.key))continue;
+    for(const r of roles){if(!c.roles.includes(r))continue;
+     const comf=comfort(mine[r],c),edge=against[r]?tools.laneEdge(c,C2(against[r]),r):0;
+     const syn=ownPicks.length?ownPicks.reduce((a,o)=>a+tools.pair(c,o.c,r,o.r),0)/ownPicks.length:0;
+     const flex=c.roles.filter(x=>roles.includes(x)).length-1;
+     const reasons=[];
+     if(gamesOn(mine[r],c))reasons.push(`${mine[r].name}: ${gamesOn(mine[r],c)} jogos com ele`);
+     if(edge>.4)reasons.push(`vantagem contra ${C2(against[r]).name}`);else if(edge<-.4)reasons.push(`desvantagem contra ${C2(against[r]).name}`);
+     if(syn>.15)reasons.push('boa sinergia com seus picks');
+     if(flex>0)reasons.push('flex pick: esconde a posição');
+     out.push({key:c.key,role:r,score:comf+edge*.5+syn*2+flex*.5,comfort:comf,edge,synergy:syn,reasons:reasons.length?reasons:['opção sólida para a posição']});
+    }
+   }
+  }
+  out.sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key));
+  const seen=new Set();return out.filter(x=>!seen.has(x.key)&&seen.add(x.key)).slice(0,n);
+ };
+ // Matchup analysis of one champion against the current draft (for the analysis panel).
+ E.phaseAnalyze=function(s,key){
+  const q=state(s),c=C.get(key);if(!q||!c)return null;const me=q.side,foe=other(me);
+  const vs=q.picks[foe].map(p=>({key:p.key,role:p.role,edge:c.roles.includes(p.role)?tools.laneEdge(c,C.get(p.key),p.role):null}));
+  const with_=q.picks[me].map(p=>({key:p.key,synergy:tools.pair(c,C.get(p.key),c.roles[0],p.role)}));
+  return {key,roles:c.roles.slice(),dmg:c.dmg,traits:{...(c.traits||{})},vs,with:with_};
+ };
  E.phaseAuto=function(s){const q=state(s);if(!q)return "Inicie o draft primeiro.";while(q.step<ORDER.length){const x=E.phaseSuggest(s);if(!x)return "Sem escolha legal disponível.";const e=E.phaseAct(s,x.key,x.role);if(e)return e}return ""};
  E.phaseCancel=function(s){delete s.phase;s.draft={};s.bans=[]};
  function finish(s){

@@ -9,15 +9,11 @@
  const views=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
  nav.splice(Math.max(0,nav.findIndex(x=>x[0]==='league')),0,['arena','◉  DOM Arena']);
 
- /* ---------- Champion portraits ---------- */
- const DD_FIX={Wukong:'MonkeyKing','Nunu & Willump':'Nunu','Renata Glasc':'Renata',LeBlanc:'Leblanc',"Cho'Gath":'Chogath',"Kai'Sa":'Kaisa',"Kha'Zix":'Khazix',"Vel'Koz":'Velkoz',"Bel'Veth":'Belveth',"K'Sante":'KSante','Dr. Mundo':'DrMundo',"Rek'Sai":'RekSai',"Kog'Maw":'KogMaw'};
- const ddId=name=>DD_FIX[name]||String(name).replace(/[^A-Za-z0-9]/g,'');
- let ddVersion=localStorage.getItem('nexus-ddragon-version')||null,ddAsked=false;
- function askVersion(){if(ddAsked)return;ddAsked=true;fetch('https://ddragon.leagueoflegends.com/api/versions.json').then(r=>r.json()).then(v=>{if(Array.isArray(v)&&/^\d+\.\d+\.\d+$/.test(v[0])){ddVersion=v[0];localStorage.setItem('nexus-ddragon-version',v[0])}}).catch(()=>{})}
+ /* ---------- Champion portraits (champion-art.js) ---------- */
  const imgCache=new Map();
  function img(src){if(!src)return null;let i=imgCache.get(src);if(!i){i=new Image();i.decoding='async';i.src=src;imgCache.set(src,i)}return i.complete&&i.naturalWidth?i:null}
  const champName=k=>D.champions.find(c=>c.key===k)?.name||k;
- window.NexusChampionIcon=k=>{askVersion();return ddVersion?`https://ddragon.leagueoflegends.com/cdn/${ddVersion}/img/champion/${ddId(champName(k))}.png`:null};
+ const askVersion=()=>window.NexusChampionIcon?.('Annie');
  const champImg=k=>img(window.NexusChampionIcon(k));
 
  /* ---------- Map geometry (normalized 0..1, blue base bottom-left) ---------- */

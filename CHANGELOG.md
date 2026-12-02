@@ -4,6 +4,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **Draft de transmissão**: placar e série no topo, emblemas, cronômetro regressivo de 30 s (ao zerar o treinador escolhe), bans com retratos riscados, colunas com foto dos jogadores e arte do campeão travado, grade com retratos de todos os campeões, filtros por posição, busca, recomendações do treinador com motivos (conforto, counter, sinergia, flex), análise de counters e sinergias ao passar o mouse e histórico de escolhas. Botão "Jogar na DOM Arena".
+- `champion-art.js`: retratos compartilhados (Data Dragon carregado pelo navegador, com monograma de reserva).
 - **DOM Arena**, dedicada ao DOM: partida em mapa 2D com os 10 campeões (retratos), movimento pelas zonas reais de cada minuto, frente das rotas pelas torres reais, abates com tempo exato, multi-kills, team fights, ACE, objetivos, quedas de torres e inibidores, Nexus; HUD de transmissão (placar, foto, vida, nível, KDA, ouro, itens), narração, câmera de destaque, linha do tempo para replay, velocidades 0,5x a 8x e som sintetizado opcional.
 - Motor de partida: alma do dragão, Dragão Ancião, perfis de jogador a partir de estatísticas reais, notas 0–10 e MVP.
 - **Draft alternado** na ordem oficial de torneio (3-3 bans, picks 1-2-2-1, 2-2 bans, 4 picks), lado azul ou vermelho, IA que bane seus campeões de conforto e responde com counter e flex picks; posições da IA ocultas até o fim; composição adversária travada na partida.

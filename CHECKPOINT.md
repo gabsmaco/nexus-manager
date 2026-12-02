@@ -65,3 +65,7 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Homenagem: DOM é filho do responsável; central de simulação = DOM Arena (ver CLAUDE.md). Não remover.
 - Retratos de campeões via Riot Data Dragon (política de conteúdo de fãs), carregados pelo navegador, não redistribuídos; aviso na tela. Revisar antes de qualquer monetização.
 - Próximo: draft de transmissão (ROADMAP Agora 2).
+
+## Ciclo 4 — 2026-12-02
+- Draft de transmissão + champion-art.js. Regressão offline 10/10; Live Demo headless 11/11, 0 erros de página.
+- Próximo: redesign premium das demais telas (ROADMAP Agora 3), depois escritório virtual.

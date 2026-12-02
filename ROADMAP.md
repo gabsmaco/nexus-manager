@@ -13,7 +13,7 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 
 ## Agora (prioridade VISUAL, definida pelo responsável em 2026-12-02)
 1. **DOM Arena** — primeira versão entregue (mapa 2D próprio, 10 campeões com retratos, HUD com foto, vida, nível, KDA, ouro e itens, narração, abates, multi-kills, team fights, ACE, dragões, alma, Ancião, Barão, Arauto, torres, inibidores, Nexus, câmera de destaque, replay, velocidade, som opcional). Próximo: animação de combate mais rica (projéteis por tipo de campeão), farm visível por jogador, minimapa de visão, transições de entrada.
-2. **Draft de transmissão:** layout broadcast com fotos dos 10 jogadores, retratos de todos os campeões, logos, placar da série, cronômetro regressivo, filtros por posição, busca, counters, sinergias, recomendações do treinador e histórico de escolhas.
+2. **Draft de transmissão** — primeira versão entregue (cronômetro, retratos, fotos, recomendações com motivos, counters/sinergias, histórico). Próximo: animação de pick em tela cheia, logos reais quando houver acervo autorizado. layout broadcast com fotos dos 10 jogadores, retratos de todos os campeões, logos, placar da série, cronômetro regressivo, filtros por posição, busca, counters, sinergias, recomendações do treinador e histórico de escolhas.
 3. **Redesign premium** de toda a interface (dashboard, menu, elenco, cartas, perfil, mercado, calendário, classificação, finanças) com qualidade de jogo comercial.
 4. **Escritório virtual** (central do técnico: e-mails, propostas, diretoria, comissão).
 5. Depois do visual: scouting, finanças mensais, confirmar job `live-demo` no CI.

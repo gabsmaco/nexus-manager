@@ -13,3 +13,16 @@
 .nx-down{color:#ff7a8a}
 .nx-link{background:none;border:0;padding:0;color:var(--text);text-decoration:underline dotted;font-weight:650}
 .nx-spark{display:block}
+
+/* Alternating draft (ui-draft-phase.js) */
+.nx-draftbar{min-height:0!important}
+.nx-progress{height:6px;background:#18222b;border-radius:99px;overflow:hidden;margin-top:10px}.nx-progress>div{height:100%;background:var(--mint);transition:width .3s}
+.nx-draftgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.nx-side{min-height:0!important}.nx-side.blue{border-top:3px solid #4aa3ff}.nx-side.red{border-top:3px solid #ff5d6c}
+.nx-bans{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.nx-chip{padding:3px 9px;border-radius:99px;background:#1b2632;border:1px solid var(--line);font-size:12px}.nx-chip.ban{text-decoration:line-through;opacity:.75}
+.nx-pickrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.nx-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px;max-height:440px;overflow:auto}
+.nx-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:9px 10px}.nx-tile small{color:var(--muted);font-weight:400;font-size:11px}
+.nx-tile.sug{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint) inset}
+@media (max-width:760px){.nx-draftgrid{grid-template-columns:1fr}}

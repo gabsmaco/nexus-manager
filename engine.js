@@ -118,6 +118,8 @@ g.NexusEngine={D,R,P,T,rating,initial,player,lineup,assign,swap,price,sign,autoL
     return g.NexusDraft?.choose({roles:R,champions:D.champions,players,excluded,against,tactic,edge:laneEdge,pair:(a,b,r,q)=>(synergy(a,b)+synergy(b,a))/2+historicalPair(a,b,r,q)*10})||choose(players,excluded,against);
   }
   const blocked=s=>new Set([...(s.bans||[]),...(s.fearless?(s.used||[]):[])]);
+  // Read-only helpers for draft modules (draft-phase.js). Same functions the planner uses.
+  E.draftTools={laneEdge,synergy,historicalPair,enemyPlayers,enemyTeam,pair:(a,b,r,q)=>(synergy(a,b)+synergy(b,a))/2+historicalPair(a,b,r,q)*10};
   E.enemyDraft=function(s){return plan(enemyPlayers(s),new Set([...blocked(s),...Object.values(s.draft||{}).filter(Boolean)]),s.draft||{})||{}};
   E.draft=function(s){const players=Object.fromEntries(E.lineup(s));const excluded=blocked(s);const candidate=plan(players,excluded,{},s.tactic);if(!candidate)return false;
     const other=plan(enemyPlayers(s),new Set([...excluded,...Object.values(candidate)]),candidate);

@@ -133,3 +133,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Mercado realista fase 1: transfer-talks.js + ui-talks.js (+css), passo na Live Demo, teste no CI.
 - Testes: regressão 18/18; build; Live Demo headless 19/19.
 - Próximo: cláusulas (buyout) e empréstimos; IA vs IA usando as mesmas regras.
+
+## Ciclo 16 — 2026-12-02
+- CHATGPT-REVIEW 15:06 (P1 redesign visual). Primeira entrega: Ultimate Team (ui-ut.js/.css) — lobby, squad em mapa, coleção com filtros, abertura de pacote com revelação progressiva, raridades distintas.
+- Testes: regressão 18/18; build; Live Demo headless 20/20; capturas 1366 e celular.
+- Próximo no redesign: Central de carreira com 5 titulares, calendário, notícias e forma; depois complexo em pixel art próprio e landing/hub de modos.

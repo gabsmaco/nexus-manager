@@ -33,7 +33,7 @@ Ordem planejada; cada bloco começa por um núcleo testável e cresce por etapas
 5. **Roleswap** — familiaridade por posição, consentimento, período de teste, regressão.
 6. **NEXUS Social** — feed interno de rumores, imprensa e torcida ligado ao save; ficção sempre rotulada.
 7. **Seleções (ENC)** e **investidores / SAF / parcerias** com propostas ficcionais rotuladas.
-8. **Cartas originais e Ultimate Team** (bronze/prata/ouro, ídolos com dados verificáveis, pacotes só jogando).
+8. **Cartas originais e Ultimate Team** — redesenho visual feito no ciclo 16 (lobby, squad em mapa, coleção, abertura com revelação). Pendente: cartas históricas com dados verificáveis, sons próprios opcionais, partículas leves, química explicada. (bronze/prata/ouro, ídolos com dados verificáveis, pacotes só jogando).
 9. **NEXUS Shield + contas** — threat model, backend gratuito server-authoritative, login Google/e-mail (X após avaliação de custo), testes de adulteração e LGPD.
 10. **Desktop (Tauri 2)** — instalador Windows, saves locais com backup, atualização assinada, GitHub Releases após homologação.
 11. **Intelligence Feed** — coleta agendada de fontes públicas autorizadas (RSS/APIs oficiais), proveniência, rumor × fato, fixtures offline; só atualiza base de novos saves.

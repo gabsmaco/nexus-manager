@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **Comissão e simulação**: treino e escalação podem ser delegados à comissão técnica (regra de treino explicada: descanso se cansados, posição se pouco adaptados, senão mecânica); o treino nunca é obrigatório. Simular próxima partida, semana, mês, temporada ou 1, 5, 10 e 20 anos, sempre partida a partida pelo motor, com barra de progresso, cancelamento, autosave a cada 5 partidas, resumo e paradas configuráveis (mensagem que pede resposta, nova proposta de patrocínio, início dos playoffs, fim da temporada). Atalho "Simular" na Central.
 - **Complexo do clube**: mapa isométrico original com Gaming House, Sala de scrims, DOM Arena, Centro de análise, Escritório do técnico, Diretoria, Sala de troféus, Departamento de mercado e Loja; cada prédio abre a tela correspondente e mostra dados do save (titulares, próximo adversário, mensagens novas, propostas, rodada e títulos). Iluminação de dia, entardecer e noite pelo relógio do aparelho (só visual). Lista de atalhos abaixo do mapa; prédios acessíveis por teclado.
 - **DOM Arena**: personagens com corpo próprio (sombra, pernas, tronco na cor do time, arma por função) e retrato do campeão como cabeça; passada só durante deslocamento entre zonas, golpe e impacto só em abates reais, corpo caído enquanto morto. Ícones próprios de itens (SVG por família) no lugar das duas letras. Aviso de que as trajetórias entre zonas são interpoladas.
 - **Draft alternado**: fotos e nomes dos titulares adversários visíveis desde o início; o campeão de cada um continua oculto até o fim.
@@ -13,6 +14,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 - **Shell DOM Esports Manager**: marca original (coroa geométrica e monograma D), barra superior com rodada, data, próximo adversário e ação principal; menu lateral agrupado (Carreira, Competição, Ultimate Team, Sistema) com rótulos, dicas e atalhos 1–9; tecla ? lista atalhos; slogan e dedicatória ao DOM. Navegação superior duplicada removida. Nomes internos, chaves de save e IDs inalterados.
 - `arena-model.js`: lógica de replay da DOM Arena testável sem navegador.
 ### Corrigido
+- Determinismo de saves: a rolagem antiga de treino (Math.random) deixava um objeto vazio e uma ordem de chaves dependente da sorte depois da reversão; a mesma sequência de jogo podia gerar saves diferentes.
 - Páginas curtas (draft antes de começar) ficavam centralizadas verticalmente com grande vão no topo.
 - DOM Arena: partida decidida por desempate aos 60 min não mostra mais Nexus destruído; renascimento usa o instante exato registrado pelo motor; KDA do HUD vem do mesmo feed do placar (coerente em cada abate e após replay).
 - `live-demo.cmd`: parênteses não escapados dentro do bloco IF causavam "foi inesperado neste momento".

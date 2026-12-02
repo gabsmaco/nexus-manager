@@ -16,6 +16,7 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 | `draft-phase.test.mjs` | **Novo.** Ordem oficial dos 20 passos, legalidade, ações ilegais recusadas, IA bane conforto do adversário, lock na partida, save no meio do draft, estado corrompido, Fearless BO5 por draft alternado, determinismo | Aprovado |
 | `arena-model.test.mjs` | **Novo.** 60 partidas: renascimento exato no feed, ninguém morre duas vezes antes de renascer, KDA = placar em cada instante de abate (3.970 verificações), totais finais = linha do motor, seek independente da ordem, desempate sem Nexus destruído (sintético; nenhum desempate real nas sementes), saves antigos sem o campo novo | Aprovado |
 | `arena-model.test.mjs` (ampliado) | Famílias de ícone para todos os itens do motor; poses de ataque/impacto só em abates (abatedor, assistências, vítima) e nenhuma pose fora das janelas de abate | Aprovado |
+| `sim-long.test.mjs` | **Novo.** Save antigo e bloco corrompido; avanço rápido de uma semana com treino delegado idêntico ao mesmo jogo feito à mão (mesma semente); determinismo de um mês; modo partida sem treino oculto; parada nos playoffs e no fim da temporada; com a Inbox: parada por mensagem e 3 temporadas seguidas com contratos, elenco sem duplicatas, escalação completa, save ≤ 900 KB (medido 476 KB) e Inbox ≤ 150. Rodado 4 vezes seguidas sem falha após a correção de determinismo | Aprovado |
 | `inbox.test.mjs` | **Novo.** Save antigo sem caixa de entrada, boas-vindas única, 1 relatório por partida, idempotência após 3 recargas, patrocínios rotulados como ficção, lida/arquivada persistem, removida não volta, filtros e busca, aviso de contrato único, bloco corrompido saneado, limite de 150, determinismo entre motores | Aprovado |
 | `inbox-actions.test.mjs` | **Novo.** Pedido de minutos a cada 4 partidas, resposta única, promessa cumprida (+5) e quebrada (−10) uma vez só, explicação (−3), entrevista (+2 titulares), renovação cumprida (+4) e quebrada (−8), recarga e sync sem reaplicar, opção forjada e livro de efeitos adulterado sem ganho, promessas corrompidas saneadas | Aprovado |
 
@@ -30,6 +31,8 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 13:40: `--ci` 16/16 (novo passo: delegar treino e simular uma semana; parou em proposta de patrocínio), 0 erros.
+- Regressão offline completa 14/14 após mudança em career-growth.js.
 - 2026-12-02 13:08: `--ci` 15/15 (novo passo: complexo, clique em prédio e em atalho), 0 erros. Capturas do complexo em 1920, 1366 e celular, sem rolagem horizontal.
 - 2026-12-02 12:55: `--ci` 14/14, 0 erros (personagens, ícones, faixa do draft). Capturas de perto da Arena e do draft em 1920×1080.
 - 2026-12-02 12:36: `--ci` 14/14 (novo passo: responder mensagem com consequência), 0 erros de página.

@@ -97,3 +97,9 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Complexo do clube v1 (ui-complex.js/.css, item "Complexo" no menu, tecla 2). Sem comentários CHATGPT-REVIEW novos.
 - Testes: build; Live Demo headless 15/15, 0 erros; capturas 1920/1366/celular.
 - Próximo: Inbox fase 3 (personalidade e ambição, pedidos de transferência, propostas de clubes, metas da diretoria) ou delegação/simulação longa (ROADMAP bloco 2).
+
+## Ciclo 10 — 2026-12-02
+- d3e8851: núcleo de delegação e simulação longa + correção de não determinismo do save (rolagem antiga de treino). Commit seguinte: tela Comissão e simulação (ui-sim.js/.css), atalho na Central, passo na Live Demo.
+- Testes: regressão offline 14/14; sim-long.test.mjs estável (4 execuções); build; Live Demo headless 16/16, 0 erros.
+- Atenção: ~0,85 s por partida no Node; 20 anos levaria ~5 min. Save com 476 KB após 3 temporadas: medir 20 temporadas antes de anunciar o modo de 20 anos como estável.
+- Próximo: perfil de desempenho do passo de partida (draft em feixe, inbox, crescimento) e teste de 20 temporadas; depois comissão contratável.

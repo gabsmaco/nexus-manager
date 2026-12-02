@@ -22,6 +22,7 @@ jobs:
           node tests/growth-sponsors.test.mjs
           node tests/draft-phase.test.mjs
           node tests/match-engine.test.mjs
+          node tests/save-size.test.mjs
           python3 -m py_compile sync_leaguepedia.py
           node build.mjs
   live-demo:

@@ -30,6 +30,15 @@ Não há `package.json` nem passo de instalação. Python não é necessário lo
 - **Sem serviços pagos** e sem cobrança real. Mecânicas predatórias (pay-to-win, loot boxes pagas) estão fora.
 - **Arquivos novos de interface** precisam entrar em `index.html` **e** na lista `names` de `build.mjs`. Arquivos de lógica testável entram na lista de carga dos testes.
 
+## Requisitos permanentes do produto (definidos pelo responsável, 2026-12-02)
+- **Homenagem ao DOM:** o projeto é dedicado ao DOM, filho do responsável. A central de simulação de partidas chama-se **DOM Arena** e traz uma dedicatória discreta e elegante. Nunca remover nem renomear sem pedido explícito.
+- **Partidas visuais (DOM Arena):** mapa 2D animado e leve, inspirado no conceito visual do Pixel Agents, com os 10 campeões como personagens simplificados. Toda animação reflete eventos reais do motor (snapshots por minuto e `report.feed`): rotas, farm, ganks, lutas, team fights, torres, dragões, Barão, mortes, renascimentos, Nexus. **Proibido movimento decorativo aleatório.** Mostrar retrato do campeão, foto e nome do jogador, vida, nível, KDA, itens e ouro; narração textual, efeitos visuais, destaque de momentos decisivos, câmera de destaque, replay, estatísticas ao vivo, velocidade, pausa e retomada; sons opcionais.
+- **Draft de transmissão:** tela imersiva estilo broadcast de esports, com fotos dos 10 jogadores, retratos de todos os campeões, logos, placar da série, cronômetro regressivo, picks e bans alternados, Fearless BO3/BO5, filtros por posição, busca, análise de counters e sinergias, recomendações do treinador e histórico de escolhas.
+- **Design:** qualidade visual de jogo comercial, não de painel administrativo; identidade verde-escura premium; tipografia, luz, animações e transições cuidadas. Recursos próprios ou devidamente autorizados.
+- **Referências:** funcional, TransferLoL Manager; visual a superar, lol-esport-manager.com. Nunca copiar código ou arte deles.
+- **Live Demo:** todo fluxo novo entra no cenário de `live-demo/run.mjs`; após cada build validado, a demo visível é aberta ou recarregada para o responsável acompanhar.
+- Preservar funcionalidades, saves e IDs; produção intocada até a homologação; trabalhar dentro dos limites do plano.
+
 ## Como estender
 - **Lógica de jogo:** crie um módulo próprio (ex.: `career-growth.js`) que embrulha só a API pública `window.NexusEngine` (`E.player`, `E.train`, `E.simulate`, `E.initial`…). Não edite o miolo de `engine.js` sem necessidade.
 - **Tela nova:** registre em `window.NEXUS_VIEWS` e adicione ao array `nav` (exemplo: `ui-career.js`). As ações próprias usam um listener `click` em fase de captura com `stopImmediatePropagation`.

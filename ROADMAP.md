@@ -12,6 +12,9 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 - [x] NEXUS Live Demo: navegador visível jogando sozinho, controles, relatórios, recarga por build — `live-demo/`
 
 ## Agora (próximos ciclos)
+0. **DOM Arena — partida visual 2D** (requisito permanente, ver CLAUDE.md): mapa animado guiado pelos eventos reais do motor, retratos, HUD de jogadores, narração, destaques, replay e controles. Dados já disponíveis: `report.feed` (abates com tempo, autor, vítima, assistências, zona) e snapshots por minuto com nível, ouro, KDA, itens e renascimento.
+0. **Draft de transmissão** (requisito permanente): broadcast com fotos, retratos de todos os campeões, logos, placar da série, cronômetro, Fearless, counters, sinergias, recomendações e histórico.
+0. **Redesign premium** de toda a experiência competitiva com qualidade de jogo comercial.
 1. **Motor de partida:** evitar decisão só pela soma de atributos. Comportamento por perfil (agressivo, seguro, shotcaller), fase do jogo, matchups de rota. Alma de dragão, Ancião, Vastilarvas. Relatório de MVP e notas por partida.
 2. **Scouting:** potencial escondido até relatório do olheiro; custo e prazo.
 3. **Finanças mensais:** fluxo de caixa, previsão de 6 meses, gráfico de receitas × despesas.

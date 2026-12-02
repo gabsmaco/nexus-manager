@@ -155,7 +155,8 @@ function match(s,x,rng){
   return {style,role:r,name:p.name,champion:c.key,kills:0,deaths:0,assists:0,cs:0,gold:500,spent:0,level:1,xp:0,damage:0,damageTaken:0,wards:0,casts:0,items:[],rating:p.overall,ready:0,cd:[0,0,0,0],hp:1000,shield:0,shieldUntil:0,controlledUntil:0,spellCounts:[0,0,0,0],healing:0,shielding:0,gear:[],zone:({top:"top",jungle:i?"redJungle":"blueJungle",mid:"mid",adc:"bot",sup:"bot"})[r],roams:0,gankKills:0,retreats:0,recalls:0,missedSpells:0,blockedSpells:0,focus:0,returning:false,towerDamageTaken:0,structureDamage:0,physicalDamage:0,magicDamage:0,mitigated:0,lifestealHealing:0,itemEffects:[]};
  }));
  const champions=rows.map(side=>side.map(p=>C.get(p.champion)));
- const log=(m,t)=>events.push(`${m} min · ${t}`);
+ const feed=[];
+ const log=(m,t)=>{events.push(`${m} min · ${t}`);feed.push({m,text:t})};
  const money=(i,j,n)=>{n=Math.max(0,Math.round(n));rows[i][j].gold+=n;scores[i].gold+=n};
  const award=(i,n)=>{let q=Math.floor(n/5);for(let j=0;j<5;j++)money(i,j,q+(j===0?n-q*5:0))};
  const random=(a,b)=>a+rng()*(b-a);
@@ -258,7 +259,7 @@ function match(s,x,rng){
    if(jg.ready<=t&&invade&&jg.zone===jungle(1-i)){scores[i].invasions++;money(i,1,65);if(rng()<.35)log(m,"Invasão · "+(i?"Vermelho":"Azul"))}
   }
  }
- function snap(m,t){snapshots.push({minute:m,blue:scores[0].gold,red:scores[1].gold,kills:[scores[0].kills,scores[1].kills],towers:[scores[0].towers,scores[1].towers],positions:rows.map(side=>side.map(p=>({role:p.role,zone:p.zone,hp:Math.max(0,Math.round(p.hp)),alive:p.ready<=t}))),structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x}))})}
+ function snap(m,t){snapshots.push({minute:m,blue:scores[0].gold,red:scores[1].gold,kills:[scores[0].kills,scores[1].kills],towers:[scores[0].towers,scores[1].towers],positions:rows.map(side=>side.map(p=>({role:p.role,zone:p.zone,hp:Math.max(0,Math.round(p.hp)),maxHp:1000+p.level*60,alive:p.ready<=t,respawn:p.ready>t?Math.ceil(p.ready-t):0,level:p.level,gold:Math.round(p.gold),k:p.kills,d:p.deaths,a:p.assists,items:p.items.slice(-6)}))),structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x}))})}
 
  // Independent abstract gear effects. Named reference builds provide names/prices only.
  const gear=[
@@ -343,6 +344,7 @@ function match(s,x,rng){
    if(hit(q,v)>0){participants.push(j);if(d.hp<=0)finisher=j}
   }
   if(d.hp<=0){const killer=rows[side][finisher];killer.kills++;d.deaths++;scores[side].kills++;money(side,finisher,300);const helpers=[...new Set([...(firstHit>0?[atk]:[]),...participants])].filter(j=>j!==finisher);for(const j of helpers){rows[side][j].assists++;money(side,j,Math.round(150/helpers.length))}if(m<15&&["top","mid","bot"].includes(zone)&&rows[side][1].zone===zone&&[finisher,...helpers].includes(1))rows[side][1].gankKills++;
+   feed.push({m,t,type:"kill",side,killer:finisher,victim:def,assists:helpers.slice(),zone,kind});
    d.ready=t+Math.min(60,12+d.level*2);d.hp=0;d.shield=0;d.controlledUntil=0;d.zone=home(other);d.returning=false;
    if(scores[0].kills+scores[1].kills===1)log(m,`First blood · ${side?"Vermelho":"Azul"} · ${killer.name}`);
    if(kind==="teamfight"&&rng()<.25)log(m,`Luta · ${killer.name} elimina ${d.name}`);
@@ -380,7 +382,7 @@ function match(s,x,rng){
  if(timeline.at(-1)?.minute!==minutes)timeline.push({minute:minutes,blue:scores[0].gold,red:scores[1].gold});
  const mvp=rows[win].reduce((a,b)=>a.kills*3+a.assists-a.deaths+a.damage/250>b.kills*3+b.assists-b.deaths+b.damage/250?a:b).name;
  const clean=rows.map(side=>side.map(q=>{const armor=Math.round(resistance(q,"armor",C.get(q.champion))),magicResist=Math.round(resistance(q,"magicResist",C.get(q.champion)));const {ready,cd,hp,rating,xp,gear,shield,shieldUntil,controlledUntil,returning,...p}=q;return {...p,armor,magicResist}}));
- return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:7,reference:E.referenceSummary(),snapshots,structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x}))}};
+ return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:7,reference:E.referenceSummary(),snapshots,structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x})),feed}};
 }
   E.simulate=function(s,card=false,rng=Math.random){
     if(card)return oldSim(s,true);

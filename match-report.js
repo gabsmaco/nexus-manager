@@ -18,6 +18,24 @@
   });
  }
  E.matchGrades=grades;
+ // Save size guard: every match stored its full report (~60 KB) forever, so localStorage (~5 MB) filled up
+ // after ~80 matches and saving failed silently. Keep full reports (replay, visual match) for the latest
+ // FULL matches only; older entries keep a summary. History is capped at MAX entries.
+ const FULL=3,MAX=300,KEEP=["blue","red","mvp","mvpGrade","grades","tactic","model","capped","enemyDraft"];
+ E.compactHistory=function(s){
+  if(!Array.isArray(s.history))return s;
+  let full=0;
+  for(const r of s.history){
+   if(!r||typeof r!=="object"||!r.report||r.card)continue;
+   if(full<FULL&&!r.report.compact){full++;continue}
+   if(r.report.compact)continue;
+   const slim={compact:true};for(const k of KEEP)if(k in r.report)slim[k]=r.report[k];
+   for(const side of ["blue","red"])if(slim[side])slim[side]={kills:slim[side].kills,gold:slim[side].gold,towers:slim[side].towers,dragons:slim[side].dragons,barons:slim[side].barons};
+   r.report=slim;
+  }
+  if(s.history.length>MAX)s.history.length=MAX;
+  return s;
+ };
  E.simulate=function(s,card=false,rng=Math.random){
   const r=baseSimulate(s,card,rng);
   if(r&&!r.error&&!card&&Array.isArray(r.report?.players)&&r.report.players.length===2){
@@ -25,6 +43,10 @@
    const best=gs[winner].reduce((a,b)=>b.grade>a.grade?b:a);
    r.report.grades=gs;r.report.mvp=best.name;r.report.mvpGrade=best.grade;
   }
+  if(r&&!r.error)E.compactHistory(s);
   return r;
  };
+ const baseInitial=E.initial,baseMigrate=E.migrateGrowth;
+ E.initial=function(id){return E.compactHistory(baseInitial(id))};
+ if(baseMigrate)E.migrateGrowth=function(s){return E.compactHistory(baseMigrate(s))};
 })(typeof window==='undefined'?globalThis:window);

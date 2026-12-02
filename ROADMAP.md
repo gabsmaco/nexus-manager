@@ -26,7 +26,7 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 
 ## Próximos grandes blocos (requisitos do responsável, 2026-12-02)
 Ordem planejada; cada bloco começa por um núcleo testável e cresce por etapas.
-1. **NEXUS Inbox** — mensagens persistentes por save (IDs estáveis, deduplicação, limite de histórico), categorias, filtros, busca, lidas/arquivadas, ações com consequências no motor (moral, confiança, promessas com prazo, renovação, transferências, entrevistas) aplicadas uma única vez.
+1. **NEXUS Inbox** — fase 1 concluída (26aa442: mensagens de eventos reais, filtros, busca, arquivo, limites, testes). Fase 2: ações com consequência (promessas com prazo, renovação, moral, entrevistas) aplicadas uma única vez. Escopo completo: mensagens persistentes por save (IDs estáveis, deduplicação, limite de histórico), categorias, filtros, busca, lidas/arquivadas, ações com consequências no motor (moral, confiança, promessas com prazo, renovação, transferências, entrevistas) aplicadas uma única vez.
 2. **Delegação e simulação longa** — central de responsabilidades (manual / delegado / com aprovação), comissão contratável, simular semana/mês/temporada/5–20 anos com pausa, autosave e condições de parada; modo rápido sem DOM Arena com resultado idêntico ao avanço manual.
 3. **Mercado realista** — fases de negociação, valor × pedido × buyout × multa, empréstimo com opção, perfis de clube configuráveis (sem valores reais inventados), IA vs IA, rumores com credibilidade.
 4. **IA multiagente** — utilidade, memória por save, informação limitada, objetivos distintos, explicações; sem LLM pago.

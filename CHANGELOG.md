@@ -4,6 +4,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **NEXUS Inbox (fase 1)**: tela Mensagens com lista e leitura, filtros (todas, não lidas, arquivadas, categorias), busca, ler todas, arquivar/restaurar, marcar como não lida. Mensagens nascem de eventos reais do save (relatório de cada partida, propostas de patrocínio, contratos perto do fim, mercado simulado da IA, playoffs e fim de temporada), com IDs estáveis, sem duplicar ao recarregar, limite de 150 e conteúdo simulado rotulado. Contador de não lidas no menu.
+- **Central**: faixa com próxima partida e chance simulada, calendário das próximas rodadas, mensagens novas e resultados da liga.
 - **Shell DOM Esports Manager**: marca original (coroa geométrica e monograma D), barra superior com rodada, data, próximo adversário e ação principal; menu lateral agrupado (Carreira, Competição, Ultimate Team, Sistema) com rótulos, dicas e atalhos 1–9; tecla ? lista atalhos; slogan e dedicatória ao DOM. Navegação superior duplicada removida. Nomes internos, chaves de save e IDs inalterados.
 - `arena-model.js`: lógica de replay da DOM Arena testável sem navegador.
 ### Corrigido

@@ -76,3 +76,8 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Comentários do PR lidos via API REST (credencial do git, sem gh). Live Demo visível mantida desligada (pressão de memória).
 - Pendências P2 da auditoria: personagens com corpo/animação, ícones de itens, fotos dos adversários no draft, teste de fallback de retratos.
 - Próximo: dashboard (Central) com próxima partida, calendário, notícias e mensagens → base da NEXUS Inbox; depois complexo do clube.
+
+## Ciclo 6 — 2026-12-02
+- 26aa442: NEXUS Inbox fase 1 (inbox.js, ui-inbox.js/.css) + faixa da Central. Nenhum comentário CHATGPT-REVIEW novo desde 12:03.
+- Testes: inbox.test.mjs aprovado; build; Live Demo headless 13/13, 0 erros; capturas 1366/1920/celular sem rolagem horizontal.
+- Próximo: Inbox fase 2 (ações com consequência no motor, idempotentes) ou pendências P2 da DOM Arena; depois complexo do clube.

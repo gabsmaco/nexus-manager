@@ -30,13 +30,14 @@ const file=new URL('../staff-data.js',import.meta.url);
 const data=existsSync(file)?fromStaffScript(readFileSync(file,'utf8')):emptyStaff();
 const stamp=new Date().toISOString();
 if(!data.meta.teams.length){
- const rows=await cargo('TournamentRosters','Team,OverviewPage',`OverviewPage LIKE ${quoted('CBLOL/'+ref+'%')} OR OverviewPage LIKE ${quoted('CBLOL Academy/'+ref+'%')}`,'Team');
+ // Separate queries: Cargo raised an internal exception on OR in the where clause (first CI run).
+ const rows=[];for(const lg of ['CBLOL/','CBLOL Academy/'])rows.push(...await cargo('TournamentRosters','Team,OverviewPage',`OverviewPage LIKE ${quoted(lg+ref+'%')}`,'Team'));
  data.meta.teams=[...new Set(rows.map(r=>String(r.Team||'').trim()).filter(Boolean))].sort();
  if(!data.meta.teams.length)throw new Error('Nenhum time encontrado; nada foi gravado.');
 }
 const {batch,restart}=nextBatch(data.meta.teams,data.meta.attempted,5);
-const roleFilter=['%Coach%','%Analyst%','%Manager%'].map(x=>'Roles LIKE '+quoted(x)).join(' OR ');
-const rows=await cargo('RosterChanges','Player,Date_Sort,Direction,Team,Roles,RosterChangeId',`Team IN (${batch.map(quoted).join(',')}) AND (${roleFilter})`,'Date_Sort,RosterChangeId');
+// One query per staff role pattern (no OR); rows are merged by RosterChangeId below.
+const rows=[];for(const pat of ['%Coach%','%Analyst%','%Manager%'])rows.push(...await cargo('RosterChanges','Player,Date_Sort,Direction,Team,Roles,RosterChangeId',`Team IN (${batch.map(quoted).join(',')}) AND Roles LIKE ${quoted(pat)}`,'Date_Sort,RosterChangeId'));
 let added=0;for(const ev of rows.map(toEvent).filter(Boolean)){if(!data.meta.events[ev.id])added++;data.meta.events[ev.id]=ev}
 data.people=buildPeople(data.meta.events,data.reviewed);
 data.meta.attempted=restart?batch:[...data.meta.attempted,...batch];data.updatedAt=stamp;

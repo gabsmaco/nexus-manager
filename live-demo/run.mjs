@@ -192,6 +192,9 @@ async function inbox(){
   await nav('inbox');
   const n0=await game(()=>E.inbox(s).length);if(n0<1)return false;
   const unread0=await game(()=>E.inboxUnread(s));
+  // V4 stage: the unread counter matches the engine.
+  const kvUnread=await page.evaluate(()=>document.querySelector('.ib-stage .ib-kvs b')?.textContent);
+  if(String(unread0)!==kvUnread)return false;
   await click('[data-a="ibview"][data-id="unread"]');
   await click('.ib-row');
   const opened=await page.evaluate(()=>window.DomInbox.state().open);

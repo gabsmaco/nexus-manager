@@ -21,14 +21,17 @@
   const unread=E.inboxUnread(s);
   const chip=(v,label)=>`<button class="ib-chip ${ib.view===v&&!ib.cat?'on':''}" data-a="ibview" data-id="${v}">${label}</button>`;
   const cat=(c,label)=>`<button class="ib-chip ${ib.cat===c?'on':''}" data-a="ibcat" data-id="${c}">${label}</button>`;
-  return `<div class="ib-wrap"><section class="panel ib-list"><div class="ib-head"><h3>Caixa de entrada</h3><span class="tag lime">${unread} não lida${unread===1?'':'s'}</span><span class="spacer"></span>${unread?btn('Ler todas','ibreadall','','ib-mini'):''}</div>
+  const all=E.inbox(s,{view:'all'}),pending=all.filter(m=>m.choices&&m.choices.length&&!m.resolved).length,promises=E.inboxPromises(s).filter(x=>x.status==='open').length;
+  // V4 stage: headline and counters above the classic two-pane layout (same controls and ids).
+  const kv=(k,v,w)=>`<div class="${w?'warn':''}"><small>${k}</small><b>${v}</b></div>`;
+  return `<div class="ib-v4"><section class="ib-stage"><div><span class="ib-eyebrow">Diretoria · comissão · comercial · mercado</span><h1>Mensagens</h1></div><div class="ib-kvs">${kv('Não lidas',unread,unread>0)}${kv('Decisões pendentes',pending,pending>0)}${kv('Promessas abertas',promises)}${kv('Total',all.length)}</div></section><div class="ib-wrap"><section class="panel ib-list"><div class="ib-head"><h3>Caixa de entrada</h3><span class="tag lime">${unread} não lida${unread===1?'':'s'}</span><span class="spacer"></span>${unread?btn('Ler todas','ibreadall','','ib-mini'):''}</div>
    <input id="ibsearch" class="ib-search" type="search" placeholder="Buscar mensagens" value="${h(ib.query)}" aria-label="Buscar mensagens">
    <div class="ib-chips">${chip('all','Todas')}${chip('unread','Não lidas')}${chip('archived','Arquivadas')}${Object.entries(CATS).map(([k,v])=>cat(k,v)).join('')}</div>
    ${(()=>{const p=E.inboxPromises(s).filter(x=>x.status==='open');return p.length?`<div class="ib-promises"><div class="eyebrow">Promessas em aberto</div>${p.map(x=>`<span>${h(E.player(s,x.player)?.name||x.player)} · ${x.kind==='start'?'titularidade até a partida '+x.untilMatch:'renovação até o dia '+x.untilDay}</span>`).join('')}</div>`:''})()}
    <div class="ib-rows">${list.length?list.map(row).join(''):'<p class="muted">Nenhuma mensagem neste filtro.</p>'}</div></section>
    <section class="panel ib-read">${open?`<div class="eyebrow">${h(CATS[open.cat]||'')}${open.fiction?' · conteúdo simulado':''}</div><h2>${h(open.subject)}</h2><p class="ib-meta">De <b>${h(open.from)}</b> · ${h(dayLabel(open.day))}</p><div class="ib-body">${h(open.body)}</div>
     ${open.choices&&open.choices.length?`<div class="ib-choices"><div class="eyebrow">${open.resolved?'Sua resposta':'Sua resposta · escolha uma vez'}</div>${open.choices.map(c=>`<button class="ib-choice ${open.resolved===c.id?'chosen':''}" data-a="ibchoice" data-id="${h(open.id+'|'+c.id)}" ${open.resolved?'disabled':''}><b>${h(c.label)}</b><small>${h(c.hint||'')}</small></button>`).join('')}</div>`:''}
-    <div class="ib-actions">${open.action?btn(open.action.label,'ibgo',open.action.page,'primary'):''}${open.archived?btn('Restaurar','ibunarchive',open.id):btn('Arquivar','ibarchive',open.id)}${btn('Marcar como não lida','ibunread',open.id)}</div>`:'<p class="muted">Selecione uma mensagem.</p>'}</section></div>`;
+    <div class="ib-actions">${open.action?btn(open.action.label,'ibgo',open.action.page,'primary'):''}${open.archived?btn('Restaurar','ibunarchive',open.id):btn('Arquivar','ibarchive',open.id)}${btn('Marcar como não lida','ibunread',open.id)}</div>`:'<p class="muted">Selecione uma mensagem.</p>'}</section></div></div>`;
  };
 
  // Central dashboard strip above the existing coach hub.

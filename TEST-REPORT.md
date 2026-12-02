@@ -35,6 +35,19 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 20:26: integração V4.
+  - Central, shell e pré-jogo: regressão 19/19 (com `tests/rosters.test.mjs`), build e Live Demo `--ci` 24/24 após cada etapa.
+  - Passos atualizados para a nova estrutura: Central, entradas da partida, contador de mensagens e "Menu horizontal: compactar e expandir".
+  - Desempenho com `ui-perf.mjs` (1366×768, mediana de 3), na ordem V3 → Central V4 → shell V4:
+
+    | Métrica | V3 | Central V4 | Shell V4 |
+    |---|---|---|---|
+    | Utilizável | 898 ms | 915 ms | 891 ms |
+    | Heap | 14,6 MB | 12,5 MB | 12,5 MB |
+    | Interação | 74,8 ms | 42,5 ms | 39,3 ms |
+    | Essenciais (gzip) | 632,4 KB | 636,6 KB | 637,5 KB |
+
+  - O RSS do navegador não foi medido.
 - 2026-12-02 19:38: o job live-demo do CI falhou em dbd4b31 e 06546b8 (este só com protótipos estáticos), sempre no passo "Armazenamento" com "Element is not attached to the DOM": o painel re-renderiza quando a lista de backups chega do IndexedDB. O helper `click` agora tenta de novo, até 2 vezes, só para esse erro. Local `--ci` 24/24.
 - 2026-12-02 19:15: fluxo persistente testado no navegador: ao vivo → recarregar (continua em Partida), pós-jogo → recarregar (continua em Pós-jogo), matchFlow corrompido e chave inexistente → pré-jogo sem erro; histórico sempre 1. Regressão 18/18; Live Demo `--ci` 24/24 (passo do fluxo agora recarrega a página).
 - 2026-12-02 19:05: piloto visual — capturas antes/depois de Central e pré-jogo a 1366×768 e 390 (sem estouro; botão Simular quebrando linha no celular corrigido). Passo da Central da Live Demo apontava para a estrutura antiga e falhou; atualizado. Regressão 18/18; build; `--ci` 24/24.

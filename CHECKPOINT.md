@@ -2,16 +2,20 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 30 termina no commit da base de elencos e da documentação); árvore limpa.
+- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 31 termina no commit de documentação após 2f72a68); árvore limpa.
+- **Ciclo 31:**
+  - **Shell V4** (62acb9a): navegação horizontal fixa sob a barra superior, com os mesmos botões `#nav`; "Compactar" deixa só os ícones; dedicatória ao DOM no rodapé. ui-perf da Central: utilizável 891 ms, heap 12,5 MB, interação 39,3 ms, essenciais 637,5 KB gzip.
+  - **Pré-jogo V4** (2f72a68): palco noturno, duelo de escudos e cartões de lane.
+  - Testes: regressão 19/19, build, Live Demo `--ci` 24/24 (após cada etapa), capturas a 1366 e 390 sem estouro.
+  - **Próximo:**
+    1. Coleta incremental CBLOL 2027 no CI para a base de elencos.
+    2. V4 nas telas de Elenco e Mercado, estudando as referências 07, 09–13 e 15–20 por módulo.
+    3. Medir o RSS do navegador, lacuna registrada.
 - Últimos comentários tratados: CHATGPT-REVIEW 7356587060 (**direção V4 APROVADA** pelo responsável; desempenho obrigatório) e 7356655205 (save de teste descartável; elencos 2027 confirmados).
 - **Ciclo 30:**
   - **Central V4 integrada ao app** (c4e1ba5). Com `tests/bench/ui-perf.mjs`, V3 → V4: utilizável 898 → 915 ms (+1,9%), heap 14,6 → 12,5 MB, nós de DOM 3.201 → 3.019, interação 74,8 → 42,5 ms, 144 fps sem quadros lentos, essenciais +4,2 KB gzip. Dentro do orçamento (ver ROADMAP).
   - `roster-base.js` (base de elencos versionada, vazia, sem dados inventados) com `tests/rosters.test.mjs`. Ainda não entra em `index.html`/build, porque nenhuma tela o usa; entra junto com a opção Nova carreira 2027.
 - **Testes do ciclo 30:** regressão 18/18 (antes do teste de elencos) e `tests/rosters.test.mjs`; build; Live Demo `--ci` 24/24; capturas a 1366 e 390 sem estouro.
-- **Próximo passo exato:**
-  1. Shell com navegação horizontal da V4, substituindo o menu lateral; ajustar os passos "Shell DOM" e "menu recolhível" da Live Demo e medir com ui-perf.
-  2. Pré-jogo no padrão V4.
-  3. Coleta incremental CBLOL 2027 no CI para a base de elencos (NÃO VERIFICADO/REPORTADO; promoção a CONFIRMADO só por revisão).
 - Ciclo 29: corrigida a falha intermitente do CI live-demo (passo Armazenamento, elemento desanexado por re-render assíncrono), em c047f72; local `--ci` 24/24.
 - Ciclo 28: protótipo estático DOM Premium V4 (`prototypes/central/v4-premium.html`); A, B e C mantidos para comparação.
 - Imagens do acervo novo efetivamente examinadas (IDs do RELATORIO.csv): 02, 03, 04, 06, 07, 18, 24, 36. As demais ficam para estudo por módulo (elenco, mercado, draft, arena, campus, UT) nos ciclos seguintes. A pasta auditoria-hardware não foi acessada.

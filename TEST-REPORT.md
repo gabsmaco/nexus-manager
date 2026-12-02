@@ -35,6 +35,10 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 20:45: coletor de elencos.
+  - `tests/roster-sync.test.mjs` (sem rede): mapeamento de posições, mesclagem idempotente sem rebaixar entradas revisadas, cursor de 5 times com reinício, lista branca de literais Cargo, ida e volta do arquivo, validação e elenco só com confirmados.
+  - Regressão 20/20.
+  - O coletor não foi executado nesta máquina; roda só no CI (pedido 1 em 547368f).
 - 2026-12-02 20:26: integração V4.
   - Central, shell e pré-jogo: regressão 19/19 (com `tests/rosters.test.mjs`), build e Live Demo `--ci` 24/24 após cada etapa.
   - Passos atualizados para a nova estrutura: Central, entradas da partida, contador de mensagens e "Menu horizontal: compactar e expandir".

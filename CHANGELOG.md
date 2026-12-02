@@ -4,8 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado
+- **DOM Premium V4** (direção aprovada pelo responsável):
+  - Central nova: palco, manchete, placar de transmissão, titulares em grupo, coluna editorial com dados do jogo, modos ilustrados e letreiro;
+  - navegação horizontal no lugar do menu lateral;
+  - pré-jogo no mesmo padrão;
+  - painel clássico montado só quando aberto.
+- **Benchmark de interface** (`tests/bench/ui-perf.mjs`) e orçamento de desempenho no ROADMAP.
+- **Base de elencos versionada** (`roster-base.js`), com status CONFIRMADO, REPORTADO, RUMOR ou NÃO VERIFICADO e fonte obrigatória para confirmações. Por enquanto vazia.
 - **Fluxo da partida persistente**: a etapa (ao vivo / pós-jogo) fica no save (s.matchFlow) e sobrevive a recarregar; saves antigos e valores corrompidos tolerados; resultado gravado uma única vez.
-- **Tela piloto visual** (aguardando aprovação): Central densa com cartão de próxima partida, JOGAR dourado e SIMULAR rápido, titulares em cartas altas, entrosamento, mensagens, classificação e faixa de rodadas; barra superior com o clube em destaque e caixa; pré-jogo no mesmo padrão.
+- **Tela piloto visual V3** (reprovada e substituída pela V4): Central densa com cartão de próxima partida, JOGAR dourado e SIMULAR rápido, titulares em cartas altas, entrosamento, mensagens, classificação e faixa de rodadas; barra superior com o clube em destaque e caixa; pré-jogo no mesmo padrão.
 - **Uma só entrada de partida**: menu, barra superior, Central, campus e atalhos levam ao fluxo único; o Draft Lab legado saiu do menu (código mantido); modo rápido no pré-jogo (draft automático e simular sem assistir).
 
 ### Corrigido

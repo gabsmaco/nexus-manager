@@ -9,6 +9,9 @@ jobs:
   regression:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # Every suite peaks under 250 MB locally; a leak now fails as a clear out-of-memory error instead of killing the runner.
+      NODE_OPTIONS: --max-old-space-size=1536
     steps:
       - uses: actions/checkout@v4
       - run: |

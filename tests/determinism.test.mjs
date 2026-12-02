@@ -17,7 +17,16 @@ function load(){
 const {E,calls}=load();
 const clone=o=>JSON.parse(JSON.stringify(o));
 // Strict: identical text. On failure, the semantic comparison prints the first real difference.
-function same(a,b,msg){const A=JSON.stringify(a),B=JSON.stringify(b);if(A!==B){assert.deepStrictEqual(JSON.parse(A),JSON.parse(B),msg+' (semantic)');assert.fail(msg+': same content, different key order')}}
+// The semantic check walks both values and reports only the first differing path. (assert.deepStrictEqual on two
+// whole saves builds a full text diff: ~10 GB in the negative cases, which killed the CI runner.)
+function firstDiff(x,y,path='$'){
+ if(Object.is(x,y))return null;
+ if(typeof x!==typeof y||x===null||y===null||typeof x!=='object'||Array.isArray(x)!==Array.isArray(y))return path+': '+String(JSON.stringify(x)).slice(0,80)+' ≠ '+String(JSON.stringify(y)).slice(0,80);
+ const keys=new Set([...Object.keys(x),...Object.keys(y)]);
+ for(const k of keys){if(!(k in x)||!(k in y))return path+'.'+k+': '+(k in x?'only in first':'only in second');const d=firstDiff(x[k],y[k],path+'.'+k);if(d)return d}
+ return null;
+}
+function same(a,b,msg){const A=JSON.stringify(a),B=JSON.stringify(b);if(A!==B){const d=firstDiff(JSON.parse(A),JSON.parse(B));if(d)assert.fail(msg+' (semantic): '+d);assert.fail(msg+': same content, different key order')}}
 
 let base=E.initial('paiN Gaming');E.autoLine(s0());function s0(){return base}
 const stopsOff=s=>{for(const k of ['choices','sponsor','playoffs','seasonEnd'])E.setStop(s,k,false)};

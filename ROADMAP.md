@@ -15,6 +15,17 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 1. **DOM Arena** — primeira versão entregue (mapa 2D próprio, 10 campeões com retratos, HUD com foto, vida, nível, KDA, ouro e itens, narração, abates, multi-kills, team fights, ACE, dragões, alma, Ancião, Barão, Arauto, torres, inibidores, Nexus, câmera de destaque, replay, velocidade, som opcional). Próximo: animação de combate mais rica (projéteis por tipo de campeão), farm visível por jogador, minimapa de visão, transições de entrada.
 2. **Draft de transmissão** — primeira versão entregue (cronômetro, retratos, fotos, recomendações com motivos, counters/sinergias, histórico). Próximo: animação de pick em tela cheia, logos reais quando houver acervo autorizado. layout broadcast com fotos dos 10 jogadores, retratos de todos os campeões, logos, placar da série, cronômetro regressivo, filtros por posição, busca, counters, sinergias, recomendações do treinador e histórico de escolhas.
 3. **Redesign premium** de toda a interface (dashboard, menu, elenco, cartas, perfil, mercado, calendário, classificação, finanças) com qualidade de jogo comercial.
+   - **Direção DOM Premium V4 APROVADA pelo responsável (2026-12-02, CHATGPT-REVIEW 7356587060)**: "o painel gostei, só não pode ficar pesado". Isso aprova a direção, não homologa todas as telas. Ordem de integração: Central (feito em c4e1ba5), shell com navegação horizontal, pré-jogo, depois os demais módulos com a mesma identidade. Commits pequenos e reversíveis.
+   - **Orçamento de desempenho (critério de aceite)**, medido com `node tests/bench/ui-perf.mjs 3 <página> <rótulo>` (mesmo navegador, viewport 1366×768, save novo, mediana de 3):
+     - assets essenciais de uma tela: no máximo +500 KB gzip;
+     - memória (heap JS) sem aumento sustentado acima de 15%;
+     - tempo até a interface utilizável e tempo de interação: regressão acima de 10% deve ser investigada;
+     - nenhum quadro lento nem tarefa longa em repouso.
+     As metas serão ajustadas com evidência. Linha de base da Central V3 (2026-12-02): utilizável em 898 ms, heap 14,6 MB, 3.201 nós de DOM, interação 74,8 ms, 632,4 KB gzip essenciais.
+   - **Regras técnicas:**
+     - imagens WebP com dimensões explícitas e lazy-load fora da primeira dobra, sem carregar os 1.281 retratos de uma vez;
+     - CSS/SVG leves e animações só com transform/opacity, pausadas com a aba oculta e desligadas em reduced-motion;
+     - sem WebGL, vídeo de fundo ou framework novo só por estética.
 4. **Escritório virtual** (central do técnico: e-mails, propostas, diretoria, comissão).
 5. Depois do visual: scouting, finanças mensais, confirmar job `live-demo` no CI.
 
@@ -25,6 +36,14 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 - [ ] P2 Testes: replay capped, seek, respawn, KDA, cronômetro, fallback de retratos; validação visual desktop/celular.
 
 ## Próximos grandes blocos (requisitos do responsável, 2026-12-02)
+- **Base de elencos versionada e nova carreira 2027** (CHATGPT-REVIEW 7356655205). Prioridade: começar uma nova carreira com os elencos confirmados e atuais, incluindo a janela de transferências para 2027.
+  - **O que está feito:** `roster-base.js` (NexusRosters) é a base por temporada e região. Cada entrada traz clube, jogador, posição, titular/reserva/comissão, status, fonte, data de publicação e data efetiva. Status possíveis: CONFIRMADO (exige URL https e data), REPORTADO (exige fonte identificada), RUMOR e NÃO VERIFICADO. Só CONFIRMADO forma o elenco inicial; o resto vai para o feed de mercado, rotulado. A base é entregue vazia (nada inventado) e é coberta por `tests/rosters.test.mjs`.
+  - **Próximos passos:**
+    1. Coleta incremental no CI (Leaguepedia RosterChanges dos times do CBLOL desde novembro de 2026, lote ≤ 5, espera de 12 s, sem retry agressivo), entrando como NÃO VERIFICADO ou REPORTADO.
+    2. Revisão manual para promover a CONFIRMADO com o anúncio oficial do clube ou da liga.
+    3. Opção "Nova carreira 2027" que aplica o elenco confirmado sem apagar saves de outros usuários; o reset do save de teste do responsável é oferecido, não automático.
+    4. Depois, as demais regiões.
+  - **Fontes:** anúncios oficiais de clubes e ligas e bases autorizadas. Jornalistas e canais citados pelo responsável (por exemplo, LoL Insider, Mitas e a grafia "Luís Showntana", que ainda precisa ser conferida) entram como REPORTADO ou RUMOR conforme a evidência. Só por mecanismos permitidos (páginas públicas e RSS), sem contornar login ou rate limit, sem API paga e sem LLM obrigatório. Fonte inacessível vira pendência de revisão manual.
 Ordem planejada; cada bloco começa por um núcleo testável e cresce por etapas.
 1. **NEXUS Inbox** — fase 1 concluída (26aa442: mensagens de eventos reais, filtros, busca, arquivo, limites, testes). Fase 2 concluída (9f9211c: promessas de titularidade e renovação, entrevista, moral, efeitos únicos). Fase 3: personalidade/ambição por jogador, pedidos de transferência, propostas de outros clubes, diretoria com metas. Escopo completo: mensagens persistentes por save (IDs estáveis, deduplicação, limite de histórico), categorias, filtros, busca, lidas/arquivadas, ações com consequências no motor (moral, confiança, promessas com prazo, renovação, transferências, entrevistas) aplicadas uma única vez.
 2. **Delegação e simulação longa** — núcleo concluído (sim-long.js, ui-sim.js: treino e escalação delegáveis, simular até 20 anos com paradas). Desempenho medido: ~0,32 s por partida, 20 anos ≈ 2 min, save estável em ~1,2 MB. Comissão contratável feita (treinador de desenvolvimento e preparador físico, staff.js). Pendente: analista com efeito verificável no draft, delegar mercado/renovação/imprensa, aprovação prévia, mensagens da comissão na Inbox (feito no ciclo 14). Escopo completo: central de responsabilidades (manual / delegado / com aprovação), comissão contratável, simular semana/mês/temporada/5–20 anos com pausa, autosave e condições de parada; modo rápido sem DOM Arena com resultado idêntico ao avanço manual.

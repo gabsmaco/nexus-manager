@@ -284,6 +284,9 @@ async function careerHome(){
   await page.evaluate(()=>{E.autoLine(s);render()});
   if(await page.locator('.v4-squad .v4-p[data-a="profile"]').count()!==5)return false;
   if(!await page.locator('.v4-left .v4-play').count()||!await page.locator('.v4-chem').count()||await page.locator('.v4-mode').count()!==6||!await page.locator('.hm-tab li.me').count()||!await page.locator('.hm-rounds li.next').count())return false;
+  // Real hit-test: the centre and the corners of Jogar/Simular and of each story must not be covered by a portrait.
+  const covered=await page.evaluate(()=>{const bad=[];for(const el of document.querySelectorAll('.v4-play,.v4-sim,.v4-story,.v4-more')){const b=el.getBoundingClientRect();if(!b.width)continue;for(const [x,y] of [[b.left+b.width/2,b.top+b.height/2],[b.left+b.width*.15,b.top+b.height*.3],[b.right-b.width*.15,b.top+b.height*.3],[b.left+b.width*.15,b.bottom-b.height*.3],[b.right-b.width*.15,b.bottom-b.height*.3]]){const hit=document.elementFromPoint(x,y);if(hit&&!el.contains(hit))bad.push(el.className+' <- '+(hit.closest('.v4-p')?.className||hit.tagName))}}return bad});
+  if(covered.length){console.log('  sobreposição:',covered.slice(0,4).join('; '));return false}
   await click('.v4-squad .v4-p.c[data-a="profile"]');
   const ok=await page.locator('dialog#modal[open]').count()===1;
   if(ok)await click('dialog#modal [data-a="close"]');

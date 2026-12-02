@@ -7,6 +7,15 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
   - O responsável escreveu: "O design está super aprovado". **A identidade V4 está aprovada e a fase de reformulação encerrada.** Isso não é homologação funcional nem autoriza merge.
   - Prioridade agora: profundidade funcional.
   - Pedido novo: comissão técnica real e mercado de profissionais, em 6 etapas registradas no ROADMAP.
+  - **Etapa 1 feita** (492e661): `staff-base.js` com fatos separados de gameplay.
+    - Situações de vínculo: EMPREGADO, LIVRE_CONFIRMADO, DESCONHECIDO, APOSENTADO e RUMOR.
+    - `validate()` barra vínculos simultâneos, situação sem fonte e salário real importado.
+    - Atributos 1–100 simulados, com nível de confiança.
+    - `staff-data.js` está vazio, e `tests/staff-base.test.mjs` está no CI.
+  - Testes: regressão 21/21.
+  - **Próximo:**
+    1. Etapa 2: coletor de staff CBLOL/Academy no CI, no mesmo molde do `sync-rosters`, com pedido por arquivo.
+    2. Etapa 3: perfil e mercado V4 de comissão técnica, ligados ao `staff.js`.
 - **Ciclo 38:**
   - **Patrocínios V4** (adbbee9): palco com reputação, receita, recebido e propostas abertas; contratos e propostas na paleta noturna. ui-perf: 640 → 649 ms.
   - **UT V4** (9c6e776): abas e botões dourados, hero, números, painéis e mapa da squad na paleta noturna. ui-perf: 727 → 738 ms.

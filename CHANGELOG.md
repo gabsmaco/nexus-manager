@@ -19,6 +19,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
   - Temporada com palco, classificação com zona de playoffs, próximas rodadas, resultados e histórico;
   - correção dos retratos que cobriam o botão Simular;
   - painel clássico montado só quando aberto.
+- **Base de comissão técnica real** (`staff-base.js`): situações de vínculo com fonte obrigatória e atributos simulados com nível de confiança. Por enquanto vazia.
 - **Benchmark de interface** (`tests/bench/ui-perf.mjs`) e orçamento de desempenho no ROADMAP.
 - **Base de elencos versionada** (`roster-base.js`), com status CONFIRMADO, REPORTADO, RUMOR ou NÃO VERIFICADO e fonte obrigatória para confirmações. Por enquanto vazia.
 - **Fluxo da partida persistente**: a etapa (ao vivo / pós-jogo) fica no save (s.matchFlow) e sobrevive a recarregar; saves antigos e valores corrompidos tolerados; resultado gravado uma única vez.

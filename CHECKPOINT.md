@@ -2,7 +2,16 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 35 termina no commit de documentação após c1c16c8); árvore limpa.
+- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 36 termina no commit de documentação após aa9e96d); árvore limpa.
+- **Ciclo 36:**
+  - **Complexo V4** (5bbcdc5): moldura noturna em volta do mapa em pixel art, que ficou intacto. ui-perf: utilizável 698 → 692 ms, heap igual.
+  - **Temporada V4** (aa9e96d): `ui-league.js`/`ui-league.css` com palco, classificação com linha de playoffs, próximas rodadas, playoffs, resultados e histórico. O CTA leva ao fluxo único (pickban). ui-perf: utilizável 643 → 673 ms (+4,6%), heap igual, essenciais +3,3 KB gzip.
+  - Testes: regressão 20/20, build, Live Demo `--ci` 24/24 após cada um. Medições com 5 execuções.
+  - **Próximo:**
+    1. Draft/Arena V4: pré-jogo já feito; faltam o draft e a DOM Arena.
+    2. Patrocínios.
+    3. UT.
+    4. Nova carreira 2027.
 - **Ciclo 35:**
   - **Mensagens V4** (c1c16c8): palco com não lidas, decisões pendentes, promessas e total; painéis na paleta noturna; mesmos controles.
   - ui-perf inbox, clássico → V4, 5 execuções: utilizável 645 → 667 ms, heap 14,6 → 14,7 MB. Uma primeira leitura de 3 execuções (+23%) foi investigada e era ruído.

@@ -12,6 +12,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
   - Mercado com busca em destaque, linhas de jogador e Radar CBLOL 2027 (dados reais, rotulados como não verificados);
   - retratos com carregamento preguiçoso;
   - Mensagens com palco e contadores (não lidas, decisões pendentes, promessas);
+  - Complexo com moldura noturna em volta do mapa;
+  - Temporada com palco, classificação com zona de playoffs, próximas rodadas, resultados e histórico;
   - correção dos retratos que cobriam o botão Simular;
   - painel clássico montado só quando aberto.
 - **Benchmark de interface** (`tests/bench/ui-perf.mjs`) e orçamento de desempenho no ROADMAP.

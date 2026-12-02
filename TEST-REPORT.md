@@ -35,6 +35,17 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 21:47: Complexo e Temporada V4.
+  - Capturas a 1366 e 390 sem estouro nem erros.
+  - Live Demo: o passo do Complexo confere a moldura; o da Temporada confere uma linha por equipe, a nossa destacada e resultados após partida.
+  - ui-perf (mediana de 5):
+
+    | Página | Utilizável | Heap |
+    |---|---|---|
+    | Complexo | 698 → 692 ms | 16,4 → 16,3 MB |
+    | Temporada | 643 → 673 ms | 14,5 MB nas duas |
+
+  - Regressão 20/20 e Live Demo `--ci` 24/24 após cada mudança.
 - 2026-12-02 21:30: Mensagens V4.
   - Capturas a 1366 e 390 sem estouro. O passo da Live Demo confere que o contador de não lidas do palco bate com o motor.
   - ui-perf inbox, 5 execuções: 645 → 667 ms e heap 14,6 → 14,7 MB. Uma leitura inicial de 3 execuções (+23%) foi ruído.

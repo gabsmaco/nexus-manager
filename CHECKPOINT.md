@@ -103,3 +103,10 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Testes: regressão offline 14/14; sim-long.test.mjs estável (4 execuções); build; Live Demo headless 16/16, 0 erros.
 - Atenção: ~0,85 s por partida no Node; 20 anos levaria ~5 min. Save com 476 KB após 3 temporadas: medir 20 temporadas antes de anunciar o modo de 20 anos como estável.
 - Próximo: perfil de desempenho do passo de partida (draft em feixe, inbox, crescimento) e teste de 20 temporadas; depois comissão contratável.
+
+## Ciclo 11 — 2026-12-02
+- 8851b1f: auditoria de determinismo (CHATGPT-REVIEW P1 13:30). Causa raiz removida (rolagem antiga de treino no núcleo), não mascarada; paradas da simulação sem efeito colateral; tests/determinism.test.mjs.
+- 60f1e06: planejador de draft memorizado, 2,6× mais rápido, hash de save idêntico (ca7c948e6d3698a5).
+- tests/bench/long-run.mjs: 20 temporadas em 117 s, save 1,23 MB e estável (limites de histórico e Inbox).
+- Testes: regressão 15/15 (3 min 13 s), build, Live Demo headless 16/16.
+- Próximo: comissão técnica contratável (atributos, salário, efeito explicado no treino e na escalação), com migração de save e passo na Live Demo.

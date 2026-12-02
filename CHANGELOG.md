@@ -14,6 +14,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 - **Shell DOM Esports Manager**: marca original (coroa geométrica e monograma D), barra superior com rodada, data, próximo adversário e ação principal; menu lateral agrupado (Carreira, Competição, Ultimate Team, Sistema) com rótulos, dicas e atalhos 1–9; tecla ? lista atalhos; slogan e dedicatória ao DOM. Navegação superior duplicada removida. Nomes internos, chaves de save e IDs inalterados.
 - `arena-model.js`: lógica de replay da DOM Arena testável sem navegador.
 ### Corrigido
+- Auditoria de determinismo: nenhum caminho de jogo chama mais Math.random. A rolagem antiga de treino foi removida do núcleo (o efeito dela já era sempre revertido); partidas de Ultimate Team e pacotes recebem a semente; o id de carta usa um contador do save em vez do relógio. As verificações de parada da simulação leem o estado sem alterá-lo, e a Inbox sincroniza também após dias de treino.
+- Desempenho: o planejador de draft memoriza termos puros dentro de cada busca; cada partida ficou ~2,6× mais rápida (≈850 → ≈320 ms no Node), com resultado idêntico (mesmo hash de save).
 - Determinismo de saves: a rolagem antiga de treino (Math.random) deixava um objeto vazio e uma ordem de chaves dependente da sorte depois da reversão; a mesma sequência de jogo podia gerar saves diferentes.
 - Páginas curtas (draft antes de começar) ficavam centralizadas verticalmente com grande vão no topo.
 - DOM Arena: partida decidida por desempate aos 60 min não mostra mais Nexus destruído; renascimento usa o instante exato registrado pelo motor; KDA do HUD vem do mesmo feed do placar (coerente em cada abate e após replay).

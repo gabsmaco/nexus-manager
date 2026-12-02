@@ -9,6 +9,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
   - navegação horizontal no lugar do menu lateral;
   - pré-jogo no mesmo padrão;
   - Elenco com palco, cartões de lane e cartões de jogador;
+  - Mercado com busca em destaque, linhas de jogador e Radar CBLOL 2027 (dados reais, rotulados como não verificados);
+  - retratos com carregamento preguiçoso;
   - correção dos retratos que cobriam o botão Simular;
   - painel clássico montado só quando aberto.
 - **Benchmark de interface** (`tests/bench/ui-perf.mjs`) e orçamento de desempenho no ROADMAP.

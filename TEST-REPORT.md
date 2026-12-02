@@ -35,6 +35,17 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 21:18: Mercado V4 e lazy-load de retratos.
+  - Capturas a 1366 e 390 sem estouro; busca por "loud" retorna 23 linhas; radar com 10 entradas rotuladas.
+  - ui-perf market (mediana de 3):
+
+    | Métrica | Clássico | V4 | V4 com lazy |
+    |---|---|---|---|
+    | Utilizável | 804 ms | 828 ms | 754 ms |
+    | Heap | 16,3 MB | 17,7 MB | 16,4 MB |
+    | Fotos | 52 arquivos, 521 KB | igual | 27 arquivos, 266 KB |
+
+  - Regressão 20/20 e Live Demo `--ci` 24/24 após cada commit.
 - 2026-12-02 21:00: correção de sobreposição da Central e Elenco V4.
   - Hit-test (`elementFromPoint`) de Jogar, Simular e notícias com 5/5 e com vagas, a 1366, 1920 e 390: nenhuma cobertura. O hit-test entrou no passo Central da Live Demo.
   - Elenco V4: capturas a 1366 e 390 sem estouro. ui-perf roster, clássico → V4: utilizável 744 → 668 ms, heap 12,8 → 14,5 MB, nós 3.156 → 3.455, essenciais +3,7 KB gzip, 144 fps.

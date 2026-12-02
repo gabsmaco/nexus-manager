@@ -2,7 +2,18 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
-- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 33 termina no commit de documentação após 2e8c325); árvore limpa.
+- HEAD real: conferir com `git rev-parse HEAD` (o ciclo 34 termina no commit de documentação após 390fc7e); árvore limpa.
+- **Ciclo 34:**
+  - **Mercado V4** (25fac0e): `ui-market.js`/`ui-market.css`, com os mesmos controles.
+    - Coluna lateral com o **Radar CBLOL 2027** (dados reais rotulados como não verificados, com link da fonte, sem efeito na carreira) e as movimentações fictícias das equipes IA.
+    - `roster-data.js` e `roster-base.js` passam a carregar no app.
+    - ui-perf market, clássico → V4: utilizável +3%, heap +8,6%, essenciais +7,5 KB gzip.
+  - **Retratos com lazy-load** (390fc7e): no Mercado, as fotos caem de 52 para 27 arquivos (521 → 266 KB) e o tempo até usar de 828 para 754 ms. O contador de nós do CDP subiu de 4.556 para 5.305; vigiar.
+  - Testes: regressão 20/20, build, Live Demo `--ci` 24/24 (após cada commit).
+  - **Próximo:**
+    1. Mensagens V4.
+    2. Depois Complexo, Temporada, Draft/Arena, Patrocínios e UT.
+    3. Opção Nova carreira 2027, oferecida e nunca forçada.
 - **Ciclo 33:**
   - **Elenco V4** (2e8c325): `ui-roster.js`/`ui-roster.css`, com os mesmos controles e IDs.
   - ui-perf, clássico → V4:

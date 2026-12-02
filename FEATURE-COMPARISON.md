@@ -94,3 +94,36 @@ Legenda: **=** equivalente · **+** NEXUS superior · **−** NEXUS inferior · 
 - **Onde o NEXUS já empata ou supera:** determinismo e testes, Fearless BO5 validado, amplitude da base Leaguepedia, distinção real × simulado, mudança de posição, Ultimate Team, sandbox.
 - **Maiores lacunas, em ordem de impacto no jogo:** (1) draft alternado de verdade; (2) evolução por idade e scouting; (3) patrocínios e finanças mensais; (4) comissão técnica, base e empréstimos; (5) formatos de competição (suíço, dupla eliminação, internacionais); (6) contas e saves na nuvem; (7) mapa visual.
 - A ordem de execução fica no [ROADMAP.md](ROADMAP.md).
+
+## Benchmark competitivo atualizado (2026-12-02, revisão CHATGPT-REVIEW 16:59)
+Legenda da coluna Origem: **anunciado** é o que a página pública do concorrente diz, repassado pela revisão e não verificado por nós; **observado** é o que vimos funcionando; **testado** é o que medimos. Nenhum algoritmo de terceiros foi inferido, e nenhum código, arte ou texto foi copiado.
+
+| Referência | Recurso | Origem | DOM hoje |
+|---|---|---|---|
+| myriftmanager.com (concorrente direto) | 500+ perfis, draft ao vivo, simulação com minimapa | anunciado | 1655 jogadores (1281 com retrato autorizado); draft de transmissão; DOM Arena 2D |
+| myriftmanager.com | staff, scrims, scouting, academia | anunciado | staff (técnico e fisioterapeuta); scouting e academia pendentes |
+| myriftmanager.com | metas de investidores, MSI/Worlds, notícias, ranking | anunciado | patrocínios e Inbox; SAF e internacionais pendentes |
+| myriftmanager.com | PvP 1v1, ligas multiplayer, saves na nuvem | anunciado | offline; online só com servidor autoritativo (pendente) |
+| lol-esport-manager.com | save local + nuvem opcional via Gist | anunciado | localStorage + espelho IndexedDB + backups; **o DOM não pedirá token pessoal (PAT) ao usuário** |
+| brasileirinhofc.com | liga por convite; X1 sem alterar a carreira | anunciado | modos isolados da carreira (Ultimate Team) já seguem esse princípio |
+| EA FC 27 (pitch notes FUT) | galeria, desafios de elenco, progressão, mercado UT | anunciado | coleção e squad UT; desafios e mercado UT pendentes; sem monetização aleatória |
+
+**Lacunas de maior impacto:**
+- Onboarding: seleção de clube e de save.
+- Legibilidade do mapa e do HUD.
+- Competições por regras: dupla eliminação e torneios internacionais.
+- Scouting e categoria de base.
+- Finanças mensais.
+- Empréstimos e multa rescisória.
+- Meta por patch.
+- Análise pós-jogo mais profunda.
+- Multiplayer autoritativo.
+
+**Diferenciais documentados, só os medidos localmente e sem comparação de desempenho com terceiros:**
+- Ultimate Team offline.
+- Campus de esports.
+- 20 temporadas simuladas em 117 s (benchmark local).
+- Backup no IndexedDB.
+- Determinismo testado.
+
+**Recomendação:** polir primeiro uma alpha offline, depois um modo online virtual sob flags e homologação, sem transações reais.

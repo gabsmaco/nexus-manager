@@ -35,6 +35,7 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 16:12: campus v2; capturas 1366×768 (mapa, loja selecionada, museu com foco 200%) e 390×844 sem erros de página; corrigidos: painel lateral herdando regra global de aside, museu sobre a via. Regressão 18/18; build; `--ci` 21/21 (passo do complexo agora seleciona a loja, verifica interior e zoom e entra pelo painel).
 - 2026-12-02 16:00: complexo em pixel art; capturas dia/noite a 1366×768 e 390×844 sem erros de página; corrigido: rótulos sobrepostos e cortados (agora sobre os telhados). Regressão 18/18; build; `--ci` 21/21.
 - 2026-12-02 15:50: Central redesenhada; capturas 1366×768, 1920×1080 e 390×844 sem erros de página; corrigidos: coluna de logo vazia quebrando nomes (selo de iniciais), fotos grandes demais a 1920. Regressão 18/18; build; `--ci` 21/21 (novo passo: titulares e perfil).
 - 2026-12-02 15:39: Ultimate Team redesenhado. Capturas 1366×768 e 390×844 (lobby, abertura, revelação, squad, coleção) sem erros de página; corrigidos: verso espelhado na virada (camadas separadas), ícones de posição, mapa do squad acima da altura da tela. Regressão 18/18; build; `--ci` 20/20 (novo passo: pacote, revelação, squad automático).

@@ -148,3 +148,9 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - Redesign, terceira entrega: complexo em pixel art própria (ui-complex.js reescrito, mesmos destinos, teclado e lista de atalhos).
 - Testes: regressão 18/18; build; Live Demo headless 21/21; capturas dia, noite e celular.
 - Próximo: landing/hub de modos (Carreira, Ultimate Team, Carregar, Configurações) e mercado com filtros e comparação.
+
+## Ciclo 19 — 2026-12-02
+- CHATGPT-REVIEW 16:03 (campus vivo, interiores). Campus v2: arena central, 11 prédios, pan/zoom/foco, painel lateral com interior (loja e museu animados), dados honestos, NPCs decorativos com pausa e modo leve.
+- Vercel: status do commit 22b5a7d = success (painel Vercel); preview por etapa informado no PR.
+- Testes: regressão 18/18; build; Live Demo headless 21/21.
+- Próximo: landing/hub de modos; mercado com abas e filtros; polimento UT (partículas, sons opcionais).

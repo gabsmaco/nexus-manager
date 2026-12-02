@@ -22,7 +22,7 @@ const srv=http.createServer(async(q,r)=>{try{let p=decodeURIComponent(new URL(q.
  const b=await readFile(normalize(join(root,p)));r.writeHead(200,{'content-type':types[extname(p)]||'application/octet-stream'});r.end(b)}catch{r.writeHead(404);r.end()}});
 await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const base=`http://127.0.0.1:${srv.address().port}/`;
 const gz=new Map();const gzSize=async u=>{if(!gz.has(u)){try{const p=decodeURIComponent(new URL(u).pathname);gz.set(u,gzipSync(await readFile(normalize(join(root,p==='/'?'/index.html':p)))).length)}catch{gz.set(u,0)}}return gz.get(u)};
-const marker={home:'.hm3,.hm4,.v4',roster:'.er,#view table',pickban:'.mf-steps'}[target]||'main';
+const marker={home:'.hm3,.hm4,.v4',roster:'.er,#view table',pickban:'.mf-steps',market:'.mk,#view table'}[target]||'main';
 const browser=await chromium.launch({executablePath:exe,headless:true});const out=[];
 for(let i=0;i<runs;i++){
  const ctx=await browser.newContext({viewport:{width:1366,height:768}});const page=await ctx.newPage();const reqs=[];let usable=false;

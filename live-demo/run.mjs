@@ -376,6 +376,9 @@ async function market(){
  await feature('Mercado: negociar agente livre',async()=>{
   await nav('market');
   await click('#filter');await page.selectOption('#filter','sup');await click('[data-a="search"]');
+  // V4 layout: filtered rows are all supports; the real-data radar, when present, is labelled as unverified.
+  const mk=await page.evaluate(()=>({rows:document.querySelectorAll('.mk-row').length,radar:document.querySelectorAll('.mk-radar li').length,label:!!document.querySelector('.mk-badge.nv')}));
+  if(!mk.rows||(mk.radar&&!mk.label))return false;
   await click('[data-a="sign"]');
   await page.waitForSelector('dialog#modal[open]',{timeout:4000});
   const n0=await game(()=>s.roster.length);

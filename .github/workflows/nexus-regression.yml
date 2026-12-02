@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          for f in engine.js career-growth.js draft-phase.js champion-art.js match-report.js app.js premium.js ui-career.js ui-draft-phase.js dom-arena.js ratings.js draft-planner.js leaguepedia-adapter.js ui-home.js ui-roster.js roster-base.js; do node --check "$f" || exit 1; done
+          for f in engine.js career-growth.js draft-phase.js champion-art.js match-report.js app.js premium.js ui-career.js ui-draft-phase.js dom-arena.js ratings.js draft-planner.js leaguepedia-adapter.js ui-home.js ui-roster.js ui-market.js roster-base.js; do node --check "$f" || exit 1; done
           node tests/leaguepedia.test.mjs
           node tests/ratings.test.mjs
           node tests/draft.test.mjs

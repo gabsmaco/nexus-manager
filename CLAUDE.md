@@ -13,6 +13,8 @@ for t in tests/*.test.mjs; do node "$t" || break; done   # regressão offline, ~
 node build.mjs                                           # gera dist/ (o que a Vercel publica)
 live-demo.cmd                                            # Live Demo visível (Windows); ver live-demo/README.md
 node live-demo/run.mjs --ci                              # mesmo cenário, headless, sai com 1 se falhar
+node tools/mem-guard.mjs                                 # verifica RAM livre antes de etapas pesadas
+node tests/bench/persist.mjs 20 2026,7                   # benchmark de persistência (manual, ~4 min)
 # Navegador (opcional): npm i --no-save playwright-core
 # NEXUS_BROWSER="<caminho do Edge ou Chrome>" node tests/browser/smoke.mjs dist <pasta-de-prints>
 ```
@@ -38,6 +40,13 @@ Não há `package.json` nem passo de instalação. Python não é necessário lo
 - **Referências:** funcional, TransferLoL Manager; visual a superar, lol-esport-manager.com. Nunca copiar código ou arte deles.
 - **Live Demo:** todo fluxo novo entra no cenário de `live-demo/run.mjs`; após cada build validado, a demo visível é aberta ou recarregada para o responsável acompanhar.
 - Preservar funcionalidades, saves e IDs; produção intocada até a homologação; trabalhar dentro dos limites do plano.
+
+## Memória da máquina de desenvolvimento (regra permanente, 2026-12-02)
+Windows com 12 GB de RAM física; a Live Demo já foi encerrada por pressão de memória. Vale para todos os ciclos e automações.
+- Antes de build, teste pesado, benchmark ou navegador: `node tools/mem-guard.mjs` (sai com 3 abaixo de 2,5 GB livres; ajuste com `NEXUS_MIN_FREE_GB`). A Live Demo já verifica sozinha e se recusa a abrir o navegador sem margem.
+- Tudo em sequência: um processo Node/Playwright/Edge próprio por vez, sem Live Demo visível junto com headless, sem ciclos concorrentes.
+- Sem memória: adie a etapa pesada e registre no CHECKPOINT. Encerre apenas processos de teste próprios. Nunca feche programas do usuário, o Claude ou o acesso remoto; não reinicie o Windows nem mexa no pagefile.
+- Testes pequenos primeiro; benchmarks em lotes; históricos paginados e caches limitados. Não reduzir cobertura para contornar falta de memória.
 
 ## Como estender
 - **Lógica de jogo:** crie um módulo próprio (ex.: `career-growth.js`) que embrulha só a API pública `window.NexusEngine` (`E.player`, `E.train`, `E.simulate`, `E.initial`…). Não edite o miolo de `engine.js` sem necessidade.

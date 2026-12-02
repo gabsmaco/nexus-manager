@@ -110,3 +110,10 @@ Automação de navegador: cada novo chat deve ler o estado real do GitHub, não 
 - tests/bench/long-run.mjs: 20 temporadas em 117 s, save 1,23 MB e estável (limites de histórico e Inbox).
 - Testes: regressão 15/15 (3 min 13 s), build, Live Demo headless 16/16.
 - Próximo: comissão técnica contratável (atributos, salário, efeito explicado no treino e na escalação), com migração de save e passo na Live Demo.
+
+## Ciclo 12 — 2026-12-02
+- Revisões novas: persistência (13:47) e limite de RAM (13:51).
+- RAM: tools/mem-guard.mjs, verificação embutida na Live Demo, regra permanente em CLAUDE.md e ROADMAP.
+- Persistência: benchmark (CPU domina; JSON ≤ 6 ms; save ≤ 1,25 MB). nexus-store.js + ui-store.js: espelho IndexedDB, recuperação, backups e falhas visíveis. Plano por etapas em ROADMAP.
+- Testes: store.test.mjs; regressão completa; build; Live Demo headless 17/17.
+- Próximo: histórico de partidas fora do save principal (IndexedDB por temporada), depois comissão contratável.

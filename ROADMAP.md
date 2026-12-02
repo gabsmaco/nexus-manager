@@ -71,3 +71,15 @@ Ordem planejada; cada bloco começa por um núcleo testável e cresce por etapas
 | Agrupar shell em Carreira, Ultimate Team, Fantasy, Rankings e Universo DOM | planejado (estrutura prevista no redesign) | shell |
 | Editor de base/mods offline com schema versionado, validação e rollback; rankings oficiais isolados | planejado | Shield |
 | Correção: `live-demo.cmd` com parênteses não escapados no bloco IF | concluído | — |
+
+## Memória (regra permanente, 2026-12-02)
+12 GB de RAM: `tools/mem-guard.mjs` antes de etapas pesadas (mínimo 2,5 GB livres), execução sequencial, Live Demo recusa abrir sem margem. Detalhes em CLAUDE.md.
+
+## Persistência leve e escalável (CHATGPT-REVIEW 13:47, plano)
+**Medido** (`tests/bench/persist.mjs`, sementes 2026 e 7; 1/5/20 temporadas): CPU do motor ~5–6 s por temporada; JSON.stringify 1,6 → 5,8 ms; parse 1,4 → 4,5 ms; save 340 KB → 1,23 MB (histórico 90%, limitado a 300 partidas; Inbox limitada a 150); heap 46–87 MB, RSS ~200 MB. Conclusão: armazenamento não é gargalo de velocidade; o risco é integridade (falha de cota silenciosa, sem backup). Nenhum ganho de velocidade é prometido por trocar de banco.
+1. **Feito (ciclo 12):** `nexus-store.js`, camada única com adaptadores. localStorage principal + espelho IndexedDB; sequência de gravação fora do estado do jogo (save e determinismo intactos); recuperação se o principal sumir, corromper ou ficar atrás do espelho; cópias antes de migrar (ao abrir), importar, reiniciar e restaurar (5 mais recentes, sem duplicar); falha de gravação visível; painel em Configurações com restaurar/baixar.
+2. **Próximo:** separar no IndexedDB o histórico de partidas (por temporada e id estável) do estado ativo, para o save principal ficar pequeno; paginação do histórico na interface; autosave incremental só do que mudou, se medir vantagem.
+3. Import/export versionado com verificação de integridade (hash) e teste de rollback de migração com saves reais antigos.
+4. Desktop (Tauri): adaptador SQLite embarcado com a mesma interface, transações atômicas, sem serviço separado.
+5. Online autoritativo (NEXUS Shield): PostgreSQL só quando houver backend; avaliar cotas gratuitas antes de escolher provedor. Dados offline nunca contam para ranking; servidor separado por modo e conta; nenhum segredo no cliente.
+Imagens nunca entram no banco de saves (retratos seguem como arquivos/cache próprios).

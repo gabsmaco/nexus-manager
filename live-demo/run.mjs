@@ -437,6 +437,9 @@ async function playMatch(){
   // Same screen: post-game step is active, "Próxima partida" returns to the pre-game lobby.
   const post=await page.textContent('.mf-steps li.on').catch(()=>'');
   if(!/Pós-jogo/.test(post||''))return false;
+  // Reloading the page keeps the post-game step (s.matchFlow) and never duplicates the result.
+  const n1=await game(()=>s.history.length);await page.evaluate(()=>save());await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button');
+  await nav('pickban');if(!/Pós-jogo/.test(await page.textContent('.mf-steps li.on').catch(()=>'')||'')||await game(()=>s.history.length)!==n1)return false;
   const n0=await game(()=>s.history.length);
   await click('[data-a="mfnext"]');
   if(!/Pré-jogo/.test(await page.textContent('.mf-steps li.on')||''))return false;

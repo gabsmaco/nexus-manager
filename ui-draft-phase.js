@@ -13,7 +13,12 @@
  const STEP_SECONDS=30;
  let roleSel=null,roleFilter='all',search='',timerOn=true,deadline=0,timerStep=-1,timerHandle=null;
  // Match flow: {key,stage:'live'|'post'} for the match just played from this screen. Old matches are replays only.
+ // Persisted in the save as s.matchFlow so leaving, reloading or importing resumes the same step. Tolerant of old
+ // saves (absent) and corrupted values (dropped). The match result itself lives in s.history and is written once.
  let flow=null,busy=false;
+ const loadFlow=()=>{const f=s&&s.matchFlow;return f&&typeof f==='object'&&typeof f.key==='string'&&f.key&&(f.stage==='live'||f.stage==='post')?{key:f.key,stage:f.stage}:null};
+ const storeFlow=()=>{const before=JSON.stringify(s.matchFlow??null),next=flow?{key:flow.key,stage:flow.stage}:null;
+  if(next)s.matchFlow=next;else delete s.matchFlow;if(before!==JSON.stringify(next))try{save()}catch(e){}};
  const STEPS=['Pré-jogo','Draft','Partida','Pós-jogo'];
  const steps=n=>`<ol class="mf-steps" aria-label="Etapas da partida">${STEPS.map((x,k)=>`<li class="${k<n?'done':k===n?'on':''}">${k<n?'✓':k+1} ${x}</li>`).join('')}</ol>`;
  const champ=k=>D.champions.find(c=>c.key===k);
@@ -110,8 +115,13 @@
  }
  views.pickban=function(){
   const i=E.phaseInfo(s);
+  flow=loadFlow();
   if(flow){const r=window.NexusArena?.latest?.();if(!r||window.NexusArena.key(r)!==flow.key)flow=null;
-   else{if(flow.stage==='live'&&window.__domArena?.done)flow.stage='post';armTimer(null);return flow.stage==='live'?liveView():postView()}}
+   else{if(flow.stage==='live'&&window.__domArena?.done)flow.stage='post';
+    // After a reload the playback state is gone: the live match restarts from its first minute.
+    if(flow.stage==='live'&&!window.__domArena)window.NexusArena.live();
+    storeFlow();armTimer(null);return flow.stage==='live'?liveView():postView()}}
+  storeFlow();
   armTimer(i);return i?steps(1)+board(i):steps(0)+lobby()};
 
  /* ---------- Countdown: when it reaches zero the coach locks the top recommendation ---------- */
@@ -132,20 +142,20 @@
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
   if(!['pbstart','pbpick','pbrole','pbauto','pbcancel','pbarena','pbquick','pbfilter','pbrec','pbtimer','mfpost','mfnext','mfreplay'].includes(a))return;
-  e.stopImmediatePropagation();let msg='';
+  e.stopImmediatePropagation();let msg='';flow=loadFlow();
   if(a==='pbarena'||a==='pbquick'){
    // Only a completed draft starts a match, once: a second click while simulating is ignored.
    if(busy)return;
-   if(a==='pbquick'){if(E.lineup(s).length<5){toast('Complete as cinco posições no Elenco antes da partida.');return}if(!E.phaseInfo(s)){flow=null;E.phaseStart(s,id||'blue')}E.phaseAuto(s)}
+   if(a==='pbquick'){if(E.lineup(s).length<5){toast('Complete as cinco posições no Elenco antes da partida.');return}if(!E.phaseInfo(s)){flow=null;storeFlow();E.phaseStart(s,id||'blue')}E.phaseAuto(s)}
    const i=E.phaseInfo(s);if(!i||!i.done){toast('Conclua o draft antes de iniciar a partida.');render();return}
    busy=true;try{const h0=s.history.length,res=E.simulate(s);if(res?.error)toast(res.error);else if(s.history.length>h0){save(); /* no result toast: the score is revealed by the match itself */const r=window.NexusArena?.latest?.();
-     if(r&&window.NEXUS_VIEWS.arena){flow={key:window.NexusArena.key(r),stage:a==='pbquick'?'post':'live'};if(a==='pbarena')window.NexusArena.live()}}}finally{busy=false}
+     if(r&&window.NEXUS_VIEWS.arena){flow={key:window.NexusArena.key(r),stage:a==='pbquick'?'post':'live'};if(a==='pbarena')window.NexusArena.live()}}}finally{busy=false;storeFlow()}
    if(a==='pbquick'&&flow&&page!=='pickban'){go('pickban');return} // quick play from the Central shows the post-game
    render();return}
-  if(a==='mfpost'){if(flow){flow.stage='post';window.NexusArena?.stop()}render();return}
-  if(a==='mfreplay'){if(flow){flow.stage='live';window.NexusArena.live()}render();return}
-  if(a==='mfnext'){flow=null;render();return}
-  if(a==='pbstart'){flow=null;msg=E.phaseStart(s,id);roleSel=null;search='';timerStep=-1}
+  if(a==='mfpost'){if(flow){flow.stage='post';window.NexusArena?.stop()}storeFlow();render();return}
+  if(a==='mfreplay'){if(flow){flow.stage='live';window.NexusArena.live()}storeFlow();render();return}
+  if(a==='mfnext'){flow=null;storeFlow();render();return}
+  if(a==='pbstart'){flow=null;storeFlow();msg=E.phaseStart(s,id);roleSel=null;search='';timerStep=-1}
   else if(a==='pbpick'){const i=E.phaseInfo(s);msg=E.phaseAct(s,id,i?.type==='pick'?roleSel:undefined);search=''}
   else if(a==='pbrec'){const [k,r]=String(id).split('|');msg=E.phaseAct(s,k,r||undefined);search=''}
   else if(a==='pbrole')roleSel=id;

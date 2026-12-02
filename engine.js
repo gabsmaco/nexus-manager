@@ -344,8 +344,8 @@ function match(s,x,rng){
    if(hit(q,v)>0){participants.push(j);if(d.hp<=0)finisher=j}
   }
   if(d.hp<=0){const killer=rows[side][finisher];killer.kills++;d.deaths++;scores[side].kills++;money(side,finisher,300);const helpers=[...new Set([...(firstHit>0?[atk]:[]),...participants])].filter(j=>j!==finisher);for(const j of helpers){rows[side][j].assists++;money(side,j,Math.round(150/helpers.length))}if(m<15&&["top","mid","bot"].includes(zone)&&rows[side][1].zone===zone&&[finisher,...helpers].includes(1))rows[side][1].gankKills++;
-   feed.push({m,t,type:"kill",side,killer:finisher,victim:def,assists:helpers.slice(),zone,kind});
-   d.ready=t+Math.min(60,12+d.level*2);d.hp=0;d.shield=0;d.controlledUntil=0;d.zone=home(other);d.returning=false;
+   d.ready=t+Math.min(60,12+d.level*2);
+   feed.push({m,t,type:"kill",side,killer:finisher,victim:def,assists:helpers.slice(),zone,kind,level:d.level,ready:d.ready});d.hp=0;d.shield=0;d.controlledUntil=0;d.zone=home(other);d.returning=false;
    if(scores[0].kills+scores[1].kills===1)log(m,`First blood · ${side?"Vermelho":"Azul"} · ${killer.name}`);
    if(kind==="teamfight"&&rng()<.25)log(m,`Luta · ${killer.name} elimina ${d.name}`);
   }

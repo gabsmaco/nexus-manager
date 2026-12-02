@@ -1,0 +1,53 @@
+/* DOM Arena replay model: pure functions, no DOM. Turns an engine match result into the timeline the
+   renderer draws, so replay fidelity can be tested in Node. Nothing here invents state: every value comes
+   from report.feed, report.snapshots or report.capped. */
+(function(root){
+ 'use strict';
+ const ROLES=['top','jungle','mid','adc','sup'];
+ // Engine respawn rule, used only for old saved reports whose kill entries lack `ready`.
+ const legacyRespawn=level=>Math.min(60,12+(level||6)*2);
+
+ function deaths(feed,snaps){
+  const out=[[],[],[],[],[],[],[],[],[],[]];
+  for(const e of feed||[]){
+   if(e.type!=='kill')continue;
+   const side=1-e.side,v=side*5+e.victim;
+   let until=Number.isFinite(e.ready)?e.ready:null,exact=until!==null;
+   if(!exact){const lvl=(snaps||[])[Math.max(0,e.m-1)]?.positions?.[side]?.[e.victim]?.level;until=e.t+legacyRespawn(lvl)}
+   out[v].push({t:e.t,until,exact});
+  }
+  return out;
+ }
+ const deadAt=(D,i,j,t)=>D[i*5+j].find(d=>t>=d.t&&t<d.until)||null;
+
+ // K/D/A at second t, counted from the same kill feed that drives the scoreboard.
+ function kdaAt(feed,i,j,t){
+  let k=0,d=0,a=0;
+  for(const e of feed||[]){
+   if(e.type!=='kill'||e.t>t)continue;
+   if(e.side===i&&e.killer===j)k++;
+   if(e.side===i&&(e.assists||[]).includes(j))a++;
+   if(e.side===1-i&&e.victim===j)d++;
+  }
+  return {k,d,a};
+ }
+ const killsAt=(feed,side,t)=>(feed||[]).filter(e=>e.type==='kill'&&e.side===side&&e.t<=t).length;
+
+ // How the match ended. A capped match was decided by the 60-minute tiebreak: no Nexus fell.
+ function outcome(r){
+  const rep=r.report||{},capped=!!rep.capped,winner=r.win?0:1;
+  const last=(rep.snapshots||[]).at(-1),hp=i=>last?.structures?.[i]?.nexus??2200;
+  return {capped,winner,nexusDestroyed:!capped,
+   nexusHp:[0,1].map(i=>!capped&&i!==winner?0:hp(i)),
+   label:capped?`Decidido por desempate aos 60 min · ${winner?'vermelho':'azul'}`:`Nexus ${winner?'azul':'vermelho'} destruído`};
+ }
+
+ // Snapshot k holds the state at the end of engine minute k+1; clock t lies inside engine minute floor(t/60).
+ function snapIndex(t,n){const m=Math.floor(t/60);const at=k=>k<0?-1:Math.min(n-1,k);return [at(m-2),at(m-1),(t%60)/60]}
+
+ function duration(r){const n=(r.report?.snapshots||[]).length;return Math.max(120,((r.minutes||n)+1)*60)}
+
+ const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn};
+ root.NexusArenaModel=api;
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);

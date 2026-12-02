@@ -1,0 +1,75 @@
+// DOM Arena replay fidelity (CHATGPT-REVIEW P1): exact respawn from the feed, K/D/A consistent with the
+// scoreboard at every kill and after any seek, and matches decided by the 60-minute tiebreak never show
+// a destroyed Nexus.
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+function seed(n){return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
+const ctx=vm.createContext({window:{},console});
+const run=f=>vm.runInContext(readFileSync(f,'utf8'),ctx,{filename:f});
+run('data.js');run('real-base.js');for(let i=0;i<7;i++)run('real-players-'+i+'.js');ctx.window.NEXUS_DATA=ctx.window.NEXUS_REAL;
+for(const f of ['leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','career-growth.js','draft-phase.js','match-report.js','arena-model.js'])run(f);
+const E=ctx.window.NexusEngine,AM=ctx.window.NexusArenaModel;
+assert.ok(AM,'arena model loaded');
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+let base=E.initial('paiN Gaming');E.autoLine(base);assert.ok(E.draft(base));
+let games=0,capped=null,checkedKills=0;
+for(let g=0;g<60;g++){
+ const s=clone(base),r=E.simulate(s,false,seed(7100+g));assert.ok(!r.error,r.error);games++;
+ const rep=r.report,feed=rep.feed,kills=feed.filter(e=>e.type==='kill');
+ // Exact respawn: every kill carries the engine's own `ready`, and the model uses it.
+ const D=AM.deaths(feed,rep.snapshots);
+ for(const e of kills){
+  assert.ok(Number.isFinite(e.ready)&&e.ready>e.t,'kill entry records exact respawn');
+  assert.equal(e.ready-e.t,Math.min(60,12+e.level*2),'respawn follows level at the moment of death');
+ }
+ for(const list of D){for(const d of list)assert.ok(d.exact,'model uses the exact respawn');
+  for(let k=1;k<list.length;k++)assert.ok(list[k].t>=list[k-1].until,'a dead player is never killed again before respawning');}
+ for(const e of kills){
+  assert.ok(AM.deadAt(D,1-e.side,e.victim,e.t+0.01),'victim dead right after the kill');
+  assert.ok(!AM.deadAt(D,1-e.side,e.victim,e.ready),'victim alive at respawn');
+  assert.ok(!AM.deadAt(D,e.side,e.killer,e.t),'killer alive at the kill');
+ }
+ // K/D/A at each kill instant agrees with the scoreboard (team kills = sum of player kills).
+ const at=[...new Set(kills.map(e=>e.t))];
+ for(const t of at){for(const side of [0,1]){
+  const sum=[0,1,2,3,4].reduce((n,j)=>n+AM.kdaAt(feed,side,j,t).k,0);
+  assert.equal(sum,AM.killsAt(feed,side,t),'HUD kills = scoreboard at '+t);
+  const deaths=[0,1,2,3,4].reduce((n,j)=>n+AM.kdaAt(feed,side,j,t).d,0);
+  assert.equal(deaths,AM.killsAt(feed,1-side,t),'HUD deaths = enemy score at '+t);
+  checkedKills++;
+ }}
+ // Final line equals the engine's per-player totals.
+ const end=AM.duration(r);
+ for(const side of [0,1])for(let j=0;j<5;j++){const p=rep.players[side][j],q=AM.kdaAt(feed,side,j,end);
+  assert.deepEqual([q.k,q.d,q.a],[p.kills,p.deaths,p.assists],'final K/D/A '+p.name);}
+ assert.equal(AM.killsAt(feed,0,end),r.kills);assert.equal(AM.killsAt(feed,1,end),r.enemy);
+ assert.ok(kills.every(e=>e.t<=end),'duration covers every kill');
+ // Seek: values depend only on t, never on the order of queries.
+ const ts=[end,0,end/2,end/3,end].map(Math.floor),first=ts.map(t=>JSON.stringify(AM.kdaAt(feed,0,2,t)));
+ assert.deepEqual(ts.reverse().map(t=>JSON.stringify(AM.kdaAt(feed,0,2,t))).reverse(),first);
+ const o=AM.outcome(r);
+ if(rep.capped){capped=r;}
+ else{assert.ok(o.nexusDestroyed&&/Nexus/.test(o.label));assert.equal(o.nexusHp[1-o.winner],0);}
+ // Save round trip keeps the replay usable.
+ assert.deepEqual(AM.deaths(clone(rep).feed,rep.snapshots),D);
+}
+
+// Tiebreak: a synthetic capped result (and a real one if the seeds produced it).
+const synthetic={win:false,minutes:60,report:{capped:true,feed:[],snapshots:[{minute:60,structures:[{nexus:2200},{nexus:900}]}]}};
+for(const r of [synthetic,capped].filter(Boolean)){
+ const o=AM.outcome(r);
+ assert.equal(o.capped,true);assert.equal(o.nexusDestroyed,false,'tiebreak never shows a fallen Nexus');
+ assert.match(o.label,/desempate/);assert.ok(o.nexusHp.every(h=>h>0),'both Nexus standing after tiebreak');
+}
+assert.equal(AM.outcome(synthetic).winner,1);
+
+// Old saved reports without `ready`: fall back to the snapshot level, flagged as not exact.
+const legacy=AM.deaths([{type:'kill',m:3,t:200,side:0,killer:0,victim:2,assists:[]}],[{},{},{positions:[[],[{},{},{level:5}]]}]);
+assert.deepEqual(clone(legacy[7]),[{t:200,until:222,exact:false}]);
+assert.deepEqual(AM.deaths([{type:'kill',m:0,t:30,side:1,killer:0,victim:0,assists:[]}],[])[0][0].until,30+AM.legacyRespawn(null));
+// Snapshot indexing is bounded.
+assert.deepEqual(clone(AM.snapIndex(30,10)),[-1,-1,.5]);assert.deepEqual(clone(AM.snapIndex(99999,10).slice(0,2)),[9,9]);
+
+console.log(`arena-model: ${games} partidas, ${checkedKills} verificações de placar, desempate ${capped?'real e sintético':'sintético'} ok`);

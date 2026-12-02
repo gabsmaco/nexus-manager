@@ -41,14 +41,12 @@
   const names=rep.players.map(side=>side.map(p=>({name:p.name,champion:p.champion,role:p.role})));
   const ids=rep.playerIds||[[],[]];
   const photos=ids.map(side=>side.map(id=>id&&P[id]?.photo||null));
-  const deaths=[[],[],[],[],[],[],[],[],[],[]];
+  const AM=window.NexusArenaModel,deaths=AM.deaths(feed,snaps);
   const events=[];
   // Kill events with exact seconds; text events placed mid-minute (the engine records them per minute).
   const killCounts=[0,0];
   for(const e of feed){
-   if(e.type==='kill'){killCounts[e.side]++;events.push({...e,t:e.t});
-    const v=(1-e.side)*5+e.victim,lvl=snaps[Math.max(0,e.m-1)]?.positions?.[1-e.side]?.[e.victim]?.level||6;
-    deaths[v].push({t:e.t,until:e.t+Math.min(60,12+lvl*2)});}
+   if(e.type==='kill'){killCounts[e.side]++;events.push({...e,t:e.t})}
    else if(e.text&&!/^First blood|^Luta ·/.test(e.text))events.push({t:e.m*60+30,type:'text',text:e.text,m:e.m});
   }
   events.sort((a,b)=>a.t-b.t);
@@ -57,12 +55,12 @@
   for(let k=1;k<snaps.length;k++)for(let i=0;i<2;i++){const a=snaps[k-1].structures?.[i],b=snaps[k].structures?.[i];if(!a||!b)continue;
    for(const z of ['top','mid','bot']){a.lanes[z].towers.forEach((h,n)=>{if(h>0&&b.lanes[z].towers[n]<=0)falls.push({t:snaps[k].minute*60+50,side:i,z,n,kind:'tower'})});
     if(a.lanes[z].inhibitor>0&&b.lanes[z].inhibitor<=0)falls.push({t:snaps[k].minute*60+52,side:i,z,kind:'inhib'})}}
-  return {r,rep,snaps,names,photos,deaths,events,falls,duration:Math.max(120,((r.minutes||snaps.length)+1)*60),teams:rep.teams||[s.team,null],ev:0,fallIdx:0,lastKill:[],winner:r.win?0:1};
+  return {r,rep,snaps,names,photos,deaths,events,falls,duration:AM.duration(r),teams:rep.teams||[s.team,null],ev:0,fallIdx:0,lastKill:[],winner:r.win?0:1,outcome:AM.outcome(r),feed};
  }
  // Snapshot k holds the state at the end of engine minute k+1; clock t lies inside engine minute floor(t/60).
  function snapAt(t){const m=Math.floor(t/60),n=M.snaps.length,at=k=>k<0?null:M.snaps[Math.min(n-1,k)]||null;return [at(m-2),at(m-1),(t%60)/60]}
  const ease=f=>f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
- function deadAt(i,j,t){return M.deaths[i*5+j].find(d=>t>=d.t&&t<d.until)}
+ function deadAt(i,j,t){return window.NexusArenaModel.deadAt(M.deaths,i,j,t)}
  function playerState(i,j,t){
   const [a,b,f]=snapAt(t),pa=a?.positions?.[i]?.[j],pb=b?.positions?.[i]?.[j];
   const start=zonePos(null,{top:'top',jungle:i?'redJungle':'blueJungle',mid:'mid',adc:'bot',sup:'bot'}[M.names[i][j].role],i,j);
@@ -72,7 +70,7 @@
   let hp=pa&&pb?(pa.hp/pa.maxHp)*(1-f)+(pb.hp/pb.maxHp)*f:1;
   if(d){const at=d.deathPos||(d.deathPos=[x,y]);const base=ANCHOR[i?'redBase':'blueBase'];
    if(t-d.t<3){x=at[0];y=at[1]}else{x=base[0]+(j-2)*.012;y=base[1]-(i?-.012:.012)*(j%2)}hp=0}
-  return {x,y,hp:Math.max(0,Math.min(1,hp)),dead:!!d,respawnIn:d?Math.ceil(d.until-t):0,level:q.level||1,gold:q.gold||0,k:q.k||0,d:q.d||0,a:q.a||0,items:q.items||[]};
+  return {x,y,hp:Math.max(0,Math.min(1,hp)),dead:!!d,respawnIn:d?Math.ceil(d.until-t):0,level:q.level||1,gold:q.gold||0,...window.NexusArenaModel.kdaAt(M.feed,i,j,t),items:q.items||[]};
  }
 
  /* ---------- Narration ---------- */
@@ -172,7 +170,7 @@
      g.beginPath();g.moveTo(0,-S*.016);g.lineTo(S*.011,S*.008);g.lineTo(-S*.011,S*.008);g.closePath();g.fill();g.restore()});
     const p=lanePoint(z,i?1-INHIB_U:INHIB_U),alive=!st||st.lanes[z].inhibitor>0;g.strokeStyle=alive?COL[i]:'#3a3f46';g.lineWidth=3;g.beginPath();g.arc(p[0]*S,p[1]*S,S*.011,0,7);g.stroke();
    }
-   const b=ANCHOR[i?'redBase':'blueBase'],nx=st?st.nexus:2200,dead=M&&clock>=M.duration-1&&i===1-M.winner;
+   const b=ANCHOR[i?'redBase':'blueBase'],nx=st?st.nexus:2200,dead=M&&M.outcome.nexusDestroyed&&clock>=M.duration-1&&i===1-M.winner;
    g.save();g.translate(b[0]*S,b[1]*S);g.rotate(Math.PI/4);g.fillStyle=dead?'#3a3f46':COL[i];g.shadowColor=COL[i];g.shadowBlur=dead?0:24;g.fillRect(-S*.022,-S*.022,S*.044,S*.044);g.restore();
    void nx;
   }
@@ -212,7 +210,7 @@
   structures(g,S,snapB);waves(g,S,snapB);
   for(let i=0;i<2;i++)for(let j=0;j<5;j++){const st=playerState(i,j,clock);token(g,S,st.x,st.y,i,j,st,clock)}
   effects(g,S);g.restore();bannersDraw(g,S);
-  if(clock>=M.duration){g.fillStyle='rgba(4,12,9,.78)';g.fillRect(0,S*.38,S,S*.2);g.fillStyle=M.winner===0?'#53e1c3':'#ff5d6c';g.font=`900 ${S*.07}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(M.r.win?'VITÓRIA':'DERROTA',S/2,S*.46);g.fillStyle='#e9eef9';g.font=`600 ${S*.025}px system-ui`;g.fillText(`Nexus ${M.winner?'azul':'vermelho'} destruído · ${M.r.kills} × ${M.r.enemy} · MVP ${M.rep.mvp||''}`,S/2,S*.53)}
+  if(clock>=M.duration){g.fillStyle='rgba(4,12,9,.78)';g.fillRect(0,S*.38,S,S*.2);g.fillStyle=M.winner===0?'#53e1c3':'#ff5d6c';g.font=`900 ${S*.07}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(M.r.win?'VITÓRIA':'DERROTA',S/2,S*.46);g.fillStyle='#e9eef9';g.font=`600 ${S*.025}px system-ui`;g.fillText(`${M.outcome.label} · ${M.r.kills} × ${M.r.enemy} · MVP ${M.rep.mvp||''}`,S/2,S*.53)}
   if(now-(frame.hud||0)>200){frame.hud=now;hud()}
   window.__domArena={t:clock,duration:M.duration,playing,speed,shownKills:shown,totalKills:M.events.filter(e=>e.type==='kill').length,narration:narration.length,done:clock>=M.duration};
   requestAnimationFrame(frame);
@@ -221,7 +219,7 @@
   while(M.ev<M.events.length&&M.events[M.ev].t<=clock){const e=M.events[M.ev++];if(e.type==='kill')shown++;onEvent(e)}
   while(M.fallIdx<M.falls.length&&M.falls[M.fallIdx].t<=clock)onFall(M.falls[M.fallIdx++]);
  }
- function finish(){if(!M.finished){M.finished=true;say(M.duration,`FIM DE JOGO! ${M.r.win?team(s.team)+' vence':'Vitória do adversário'} em ${M.r.minutes} minutos. MVP: ${M.rep.mvp||'—'}.`,'big');blip(520,.2)}}
+ function finish(){if(!M.finished){M.finished=true;say(M.duration,`FIM DE JOGO! ${M.r.win?team(s.team)+' vence':'Vitória do adversário'} em ${M.r.minutes} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
  function seek(t){
   // Replay: rebuild derived state up to t without skipping any real event.
   clock=Math.max(0,Math.min(M.duration,t));M.ev=0;M.fallIdx=0;M.lastKill=[];M.focus=null;M.finished=false;shown=0;fx.length=0;banners.length=0;narration.length=0;

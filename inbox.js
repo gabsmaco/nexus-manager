@@ -171,5 +171,8 @@
 
  // New events land in the inbox right after they happen.
  const baseSim=E.simulate;E.simulate=function(s,card=false,rng){const starters=new Set(Object.values(s.lineup||{}).filter(Boolean));const r=baseSim.apply(this,arguments);if(r&&!r.error&&!card){migrateInbox(s);afterMatch(s,starters);sync(s)}return r};
+ // Training days also move the calendar (sponsor offers, contracts): sync then too, so a message's date never
+ // depends on when the screen is opened.
+ const baseTrain=E.train;E.train=function(s){const r=baseTrain.apply(this,arguments);sync(s);return r};
  const baseNew=E.newSeason;E.newSeason=function(s){const err=baseNew.apply(this,arguments);if(!err)sync(s);return err};
 })(typeof window==='undefined'?globalThis:window);

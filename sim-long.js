@@ -36,8 +36,10 @@
   const r=E.simulate(s,false,rng);
   return r&&r.error?{error:r.error}:{result:r,focus};
  }
- const choicesPending=s=>E.inbox?E.inbox(s).filter(m=>m.choices&&m.choices.length&&!m.resolved).length:0;
- const offers=s=>{try{return E.sponsorInfo?E.sponsorInfo(s).offers.map(o=>o.id):[]}catch(e){return []}};
+ // Stop checks read raw state only: E.inbox()/E.sponsorInfo() sync or refresh, and a check must never change
+ // the save (otherwise watching a run would change its result).
+ const choicesPending=s=>(Array.isArray(s.inbox?.items)?s.inbox.items:[]).filter(m=>m&&Array.isArray(m.choices)&&m.choices.length&&!m.resolved&&!m.archived).length;
+ const offers=s=>(Array.isArray(s.sponsors?.offers)?s.sponsors.offers:[]).map(o=>o&&o.id);
  const PLAN={match:{matches:1},week:{days:7},month:{days:30},season:{season:1}};
  // plan: {mode:'match'|'week'|'month'|'season'|'years', years, untilDay, maxMatches}
  // Stepper: each tick() runs at most one match, so a UI can show progress, pause and cancel between

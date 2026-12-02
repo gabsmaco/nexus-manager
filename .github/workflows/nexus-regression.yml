@@ -27,6 +27,7 @@ jobs:
           node tests/inbox.test.mjs
           node tests/inbox-actions.test.mjs
           node tests/sim-long.test.mjs
+          node tests/determinism.test.mjs
           python3 -m py_compile sync_leaguepedia.py
           node build.mjs
   live-demo:

@@ -160,16 +160,14 @@
   while(q.nextDay<=s.day){developWeek(s,q.nextDay);q.nextDay+=7}
   payWeeks(s);refreshOffers(s);
  }
- // The legacy daily mechanics roll (18%/day, Math.random, potential = rating+6) inflated whole rosters to 99
- // and broke determinism. Rating development now happens only in developWeek; legacy rating edits from
- // training are rolled back here. Other edits (morale, fatigue, potential) are untouched.
+ // The legacy daily mechanics roll (18%/day, Math.random) inflated whole rosters to 99 and broke determinism;
+ // it was removed from engine.js. Rating development happens only in developWeek.
  E.train=function(s){
-  const keep={},had={},prior=Object.keys(s.edits||{});for(const id of s.roster||[]){keep[id]=s.edits?.[id]?.rating;had[id]=!!s.edits?.[id]}
+  // The legacy random roll was removed from the core (engine.js train). This guard keeps any rating edit made
+  // by the core training step from leaking in, so ratings change only through developWeek.
+  const keep={};for(const id of s.roster||[])keep[id]=s.edits?.[id]?.rating;
   const r=baseTrain(s);
-  // The rollback must leave no trace of the legacy random roll, or saves would depend on Math.random:
-  // restore ratings, drop objects the roll created, and keep key order independent of who rolled.
-  for(const id of Object.keys(keep)){const e=s.edits?.[id];if(!e||e.rating===keep[id])continue;if(keep[id]===undefined)delete e.rating;else e.rating=keep[id];if(!had[id]&&!Object.keys(e).length)delete s.edits[id]}
-  if(s.edits){const order=[...prior,...(s.roster||[]),...Object.keys(s.edits)],next={};for(const k of order)if(k in s.edits&&!(k in next))next[k]=s.edits[k];s.edits=next}
+  for(const id of Object.keys(keep)){const e=s.edits?.[id];if(!e||e.rating===keep[id])continue;if(keep[id]===undefined)delete e.rating;else e.rating=keep[id]}
   tick(s);return r;
  };
  E.simulate=function(s,card=false,rng=Math.random){

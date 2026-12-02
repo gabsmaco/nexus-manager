@@ -4,7 +4,7 @@ rem Local only (127.0.0.1), isolated test save, never touches production. Close 
 cd /d "%~dp0"
 node build.mjs || goto :fail
 if not exist "live-demo\node_modules\playwright-core" (
-  echo Instalando playwright-core (uma vez, sem baixar navegadores)...
+  echo Instalando playwright-core ^(uma vez, sem baixar navegadores^)...
   call npm install --prefix live-demo --no-audit --no-fund || goto :fail
 )
 node live-demo\run.mjs --autostart %*

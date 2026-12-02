@@ -57,3 +57,17 @@ Ordem planejada; cada bloco começa por um núcleo testável e cresce por etapas
 - Cobranças reais, loot boxes pagas, vantagem competitiva paga.
 - Cópia de código, arte, sons ou textos de terceiros.
 - Postagens reais de redes sociais ou rumores atribuídos a pessoas reais.
+
+## Registrados em 2026-12-02 (CHATGPT-REVIEW, tarde) — status real
+| Requisito | Status | Dependências |
+|---|---|---|
+| **P1 Shell/menus premium** (direção A broadcast + B estrutura FM; C só na home/Ultimate Team), topbar/sidebar sem duplicação, dashboard com próxima partida, calendário, notícias, mensagens e avançar tempo; atalhos de teclado; 1366×768 e 1920×1080 | em andamento | — |
+| **Identidade DOM Esports Manager** (marca DOM, slogan "Toda lenda começa com um sonho.", dedicatória "Dedicado ao meu filho, DOM.", logo original). Não renomear repositório, domínio, chaves de save, IDs nem APIs internas | em andamento | shell |
+| **Complexo do clube** (referência visual Brasileirinho FC, adaptada a esports: Gaming House, scrims, DOM Arena, academia, diretoria, escritório, analistas, loja/troféus) com atalhos diretos | planejado | shell |
+| **Match Center** (referência funcional Live LoL Esports, GPLv3: sem incorporar código): gráfico de diferença de ouro, comparação por posição, timeline, relatório pós-jogo; só métricas que o motor produz | planejado | DOM Arena |
+| Calibração offline do motor com dados profissionais autorizados (proveniência, validação fora da amostra) | planejado | Intelligence Feed |
+| **DOM Fantasy** (CBLOL real, sem apostas nem prêmios), ligas privadas, ranking | planejado | dados oficiais, backend, Shield |
+| **Rankings** separados por modo (UT, carreira verificada, Fantasy, atletas/cartas) | planejado | backend, Shield |
+| Agrupar shell em Carreira, Ultimate Team, Fantasy, Rankings e Universo DOM | planejado (estrutura prevista no redesign) | shell |
+| Editor de base/mods offline com schema versionado, validação e rollback; rankings oficiais isolados | planejado | Shield |
+| Correção: `live-demo.cmd` com parênteses não escapados no bloco IF | concluído | — |

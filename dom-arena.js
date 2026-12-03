@@ -330,7 +330,7 @@
   e.stopImmediatePropagation();if(!M)return;const a=b.dataset.a;
   if(a==='daplay'){if(clock>=M.duration){seek(0);playing=true}else playing=!playing}
   else if(a==='daspeed')speed=Number(b.dataset.id)||1;
-  else if(a==='daseek'){const t=Number(b.dataset.id);if(Number.isFinite(t)){const was=playing&&clock<M.duration;seek(Math.max(0,t-4));playing=was;if(window.__domArena)Object.assign(window.__domArena,{t:clock,done:clock>=M.duration,playing})}}// timeline marker: jump to 4 s before the moment (paused stays paused)
+  else if(a==='daseek'){const j=window.NexusArenaModel.jumpTo(b.dataset.id,{clock,duration:M.duration,playing});if(j){seek(j.clock);playing=j.playing;if(window.__domArena)Object.assign(window.__domArena,{t:clock,done:j.done,playing})}}// timeline marker: jump to 4 s before the moment (paused stays paused)
   else if(a==='dahl')highlight=!highlight;
   else if(a==='dasound'){sound=!sound;if(sound)blip(660,.05)}
   hud();

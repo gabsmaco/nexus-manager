@@ -130,3 +130,16 @@ console.log(`arena-model: ${games} partidas, ${checkedKills} verificações de p
  assert.equal(AM.objectiveOf('Barão roubado · Azul?'),null);assert.equal(AM.objectiveOf('Dragão · Roxo'),null);assert.equal(AM.objectiveOf(undefined),null);
  assert.equal(JSON.stringify(AM.objectiveOf('Inibidor restaurado · Vermelho mid')),JSON.stringify({kind:'inhibBack',name:'Inibidor restaurado',side:1}));
  console.log('arena scoreboard boundaries ok')}
+
+// timeline jump with a simulated clock (7384165240): finished -> paused at t-4; playing keeps playing; clamp; invalid ignored;
+// repeating the same jump gives the same state
+{const AM=ctx.window.NexusArenaModel||ctx.NexusArenaModel,J=(...a)=>JSON.stringify(AM.jumpTo(...a));
+ assert.equal(J(1507,{clock:2280,duration:2280,playing:false}),JSON.stringify({clock:1503,playing:false,done:false}),'finished replay: paused exactly 4 s before');
+ assert.equal(J(1507,{clock:2280,duration:2280,playing:true}),JSON.stringify({clock:1503,playing:false,done:false}),'a finished replay never resumes by itself');
+ assert.equal(J(900,{clock:300,duration:2280,playing:true}),JSON.stringify({clock:896,playing:true,done:false}),'playing keeps playing');
+ assert.equal(J(2,{clock:300,duration:2280}),JSON.stringify({clock:0,playing:false,done:false}),'clamped at 0');
+ assert.equal(J(9999,{clock:0,duration:2280}),JSON.stringify({clock:2280,playing:false,done:true}),'clamped at the end');
+ assert.equal(J('1230',{clock:10,duration:1860}),JSON.stringify({clock:1226,playing:false,done:false}),'dataset strings are numbers');
+ for(const bad of ['abc',NaN,undefined,Infinity])assert.equal(AM.jumpTo(bad,{duration:100}),null);
+ const s1=AM.jumpTo(700,{clock:1000,duration:2000,playing:false}),s2=AM.jumpTo(700,{...s1,duration:2000});assert.equal(JSON.stringify(s1),JSON.stringify(s2),'same jump twice: same state');
+ console.log('arena jump ok')}

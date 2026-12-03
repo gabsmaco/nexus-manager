@@ -96,7 +96,13 @@
   return {gold,lead:gold[0]-gold[1],towers:S.map(i=>lost(1-i,'t')),inhibsDown:S.map(i=>lost(1-i,'i')),inhibs:n.inhib,drakes:S.map(i=>b[i]?.dragonStacks||0),soul:S.map(i=>!!b[i]?.soul),
    barons:n.baron,elders:n.elder,baronLeft:S.map(i=>left(b[i]?.baronUntil||0)),elderLeft:S.map(i=>left(b[i]?.elderUntil||0))}}
 
- const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn,itemKind,actionAt,timeline,scoreAt,objectiveOf};
+ // Timeline jump rule (7384165240), pure so it can be tested with a simulated clock: land LEAD seconds before the
+ // moment, clamped to [0,duration]; a paused or finished replay stays paused, a playing one keeps playing.
+ // Returns null for a non-finite target (nothing changes).
+ function jumpTo(target,{clock=0,duration=0,playing=false}={},lead=4){const t=Number(target);if(!Number.isFinite(t)||!Number.isFinite(duration))return null;
+  const c=Math.max(0,Math.min(duration,t-lead)),keep=!!playing&&clock<duration;return {clock:c,playing:keep,done:c>=duration}}
+
+ const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn,itemKind,actionAt,timeline,scoreAt,objectiveOf,jumpTo};
  root.NexusArenaModel=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

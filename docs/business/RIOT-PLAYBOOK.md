@@ -64,7 +64,35 @@ O DOM é um jogo de gestão. Em produção (Vercel, branch `main`) e no preview,
 
 Discussões em fóruns indicam percepção, não prova. Nunca citar litígios no site.
 
+## 7a. Apresentação privada do fundador (7367977110, 7368009212)
+- **Fora do Git:** a versão nominativa fica **fora do repositório**, sob controle do titular, em backup protegido. Ela nunca entra em PR, Git, bundle, `dist`, assets, analytics, URLs ou código cliente. Aqui fica só o **modelo genérico** abaixo.
+- **Envio:** manual e individual, pelo titular, **depois** de verificar o interlocutor por canal corporativo oficial da Riot. Nunca por resposta automática.
+- **Modelo genérico (estrutura, sem dados pessoais):**
+  1. **Quem:** profissional brasileiro de tecnologia e bancos de dados, apaixonado pelo cenário competitivo.
+  2. **Por quê:** motivação familiar, sem identificar familiares.
+  3. **O quê:** motor de simulação original, determinismo e testes, interface própria, inovação frugal (custo zero).
+  4. **Proposta:** abertura a licenciamento, parceria ou oportunidade profissional, com representante e revisão jurídica, se o titular quiser.
+  5. **Tom:** confiante, humilde e objetivo. Sem empregador, colegas, idade ou dados financeiros, e sem sugerir endosso da empresa atual.
+- **Portal futuro (só se existir backend seguro):** autorização no servidor por pessoa verificada; convite individual, revogável e com expiração; deny-by-default; `Cache-Control: no-store`; registros mínimos. Link secreto, `noindex`, senha no JavaScript ou filtro só por domínio de e-mail **não** garantem exclusividade.
+
+## 7b. Contato institucional com notificação ao titular (desenho, NÃO implementado)
+- **Formulário (PT/EN):** nome profissional, empresa, e-mail corporativo, assunto (PI, licenciamento, parceria ou outro) e mensagem curta, com aviso de privacidade. O visitante não precisa provar vínculo com a Riot para fazer contato; a verificação acontece antes de qualquer envio do dossiê.
+- **Servidor:**
+  - validação no servidor, limite de taxa e antispam;
+  - bloqueio de injeção de cabeçalhos (sem CR/LF em campos de cabeçalho);
+  - remetente verificado e `Reply-To` validado;
+  - retenção mínima; tentativas limitadas;
+  - confirmação de recebimento só depois da aceitação real.
+- **Destinatário:** configurado pelo titular numa variável **do servidor** (ex.: `INSTITUTIONAL_CONTACT_TO`). Nunca em Git, `dist`, JS, HTML ou logs.
+- **Bloqueio atual:**
+  - o site é estático, sem backend;
+  - enviar e-mail exige um serviço ou SMTP com credencial, e criar contas, colocar senha de Gmail ou enviar e-mail real **não está autorizado**.
+- **Alternativa segura até lá:** um link `mailto:` para um **endereço institucional que o titular autorize tornar público**. Esse link só notifica quando a pessoa efetivamente envia o e-mail. Não há envio fingido, e o destinatário pessoal não é exposto.
+- **Testes, quando houver backend:** dados fictícios, injeção de cabeçalho, flood, campos inválidos e falha do provedor.
+
 ## 7. Página institucional (rascunho local, NÃO publicar)
+**Atualização (7367977110):** a página e o rodapé públicos mostram **só** a identificação genérica: iniciativa independente, ausência de afiliação e canal para direitos, licenciamento e parcerias. A biografia sai do texto público e vai para o dossiê privado (7a). Os textos propostos em 7367836529 valem apenas para a parte genérica.
+
 - **Rota proposta:** `/legal`.
 - **Link discreto no rodapé:** "Propriedade intelectual e parcerias | IP & partnerships".
 - **Textos:** os de 7367836529, a revisar com o titular e com orientação jurídica.

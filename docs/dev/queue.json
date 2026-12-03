@@ -251,6 +251,19 @@
    "risk": "alto",
    "accept": "RIOT-PLAYBOOK.md; inventário completo por ativo; decisão do titular sobre acesso público; nada publicado nem contatado",
    "rollback": "n/a (documentação)"
+  },
+  {
+   "id": "contato-institucional",
+   "title": "Contato institucional com notificação ao titular (7368009212): backend seguro ou mailto institucional autorizado",
+   "prio": 6,
+   "deps": [
+    "pi-gate"
+   ],
+   "state": "bloqueado",
+   "blockedBy": "titular: endereço institucional público autorizado, ou autorização de serviço de envio/SMTP com escopo mínimo; publicação só após gate de PI",
+   "risk": "médio",
+   "accept": "testes fictícios de injeção/flood; destinatário só no servidor; nada publicado sem aprovação",
+   "rollback": "reverter"
   }
  ]
 }

@@ -14,6 +14,7 @@ Pacote de continuidade (CHATGPT-REVIEW 7367434558) para quem retomar o DOM Espor
 | Deploy e homologação | `DEPLOYMENT.md` |
 | Checklist Dev/DBA | `docs/ENGINEERING-CHECKLIST.md` |
 | Decisões aprovadas, limites e papéis dos agentes | `docs/handoff/DECISOES.md` |
+| Instruções comuns dos quatro agentes (base + anexos) | `docs/handoff/AGENTES.md` |
 | Demo privada do titular | `docs/dev/PRIVATE-DEMO.md` |
 | Ponte WhatsApp (estado, gate, uso) | `docs/ops/WHATSAPP-PILOT.md` |
 | PI, Riot e parcerias (privado) | `docs/business/RIOT-PLAYBOOK.md`, `docs/business/IP-INVENTORY.md` |

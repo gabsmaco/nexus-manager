@@ -10,12 +10,12 @@
  // Any backup, from here or from the public API, refreshes the panel list.
  {const raw=st.backup;st.backup=(...a)=>raw(...a).then(v=>{refresh();return v})}
  const fmtKB=n=>(n/1024).toFixed(0)+' KB',when=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
- let warned=false,list=[];
+ let warned=false,list=[],lastText=null;
 
  // Saves go through the store. A failure is shown once per streak instead of being swallowed.
  save=function(){
   const ok=st.save(store,s);
-  if(ok)warned=false;else if(st.status().where==='conflict'){if(!warned){warned=true;
+  if(ok){warned=false;lastText=localStorage.getItem(store)}else if(st.status().where==='conflict'){if(!warned){warned=true;
    // store-abas: the other tab's save is kept; this tab's progress becomes a backup (Configurações > cópias)
    Promise.resolve(st.pending).then(()=>toast('Este save foi alterado em outra aba. O progresso desta aba foi guardado nas cópias de segurança (Configurações). Recarregue a página para continuar do save mais recente.'))}}
   else if(!warned){warned=true;const full='Não foi possível salvar: armazenamento cheio. Exporte o save em Configurações.';
@@ -38,8 +38,15 @@
   }).catch(()=>{}).then(refresh);
 
  // Another tab of the same save wrote: warn right away (the next save here would be refused as a conflict).
+ // If this tab has no unsaved progress, nothing can be lost: it follows the newer save at once (the usual case of a
+ // second tab opened by mistake and closed). With unsaved progress it keeps the refuse + backup + warning path.
  window.addEventListener('storage',e=>{if(e.key!==st.metaKey(store))return;let m=null;try{m=JSON.parse(e.newValue||'')}catch(x){}
-  if(m&&m.writer&&m.writer!==st.writer)toast('Este save acabou de ser alterado em outra aba. Recarregue para continuar dele; o progresso desta aba será guardado como cópia.')});
+  if(!(m&&m.writer&&m.writer!==st.writer))return;
+  let clean=false;try{clean=lastText!==null&&JSON.stringify(s)===lastText}catch(x){}
+  const next=(()=>{try{const x=JSON.parse(localStorage.getItem(store)||'');return valid(x)?x:null}catch(x){return null}})();
+  if(clean&&next){try{if(typeof stop==='function')stop()}catch(x){}
+   s=next;lastText=localStorage.getItem(store);st.adopt(store);warned=false;render();toast('Save atualizado com o progresso feito em outra aba.');return}
+  toast('Este save acabou de ser alterado em outra aba. Recarregue para continuar dele; o progresso desta aba será guardado como cópia.')});
 
  // Before destructive actions: import (file input change) and reset run their own handlers after this capture.
  document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='import'||t.dataset.stbOk)return;e.stopImmediatePropagation();guarded('Antes de importar',t,()=>t.dispatchEvent(new Event('change',{bubbles:true})))},true);

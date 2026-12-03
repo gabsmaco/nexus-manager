@@ -35,6 +35,10 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-03: gate pré-pareamento e leitor de revisões (b5eaf83).
+  - Regressão 37/37 (novo `pr-reviews.test`; `bridge.test` e `bridge-channel.test` ampliados).
+  - Leitor real: 163 comentários, 101 revisões, 8 pendentes identificadas.
+  - Nenhuma conexão real. Sem mudança no jogo, então Live Demo não executada.
 - 2026-12-03: sessão WhatsApp testável (8b3f09d).
   - Regressão 36/36 (novo `bridge-session.test`, com socket falso).
   - Relatório DOM Turbo dos ciclos 61–63 em `docs/dev/CYCLE-REPORT.md`.

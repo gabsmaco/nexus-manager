@@ -77,7 +77,8 @@
    if(e.type==='text'){for(const [re,kind,name] of OBJ){const m=re.exec(String(e.text||''));if(m){const side=m[1]==='Vermelho'?1:0;out.push({t:e.t,kind,side,label:name+' · '+(side?'Vermelho':'Azul')});break}}}}
   // a fall of side i is a structure LOST by side i, so the marker belongs to the other team
   for(const f of falls||[])out.push({t:f.t,kind:f.kind,side:1-f.side,label:(f.kind==='inhib'?'Inibidor':'Torre')+' '+({top:'do topo',mid:'do meio',bot:'do bot'}[f.z]||'')+' · '+(f.side?'Azul derruba':'Vermelho derruba')});
-  return out.filter(x=>x.t>=0&&x.t<=D).sort((a,b)=>a.t-b.t).map(({end,...x})=>({...x,pct:pct(x.t)}))}
+  const rows=[-1e9,-1e9,-1e9],gap=1.6;
+  return out.filter(x=>x.t>=0&&x.t<=D).sort((a,b)=>a.t-b.t).map(({end,...x})=>{const p=pct(x.t);let row=rows.findIndex(r=>p-r>=gap);if(row<0)row=rows.indexOf(Math.min(...rows));rows[row]=p;return {...x,pct:p,row}})}
 
  const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn,itemKind,actionAt,timeline};
  root.NexusArenaModel=api;

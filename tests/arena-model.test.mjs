@@ -95,5 +95,8 @@ console.log(`arena-model: ${games} partidas, ${checkedKills} verificações de p
  assert.equal(tl.map(x=>x.kind+x.side).join(),'kill0,kill1,kill0,dragon1,tower0,baron0,elder0');
  assert.equal(tl[0].n,3);assert.equal(tl[0].label,'Azul: 3 abates');assert.equal(tl[0].pct,5.6);assert.ok(!('end' in tl[0]));
  assert.match(tl[4].label,/^Torre do meio · Azul derruba$/);
- assert.equal(AM.timeline([],[],0).length,0);assert.ok(tl.every(x=>x.pct>=0&&x.pct<=100));
+ assert.equal(AM.timeline([],[],0).length,0);
+ {const dense=AM.timeline([0,1,2,3,4,5].map(k=>({type:'text',t:600+k*5,text:k%2?'Dragão · Azul':'Barão · Vermelho'})),[],1800);
+  assert.equal(dense.map(x=>x.row).join(),'0,1,2,0,1,2','close markers stack instead of hiding');
+  assert.equal(AM.timeline([{type:'text',t:100,text:'Barão · Azul'},{type:'text',t:900,text:'Barão · Azul'}],[],1800).map(x=>x.row).join(),'0,0');}assert.ok(tl.every(x=>x.pct>=0&&x.pct<=100));
  console.log('arena timeline ok')}

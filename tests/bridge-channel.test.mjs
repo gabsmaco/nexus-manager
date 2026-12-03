@@ -70,7 +70,7 @@ else{const root=resolve('.').replace(/\\/g,'/'),cache=root+'/.cache';mkdirSync(c
  assert.equal(r.lerFora,'negado');assert.equal(r.processoFilho,'negado');assert.equal(r.worker,'negado');assert.equal(r.rede,'permitido');
  if(Q)assert.equal(r.sqliteCache,'permitido');for(const p of ['probe-ok.txt','probe.sqlite'])rmSync(cache+'/'+p,{force:true});}
 // the bridge never opens an inbound port, never disables TLS, never logs the raw number
-{const src=['bridge.mjs','core.mjs','queue.mjs','protocol.mjs','secret.mjs'].map(f=>readFileSync('tools/bridge/'+f,'utf8')).join('\n');
+{const src=['bridge.mjs','core.mjs','queue.mjs','protocol.mjs','secret.mjs','session.mjs','channel-sync.mjs'].map(f=>readFileSync('tools/bridge/'+f,'utf8')).join('\n');
  assert.ok(!/createServer|\.listen\(/.test(src),'no inbound listener');assert.ok(!/rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0/.test(src),'TLS verification never disabled');
  assert.ok(!/log\([^)]*\bme\b(?!\.)/.test(src.replace(/mask\([^)]*\)/g,'')),'raw owner number never logged');}
 console.log('bridge-channel ok');

@@ -16,14 +16,18 @@ export function urls(t){return [...String(t).matchAll(/\bhttps?:\/\/[^\s<>"']+/g
 // Rolling rate limiter (in memory; the queue keeps the durable record).
 export function rateLimiter(lim=LIMITS){const at=[];return now=>{while(at.length&&now-at[0]>86400e3)at.shift();const min=at.filter(t=>now-t<60e3).length;if(min>=lim.perMinute||at.length>=lim.perDay)return false;at.push(now);return true}}
 // Validates one raw Baileys-shaped message. Returns {ok:true,msg} or {ok:false,reason}. Never throws.
-export function validate(m,{owner,sentIds=new Set(),allow=()=>true,now=Date.now()}={}){
+// selfLid: user part of the AUTHENTICATED account's own LID (newer WhatsApp may address "message yourself" as <lid>@lid).
+// since: unix seconds; anything older than the bridge start is refused (no history, even if the server appends it).
+export function validate(m,{owner,sentIds=new Set(),allow=()=>true,now=Date.now(),selfLid=null,since=0}={}){
  try{
   if(!owner)return {ok:false,reason:'titular não configurado'};
   const key=m?.key;if(!key||typeof key.id!=='string'||!/^[\w-]{6,64}$/.test(key.id))return {ok:false,reason:'id inválido'};
   if(sentIds.has(key.id))return {ok:false,reason:'resposta da própria ponte'};
   const jid=String(key.remoteJid||'');if(jid.endsWith('@g.us')||jid.endsWith('@broadcast')||jid.endsWith('@newsletter'))return {ok:false,reason:'grupo, lista ou canal'};
-  const self=key.fromMe===true&&(sameAccount(jid.split('@')[0],owner)||sameAccount(String(key.remoteJidAlt||key.senderPn||'').split('@')[0],owner));
+  const lidUser=jid.endsWith('@lid')?jid.split('@')[0].split(':')[0]:null;
+  const self=key.fromMe===true&&((!lidUser&&sameAccount(jid.split('@')[0],owner))||sameAccount(String(key.remoteJidAlt||key.senderPn||'').split('@')[0],owner)||(!!lidUser&&!!selfLid&&lidUser===String(selfLid)));
   if(!self)return {ok:false,reason:'remetente fora da allowlist'};
+  const ts0=Number(m.messageTimestamp?.toString?.()??m.messageTimestamp)||0;if(since&&ts0&&ts0<since)return {ok:false,reason:'mensagem anterior à ponte'};
   const t=textOf(m);if(t===null)return {ok:false,reason:'só texto é aceito (anexos e mídia recusados)'};
   if(t.startsWith(BOT_TAG))return {ok:false,reason:'resposta da própria ponte'};
   const clean=t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩]/g,'').trim();

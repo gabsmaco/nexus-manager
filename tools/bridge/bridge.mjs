@@ -69,39 +69,18 @@ else if(cmd==='--run-child'){
  if(!me){console.error('número ausente');process.exit(2)}
  if(existsSync(KILL)){console.error('Kill switch ativo (.cache/bridge.kill).');process.exit(3)}
  let B,pino,QR;try{B=await import('@whiskeysockets/baileys');pino=(await import('pino')).default;QR=await import('qrcode')}catch{console.error('Dependências não instaladas: veja docs/ops/WHATSAPP-PILOT.md.');process.exit(2)}
- const makeWASocket=B.default,{useMultiFileAuthState}=B,allow=rateLimiter();let sock,stopped=false,selfJid=null,restarts=0;
  // Sanitised diagnostics (.cache/bridge-diag.json, last 30 events): phase, code, class, action, time. Nothing else.
  const DIAG=C+'bridge-diag.json',diag=(phase,cls)=>{let d=[];try{d=JSON.parse(readFileSync(DIAG,'utf8'))}catch{}d.push(diagEntry(phase,cls));try{writeFileSync(DIAG,JSON.stringify(d.slice(-30),null,1))}catch{}if(cls)log('fase',phase+':',cls.kind,'('+cls.code+')','→',cls.action,'·',cls.hint);else log('fase',phase)};
- const stop=why=>{if(stopped)return;stopped=true;log('parando:',why);try{sock?.end?.()}catch{}setTimeout(()=>process.exit(0),500)};
  // The bundled WhatsApp Web version ages; an outdated one is refused before any QR (close 405). Ask web.whatsapp.com for
  // the current revision over verified TLS; on failure keep the bundled one and say so.
  let version;try{const v=await B.fetchLatestWaWebVersion({timeout:15000});version=v.version;diag(v.isLatest?'versao-web-atual':'versao-embutida',v.isLatest?null:classify(null,v.error?.code||v.error?.cause?.code));log('versão do WhatsApp Web:',version.join('.'),v.isLatest?'(atual)':'(embutida)')}
  catch(e){diag('versao-web',classify(null,e?.code));version=undefined}
- process.on('uncaughtException',e=>{diag('excecao',classify(null,e?.code));stop('erro interno classificado')});
- async function connect(attempt=0){
-  let state,saveCreds;try{({state,saveCreds}=await useMultiFileAuthState(AUTH))}catch(e){diag('sessao-local',classify(null,e?.code));return stop('sessão local inacessível')}
-  diag('conectando');
-  sock=makeWASocket({...(version?{version}:{}),auth:state,logger:pino({level:'silent'}),browser:['DOM Bridge','Desktop','1.0'],syncFullHistory:false,shouldSyncHistoryMessage:()=>false,markOnlineOnConnect:false,generateHighQualityLinkPreview:false});
-  sock.ev.on('creds.update',saveCreds);
-  sock.ev.on('connection.update',async u=>{
-   if(u.qr){await QR.toFile(C+'bridge-qr.png',u.qr,{width:360});diag('qr');log('QR em .cache/bridge-qr.png: o titular escaneia em WhatsApp → Aparelhos conectados.')}
-   if(u.connection==='open'){const id=String(sock.user?.id||''),num=id.split(':')[0].split('@')[0];
-    // Fail closed: identity absent, or not the configured owner (9th-digit rule for BR accounts).
-    if(!num||!sameAccount(num,me)){diag('identidade',{code:num?'divergente':'ausente',kind:'allowlist',action:'stop-wipe',hint:'conta pareada não é a do titular'});try{await sock.logout()}catch{}rmSync(AUTH,{recursive:true,force:true});return stop('allowlist')}
-    selfJid=num+'@s.whatsapp.net';attempt=0;restarts=0;rmSync(C+'bridge-qr.png',{force:true});diag('conectado');log('conectado como',mask('+'+num))}
-   if(u.connection==='close'){const err=u.lastDisconnect?.error,cls=classify(err?.output?.statusCode,err?.code||err?.cause?.code);diag('desconexao',cls);
-    if(stopped)return;
-    if(cls.action==='stop-wipe'){rmSync(AUTH,{recursive:true,force:true});return stop(cls.hint)}
-    if(cls.action==='stop')return stop(cls.hint);
-    if(cls.action==='restart'&&restarts<2){restarts++;return setTimeout(()=>!stopped&&connect(attempt),500)}
-    if(attempt>=4)return stop('falhas seguidas ('+cls.kind+'): veja .cache/bridge-diag.json');const wait=Math.min(60e3,2e3*2**attempt);log('reconectando em',wait/1000,'s');setTimeout(()=>!stopped&&connect(attempt+1),wait)}
-  });
-  sock.ev.on('messages.upsert',({messages,type})=>{if(type!=='notify')return;const sent=Q.sentIds(db);
-   for(const m of messages){const v=validate(m,{owner:me,sentIds:sent,allow});if(v.ok){if(Q.enqueue(db,v.msg))log('mensagem na fila',v.msg.id)}else if(m?.key?.fromMe||String(m?.key?.remoteJid||'').endsWith('@s.whatsapp.net'))Q.reject(db,v.reason)}});
- }
- await connect();
- setInterval(async()=>{if(existsSync(KILL))return stop('kill switch');if(!sock?.user)return;
-  for(const o of Q.outbox(db)){try{const r=await sock.sendMessage(selfJid||(me.slice(1)+'@s.whatsapp.net'),{text:reply(o.agent,o.answer)});Q.delivered(db,o.id,r?.key?.id||('x'+Date.now()));log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}
-  Q.prune(db)},5000);
+ const {createSession}=await import('./session.mjs');let tick=null;
+ const S=createSession({B:{makeWASocket:B.default,useMultiFileAuthState:()=>B.useMultiFileAuthState(AUTH)},writeQR:qr=>QR.toFile(C+'bridge-qr.png',qr,{width:360}),
+  wipeAuth:()=>rmSync(AUTH,{recursive:true,force:true}),removeQR:()=>rmSync(C+'bridge-qr.png',{force:true}),Q,db,me,version,diag,log,logger:pino({level:'silent'}),
+  onStop:()=>{clearInterval(tick);setTimeout(()=>process.exit(0),500)}});
+ process.on('uncaughtException',e=>{diag('excecao',classify(null,e?.code));S.stop('erro interno classificado')});
+ await S.connect();
+ tick=setInterval(async()=>{if(existsSync(KILL))return S.stop('kill switch');await S.deliver();Q.prune(db)},5000);
 }
 else if(!['--status','--list','--reply','--kill','--unkill','--revoke','--selftest','--set-owner'].includes(cmd)){console.log('Uso: node tools/bridge/bridge.mjs --set-owner | --migrate-owner | --forget-owner | --selftest | --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run [--channel]');process.exit(2)}

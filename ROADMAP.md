@@ -33,6 +33,40 @@ Evolução visual de todo o jogo, com qualidade de jogo de esports. O V4 continu
   - **Complexo:** piloto 1 feito (d8dda5a).
   - **Arena:** próximo.
 
+## Critério permanente: boas práticas Dev e DBA (CHATGPT-REVIEW 7362894710)
+Todo commit passa pelo `docs/ENGINEERING-CHECKLIST.md`. Os limites das métricas estão declarados lá.
+
+## P1: integridade competitiva (CHATGPT-REVIEW 7362840088)
+1. **Feito (5fe8267):** temporada Tier 1 só com participantes documentados (`league-base.js`, base 2026, `NAO_VERIFICADO`). As demais equipes jogam numa divisão de acesso simulada e rotulada. A Academy nunca é promovida automaticamente. Reproduzido o caso Juventus Gaming White.
+2. Auditoria do catálogo:
+   - equipes, aliases, squad principal e Academy;
+   - região, tier e status inativo;
+   - inscrições por evento e temporada (CELOL, Liga Galáctica, Circuito Desafiante), com fonte e data.
+3. CBLOL 2027:
+   - só participantes oficialmente confirmados;
+   - torneio de promoção e vaga convidada como pendência rotulada, sem inferir vencedor;
+   - coletor ampliado de `TournamentRosters` por liga e temporada (lote ≤ 5, 12 s).
+4. Regras versionadas por ano e região:
+   - Tier 1 (LCK, LPL, LEC, LCS, LCP) e internacionais (First Stand, MSI, Worlds), com seeds e formatos documentados;
+   - formato futuro não anunciado entra como regra simulada rotulada.
+5. Academy gerida em separado: escalação e contratos por squad, chamadas de base conforme regulamento. A IA também progride.
+6. Peneiras (inspiradas em programas públicos de base):
+   - orçamento, vagas e olheiros;
+   - avaliação simulada, partidas-teste, parecer da comissão, shortlist, convites e promoção;
+   - talentos claramente fictícios, separados do catálogo real, sem nomes de pessoas reais nem dados de menores;
+   - potencial revelado aos poucos.
+
+## Narrativas pós-aposentadoria (CHATGPT-REVIEW 7362803912)
+- **Transição determinística:** aposentado indeciso → alternativas ponderadas por experiência, interesses documentados e contexto → atividade → evolução e eventual retorno.
+- **Destinos:** coach/analista (entra no mercado real da comissão pelo mesmo ID, sem duplicidade), comentarista, streamer, faculdade, negócio, vida rural, afastamento.
+- **Fatos e ficção:**
+  - fatos só com fonte pública, data e confiança (inclusive o caso citado pelo responsável, a verificar antes);
+  - manchetes, dilemas e falas sempre rotulados como ficção do save;
+  - não afirmar contratação oficial real nem atribuir opiniões a pessoas reais.
+- **Conteúdo:** pools locais de manchetes, trocadilhos e comentários da DOM Resenha, sem LLM pago e sem humilhação.
+- **Ritmo:** eventos raros, com cooldown e histórico persistente. Integra com o retorno de ídolos, as notícias e as cartas.
+- **Testes:** save/load, determinismo, cada destino, perfis sem dados e separação entre fato e ficção.
+
 ## Concluído: profundidade funcional da comissão técnica (CHATGPT-REVIEW 7360528297, 2026-12-02)
 
 O responsável escreveu: "O design está super aprovado". A **identidade DOM Premium V4 está aprovada** e a fase de reformulação geral está encerrada. A partir de agora:

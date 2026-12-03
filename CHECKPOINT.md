@@ -3,6 +3,7 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
 - HEAD real: conferir com `git rev-parse HEAD` (o ciclo 39 termina no commit de documentação); árvore limpa.
+- **P1 integridade competitiva**: 5fe8267, CBLOL só com participantes documentados (league-base.js); o caso Juventus Gaming White foi reproduzido e corrigido. Próximo da P1: auditoria do catálogo e inscrições por evento. Checklist Dev/DBA permanente em `docs/ENGINEERING-CHECKLIST.md`. Narrativas pós-aposentadoria no ROADMAP.
 - **V5 (foco LoL)**: piloto Complexo feito em d8dda5a. Ilha original, arena octogonal de esports, malha viária, 11 estilos de prédio, marcadores, chuva. ui-perf 764 → 738 ms, heap 14,5 → 12,1 MB. Referências abertas em `docs/v5/V5-REFERENCIAS.md`. Próximo: piloto Arena (estudar `05-arena`, `02-lol-broadcast` e combate Tencent antes). Rollback do campus: `localStorage dom-campus-v4=1`.
 - **P1 COMISSÃO SÓ REAL** (CHATGPT-REVIEW 7361781529, feito em e6cf8e5): sem candidatos nem nomes gerados na carreira; só a base real. Vagas sem elegíveis ficam abertas. Saves antigos: fictícios viram legado sem salário nem efeito, removidos pelo usuário sem custo. Pendente: ampliar a coleta (outras regiões e funções) e verificar vínculos e livres por fontes.
 - **GATE RELEASE-SECURITY** (CHATGPT-REVIEW 7360717918): nada público (divulgação, landing, beta, merge) antes de login e anti-cheat no navegador e no desktop. Ver `docs/security/RELEASE-SECURITY.md`.

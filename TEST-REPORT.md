@@ -35,6 +35,11 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-03 00:36: integridade competitiva (5fe8267).
+  - `league-base.test` reproduz o caso Juventus Gaming White com a regra antiga e passa com a nova.
+  - Regressão 24/24.
+  - Live Demo `--ci` 27/27, 0 erros de página. O passo Temporada verifica os participantes documentados e o rótulo.
+  - Uma execução intermediária deu 26/27 (Central): só 3 equipes tinham elenco completo. Corrigido incluindo os participantes documentados com elenco parcial ('Reserva IA' sem nome nas vagas).
 - 2026-12-03 00:12: piloto V5 do Complexo.
   - Regressão 23/23. Live Demo `--ci` 27/27, 0 erros de página (nova verificação: marcadores V5 em todos os prédios).
   - Hit-test diurno e noturno sem falhas; 390 px sem overflow.

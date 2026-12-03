@@ -35,6 +35,11 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-03 02:00: ambiente de desenvolvimento (a391a69, f28b39a).
+  - `mem-guard.test` (limites, paginação, pausa e retomada com leitores injetados, sem exaurir memória).
+  - Verificação real: 7,05 GB disponíveis, 0 páginas/s, cerca de 4 s.
+  - Live Demo `--ci` 27/27 com pausa entre passos.
+  - `tools/regress.mjs`: 28/28 em 135,7 s; `--cached` instantâneo com código idêntico.
 - 2026-12-03 01:38: internacionais 2026 (decfd5b).
   - CI pedido 3 (run 47012503996) com sucesso.
   - Regressão 26/26; Live Demo `--ci` 27/27, 0 erros.

@@ -6,7 +6,7 @@
 (()=>{
  if(typeof render!=='function'||typeof s==='undefined'||typeof store==='undefined')return;
  let raw=null;try{raw=localStorage.getItem(store)}catch(e){}
- const placeholder=s;let active=!raw,pick=null,region='',league='',q='';
+ let placeholder=s,active=!raw,fromReset=false,pick=null,region='',league='',q='';
  const on=()=>active&&s===placeholder;
  window.NexusNewCareer={active:on};
  // League names that are the top tier of their region in 2026 (official structure: CBLOL, LCS, LEC, LCK, LPL, LCP).
@@ -41,7 +41,7 @@
   <ul class="nc-teams">${shown.map(x=>`<li><button data-a="ncteam" data-id="${h(x.t.id)}" class="${pick===x.t.id?'on':''}">${logo(x.t.id)}<b>${h(x.t.name)}</b><small>${x.league?h(x.league):'Liga não informada'}${x.roles<5?` · elenco ${x.roles}/5 nos dados`:''}</small><span title="${x.str?'Força simulada':'Elenco incompleto: força não calculada'}">${x.str??'—'}</span></button></li>`).join('')||'<li class="muted">Nenhuma equipe com esses filtros.</li>'}</ul></section>`}
  function paint(){const v=document.getElementById('view');if(!v)return;const t=document.getElementById('pageTitle');if(t)t.textContent='Nova carreira';
   const x=pick&&teams().find(y=>y.t.id===pick);
-  v.innerHTML=`<div class="nc"><section class="nc-hero"><span class="nc-eyebrow">Bem-vindo ao DOM Esports Manager</span><h1>Escolha o clube da sua carreira</h1><p>Veja elenco, comissão técnica e contexto de cada equipe antes de assinar. Nada é salvo até você confirmar.</p><label class="nc-import">Já tem um save exportado? <input type="file" id="import" accept=".json"></label></section>
+  v.innerHTML=`<div class="nc"><section class="nc-hero"><span class="nc-eyebrow">Bem-vindo ao DOM Esports Manager</span><h1>Escolha o clube da sua carreira</h1><p>Veja elenco, comissão técnica e contexto de cada equipe antes de assinar. Nada é salvo até você confirmar.</p>${fromReset?`<p class="muted">Sua carreira atual continua salva (e há uma cópia de segurança) até você confirmar.</p>${btn('Cancelar e voltar à carreira atual','nccancel','','ghost')}`:'<label class="nc-import">Já tem um save exportado? <input type="file" id="import" accept=".json"></label>'}</section>
   <div class="nc-body">${list()}${x?sheet(x):'<section class="nc-sheet nc-empty"><p>Selecione uma equipe para ver a ficha completa.</p></section>'}</div></div>`}
  // ?start=<team id>: explicit choice by URL (measurement tools and links); same path as the confirm button
  try{const id=new URLSearchParams(location.search).get('start');if(id&&T[id]&&on()){s=E.initial(id);active=false}}catch(e){}
@@ -49,10 +49,13 @@
  render=function(){if(on()&&!document.documentElement.dataset.boot){paint();return}return baseRender.apply(this,arguments)};
  const baseSave=save;
  save=function(){if(on())return true;return baseSave.apply(this,arguments)};// the default career is never written before a choice
- document.addEventListener('click',e=>{if(!on())return;const b=e.target.closest?.('[data-a]');if(!b)return;const a=b.dataset.a;
+ document.addEventListener('click',e=>{const rb=e.target.closest?.('[data-a="reset"]');
+  if(rb&&rb.dataset.stbOk&&!on()){e.stopImmediatePropagation();e.preventDefault();if(!confirm('Escolher um clube para uma nova carreira? A carreira atual continua salva até você confirmar o novo clube.'))return;stop();placeholder=s;active=true;fromReset=true;pick=null;q='';region='';league='';go('home');return}
+  if(!on())return;const b=e.target.closest?.('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='ncteam'){e.stopImmediatePropagation();pick=b.dataset.id;paint();document.querySelector('.nc-sheet')?.scrollIntoView?.({block:'nearest'})}
   else if(a==='ncback'){e.stopImmediatePropagation();pick=null;paint()}
-  else if(a==='ncgo'){e.stopImmediatePropagation();const id=b.dataset.id;if(!T[id])return;stop();s=E.initial(id);active=false;lastPack=[];save();go('home')}
+  else if(a==='nccancel'){e.stopImmediatePropagation();active=false;fromReset=false;go('settings')}
+  else if(a==='ncgo'){e.stopImmediatePropagation();const id=b.dataset.id;if(!T[id])return;stop();s=E.initial(id);active=false;fromReset=false;lastPack=[];save();go('home')}
   else if(!/^(dmhelp)$/.test(a)&&!b.closest('#nav')){e.stopImmediatePropagation()}},true);
  document.addEventListener('input',e=>{if(on()&&e.target?.id==='ncsearch'){q=e.target.value;const pos=e.target.selectionStart;paint();const i=document.getElementById('ncsearch');if(i){i.focus();i.setSelectionRange(pos,pos)}}},true);
  document.addEventListener('change',e=>{if(!on())return;const t=e.target;if(t?.id==='ncregion'){region=t.value;league='';paint()}else if(t?.id==='ncleague'){league=t.value;paint()}},true);

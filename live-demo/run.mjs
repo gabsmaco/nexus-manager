@@ -446,6 +446,25 @@ async function newCareer(){
   return await page.evaluate(()=>!document.querySelector('.nc-pick')&&s.team==='paiN Gaming'&&!!localStorage.getItem(store));
  });
 }
+async function resetCareer(){
+ // Settings "Nova carreira": confirmed backup, selector, cancel keeps the career byte-for-byte; choosing another club
+ // starts there; then back to paiN so the following steps keep their expectations.
+ await feature('Nova carreira pelas Configurações: cancelar preserva, confirmar troca de clube',async()=>{
+  await nav('settings');const before=await page.evaluate(()=>localStorage.getItem(store));
+  await click('[data-a="reset"]');await page.waitForSelector('.nc-pick',{timeout:6000});
+  const mid=await page.evaluate(()=>localStorage.getItem(store));if(mid!==before){console.log('  reset: save alterado antes da escolha');return false}
+  await click('[data-a="nccancel"]');await page.waitForTimeout(300);
+  const back=await page.evaluate(()=>({sel:!!document.querySelector('.nc-pick'),same:true}));if(back.sel){console.log('  reset: cancelar não voltou');return false}
+  if(await page.evaluate(()=>localStorage.getItem(store))!==before){console.log('  reset: cancelar mudou o save');return false}
+  const labels=await page.evaluate(async()=>(await NexusStore.backups(store)).map(b=>b.label));if(!labels.some(l=>/reiniciar/.test(l))){console.log('  reset: sem cópia antes de reiniciar',labels);return false}
+  await nav('settings');await click('[data-a="reset"]');await page.waitForSelector('.nc-pick',{timeout:6000});
+  await click('[data-a="ncteam"][data-id="LOUD"]');await click('[data-a="ncgo"]');await page.waitForTimeout(300);
+  const t1=await page.evaluate(()=>s.team);
+  await nav('settings');await click('[data-a="reset"]');await page.waitForSelector('.nc-pick',{timeout:6000});
+  await page.selectOption('#ncregion','Brazil');await click('[data-a="ncteam"][data-id="paiN Gaming"]');await click('[data-a="ncgo"]');await page.waitForTimeout(300);
+  return t1==='LOUD'&&await page.evaluate(()=>s.team==='paiN Gaming'&&!document.querySelector('.nc-pick'));
+ });
+}
 async function shell(){
  await feature('Shell DOM: marca, menu agrupado e atalhos',async()=>{
   await nav('home');
@@ -626,7 +645,7 @@ async function playMatch(){
 }
 async function cycle(){
  ctl.cycle++;report.cycles++;
- if(ctl.cycle===1)await newCareer();
+ if(ctl.cycle===1){await newCareer();await resetCareer()}
  await feature('Abertura: telas principais',async()=>{
   for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;

@@ -326,7 +326,11 @@
  }
  views.arena=()=>arenaView('replay');
  document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');if(!b||!b.dataset.a.startsWith('da'))return;
+  let b=e.target.closest('[data-a]');
+  // markers are 6-9 px dots: a click on the timeline strip just beside one (<= 8 px) selects the nearest marker
+  // (a real click landed 1 px off a marker, 7389486751); a visible dot is always hit directly
+  if(!b&&e.target.closest?.('.da-tlw')&&e.target.id!=='domArenaSeek'){let best=null,bd=8;for(const m of document.querySelectorAll('.da-tl .da-mk')){const r=m.getBoundingClientRect(),dd=Math.hypot(e.clientX-(r.x+r.width/2),e.clientY-(r.y+r.height/2));if(dd<=bd){bd=dd;best=m}}b=best}
+  if(!b||!b.dataset.a.startsWith('da'))return;
   e.stopImmediatePropagation();if(!M)return;const a=b.dataset.a;
   if(a==='daplay'){if(clock>=M.duration){seek(0);playing=true}else playing=!playing}
   else if(a==='daspeed')speed=Number(b.dataset.id)||1;

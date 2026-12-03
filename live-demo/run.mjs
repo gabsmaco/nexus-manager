@@ -151,7 +151,7 @@ async function clickOnce(selector,{timeout=6000}={}){
  let x,y;
  for(let tries=0;;tries++){
   const b=await el.boundingBox();if(!b)throw Error('sem área clicável: '+selector);
-  x=b.x+b.width/2+(Math.random()*4-2);y=b.y+b.height/2+(Math.random()*2-1);
+  x=b.x+b.width/2+(Math.random()*2-1)*Math.min(2,b.width/4);y=b.y+b.height/2+(Math.random()*2-1)*Math.min(1,b.height/4);// human-like aim, never near the edge of a small target
   const hit=await el.evaluate((n,[x,y])=>{const h=document.elementFromPoint(x,y);return !h?'none':n.contains(h)?'ok':h.closest('#nx-demo')?'overlay':'other'},[x,y]);
   if(hit==='ok')break;
   if(tries>=3)throw Error('alvo encoberto ('+hit+'): '+selector);
@@ -358,6 +358,12 @@ async function ultimateTeam(){
   await click('[data-a="utrevealall"]');
   if(!await page.evaluate(()=>window.DomUT.revealedAll()))return false;
   await pace(600);
+  // 7389329074: a revealed card opens its sheet (no new pack, coins and collection unchanged); closing keeps the pack
+  const pre=await page.evaluate(()=>({coins:s.coins,cards:s.cards.length}));
+  await click('.ut-pack .ut-flip.open');await page.waitForSelector('dialog#modal[open] .ut-sheet',{timeout:4000});
+  const post=await page.evaluate(()=>({coins:s.coins,cards:s.cards.length,name:document.querySelector('#modal .ut-sheet h2')?.textContent,sim:/simulada/.test(document.querySelector('#modal').textContent)}));
+  await page.keyboard.press('Escape');await page.waitForTimeout(200);
+  if(post.coins!==pre.coins||post.cards!==pre.cards||!post.name||!post.sim||await page.evaluate(()=>document.getElementById('modal').open)||!await page.locator('.ut-pack .ut-flip').count()){console.log('  ut ficha:',JSON.stringify({pre,post}));return false}
   await click('[data-a="utab"][data-id="squad"]');
   await click('[data-a="utauto"]');
   const ok=await page.evaluate(()=>{const roles=new Set(s.cards.map(c=>c.role));return E.R.filter(r=>roles.has(r)).every(r=>s.cards.some(c=>c.uid===s.squad[r]))});
@@ -581,7 +587,9 @@ async function playMatch(){
     const mk=await page.$$eval('.da-tl .da-mk',b=>b.map(x=>({t:+x.dataset.id,l:parseFloat(x.style.left)})));if(!mk.length||mk.some(x=>!(x.l>=0&&x.l<=100))){console.log('  arena: marcadores ausentes ou fora da barra ('+mk.length+')');return false}
     await page.evaluate(()=>document.querySelector('.da-tl')?.scrollIntoView({block:'center'}));// elementFromPoint is null off-screen
     const free=await page.evaluate(()=>[...document.querySelectorAll('.da-tl .da-mk')].filter(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b}).map(b=>+b.dataset.id));if(!free.length){console.log('  arena: nenhum marcador livre de '+mk.length);return false}
-    const tgt=free[Math.floor(free.length/2)];await page.evaluate(()=>{window.__nxClicks=[];if(!window.__nxRec){window.__nxRec=1;for(const t of ['pointerdown','click'])document.addEventListener(t,e=>{const h=e.target,b=h.closest?.('[data-a]');(window.__nxClicks||[]).push({t,x:Math.round(e.clientX),y:Math.round(e.clientY),tag:h.tagName,cls:String(h.className||'').slice(0,40),a:b?.dataset.a||null,id:b?.dataset.id||null,clock:window.__domArena?.t})},true)}});await click('.da-tl .da-mk[data-id="'+tgt+'"]');let st2=await game(()=>({...window.__domArena}));const clicks=await page.evaluate(()=>window.__nxClicks||[]);if(st2.t!==Math.max(0,tgt-4))console.log('  arena: evidência do clique '+JSON.stringify({tgt,clicks,dup:mk.filter(x=>x.t===tgt).length}));await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});const ok=Number.isFinite(tgt)&&st2.t===Math.max(0,tgt-4)&&st2.playing===false&&st2.done===false;if(!ok)console.log('  arena: salto esperado '+(tgt-4)+', obtido '+JSON.stringify({t:st2.t,playing:st2.playing,done:st2.done}));return ok}// finished replay: paused exactly 4 s before the moment
+    const tgt=free[Math.floor(free.length/2)];await page.evaluate(()=>{window.__nxClicks=[];if(!window.__nxRec){window.__nxRec=1;for(const t of ['pointerdown','click'])document.addEventListener(t,e=>{const h=e.target,b=h.closest?.('[data-a]');(window.__nxClicks||[]).push({t,x:Math.round(e.clientX),y:Math.round(e.clientY),tag:h.tagName,cls:String(h.className||'').slice(0,40),a:b?.dataset.a||null,id:b?.dataset.id||null,clock:window.__domArena?.t})},true)}});await click('.da-tl .da-mk[data-id="'+tgt+'"]');let st2=await game(()=>({...window.__domArena}));const clicks=await page.evaluate(()=>window.__nxClicks||[]);if(st2.t!==Math.max(0,tgt-4))console.log('  arena: evidência do clique '+JSON.stringify({tgt,clicks,dup:mk.filter(x=>x.t===tgt).length}));await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});const ok=Number.isFinite(tgt)&&st2.t===Math.max(0,tgt-4)&&st2.playing===false&&st2.done===false;if(ok){// a click 2 px beside a dot (on the strip, not on another marker) also jumps to that marker
+     const near=await page.evaluate(()=>{for(const b of document.querySelectorAll('.da-tl .da-mk')){const r=b.getBoundingClientRect(),x=r.x+r.width+2,y=r.y+r.height/2,h=document.elementFromPoint(x,y);if(h&&!h.closest('.da-mk')&&h.closest('.da-tlw')&&h.id!=='domArenaSeek'){let best=null,bd=1e9;for(const m of document.querySelectorAll('.da-tl .da-mk')){const q=m.getBoundingClientRect(),d=Math.hypot(x-(q.x+q.width/2),y-(q.y+q.height/2));if(d<bd){bd=d;best=m}}if(best===b)return {x,y,t:+b.dataset.id}}}return null});
+     if(near){await page.mouse.click(near.x,near.y);const st3=await game(()=>({...window.__domArena}));if(st3.t!==Math.max(0,near.t-4)){console.log('  arena: clique ao lado do marcador sem efeito '+JSON.stringify({near,st3}));await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});return false}await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)})}}if(!ok)console.log('  arena: salto esperado '+(tgt-4)+', obtido '+JSON.stringify({t:st2.t,playing:st2.playing,done:st2.done}));return ok}// finished replay: paused exactly 4 s before the moment
    const limit=st.duration/((st.speed||1)*20)*1000*2+20000; // twice the expected watch time
    if(Date.now()-t0>limit*(st.playing?1:3))throw Error('a partida visual não terminou a tempo: '+JSON.stringify(st));
    await sleep(400);

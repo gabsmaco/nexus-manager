@@ -13,4 +13,8 @@ assert.match(compare(m,{per:{'a.css':{colors:0,fontPx:0},'b.css':{colors:0,fontP
 const files=cssFiles();assert.equal(files[0],'tokens.css','tokens load first');
 const cur=measure(files,f=>readFileSync(f,'utf8')),base=JSON.parse(readFileSync('docs/design/token-baseline.json','utf8'));
 assert.deepEqual(compare(cur,base),[]);assert.deepEqual(cur.conflicts,{},'no global property defined twice');
+// exceptions and unresolved references
+{const e=scan('.t{color:#123456 /* token-ok: cor oficial do time */;background:#000}.u{color:var(--nope);border-color:var(--x,#000)}');assert.equal(e.colors,2,'exception skipped, fallback colour still counted');assert.deepEqual(e.refs,['--nope']);
+ const mm=measure(['a.css'],()=>':root{--a:1px}.a{width:var(--a);color:var(--ghost)}');assert.deepEqual(mm.unresolved,['--ghost']);
+ assert.match(compare(mm,{per:{'a.css':{colors:0,fontPx:0}},conflicts:{},unresolved:[]}).join(),/--ghost: var\(\) sem definição/);assert.deepEqual(compare(mm,{per:{'a.css':{colors:0,fontPx:0}},conflicts:{},unresolved:['--ghost']}),[]);}
 console.log('token-lint ok ('+cur.total.colors+' cores soltas, '+cur.total.fontPx+' font-size px)');

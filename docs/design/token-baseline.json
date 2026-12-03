@@ -70,5 +70,14 @@
  "total": {
   "colors": 1028,
   "fontPx": 268
- }
+ },
+ "unresolved": [
+  "--d",
+  "--dx",
+  "--dy",
+  "--i",
+  "--o",
+  "--splash",
+  "--v"
+ ]
 }

@@ -8,13 +8,18 @@ export function createSession({notify=false,B,writeQR,wipeAuth,removeQR,Q,db,me,
  // Identity belongs to ONE socket generation (7368164796): authed is the socket that passed the open check; it is cleared
  // on close and whenever a socket is replaced, so nothing is read or sent before a validated open or after a close.
  const forget=()=>{authed=null;selfJid=null;selfLid=null};
+ // Retry support (7382164516, "Aguardando mensagem" on the phone): when the phone cannot decrypt one of OUR messages it asks
+ // for a resend, and Baileys answers only through getMessage. Keep the text of the last 200 messages WE sent, in memory only
+ // (never on disk, never anything received), and hand it back for those ids alone.
+ const sentCache=new Map(),remember=(id,text)=>{if(!id)return;sentCache.set(id,text);if(sentCache.size>200)sentCache.delete(sentCache.keys().next().value)};
+ const getMessage=async key=>{const t=key?.fromMe!==false&&sentCache.get(key?.id);return t?{conversation:t}:undefined};
  const st={get sock(){return sock},get selfJid(){return selfJid},get selfLid(){return selfLid},get stopped(){return stopped},get ready(){return !!authed&&authed===sock}};
  function stop(why){if(stopped)return;stopped=true;forget();log('parando:',why);try{sock?.end?.()}catch{}onStop(why)}
  function later(fn,ms){if(pending)return;pending=true;setTimer(()=>{pending=false;fn()},ms)}
  async function connect(attempt=0){
   if(stopped)return;forget();let auth;try{auth=await B.useMultiFileAuthState()}catch(e){diag('sessao-local',classify(null,e?.code));return stop('sessão local inacessível')}
   diag('conectando');
-  sock=B.makeWASocket({...(version?{version}:{}),auth:auth.state,logger,browser:['DOM Bridge','Desktop','1.0'],syncFullHistory:false,shouldSyncHistoryMessage:()=>false,markOnlineOnConnect:false,generateHighQualityLinkPreview:false});
+  sock=B.makeWASocket({...(version?{version}:{}),auth:auth.state,logger,browser:['DOM Bridge','Desktop','1.0'],syncFullHistory:false,shouldSyncHistoryMessage:()=>false,markOnlineOnConnect:false,generateHighQualityLinkPreview:false,getMessage});
   const mine=sock;mine.ev.on('creds.update',auth.saveCreds);
   // Baileys 6.7 delivers our own LID in a creds.update emitted together with 'open', so it may be missing when the open
   // handler runs. Pick it up whenever it appears, only for the authenticated socket of this generation.
@@ -47,9 +52,9 @@ export function createSession({notify=false,B,writeQR,wipeAuth,removeQR,Q,db,me,
  // Single-flight; stops mid-batch if the session closes. Delivery is at-least-once at best: a crash between send and
  // record can repeat or lose one answer (no exactly-once claim).
  async function deliver(){if(stopped||delivering||!authed||authed!==sock||!selfJid)return 0;delivering=true;let n=0;const s0=authed,to=selfJid;
-  try{for(const o of Q.outbox(db)){if(stopped||authed!==s0)break;try{const r=await s0.sendMessage(to,{text:reply(o.agent,o.answer,{now:now()})});Q.delivered(db,o.id,r?.key?.id||('x'+now()));n++;log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}
+  try{for(const o of Q.outbox(db)){if(stopped||authed!==s0)break;try{const text=reply(o.agent,o.answer,{now:now()}),r=await s0.sendMessage(to,{text});remember(r?.key?.id,text);Q.delivered(db,o.id,r?.key?.id||('x'+now()));n++;log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}
    // milestone digest (only with --notify): at most one per hour, to the same authenticated self chat
    if(notify&&!stopped&&authed===s0&&Q.pendingMilestones){const d=digest(Q.pendingMilestones(db),Q.lastMilestoneAt(db),now());
-    if(d){try{const r=await s0.sendMessage(to,{text:formatMessage('claude',d.text,{kind:'atualização',now:now()})});Q.milestonesSent(db,d.keys,r?.key?.id||('m'+now()),now());n++;log('atualizações entregues',d.keys.length)}catch{}}}}finally{delivering=false}return n}
- return {connect,deliver,stop,state:st};
+    if(d){try{const text=formatMessage('claude',d.text,{kind:'atualização',now:now()}),r=await s0.sendMessage(to,{text});remember(r?.key?.id,text);Q.milestonesSent(db,d.keys,r?.key?.id||('m'+now()),now());n++;log('atualizações entregues',d.keys.length)}catch{}}}}finally{delivering=false}return n}
+ return {connect,deliver,stop,state:st,getMessage};
 }

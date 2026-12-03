@@ -85,6 +85,13 @@ try{
   // a foreign LID chat stays refused even with our LID known
   await k.emit('messages.upsert',{type:'notify',messages:[{key:{id:'FOREIGN1',remoteJid:'111111111@lid',fromMe:true},message:{conversation:'x'},messageTimestamp:T0/1000}]});
   assert.equal(Q.pending(db).length,1);assert.ok(db.prepare('SELECT reason FROM rejected').all().some(r=>r.reason.endsWith('(lid, lid próprio conhecido)')));}
+ // 9. Phone retry ("Aguardando mensagem"): getMessage is passed to Baileys and returns only texts WE sent, from memory.
+ {const f=fake(),db=newDb(),s=session(f,db);await s.connect();const k=f.socks[0];assert.equal(typeof k.opts.getMessage,'function');
+  k.user={id:'550000000000:9@s.whatsapp.net'};await k.emit('connection.update',{connection:'open'});
+  Q.enqueue(db,{id:'RTRY0001',text:'oi',at:new Date(T0).toISOString()});Q.lease(db,'RTRY0001','claude',T0);Q.answer(db,'RTRY0001','claude','resposta reenviável',T0);
+  assert.equal(await s.deliver(),1);const id='OUT'+f.sent.length;
+  assert.deepEqual(await k.opts.getMessage({id,fromMe:true,remoteJid:'550000000000@s.whatsapp.net'}),{conversation:f.sent.at(-1).text});
+  assert.equal(await k.opts.getMessage({id:'NOTOURS1',fromMe:false}),undefined,'never a received message');assert.equal(await k.opts.getMessage({id,fromMe:false}),undefined);}
  // 6. Local session unreadable (e.g. isolation denied it) → classified stop, no socket.
  {const f=fake();f.B.useMultiFileAuthState=async()=>{const e=new Error('x');e.code='ERR_ACCESS_DENIED';throw e};const s=session(f,newDb());await s.connect();
   assert.equal(f.socks.length,0);assert.ok(f.diags.some(d=>d.kind==='permissao'));assert.match(f.ev.stop,/inacessível/);}

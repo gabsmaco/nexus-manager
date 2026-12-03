@@ -38,7 +38,7 @@ Todo commit passa pelo `docs/ENGINEERING-CHECKLIST.md`. Os limites das métricas
 
 ## P1: integridade competitiva (CHATGPT-REVIEW 7362840088)
 1. **Feito (5fe8267):** temporada Tier 1 só com participantes documentados (`league-base.js`, base 2026, `NAO_VERIFICADO`). As demais equipes jogam numa divisão de acesso simulada e rotulada. A Academy nunca é promovida automaticamente. Reproduzido o caso Juventus Gaming White.
-2. Auditoria do catálogo:
+2. **Parcial (8642eb5):** auditoria de integridade só leitura (`tools/audit-catalog.mjs`, relatório em `docs/data/CATALOG-AUDIT.md`), com tier derivado das ligas dos jogadores. Falta:
    - equipes, aliases, squad principal e Academy;
    - região, tier e status inativo;
    - inscrições por evento e temporada (CELOL, Liga Galáctica, Circuito Desafiante), com fonte e data.

@@ -49,6 +49,7 @@ jobs:
           node tests/monitor.test.mjs
           node tests/bridge.test.mjs
           node tests/bridge-channel.test.mjs
+          node tests/dev-turbo.test.mjs
           node tools/audit-catalog.mjs
           node --check tools/sync-staff.mjs
           node --check tools/sync-rosters.mjs

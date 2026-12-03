@@ -1,0 +1,91 @@
+{
+ "version": 1,
+ "note": "Fila persistente de pequenas entregas (CHATGPT-REVIEW 7366044296). tools/dev-queue.mjs escolhe a próxima tarefa segura já autorizada: maior prioridade, dependências feitas, sem bloqueio externo. Prioridade 1 = mais alta.",
+ "tasks": [
+  {
+   "id": "turbo-fila",
+   "title": "DOM Turbo: fila priorizada, histórico de testes e relatório a cada 3 ciclos",
+   "prio": 1,
+   "deps": [],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "dev-queue next/done/block testados; regressão registra hit/miss; cycle-report gera métricas reais",
+   "rollback": "reverter o commit; nada de jogo muda",
+   "changedAt": "2026-12-03T03:28:01.428Z"
+  },
+  {
+   "id": "peneiras",
+   "title": "P1 peneiras de talentos (fictícios e rotulados)",
+   "prio": 2,
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "migração idempotente, determinístico por rng, rótulo 'simulado' na UI, teste novo, passo na Live Demo",
+   "rollback": "reverter; a migração só adiciona campo opcional"
+  },
+  {
+   "id": "arena-v5",
+   "title": "Piloto V5 da DOM Arena (Complexo)",
+   "prio": 3,
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "animações só de eventos do motor, sem movimento aleatório; Live Demo 0 erros; capturas",
+   "rollback": "reverter; atrás de opção de visualização"
+  },
+  {
+   "id": "watchdog",
+   "title": "Watchdog do monitor: heartbeat parado, timeout e alerta local",
+   "prio": 4,
+   "deps": [
+    "turbo-fila"
+   ],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "alerta quando o heartbeat fica velho; sem retry infinito; teste",
+   "rollback": "reverter"
+  },
+  {
+   "id": "aposentadoria",
+   "title": "Narrativas de aposentadoria (ficção rotulada)",
+   "prio": 5,
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "nenhuma declaração atribuída a pessoa real; teste; Live Demo",
+   "rollback": "reverter"
+  },
+  {
+   "id": "staff-dup",
+   "title": "Verificar possíveis duplicatas de staff (Shaquinn/ShaQuinn, lanterninho/Lanterninho) e ComaRoX",
+   "prio": 6,
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "auditoria sem erros; nenhum fato inventado",
+   "rollback": "reverter"
+  },
+  {
+   "id": "bridge-pareamento",
+   "title": "Parear o piloto WhatsApp",
+   "prio": 2,
+   "deps": [],
+   "state": "bloqueado",
+   "blockedBy": "titular: regra de permissão para o autoteste do Baileys, ou WSL/Sandbox autorizado",
+   "risk": "alto",
+   "accept": "autoteste executado com permissão; QR local; uma mensagem consentida",
+   "rollback": "--kill e --revoke"
+  },
+  {
+   "id": "monitor-iphone",
+   "title": "Acesso do iPhone ao monitor (VPN privada)",
+   "prio": 7,
+   "deps": [],
+   "state": "bloqueado",
+   "blockedBy": "titular: aprovação específica de Tailscale/rede",
+   "risk": "médio",
+   "accept": "sem porta pública; HTTPS autenticado",
+   "rollback": "desinstalar/remover nó"
+  }
+ ]
+}

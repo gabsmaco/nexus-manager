@@ -2,7 +2,7 @@
 // (CHATGPT-REVIEW 7366722060: diagnose the reconnect-without-QR path with permitted tests, no real connection).
 // Everything with side effects is injected: Baileys (B), QR writer, file removal, timers, diagnostics and log.
 import {digest} from './milestones.mjs';
-import {BOT_TAG,validate,rateLimiter,classify,sameAccount,reply,mask} from './core.mjs';
+import {formatMessage,validate,rateLimiter,classify,sameAccount,reply,mask} from './core.mjs';
 export function createSession({notify=false,B,writeQR,wipeAuth,removeQR,Q,db,me,version,diag,log=()=>{},onStop=()=>{},setTimer=setTimeout,logger,now=()=>Date.now()}){
  const allow=rateLimiter(),since=Math.floor(now()/1000)-5;let sock=null,stopped=false,selfJid=null,selfLid=null,restarts=0,authed=null,pending=false,delivering=false;
  // Identity belongs to ONE socket generation (7368164796): authed is the socket that passed the open check; it is cleared
@@ -47,9 +47,9 @@ export function createSession({notify=false,B,writeQR,wipeAuth,removeQR,Q,db,me,
  // Single-flight; stops mid-batch if the session closes. Delivery is at-least-once at best: a crash between send and
  // record can repeat or lose one answer (no exactly-once claim).
  async function deliver(){if(stopped||delivering||!authed||authed!==sock||!selfJid)return 0;delivering=true;let n=0;const s0=authed,to=selfJid;
-  try{for(const o of Q.outbox(db)){if(stopped||authed!==s0)break;try{const r=await s0.sendMessage(to,{text:reply(o.agent,o.answer)});Q.delivered(db,o.id,r?.key?.id||('x'+now()));n++;log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}
+  try{for(const o of Q.outbox(db)){if(stopped||authed!==s0)break;try{const r=await s0.sendMessage(to,{text:reply(o.agent,o.answer,{now:now()})});Q.delivered(db,o.id,r?.key?.id||('x'+now()));n++;log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}
    // milestone digest (only with --notify): at most one per hour, to the same authenticated self chat
    if(notify&&!stopped&&authed===s0&&Q.pendingMilestones){const d=digest(Q.pendingMilestones(db),Q.lastMilestoneAt(db),now());
-    if(d){try{const r=await s0.sendMessage(to,{text:BOT_TAG+' · Claude (marco): '+d.text});Q.milestonesSent(db,d.keys,r?.key?.id||('m'+now()),now());n++;log('marcos entregues',d.keys.length)}catch{}}}}finally{delivering=false}return n}
+    if(d){try{const r=await s0.sendMessage(to,{text:formatMessage('claude',d.text,{kind:'marcos',now:now()})});Q.milestonesSent(db,d.keys,r?.key?.id||('m'+now()),now());n++;log('marcos entregues',d.keys.length)}catch{}}}}finally{delivering=false}return n}
  return {connect,deliver,stop,state:st};
 }

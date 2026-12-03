@@ -41,9 +41,9 @@ try{
   const rej=db.prepare('SELECT reason FROM rejected').all().map(r=>r.reason);assert.ok(rej.includes('mensagem anterior à ponte'));
   // delivery goes only to the authenticated self JID, once
   Q.lease(db,'SELF0001','claude',T0);Q.answer(db,'SELF0001','claude','recebido',T0);assert.equal(await s.deliver(),1);
-  assert.deepEqual(f.sent,[{jid:'550000000000@s.whatsapp.net',text:'🤖 DOM Bridge · Claude: recebido'}]);assert.equal(await s.deliver(),0,'idempotent');
+  assert.deepEqual(f.sent,[{jid:'550000000000@s.whatsapp.net',text:'🤖 *DOM • Claude* · resposta · 09:00\n───────\nrecebido'}]);assert.equal(await s.deliver(),0,'idempotent');
   // the bridge's own reply echoed back is not re-queued
-  await k.emit('messages.upsert',{type:'notify',messages:[m('OUT1','987654321@lid','🤖 DOM Bridge · Claude: recebido')]});assert.equal(Q.pending(db).length,0);}
+  await k.emit('messages.upsert',{type:'notify',messages:[m('OUT1','987654321@lid',f.sent[0].text),m('OLDB0001','987654321@lid','🤖 DOM Bridge · Claude: formato antigo')]});assert.equal(Q.pending(db).length,0);}
  // 4. A different account (or no identity) → logout, local session wiped, stop. No delivery before identity.
  for(const id of ['5511988887777:3@s.whatsapp.net','',':1@s.whatsapp.net']){const f=fake(),db=newDb(),s=session(f,db);await s.connect();const k=f.socks[0];
   assert.equal(await s.deliver(),0,'nothing sent before the identity is confirmed');

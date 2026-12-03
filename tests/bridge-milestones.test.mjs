@@ -27,7 +27,7 @@ try{const T0=Date.parse('2026-12-03T15:00:00Z');
   assert.equal(await sess.deliver(),0,'nothing before a validated open');await sess.connect();socks[0].user={id:'550000000000:3@s.whatsapp.net'};await socks[0].emit('connection.update',{connection:'open'});
   await sess.deliver();return {sent,db,sess,add:(o,ms)=>{clock+=ms;const x=compose({...base,...o});Q.addMilestone(db,x.key,x.line,clock)},tick:ms=>{clock+=ms}}};
  {const r=await run(false);assert.equal(r.sent.length,0,'off by default');assert.equal(Q.pendingMilestones(r.db).length,1);}
- {const r=await run(true);assert.equal(r.sent.length,1);assert.equal(r.sent[0].j,'550000000000@s.whatsapp.net');assert.match(r.sent[0].t,/^🤖 DOM Bridge · Claude \(marco\): Marcos comprovados/);
+ {const r=await run(true);assert.equal(r.sent.length,1);assert.equal(r.sent[0].j,'550000000000@s.whatsapp.net');assert.match(r.sent[0].t,/^🤖 \*DOM • Claude\* · marcos · \d\d:\d\d\n───────\nMarcos comprovados/);
   assert.equal(Q.pendingMilestones(r.db).length,0);
   r.add({sha:'abcdef12345'},5*60e3);await r.sess.deliver();assert.equal(r.sent.length,1,'hourly consolidation');
   r.add({sha:'abcdef67890'},10*60e3);r.tick(50*60e3);await r.sess.deliver();assert.equal(r.sent.length,2);assert.match(r.sent[1].t,/abcdef1[\s\S]*abcdef6/,'two milestones in one notice');}

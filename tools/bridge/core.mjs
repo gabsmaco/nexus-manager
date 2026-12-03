@@ -35,7 +35,7 @@ export function validate(m,{owner,sentIds=new Set(),allow=()=>true,now=Date.now(
   if(!Number.isInteger(ts0)||ts0<=1.5e9||ts0>Math.floor(now/1000)+300)return {ok:false,reason:'horário ausente ou inválido'};
   if(since&&ts0<since)return {ok:false,reason:'mensagem anterior à ponte'};
   const t=textOf(m);if(t===null)return {ok:false,reason:'só texto é aceito (anexos e mídia recusados)'};
-  if(t.startsWith(BOT_TAG))return {ok:false,reason:'resposta da própria ponte'};
+  if(isBotText(t))return {ok:false,reason:'resposta da própria ponte'};
   const clean=t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩]/g,'').trim();
   if(!clean)return {ok:false,reason:'mensagem vazia'};
   if(clean.length>LIMITS.maxChars)return {ok:false,reason:'mensagem longa demais'};
@@ -55,7 +55,21 @@ export function assignable(item,agent,now=Date.now()){
  if(item.state!=='pendente')return false;if(agent==='chatgpt')return item.to!=='claude';
  if(agent==='claude')return item.to==='claude'||now-Date.parse(item.at)>=graceMs(Date.parse(item.at));return false;
 }
-export const reply=(agent,text)=>`${BOT_TAG} · ${agent==='chatgpt'?'ChatGPT':'Claude'}: ${String(text).slice(0,1500)}`;
+// Central formatter (CHATGPT-REVIEW 7381501247): short header in native WhatsApp bold, category and Bahia local time, a
+// discreet separator, then the text. Always 1500 chars at most. The header doubles as the anti-echo mark (isBotText), and
+// the legacy BOT_TAG prefix is still recognised so messages sent by older versions are never re-queued.
+export const AUTHORS={chatgpt:'ChatGPT',claude:'Claude',sistema:'Sistema'};
+const HEAD=/^🤖 \*DOM • (ChatGPT|Claude|Sistema)\*/u;
+export const isBotText=t=>{const x=String(t||'');return x.startsWith(BOT_TAG)||HEAD.test(x)};
+const hhmm=ms=>new Date(ms-3*3600e3).toISOString().slice(11,16);
+export function formatMessage(author,text,{kind='resposta',now=Date.now()}={}){
+ const who=AUTHORS[author]||'Sistema',cat=String(kind).replace(/[^\p{L} -]/gu,'').slice(0,20)||'resposta';
+ const head='🤖 *DOM • '+who+'* · '+cat+' · '+hhmm(now)+'\n───────\n';
+ // a body line starting like our header would look like a bot message: neutralise it; strip control chars except \n
+ const body=String(text??'').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g,'').replace(/^🤖/gmu,'•').trim();
+ const room=1500-head.length;return head+(body.length>room?body.slice(0,room-1)+'…':body);
+}
+export const reply=(agent,text,o={})=>formatMessage(agent==='chatgpt'?'chatgpt':'claude',text,o);
 // Node Permission Model flags for the isolated bridge child (root without trailing slash): reads only tools/bridge
 // and .cache, writes only .cache, outbound network allowed; child processes, workers, addons, FFI and WASI denied.
 export const isolationArgs=root=>['--permission','--allow-fs-read='+root+'/tools/bridge','--allow-fs-read='+root+'/.cache','--allow-fs-write='+root+'/.cache','--allow-net'];

@@ -39,7 +39,15 @@ assert.match(R(msg('‮​  ')),/vazia/,'invisible/bidi characters stripped');
  assert.equal(assignable(near,'claude',Date.parse('2026-12-03T10:29:30Z')),false,'short wait near the audit');assert.equal(assignable(near,'claude',Date.parse('2026-12-03T10:30:31Z')),true);
  assert.equal(assignable({...it,state:'atribuido'},'claude',now),false,'a ChatGPT ack blocks Claude');
  assert.equal(assignable({...it,to:'claude'},'claude',now),true);assert.equal(assignable({...it,to:'claude'},'chatgpt',now),false);assert.equal(assignable({...it,state:'respondido'},'claude',now),false);
- assert.ok(reply('claude','ok').startsWith(BOT_TAG+' · Claude:'));assert.ok(reply('chatgpt','ok').includes('ChatGPT:'));}
+ assert.ok(reply('claude','ok').startsWith('🤖 *DOM • Claude* · resposta · '));assert.ok(reply('chatgpt','ok').includes('*DOM • ChatGPT*'));}
+// central formatter (7381501247): header, Bahia time, 1500 cap, control chars and header spoofing neutralised, anti-echo
+{const {formatMessage,isBotText}=await import('../tools/bridge/core.mjs');const T=Date.parse('2026-12-03T14:31:00Z');
+ assert.equal(formatMessage('sistema','ok',{kind:'status',now:T}),'🤖 *DOM • Sistema* · status · 11:31\n───────\nok');
+ assert.equal(formatMessage('x','ok',{now:T}).split('\n')[0],'🤖 *DOM • Sistema* · resposta · 11:31','unknown author is Sistema');
+ const long=formatMessage('claude','a'.repeat(5000),{now:T});assert.equal(long.length,1500);assert.ok(long.endsWith('…'));
+ const sp=formatMessage('claude','linha\n🤖 *DOM • ChatGPT* falso\u0007',{now:T});assert.ok(!sp.slice(10).includes('🤖'),'spoofed header neutralised');assert.ok(!sp.includes('\u0007'));
+ assert.equal(formatMessage('claude','x',{kind:'<b>\u0000',now:T}).split(' · ')[1],'b');
+ assert.ok(isBotText(long)&&isBotText('🤖 DOM Bridge · Claude: antigo')&&!isBotText('🤖 oi')&&!isBotText(''));}
 // durable queue (node:sqlite): skipped where the runtime lacks it
 let Q=null;try{Q=await import('../tools/bridge/queue.mjs')}catch{console.log('  node:sqlite indisponível neste Node: fila não testada aqui')}
 if(Q){const dir=mkdtempSync(join(tmpdir(),'bridge-')),db=Q.open(join(dir,'q.sqlite'));

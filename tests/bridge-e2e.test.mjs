@@ -26,7 +26,7 @@ try{
   let r=await S.sync({Q,db:w.db,api:w.api,kind:'fine-grained',now:w.now});assert.equal(r.postados,1);assert.match(w.posts[0],/tipo=pedido id=WAMSG001/);
   w.tick(10*60e3);w.comments.push(w.C(ME,format({tipo:'resposta',id:'gpt0001',autor:'chatgpt',ref:'WAMSG001'},'Piloto ativo; nada sensível foi executado.')));
   r=await S.sync({Q,db:w.db,api:w.api,kind:'fine-grained',now:w.now});assert.equal(r.aplicados.respondido,1);
-  assert.equal(await w.sess.deliver(),1);assert.deepEqual(w.sent,[{jid:'550000000000@s.whatsapp.net',text:'🤖 DOM Bridge · ChatGPT: Piloto ativo; nada sensível foi executado.'}]);
+  assert.equal(await w.sess.deliver(),1);assert.deepEqual(w.sent,[{jid:'550000000000@s.whatsapp.net',text:'🤖 *DOM • ChatGPT* · resposta · 09:10\n───────\nPiloto ativo; nada sensível foi executado.'}]);
   assert.equal(await w.sess.deliver(),0,'delivered once');
   // the echo of our own reply is not queued again
   await k.emit('messages.upsert',{type:'notify',messages:[msg('OUT1',w.sent[0].text,w.now)]});assert.equal(Q.pending(w.db).length,0);}
@@ -37,7 +37,7 @@ try{
   let r=await S.sync({Q,db:w.db,api:w.api,kind:'fine-grained',now:w.now});assert.ok(!r.aplicados.respondido,'Claude refused inside the ChatGPT window');assert.equal(await w.sess.deliver(),0);
   w.tick(90e3);w.comments.push(w.C(ME,format({tipo:'resposta',id:'cl0002',autor:'claude',ref:'WAMSG002'},'Fallback do Claude após a espera curta.')));
   r=await S.sync({Q,db:w.db,api:w.api,kind:'fine-grained',now:w.now});assert.equal(r.aplicados.respondido,1);
-  assert.equal(await w.sess.deliver(),1);assert.match(w.sent[0].text,/Claude: Fallback/);}
+  assert.equal(await w.sess.deliver(),1);assert.match(w.sent[0].text,/^🤖 \*DOM • Claude\*[\s\S]*Fallback/);}
  // 3. A message that looks like a secret never leaves the PC.
  {const w=world(Date.parse('2026-12-03T14:00:00Z')),k=await online(w);
   await k.emit('messages.upsert',{type:'notify',messages:[msg('WAMSG003','senha: hunter2',w.now)]});

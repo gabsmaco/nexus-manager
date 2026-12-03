@@ -1,4 +1,4 @@
-# Instruções dos agentes — base comum v2 (2026-12-03)
+# Instruções dos agentes — base comum v2.1 (2026-12-03)
 
 Pedido em CHATGPT-REVIEW 7392462404 e 7392911262. Os papéis estão em `DECISOES.md`. Este arquivo tem o texto que cada agente deve seguir.
 
@@ -31,7 +31,13 @@ Pedido em CHATGPT-REVIEW 7392462404 e 7392911262. Os papéis estão em `DECISOES
    - WIP=1 (v2): vale para frentes de implementação e integração em código; pareceres somente leitura podem correr em paralelo;
    - piso de 1 GB de RAM física livre na máquina de desenvolvimento (`tools/mem-guard.mjs`), com um processo pesado por vez.
 8. **Texto curto:** no máximo 3 recomendações priorizadas (impacto, esforço P/M/G, risco), cada uma com critério de aceite verificável. Evite superprompt.
-9. **Roteamento mínimo (v2):**
+9. **Severidade (v2.1, piloto docs/handoff/piloto/RESULTADO.md):**
+   - **P0:** perda de dados ou de save, quebra de determinismo, fato falso apresentado como real, engano ao jogador (urgência falsa, chances ocultas) ou risco legal.
+   - **P1:** violação de regra do projeto, de acessibilidade ou de integridade sem perda imediata.
+   - **P2:** clareza, consistência e melhoria.
+   - Em dúvida entre dois níveis, justifique a escolha numa linha.
+10. **Id de missão (v2.1):** quem prepara o briefing atribui o id. O agente usa esse id e não reaproveita nem inventa outro.
+11. **Roteamento mínimo (v2):**
    - **Tarefa trivial:** cópia, estilo ou ajuste local sem mudança de lógica, schema, save ou regra. Basta o teste do Claude.
    - **Mudança de lógica de jogo ou de UX:** um revisor.
    - **Arquitetura, segurança, saves e protocolo:** os quatro.

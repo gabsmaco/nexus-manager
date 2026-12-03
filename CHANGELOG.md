@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Alterado
+- **Responsividade:** sem barra horizontal de 360 a 1920 px e com zoom de 125% em todos os fluxos jogados; menu em faixa mostra que continua e traz o item ativo para a vista.
 - **Ponte WhatsApp:** primeiro pareamento real concluído; o chat próprio endereçado por LID passa a ser reconhecido.
 - **Ponte WhatsApp:** identidade por conexão, destino só no chat do titular, instância única e verificação do escopo do token.
 - **Desenvolvimento:** inventário de PI gerado, pacote de continuidade (handoff) e backup validado.

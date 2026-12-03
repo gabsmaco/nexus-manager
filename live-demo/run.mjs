@@ -43,7 +43,10 @@ const URL_=`http://127.0.0.1:${server.address().port}/`;
 const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19),out=join(here,'reports',stamp);
 await mkdir(join(out,'shots'),{recursive:true});
 let commit='?';try{commit=execSync('git rev-parse --short HEAD',{cwd:root}).toString().trim()}catch{}
-const report={started:new Date().toISOString(),commit,url:URL_,browser:'',headless:HEADLESS,builds:[],cycles:0,matches:0,seasons:0,steps:[],features:{},errors:[],perf:{}};
+// --viewport 390x844 or 1366x768@1.25: plays the same scenario at that size and records horizontal overflow per step
+const VP=(m=>m&&{w:+m[1],h:+m[2],z:m[3]?+m[3]:1})(String(opt('viewport','')).match(/^(\d+)x(\d+)(?:@([\d.]+))?$/));
+const {measure:measureOverflow}=await import('../tools/responsive-audit.mjs');
+const report={overflow:[],started:new Date().toISOString(),commit,url:URL_,browser:'',headless:HEADLESS,builds:[],cycles:0,matches:0,seasons:0,steps:[],features:{},errors:[],perf:{}};
 let shotN=0;
 async function saveReport(){
  const f=Object.entries(report.features),pass=f.filter(([,v])=>v.fail===0).length;
@@ -94,20 +97,21 @@ report.browser=browser.version();
 let ctx,page,stepName='boot';
 async function openSession(){
  if(ctx)await ctx.close().catch(()=>{});
- ctx=await browser.newContext({viewport:HEADLESS?{width:1440,height:900}:null}); // fresh, isolated storage = test save only
+ ctx=await browser.newContext(VP?{viewport:{width:Math.round(VP.w/VP.z),height:Math.round(VP.h/VP.z)},deviceScaleFactor:VP.z}:{viewport:HEADLESS?{width:1440,height:900}:null}); // fresh, isolated storage = test save only
  await ctx.exposeBinding('nexusDemoCtl',(_src,cmd)=>{
   if(cmd==='start'||cmd==='resume')ctl.state='running';else if(cmd==='pause')ctl.state='paused';
   else if(cmd==='restart'){ctl.restart=true;ctl.state='running'}else if(cmd?.startsWith('speed:'))ctl.speed=Number(cmd.slice(6))||1;
   status();
  });
  await ctx.addInitScript(OVERLAY);
+ if(VP)await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#nx-demo{display:none!important}';document.head.appendChild(st)})});// harness panel would cover targets on small screens
  page=await ctx.newPage();
  page.on('pageerror',e=>logError('pageerror',e.message));
  page.on('console',m=>{if(m.type()==='error')logError('console',m.text())});
  page.on('dialog',d=>d.accept().catch(()=>{}));
  const t=Date.now();await page.goto(URL_,{waitUntil:'load'});report.perf.firstLoadMs=Date.now()-t;
  await page.bringToFront();
- await page.waitForSelector('#nav button');
+ await page.waitForSelector('#nav button[data-id]');
 }
 function logError(kind,text){report.errors.push({at:new Date().toISOString(),step:stepName,kind,text});if(curFeature)curFeature.errors.push(text)}
 async function status(extra=''){
@@ -182,6 +186,7 @@ async function runFeature(name,fn){
  const ms=Date.now()-t;v.ms+=ms;ok?v.pass++:v.fail++;if(!ok)v.lastError=err;
  const step={at:new Date().toISOString(),cycle:ctl.cycle,name,ok,ms,error:err||undefined};
  if(!ok||CI&&shotN<40){step.shot=`shots/${String(++shotN).padStart(4,'0')}-${name.replace(/\W+/g,'_')}${ok?'':'-FALHA'}.png`;await page.screenshot({path:join(out,step.shot)}).catch(()=>{})}
+ if(VP){const m=await page.evaluate(measureOverflow).catch(()=>null);if(m&&m.doc>0){step.overflow=m.doc;report.overflow.push({name,doc:m.doc,offenders:m.offenders});if(report.overflow.length<=40)await page.screenshot({path:join(out,`shots/overflow-${String(report.overflow.length).padStart(3,'0')}.png`)}).catch(()=>{})}}
  report.steps.push(step);if(report.steps.length>3000)report.steps.splice(0,1000);
  if(!ok){console.log(`✗ ${name}: ${err}`);await page.keyboard.press('Escape').catch(()=>{})}
  await status(ok?'':'falhou: '+err.slice(0,80));
@@ -230,7 +235,7 @@ async function complex(){
   if(n<6)return false;
   if(await game(()=>window.DomComplex.version())===5&&await page.locator('#cxMap.v5 .cx-mk').count()<10)return false; // V5: floating markers on every building
   // At night the lighting overlay must not swallow clicks (the CI runner, on UTC, hit this at 18:00).
-  const nightOk=await page.evaluate(()=>{window.__domHour=21;render();const e=document.querySelector('.cx-b[data-id="shop"] .cx-hit'),b=e.getBoundingClientRect(),top=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);delete window.__domHour;render();return !!top?.closest('.cx-b[data-id="shop"]')});
+  const nightOk=await page.evaluate(()=>{window.__domHour=21;render();const e=document.querySelector('.cx-b[data-id="shop"] .cx-hit');e.scrollIntoView({block:'center',inline:'center'});const b=e.getBoundingClientRect(),top=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);delete window.__domHour;render();return !!top?.closest('.cx-b[data-id="shop"]')});
   if(!nightOk)return false;
   await click('.cx-b[data-id="shop"]');
   if(!await page.locator('.cx-side .cx-int').count())return false;
@@ -366,7 +371,7 @@ async function careerHome(){
   if(await page.locator('.v4-squad .v4-p[data-a="profile"]').count()!==5)return false;
   if(!await page.locator('.v4-left .v4-play').count()||!await page.locator('.v4-chem').count()||await page.locator('.v4-mode').count()!==6||!await page.locator('.hm-tab li.me').count()||!await page.locator('.hm-rounds li.next').count())return false;
   // Real hit-test: the centre and the corners of Jogar/Simular and of each story must not be covered by a portrait.
-  const covered=await page.evaluate(()=>{const bad=[];for(const el of document.querySelectorAll('.v4-play,.v4-sim,.v4-story,.v4-more')){const b=el.getBoundingClientRect();if(!b.width)continue;for(const [x,y] of [[b.left+b.width/2,b.top+b.height/2],[b.left+b.width*.15,b.top+b.height*.3],[b.right-b.width*.15,b.top+b.height*.3],[b.left+b.width*.15,b.bottom-b.height*.3],[b.right-b.width*.15,b.bottom-b.height*.3]]){const hit=document.elementFromPoint(x,y);if(hit&&!el.contains(hit))bad.push(el.className+' <- '+(hit.closest('.v4-p')?.className||hit.tagName))}}return bad});
+  const covered=await page.evaluate(()=>{const bad=[];const toast=document.getElementById('toast');if(toast)toast.style.visibility='hidden';for(const el of document.querySelectorAll('.v4-play,.v4-sim,.v4-story,.v4-more')){el.scrollIntoView({block:'center'});const b=el.getBoundingClientRect();if(!b.width)continue;for(const [x,y] of [[b.left+b.width/2,b.top+b.height/2],[b.left+b.width*.15,b.top+b.height*.3],[b.right-b.width*.15,b.top+b.height*.3],[b.left+b.width*.15,b.bottom-b.height*.3],[b.right-b.width*.15,b.bottom-b.height*.3]]){const hit=document.elementFromPoint(x,y);if(hit&&!el.contains(hit))bad.push(el.className+' <- '+(hit.closest('.v4-p')?.className||hit.tagName))}}if(toast)toast.style.visibility='';scrollTo(0,0);return bad});
   if(covered.length){console.log('  sobreposição:',covered.slice(0,4).join('; '));return false}
   await click('.v4-squad .v4-p.c[data-a="profile"]');
   const ok=await page.locator('dialog#modal[open]').count()===1;
@@ -389,7 +394,7 @@ async function matchEntries(){
  });
 }
 async function sidebar(){
- await feature('Menu horizontal: compactar e expandir',async()=>{
+ if(!VP||VP.w/VP.z>900)await feature('Menu horizontal: compactar e expandir',async()=>{
   await nav('home');
   await click('[data-a="dmcollapse"]');await pace(400);
   const col=await page.evaluate(()=>[DomShell.collapsed(),getComputedStyle(document.querySelector('#nav .dm-nav[data-id="roster"] span')).display]);
@@ -537,7 +542,7 @@ async function playMatch(){
   const post=await page.textContent('.mf-steps li.on').catch(()=>'');
   if(!/Pós-jogo/.test(post||''))return false;
   // Reloading the page keeps the post-game step (s.matchFlow) and never duplicates the result.
-  const n1=await game(()=>s.history.length);await page.evaluate(()=>save());await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button');
+  const n1=await game(()=>s.history.length);await page.evaluate(()=>save());await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button[data-id]');
   await nav('pickban');if(!/Pós-jogo/.test(await page.textContent('.mf-steps li.on').catch(()=>'')||'')||await game(()=>s.history.length)!==n1)return false;
   const n0=await game(()=>s.history.length);
   await click('[data-a="mfnext"]');
@@ -602,7 +607,7 @@ async function applyReload(){
  report.builds.push({at:new Date().toISOString(),commit});
  await feature('Novo build: recarregar e manter save',async()=>{
   const before=await game(()=>JSON.stringify({team:s.team,day:s.day,history:s.history.length}));
-  await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button');
+  await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button[data-id]');
   const after=await game(()=>JSON.stringify({team:s.team,day:s.day,history:s.history.length}));
   return before===after;
  });
@@ -629,5 +634,6 @@ try{
  await saveReport();
  const f=report.summary;exit=f.failing>0||f.errors>0?1:0;
  console.log(`Resumo: ${f.passing}/${f.features} funcionalidades aprovadas, ${f.errors} erros de página. ${join(out,'report.md')}`);
+ if(VP){const seen=new Map();for(const o of report.overflow)if(!seen.has(o.name))seen.set(o.name,o);console.log(`Overflow horizontal em ${VP.w}x${VP.h}${VP.z!==1?'@'+VP.z:''}: ${seen.size} passo(s)`);for(const o of seen.values())console.log(`  ${o.name}: +${o.doc}px ${o.offenders.map(x=>x.sel+' +'+x.over).join(', ')}`)}
  if(MAX_CYCLES!==Infinity){await browser.close().catch(()=>{});server.close();process.exit(CI?exit:0)}
 }

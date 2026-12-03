@@ -154,10 +154,12 @@
    "deps": [
     "bridge-pareamento"
    ],
-   "state": "pendente",
+   "state": "feito",
    "risk": "médio",
    "accept": "scrollWidth<=clientWidth+1 em todas as telas e viewports; capturas antes/depois; Live Demo",
-   "rollback": "reverter; V4 preservada"
+   "rollback": "reverter; V4 preservada",
+   "changedAt": "2026-12-03T15:18:14.538Z",
+   "note": "auditoria de telas: 91 combinações, 0 vazamentos; Live Demo --viewport: 360x740 e 390x844 28/28, 1366x768@125% e padrão 29/29, 0 vazamentos; sem overflow-x global. Teclado/toque: pendente de validação manual"
   },
   {
    "id": "redesign",

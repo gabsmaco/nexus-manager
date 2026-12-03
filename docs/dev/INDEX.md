@@ -1,4 +1,4 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit cc4dc11)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit f5c191f)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
@@ -102,7 +102,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 ## Ferramentas
 - `tools/audit-catalog.mjs` (8 KB): Catalogue audit (CHATGPT-REVIEW 7362840088, P1 step 2). Offline, read-only: never changes data.
   - símbolos: `TIER1_LEAGUES`, `audit`, `load`, `staffAudit`
-- `tools/bridge/bridge.mjs` (11 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
+- `tools/bridge/bridge.mjs` (12 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
   - símbolos: `owner`
 - `tools/bridge/channel-sync.mjs` (6 KB): Sync between the bridge queue and the private channel (issue #2). CHATGPT-REVIEW 7366223573, 7367351594, 7367369448,
   - símbolos: `ISSUE`, `auditWindow`, `githubApi`, `looksSecret`, `plan`, `redact`, `sync`, `tokenKind`
@@ -129,6 +129,8 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `DEFAULT_MIN_GB`, `check`, `memStatus`, `pagingRate`, `waitForMargin`
 - `tools/monitor/server.mjs` (6 KB): DOM Development Monitor (CHATGPT-REVIEW 7365444248): read-only status of the development cycle, separate from the game.
   - símbolos: `STALE_MS`, `createServer`, `freshness`, `loadToken`, `sanitize`, `status`, `tokenOk`
+- `tools/pr-reviews.mjs` (3 KB): Reader for CHATGPT-REVIEW comments on PR #1 (CHATGPT-REVIEW 7367649145: the old ad-hoc `since=` checks skipped reviews).
+  - símbolos: `ack`, `fetchAll`, `isReview`, `nextLink`, `pending`
 - `tools/regress.mjs` (3 KB): Offline regression runner with a result cache (CHATGPT-REVIEW 7364582356: speed up the development cycle).
   - símbolos: `reusable`, `treeKey`
 - `tools/roster-sync-lib.mjs` (3 KB): Pure transforms for the CBLOL roster collector (tools/sync-rosters.mjs). No network, no file system: unit-tested
@@ -182,6 +184,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `NEXUS_DATA`
 - `tests/mem-guard.test.mjs` (2 KB): mem-guard limits and pause/resume, with injected readers: no real memory exhaustion, no real waiting.
 - `tests/monitor.test.mjs` (3 KB): DOM Development Monitor: token required, read-only (non-GET refused), sanitised output, stale/no-data states,
+- `tests/pr-reviews.test.mjs` (2 KB): PR review reader: full pagination via Link rel="next", dedup by id, cursor only on explicit ack, failures keep it.
 - `tests/ratings.test.mjs` (1 KB)
 - `tests/roster-sync.test.mjs` (4 KB): Roster collector transforms (no network): mapping, idempotent merge, batch cursor, serialisation, validation.
 - `tests/rosters.test.mjs` (3 KB): Roster base: schema validation, confirmed-only starting rosters, rumours kept out of the lineup.

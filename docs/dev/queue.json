@@ -228,6 +228,29 @@
    "risk": "baixo",
    "accept": "documento de hipóteses e métricas; nada publicado",
    "rollback": "reverter"
+  },
+  {
+   "id": "wpp-qr-auto",
+   "title": "Abrir o QR automaticamente (7367688173): página local fixa, uma janela, removida ao conectar ou parar",
+   "prio": 1,
+   "deps": [
+    "wpp-gate"
+   ],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "bridge-qr.test com QR fictício e abertura simulada",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T04:40:37.652Z"
+  },
+  {
+   "id": "pi-gate",
+   "title": "Gate jurídico/PI (7367775701, 7367836529): playbook privado, inventário de proveniência, recomendação ao titular sobre a produção",
+   "prio": 1,
+   "deps": [],
+   "state": "em-andamento",
+   "risk": "alto",
+   "accept": "RIOT-PLAYBOOK.md; inventário completo por ativo; decisão do titular sobre acesso público; nada publicado nem contatado",
+   "rollback": "n/a (documentação)"
   }
  ]
 }

@@ -51,6 +51,7 @@ jobs:
           node tests/bridge-channel.test.mjs
           node tests/bridge-session.test.mjs
           node tests/pr-reviews.test.mjs
+          node tests/bridge-qr.test.mjs
           node tests/dev-turbo.test.mjs
           node tests/trials.test.mjs
           node tools/audit-catalog.mjs

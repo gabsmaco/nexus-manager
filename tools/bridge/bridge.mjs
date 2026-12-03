@@ -36,7 +36,7 @@ if(cmd==='--selftest'){const out={};let ok=true;
  console.log(JSON.stringify(out,null,1));console.log(ok?'autoteste ok (sem conexão com o WhatsApp)':'autoteste com problemas');process.exit(ok?0:1)}
 if(cmd==='--kill'){writeFileSync(KILL,new Date().toISOString());console.log('kill switch ativado');process.exit(0)}
 if(cmd==='--unkill'){rmSync(KILL,{force:true});console.log('kill switch removido');process.exit(0)}
-if(cmd==='--revoke'){rmSync(AUTH,{recursive:true,force:true});console.log('Sessão local apagada. No celular: WhatsApp → Aparelhos conectados → remova "DOM Bridge".');process.exit(0)}
+if(cmd==='--revoke'){rmSync(AUTH,{recursive:true,force:true});for(const f of ['bridge-qr.png','bridge-qr.html'])rmSync(C+f,{force:true});console.log('Sessão local apagada. No celular: WhatsApp → Aparelhos conectados → remova "DOM Bridge".');process.exit(0)}
 if(cmd==='--set-owner'){if(!supported()){console.error('Só no Windows (DPAPI).');process.exit(2)}
  const rl=(await import('node:readline')).createInterface({input:process.stdin,output:process.stdout,terminal:true});
  rl._writeToOutput=s=>{if(/Número/.test(s))process.stdout.write(s)};// typed digits are never echoed
@@ -63,7 +63,15 @@ else if(cmd==='--run'){
  rmSync(C+'bridge-diag.json',{force:true});mkdirSync(AUTH,{recursive:true});for(const p of [AUTH,C+'bridge.sqlite'])restrictToUser(p);
  const R=ROOT.replace(/[\\/]$/,'');
  const child=spawn(process.execPath,['--disable-warning=ExperimentalWarning',...isolationArgs(R),fileURLToPath(import.meta.url),'--run-child'],{stdio:['pipe','inherit','inherit']});
- child.stdin.end(me+'\n');let syncTimer=null;child.on('exit',c=>{clearInterval(syncTimer);process.exit(c??0)});
+ child.stdin.end(me+'\n');let syncTimer=null;
+ // QR opened automatically by the parent (7367688173): fixed local page, default Windows handler, no shell, once per run.
+ const {createQrOpener}=await import('./qr-view.mjs'),QRPNG=C+'bridge-qr.png',QRHTML=C+'bridge-qr.html';
+ const qr=createQrOpener({exists:()=>existsSync(QRPNG),writePage:p=>writeFileSync(QRHTML,p),log,
+  open:()=>{const c=spawn('explorer.exe',[QRHTML.replace(/\//g,'\\')],{stdio:'ignore',detached:true,windowsHide:false});c.on('error',()=>log('não consegui abrir o QR: abra .cache/bridge-qr.png manualmente'));c.unref()},
+  remove:()=>{rmSync(QRPNG,{force:true});rmSync(QRHTML,{force:true})}});
+ const qrTimer=setInterval(()=>qr.tick(),1000);
+ const finish=c=>{clearInterval(syncTimer);clearInterval(qrTimer);qr.cleanup();process.exit(c??0)};
+ child.on('exit',finish);process.on('SIGINT',()=>{child.kill('SIGINT');setTimeout(()=>finish(0),1500)});
  // --channel: the (non-isolated) parent syncs the queue with issue #2 every 2 minutes, ONLY with the narrow token saved by
  // --set-channel-token (DPAPI). The broad Git credential is never used for the channel. Failures log a short status only.
  if(arg.includes('--channel')){const S=await import('./channel-sync.mjs');

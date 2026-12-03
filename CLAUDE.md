@@ -18,6 +18,7 @@ node build.mjs                                           # gera dist/ (o que a V
 live-demo.cmd                                            # Live Demo visível (Windows); ver live-demo/README.md
 node live-demo/run.mjs --ci                              # mesmo cenário, headless, sai com 1 se falhar
 node tools/mem-guard.mjs                                 # verifica RAM livre antes de etapas pesadas
+node tools/private-demo.mjs promote                      # demo privada do titular: só commit limpo com regressão, Live Demo e CI verdes; status/rollback/shortcut
 node tests/bench/persist.mjs 20 2026,7                   # benchmark de persistência (manual, ~4 min)
 # Navegador (opcional): npm i --no-save playwright-core
 # NEXUS_BROWSER="<caminho do Edge ou Chrome>" node tests/browser/smoke.mjs dist <pasta-de-prints>

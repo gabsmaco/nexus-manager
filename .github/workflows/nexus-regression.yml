@@ -59,6 +59,7 @@ jobs:
           node tests/visual-gate.test.mjs
           node tests/boot-shell.test.mjs
           node tests/token-lint.test.mjs
+          node tests/token-contrast.test.mjs
           node tests/ip-inventory.test.mjs
           node tests/dev-turbo.test.mjs
           node tests/trials.test.mjs

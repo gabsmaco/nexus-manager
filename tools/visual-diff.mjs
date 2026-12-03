@@ -24,7 +24,7 @@ async function capture(out,width){
  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.svg':'image/svg+xml'};
  const s=http.createServer(async(q,r)=>{try{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/')p='/index.html';const f=normalize(join(dist,p));if(!f.startsWith(normalize(dist)))throw 0;const b=await readFile(f);r.writeHead(200,{'content-type':types[extname(f)]||'application/octet-stream'});r.end(b)}catch{if(!r.headersSent)r.writeHead(404);r.end()}});
  await new Promise(o=>s.listen(0,'127.0.0.1',o));const b=await chromium.launch({executablePath:exe(),headless:true});
- try{const p=await b.newPage({viewport:{width,height:900},reducedMotion:'reduce'});await p.route(/ddragon\.leagueoflegends\.com/,r=>r.abort());
+ try{const p=await b.newPage({viewport:{width,height:900},reducedMotion:'reduce'});await p.route(/ddragon\.leagueoflegends\.com/,r=>r.abort());if(p.clock?.setFixedTime)await p.clock.setFixedTime(new Date('2026-12-03T12:00:00Z'));// save timestamps and clocks render the same in every capture
   await p.goto(`http://127.0.0.1:${s.address().port}/`);await p.waitForSelector('#nav button[data-id]',{state:'attached'});
   await p.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}'});
   for(const id of VIEWS){const ok=await p.evaluate(i=>{const e=document.querySelector(`#nav button[data-id="${i}"]`);if(e)e.click();return !!e},id);if(!ok)continue;await p.waitForTimeout(500);await p.screenshot({path:join(out,id+'.png'),fullPage:true})}}
@@ -32,7 +32,7 @@ async function capture(out,width){
 async function compare(a,c){const {chromium}=await pw(),b=await chromium.launch({executablePath:exe(),headless:true}),p=await b.newPage();let changed=0;
  try{for(const f of (await readdir(a)).filter(x=>x.endsWith('.png'))){if(!existsSync(join(c,f))){console.log(f.padEnd(14),'ausente em',c);changed++;continue}
   const d=await p.evaluate(diffInPage,['data:image/png;base64,'+(await readFile(join(a,f))).toString('base64'),'data:image/png;base64,'+(await readFile(join(c,f))).toString('base64')]);
-  if(d.n)changed++;console.log(f.padEnd(14),d.n<0?'tamanho diferente '+d.size.join('x'):d.n?`${d.n} px diferentes, caixa ${d.box.join(',')}, delta máx ${d.max}/255`:'idêntica')}}
+  const noise=d.n>0&&d.max<=1;if(d.n&&!noise)changed++;console.log(f.padEnd(14),d.n<0?'tamanho diferente '+d.size.join('x'):d.n?`${d.n} px diferentes, caixa ${d.box.join(',')}, delta máx ${d.max}/255${noise?' (ruído de arredondamento, ignorado)':''}`:'idêntica')}}
  finally{await b.close()}process.exitCode=changed?1:0}
 if(process.argv[1]===fileURLToPath(import.meta.url)){const [cmd,x,y]=process.argv.slice(2),i=process.argv.indexOf('--width'),w=i>0?Number(process.argv[i+1]):1366;
  if(cmd==='capture'&&x)await capture(x,w);else if(cmd==='compare'&&x&&y)await compare(x,y);else{console.log('Uso: node tools/visual-diff.mjs capture <dir> [--width N] | compare <dirA> <dirB>');process.exitCode=2}}

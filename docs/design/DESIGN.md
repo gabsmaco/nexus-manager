@@ -27,7 +27,7 @@ Documento original do projeto, pedido nas revisões 7385121579 e 7385149132. Ele
 1. **Valores literais:** código novo não escreve cor nem `font-size` em px fora de `tokens.css`. `tools/token-lint.mjs` mede isso por arquivo e trava regressões pela linha de base em `docs/design/token-baseline.json`, que só pode diminuir.
 2. **Uma variável, um dono:** cada propriedade global é definida num único arquivo, e o lint acusa definições repetidas. Variáveis locais de componente usam prefixo próprio (ex.: `--ut-bg` nas cartas).
 3. **Migração por tela:** cada tela troca os valores soltos pelos tokens numa etapa. Antes e depois, rodar `responsive-audit`, `visual-gate`, `boot-filmstrip`, `token-lint` e a Live Demo. Nada de nova camada de CSS por cima do legado.
-4. **Acessibilidade:** contraste WCAG AA para texto (o `--muted` sobre `--panel` precisa de pelo menos 4,5:1), foco sempre visível, teclado em tudo e respeito a `prefers-reduced-motion`.
+4. **Acessibilidade (verificada em `tests/token-contrast.test.mjs`; foco global em `tokens.css`):** contraste WCAG AA para texto (o `--muted` sobre `--panel` precisa de pelo menos 4,5:1), foco sempre visível, teclado em tudo e respeito a `prefers-reduced-motion`.
 5. **Dados:** notas, potencial, reputação e patrocínio são simulados, e a interface diz isso. Uma foto ausente vira um substituto rotulado, nunca um rosto inventado.
 
 ## Densidade e breakpoints

@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Alterado
+- **CBLOL 2026:** agora com as 8 equipes dos splits regulares; as convidadas de showmatch saíram. O CBLOL 2027 aparece como pendente (torneio de promoção sem resultado).
 - **Auditoria do catálogo:** relatório só de leitura com integridade de IDs, tier derivado das ligas dos jogadores e conflitos com a participação documentada.
 - **Temporada:** quem joga o CBLOL enfrenta só participantes documentados (base 2026, rotulada). Equipes de outras divisões, Academy incluídas, jogam uma divisão de acesso simulada e não entram mais no CBLOL.
 - **Complexo V5:** campus redesenhado como ilha de esports original, com arena octogonal (palco de LED, mesas das equipes, torcida), malha viária conectada, prédios de estilos distintos, marcadores flutuantes e chuva noturna. Mesmos dados e ações; o V4 continua como rollback.

@@ -59,5 +59,26 @@
   const ask=E.staffWage(m.skill);if(weekly<ask)return `Renovação recusada: pede ao menos ${ask}/sem.`;
   m.weekly=Math.round(weekly);m.until=Math.max(fin(m.until),fin(s.day))+days;s.log?.unshift(`Renovado: ${m.name} até o dia ${m.until}`);return '';
  }
+ // Step 6: promote a player of the user's squad to development coach (same real person, simulated coaching level).
+ // Eligible with at least 100 documented competitive games; the player contract ends by mutual agreement (no
+ // severance) and the coach slot must be open. All checks run before any change.
+ const MIN_GAMES=100;
+ function promoteTerms(s,id){
+  const p=E.player(s,id);if(!p||!(s.roster||[]).includes(id))return {ok:false,reason:'Jogador não está no seu elenco.'};
+  const games=fin(p.career?.games,0),skill=Math.max(1,Math.min(100,Math.round(35+Math.min(30,games/20)+(fin(p.overall,60)-60)/2)));
+  const base={id,name:p.name,games,skill,role:'coach',label:E.staffRoles.coach,ask:E.staffWage(skill),effect:E.staffEffect('coach',skill)};
+  if(games<MIN_GAMES)return {...base,ok:false,reason:`Precisa de pelo menos ${MIN_GAMES} jogos competitivos documentados (tem ${games}).`};
+  const q=E.migrateStaff(s);if(q.hired.coach)return {...base,ok:false,reason:'A vaga de treinador de desenvolvimento está ocupada.'};
+  if(Object.values(q.hired).some(m=>m.person==='player:'+id))return {...base,ok:false,reason:'Já está na sua comissão.'};
+  return {...base,ok:true};
+ }
+ function promote(s,id,days=360){
+  const t=promoteTerms(s,id);if(!t.ok)return t.reason;days=fin(days,NaN);if(!DAYS.includes(days))return 'Prazo inválido.';
+  const ct=s.career?.contracts?.[id],prev=ct?ct.until:undefined;if(ct)ct.until=fin(s.day);// mutual agreement: no severance
+  const err=E.release(s,id);if(err){if(ct)ct.until=prev;return err}
+  const m={id:'real:player:'+id,person:'player:'+id,formerPlayer:id,role:'coach',name:t.name,skill:t.skill,weekly:t.ask,real:true};
+  return E.staffInstall(s,m,0,`Promoção a treinador: ${t.name}`,days);
+ }
+ E.staffPromoteTerms=promoteTerms;E.staffPromote=promote;E.staffPromoteMin=MIN_GAMES;
  E.migrateStaffDeals=migrate;E.staffTerms=terms;E.staffOffer=offer;E.staffRenew=renew;E.staffDays=DAYS.slice();
 })();

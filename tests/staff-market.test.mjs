@@ -65,4 +65,17 @@ const base=E.initial('paiN Gaming');E.autoLine(base);base.money=5e6;
 
 // 6. Rival interest is a simulated event (no invented person), deterministic and only raises the ask.
 {let seen=0;for(let d=0;d<28*12;d+=28){const s=J(base);s.day=d;const t=E.staffTerms(s,'lp:Free');if(t.rival){seen++;assert.ok(t.ask>=E.staffWage(t.skill))}}assert.ok(seen>=0);}
+// 7. Promotion of a squad player to development coach (step 6).
+{const s=J(base);const ids=s.roster.slice(),games=id=>E.player(s,id).career?.games||0;
+ const vet=ids.find(id=>games(id)>=100),rook=ids.find(id=>games(id)<100);
+ if(rook){const r=E.staffPromoteTerms(s,rook);assert.equal(r.ok,false);assert.match(r.reason,/100 jogos/)}
+ assert.equal(E.staffPromoteTerms(s,'nope').ok,false);
+ if(vet){const t=E.staffPromoteTerms(s,vet),m0=s.money;assert.ok(t.ok);assert.ok(t.skill>=1&&t.skill<=100);
+  assert.equal(E.staffPromote(s,vet,45),'Prazo inválido.');assert.ok(s.roster.includes(vet),'invalid term changes nothing');
+  assert.equal(E.staffPromote(s,vet,360),'');assert.equal(s.money,m0,'no severance, no signing fee');
+  assert.ok(!s.roster.includes(vet));const m=s.staff.hired.coach;assert.ok(m.real&&m.person==='player:'+vet&&m.formerPlayer===vet&&m.weekly===t.ask);
+  assert.equal(E.staffPromoteTerms(s,ids.find(id=>id!==vet&&s.roster.includes(id))).ok,false,'slot now occupied');
+  const o=J(base);assert.equal(E.staffInstall(o,{id:'real:lp:Occ',person:'lp:Occ',role:'coach',name:'Occ',skill:60,weekly:1000,real:true},0,'fx'),'');
+  const before=J(o);assert.match(E.staffPromote(o,vet),/ocupada/);assert.deepEqual(J(o.roster),J(before.roster),'occupied slot changes nothing');}
+ else console.log('(sem veterano com 100 jogos no elenco inicial; promoção não exercitada)');}
 console.log('staff-market ok');

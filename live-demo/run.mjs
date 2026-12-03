@@ -288,6 +288,20 @@ async function transferTalks(){
   const hired=await game(()=>s.staff.hired.coach);
   return !!(hired&&hired.real&&hired.person===pid&&await game(()=>s.money)===m0-t.release-t.ask*2&&await page.locator('.cw-side .cw-g.on').count()&&await game(()=>E.staffFocus(s).by===s.staff.hired.coach.name)&&(await page.locator('.cw-side').innerText()).includes('Treino delegado'));
  });
+ await feature('Comissão técnica: promover jogador do elenco a treinador',async()=>{
+  await nav('crew');
+  await page.evaluate(()=>{for(const r of Object.keys(s.staff?.hired||{}))delete s.staff.hired[r];render()});
+  const any=await game(()=>(s.roster||[]).some(i=>E.staffPromoteTerms(s,i).ok));
+  if(!any)return true;// no veteran in this squad: the screen simply offers no promotion
+  const btnP=page.locator('.cw-side [data-a="cwpromo"]').first();
+  if(!await btnP.count())return false;
+  const id=await btnP.getAttribute('data-id'),m0=await game(()=>s.money);
+  await btnP.click();
+  await click('#modal [data-a="cwpromogo"]');
+  const ok=await page.evaluate(i=>!s.roster.includes(i)&&s.staff.hired.coach?.formerPlayer===i,id);
+  await page.evaluate(()=>{E.autoLine(s);render()});
+  return ok&&await game(()=>s.money)===m0;
+ });
  await feature('Mercado: negociação em fases (clube, atleta, registro)',async()=>{
   await nav('market');
   const id=await page.evaluate(()=>{s.money=Math.max(s.money,8e7);const mine=new Set(s.roster);return E.D.players.filter(p=>E.R.includes(p.role)&&p.team&&!mine.has(p.id)&&E.quote(s,p.id)).sort((a,b)=>E.rating(a)-E.rating(b))[0].id});

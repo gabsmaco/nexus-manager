@@ -21,6 +21,21 @@ function suggestions(role){
  if(!E.staffTerms||!window.NexusStaff)return [];
  return NexusStaff.people().map(p=>E.staffTerms(s,p.id)).filter(t=>t&&t.ok&&t.role===role).sort((x,y)=>y.skill-x.skill||x.ask-y.ask||String(x.nick).localeCompare(String(y.nick))).slice(0,3);
 }
+// Step 6: squad players with enough documented games can be promoted to development coach.
+function promos(){
+ if(!E.staffPromoteTerms)return '';
+ const list=(s.roster||[]).map(id=>E.staffPromoteTerms(s,id)).filter(t=>t.ok).sort((x,y)=>y.skill-x.skill).slice(0,3);
+ return list.length?'<li class="cw-empty">Ou promova um jogador do elenco:</li>'+list.map(t=>`<li class="cw-g sug"><div><b>${h(t.name)}</b><small>${t.games} jogos · nível simulado ${t.skill} · ${money(t.ask)}/sem</small><em>${h(t.effect)}</em></div>${btn('Promover','cwpromo',t.id,'cw-go')}</li>`).join(''):'';
+}
+function promoModal(id){
+ const t=E.staffPromoteTerms(s,id);if(!t)return;
+ $('modal').innerHTML=`<div class="row"><h2>Promover · ${h(t.name)}</h2><span class="spacer"></span>${btn('Fechar','close')}</div>
+ ${t.ok?`<p>${h(t.name)} deixa o elenco e assume como <b>${h(t.label)}</b>: nível simulado ${t.skill}, ${money(t.ask)}/sem · ${h(t.effect)}.</p>
+ <p class="cw-note">O contrato de jogador termina em comum acordo, sem rescisão nem luvas. Revise a escalação depois: a posição dele fica vaga.</p>
+ <label>Prazo <select id="cwD">${(E.staffDays||[360]).map(d=>`<option value="${d}"${d===360?' selected':''}>${d} dias</option>`).join('')}</select></label>
+ ${btn('Confirmar promoção','cwpromogo',id,'primary')}`:`<p>${h(t.reason)}</p>`}`;
+ if(!$('modal').open)$('modal').showModal();
+}
 function game(){
  if(!E.staffInfo)return '';
  const q=E.staffInfo(s);
@@ -28,7 +43,7 @@ function game(){
   if(m&&m.legacy)return `<li class="cw-g legacy"><div><b>${h(m.name)} <span class="cw-badge nv">Fictício · versão anterior</span></b><small>${h(m.label)} · sem salário e sem efeito desde a atualização</small></div>${btn('Remover (sem custo)','cwlegacy',r,'cw-go')}</li>`;
   if(m)return `<li class="cw-g on"><div><b>${h(m.name)} <span class="cw-badge sim">Real · carreira</span></b><small>${h(m.label)} · nível simulado ${m.skill} · ${money(m.weekly)}/sem · até o dia ${m.until}</small><em>${h(m.effect)}</em>${r==='coach'&&E.staffThresholds?(t=>`<em>Treino delegado: descanso com cansaço médio ≥ ${t.rest}; treino de posição abaixo de ${t.prof}%</em>`)(E.staffThresholds(s)):''}</div><span class="cw-act">${btn('Renovar','cwrenew',r)}${btn('Dispensar','smfire',r,'ghost')}</span></li>`;
   const sug=suggestions(r);
-  return `<li class="cw-g open"><div><b>${h(E.staffRoles[r])}</b><small>Vaga aberta</small></div></li>${sug.length?sug.map(t=>`<li class="cw-g sug"><div><b>${h(t.nick)}</b><small>${t.team?h(t.team)+' · ':''}nível simulado ${t.skill} · pede ${money(t.ask)}/sem${t.release?' · liberação '+money(t.release):''}</small><em>${h(t.effect)}</em></div>${btn('Proposta','cwoffer',t.pid,'cw-go')}</li>`).join(''):'<li class="cw-empty">Nenhum profissional real elegível agora: a vaga fica aberta.</li>'}`};
+  return `<li class="cw-g open"><div><b>${h(E.staffRoles[r])}</b><small>Vaga aberta</small></div></li>${sug.length?sug.map(t=>`<li class="cw-g sug"><div><b>${h(t.nick)}</b><small>${t.team?h(t.team)+' · ':''}nível simulado ${t.skill} · pede ${money(t.ask)}/sem${t.release?' · liberação '+money(t.release):''}</small><em>${h(t.effect)}</em></div>${btn('Proposta','cwoffer',t.pid,'cw-go')}</li>`).join(''):'<li class="cw-empty">Nenhum profissional real elegível agora: a vaga fica aberta.</li>'}${r==='coach'?promos():''}`};
  return `<section class="cw-card"><div class="cw-h"><b>Sua comissão</b><span class="cw-badge sim">Só profissionais reais</span></div><ul class="cw-glist">${Object.keys(E.staffRoles).map(slot).join('')}</ul>
  <small class="cw-note">Identidades reais da base; nível, salário e efeito são simulados pelo jogo. Rescisão custa 4 semanas de salário. Situação desconhecida não recebe proposta.</small></section>`;
 }
@@ -104,6 +119,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='cwclr')ui.cmp=[];
  else if(a==='cwoffer')return offerModal(id);
  else if(a==='cwrenew')return renewModal(id);
+ else if(a==='cwpromo')return promoModal(id);
+ else if(a==='cwpromogo'){const err=E.staffPromote(s,id,+$('cwD').value);toast(err||'Promovido a treinador de desenvolvimento');if(err)return;save();$('modal').close()}
  else if(a==='cwlegacy'){const err=E.removeLegacyStaff(s,id);toast(err||'Profissional fictício removido, sem custo');if(!err)save()}
  else if(a==='cwsend'){const res=E.staffOffer(s,id,{weekly:+$('cwW').value,fee:+($('cwF')?.value||0),days:+$('cwD').value});toast(res.msg);save();if(res.status==='contraproposta')return offerModal(id);$('modal').close()}
  else if(a==='cwrenewgo'){const err=E.staffRenew(s,id,{weekly:+$('cwW').value,days:+$('cwD').value});toast(err||'Contrato renovado');if(err)return;save();$('modal').close()}

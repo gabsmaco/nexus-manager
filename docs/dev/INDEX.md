@@ -1,8 +1,10 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit f5afe80)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit d72a013)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
 ## Motor e lógica
+- `academy.js` (4 KB): Academy squad (CHATGPT-REVIEW 7362840088, P1). Wraps the public NexusEngine API; no engine core change.
+  - símbolos: `academyCallUp`, `academyInfo`, `academySendDown`, `initial`
 - `app.js` (22 KB)
   - símbolos: `NEXUS_PHOTO_FAIL`
 - `arena-model.js` (4 KB): DOM Arena replay model: pure functions, no DOM. Turns an engine match result into the timeline the
@@ -46,6 +48,8 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `talkCancel`, `talkComplete`, `talkDemand`, `talkOfferClub`, `talkOfferPlayer`, `talkStart`, `talks`, `train`
 
 ## Interface
+- `ui-academy.js` (2 KB): Academy section on the Elenco page (P1). Shown only when the club has an Academy linked by a DOCUMENTED organisation
+  - símbolos: `NEXUS_VIEWS`
 - `ui-career.js` (5 KB): NEXUS — Sponsorships and squad development screen. Original UI module.
   - símbolos: `NEXUS_VIEWS`
 - `ui-complex.js` (39 KB): Club campus, v2: original pixel-art map drawn in code (8 px tiles, no image files) with the DOM Arena at the
@@ -112,6 +116,8 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `BATCH`, `build`, `fromScript`, `toScript`, `toTeams`, `validate`, `yes`
 
 ## Testes
+- `tests/academy.test.mjs` (4 KB): Academy squad: documented links only, call-up and send-down, atomic validation, save migration, determinism.
+  - símbolos: `NEXUS_DATA`
 - `tests/ai-market.test.mjs` (2 KB)
 - `tests/arena-model.test.mjs` (6 KB): DOM Arena replay fidelity (CHATGPT-REVIEW P1): exact respawn from the feed, K/D/A consistent with the
   - símbolos: `NEXUS_DATA`

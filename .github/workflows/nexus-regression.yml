@@ -46,6 +46,7 @@ jobs:
           node tests/dev-tools.test.mjs
           node tests/teams-sync.test.mjs
           node tests/academy.test.mjs
+          node tests/monitor.test.mjs
           node tools/audit-catalog.mjs
           node --check tools/sync-staff.mjs
           node --check tools/sync-rosters.mjs

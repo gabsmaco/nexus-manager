@@ -1,0 +1,8 @@
+{
+  "name": "DOM Development Monitor",
+  "short_name": "DOM Monitor",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06120d",
+  "theme_color": "#06120d"
+}

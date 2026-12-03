@@ -35,6 +35,10 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-03: diagnóstico WhatsApp (25ba913).
+  - Regressão 35/35; `bridge.test` ampliado (classificação de desconexões e regra do 9º dígito); `bridge-channel.test` aprovado.
+  - Execução local relatada pelo titular, não executada por Claude: `--selftest` OK (2×), `--run` sem QR em terminal elevado.
+  - Nenhuma conexão real feita por Claude. Sem mudança no jogo, então Live Demo não executada.
 - 2026-12-03: peneiras (524b962).
   - Regressão 35/35 (novo `trials.test`).
   - Live Demo headless 29/29, 0 erros de página. O novo passo de peneiras roda numa cópia do save e o restaura. O 1º run deu 28/29: o seletor da Academy pegava a seção de peneiras; corrigido no mesmo commit.

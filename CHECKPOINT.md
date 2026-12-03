@@ -4,10 +4,16 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
 ## Resumo operacional (topo — atualizar a cada ciclo)
 - HEAD real: conferir com `git rev-parse HEAD` (o ciclo 39 termina no commit de documentação); árvore limpa.
 - **Monitor e ponte** (950b915):
-  - DOM Development Monitor local, somente leitura (`node tools/monitor/server.mjs`, `docs/ops/MONITOR.md`); o acesso pelo iPhone via Tailscale aguarda aprovação;
+  - DOM Development Monitor local, somente leitura (`node tools/monitor/server.mjs`, `docs/ops/MONITOR.md`). O painel iPhone/Tailscale foi **cancelado** pelo titular (7366731054): o WhatsApp é o canal móvel único. Na fila, o item está como `substituido`, sem remover componentes.
   - Peneiras (524b962): talentos fictícios rotulados no Elenco (olheiros, vagas, partidas-teste, parecer, shortlist, convite, base com potencial revelado aos poucos), migração `s.trials`. Promoção ao elenco principal é a próxima etapa (o motor só joga atletas do catálogo).
   - DOM Turbo (07b7903): fila `docs/dev/queue.json` (`node tools/dev-queue.mjs next`), histórico de testes e relatório a cada 3 ciclos. 
-  - ponte WhatsApp, opção A autorizada (7365659811): núcleo defensivo, fila e CLI em 5c5d31f (`docs/ops/WHATSAPP-PILOT.md`). Dependências instaladas (b7af535); número cifrado com DPAPI, `--run` isolado pelo Permission Model e protocolo do canal (1177f0c); issue privada #2 criada como autorizado. Pareamento BLOQUEADO: Defender desligado e mantido assim por instrução do titular; autoteste do Baileys negado pelo sistema de permissões e não executado. ChatGPT↔WhatsApp não funcional. Nada foi pareado.
+  - **WhatsApp (prioridade absoluta do titular).** Estado em 2026-12-03, ciclo 61:
+    - **Feito por Claude:** núcleo defensivo, fila e CLI (5c5d31f); dependências instaladas (b7af535); número cifrado com DPAPI, `--run` isolado e protocolo do canal (1177f0c); issue privada #2 criada; diagnóstico das reconexões sem QR (25ba913).
+    - **Executado pelo titular, localmente** (relatado em 7366658454): `--set-owner` OK, `--selftest` OK duas vezes, `bridge.test` OK. O `--run` reconectou em 2/4/8/16 s **sem QR**, num terminal elevado. Execução local relatada não é homologação.
+    - **Causa provável (estática):** versão do WhatsApp Web embutida no Baileys desatualizada (recusa 405 antes do QR). Corrigido com a versão web atual em tempo de execução, classificação sanitizada em `.cache/bridge-diag.json`, parada segura, regra do 9º dígito BR (evitava apagar a sessão do próprio titular) e recusa de terminal elevado.
+    - **Bloqueio restante:** o titular precisa rodar `--run` num terminal **sem administrador**, escanear o QR e enviar uma mensagem de teste. Se falhar, cola no PR só a saída de `--status`. Claude não faz conexão real; Defender inalterado; sem WSL/Sandbox.
+    - **Não confirmado:** pareamento e comunicação ChatGPT↔WhatsApp. A sincronização da fila com a issue #2 é a próxima tarefa (`wpp-canal-issue2`).
+    - **Depois da homologação:** responsividade global, depois redesign com o acervo local `docs/design/referencias` (210 arquivos, ignorado pelo Git, fora do build; `auditoria-hardware` excluída da consulta). Arena V5 e demais módulos esperam.
 - **Ambiente de desenvolvimento** (a391a69, f28b39a):
   - mem-guard com piso de 1 GB disponível (autorizado), paginação sustentada e `--wait`; a Live Demo pausa entre passos;
   - `tools/regress.mjs --cached`: reaproveita só se nenhum código ou dado mudou; frio 134 s;

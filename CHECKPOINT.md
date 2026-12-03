@@ -2,6 +2,12 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-03 16:45 UTC (ciclos 75–78)
+- **WhatsApp suspenso (7384690065).** Incidente P0 (7384649453): o terminal da ponte imprimiu um objeto de sessão Signal com nomes de campos de chaves. O titular encerrou a ponte e desvinculou o aparelho. Tarefas `wpp-p0-logs`, `wpp-dba` e `wpp-visao` estão bloqueadas na fila. Não reconectar, não reusar a sessão, não gerar QR, não apagar a fila nem a sessão. Na retomada, começar pelo P0 (sanitizar stdout/stderr do filho por allowlist).
+- **Arena V5:** linha do tempo com marcadores de eventos reais e salto determinístico (718dc14, a906bb7).
+- **Fila:** verificação prévia (`node tools/dev-queue.mjs check`) no `regress.mjs` e no CI, com falha em cerca de 0,1 s antes dos testes; gravação validada e atômica.
+- **Autonomia (7384744980):** seguir a fila sem esperar "prossiga". Próximo: placar da Arena V5 e depois `boot-shell` (P1).
+
 ### Atualização 2026-12-03 15:40 UTC (ciclos 73–74)
 - **WhatsApp:** formatador (9f3eb8a); escopo com TTL de 30 min, ID do repositório e paginação sem lista parcial (0f7b851); linguagem sem "marcos" (5123c85); `getMessage` para os pedidos de reenvio do celular (9d338d8); Fast com ritmo adaptativo e comandos locais /status /progresso /testes (ae93721). Ponte em execução ainda no código antigo: o titular precisa reiniciar.
 - **Responsividade concluída** (9b8caf7): Live Demo `--viewport` com 360/390 em 28/28 e 1366@125%/padrão em 29/29, 0 vazamentos. Regressão offline 41/41 (14:42).

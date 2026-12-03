@@ -31,3 +31,15 @@ const T=(id,prio,state='pendente',deps=[],x={})=>({id,title:id,prio,deps,state,a
  assert.notEqual(treeKey(Object.keys(f),r,'v24'),k,'runtime');f['docs/dev/queue.json']='{"x":1}';assert.equal(treeKey(Object.keys(f),r,'v26'),k,'docs');
  f['.github/workflows/x.yml']='b';assert.notEqual(treeKey(Object.keys(f),r,'v26'),k,'CI config');}
 console.log('dev-turbo ok');
+
+// preflight (7384896640): fixtures fail with id/field and allowed values; the real queue passes fast; nothing is written
+{const {parse,preflight,STATES}=await import('../tools/dev-queue.mjs');
+ const base={accept:'a',risk:'b',rollback:'c',prio:1,deps:[]},q=tasks=>JSON.stringify({tasks:tasks.map(t=>({...base,...t}))});
+ const e1=parse(q([{id:'x',state:'em andamento'}])).errors;assert.ok(e1[0].includes('x: estado inválido "em andamento" (permitidos: '+STATES.join(', ')+')'));
+ assert.match(parse(q([{id:'x',state:'feito'},{id:'x',state:'feito'}])).errors.join(),/id repetido: x/);
+ assert.match(parse(q([{id:'x',state:'pendente',deps:['nada']}])).errors.join(),/x: dependência desconhecida nada/);
+ assert.match(parse(q([{id:'a',state:'pendente',deps:['b']},{id:'b',state:'pendente',deps:['a']}])).errors.join(),/ciclo: a → b → a/);
+ assert.match(parse('{"tasks":[').errors[0],/^JSON inválido/);assert.match(parse('{}').errors[0],/falta a lista tasks/);
+ assert.match(parse(q([{id:'x',state:'bloqueado'}])).errors.join(),/bloqueio sem motivo/);
+ const p=preflight();assert.equal(p.ok,true,p.errors.join());assert.ok(p.ms<500,'preflight is fast: '+p.ms+' ms');
+ assert.equal(preflight('docs/dev/nao-existe.json').ok,false);console.log('dev-turbo preflight ok ('+p.ms+' ms)')}

@@ -336,10 +336,12 @@
    "deps": [
     "wpp-canal-e2e"
    ],
-   "state": "pendente",
+   "state": "bloqueado",
    "risk": "médio",
    "accept": "benchmark antes/depois com dados fictícios; teste de dois processos",
-   "rollback": "reverter"
+   "rollback": "reverter",
+   "blockedBy": "WhatsApp suspenso pelo titular (7384690065) até nova autorização explícita; sessão exposta não deve ser reutilizada",
+   "changedAt": "2026-12-03T16:32:44.805Z"
   },
   {
    "id": "wpp-escopo-ttl",
@@ -361,10 +363,12 @@
    "deps": [
     "wpp-canal-e2e"
    ],
-   "state": "pendente",
+   "state": "bloqueado",
    "risk": "médio",
    "accept": "testes offline de tipo/tamanho/assinatura; nada enviado a terceiros",
-   "rollback": "reverter"
+   "rollback": "reverter",
+   "blockedBy": "WhatsApp suspenso pelo titular (7384690065) até nova autorização explícita; sessão exposta não deve ser reutilizada",
+   "changedAt": "2026-12-03T16:32:44.917Z"
   },
   {
    "id": "server-lite",
@@ -407,6 +411,18 @@
    "risk": "alto",
    "accept": "zero frames da UI legada (filmstrip frio/quente, mobile/zoom), um render inicial, listeners não multiplicados, FCP/LCP/CLS antes/depois, regressão e Live Demo",
    "rollback": "reverter por etapa"
+  },
+  {
+   "id": "wpp-p0-logs",
+   "title": "P0 (7384649453): material de sessão Signal impresso no terminal da ponte; sanitizar stdout/stderr do filho por allowlist, testes com segredos fictícios. Titular encerrou a ponte e desvinculou o aparelho",
+   "prio": 1,
+   "deps": [],
+   "state": "bloqueado",
+   "risk": "alto",
+   "accept": "zero exposição em testes offline com segredos fictícios (console, stdio, multiline, exceções); diagnóstico por códigos fechados",
+   "rollback": "reverter",
+   "blockedBy": "WhatsApp suspenso pelo titular (7384690065) até nova autorização explícita; sessão exposta não deve ser reutilizada",
+   "changedAt": "2026-12-03T16:32:44.691Z"
   }
  ]
 }

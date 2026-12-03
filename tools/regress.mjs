@@ -17,6 +17,7 @@ export function treeKey(files,read,runtime=''){
 export function reusable(cache,key){return !!cache&&cache.key===key&&cache.ok===true&&Array.isArray(cache.tests)&&cache.tests.length>0}
 function tracked(){return execFileSync('git',['ls-files','--cached','--others','--exclude-standard'],{cwd:ROOT,encoding:'utf8'}).split('\n').filter(Boolean).filter(f=>existsSync(ROOT+f))}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
+ {const {preflight}=await import('./dev-queue.mjs'),p=preflight();if(!p.ok){console.error('preflight: fila inválida, testes não iniciados ('+p.ms+' ms):\n'+p.errors.join('\n'));process.exit(1)}}
  const files=tracked(),key=treeKey(files,f=>readFileSync(ROOT+f),process.version);
  const cache=existsSync(CACHE)?JSON.parse(readFileSync(CACHE,'utf8')):null;
  const HIST=ROOT+'.cache/regress-history.jsonl',hist=e=>{mkdirSync(ROOT+'.cache',{recursive:true});const old=existsSync(HIST)?readFileSync(HIST,'utf8').split('\n').filter(Boolean).slice(-199):[];writeFileSync(HIST,[...old,JSON.stringify({at:new Date().toISOString(),...e})].join('\n')+'\n')};

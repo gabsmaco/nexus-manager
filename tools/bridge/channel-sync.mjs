@@ -57,7 +57,9 @@ export async function sync({Q,db,api,dry=false,kind='ampla',allowedIds=null,now=
 export async function verifyScope(api){try{const {scopes,repos,more}=await api.reach();
  if(more)return {ok:false,reason:'token alcança mais de uma página de repositórios'};
  if(scopes!=null&&scopes!=='')return {ok:false,reason:'token com escopos clássicos (amplo)'};
- if(repos.length!==1||repos[0]!==REPO)return {ok:false,reason:'token alcança '+repos.length+' repositório(s); deve alcançar só este'};return {ok:true}}
+ const same=String(repos[0]||'').toLowerCase()===REPO.toLowerCase();
+ if(repos.length!==1)return {ok:false,reason:'token alcança '+repos.length+' repositórios; deve alcançar só '+REPO};
+ if(!same)return {ok:false,reason:'token selecionado para '+String(repos[0]).replace(/[^\w./-]/g,'')+'; edite o token e selecione só '+REPO};return {ok:true}}
  catch(e){return {ok:false,reason:'verificação falhou ('+String(e?.message||'').slice(0,40)+')'}}}
 export function githubApi(token,fetchFn=fetch){
  const H={Authorization:'Bearer '+token,'User-Agent':'dom-bridge','Accept':'application/vnd.github+json'},base=`https://api.github.com/repos/${REPO}/issues/${ISSUE}/comments`;
@@ -70,5 +72,7 @@ export function githubApi(token,fetchFn=fetch){
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const token=process.env.GH_TOKEN;if(!token){console.error('Defina GH_TOKEN no ambiente do comando (não é gravado).');process.exit(2)}
  const dry=process.argv.includes('--dry'),Q=await import('./queue.mjs'),db=Q.open(fileURLToPath(new URL('../../.cache/bridge.sqlite',import.meta.url)));
- try{console.log(JSON.stringify({credencial:tokenKind(token),...await sync({Q,db,api:githubApi(token),dry,kind:tokenKind(token)})}))}catch(e){console.error('falha:',String(e.message).slice(0,90));process.exitCode=1}finally{db.close()}
+ // a non-dry run goes through the same scope gate as the bridge (7379795456)
+ try{const api=githubApi(token);if(!dry){const v=await verifyScope(api);if(!v.ok){console.error('canal recusado: '+v.reason);db.close();process.exit(3)}}
+  console.log(JSON.stringify({credencial:tokenKind(token),...await sync({Q,db,api,dry,kind:tokenKind(token)})}))}catch(e){console.error('falha:',String(e.message).slice(0,90));process.exitCode=1}finally{db.close()}
 }

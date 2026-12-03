@@ -80,7 +80,8 @@ else if(cmd==='--run'){
   let busy=false,scope=null,scopeFor=null;const {createHash}=await import('node:crypto');// single-flight; scope verified once per run, fail closed
   const pass=async()=>{if(busy)return;busy=true;try{const token=loadSecret(CHAN);if(!token)return log('canal: sem token estreito (use --set-channel-token); canal desligado');
    const fp=createHash('sha256').update(token).digest('hex').slice(0,16);if(fp!==scopeFor){scope=null;scopeFor=fp}// a replaced token is verified again
-   const api=S.githubApi(token);if(!scope){scope=await S.verifyScope(api);log(scope.ok?'canal: escopo do token verificado (só este repositório)':'canal desligado: '+scope.reason)}if(!scope.ok)return;
+   const api=S.githubApi(token);// only an approved scope is cached; a refusal is re-checked on the next pass (token edited on GitHub, same value)
+   if(!scope?.ok){const prev=scope?.reason;scope=await S.verifyScope(api);if(scope.ok)log('canal: escopo do token verificado (só este repositório)');else if(scope.reason!==prev)log('canal desligado: '+scope.reason)}if(!scope.ok)return;
    const r=await S.sync({Q,db,api,kind:S.tokenKind(token)});if(r.postados||r.retidos||Object.keys(r.aplicados).length)log('canal:',JSON.stringify(r))}catch(e){log('canal: falha',String(e.message).slice(0,60))}finally{busy=false}};
   setTimeout(pass,15000);syncTimer=setInterval(pass,120000)}
 }

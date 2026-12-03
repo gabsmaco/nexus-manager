@@ -103,4 +103,4 @@ console.log('bridge-channel ok');
  const wrong=await verifyScope(api(null,['gabsmaco/estudosite'])),caseOk=await verifyScope(api(null,[RP.toUpperCase()]));
  if(!ok||cls.ok||many.ok||err.ok||wrong.ok||!caseOk.ok||!/amplo/.test(cls.reason)||!/2 repositórios/.test(many.reason)||!wrong.reason.includes('selecionado para gabsmaco/estudosite'))throw new Error('verifyScope');
  {const src=(await import('node:fs')).readFileSync('tools/bridge/channel-sync.mjs','utf8');if(!src.includes('if(!dry){const v=await verifyScope'))throw new Error('CLI gate')}console.log('bridge-channel scope ok')}
-{const src=(await import('node:fs')).readFileSync('tools/bridge/bridge.mjs','utf8');if(!src.includes('if(fp!==scopeFor){scope=null'))throw new Error('token swap re-verify');console.log('bridge-channel swap ok')}
+{const src=(await import('node:fs')).readFileSync('tools/bridge/bridge.mjs','utf8');if(!src.includes('if(fp!==scopeFor){scope=null')||!src.includes('if(!scope?.ok){'))throw new Error('token swap re-verify');console.log('bridge-channel swap ok')}

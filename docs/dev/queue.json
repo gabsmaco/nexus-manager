@@ -560,9 +560,9 @@
    "id": "session-trace",
    "title": "DOM Session Trace na demo privada: eventos semânticos NDJSON versionados, allowlist, pausar/limpar/exportar, replay em fixture",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "accept": "sem teclas brutas/campos livres/dados pessoais; logger nunca trava o jogo nem altera RNG; gravação visível; local, fora do Git e dos saves; vira teste de regressão por cenário novo",
-   "note": "7388250424, 7388271868"
+   "note": "7388250424, 7388271868; v1 ce15b6e: logger allowlist, chip REC, NDJSON, parse/replaySteps com fixture; falta: executor de replay no navegador a partir de um trace real do titular"
   },
   {
    "deps": [

@@ -159,7 +159,15 @@ async function clickOnce(selector,{timeout=6000}={}){
   else await el.evaluate(n=>n.scrollIntoView({block:'center',inline:'center'}));
   await sleep(120);
  }
- await moveTo(x,y);
+ // The pointer travels for dozens of frames: confirm the target is still under the final point before pressing,
+ // as a person would. A shift is logged with both boxes (it may be a real layout jump in the product).
+ for(let moved=0;;moved++){
+  const b0=await el.boundingBox();await moveTo(x,y);
+  const hit=await el.evaluate((n,[x,y])=>{const h=document.elementFromPoint(x,y);return !!h&&n.contains(h)},[x,y]);if(hit)break;
+  const b1=await el.boundingBox();console.log('  clique: alvo moveu durante o movimento do mouse '+JSON.stringify({selector,b0,b1}));
+  if(moved>=2||!b1)throw Error('alvo instável: '+selector);
+  x=b1.x+b1.width/2;y=b1.y+b1.height/2;
+ }
  await pace(180);await page.mouse.down();await sleep(60);await page.mouse.up();
  await pace(450);
 }

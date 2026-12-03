@@ -29,7 +29,7 @@ try{
  {const f=fake(),db=newDb(),s=session(f,db);await s.connect();await f.socks[0].emit('connection.update',{qr:'QRDATA'});assert.equal(f.ev.qr,1);
   await f.socks[0].emit('connection.update',close(515));assert.equal(f.timers[0].ms,500);await f.timers[0].fn();
   const k=f.socks[1];k.user={id:'550000000000:7@s.whatsapp.net',lid:'987654321:7@lid'};await k.emit('connection.update',{connection:'open'});
-  assert.equal(s.state.selfJid,'550000000000@s.whatsapp.net');assert.equal(s.state.selfLid,'987654321');assert.equal(f.ev.rmqr,1);assert.equal(f.ev.stop,null);
+  assert.equal(s.state.selfJid,'550000000000@s.whatsapp.net');assert.equal(s.state.selfLid,'987654321');assert.equal(f.ev.rmqr,2,'stale QR removed on the 515 close and on open');assert.equal(f.ev.stop,null);assert.equal(s.state.ready,true);
   // a late event from the replaced socket is ignored
   await f.socks[0].emit('connection.update',close(405));assert.equal(f.ev.stop,null,'old socket ignored');
   // messages: self-chat by LID with 'append' accepted; a third party, an old message and a group are not
@@ -51,6 +51,24 @@ try{
  // 5. Session revoked on the phone (401) → wipe and stop; TLS failure → stop without retry.
  {const f=fake(),s=session(f,newDb());await s.connect();await f.socks[0].emit('connection.update',close(401));assert.equal(f.ev.wipe,1);assert.ok(f.ev.stop);}
  {const f=fake(),s=session(f,newDb());await s.connect();await f.socks[0].emit('connection.update',{connection:'close',lastDisconnect:{error:{code:'UNABLE_TO_VERIFY_LEAF_SIGNATURE'}}});assert.equal(f.timers.length,0);assert.match(f.ev.stop,/TLS/);}
+ // 7. Identity per socket generation (7368164796): nothing before a validated open, nothing after close, no stale identity.
+ {const f=fake(),db=newDb(),s=session(f,db);await s.connect();const k=f.socks[0];
+  const m=(id,jid,text,extra={})=>({key:{id,remoteJid:jid,fromMe:true,...extra},message:{conversation:text},messageTimestamp:T0/1000});
+  await k.emit('messages.upsert',{type:'notify',messages:[m('PREOPEN1','550000000000@s.whatsapp.net','antes do open')]});assert.equal(Q.pending(db).length,0,'pre-open input dropped');
+  k.user={id:'550000000000:7@s.whatsapp.net',lid:'987654321:7@lid'};await k.emit('connection.update',{connection:'open'});
+  // fromMe in SOMEONE ELSE's chat, even with senderPn = owner, is refused; a LID chat whose alias is the owner is accepted
+  await k.emit('messages.upsert',{type:'notify',messages:[m('ALHEIA01','111111111@lid','conversa alheia',{senderPn:'550000000000@s.whatsapp.net'}),
+   m('ALHEIA02','5511999999999@s.whatsapp.net','pn alheio',{senderPn:'550000000000@s.whatsapp.net'}),m('ALIAS001','222222222@lid','alias do titular',{remoteJidAlt:'5500900000000@s.whatsapp.net'})]});
+  assert.deepEqual(Q.pending(db).map(i=>i.id),['ALIAS001']);
+  Q.lease(db,'ALIAS001','claude',T0);Q.answer(db,'ALIAS001','claude','ok',T0);
+  await k.emit('connection.update',close(408));assert.equal(s.state.selfJid,null);assert.equal(s.state.ready,false,'identity cleared on close');
+  assert.equal(await s.deliver(),0,'no delivery after close');assert.equal(f.sent.length,0);
+  await k.emit('messages.upsert',{type:'notify',messages:[m('POSCLOS1','550000000000@s.whatsapp.net','depois do close')]});assert.equal(Q.pending(db).length,0,'post-close input dropped');
+  // only one reconnect is scheduled even if close fires twice; the new socket must pass open again before delivering
+  await k.emit('connection.update',close(408));assert.equal(f.timers.length,1,'single-flight reconnect');await f.timers[0].fn();const k2=f.socks[1];
+  assert.equal(await s.deliver(),0,'new socket not yet validated');k2.user={id:'550000000000:8@s.whatsapp.net'};await k2.emit('connection.update',{connection:'open'});
+  // single-flight delivery: two concurrent ticks send once
+  const [a,b]=await Promise.all([s.deliver(),s.deliver()]);assert.equal(a+b,1);assert.equal(f.sent.length,1);assert.equal(f.sent[0].jid,'550000000000@s.whatsapp.net');}
  // 6. Local session unreadable (e.g. isolation denied it) → classified stop, no socket.
  {const f=fake();f.B.useMultiFileAuthState=async()=>{const e=new Error('x');e.code='ERR_ACCESS_DENIED';throw e};const s=session(f,newDb());await s.connect();
   assert.equal(f.socks.length,0);assert.ok(f.diags.some(d=>d.kind==='permissao'));assert.match(f.ev.stop,/inacessível/);}

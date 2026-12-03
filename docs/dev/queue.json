@@ -116,7 +116,7 @@
    "prio": 1,
    "deps": [],
    "state": "bloqueado",
-   "blockedBy": "auditoria do ChatGPT deve liberar o gate pré-pareamento (commit do ciclo 65); depois, teste consentido do titular em terminal sem administrador. Token fine-grained é opcional (só para o canal)",
+   "blockedBy": "auditoria do HEAD do ciclo 68; depois, teste local consentido (etapa 1, sem canal); canal só com token estreito (etapa 2)",
    "risk": "alto",
    "accept": "autoteste executado com permissão; QR local; uma mensagem consentida",
    "rollback": "--kill e --revoke",
@@ -268,6 +268,19 @@
    "risk": "médio",
    "accept": "testes fictícios de injeção/flood; destinatário só no servidor; nada publicado sem aprovação",
    "rollback": "reverter"
+  },
+  {
+   "id": "wpp-gate2",
+   "title": "Ajustes WPP de 7368164796: identidade por geração, destino self-chat, single-flight, lock, escopo do token",
+   "prio": 1,
+   "deps": [
+    "wpp-gate"
+   ],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "bridge-session/bridge-qr/bridge-channel com casos pré-open, pós-close, conversa alheia, lock e escopo",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T05:02:31.146Z"
   }
  ]
 }

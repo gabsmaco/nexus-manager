@@ -3,11 +3,15 @@
 // Everything with side effects is injected: Baileys (B), QR writer, file removal, timers, diagnostics and log.
 import {validate,rateLimiter,classify,sameAccount,reply,mask} from './core.mjs';
 export function createSession({B,writeQR,wipeAuth,removeQR,Q,db,me,version,diag,log=()=>{},onStop=()=>{},setTimer=setTimeout,logger,now=()=>Date.now()}){
- const allow=rateLimiter(),since=Math.floor(now()/1000)-5;let sock=null,stopped=false,selfJid=null,selfLid=null,restarts=0;
- const st={get sock(){return sock},get selfJid(){return selfJid},get selfLid(){return selfLid},get stopped(){return stopped}};
- function stop(why){if(stopped)return;stopped=true;log('parando:',why);try{sock?.end?.()}catch{}onStop(why)}
+ const allow=rateLimiter(),since=Math.floor(now()/1000)-5;let sock=null,stopped=false,selfJid=null,selfLid=null,restarts=0,authed=null,pending=false,delivering=false;
+ // Identity belongs to ONE socket generation (7368164796): authed is the socket that passed the open check; it is cleared
+ // on close and whenever a socket is replaced, so nothing is read or sent before a validated open or after a close.
+ const forget=()=>{authed=null;selfJid=null;selfLid=null};
+ const st={get sock(){return sock},get selfJid(){return selfJid},get selfLid(){return selfLid},get stopped(){return stopped},get ready(){return !!authed&&authed===sock}};
+ function stop(why){if(stopped)return;stopped=true;forget();log('parando:',why);try{sock?.end?.()}catch{}onStop(why)}
+ function later(fn,ms){if(pending)return;pending=true;setTimer(()=>{pending=false;fn()},ms)}
  async function connect(attempt=0){
-  if(stopped)return;let auth;try{auth=await B.useMultiFileAuthState()}catch(e){diag('sessao-local',classify(null,e?.code));return stop('sessão local inacessível')}
+  if(stopped)return;forget();let auth;try{auth=await B.useMultiFileAuthState()}catch(e){diag('sessao-local',classify(null,e?.code));return stop('sessão local inacessível')}
   diag('conectando');
   sock=B.makeWASocket({...(version?{version}:{}),auth:auth.state,logger,browser:['DOM Bridge','Desktop','1.0'],syncFullHistory:false,shouldSyncHistoryMessage:()=>false,markOnlineOnConnect:false,generateHighQualityLinkPreview:false});
   const mine=sock;mine.ev.on('creds.update',auth.saveCreds);
@@ -17,22 +21,24 @@ export function createSession({B,writeQR,wipeAuth,removeQR,Q,db,me,version,diag,
    if(u.connection==='open'){const num=String(mine.user?.id||'').split(':')[0].split('@')[0];
     // Fail closed: identity absent, or not the configured owner (9th-digit rule for BR accounts only).
     if(!num||!/^\d{8,15}$/.test(num)||!sameAccount(num,me)){diag('identidade',{code:num?'divergente':'ausente',kind:'allowlist',action:'stop-wipe',hint:'conta pareada não é a do titular'});try{await mine.logout()}catch{}wipeAuth();return stop('allowlist')}
-    selfJid=num+'@s.whatsapp.net';selfLid=String(mine.user?.lid||'').split(':')[0].split('@')[0]||null;attempt=0;restarts=0;removeQR();diag('conectado');log('conectado como',mask('+'+num))}
-   if(u.connection==='close'){const err=u.lastDisconnect?.error,cls=classify(err?.output?.statusCode,err?.code||err?.cause?.code);diag('desconexao',cls);
+    authed=mine;selfJid=num+'@s.whatsapp.net';selfLid=String(mine.user?.lid||'').split(':')[0].split('@')[0]||null;attempt=0;restarts=0;removeQR();diag('conectado');log('conectado como',mask('+'+num))}
+   if(u.connection==='close'){const err=u.lastDisconnect?.error,cls=classify(err?.output?.statusCode,err?.code||err?.cause?.code);forget();removeQR();diag('desconexao',cls);
     if(cls.action==='stop-wipe'){wipeAuth();return stop(cls.hint)}
     if(cls.action==='stop')return stop(cls.hint);
-    if(cls.action==='restart'&&restarts<2){restarts++;return setTimer(()=>connect(attempt),500)}
+    if(cls.action==='restart'&&restarts<2){restarts++;return later(()=>connect(attempt),500)}
     if(attempt>=4)return stop('falhas seguidas ('+cls.kind+'): veja .cache/bridge-diag.json');
-    const wait=Math.min(60e3,2e3*2**attempt);log('reconectando em',wait/1000,'s');setTimer(()=>connect(attempt+1),wait)}
+    const wait=Math.min(60e3,2e3*2**attempt);log('reconectando em',wait/1000,'s');later(()=>connect(attempt+1),wait)}
   });
   // 'notify' = new message; 'append' is accepted too (own messages from the phone may arrive that way), but validate()
   // refuses anything older than the bridge start, so no history is ever queued.
-  mine.ev.on('messages.upsert',({messages,type})=>{if(stopped||mine!==sock||(type!=='notify'&&type!=='append'))return;const sent=Q.sentIds(db);
+  mine.ev.on('messages.upsert',({messages,type})=>{if(stopped||mine!==sock||authed!==mine||(type!=='notify'&&type!=='append'))return;const sent=Q.sentIds(db);
    for(const m of messages||[]){const v=validate(m,{owner:me,sentIds:sent,allow,selfLid,since,now:now()});
     if(v.ok){if(Q.enqueue(db,v.msg))log('mensagem na fila',v.msg.id)}else if(m?.key?.fromMe)Q.reject(db,v.reason)}});
  }
  // Delivery tick: answers go to the AUTHENTICATED self chat only.
- async function deliver(){if(stopped||!sock?.user||!selfJid)return 0;let n=0;
-  for(const o of Q.outbox(db)){try{const r=await sock.sendMessage(selfJid,{text:reply(o.agent,o.answer)});Q.delivered(db,o.id,r?.key?.id||('x'+now()));n++;log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}return n}
+ // Single-flight; stops mid-batch if the session closes. Delivery is at-least-once at best: a crash between send and
+ // record can repeat or lose one answer (no exactly-once claim).
+ async function deliver(){if(stopped||delivering||!authed||authed!==sock||!selfJid)return 0;delivering=true;let n=0;const s0=authed,to=selfJid;
+  try{for(const o of Q.outbox(db)){if(stopped||authed!==s0)break;try{const r=await s0.sendMessage(to,{text:reply(o.agent,o.answer)});Q.delivered(db,o.id,r?.key?.id||('x'+now()));n++;log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}}finally{delivering=false}return n}
  return {connect,deliver,stop,state:st};
 }

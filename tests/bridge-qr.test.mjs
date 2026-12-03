@@ -14,4 +14,11 @@ assert.ok(!/\d{10,}|data:image|https?:/.test(PAGE),'no embedded QR data, number 
 // the parent opens only the fixed local page, without a shell; the isolated child still has no child_process
 {const src=readFileSync('tools/bridge/bridge.mjs','utf8');assert.match(src,/spawn\('explorer\.exe',\[QRHTML/);assert.ok(!/shell:\s*true|cmd(\.exe)?['"],\s*\[['"]\/c/.test(src),'no shell');
  const child=src.slice(src.indexOf("cmd==='--run-child'"));assert.ok(!/explorer\.exe|qr-view/.test(child),'the child never opens anything');}
+// single-instance lock (7368164796): live PID refuses, dead PID is taken over, a read failure never grants the lock
+{const {acquireLock}=await import('../tools/bridge/core.mjs');const mk=(content,alivePids)=>{let file=content;return {fs:{create:v=>{if(file!==null){const e=new Error();e.code='EEXIST';throw e}file=v},read:()=>file,remove:()=>{file=null}},alive:p=>alivePids.includes(p),get file(){return file}}};
+ let x=mk(null,[]);assert.deepEqual(acquireLock({...x.fs,pid:10,alive:x.alive}),{ok:true});assert.equal(x.file,'10');
+ x=mk('20',[20]);const r=acquireLock({...x.fs,pid:10,alive:x.alive});assert.equal(r.ok,false);assert.match(r.reason,/já está rodando/);assert.equal(x.file,'20');
+ x=mk('30',[]);assert.equal(acquireLock({...x.fs,pid:10,alive:x.alive}).ok,true,'stale lock taken over');assert.equal(x.file,'10');
+ assert.equal(acquireLock({create:()=>{const e=new Error();e.code='EACCES';throw e},read:()=>'',remove:()=>{},pid:1,alive:()=>false}).ok,false);
+ const src=readFileSync('tools/bridge/bridge.mjs','utf8');assert.ok(src.includes("acquireLock(")&&src.includes("rmSync(LOCK"));}
 console.log('bridge-qr ok');

@@ -25,7 +25,11 @@ export function validate(m,{owner,sentIds=new Set(),allow=()=>true,now=Date.now(
   if(sentIds.has(key.id))return {ok:false,reason:'resposta da própria ponte'};
   const jid=String(key.remoteJid||'');if(jid.endsWith('@g.us')||jid.endsWith('@broadcast')||jid.endsWith('@newsletter'))return {ok:false,reason:'grupo, lista ou canal'};
   const lidUser=jid.endsWith('@lid')?jid.split('@')[0].split(':')[0]:null;
-  const self=key.fromMe===true&&((!lidUser&&sameAccount(jid.split('@')[0],owner))||sameAccount(String(key.remoteJidAlt||key.senderPn||'').split('@')[0],owner)||(!!lidUser&&!!selfLid&&lidUser===String(selfLid)));
+  // The DESTINATION must be the owner's own chat (7368164796): remoteJid is the owner's PN, or the owner's LID, or a LID
+  // whose chat alias (remoteJidAlt) is the owner's PN. senderPn only says who wrote it (always me when fromMe), so it is
+  // never proof of self-chat: a fromMe message in someone else's chat is refused.
+  const pn=jid.endsWith('@s.whatsapp.net')?jid.split('@')[0].split(':')[0]:null,alt=String(key.remoteJidAlt||'');
+  const self=key.fromMe===true&&((!!pn&&sameAccount(pn,owner))||(!!lidUser&&((!!selfLid&&lidUser===String(selfLid))||(alt.endsWith('@s.whatsapp.net')&&sameAccount(alt.split('@')[0].split(':')[0],owner)))));
   if(!self)return {ok:false,reason:'remetente fora da allowlist'};
   const ts0=Number(m.messageTimestamp?.toString?.()??m.messageTimestamp);
   if(!Number.isInteger(ts0)||ts0<=1.5e9||ts0>Math.floor(now/1000)+300)return {ok:false,reason:'horário ausente ou inválido'};
@@ -79,4 +83,12 @@ export const diagEntry=(phase,cls,at=new Date().toISOString())=>({at:typeof at==
 export function sameAccount(a,b){
  const x=String(a||'').replace(/\D/g,''),y=String(b||'').replace(/\D/g,'');if(!x||!y)return false;if(x===y)return true;
  const drop9=d=>d.length===13&&d.startsWith('55')&&d[4]==='9'?d.slice(0,4)+d.slice(5):d;return x.startsWith('55')&&y.startsWith('55')&&drop9(x)===drop9(y);
+}
+// Single-instance lock (7368164796): exclusive create of .cache/bridge.lock holding the PID. A lock whose PID is no longer
+// alive (crash) is taken over; a live one refuses the second instance. All I/O injected for tests.
+export function acquireLock({create,read,remove,pid,alive}){
+ for(let i=0;i<2;i++){try{create(String(pid));return {ok:true}}catch(e){if(e?.code!=='EEXIST')return {ok:false,reason:'lock inacessível'}}
+  const other=Number(String(read()||'').trim());if(Number.isInteger(other)&&other>0&&other!==pid&&alive(other))return {ok:false,reason:'outra ponte já está rodando (PID '+other+')'};
+  try{remove()}catch{return {ok:false,reason:'lock inacessível'}}}
+ return {ok:false,reason:'lock disputado'};
 }

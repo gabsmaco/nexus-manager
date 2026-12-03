@@ -20,8 +20,24 @@
 - **Administrador:** `--run` **recusa terminal de administrador**.
 - **Aviso experimental:** o aviso do `--allow-net` foi silenciado. O isolamento continua igual.
 
-## Estado e gate de pareamento (ciclo 65): fonte única
-**Estado: pareamento BLOQUEADO pelo gate pré-pareamento (7367463740).** Não peço `--run` ao titular enquanto o gate não for liberado em auditoria. O titular não precisa executar nada agora.
+## Estado e gate de pareamento (ciclo 68): fonte única
+**Estado: pareamento BLOQUEADO até a auditoria do gate liberar o HEAD do ciclo 68.** Não peço `--run` ao titular antes disso. O titular não precisa executar nada agora.
+
+**Duas etapas separadas (7368086970, 7368164796):**
+1. **Pareamento local, sem canal GitHub:** `--run` (sem `--channel`). Prova só que o aparelho pareia, a identidade confere e uma mensagem de teste entra na fila e recebe resposta manual (`--reply`). **Não depende do token estreito.**
+2. **Integração ponta a ponta com o canal (issue #2):** `--run --channel`. Depende do token estreito (ação abaixo) e da verificação de escopo. Só esta etapa prova o fluxo WhatsApp → GitHub → ChatGPT/Claude → WhatsApp.
+
+Nenhuma das duas é dada como funcionando antes de um teste real com evidência sanitizada.
+
+**Ciclo 68 (ajustes da auditoria 7368164796):**
+- identidade por geração de socket: nada entra nem sai antes do `open` validado ou depois de um `close`; a identidade é limpa ao fechar ou trocar de socket;
+- o destino precisa ser o chat do próprio titular (`remoteJid` = número ou LID do titular, ou LID cujo alias é o titular); `senderPn` sozinho não prova nada, então `fromMe` em conversa alheia é recusado;
+- reconexão, entrega e sincronização em voo único; trava de instância única (`.cache/bridge.lock`, assumida se o PID anterior morreu);
+- QR obsoleto removido ao desconectar; a janela única do QR avisa quando ele expira e mostra o novo;
+- entrega sem garantia de exactly-once: uma queda entre o envio e o registro pode repetir ou perder uma resposta (não é exactly-once);
+- o canal confere o escopo do token antes de sincronizar: sem escopos clássicos e alcançando **só** este repositório; senão, o canal fica desligado.
+
+**Ação única do titular para a etapa 2 (opcional, quando quiser):** no GitHub, Settings → Developer settings → Fine-grained tokens → Generate new token; *Repository access*: **Only select repositories** → `gabsmaco/nexus-manager`; *Permissions*: **Issues: Read and write** (nada mais); validade curta. Depois, no PC: `node tools/bridge/bridge.mjs --set-channel-token` e cole o token **só nesse terminal** (sem eco). Nunca envie o token por chat, PR ou WhatsApp.
 
 | Item do gate | Situação |
 |---|---|
@@ -54,7 +70,7 @@ Estado em 2026-12-03:
 
 1. `node tools/bridge/bridge.mjs --set-owner`: digite o número; ele **não aparece na tela** e fica cifrado com DPAPI em `.cache\bridge-owner.dpapi`, com acesso só do seu usuário. Se você já criou `.cache\bridge.env`, use `--migrate-owner`.
 2. `node tools/bridge/bridge.mjs --selftest`: confere as versões e a API do Baileys, gera um QR de teste e testa a fila, **sem conectar**.
-3. `node tools/bridge/bridge.mjs --run`: a ponte roda num **processo isolado** pelo Permission Model do Node. Ela lê só `tools\bridge` e `.cache`, escreve só em `.cache`, e não pode abrir outros programas nem workers. Abra `.cache\bridge-qr.png` e escaneie em WhatsApp → Aparelhos conectados → Conectar um aparelho.
+3. `node tools/bridge/bridge.mjs --run`: o QR abre sozinho numa janela local (`.cachebridge-qr.html`), que se atualiza quando expira e some ao conectar. a ponte roda num **processo isolado** pelo Permission Model do Node. Ela lê só `tools\bridge` e `.cache`, escreve só em `.cache`, e não pode abrir outros programas nem workers. Abra `.cache\bridge-qr.png` e escaneie em WhatsApp → Aparelhos conectados → Conectar um aparelho.
 4. No chat "Mensagem para você": `@claude teste do piloto`. Em outro terminal:
    - `node tools/bridge/bridge.mjs --list`;
    - `node tools/bridge/bridge.mjs --reply <id> "recebido"`.

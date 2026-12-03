@@ -9,7 +9,7 @@
 // stdin. No inbound port is ever opened; TLS verification is never disabled. Kill switch: .cache/bridge.kill.
 import {readFileSync,existsSync,writeFileSync,rmSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {normalizeE164,mask,validate,rateLimiter,assignable,reply,isolationArgs,classify,diagEntry,sameAccount} from './core.mjs';
+import {normalizeE164,mask,validate,rateLimiter,assignable,reply,isolationArgs,classify,diagEntry,sameAccount,acquireLock} from './core.mjs';
 import * as Q from './queue.mjs';
 import {saveOwner,loadOwner,migratePlain,restrictToUser,supported,saveSecret,loadSecret} from './secret.mjs';
 import {spawn,execFileSync} from 'node:child_process';
@@ -60,6 +60,8 @@ else if(cmd==='--run'){
  if(process.platform==='win32'){let high=false;try{high=/S-1-16-12288|S-1-16-16384/.test(execFileSync('whoami',['/groups'],{encoding:'utf8',windowsHide:true}))}catch{}
   if(high){console.error('Recusado: terminal com privilégios de administrador. Abra um terminal comum (sem "Executar como administrador") e rode de novo.');process.exit(3)}}
  const me=owner();if(!me){console.error('Configure o número com --set-owner (não envie por chat).');process.exit(2)}
+ const LOCK=C+'bridge.lock',lk=acquireLock({create:v=>writeFileSync(LOCK,v,{flag:'wx'}),read:()=>{try{return readFileSync(LOCK,'utf8')}catch{return ''}},remove:()=>rmSync(LOCK,{force:true}),pid:process.pid,alive:p=>{try{process.kill(p,0);return true}catch(e){return e.code==='EPERM'}}});
+ if(!lk.ok){console.error('Recusado: '+lk.reason+'.');process.exit(3)}
  rmSync(C+'bridge-diag.json',{force:true});mkdirSync(AUTH,{recursive:true});for(const p of [AUTH,C+'bridge.sqlite'])restrictToUser(p);
  const R=ROOT.replace(/[\\/]$/,'');
  const child=spawn(process.execPath,['--disable-warning=ExperimentalWarning',...isolationArgs(R),fileURLToPath(import.meta.url),'--run-child'],{stdio:['pipe','inherit','inherit']});
@@ -70,13 +72,15 @@ else if(cmd==='--run'){
   open:()=>{const c=spawn('explorer.exe',[QRHTML.replace(/\//g,'\\')],{stdio:'ignore',detached:true,windowsHide:false});c.on('error',()=>log('não consegui abrir o QR: abra .cache/bridge-qr.png manualmente'));c.unref()},
   remove:()=>{rmSync(QRPNG,{force:true});rmSync(QRHTML,{force:true})}});
  const qrTimer=setInterval(()=>qr.tick(),1000);
- const finish=c=>{clearInterval(syncTimer);clearInterval(qrTimer);qr.cleanup();process.exit(c??0)};
+ const finish=c=>{clearInterval(syncTimer);clearInterval(qrTimer);qr.cleanup();rmSync(LOCK,{force:true});process.exit(c??0)};
  child.on('exit',finish);process.on('SIGINT',()=>{child.kill('SIGINT');setTimeout(()=>finish(0),1500)});
  // --channel: the (non-isolated) parent syncs the queue with issue #2 every 2 minutes, ONLY with the narrow token saved by
  // --set-channel-token (DPAPI). The broad Git credential is never used for the channel. Failures log a short status only.
  if(arg.includes('--channel')){const S=await import('./channel-sync.mjs');
-  const pass=async()=>{try{const token=loadSecret(CHAN);if(!token)return log('canal: sem token estreito (use --set-channel-token); canal desligado');
-   const r=await S.sync({Q,db,api:S.githubApi(token),kind:S.tokenKind(token)});if(r.postados||r.retidos||Object.keys(r.aplicados).length)log('canal:',JSON.stringify(r))}catch(e){log('canal: falha',String(e.message).slice(0,60))}};
+  let busy=false,scope=null;// single-flight; scope verified once per run, fail closed
+  const pass=async()=>{if(busy)return;busy=true;try{const token=loadSecret(CHAN);if(!token)return log('canal: sem token estreito (use --set-channel-token); canal desligado');
+   const api=S.githubApi(token);if(!scope){scope=await S.verifyScope(api);log(scope.ok?'canal: escopo do token verificado (só este repositório)':'canal desligado: '+scope.reason)}if(!scope.ok)return;
+   const r=await S.sync({Q,db,api,kind:S.tokenKind(token)});if(r.postados||r.retidos||Object.keys(r.aplicados).length)log('canal:',JSON.stringify(r))}catch(e){log('canal: falha',String(e.message).slice(0,60))}finally{busy=false}};
   setTimeout(pass,15000);syncTimer=setInterval(pass,120000)}
 }
 else if(cmd==='--run-child'){

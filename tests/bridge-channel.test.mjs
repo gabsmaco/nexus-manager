@@ -96,3 +96,7 @@ else{const root=resolve('.').replace(/\\/g,'/'),cache=root+'/.cache';mkdirSync(c
  assert.ok(!/createServer|\.listen\(/.test(src),'no inbound listener');assert.ok(!/rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0/.test(src),'TLS verification never disabled');
  assert.ok(!/log\([^)]*\bme\b(?!\.)/.test(src.replace(/mask\([^)]*\)/g,'')),'raw owner number never logged');}
 console.log('bridge-channel ok');
+// token scope check (7368164796): prefix is not proof; classic scopes or more than one repository disable the channel
+{const {verifyScope,REPO:RP}=await import('../tools/bridge/channel-sync.mjs');const api=(scopes,repos,fail)=>({reach:async()=>{if(fail)throw new Error('GitHub 401');return {scopes,repos}}});
+ const ok=(await verifyScope(api(null,[RP]))).ok,cls=await verifyScope(api('repo, workflow',[RP])),many=await verifyScope(api(null,[RP,'x/y'])),err=await verifyScope(api(null,[],true));
+ if(!ok||cls.ok||many.ok||err.ok||!/amplo/.test(cls.reason)||!/2 repositório/.test(many.reason))throw new Error('verifyScope');console.log('bridge-channel scope ok')}

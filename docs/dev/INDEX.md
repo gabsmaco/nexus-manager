@@ -1,4 +1,4 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 34f1ba5)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 114c8e5)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
@@ -102,12 +102,12 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 ## Ferramentas
 - `tools/audit-catalog.mjs` (8 KB): Catalogue audit (CHATGPT-REVIEW 7362840088, P1 step 2). Offline, read-only: never changes data.
   - símbolos: `TIER1_LEAGUES`, `audit`, `load`, `staffAudit`
-- `tools/bridge/bridge.mjs` (12 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
+- `tools/bridge/bridge.mjs` (13 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
   - símbolos: `owner`
-- `tools/bridge/channel-sync.mjs` (6 KB): Sync between the bridge queue and the private channel (issue #2). CHATGPT-REVIEW 7366223573, 7367351594, 7367369448,
-  - símbolos: `ISSUE`, `auditWindow`, `githubApi`, `looksSecret`, `plan`, `redact`, `sync`, `tokenKind`
-- `tools/bridge/core.mjs` (8 KB): WhatsApp pilot: defensive core (CHATGPT-REVIEW 7365659811). Pure functions, no network, no I/O.
-  - símbolos: `BOT_TAG`, `LIMITS`, `PHASES`, `assignable`, `classify`, `diagEntry`, `isolationArgs`, `mask`, `normalizeE164`, `rateLimiter`, `reply`, `sameAccount`, `textOf`, `urls`, `validate`
+- `tools/bridge/channel-sync.mjs` (7 KB): Sync between the bridge queue and the private channel (issue #2). CHATGPT-REVIEW 7366223573, 7367351594, 7367369448,
+  - símbolos: `ISSUE`, `auditWindow`, `githubApi`, `looksSecret`, `plan`, `redact`, `sync`, `tokenKind`, `verifyScope`
+- `tools/bridge/core.mjs` (10 KB): WhatsApp pilot: defensive core (CHATGPT-REVIEW 7365659811). Pure functions, no network, no I/O.
+  - símbolos: `BOT_TAG`, `LIMITS`, `PHASES`, `acquireLock`, `assignable`, `classify`, `diagEntry`, `isolationArgs`, `mask`, `normalizeE164`, `rateLimiter`, `reply`, `sameAccount`, `textOf`, `urls`, `validate`
 - `tools/bridge/probe-isolation.mjs` (1 KB): Isolation probe (own code only, no third-party package): run with the bridge's isolationArgs, it reports what the
 - `tools/bridge/protocol.mjs` (2 KB): DOM Bridge channel protocol (issue #2, CHATGPT-REVIEW 7366223573). One header line per comment:
   - símbolos: `apply`, `format`, `parse`
@@ -117,7 +117,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `LEASE_MS`, `answer`, `delivered`, `enqueue`, `failedTry`, `lease`, `open`, `outbox`, `pending`, `prune`, `reject`, `sentIds`
 - `tools/bridge/secret.mjs` (4 KB): Owner number at rest (CHATGPT-REVIEW 7366292989): Windows DPAPI, CurrentUser scope, through the built-in
   - símbolos: `loadOwner`, `loadSecret`, `migratePlain`, `restrictToUser`, `saveOwner`, `saveSecret`, `supported`
-- `tools/bridge/session.mjs` (4 KB): WhatsApp session logic of the isolated bridge child, extracted so it can be tested with a fake Baileys socket
+- `tools/bridge/session.mjs` (5 KB): WhatsApp session logic of the isolated bridge child, extracted so it can be tested with a fake Baileys socket
   - símbolos: `createSession`
 - `tools/cycle-report.mjs` (4 KB): Light AWR/ASH-style cycle report (CHATGPT-REVIEW 7366044296), every 3 cycles:
   - símbolos: `cycles`, `deliveries`, `render`, `tests`
@@ -127,6 +127,8 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `next`, `setState`, `validate`
 - `tools/heartbeat.mjs` (1 KB): Heartbeat for the development cycle (CHATGPT-REVIEW 7365444248): writes .cache/heartbeat.json, read by the monitor.
   - símbolos: `STATES`, `beat`
+- `tools/ip-inventory.mjs` (5 KB): IP / provenance inventory of what the build publishes (CHATGPT-REVIEW 7367775701). Read-only, deterministic:
+  - símbolos: `hosts`, `manifest`, `render`
 - `tools/mem-guard.mjs` (3 KB): Memory guard for the development machine (12 GB RAM; the Live Demo was once killed by memory pressure).
   - símbolos: `DEFAULT_MIN_GB`, `check`, `memStatus`, `pagingRate`, `waitForMargin`
 - `tools/monitor/server.mjs` (6 KB): DOM Development Monitor (CHATGPT-REVIEW 7365444248): read-only status of the development cycle, separate from the game.
@@ -158,8 +160,8 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `NEXUS_DATA`
 - `tests/bench/ui-perf.mjs` (6 KB): UI performance benchmark (manual): node tests/bench/ui-perf.mjs [runs=3] [page=home] [label]
 - `tests/bridge-channel.test.mjs` (12 KB): DOM Bridge: channel protocol (issue #2) with a simulated end-to-end flow, DPAPI owner store and process isolation.
-- `tests/bridge-qr.test.mjs` (2 KB): Automatic QR opening with a fictitious QR and a simulated opener: one window per run, nothing before the QR exists,
-- `tests/bridge-session.test.mjs` (6 KB): Bridge session with a FAKE Baileys socket: the reconnect-without-QR case (405), restart after QR (515), bounded
+- `tests/bridge-qr.test.mjs` (3 KB): Automatic QR opening with a fictitious QR and a simulated opener: one window per run, nothing before the QR exists,
+- `tests/bridge-session.test.mjs` (9 KB): Bridge session with a FAKE Baileys socket: the reconnect-without-QR case (405), restart after QR (515), bounded
 - `tests/bridge.test.mjs` (8 KB): WhatsApp pilot defensive core and queue, with simulated malicious messages. No network, no WhatsApp, no real number.
 - `tests/browser/smoke.mjs` (3 KB): Browser smoke test (optional, not in CI yet). Usage:
 - `tests/catalog-audit.test.mjs` (2 KB): Catalogue audit invariants (P1 step 2): zero integrity errors in the shipped catalogue, tier derived from documented
@@ -180,6 +182,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `NEXUS_DATA`
 - `tests/inbox.test.mjs` (5 KB): NEXUS Inbox phase 1: messages from real career events, stable ids, no duplicates after reloads,
   - símbolos: `NEXUS_DATA`
+- `tests/ip-inventory.test.mjs` (1 KB): IP inventory generator: manifest parsing, external hosts per published file, and the required warnings.
 - `tests/league-base.test.mjs` (6 KB): League participation (P1 competitive integrity): reproduces Juventus Gaming White inside the CBLOL with the old
   - símbolos: `NEXUS_DATA`
 - `tests/leaguepedia.test.mjs` (1 KB)

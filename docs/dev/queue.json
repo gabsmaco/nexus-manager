@@ -200,10 +200,11 @@
    "title": "Pacote de continuidade docs/handoff (7367434558): retomada, arquitetura, decisões, protocolo WPP, janela de auditoria, backup git bundle testado",
    "prio": 2,
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "accept": "README de retomada; restauração de git bundle testada fora do repo; nada de .cache, credenciais, telefone ou conversas",
-   "rollback": "reverter"
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T04:54:27.765Z"
   },
   {
    "id": "gate-visual",
@@ -224,10 +225,11 @@
    "deps": [
     "handoff"
    ],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "accept": "documento de hipóteses e métricas; nada publicado",
-   "rollback": "reverter"
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T04:54:39.672Z"
   },
   {
    "id": "wpp-qr-auto",

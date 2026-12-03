@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Alterado
+- **Desenvolvimento:** inventário de PI gerado, pacote de continuidade (handoff) e backup validado.
 - **Desenvolvimento:** o QR de pareamento abre sozinho numa janela local; playbook privado de propriedade intelectual.
 - **Desenvolvimento:** leitura completa das revisões do PR (paginação e cursor); a ponte WhatsApp ganhou o gate pré-pareamento: códigos fechados no diagnóstico, identidade por ID no canal, token estreito, segredos retidos e horário estrito.
 - **Desenvolvimento:** a ponte WhatsApp aceita o chat "Mensagem para você" identificado por LID e ignora mensagens anteriores ao início da ponte.

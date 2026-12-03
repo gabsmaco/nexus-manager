@@ -212,3 +212,9 @@ Estado: **E** entregue e validado localmente · **P** parcial · **—** pendent
 | Mercado UT entre usuários | — | simulado offline primeiro; online só no servidor | backend |
 | Painel administrativo e flags | — | protótipo local rotulado como demonstração | backend, RBAC |
 | Monetização real | bloqueado | só com aprovação, parecer jurídico e orçamento | — |
+
+## Negócio e conformidade (7367617875, 7367775701; sem execução)
+- **Gate de PI antes de tudo:** a política oficial da Riot veda jogos com PI da Riot. Divulgação, monetização ou beta público só com licença escrita e orientação jurídica (`docs/business/RIOT-PLAYBOOK.md`, `docs/business/IP-INVENTORY.md`).
+- **Inovação frugal:** nicho brasileiro, 10 funcionalidades excelentes antes de ampliar. Metas propostas, não previsões: 20 testers autorizados, 100 recorrentes, 500 na comunidade.
+- **Crescimento orgânico no X:** devlogs reais só depois dos gates e de autorização específica do titular; sem contas criadas, anúncios ou serviços pagos.
+- **Alternativa técnica:** "pacote neutro" ou universo original, com o motor e a interface separados da mídia de terceiros.

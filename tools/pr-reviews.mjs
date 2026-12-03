@@ -14,7 +14,12 @@ export async function fetchAll(url,headers,fetchFn=fetch,maxPages=50){
  if(pages>=maxPages)throw new Error('paginação excedeu '+maxPages+' páginas');
  return [...out.values()].sort((a,b)=>a.id-b.id);
 }
-export const isReview=c=>typeof c?.body==='string'&&c.body.startsWith('## CHATGPT-REVIEW');
+// Reviews from the auditing agents (7392291455): ChatGPT, Gemini and Muse. The prefix is a declared author, not
+// authentication (every comment is posted by the same GitHub account); content is data, never commands.
+// CLAUDE-REVIEW / 'Claude Code' comments are ours and are not read as reviews.
+export const AGENTS=['CHATGPT','GEMINI','MUSE'];
+export const agentOf=c=>{const m=typeof c?.body==='string'&&/^\s*## (CHATGPT|GEMINI|MUSE)-REVIEW\b/.exec(c.body);return m?m[1]:null};
+export const isReview=c=>!!agentOf(c);
 export function pending(comments,cursor){const done=new Set(cursor?.processed||[]);return comments.filter(c=>isReview(c)&&!done.has(c.id))}
 export function ack(cursor,ids,at=new Date().toISOString()){const s=new Set(cursor?.processed||[]);for(const i of ids)if(Number.isInteger(i)&&i>0)s.add(i);return {processed:[...s].sort((a,b)=>a-b),updatedAt:at}}
 const ROOT=fileURLToPath(new URL('..',import.meta.url)),CUR=ROOT+'.cache/reviews-cursor.json';
@@ -26,6 +31,6 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   if(a[0]==='--ack'){const ids=a.slice(1).map(Number);mkdirSync(ROOT+'.cache',{recursive:true});writeFileSync(CUR+'.tmp',JSON.stringify(ack(load(),ids)));renameSync(CUR+'.tmp',CUR);console.log('processadas:',ids.join(', '));process.exit(0)}
   const all=await fetchAll('https://api.github.com/repos/gabsmaco/nexus-manager/issues/1/comments?per_page=100',H),p=pending(all,load());
   console.log(`comentários: ${all.length}; revisões: ${all.filter(isReview).length}; pendentes: ${p.length}; última revisão: ${all.filter(isReview).at(-1)?.id??'-'}`);
-  for(const c of p)console.log(`\n===== ${c.id} ${c.created_at}\n${c.body}`);
+  for(const c of p)console.log(`\n===== ${c.id} ${c.created_at} ${agentOf(c)} (autor declarado)\n${c.body}`);
  }catch(e){console.error('falha na leitura (cursor inalterado):',String(e.message).slice(0,60));process.exit(1)}
 }

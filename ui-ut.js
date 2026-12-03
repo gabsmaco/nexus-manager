@@ -58,12 +58,22 @@
   const body=lastPack.length&&shown===lastPack[0].uid&&tab!=='closed-pack'?opening():tab==='squad'?squad():tab==='collection'?collection():lobby();
   return `<div class="ut-v4"><nav class="ut-tabs">${tabs.map(([k,l])=>`<button class="${tab===k&&!lastPack.length?'on':''}" data-a="utab" data-id="${k}">${l}</button>`).join('')}</nav>${body}</div>`;
  };
+ // Card sheet (UT instance): read-only, from the card and the player data; simulated values say so, missing ones stay blank.
+ function detail(uid){const c=lastPack.find(x=>x.uid===uid)||(s.cards||[]).find(x=>x.uid===uid);const m=document.getElementById('modal');if(!c||!m)return;
+  const p=P[c.id]||{},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE',st=p.stats,age=(()=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)?a:null}catch(e){return null}})();
+  const inSquad=Object.values(s.squad||{}).includes(uid),fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
+  m.innerHTML=`<div class="ut-sheet" role="document"><div class="row">${card(c)}<div class="ut-sheet-id"><h2>${h(p.name||c.id)}</h2><p>${h(role(c.role))} · ${RLABEL[rar]} · nota da carta <b>${c.rating}</b> <em class="muted">(simulada)</em></p>
+   <p>${h(p.team?team(p.team):'Sem clube nos dados')} · ${h(p.country||'País não informado')}${age!=null?' · '+age+' anos':''}</p><p>${inSquad?'No seu squad':'Fora do squad'}</p></div><span class="spacer"></span>${btn('Fechar','close')}</div>
+   ${st?`<h3>Desempenho real recente</h3><p class="ut-stats"><span>KDA ${fmt(st.kda,2)}</span><span>CS/min ${fmt(st.csm)}</span><span>Ouro/min ${fmt(st.gpm,0)}</span><span>Dano/min ${fmt(st.dpm,0)}</span><span>${st.games??'—'} jogos</span></p><small class="muted">Estatísticas reais (Leaguepedia, CC BY-SA). A nota da carta é uma simulação do jogo.</small>`:'<p class="muted">Sem estatísticas reais recentes nos dados.</p>'}</div>`;
+  if(!m.open)m.showModal();m.querySelector('[data-a="close"]')?.focus()}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
   if(a==='pack'&&page==='cards'){tab='lobby';return} // app handles the pack; the view then shows the opening
   if(!/^ut/.test(a))return;e.stopImmediatePropagation();
   if(a==='utab'){tab=id;lastPack.length=0;pick=tab==='squad'?pick:null}
   else if(a==='utclose'){lastPack.length=0}
-  else if(a==='utreveal'){revealed.add(id);b.classList.add('open');if(lastPack.every(c=>revealed.has(c.uid)))render();return}
+  else if(a==='utreveal'){if(revealed.has(id)){detail(id);return}// 7389329074: a revealed card opens its sheet; nothing is drawn, charged or changed
+   revealed.add(id);b.classList.add('open');b.setAttribute('aria-label','Ver ficha da carta');if(lastPack.every(c=>revealed.has(c.uid)))render();return}
+  else if(a==='utdetail'){detail(id);return}
   else if(a==='utrevealall'){for(const c of lastPack)revealed.add(c.uid)}
   else if(a==='utpick'){pick=id}
   else if(a==='utrole'){fRole=id}

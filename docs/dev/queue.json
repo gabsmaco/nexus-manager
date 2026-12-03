@@ -66,8 +66,7 @@
    "title": "Piloto V5 da DOM Arena (Complexo)",
    "prio": 4,
    "deps": [
-    "bridge-pareamento",
-    "wpp-canal-e2e"
+    "bridge-pareamento"
    ],
    "state": "pendente",
    "risk": "médio",
@@ -80,8 +79,7 @@
    "prio": 4,
    "deps": [
     "turbo-fila",
-    "bridge-pareamento",
-    "wpp-canal-e2e"
+    "bridge-pareamento"
    ],
    "state": "pendente",
    "risk": "baixo",
@@ -93,8 +91,7 @@
    "title": "Narrativas de aposentadoria (ficção rotulada)",
    "prio": 5,
    "deps": [
-    "bridge-pareamento",
-    "wpp-canal-e2e"
+    "bridge-pareamento"
    ],
    "state": "pendente",
    "risk": "baixo",
@@ -106,8 +103,7 @@
    "title": "Verificar possíveis duplicatas de staff (Shaquinn/ShaQuinn, lanterninho/Lanterninho) e ComaRoX",
    "prio": 6,
    "deps": [
-    "bridge-pareamento",
-    "wpp-canal-e2e"
+    "bridge-pareamento"
    ],
    "state": "pendente",
    "risk": "baixo",
@@ -144,8 +140,7 @@
    "prio": 4,
    "deps": [
     "peneiras",
-    "bridge-pareamento",
-    "wpp-canal-e2e"
+    "bridge-pareamento"
    ],
    "state": "pendente",
    "risk": "alto",
@@ -157,8 +152,7 @@
    "title": "Responsividade global: sem barra horizontal em 360–1920 px e zoom 125%, sem overflow-x:hidden global",
    "prio": 2,
    "deps": [
-    "bridge-pareamento",
-    "wpp-canal-e2e"
+    "bridge-pareamento"
    ],
    "state": "pendente",
    "risk": "médio",
@@ -170,8 +164,7 @@
    "title": "Redesign incremental dos módulos com o acervo docs/design/referencias (210 arquivos, local, fora do Git)",
    "prio": 3,
    "deps": [
-    "responsividade",
-    "wpp-canal-e2e"
+    "responsividade"
    ],
    "state": "pendente",
    "risk": "médio",
@@ -218,8 +211,7 @@
    "title": "Gate visual permanente (7367335257): cobertura de ícones, fotos, escudos, campeões e cartas por módulo",
    "prio": 3,
    "deps": [
-    "responsividade",
-    "wpp-canal-e2e"
+    "responsividade"
    ],
    "state": "pendente",
    "risk": "médio",
@@ -297,12 +289,83 @@
    "deps": [
     "bridge-pareamento"
    ],
-   "state": "bloqueado",
-   "blockedBy": "titular: criar token fine-grained (só este repo, Issues RW) e salvar com --set-channel-token",
+   "state": "feito",
    "risk": "médio",
    "accept": "pedido postado na issue #2, resposta aplicada e entregue no WhatsApp",
    "rollback": "--forget-channel-token",
-   "note": "ensaio offline ponta a ponta OK (bridge-e2e.test); falta o teste real com token estreito"
+   "note": "homologada em teste manual real (7381143939): pedido 3A47518A, resposta ChatGPT entregue 14:14 UTC",
+   "changedAt": "2026-12-03T14:35:13.526Z"
+  },
+  {
+   "id": "wpp-failover",
+   "title": "Failover rápido para o Claude (7381320637)",
+   "prio": 1,
+   "deps": [
+    "wpp-canal-e2e"
+   ],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "bridge/bridge-channel/bridge-e2e",
+   "rollback": "reverter 707e61c",
+   "changedAt": "2026-12-03T14:35:13.526Z"
+  },
+  {
+   "id": "wpp-fast",
+   "title": "DOM Bridge Fast (7381211340): sync ao enfileirar, polling 30s com pendência/120s ocioso, backoff/Retry-After, comandos locais /status /progresso /testes",
+   "prio": 2,
+   "deps": [
+    "wpp-canal-e2e"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "testes offline de cadência, backoff e comandos sem LLM; nenhuma chamada de modelo por polling",
+   "rollback": "reverter"
+  },
+  {
+   "id": "wpp-dba",
+   "title": "Fila DBA (7381242057): EXPLAIN/benchmark, índices compostos, lotes LIMIT, transações curtas, retry_at, cursor da issue, paginação completa",
+   "prio": 3,
+   "deps": [
+    "wpp-canal-e2e"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "benchmark antes/depois com dados fictícios; teste de dois processos",
+   "rollback": "reverter"
+  },
+  {
+   "id": "wpp-escopo-ttl",
+   "title": "Revalidação periódica do escopo aprovado (TTL) e ID estável do repo (7380486461)",
+   "prio": 2,
+   "deps": [
+    "wpp-canal-e2e"
+   ],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "teste: escopo aprovado reavaliado após TTL; ID 1478461178 conferido",
+   "rollback": "reverter"
+  },
+  {
+   "id": "wpp-visao",
+   "title": "Imagens do titular no chat próprio para o Claude (7380537292), opt-in, JPEG/PNG/WebP, limites, armazenamento temporário",
+   "prio": 4,
+   "deps": [
+    "wpp-canal-e2e"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "testes offline de tipo/tamanho/assinatura; nada enviado a terceiros",
+   "rollback": "reverter"
+  },
+  {
+   "id": "server-lite",
+   "title": "DOM Server Lite e Client Engine (7380607927, 7380631957): só planejamento no roadmap, local-first",
+   "prio": 7,
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "documento de arquitetura; nada instalado ou exposto",
+   "rollback": "n/a"
   }
  ]
 }

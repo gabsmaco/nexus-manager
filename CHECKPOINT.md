@@ -2,6 +2,19 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Estado atual consolidado (2026-12-03 14:35 UTC; os itens abaixo dele são histórico)
+- **WhatsApp:**
+  - **etapa 1** (pareamento local) e **etapa 2** (canal issue #2 ponta a ponta, teste manual real) estão **homologadas** (7368552659, 7381143939);
+  - sessão repareada às 13:48 UTC depois de "Bad MAC" pós-500;
+  - token fine-grained só deste repositório, com Issues RW;
+  - failover rápido para o Claude (707e61c) substitui a espera fixa de 65 min;
+  - avisos de marcos prontos e desligados (`--notify`, be182d7);
+  - automação horária e avisos **não** homologados.
+- **Fila WPP restante:** `wpp-fast`, `wpp-escopo-ttl`, `wpp-dba` e `wpp-visao`, intercalados com o jogo (7381365200).
+- **Jogo:** responsividade retomada. Há uma ferramenta de auditoria (82fa881), com 0 barras horizontais em 91 combinações; falta cobrir subpainéis. Depois vêm o redesign e a Arena V5.
+- **Gates:**
+  - **RELEASE-SECURITY e PI:** seguem bloqueando merge e divulgação;
+  - **decisões do titular pendentes:** origem dos retratos e escudos; acesso público à produção.
 - HEAD real: conferir com `git rev-parse HEAD` (o ciclo 39 termina no commit de documentação); árvore limpa.
 - **Monitor e ponte** (950b915):
   - DOM Development Monitor local, somente leitura (`node tools/monitor/server.mjs`, `docs/ops/MONITOR.md`). O painel iPhone/Tailscale foi **cancelado** pelo titular (7366731054): o WhatsApp é o canal móvel único. Na fila, o item está como `substituido`, sem remover componentes.

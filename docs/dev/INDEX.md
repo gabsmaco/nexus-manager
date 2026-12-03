@@ -1,4 +1,4 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit d72a013)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 13d8a89)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
@@ -100,8 +100,12 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `TIER1_LEAGUES`, `audit`, `load`, `staffAudit`
 - `tools/dev-index.mjs` (3 KB): Development index (CHATGPT-REVIEW 7364582356): one concise map of files and public symbols, so an agent can resume
   - símbolos: `describe`
+- `tools/heartbeat.mjs` (1 KB): Heartbeat for the development cycle (CHATGPT-REVIEW 7365444248): writes .cache/heartbeat.json, read by the monitor.
+  - símbolos: `STATES`, `beat`
 - `tools/mem-guard.mjs` (3 KB): Memory guard for the development machine (12 GB RAM; the Live Demo was once killed by memory pressure).
   - símbolos: `DEFAULT_MIN_GB`, `check`, `memStatus`, `pagingRate`, `waitForMargin`
+- `tools/monitor/server.mjs` (6 KB): DOM Development Monitor (CHATGPT-REVIEW 7365444248): read-only status of the development cycle, separate from the game.
+  - símbolos: `STALE_MS`, `createServer`, `freshness`, `loadToken`, `sanitize`, `status`, `tokenOk`
 - `tools/regress.mjs` (3 KB): Offline regression runner with a result cache (CHATGPT-REVIEW 7364582356: speed up the development cycle).
   - símbolos: `reusable`, `treeKey`
 - `tools/roster-sync-lib.mjs` (3 KB): Pure transforms for the CBLOL roster collector (tools/sync-rosters.mjs). No network, no file system: unit-tested
@@ -150,6 +154,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 - `tests/match-engine.test.mjs` (3 KB): Match engine behaviour: dragon soul and Elder, player styles from real stats, grades and MVP,
   - símbolos: `NEXUS_DATA`
 - `tests/mem-guard.test.mjs` (2 KB): mem-guard limits and pause/resume, with injected readers: no real memory exhaustion, no real waiting.
+- `tests/monitor.test.mjs` (3 KB): DOM Development Monitor: token required, read-only (non-GET refused), sanitised output, stale/no-data states,
 - `tests/ratings.test.mjs` (1 KB)
 - `tests/roster-sync.test.mjs` (4 KB): Roster collector transforms (no network): mapping, idempotent merge, batch cursor, serialisation, validation.
 - `tests/rosters.test.mjs` (3 KB): Roster base: schema validation, confirmed-only starting rosters, rumours kept out of the lineup.

@@ -10,6 +10,8 @@ Simulador próprio de gestão de equipes de League of Legends, em português (pt
 ## Comandos
 ```sh
 for t in tests/*.test.mjs; do node "$t" || break; done   # regressão offline, ~15 s
+node tools/regress.mjs [--cached]                        # mesma regressão, com tempos; --cached só reaproveita se nenhum código/dado mudou
+node tools/dev-index.mjs                                 # regenera docs/dev/INDEX.md (mapa de arquivos e símbolos para retomar)
 node build.mjs                                           # gera dist/ (o que a Vercel publica)
 live-demo.cmd                                            # Live Demo visível (Windows); ver live-demo/README.md
 node live-demo/run.mjs --ci                              # mesmo cenário, headless, sai com 1 se falhar

@@ -10,3 +10,4 @@ dist/
 live-demo/node_modules/
 live-demo/reports/
 live-demo/package-lock.json
+.cache/

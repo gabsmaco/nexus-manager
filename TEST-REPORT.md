@@ -35,6 +35,10 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-03 02:22: Academy no Elenco (6269076).
+  - Regressão 30/30 (novo `academy.test`).
+  - Live Demo `--ci` 28/28, 0 erros (novo passo com carreira T1 temporária e restauração do save).
+  - Capturas da seção em 1366 e 390 px; sem overflow.
 - 2026-12-03 02:11: organização das equipes (cae134b).
   - CI `teams-leaguepedia` (run 47017004637) com sucesso: 208 equipes encontradas, 54 não encontradas.
   - Regressão 29/29; Live Demo `--ci` 27/27, 0 erros.

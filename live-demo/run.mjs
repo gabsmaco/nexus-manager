@@ -225,6 +225,7 @@ async function complex(){
   if(!await page.locator('.cx-v4 .cx-h1').count())return false; // V4 frame around the pixel map
   const n=await page.evaluate(()=>document.querySelectorAll('.cx-b').length);
   if(n<6)return false;
+  if(await game(()=>window.DomComplex.version())===5&&await page.locator('#cxMap.v5 .cx-mk').count()<10)return false; // V5: floating markers on every building
   // At night the lighting overlay must not swallow clicks (the CI runner, on UTC, hit this at 18:00).
   const nightOk=await page.evaluate(()=>{window.__domHour=21;render();const e=document.querySelector('.cx-b[data-id="shop"] .cx-hit'),b=e.getBoundingClientRect(),top=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);delete window.__domHour;render();return !!top?.closest('.cx-b[data-id="shop"]')});
   if(!nightOk)return false;

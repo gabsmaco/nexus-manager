@@ -66,3 +66,14 @@
 .cx-v4 .cx-side .eyebrow{color:#19d3c5}.cx-v4 .cx-side h3{font:900 20px var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:.5px}
 .cx-v4 .cx-card{border-color:#ffffff14;background:#0d1426;border-radius:6px}.cx-v4 .cx-card:hover{border-color:#ffc94d77}
 @media (max-width:760px){.cx-v4 .cx-h1{font-size:40px}.cx-panel.cx-v4{padding:16px 14px}}
+/* V5 campus: floating markers, pills on hover/selection/zoom, rain. Lights and rain never take clicks. */
+.cx-map.v5{background:#0a1430}
+.cx-map.v5 .cx-mk-c{fill:#0a1230;stroke:#ffc94d;stroke-width:1.5}.cx-map.v5 .cx-mk-tip{fill:#ffc94d}
+.cx-map.v5 .cx-mk{transition:transform .15s}.cx-map.v5 .cx-lab:hover .cx-mk,.cx-map.v5 .cx-lab.on .cx-mk{filter:drop-shadow(0 0 4px #ffc94d)}
+.cx-map.v5 .cx-pill{opacity:0;pointer-events:none;transition:opacity .15s}
+.cx-map.v5 .cx-lab.big .cx-pill,.cx-map.v5 .cx-lab.on .cx-pill,.cx-map.v5 .cx-lab:hover .cx-pill,.cx-map.v5.zoomed .cx-pill{opacity:1}
+.cx-map.v5 .cx-pill rect{fill:#0a1230e6;stroke:#ffc94d88;stroke-width:1}.cx-map.v5 .cx-pill .t{font:800 9.5px system-ui;fill:#fff;letter-spacing:.4px;text-transform:uppercase}.cx-map.v5 .cx-pill .s{font:600 7px system-ui;fill:#ffd970}
+.cx-map.v5 .cx-lights,.cx-map.v5 .cx-rain,.cx-map.v5 .cx-shade,.cx-map.v5 .cx-traffic{pointer-events:none}
+.cx-rain{animation:cxRain 1.1s linear infinite}@keyframes cxRain{from{transform:translate(0,0)}to{transform:translate(-6px,24px)}}
+.cx-wrap.paused .cx-rain,.cx-wrap.still .cx-rain{animation-play-state:paused}.cx-wrap.still .cx-rain{display:none}
+@media (prefers-reduced-motion:reduce){.cx-rain{animation:none;display:none}}

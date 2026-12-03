@@ -35,7 +35,7 @@
  // key: building; go: existing screen; scene: interior kind; info: honest lines from the save.
  const B=[
   {key:'house',go:'roster',name:'Gaming House',x:4,y:4,w:18,h:12,c:C.green,scene:'desks',sub:d=>`${d.lineup}/5 titulares · ${d.roster} no elenco`,info:d=>[['Titulares',`${d.lineup}/5`],['Elenco',d.roster]],act:'Abrir elenco'},
-  {key:'coach',go:'staff',name:'Casa do treinador',x:25,y:6,w:10,h:9,c:C.brown,scene:'desks',sub:d=>d.staff?`${d.staff} na comissão`:'Comissão e simulação',info:d=>[['Comissão contratada',d.staff],['Treino',s.delegation?.areas?.training==='staff'?'Delegado':'Você decide']],act:'Comissão e simulação'},
+  {key:'coach',go:has('crew')?'crew':'staff',name:'Casa do treinador',x:25,y:6,w:10,h:9,c:C.brown,scene:'desks',sub:d=>d.staff?`${d.staff} na comissão`:'Comissão e simulação',info:d=>[['Comissão contratada',d.staff],['Treino',s.delegation?.areas?.training==='staff'?'Delegado':'Você decide']],act:has('crew')?'Comissão técnica':'Comissão e simulação'},
   {key:'analysis',go:'pickban',name:'Centro de análise',x:38,y:4,w:14,h:11,c:C.violet,scene:'screens',sub:()=>'Draft alternado e counters',info:()=>[['Ferramenta','Draft alternado com análise de counters']],act:'Abrir draft'},
   {key:'scrims',go:'pickban',name:'Sala de scrims',x:60,y:4,w:14,h:11,c:C.teal,scene:'screens',sub:()=>'Escalação, táticas e partida',info:d=>[['Próxima partida',d.arena]],act:'Preparar partida'},
   {key:'board',go:'sponsors',name:'Sede e diretoria',x:80,y:3,w:15,h:13,c:C.slate,scene:'desks',sub:d=>d.offers?`${d.offers} proposta(s) de patrocínio`:'Patrocínios e reputação',badge:d=>d.offers,info:d=>[['Propostas abertas',d.offers],['Contratos ativos',d.active],['Saldo',s.sandbox?'∞':fmt(d.money)]],act:'Patrocínios'},
@@ -128,6 +128,116 @@
    <defs><radialGradient id="cxLamp"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient></defs>
    ${ground(night)}${lot}${deco}${lamps}${blds}${people}${traffic()}${shade}<g class="cx-lights">${lights.join('')}</g>${labels}</svg>`;
  }
+ // ---------- V5 campus (CHATGPT-REVIEW 7362313670 / 7362336376): original esports island at night or day ----------
+ // Studied (local package, 2026-12-02): the night campus benchmark (organic island, central stadium, connected roads,
+ // varied roofs, lamp halos, rain, floating markers) and the Tencent club screen (floating building markers over a
+ // hub). Adapted, not copied: an octagonal esports arena with LED stage and team desks, gaming house, scrims, analysis,
+ // clinic, HQ, press, store, museum, fan plaza and a pier, all drawn here in SVG. Same buildings, data and actions as V4;
+ // V4 stays available as rollback with localStorage 'dom-campus-v4' = '1'.
+ const V5=(()=>{try{return localStorage.getItem('dom-campus-v4')!=='1'}catch(e){return true}})();
+ const CX=448,CY=282,IRX=424,IRY=252;
+ // Pixel rectangles of each building in V5 and which side its door faces (the nearest road).
+ const G5={analysis:{x:316,y:88,w:110,h:58,style:'dome'},scrims:{x:470,y:88,w:110,h:58,style:'glass'},
+  house:{x:128,y:176,w:152,h:86,style:'house'},board:{x:616,y:176,w:154,h:86,style:'tower'},
+  coach:{x:140,y:298,w:130,h:58,style:'gable',door:'top'},market:{x:616,y:298,w:124,h:58,style:'awning',door:'top'},
+  clinic:{x:200,y:370,w:86,h:56,style:'clinic',door:'top'},press:{x:610,y:370,w:86,h:56,style:'press',door:'top'},
+  shop:{x:316,y:424,w:110,h:50,style:'store',door:'top'},museum:{x:470,y:424,w:110,h:50,style:'museum',door:'top'},
+  office:{x:212,y:112,w:76,h:40,style:'gable'},arena:{x:338,y:196,w:220,h:170,style:'arena'}};
+ const geo=b=>V5&&G5[b.key]?G5[b.key]:{x:b.x*T,y:b.y*T,w:b.w*T,h:b.h*T};
+ const ROADS=['M300 160H596V400H300Z','M300 70H596L790 170V390L596 490H300L106 390V170Z','M448 70V160','M448 400V490','M106 280H300','M596 280H790','M448 490V552'];
+ const SEG=[[300,160,596,160],[596,160,596,400],[596,400,300,400],[300,400,300,160],[300,70,596,70],[596,70,790,170],[790,170,790,390],[790,390,596,490],[596,490,300,490],[300,490,106,390],[106,390,106,170],[106,170,300,70],[448,70,448,160],[448,400,448,490],[106,280,300,280],[596,280,790,280],[448,490,448,552]];
+ const segDist=(px,py,[x1,y1,x2,y2])=>{const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/l)):0;return Math.hypot(px-x1-t*dx,py-y1-t*dy)};
+ const onIsland=(x,y,m=1)=>((x-CX)/IRX)**2+((y-CY)/IRY)**2<=m;
+ const snap=v=>Math.round(v/8)*8;
+ function island(){const pts=[];for(let i=0;i<72;i++){const a=i/72*Math.PI*2,k=1+.03*Math.sin(5*a)+.02*Math.sin(11*a+1)+.01*Math.sin(23*a+2);pts.push([CX+Math.cos(a)*IRX*k,CY+Math.sin(a)*IRY*k])}
+  // stair-step the outline on the 8 px grid so the coast reads as pixel art
+  const step=[];pts.forEach(([x,y],i)=>{const [nx]=pts[(i+1)%pts.length];step.push([snap(x),snap(y)],[snap(nx),snap(y)])});return step.map(p=>p.join(',')).join(' ')}
+ const ISLAND=island();
+ const ICON={house:'M4 11l8-7 8 7M6 10v10h12V10',coach:'M12 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM5 21c.7-4 3.5-6.5 7-6.5s6.3 2.5 7 6.5',analysis:'M4 19V9M10 19V5M16 19v-7M22 19H2',scrims:'M3 6h18v11H3zM8 21h8M12 17v4',board:'M4 21V4h10v17M14 9h6v12M7 8h4M7 12h4M7 16h4',press:'M12 15a3 3 0 003-3V6a3 3 0 00-6 0v6a3 3 0 003 3zM6 11a6 6 0 0012 0M12 17v4',office:'M4 6h16v12H4zM4 7l8 6 8-6',clinic:'M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z',market:'M4 8h13l-3-3M20 16H7l3 3',shop:'M5 8h14l-1 12H6zM9 8a3 3 0 016 0',museum:'M8 4h8v5a4 4 0 01-8 0zM12 13v4M8 20h8',arena:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8z'};
+ function marker(b,x,y,badge){
+  return `<g class="cx-mk" transform="translate(${x} ${y})"><path d="M0 14l-5-6h10z" class="cx-mk-tip"/><circle r="11" class="cx-mk-c"/><g transform="translate(-7.2 -7.2) scale(.6)"><path d="${ICON[b.key]||ICON.house}" fill="none" stroke="#ffd970" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>${badge?`<g transform="translate(10 -9)"><circle r="7" fill="#ff3d8b"/><text y="3.5" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">${badge}</text></g>`:''}</g>`;
+ }
+ function windows5(x,y,w,h,night,lights,seed,col='#22404d'){let o='';for(let wy=y;wy+7<=y+h;wy+=11)for(let wx=x;wx+7<=x+w;wx+=11){o+=R(wx,wy,7,7,col)+R(wx,wy,7,2,'#7fb8cc55');if(night&&((wx*7+wy*3+seed)%5)>1)lights.push(R(wx,wy,7,7,'#ffd77a',' opacity=".9"'))}return o}
+ function building5(b,night,lights){
+  const g=G5[b.key],{x,y,w,h}=g,c=b.c;let o=R(x+6,y+h-2,w,8,'#0006');
+  const door=(dx,dy)=>{o+=R(dx-7,dy,14,12,'#2a2018')+R(dx-5,dy+2,10,10,night?'#ffd77a':'#5a4636');if(night)lights.push(`<circle cx="${dx}" cy="${dy+6}" r="16" fill="url(#cxLamp)"/>`)};
+  const dx=x+w/2,dTop=g.door==='top';
+  const sign=(sx,sy,sw)=>{o+=R(sx,sy,sw,6,'#0b1020')+R(sx+2,sy+2,sw-4,2,c[4]);if(night)lights.push(R(sx+2,sy+1,sw-4,4,c[4],' opacity=".85"'))};
+  switch(g.style){
+   case 'house':o+=R(x,y,w,h,c[2])+R(x,y,w,26,c[0])+R(x,y,w,4,'#ffffff30')+R(x+w-8,y+26,8,h-26,c[3]);for(let i=12;i<w-12;i+=22)o+=R(x+i,y+6,12,14,c[1]);
+    o+=R(x+10,y+48,w-20,4,'#ffffff40');o+=windows5(x+12,y+32,w-24,14,night,lights,3)+windows5(x+12,y+58,w-24,14,night,lights,5);sign(x+w/2-26,y+20,52);
+    o+=R(x+w-40,y+h-18,30,18,'#1a3a2a')+R(x+w-38,y+h-16,26,4,'#2f6f4f');break; // garden deck
+   case 'tower':o+=R(x+20,y-28,w-60,h+28,c[1])+R(x+24,y-24,w-68,h+20,'#2b4a66');for(let yy=y-22;yy<y+h-8;yy+=8)o+=R(x+24,yy,w-68,1,'#9fd3e866');if(night)lights.push(R(x+24,y-24,w-68,6,'#8ff0e3',' opacity=".55"'));
+    o+=R(x,y+30,w,h-30,c[2])+R(x,y+30,w,4,c[0])+windows5(x+8,y+40,w-16,h-56,night,lights,7);sign(x+w/2-30,y+32,60);break;
+   case 'glass':o+=R(x,y,w,h,'#1e3a4a')+R(x,y,w,5,c[0]);for(let xx=x+4;xx<x+w-4;xx+=10)o+=R(xx,y+8,8,h-24,'#2d5a70')+R(xx,y+8,8,2,'#9fd3e8');
+    if(night)for(let xx=x+4;xx<x+w-4;xx+=20)lights.push(R(xx,y+8,8,h-24,'#8ff0e3',' opacity=".4"'));o+=R(x,y+h-14,w,14,c[2]);sign(x+10,y+h-22,w-20);break;
+   case 'dome':o+=R(x,y+22,w,h-22,c[2])+R(x+w-6,y+22,6,h-22,c[3]);for(let i=0;i<22;i+=2){const half=Math.round((w/2-6)*Math.sqrt(1-((22-i)/22)**2));o+=R(dx-half,y+i,half*2,2,i%4?c[0]:c[1])}
+    o+=windows5(x+8,y+30,w-16,12,night,lights,9,'#1b2f45');sign(x+w/2-22,y+16,44);break;
+   case 'gable':for(let i=0;i<16;i+=2){const inset=Math.round((16-i)*1.6);o+=R(x+inset,y+i,w-inset*2,2,i%4?c[0]:c[1])}o+=R(x,y+16,w,h-16,c[2])+R(x+w-6,y+16,6,h-16,c[3])+windows5(x+8,y+22,w-16,h-36,night,lights,11);break;
+   case 'awning':o+=R(x,y,w,h,c[2])+R(x,y,w,8,c[1])+windows5(x+8,y+12,w-16,12,night,lights,13);for(let i=0;i<w;i+=12)o+=R(x+i,y+28,6,8,c[0])+R(x+i+6,y+28,6,8,'#f3ead2');sign(x+w/2-26,y+40,52);break;
+   case 'clinic':o+=R(x,y,w,h,'#e8eef0')+R(x,y,w,6,'#b8c4c8')+R(x+w-6,y,6,h,'#c9d3d6')+windows5(x+8,y+12,w-30,h-26,night,lights,15,'#3a6a80');o+=R(x+w-22,y+14,14,4,'#e04a4a')+R(x+w-17,y+9,4,14,'#e04a4a');break;
+   case 'press':o+=R(x,y,w,h,c[2])+R(x,y,w,6,c[1])+windows5(x+8,y+12,w-16,h-26,night,lights,17);o+=R(x+w-24,y-10,3,12,'#9aa4aa')+`<path d="M${x+w-34} ${y-14}a12 8 0 0024 0z" fill="#d7dde0"/>`;break;
+   case 'store':o+=R(x,y,w,h,c[2])+R(x,y,w,6,c[1]);for(let i=6;i<w-6;i+=26){o+=R(x+i,y+12,20,22,'#22404d')+R(x+i+2,y+14,16,8,c[4]);if(night)lights.push(R(x+i,y+12,20,22,'#ffd9f2',' opacity=".45"'))}for(let i=0;i<w;i+=10)o+=R(x+i,y+34,5,6,c[0])+R(x+i+5,y+34,5,6,'#ffffff');break;
+   case 'museum':o+=R(x,y+10,w,h-10,c[2])+`<path d="M${x-4} ${y+12}L${dx} ${y-6}L${x+w+4} ${y+12}z" fill="${c[0]}"/>`;for(let i=0;i<5;i++)o+=R(x+10+i*(w-26)/4,y+16,6,h-24,'#f3ead2')+R(x+8+i*(w-26)/4,y+14,10,3,'#cbbf9f');o+=R(x,y+h-6,w,6,c[3]);break;
+  }
+  if(g.style!=='arena')door(dx,dTop?y+h-12:y+h-12);
+  return o;
+ }
+ function arena5(b,night,lights){
+  const {x,y,w,h}=G5.arena,cx=x+w/2,cy=y+h/2,oct=(rx,ry)=>{const k=.42;return [[cx-rx*k,cy-ry],[cx+rx*k,cy-ry],[cx+rx,cy-ry*k],[cx+rx,cy+ry*k],[cx+rx*k,cy+ry],[cx-rx*k,cy+ry],[cx-rx,cy+ry*k],[cx-rx,cy-ry*k]].map(p=>p.map(Math.round).join(',')).join(' ')};
+  let o=`<polygon points="${oct(w/2+14,h/2+14)}" fill="${night?'#3a4048':'#9aa0a6'}"/>`;// plaza
+  o+=`<polygon points="${oct(w/2,h/2)}" fill="#0004" transform="translate(5 6)"/><polygon points="${oct(w/2,h/2)}" fill="#20283a"/>`;
+  const rows=[[1,'#7a1f2b'],[.92,'#c9a227'],[.84,'#7a1f2b'],[.76,'#c9a227'],[.68,'#5a1520']];
+  for(const [k,col] of rows)o+=`<polygon points="${oct(w/2*k,h/2*k)}" fill="${col}"/>`;
+  // crowd dots on the stands (deterministic)
+  const r=rng(818);for(let i=0;i<260;i++){const a=r()*Math.PI*2,k=.7+r()*.28;o+=R(Math.round(cx+Math.cos(a)*w/2*k),Math.round(cy+Math.sin(a)*h/2*k),2,2,['#ffd970','#ffffff','#8ff0e3','#ff8fb8','#3f6fd1'][i%5])}
+  o+=`<polygon points="${oct(w/2*.6,h/2*.6)}" fill="${night?'#0a0f1c':'#16203a'}"/>`;
+  // stage: LED wall, two team desks (blue, red), caster desk
+  o+=R(cx-46,cy-34,92,26,'#05070d')+R(cx-43,cy-31,86,20,night?'#1b2a6b':'#24357a');for(let i=0;i<86;i+=6)o+=R(cx-43+i,cy-31,3,20,'#ffffff10');
+  o+=crest(cx-13,cy-31,night,2.4).replace(/fill="#0b1a13"/g,'fill="#0a1230"');
+  o+=R(cx-56,cy+4,40,10,'#1d4fa8')+R(cx-56,cy+4,40,3,'#6fa0ff')+R(cx+16,cy+4,40,10,'#a81d3a')+R(cx+16,cy+4,40,3,'#ff7f9a')+R(cx-12,cy+22,24,7,'#c9a227');
+  if(night){lights.push(R(cx-43,cy-31,86,20,'#3b5bdb',' opacity=".45"'),`<circle cx="${cx}" cy="${cy-20}" r="60" fill="url(#cxLed)"/>`)}
+  // light towers on four corners
+  for(const [lx,ly] of [[x-4,y+10],[x+w-2,y+10],[x-4,y+h-26],[x+w-2,y+h-26]]){o+=R(lx,ly,4,22,'#2b3330')+R(lx-4,ly-4,12,5,'#e8e2b0');if(night)lights.push(`<circle cx="${lx+2}" cy="${ly}" r="34" fill="url(#cxLamp)"/>`)}
+  return o;
+ }
+ function roads5(night){const side=night?'#4a5262':'#b9b6a6',asph=night?'#1b2130':'#3b4340',dash=night?'#c9b86a':'#e8e2b0';
+  let o=ROADS.map(d=>`<path d="${d}" fill="none" stroke="${side}" stroke-width="40" stroke-linejoin="miter"/>`).join('')+ROADS.map(d=>`<path d="${d}" fill="none" stroke="${asph}" stroke-width="28" stroke-linejoin="miter"/>`).join('')+ROADS.map(d=>`<path d="${d}" fill="none" stroke="${dash}" stroke-width="2" stroke-dasharray="10 12" opacity=".8"/>`).join('');
+  // crosswalks next to the ring junctions
+  const zebra=(x,y,vert)=>{let z='';for(let i=0;i<5;i++)z+=vert?R(x-12+i*6,y,3,12,'#e8e8e0',' opacity=".8"'):R(x,y-12+i*6,12,3,'#e8e8e0',' opacity=".8"');return z};
+  o+=zebra(448,128,true)+zebra(448,420,true)+zebra(268,280,false)+zebra(616,280,false);
+  return o}
+ function deco5(night,lights){let o='';const r=rng(5052);
+  const clear=(x,y,pad)=>!SEG.some(sg=>segDist(x,y,sg)<26+pad)&&!B.some(b=>{const g=G5[b.key];return g&&x>g.x-pad-8&&x<g.x+g.w+pad&&y>g.y-pad-14&&y<g.y+g.h+pad+6})&&!(x>320&&x<576&&y>176&&y<386);
+  for(let i=0;i<1100&&o.length<140000;i++){const x=Math.round(r()*MW),y=Math.round(r()*MH);if(!onIsland(x,y,.88)||!clear(x,y,4))continue;o+=tree(x,y,night,r()<.35)}
+  for(let i=0;i<160;i++){const x=Math.round(r()*MW),y=Math.round(r()*MH);if(!onIsland(x,y,.9)||!clear(x,y,0))continue;o+=R(x,y,3,3,['#e86a8a','#f2d45c','#ffffff','#9b7be0'][i%4])}
+  // pier and dock to the south, fans gathered on the arena plaza
+  o+=R(434,534,28,22,'#7a5a3a')+R(420,550,56,8,'#5a3b26')+R(426,552,8,4,night?'#ffd77a':'#e8e2b0');
+  for(let i=0;i<36;i++){const a=i/36*Math.PI*2;o+=person(Math.round(448+Math.cos(a)*124),Math.round(281+Math.sin(a)*98),['#d2fb76','#3f6fd1','#e86a8a','#ffd970','#8ff0e3'][i%5],i)}
+  // lamps along the outer road and the spokes
+  for(const sg of SEG.slice(4,12)){const [x1,y1,x2,y2]=sg,n=Math.max(1,Math.round(Math.hypot(x2-x1,y2-y1)/70));for(let k=0;k<n;k++){const t=(k+.5)/n,lx=Math.round(x1+(x2-x1)*t),ly=Math.round(y1+(y2-y1)*t),nx=-(y2-y1),ny=x2-x1,l=Math.hypot(nx,ny)||1;
+   o+=lamp(Math.round(lx+nx/l*24),Math.round(ly+ny/l*24)-14,night,lights)}}
+  return o}
+ function traffic5(){const cols=['#d2fb76','#3f6fd1','#e86a8a','#e7c46d','#8ff0e3','#ffffff','#c4505f','#9b7be0'];
+  const walks=[[306,150,284,0,16],[306,410,284,0,18],[290,170,0,220,15],[606,170,0,220,17],[120,290,170,0,12],[610,270,170,0,13],[458,80,0,70,9],[438,410,0,70,10],[310,60,280,0,19],[310,500,280,0,20]];
+  const ped=walks.map(([x,y,dx,dy,d],i)=>`<g class="cx-mv cx-walk" style="--dx:${dx}px;--dy:${dy}px;--d:${d}s;--o:${-i*1.9}s">${person(x,y,cols[i%8],i)}</g>`).join('');
+  const lanes=[[300,150,296,0,14,'#c4505f'],[596,402,-296,0,16,'#3f6fd1'],[106,268,194,0,11,'#e8e2c8'],[790,283,-194,0,12,'#d6a93f'],[452,70,0,90,9,'#2b2b2b']];
+  const cars=lanes.map(([x,y,dx,dy,d,c],i)=>`<g class="cx-mv cx-walk" style="--dx:${dx}px;--dy:${dy}px;--d:${d}s;--o:${-i*3}s">${dy?`<g transform="rotate(90 ${x} ${y})">${car(x-9,y-6,c)}</g>`:car(x-9,y-6,c,dx<0)}</g>`).join('');
+  return `<g class="cx-traffic" aria-hidden="true">${ped}${cars}</g>`}
+ function rain5(){let o='';const r=rng(31);for(let i=0;i<90;i++)o+=R(Math.round(r()*MW),Math.round(r()*MH),1,6,'#9fb8e8',' opacity=".35"');return `<g class="cx-rain" aria-hidden="true">${o}</g>`}
+ function map5(d,night,dusk){
+  const lights=[];
+  const sea=night?'#0a1430':'#2b5c8f',wave=night?'#13224a':'#3d74a8';let bg=R(0,0,MW,MH,sea);const r=rng(4040);for(let i=0;i<120;i++)bg+=R(Math.round(r()*MW/4)*4,Math.round(r()*MH/4)*4,8+Math.round(r()*10),2,wave);
+  const isl=`<polygon points="${ISLAND}" fill="#5a3b26" transform="translate(0 14)"/><polygon points="${ISLAND}" fill="${night?'#c2b48a':'#e3d6a8'}" transform="translate(0 4)"/><polygon points="${ISLAND}" fill="${night?'#123a27':'#3f8f4f'}"/>`;
+  let grass='';const rg=rng(77);for(let i=0;i<700;i++){const x=Math.round(rg()*MW/2)*2,y=Math.round(rg()*MH/2)*2;if(onIsland(x,y,.95))grass+=R(x,y,2,2,rg()<.5?(night?'#0f3121':'#367f45'):(night?'#174630':'#4a9c58'))}
+  const blds=[...B].sort((a,b)=>{const ga=geo(a),gb=geo(b);return ga.y+ga.h-(gb.y+gb.h)}).map(b=>{const g=geo(b);return `<g class="cx-b ${sel===b.key?'on':''}" data-a="cxsel" data-id="${b.key}" tabindex="0" role="button" aria-label="${h(b.name)}: ${h(b.sub(d))}">${b.arena?arena5(b,night,lights):building5(b,night,lights)}<rect class="cx-hit" x="${g.x-2}" y="${g.y-2}" width="${g.w+4}" height="${g.h+8}"/></g>`}).join('');
+  const labels=B.map(b=>{const g=geo(b),badge=b.badge?b.badge(d):0,lx=g.x+g.w/2,ly=b.arena?g.y-6:g.y-(g.style==='tower'?40:18),sub=b.sub(d).slice(0,34),lw=Math.max(96,Math.min(170,Math.max(b.name.length*6.2,sub.length*4.6)+16));
+   return `<g class="cx-b cx-lab ${b.arena?'big':''} ${sel===b.key?'on':''}" data-a="cxsel" data-id="${b.key}" aria-hidden="true">${marker(b,lx,ly,badge)}<g class="cx-pill" transform="translate(${lx} ${ly-30})"><rect x="${-lw/2}" y="-11" width="${lw}" height="24" rx="12"/><text y="-1" text-anchor="middle" class="t">${h(b.name)}</text><text y="9" text-anchor="middle" class="s">${h(sub)}</text></g></g>`}).join('');
+  const shade=night?R(0,0,MW,MH,'#020814',' opacity=".3" class="cx-shade"'):dusk?R(0,0,MW,MH,'#3a1f0a',' opacity=".16" class="cx-shade"'):'';
+  return `<svg id="cxMap" class="cx-map pixel v5 ${night?'night':''}" viewBox="${vb().join(' ')}" shape-rendering="crispEdges" role="img" aria-label="Mapa do campus do clube: ilha com a DOM Arena no centro">
+   <defs><radialGradient id="cxLamp"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient><radialGradient id="cxLed"><stop offset="0" stop-color="#6f8bff" stop-opacity=".45"/><stop offset="1" stop-color="#6f8bff" stop-opacity="0"/></radialGradient></defs>
+   ${bg}${isl}${grass}${roads5(night)}${deco5(night,lights)}${blds}${traffic5()}${shade}<g class="cx-lights">${lights.join('')}</g>${night?rain5():''}${labels}</svg>`;
+ }
  // ---------- Interiors (pixel, isometric-ish). Animated people are decorative. ----------
  function scene(b,d){
   const S=(x,y,w,h,f,e='')=>R(x,y,w,h,f,e),floor=(c1,c2)=>{let o=S(0,0,240,150,'#1a1410');for(let y=40;y<150;y+=10)for(let x=0;x<240;x+=20)o+=S(x+((y/10)%2)*10,y,20,10,((x/20+y/10)%2)?c1:c2);return o+S(0,0,240,40,'#2b2420')+S(0,38,240,3,'#00000055')};
@@ -166,9 +276,9 @@
  }
  // ---------- Pan / zoom ----------
  function vb(){const vw=MW/view.z,vh=MH/view.z;view.cx=Math.max(vw/2,Math.min(MW-vw/2,view.cx));view.cy=Math.max(vh/2,Math.min(MH-vh/2,view.cy));return [view.cx-vw/2,view.cy-vh/2,vw,vh].map(n=>Math.round(n))}
- function apply(){const m=document.getElementById('cxMap');if(m)m.setAttribute('viewBox',vb().join(' '));const z=document.getElementById('cxZoom');if(z)z.textContent=Math.round(view.z*100)+'%'}
+ function apply(){const m=document.getElementById('cxMap');if(m){m.setAttribute('viewBox',vb().join(' '));m.classList.toggle('zoomed',view.z>=1.6)}const z=document.getElementById('cxZoom');if(z)z.textContent=Math.round(view.z*100)+'%'}
  const zoom=(f,cx,cy)=>{view.z=Math.max(1,Math.min(3,view.z*f));if(cx!=null){view.cx=cx;view.cy=cy}apply()};
- const focus=key=>{const b=B.find(x=>x.key===key);if(!b)return;view.z=Math.max(view.z,2);view.cx=(b.x+b.w/2)*T;view.cy=(b.y+b.h/2)*T;apply()};
+ const focus=key=>{const b=B.find(x=>x.key===key);if(!b)return;const g=geo(b);view.z=Math.max(view.z,2);view.cx=g.x+g.w/2;view.cy=g.y+g.h/2;apply()};
 
  views.complex=function(){
   const d=data(),hr=Number.isInteger(window.__domHour)?window.__domHour:new Date().getHours(),// __domHour: test hook for lighting only
@@ -179,7 +289,7 @@
     <div class="cx-tools"><span class="cx-clock" title="Hora do aparelho; a iluminação é só visual">${night?'☾':dusk?'◐':'☀'} ${clock}</span>
     <button data-a="cxzoom" data-id="out" aria-label="Afastar">−</button><span id="cxZoom">${Math.round(view.z*100)}%</span><button data-a="cxzoom" data-id="in" aria-label="Aproximar">+</button>
     <button data-a="cxzoom" data-id="reset" aria-label="Centralizar">⌖</button><button data-a="cxlight" class="${light?'on':''}" title="Modo leve: sem animações decorativas">Modo leve</button></div></div>
-    <div class="cx-wrap ${light?'still':''}"><div class="cx-stage">${map(d,night,dusk)}</div>${panel(d)}</div></section>
+    <div class="cx-wrap ${light?'still':''}"><div class="cx-stage">${V5?map5(d,night,dusk):map(d,night,dusk)}</div>${panel(d)}</div></section>
    <section class="cx-list">${list}</section>`;
  };
  // Clicks: select (not navigate), zoom, focus, light mode. Drag-to-pan suppresses the click that ends it.
@@ -200,5 +310,5 @@
  const pause=()=>{const w=document.querySelector('.cx-wrap');if(!w)return;const r=w.getBoundingClientRect(),off=document.hidden||r.bottom<0||r.top>innerHeight;w.classList.toggle('paused',off)};
  document.addEventListener('visibilitychange',pause);addEventListener('scroll',pause,{passive:true});
  const prev=render;render=function(){prev();if(page==='complex'){apply();pause()}};
- window.DomComplex={selected:()=>sel,zoom:()=>view.z,buildings:()=>B.map(b=>b.key)};
+ window.DomComplex={selected:()=>sel,zoom:()=>view.z,buildings:()=>B.map(b=>b.key),version:()=>V5?5:4};
 })();

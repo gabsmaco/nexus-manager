@@ -68,11 +68,19 @@
     if(foot)foot.remove();}
   }
   $('nav').innerHTML=`<button class="dm-collapse" data-a="dmcollapse" aria-label="${collapsed?'Mostrar nomes do menu':'Compactar menu'}" title="${collapsed?'Mostrar nomes do menu':'Compactar menu (só ícones)'}" aria-expanded="${!collapsed}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="${collapsed?'M9 6l6 6-6 6':'M15 6l-6 6 6 6'}"/></svg><span>Compactar</span></button>`+sidebar();applyCollapse();
+  navEdges();
   const c=$('dmContext');if(c)c.innerHTML=context();
   const t=$('pageTitle');if(t)t.textContent=label(page);
   const eb=document.querySelector('header .eyebrow');if(eb)eb.textContent=(order().find(([,items])=>items.includes(page))?.[0]||'Carreira')+' · temporada simulada';
  }
 
+ // Horizontal nav strip (responsiveness, 7368164796): the active item is brought into view, and edge fades show that the
+ // strip continues to the left/right. Pure presentation; no state is changed.
+ function navEdges(){const side=document.querySelector('aside');if(!side)return;
+  const upd=()=>{const max=side.scrollWidth-side.clientWidth;side.classList.toggle('dm-more-l',max>2&&side.scrollLeft>2);side.classList.toggle('dm-more-r',max>2&&side.scrollLeft<max-2)};
+  if(!side.dataset.dmEdges){side.dataset.dmEdges='1';side.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd,{passive:true})}
+  const act=side.querySelector('.nav.dm-nav.active');if(act&&side.scrollWidth>side.clientWidth){const l=act.offsetLeft,r=l+act.offsetWidth;if(l<side.scrollLeft||r>side.scrollLeft+side.clientWidth)side.scrollLeft=Math.max(0,l-(side.clientWidth-act.offsetWidth)/2)}
+  upd()}
  const previous=render;
  render=function(){previous();shell()};
 

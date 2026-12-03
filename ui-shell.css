@@ -163,3 +163,8 @@ main>footer .dm-heart{position:static;display:inline-grid;place-items:center;wid
 @media (max-width:900px){body.dm-h{grid-template-rows:auto auto 1fr}body.dm-h aside{position:static;padding:0 8px}body.dm-h .dm-collapse{display:none}body.dm-h .nav.dm-nav{height:42px}}
 @media (max-width:560px){body.dm-h .nav.dm-nav span{display:none}}
 @media (max-width:1500px){body.dm-h .nav.dm-nav[data-id="settings"] span{display:none}}
+
+/* Horizontal nav strip: edge fades signal more items (toggled by navEdges in ui-shell.js) */
+aside.dm-more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+aside.dm-more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
+aside.dm-more-l.dm-more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}

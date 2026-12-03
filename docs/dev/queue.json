@@ -215,10 +215,12 @@
    "deps": [
     "responsividade"
    ],
-   "state": "pendente",
+   "state": "feito",
    "risk": "médio",
    "accept": "inventário e cobertura medidos; fallbacks dignos; sem retratos inventados",
-   "rollback": "reverter"
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T15:26:06.754Z",
+   "note": "tools/visual-gate.mjs: 13 telas a 1366, 63 fotos ok, 0 quebradas do site; substitutos rotulados (nophoto/bd-nophoto/vagas). Escudos hoje são siglas em texto; arte de campeões via Data Dragon medida à parte"
   },
   {
    "id": "negocios",

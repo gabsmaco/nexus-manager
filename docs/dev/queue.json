@@ -340,10 +340,11 @@
    "deps": [
     "wpp-canal-e2e"
    ],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "accept": "teste: escopo aprovado reavaliado após TTL; ID 1478461178 conferido",
-   "rollback": "reverter"
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T14:46:36.858Z"
   },
   {
    "id": "wpp-visao",

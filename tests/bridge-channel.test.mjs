@@ -1,3 +1,4 @@
+import * as fs0 from 'node:fs';
 // DOM Bridge: channel protocol (issue #2) with a simulated end-to-end flow, DPAPI owner store and process isolation.
 // Fictitious numbers and messages only; no network request, no WhatsApp, no third-party package executed.
 import assert from 'node:assert/strict';
@@ -104,3 +105,13 @@ console.log('bridge-channel ok');
  if(!ok||cls.ok||many.ok||err.ok||wrong.ok||!caseOk.ok||!/amplo/.test(cls.reason)||!/2 repositórios/.test(many.reason)||!wrong.reason.includes('selecionado para gabsmaco/estudosite'))throw new Error('verifyScope');
  {const src=(await import('node:fs')).readFileSync('tools/bridge/channel-sync.mjs','utf8');if(!src.includes('if(!dry){const v=await verifyScope'))throw new Error('CLI gate')}console.log('bridge-channel scope ok')}
 {const src=(await import('node:fs')).readFileSync('tools/bridge/bridge.mjs','utf8');if(!src.includes('if(fp!==scopeFor){scope=null')||!src.includes('if(!scope?.ok){'))throw new Error('token swap re-verify');console.log('bridge-channel swap ok')}
+// repo id, scope TTL and issue pagination (7380486461)
+{const S=await import('../tools/bridge/channel-sync.mjs'),mk=(ids)=>({reach:async()=>({scopes:null,repos:[S.REPO],more:false,ids})});
+ if(!(await S.verifyScope(mk([S.REPO_ID]))).ok||(await S.verifyScope(mk([999]))).ok)throw new Error('repo id');
+ const res=(body,link)=>({ok:true,status:200,headers:{get:k=>k==='link'?link:null},json:async()=>body,clone(){return this}});
+ const base='https://api.github.com/repos/'+S.REPO+'/issues/'+S.ISSUE+'/comments';
+ const pages=(n,bad)=>async u=>{const p=Number(new URL(u).searchParams.get('page')||1);return res([{id:p}],p<n?'<'+(bad?'https://evil.example/x':base+'?per_page=100&page='+(p+1))+'>; rel="next"':null)};
+ if((await S.githubApi('t',pages(3)).list()).length!==3)throw new Error('pages');
+ let e1='',e2='';try{await S.githubApi('t',pages(25)).list()}catch(e){e1=e.message}try{await S.githubApi('t',pages(3,true)).list()}catch(e){e2=e.message}
+ if(!/lista parcial/.test(e1)||!/fora da issue/.test(e2))throw new Error('pagination guard');
+ const src=fs0.readFileSync('tools/bridge/bridge.mjs','utf8');if(!src.includes('Date.now()-scope.at>30*60e3'))throw new Error('ttl');console.log('bridge-channel ttl ok')}

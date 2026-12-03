@@ -35,6 +35,10 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-02 23:58: etapas 5 e 6 da comissão técnica.
+  - `staff.test.mjs` §9 (delegação): limiares padrão sem treinador, treinador forte e fraco, limites, legado nunca decide, determinismo.
+  - `staff-market.test.mjs` §7 (promoção): novato recusado, prazo inválido sem efeito, promoção sem custo, vaga ocupada sem efeito.
+  - Regressão 23/23. Live Demo `--ci` 27/27, 0 erros de página. Novos passos: delegação nomeia o treinador contratado; promoção do primeiro jogador listado.
 - 2026-12-02 23:35: comissão só real (P1).
   - `tests/staff.test.mjs` reescrito. Cobre:
     - nenhum mercado gerado;

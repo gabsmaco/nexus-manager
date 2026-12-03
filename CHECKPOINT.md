@@ -25,7 +25,8 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
     1. Pedidos 1–2 falharam no Cargo (OR e LIKE em campo de lista); corrigido com consulta por time. Pedido 3 coletou o lote 1 (48 pessoas: 11 empregadas, 37 desconhecidas, 0 problemas). Atributos recalibrados (c81beb9). Pedidos 4 e 5 completaram os 12 times: 107 pessoas (29 empregadas não verificadas, 78 desconhecidas), 0 problemas (63217fe).
     2. **Etapa 3 feita** (9b7d4d5): tela Comissão técnica (base real com filtros, perfil e comparação; comissão fictícia contratável). Regressão 22/22, Live Demo 25/25, Central 764 ms.
     3. **Etapa 4 feita** (a6be718): propostas a profissionais reais só na carreira (livres confirmados direto; empregados com liberação fictícia ao clube; desconhecidos nunca), contraproposta, recusa com espera de 7 dias, contratação atômica via `E.staffInstall`, renovação e interesse rival fictício. Regressão 23/23, Live Demo 26/26.
-    4. Próximo: etapa 5 (delegação com efeitos determinísticos) e etapa 6 (promover ex-jogadores a treinador). Ainda falta: IA contratando comissão real e mensagens de comissão na caixa de entrada.
+    4. **Etapa 5 feita** (9a282a8): treino delegado decidido pelo treinador real contratado (limiares pelo nível simulado; sem treinador, nada muda). **Etapa 6 feita** (4cfe885): promover jogador do elenco com 100+ jogos a treinador de desenvolvimento, sem rescisão. Regressão 23/23, Live Demo 27/27.
+    5. Próximo: IA contratando comissão real, ampliar a coleta (outras regiões e funções), verificar vínculos e livres por fontes.
 - **Ciclo 38:**
   - **Patrocínios V4** (adbbee9): palco com reputação, receita, recebido e propostas abertas; contratos e propostas na paleta noturna. ui-perf: 640 → 649 ms.
   - **UT V4** (9c6e776): abas e botões dourados, hero, números, painéis e mapa da squad na paleta noturna. ui-perf: 727 → 738 ms.

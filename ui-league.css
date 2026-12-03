@@ -5,6 +5,7 @@
 .lg-eyebrow{display:block;font:700 12px var(--dm-cond,system-ui);letter-spacing:2.5px;text-transform:uppercase;color:var(--lg-teal)}
 .lg-stage h1{margin:4px 0 0;font:900 60px/0.95 var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:1px;background:linear-gradient(180deg,#fff 40%,var(--lg-gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lg-phase{margin:6px 0 0;font:800 16px var(--dm-cond,system-ui);letter-spacing:2px;text-transform:uppercase;color:var(--lg-mute)}
+.lg-intl{margin:6px 0 0;font:700 12px system-ui;letter-spacing:.4px;color:var(--lg-mute);opacity:.9}
 .lg-kvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(200px,auto);gap:8px;align-items:stretch}
 .lg-kvs>div:not(.lg-cta){padding:8px 10px;border-left:3px solid #ffffff22;background:#ffffff0a}.lg-kvs small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--lg-mute)}.lg-kvs b{font:800 20px var(--dm-cond,system-ui)}
 .lg-cta{display:flex}.lg-cta button{flex:1}

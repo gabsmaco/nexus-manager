@@ -42,4 +42,9 @@ for(const [team,lg] of [['T1','LCK'],['G2 Esports','LEC'],['Bilibili Gaming','LP
  assert.equal(s.season.league.name,lg,team);assert.ok(s.season.teams.length>=4,team+' has a league');assert.ok(s.season.teams.every(id=>set.has(id)),team+': only '+lg+' teams');}
 assert.ok(E.initial('Cloud9').season.league.absent.includes('Dignitas'),'missing catalogue name reported as absent');
 assert.equal(E.initial('T1 Esports Academy').season.league.tier,2,'Korean Academy plays the access division');
+// 8. International events: documented participation only; showmatch teams excluded.
+{const ap=J(L.appearances('Karmine Corp'));assert.deepEqual(ap.map(x=>x.event+':'+x.stages.join('/')),['MSI:Evento','Worlds:Play-In/Main Event']);
+ assert.deepEqual(J(L.appearances('LOUD')).map(x=>x.event),['First Stand']);assert.deepEqual(J(L.appearances('Juventus Gaming White')),[]);
+ assert.ok(!JSON.stringify(L.INTERNATIONAL).includes('MSI 2026)'),'showmatch teams are not participants');
+ for(const e of L.INTERNATIONAL['2026']){assert.ok(e.source.url.startsWith('https://lol.fandom.com/wiki/'),e.name);for(const t of Object.values(e.stages))assert.equal(new Set(t).size,t.length,e.name)}}
 console.log('league-base ok');

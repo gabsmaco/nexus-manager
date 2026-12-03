@@ -28,6 +28,21 @@
   LCS:season('North America','LCS','2026','LCS/2026 Season/Summer Season',['Cloud9','Dignitas','Disguised','FlyQuest','LYON (2024 American Team)','Sentinels','Shopify Rebellion','Team Liquid']),
   LCP:season('Asia Pacific','LCP','2026','LCP/2026 Season/Split 3',['CTBC Flying Oyster','Deep Cross Gaming','DetonatioN FocusMe','Fukuoka SoftBank HAWKS gaming','GAM Esports','Ground Zero Gaming','MVK Esports','Team Secret Whales'])
  };
+ // International events: documented PARTICIPATION only (event-data.js, request 3, collected 2026-12-03). Seeds,
+ // formats and results are not recorded here; any future format is simulated and labelled as such.
+ const src=page=>({name:`Leaguepedia, TournamentRosters (${page}), CC BY-SA 3.0`,url:'https://lol.fandom.com/wiki/'+encodeURIComponent(page.replace(/ /g,'_')).replace(/%2F/g,'/'),published:'2026-12-03'});
+ const INTERNATIONAL={
+  '2026':[
+   {id:'first-stand',name:'First Stand',stages:{'Evento':['Bilibili Gaming','BNK FEARX','G2 Esports','Gen.G','JD Gaming','LOUD','LYON (2024 American Team)','Team Secret Whales']},source:src('2026 First Stand')},
+   {id:'msi',name:'MSI',stages:{'Evento':['Bilibili Gaming','Deep Cross Gaming','FURIA','G2 Esports','Hanwha Life Esports','Karmine Corp','LYON (2024 American Team)','T1','Team Liquid','Team Secret Whales','Top Esports']},source:src('2026 Mid-Season Invitational')},
+   {id:'worlds',name:'Worlds',stages:{'Play-In':['Cloud9','FURIA','Karmine Corp','MVK Esports'],'Main Event':["Anyone's Legend",'Bilibili Gaming','CTBC Flying Oyster','Dplus Kia','G2 Esports','Gen.G','Hanwha Life Esports','Invictus Gaming','Karmine Corp','LØS','LYON (2024 American Team)','Movistar KOI','T1','Team Liquid','Team Secret Whales','Top Esports']},source:src('2026 Season World Championship')}
+  ]
+ };
+ // Documented international appearances of a team: [{year,event,stages:[...]}].
+ function appearances(teamId,I=INTERNATIONAL){
+  const out=[];for(const [year,evs] of Object.entries(I))for(const e of evs){const st=Object.entries(e.stages).filter(([,t])=>t.includes(teamId)).map(([k])=>k);if(st.length)out.push({year,event:e.name,stages:st,url:e.source.url})}
+  return out;
+ }
  function season(region,name,year,page,teams){
   return {region,tier:1,name,seasons:{[year]:{status:'NAO_VERIFICADO',teams,source:{name:`Leaguepedia, TournamentRosters (${page}), CC BY-SA 3.0`,url:'https://lol.fandom.com/wiki/'+encodeURIComponent(page.replace(/ /g,'_')).replace(/%2F/g,'/'),published:'2026-12-03'}}}};
  }
@@ -57,5 +72,5 @@
   if(set.has(teamId)){const teams=t.teams.filter(id=>id!==teamId&&have.has(id)).slice(0,7);return {teams,league:t.league,tier:1,basis:t.year,status:t.status,source:t.source,absent:t.teams.filter(id=>id!==teamId&&!teams.includes(id))}}
   return {teams:candidates.filter(id=>id!==teamId&&!set.has(id)).slice(0,7),league:ACCESS,tier:2,basis:null,status:'SIMULADO',source:null,absent:[]};
  }
- root.NexusLeagues={LEAGUES,ACCESS,validate,tier1,pending,pick};
+ root.NexusLeagues={LEAGUES,ACCESS,INTERNATIONAL,validate,tier1,pending,pick,appearances};
 })(typeof window!=='undefined'?window:globalThis);

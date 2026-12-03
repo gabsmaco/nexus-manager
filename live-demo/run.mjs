@@ -530,6 +530,8 @@ async function playMatch(){
   await nav('league');await pace(900);
   // P1 integrity: a Tier 1 season lists only documented participants and labels its basis.
   if(await game(()=>{const L=window.NexusLeagues,q=s.season;if(!q.league||q.league.tier!==1)return true;const set=new Set(L.tier1('Brazil').teams);return q.teams.every(id=>set.has(id))&&/participantes documentados/.test(document.querySelector('.lg-eyebrow')?.textContent||'')})!==true)return false;
+  // International line only when the team has documented appearances.
+  if(await game(()=>(window.NexusLeagues.appearances(s.team).length>0)===!!document.querySelector('.lg-intl'))!==true)return false;
   const q=await game(()=>{const q=E.seasonInfo(s);return {finished:q.finished,phase:q.phase,w:q.standings.reduce((n,x)=>n+x.wins,0),l:q.standings.reduce((n,x)=>n+x.losses,0)}});
   // V4 view: one row per team, our row highlighted, results listed after a played match.
   const v=await page.evaluate(()=>({rows:document.querySelectorAll('.lg-table tbody tr').length,me:document.querySelectorAll('.lg-table tr.me').length,res:document.querySelectorAll('.lg-res li').length,n:E.seasonInfo(s).standings.length}));

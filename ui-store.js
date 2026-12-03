@@ -15,7 +15,10 @@
  // Saves go through the store. A failure is shown once per streak instead of being swallowed.
  save=function(){
   const ok=st.save(store,s);
-  if(ok)warned=false;else if(!warned){warned=true;const full='Não foi possível salvar: armazenamento cheio. Exporte o save em Configurações.';
+  if(ok)warned=false;else if(st.status().where==='conflict'){if(!warned){warned=true;
+   // store-abas: the other tab's save is kept; this tab's progress becomes a backup (Configurações > cópias)
+   Promise.resolve(st.pending).then(()=>toast('Este save foi alterado em outra aba. O progresso desta aba foi guardado nas cópias de segurança (Configurações). Recarregue a página para continuar do save mais recente.'))}}
+  else if(!warned){warned=true;const full='Não foi possível salvar: armazenamento cheio. Exporte o save em Configurações.';
    // the mirror copy is announced only after it is confirmed
    if(mirror)Promise.resolve(st.pending).then(()=>toast(st.status().where==='mirror'?'Armazenamento principal cheio: progresso guardado na cópia do navegador. Exporte o save em Configurações.':full));else toast(full)}
   return ok;
@@ -33,6 +36,10 @@
   .then(()=>st.recover(store)).then(r=>{
    if(r&&r.from==='mirror'){if(raw)st.backup(store,'Principal substituído na recuperação',raw).catch(()=>{});s=r.state;s.auto=false;save();render();toast('Save recuperado da cópia mais recente do navegador')}
   }).catch(()=>{}).then(refresh);
+
+ // Another tab of the same save wrote: warn right away (the next save here would be refused as a conflict).
+ window.addEventListener('storage',e=>{if(e.key!==st.metaKey(store))return;let m=null;try{m=JSON.parse(e.newValue||'')}catch(x){}
+  if(m&&m.writer&&m.writer!==st.writer)toast('Este save acabou de ser alterado em outra aba. Recarregue para continuar dele; o progresso desta aba será guardado como cópia.')});
 
  // Before destructive actions: import (file input change) and reset run their own handlers after this capture.
  document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='import'||t.dataset.stbOk)return;e.stopImmediatePropagation();guarded('Antes de importar',t,()=>t.dispatchEvent(new Event('change',{bubbles:true})))},true);

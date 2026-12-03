@@ -5,27 +5,46 @@
    - a monotonic write sequence kept outside the game state, so the save itself (and determinism) is untouched;
    - recovery: if the primary is missing, corrupt or behind the mirror (e.g. quota error), the mirror wins;
    - named backups (before migration on startup, before import, before reset), capped, restorable;
-   - failures are reported, never swallowed.
+   - failures are reported, never swallowed;
+   - several tabs on one save (store-abas, 7388390662 B): each instance remembers the revision it read or wrote; if
+     another writer saved after that, a save does not overwrite it (status 'conflict') and this tab's state is kept
+     as a backup instead. The meta records size, hash and writer of the text it describes, so a recovery can tell a
+     torn pair (text and meta from different writes). Mirror writes never replace a newer revision (setIfNewer).
    Adapters: primary {get(k),set(k,v),remove(k)} sync; mirror {get(k),set(k,v),del(k),keys(prefix)} returning promises.
    Future adapters (SQLite on Desktop, server for official modes) implement the same shape. */
 (function(g){
  'use strict';
  const MAX_BACKUPS=5;
  const parse=t=>{try{const x=JSON.parse(t);return x&&typeof x==='object'?x:null}catch(e){return null}};
- function createStore({primary,mirror=null,now=()=>Date.now(),valid=x=>!!x}){
+ function createStore({primary,mirror=null,now=()=>Date.now(),valid=x=>!!x,writer=null}){
+  // unique per instance (two tabs opened in the same millisecond must differ); not game logic, determinism untouched
+  writer=writer||(g.crypto&&g.crypto.randomUUID?g.crypto.randomUUID():String(now())+'.'+(++instances));
   const metaKey=k=>k+':meta',bkKey=(k,id)=>k+':backup:'+id;
   const readMeta=k=>{const m=parse(primary.get(metaKey(k))||'');return m&&Number.isFinite(m.seq)?m:{seq:0}};
-  let last={ok:true,where:'primary',error:null},top=0,gen=0;// top = highest seq written or seen (monotonic even when the primary meta write fails)
+  const base=new Map();// key -> seq this instance last read or wrote
+  let last={ok:true,where:'primary',error:null},top=0,gen=0,backupErr=null,queue=Promise.resolve();// top = highest seq written or seen (monotonic even when the primary meta write fails)
   const store={
-   status:()=>({...last}),
+   status:()=>backupErr?{...last,backupError:backupErr}:{...last},
+   writer,metaKey,
+   // after the player chose to continue from the other tab's save (reload), this instance follows that revision
+   adopt(k){base.set(k,readMeta(k).seq)},
    // Synchronous save: returns true when the primary slot holds this exact state.
    save(k,state){
-    const text=JSON.stringify(state),meta={seq:(top=Math.max(top,readMeta(k).seq)+1),at:now(),size:text.length},my=++gen;
+    const text=JSON.stringify(state),cur=readMeta(k);
+    if(base.has(k)&&cur.seq>base.get(k)&&cur.writer!==writer){
+     // another tab saved since this one read: keep both, overwrite neither
+     last={ok:false,where:'conflict',error:'outra aba salvou este save',other:{seq:cur.seq,at:cur.at||null}};
+     // one slot, replaced on every refused save: a stale tab left open must not evict the player's other backups
+     store.pending=store.backup(k,'Conflito entre abas: progresso desta aba',text,{replace:true}).then(()=>{backupErr=null},e=>{backupErr=String(e&&e.message||e)});
+     return false;
+    }
+    backupErr=null;
+    const meta={seq:(top=Math.max(top,cur.seq)+1),at:now(),size:text.length,hash:hash(text),writer},my=++gen;base.set(k,meta.seq);
     let ok=true,error=null;
     try{primary.set(k,text);primary.set(metaKey(k),JSON.stringify(meta))}catch(e){ok=false;error=e&&e.name==='QuotaExceededError'?'quota':String(e&&e.message||e)}
     // where:'mirror-pending' until the mirror confirms; callbacks of an older save never overwrite a newer status
     last={ok,where:ok?'primary':mirror?'mirror-pending':'none',error};
-    if(mirror)store.pending=mirror.set(k,{meta,text}).then(()=>{if(my===gen&&!ok)last={ok:false,where:'mirror',error}},e=>{if(my===gen)last={ok,where:ok?'primary':'none',error,mirrorError:String(e&&e.message||e)}});
+    if(mirror)store.pending=(mirror.setIfNewer?mirror.setIfNewer(k,{meta,text}):mirror.set(k,{meta,text})).then(()=>{if(my===gen&&!ok)last={ok:false,where:'mirror',error}},e=>{if(my===gen)last={ok,where:ok?'primary':'none',error,mirrorError:String(e&&e.message||e)}});
     return ok;
    },
    // Best state available: primary unless the mirror is newer or the primary is unreadable/invalid.
@@ -34,20 +53,29 @@
     const m=mirror?await mirror.get(k).catch(()=>null):null,mx=m&&parse(m.text);
     const primaryOk=cur&&valid(cur),mirrorOk=mx&&valid(mx);
     top=Math.max(top,pm.seq,m?.meta?.seq||0);
-    if(mirrorOk&&(!primaryOk||(m.meta?.seq||0)>pm.seq))return {state:mx,from:'mirror',reason:primaryOk?'primary behind mirror':raw?'primary corrupt':'primary missing'};
-    return primaryOk?{state:cur,from:'primary'}:{state:null,from:'none'};
+    // torn: the meta describes another text (old saves have no hash and are never torn)
+    const torn=!!(raw&&pm.hash&&(pm.size!==raw.length||pm.hash!==hash(raw)));
+    if(mirrorOk&&(!primaryOk||(m.meta?.seq||0)>pm.seq)){base.set(k,Math.max(pm.seq,m.meta?.seq||0));return {state:mx,from:'mirror',reason:primaryOk?'primary behind mirror':raw?'primary corrupt':'primary missing',torn}}
+    base.set(k,pm.seq);
+    return primaryOk?{state:cur,from:'primary',torn}:{state:null,from:'none',torn};
    },
    // Named backups live in the mirror when there is one (they are large), otherwise in the primary.
-   async backup(k,label,text,{keep=[]}={}){
+   // backups of one instance run one at a time, so pruning never works from a stale list
+   backup(k,label,text,opts){const run=()=>doBackup(k,label,text,opts||{});const p=queue.then(run,run);queue=p.catch(()=>{});return p},
+  };
+  async function doBackup(k,label,text,{keep=[],replace=false}){
     if(typeof text!=='string'||!text)return null;
     const list=await store.backups(k);
     if(list[0]&&list[0].size===text.length&&list[0].hash===hash(text))return list[0].id; // unchanged since the last one
     const id=String(now())+'-'+hash(text),entry={id,label,at:now(),size:text.length,hash:hash(text),text};
     await put(bkKey(k,id),entry);
     const back=await get(bkKey(k,id));if(!back||back.text!==text)throw new Error('cópia não confirmada');// verify before pruning older ones
-    for(const old of [entry,...list].filter(x=>!keep.includes(x.id)).slice(MAX_BACKUPS-keep.length))await del(bkKey(k,old.id));
+    // replace: older entries with the same label go first (after the new one is confirmed)
+    const same=replace?list.filter(x=>x.label===label&&!keep.includes(x.id)):[];for(const old of same)await del(bkKey(k,old.id));
+    for(const old of [entry,...list.filter(x=>!same.includes(x))].filter(x=>!keep.includes(x.id)).slice(MAX_BACKUPS-keep.length))await del(bkKey(k,old.id));
     return id;
-   },
+  }
+  Object.assign(store,{
    async backups(k){
     const ids=mirror?await mirror.keys(k+':backup:'):Object.keys(primary.dump?primary.dump():{}).filter(x=>x.startsWith(k+':backup:'));
     const out=[];for(const key of ids){const e=await get(key);if(e)out.push({id:e.id,label:e.label,at:e.at,size:e.size,hash:e.hash})}
@@ -55,12 +83,13 @@
    },
    // checksum of accidental corruption (FNV-1a, not authenticity): a backup whose text no longer matches is refused
    async readBackup(k,id){const e=await get(bkKey(k,id));if(!e||typeof e.text!=='string'||e.text.length!==e.size||hash(e.text)!==e.hash)return null;return parse(e.text)},
-  };
+  });
   const get=key=>mirror?mirror.get(key):Promise.resolve(parse(primary.get(key)||''));
   const put=(key,v)=>mirror?mirror.set(key,v):Promise.resolve(primary.set(key,JSON.stringify(v)));
   const del=key=>mirror?mirror.del(key):Promise.resolve(primary.remove(key));
   return store;
  }
+ let instances=0;
  // FNV-1a, enough to tell two backups apart; not a security hash.
  function hash(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
  // Browser adapters.
@@ -68,7 +97,9 @@
  function idbAdapter(idb,name='nexus-store'){
   let dbp=null;const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=idb.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=(mode,fn)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv',mode),st=t.objectStore('kv');let out;const q=fn(st);if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error)}));
-  return {get:k=>tx('readonly',st=>st.get(k)).then(v=>v??null),set:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k)),
+  // one readwrite transaction: an older revision arriving late (another tab, slow disk) never replaces a newer one
+  const setIfNewer=(k,v)=>tx('readwrite',st=>{const q=st.get(k);q.onsuccess=()=>{const c=q.result;if(!(c&&c.meta&&v&&v.meta&&c.meta.seq>=v.meta.seq))st.put(v,k)};return null});
+  return {get:k=>tx('readonly',st=>st.get(k)).then(v=>v??null),set:(k,v)=>tx('readwrite',st=>st.put(v,k)),setIfNewer,del:k=>tx('readwrite',st=>st.delete(k)),
    keys:p=>tx('readonly',st=>st.getAllKeys()).then(a=>(a||[]).filter(x=>typeof x==='string'&&x.startsWith(p)))};
  }
  g.NexusStoreLib={createStore,localAdapter,idbAdapter,hash,MAX_BACKUPS};

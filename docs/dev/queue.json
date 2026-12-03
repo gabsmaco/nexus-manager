@@ -536,9 +536,9 @@
    "id": "store-abas",
    "title": "Store: concorrência entre abas e envelope state+meta por revisão (pendente da auditoria DBA)",
    "prio": 1,
-   "state": "pendente",
+   "state": "feito",
    "accept": "teste com duas abas/instâncias e falha entre writes; Web Locks ou BroadcastChannel se justificado; sem quebrar saves antigos",
-   "note": "7388390662 B (restante)"
+   "note": "7388390662 B (restante); feito: conflito entre abas (sem sobrescrever, cópia em vaga única), espelho setIfNewer, meta com hash/autor (save rasgado detectado), cópias em fila; teste de 2 instâncias e de falha entre writes; Live Demo com 2 abas reais"
   },
   {
    "deps": [

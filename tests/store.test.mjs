@@ -93,3 +93,62 @@ console.log('store: save puro, cota com espelho, recuperação, backups com limi
  let r1;const seqMirror={...mi,set:(k,v)=>v.meta.seq===1?new Promise((_,rej)=>{r1=()=>rej(new Error('late'))}):mi.set(k,v)};const st4=createStore({primary:memPrimary(),mirror:seqMirror,now,valid});
  st4.save('k',game(1));const p1=st4.pending;st4.save('k',game(2));await st4.pending;r1();await p1;assert.equal(st4.status().mirrorError,undefined,'stale failure of save 1 does not overwrite save 2 status')}
 console.log('store DBA audit ok');
+
+// store-abas (7388390662 B): two tabs on one save, a crash between the text and meta writes, and an old save.
+{
+ const p=memPrimary(),mi=memMirror();
+ // a mirror with the same setIfNewer contract as the IndexedDB adapter
+ mi.setIfNewer=async(k,v)=>{const c=mi.m.get(k);if(!(c&&c.meta&&c.meta.seq>=v.meta.seq))mi.m.set(k,structuredClone(v))};
+ const A=createStore({primary:p,mirror:mi,now,valid,writer:'A'}),B=createStore({primary:p,mirror:mi,now,valid,writer:'B'});
+ assert.equal(A.save('k',game(1)),true);await A.pending;
+ await A.recover('k');await B.recover('k');            // both tabs opened the same revision
+ assert.equal(A.save('k',game(2)),true);await A.pending;// tab A advances
+ const before=p.get('k');
+ assert.equal(B.save('k',game(9)),false,'the stale tab does not overwrite');await B.pending;
+ assert.equal(p.get('k'),before,'tab A progress intact');assert.equal(B.status().where,'conflict');
+ const bk=await B.backups('k');assert.equal(bk[0].label,'Conflito entre abas: progresso desta aba');assert.equal((await B.readBackup('k',bk[0].id)).day,9,'tab B progress kept as a backup');
+ assert.equal(A.save('k',game(3)),true,'the tab that wrote last keeps saving');await A.pending;
+ B.adopt('k');assert.equal(B.save('k',game(4)),true,'after choosing to continue from the other save, B saves again');await B.pending;
+ assert.equal(JSON.parse(p.get('k')).day,4);assert.equal(JSON.parse(p.get('k:meta')).writer,'B');
+ // mirror never goes back: an older revision arriving late is ignored
+ await mi.setIfNewer('k',{meta:{seq:1},text:JSON.stringify(game(1))});assert.equal(JSON.parse(mi.m.get('k').text).day,4);
+}
+{
+ // crash between the text and the meta write: the pair is flagged as torn and the newest valid state is used
+ const p=memPrimary(),mi=memMirror(),st=createStore({primary:p,mirror:mi,now,valid,writer:'A'});
+ st.save('k',game(1));await st.pending;
+ p.set('k',JSON.stringify(game(2)));                   // text written, meta not (power loss)
+ const r=await st.recover('k');assert.equal(r.torn,true);assert.equal(r.from,'primary');assert.equal(r.state.day,2);
+ // old saves (meta without hash/writer) are not torn and a new instance saves over them normally
+ const p2=memPrimary();p2.set('k',JSON.stringify(game(5)));p2.set('k:meta',JSON.stringify({seq:7,at:1}));
+ const st2=createStore({primary:p2,now,valid});const r2=await st2.recover('k');assert.equal(r2.torn,false);assert.equal(r2.state.day,5);
+ assert.equal(st2.save('k',game(6)),true);assert.equal(JSON.parse(p2.get('k:meta')).seq,8);
+ // an instance that never read the key does not raise a conflict on its first save (new career in a fresh tab)
+ const st3=createStore({primary:p2,now,valid});assert.equal(st3.save('k',game(7)),true);
+ // the game state stays byte-for-byte the plain JSON (no envelope fields added)
+ assert.equal(p2.get('k'),JSON.stringify(game(7)));
+}
+console.log('store abas ok');
+
+// A stale tab left open keeps autosaving: one conflict slot, replaced, and the player's other backups survive.
+// Backups of one instance run one at a time (no pruning from a stale list); a backup failure stays visible.
+{
+ const p=memPrimary(),mi=memMirror(),A=createStore({primary:p,mirror:mi,now,valid,writer:'A'}),B=createStore({primary:p,mirror:mi,now,valid,writer:'B'});
+ A.save('k',game(1));await A.pending;await A.recover('k');await B.recover('k');
+ await A.backup('k','Antes de importar',JSON.stringify(game(1)));await A.backup('k','Cópia manual',JSON.stringify(game(50)));
+ A.save('k',game(2));await A.pending;
+ for(let i=0;i<12;i++){assert.equal(B.save('k',game(100+i)),false);}await B.pending;
+ const labels=(await B.backups('k')).map(b=>b.label);
+ assert.equal(labels.filter(l=>/Conflito/.test(l)).length,1,'a single conflict slot');
+ assert.ok(labels.includes('Antes de importar')&&labels.includes('Cópia manual'),'other backups were not evicted: '+labels);
+ const c=(await B.backups('k')).find(b=>/Conflito/.test(b.label));assert.equal((await B.readBackup('k',c.id)).day,111,'the slot holds the latest refused state');
+ // concurrent backups in one instance keep the cap exactly
+ await Promise.all(Array.from({length:9},(_,i)=>A.backup('k','lote '+i,JSON.stringify(game(200+i)))));
+ assert.equal((await A.backups('k')).length,MAX_BACKUPS);
+ // failure stays in the status until the next successful save
+ mi.fail=true;const C=createStore({primary:p,mirror:mi,now,valid,writer:'C'});await C.recover('k').catch(()=>{});
+ A.save('k',game(3));await A.pending.catch(()=>{});assert.equal(C.save('k',game(4)),false);await C.pending;
+ C.save('k',game(5));assert.ok(C.status().backupError,'backup failure visible on the next refused save too');
+ mi.fail=false;C.adopt('k');assert.equal(C.save('k',game(6)),true);assert.equal(C.status().backupError,undefined);
+}
+console.log('store conflito sem inundação ok');

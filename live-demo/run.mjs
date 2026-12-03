@@ -166,7 +166,8 @@ async function clickOnce(selector,{timeout=6000}={}){
   const hit=await el.evaluate((n,[x,y])=>{const h=document.elementFromPoint(x,y);return !!h&&n.contains(h)},[x,y]);if(hit)break;
   const b1=await el.boundingBox();console.log('  clique: alvo moveu durante o movimento do mouse '+JSON.stringify({selector,b0,b1}));
   if(moved>=2||!b1)throw Error('alvo instável: '+selector);
-  x=b1.x+b1.width/2;y=b1.y+b1.height/2;
+  await el.scrollIntoViewIfNeeded();await sleep(120);const b2=await el.boundingBox();if(!b2)throw Error('alvo instável: '+selector);
+  x=b2.x+b2.width/2;y=b2.y+b2.height/2;
  }
  await pace(180);await page.mouse.down();await sleep(60);await page.mouse.up();
  await pace(450);
@@ -428,6 +429,27 @@ async function storage(){
   await click('#storePanel [data-a="stbrestore"]');
   await page.waitForFunction(d=>s.day===d,day,{timeout:6000});
   return await page.evaluate(()=>NexusStore.status().ok&&localStorage.getItem(store)===JSON.stringify(s));
+ });
+ // store-abas: a second tab on the same save advances it; the stale first tab must not overwrite it, must warn,
+ // keep its own progress as a backup, and continue from the newest save after a reload.
+ await feature('Armazenamento: duas abas no mesmo save sem perda',async()=>{
+  const p2=await ctx.newPage();
+  try{
+   await p2.goto(page.url());await p2.waitForFunction(()=>window.NexusStore&&typeof s!=='undefined'&&s.team,null,{timeout:20000});
+   const day2=await p2.evaluate(()=>{s.day+=3;return save()&&s.day});if(!day2){console.log('  abas: a 2ª aba não salvou');return false}
+   const w2=await p2.evaluate(()=>NexusStore.writer);
+   await page.waitForFunction(()=>/outra aba/.test(document.getElementById('toast')?.textContent||''),null,{timeout:6000}).catch(()=>{});
+   const warnedEarly=/outra aba/.test(await toastText());
+   const r=await page.evaluate(async()=>{const L=async()=>(await NexusStore.backups(store)).map(x=>x.label.slice(0,12)+'@'+x.at%100000);const before=await L();s.day+=1;const ok=save();await NexusStore.pending;return {ok,where:NexusStore.status().where,before,after:await L()}});
+   // the other tab may autosave again: what matters is that the stored save is still tab 2's, not this tab's
+   const kept=await page.evaluate(()=>{const m=JSON.parse(localStorage.getItem(store+':meta')||'{}'),x=JSON.parse(localStorage.getItem(store)||'{}');return {writer:m.writer,day:x.day}});
+   // look for the label anywhere in the list (several backups may be close in time); log the store status on failure
+   const bk=await page.evaluate(()=>NexusStore.backups(store).then(b=>b.map(x=>x.label).find(l=>/Conflito entre abas/.test(l))||b.map(x=>x.label).join('|')));
+   if(r.ok||r.where!=='conflict'||kept.writer!==w2||kept.day!==day2||!/Conflito entre abas/.test(bk)||!warnedEarly){const diag=await page.evaluate(()=>NexusStore.status());console.log('  abas: '+JSON.stringify({r,kept,w2,day2,bk,warnedEarly,diag}));return false}
+   await p2.close();
+   await page.reload();await page.waitForFunction(()=>window.NexusStore&&typeof s!=='undefined'&&s.team,null,{timeout:20000});
+   return await page.evaluate(d=>s.day===d&&save()&&NexusStore.status().ok,day2);
+  }finally{if(!p2.isClosed())await p2.close()}
  });
 }
 async function simulation(){

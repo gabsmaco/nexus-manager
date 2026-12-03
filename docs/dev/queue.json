@@ -443,7 +443,7 @@
    "id": "demo-privada",
    "title": "Demo privada offline do titular: promoção com gates, launcher loopback, atalho na Área de Trabalho",
    "prio": 1,
-   "state": "em-andamento",
+   "state": "feito",
    "accept": "atalho abre a última versão validada sem terminal nem internet; gates por código de saída; sessão aberta nunca muda; rollback; testes private-demo",
    "note": "7388055807, 7388086599"
   },
@@ -528,6 +528,54 @@
    "accept": "adiado por decisão do titular; não iniciar",
    "note": "7387754304: DEPOIS; adiamento não autoriza distribuir PI de terceiros",
    "blockedBy": "titular: adiado (DEPOIS) em 7387754304"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "store-abas",
+   "title": "Store: concorrência entre abas e envelope state+meta por revisão (pendente da auditoria DBA)",
+   "prio": 1,
+   "state": "pendente",
+   "accept": "teste com duas abas/instâncias e falha entre writes; Web Locks ou BroadcastChannel se justificado; sem quebrar saves antigos",
+   "note": "7388390662 B (restante)"
+  },
+  {
+   "deps": [
+    "store-abas"
+   ],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "backup-externo",
+   "title": "Backup FULL local verificável + export lógico versionado + catálogo/retenção protegida + restore em cópia isolada",
+   "prio": 2,
+   "state": "pendente",
+   "accept": "manifest com id/pai/build/schema/SHA-256/tamanho; promoção atômica; nunca apaga o último bom; drill de restore medido (RTO); incremental só com ganho medido",
+   "note": "7388339101, 7388390662"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "session-trace",
+   "title": "DOM Session Trace na demo privada: eventos semânticos NDJSON versionados, allowlist, pausar/limpar/exportar, replay em fixture",
+   "prio": 2,
+   "state": "pendente",
+   "accept": "sem teclas brutas/campos livres/dados pessoais; logger nunca trava o jogo nem altera RNG; gravação visível; local, fora do Git e dos saves; vira teste de regressão por cenário novo",
+   "note": "7388250424, 7388271868"
+  },
+  {
+   "deps": [
+    "session-trace"
+   ],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "diag-local",
+   "title": "Painel de diagnóstico local na demo (versão, sessões, backups, testes, desempenho via PerformanceObserver/LoAF)",
+   "prio": 3,
+   "state": "pendente",
+   "accept": "sem serviço novo nem instalação; amostragem limitada; baseline comparável",
+   "note": "7388612965"
   }
  ]
 }

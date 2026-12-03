@@ -493,9 +493,12 @@ function match(s,x,rng){
  }
  function make(s,number){
   const region=T[s.team]?.region,eligible=D.teams.filter(t=>t.id!==s.team&&t.region===region&&R.every(r=>D.players.some(p=>p.team===t.id&&p.role===r))).sort((a,b)=>a.name.localeCompare(b.name));
-  const ids=[s.team,...eligible.slice(0,7).map(t=>t.id)];
+  // League participation (league-base.js): Tier 1 teams meet only documented participants; others play a labelled
+  // simulated access division. Without data for the region, the previous selection stays.
+  const G=typeof window!=="undefined"?window:globalThis,partial=D.teams.filter(t=>t.id!==s.team&&t.region===region&&R.some(r=>D.players.some(p=>p.team===t.id&&p.role===r))).sort((a,b)=>a.name.localeCompare(b.name)).map(t=>t.id),lg=G.NexusLeagues?.pick?.(region,s.team,eligible.map(t=>t.id),partial)||null;
+  const ids=[s.team,...(lg?lg.teams:eligible.slice(0,7).map(t=>t.id))];
   if(ids.length<2){const fallback=D.teams.filter(t=>t.id!==s.team&&R.every(r=>D.players.some(p=>p.team===t.id&&p.role===r)));if(fallback.length)ids.push(fallback[0].id)}
-  return {version:1,number,region:region||"Mista",teams:ids,round:0,rounds:schedule(ids),table:Object.fromEntries(ids.map(id=>[id,{wins:0,losses:0}])),results:[],finished:false,phase:"regular",playoffs:null,archives:[]};
+  return {version:1,number,region:region||"Mista",league:lg?{name:lg.league,tier:lg.tier,basis:lg.basis,status:lg.status,absent:lg.absent||[]}:null,teams:ids,round:0,rounds:schedule(ids),table:Object.fromEntries(ids.map(id=>[id,{wins:0,losses:0}])),results:[],finished:false,phase:"regular",playoffs:null,archives:[]};
  }
  function ensure(s){migrate(s);if(!s.season||s.season.version!==1||!Array.isArray(s.season.teams)||!s.season.teams.includes(s.team)||!Array.isArray(s.season.rounds)||!s.season.table)s.season=make(s,1);return s.season}
  function record(q,a,b,winner){const loser=winner===a?b:a;q.table[winner].wins++;q.table[loser].losses++;q.results.push({round:q.round+1,a,b,winner})}
@@ -524,7 +527,7 @@ function match(s,x,rng){
   s.used=[];s.draft={};s.bans=[];settle(s,q,rng)
  }
  function activeSeries(s,q){return q.playoffs?.series.find(m=>!m.winner&&[m.a,m.b].includes(s.team))}
- E.seasonInfo=function(s){const q=ensure(s);return {phase:q.phase||(q.finished?"finished":"regular"),playoffs:q.playoffs||null,number:q.number,region:q.region,round:Math.min(q.round+1,q.rounds.length),total:q.rounds.length,finished:q.finished,standings:standings(q),results:q.results.slice(),archives:q.archives||[],remaining:q.rounds.slice(q.round).flatMap((pairs,i)=>pairs.filter(p=>p.includes(s.team)).map(p=>({round:q.round+i+1,opponent:p.find(id=>id!==s.team)})))}};
+ E.seasonInfo=function(s){const q=ensure(s);return {phase:q.phase||(q.finished?"finished":"regular"),playoffs:q.playoffs||null,number:q.number,region:q.region,league:q.league||null,round:Math.min(q.round+1,q.rounds.length),total:q.rounds.length,finished:q.finished,standings:standings(q),results:q.results.slice(),archives:q.archives||[],remaining:q.rounds.slice(q.round).flatMap((pairs,i)=>pairs.filter(p=>p.includes(s.team)).map(p=>({round:q.round+i+1,opponent:p.find(id=>id!==s.team)})))}};
  E.initial=function(id){const s=initial(id);ensure(s);return s};
  E.next=function(s){const q=ensure(s);const m=activeSeries(s,q);if(m)return T[m.a===s.team?m.b:m.a];const pair=q.rounds.slice(q.round).flatMap(row=>row.filter(p=>p.includes(s.team)))[0];const id=pair?.find(id=>id!==s.team);return id?T[id]:next(s)};
  E.simulate=function(s,card=false,rng=Math.random){

@@ -1,0 +1,39 @@
+// League participation, versioned by league and season (CHATGPT-REVIEW 7362840088, P1 competitive integrity).
+// Before this, the season builder took the first seven teams of the user's region in ALPHABETICAL order, so Tier 2,
+// Academy or amateur squads (e.g. Juventus Gaming White, documented in CELOL Série A / Liga Galáctica Série B 2026)
+// could appear in the "CBLOL". Now:
+// - a team listed as a documented participant of the region's Tier 1 league plays only against other listed teams;
+// - any other team of that region plays in a clearly labelled SIMULATED access division (never promoted to Tier 1
+//   automatically, Academy squads included);
+// - regions without data keep the previous behaviour (pick() returns null).
+// The 2027 CBLOL lineup is not officially confirmed (promotion tournament and invited slot pending), so the simulated
+// 2027 season uses the last DOCUMENTED season (2026, Leaguepedia TournamentRosters) and says so. Never inferred.
+(function(root){
+ const LEAGUES={
+  CBLOL:{region:'Brazil',tier:1,name:'CBLOL',seasons:{
+   '2026':{status:'NAO_VERIFICADO',teams:['CNB Legends','FURIA','Fluxo W7M','Ilha das Lendas','LOUD','Leviatan','LØS','PaiN Legends','RED Canids','Sucata','Vivo Keyd Stars','paiN Gaming'],
+    source:{name:'Leaguepedia, TournamentRosters (OverviewPage CBLOL/2026%), CC BY-SA 3.0',url:'https://lol.fandom.com/wiki/CBLOL/2026_Season',published:'2026-12-02'}}}}
+ };
+ const ACCESS='Divisão de acesso (simulada)';
+ const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+ function validate(L=LEAGUES){
+  const out=[];for(const [k,l] of Object.entries(L)){if(!isObj(l)||typeof l.region!=='string'||!Number.isInteger(l.tier)||!isObj(l.seasons)){out.push(k+': liga inválida');continue}
+   for(const [y,s] of Object.entries(l.seasons)){if(!/^\d{4}$/.test(y))out.push(`${k}/${y}: temporada inválida`);if(!isObj(s)||!Array.isArray(s.teams)||!s.teams.length)out.push(`${k}/${y}: sem equipes`);else if(new Set(s.teams).size!==s.teams.length)out.push(`${k}/${y}: equipe repetida`);
+    if(!isObj(s?.source)||!/^https:\/\//.test(s.source.url||'')||!/^\d{4}-\d{2}-\d{2}$/.test(s.source.published||''))out.push(`${k}/${y}: fonte com link e data obrigatória`)}}
+  return out;
+ }
+ // Latest documented season of the region's Tier 1 league, or null.
+ function tier1(region,L=LEAGUES){
+  const l=Object.values(L).find(x=>isObj(x)&&x.region===region&&x.tier===1);if(!l)return null;
+  const year=Object.keys(l.seasons).sort().pop();return year?{league:l.name,year,...l.seasons[year]}:null;
+ }
+ // candidates: same-region teams with a full roster; partial: same-region teams with at least one lineup player (both
+ // sorted). A documented Tier 1 participant plays even with an off-season roster (empty slots use the engine's unnamed
+ // 'Reserva IA'); participants missing from the catalogue or with no player are reported as absent, never replaced.
+ function pick(region,teamId,candidates,partial=candidates,L=LEAGUES){
+  const t=tier1(region,L);if(!t||!Array.isArray(candidates))return null;const set=new Set(t.teams),have=new Set(Array.isArray(partial)?partial:candidates);
+  if(set.has(teamId)){const teams=t.teams.filter(id=>id!==teamId&&have.has(id)).slice(0,7);return {teams,league:t.league,tier:1,basis:t.year,status:t.status,source:t.source,absent:t.teams.filter(id=>id!==teamId&&!teams.includes(id))}}
+  return {teams:candidates.filter(id=>id!==teamId&&!set.has(id)).slice(0,7),league:ACCESS,tier:2,basis:null,status:'SIMULADO',source:null,absent:[]};
+ }
+ root.NexusLeagues={LEAGUES,ACCESS,validate,tier1,pick};
+})(typeof window!=='undefined'?window:globalThis);

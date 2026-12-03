@@ -27,6 +27,19 @@
    "changedAt": "2026-12-03T04:11:07.405Z"
   },
   {
+   "id": "wpp-sessao",
+   "title": "WhatsApp: sessão extraída e testada com socket falso; LID do próprio chat e mensagens append",
+   "prio": 1,
+   "deps": [
+    "wpp-diagnostico"
+   ],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "bridge-session.test cobre 405, rede, 515, identidade, LID, histórico, entrega e eco",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-03T04:25:05.608Z"
+  },
+  {
    "id": "turbo-fila",
    "title": "DOM Turbo: fila priorizada, histórico de testes e relatório a cada 3 ciclos",
    "prio": 1,

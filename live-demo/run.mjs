@@ -306,6 +306,16 @@ async function transferTalks(){
   await page.evaluate(()=>{E.autoLine(s);render()});
   return ok&&await game(()=>s.money)===m0;
  });
+ await feature('Academy: chamar e devolver (vínculo documentado, clube T1 temporário)',async()=>{
+  // The test save's club has no documented Academy: switch to a temporary T1 career, then restore the save untouched.
+  await page.evaluate(()=>{window.__acBak=JSON.stringify(s);s=E.initial('T1');s.money=5e6;page='roster';render()});
+  let ok=await page.locator('.ac .ac-p').count()>0&&/vínculo documentado/.test(await page.locator('.ac-h small').textContent());
+  const id=ok?await page.locator('.ac [data-a="acup"]').first().getAttribute('data-id'):null;
+  if(ok){await click('.ac [data-a="acup"]');ok=await game(()=>s.roster.length)>0&&await page.evaluate(i=>s.roster.includes(i)&&s.academy.history[0].dir==='up',id)}
+  if(ok){await click('.ac [data-a="acdown"]');ok=await page.evaluate(i=>!s.roster.includes(i)&&s.academy.history[0].dir==='down',id)}
+  await page.evaluate(()=>{s=JSON.parse(window.__acBak);delete window.__acBak;save();page='home';render()});
+  return ok;
+ });
  await feature('Mercado: negociação em fases (clube, atleta, registro)',async()=>{
   await nav('market');
   const id=await page.evaluate(()=>{s.money=Math.max(s.money,8e7);const mine=new Set(s.roster);return E.D.players.filter(p=>E.R.includes(p.role)&&p.team&&!mine.has(p.id)&&E.quote(s,p.id)).sort((a,b)=>E.rating(a)-E.rating(b))[0].id});

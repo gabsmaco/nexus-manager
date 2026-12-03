@@ -1,4 +1,4 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 8073ac6)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit f5afe80)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
@@ -165,4 +165,4 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `NEXUS_DATA`
 
 ## Live Demo
-- `live-demo/run.mjs` (41 KB): NEXUS Live Demo — a visible browser plays the game like a person would.
+- `live-demo/run.mjs` (42 KB): NEXUS Live Demo — a visible browser plays the game like a person would.

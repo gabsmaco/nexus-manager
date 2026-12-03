@@ -38,3 +38,12 @@
 @media (max-width:760px){.er-board{grid-template-columns:repeat(2,minmax(0,1fr))}.er-board>:first-child{grid-column:1/-1}.er-title h1{font-size:46px}.er-grid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.er-lane{transition:none}}
 .er-ph .avatar img~span{display:none}.er-ph .avatar.nophoto>span{display:grid;place-items:center;height:100%;font:900 34px var(--dm-cond,system-ui);color:var(--er-mute)}
+/* Academy (ui-academy.js) */
+.ac{margin-top:16px;padding:14px;border:1px solid #ffffff12;border-radius:6px;background:#0b1322}
+.ac-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px}.ac-h h3{margin:0;font-size:15px;letter-spacing:.5px}.ac-h small{color:#9fb0c8}
+.ac-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.ac-p{display:grid;grid-template-columns:70px 1fr auto auto auto;align-items:center;gap:10px;padding:6px 8px;border-radius:4px;background:#ffffff06}
+.ac-r{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#9fb0c8}.ac-o{font-weight:800}.ac-o small{font-weight:600;color:#9fb0c8}.ac-w{font-size:12px;color:#c9d6e8}
+.ac-up{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.ac-up>small{color:#9fb0c8}.ac-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid #ffffff14;border-radius:4px}
+.ac-empty{margin:10px 0 0;color:#9fb0c8}
+@media (max-width:640px){.ac-p{grid-template-columns:56px 1fr auto}.ac-w{display:none}.ac-p .btn,.ac-p button{grid-column:1/-1}}

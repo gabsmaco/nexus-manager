@@ -40,6 +40,8 @@ jobs:
           node tests/staff-sync.test.mjs
           node tests/staff-market.test.mjs
           node tests/league-base.test.mjs
+          node tests/catalog-audit.test.mjs
+          node tools/audit-catalog.mjs
           node --check tools/sync-staff.mjs
           node --check tools/sync-rosters.mjs
           python3 -m py_compile sync_leaguepedia.py

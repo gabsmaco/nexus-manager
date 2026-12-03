@@ -459,10 +459,24 @@ async function squad(){
   return await game(()=>s.day)===d0+3&&await game(()=>s.training)==='mechanics';
  });
 }
+async function marketSearch(){
+ // 7389087781: the list follows the input as you type (no button), accent-insensitive, focus kept; situation filter.
+ await feature('Mercado: busca instantânea e filtro de agentes livres',async()=>{
+  await nav('market');
+  await page.click('#search');await page.keyboard.type('tátu',{delay:60});await page.waitForTimeout(200);
+  const r=await page.evaluate(()=>({focus:document.activeElement?.id,names:[...document.querySelectorAll('.mk-row .mk-id b')].map(b=>b.textContent),count:document.querySelector('[data-mk-count]')?.textContent}));
+  if(r.focus!=='search'||!r.names.some(n=>/^tatu$/i.test(n))||Number(r.count)!==r.names.length&&r.names.length<50){console.log('  mercado:',JSON.stringify(r));return false}
+  await page.fill('#search','');await page.dispatchEvent('#search','input');await page.selectOption('#mkstatus','livre');await page.waitForTimeout(200);
+  const free=await page.evaluate(()=>[...document.querySelectorAll('.mk-row .mk-id small')].map(x=>x.textContent));
+  if(!free.length||!free.every(t=>/Agente livre/.test(t))){console.log('  mercado livres:',free.slice(0,3));return false}
+  await page.evaluate(()=>document.querySelector('[data-a="mkclear"]')?.click());await page.waitForTimeout(200);
+  return await page.evaluate(()=>!document.querySelector('#search').value&&!document.querySelector('#mkstatus').value);
+ });
+}
 async function market(){
  await feature('Mercado: negociar agente livre',async()=>{
   await nav('market');
-  await click('#filter');await page.selectOption('#filter','sup');await click('[data-a="search"]');
+  await click('#filter');await page.selectOption('#filter','sup');await page.waitForTimeout(150);
   // V4 layout: filtered rows are all supports; the real-data radar, when present, is labelled as unverified.
   const mk=await page.evaluate(()=>({rows:document.querySelectorAll('.mk-row').length,radar:document.querySelectorAll('.mk-radar li').length,label:!!document.querySelector('.mk-badge.nv')}));
   if(!mk.rows||(mk.radar&&!mk.label))return false;
@@ -599,7 +613,7 @@ async function cycle(){
   for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;
  });
- await shell();await complex();await inbox();await squad();await sponsors();await market();
+ await shell();await complex();await inbox();await squad();await sponsors();await marketSearch();await market();
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
  await inboxChoice();
  await simulation();

@@ -7,6 +7,24 @@ const V=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
 const ROLE={top:'Topo',jungle:'Selva',mid:'Meio',adc:'Atirador',sup:'Suporte'},rn=r=>ROLE[r]||role(r);
 const ST={CONFIRMADO:'Confirmado',REPORTADO:'Reportado',RUMOR:'Rumor',NAO_VERIFICADO:'Não verificado'};
 const PAGE=50;
+// Reactive search (7389087781): filters as you type, accent/case-insensitive, AND with position, situation and region;
+// only the list is redrawn, so the input keeps focus and cursor. Situation: "livre" = no club in this career
+// (E.clubOf); a player missing from the data is never turned into a free agent.
+const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let mkStatus='',mkRegion='';
+const regions=()=>[...new Set(D.players.map(p=>p.region).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+function results(){const q=fold(query).trim(),words=q?q.split(/\s+/):[];
+ return D.players.filter(p=>R.includes(p.role)&&(!filter||p.role===filter)&&!s.roster.includes(p.id)&&(!mkRegion||p.region===mkRegion)
+  &&(!mkStatus||(mkStatus==='livre')===!E.clubOf(s,p.id))&&(!words.length||(t=>words.every(w=>t.includes(w)))(fold([p.name,p.team,p.teamLast,p.country,p.region,p.league].join(' ')))))
+  .sort((x,y)=>E.rating(y)-E.rating(x))}
+function listPart(a){return `<div class="mk-sec"><h3>Mercado global</h3><small aria-live="polite">${a.length?`${offset+1}–${Math.min(offset+PAGE,a.length)} de ${a.length}`:'Nenhum resultado'}</small></div>
+   <ul class="mk-list">${a.slice(offset,offset+PAGE).map(row).join('')||`<li class="mk-empty">Nenhum jogador encontrado com esses filtros.${query||filter||mkStatus||mkRegion?' '+btn('Limpar filtros','mkclear'):''}</li>`}</ul>
+   <div class="mk-pager">${offset>0?btn('Anterior','prev'):''}${offset+PAGE<a.length?btn('Próxima','more'):''}</div>`}
+function refreshList(){const a=results(),w=document.querySelector('.mk-list-wrap');if(!w)return false;w.innerHTML=listPart(a);const n=document.querySelector('[data-mk-count]');if(n)n.textContent=a.length;return true}
+document.addEventListener('input',e=>{if(page!=='market'||e.target?.id!=='search')return;query=e.target.value;offset=0;refreshList()},true);
+document.addEventListener('change',e=>{if(page!=='market')return;const t=e.target;if(!t)return;
+ if(t.id==='mkstatus'||t.id==='mkregion'||t.id==='filter'){e.stopImmediatePropagation();if(t.id==='mkstatus')mkStatus=t.value;else if(t.id==='mkregion')mkRegion=t.value;else filter=t.value;offset=0;refreshList()}},true);
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-a="mkclear"]');if(!b)return;e.stopImmediatePropagation();query='';filter='';mkStatus='';mkRegion='';offset=0;render()},true);
 const fmtDay=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}`:''};
 function radar(){
  const N=window.NexusRosters;if(!N)return '';
@@ -26,20 +44,17 @@ function row(p){
  const fee=E.quote(s,p.id)?.fee||0,club=E.clubOf(s,p.id);
  return `<li class="mk-row"><span class="mk-ph">${avatar(p)}</span><div class="mk-id"><b>${h(p.name)}</b><small>${rn(p.role)} · ${club?team(club):'Agente livre'}</small></div><span class="mk-ovr">${E.rating(p)}</span><span class="mk-fee"><small>Custo simulado</small>${fee?money(fee):'Sem taxa'}</span><span class="mk-act">${btn('Perfil','profile',p.id)}${btn('Negociar','sign',p.id,'mk-go')}</span></li>`;
 }
-V.market=function(){
- const q=String(query||'').toLowerCase();
- const a=D.players.filter(p=>R.includes(p.role)&&(!filter||p.role===filter)&&!s.roster.includes(p.id)&&(!q||[p.name,p.team,p.teamLast,p.country].join(' ').toLowerCase().includes(q))).sort((x,y)=>E.rating(y)-E.rating(x));
+V.market=function(){window.__mkResults=results;
+ const a=results();
  const fin=E.finances(s),open=R.filter(r=>!E.player(s,s.lineup[r])).length;
  return `<div class="mk">
  <section class="mk-stage">
   <div class="mk-title"><span class="mk-eyebrow">Janela de transferências · valores simulados</span><h1>Mercado</h1></div>
-  <div class="mk-kvs"><div><small>Caixa</small><b>${s.sandbox?'∞':money(s.money)}</b></div><div><small>Folha semanal</small><b>${money(fin.weekly)}</b></div><div class="${open?'warn':''}"><small>Vagas na escalação</small><b>${open}</b></div><div><small>Disponíveis</small><b>${a.length}</b></div></div>
-  <div class="mk-search"><input id="search" placeholder="Buscar jogador, equipe ou país" value="${h(query||'')}" aria-label="Buscar no mercado"><select id="filter" aria-label="Posição"><option value="">Todas as posições</option>${sel('',filter)}</select>${btn('Buscar','search','','mk-gold')}</div>
+  <div class="mk-kvs"><div><small>Caixa</small><b>${s.sandbox?'∞':money(s.money)}</b></div><div><small>Folha semanal</small><b>${money(fin.weekly)}</b></div><div class="${open?'warn':''}"><small>Vagas na escalação</small><b>${open}</b></div><div><small>Resultados</small><b data-mk-count>${a.length}</b></div></div>
+  <div class="mk-search"><input id="search" placeholder="Buscar jogador, equipe ou país" value="${h(query||'')}" aria-label="Buscar no mercado"><select id="filter" aria-label="Posição"><option value="">Todas as posições</option>${sel('',filter)}</select><select id="mkstatus" aria-label="Situação"><option value="">Todas as situações</option><option value="livre" ${mkStatus==='livre'?'selected':''}>Agentes livres</option><option value="clube" ${mkStatus==='clube'?'selected':''}>Com clube</option></select><select id="mkregion" aria-label="Região"><option value="">Todas as regiões</option>${regions().map(x=>`<option ${x===mkRegion?'selected':''}>${h(x)}</option>`).join('')}</select>${btn('Limpar','mkclear','','ghost')}</div>
  </section>
  <div class="mk-body">
-  <section class="mk-list-wrap"><div class="mk-sec"><h3>Mercado global</h3><small>${a.length?`${offset+1}–${Math.min(offset+PAGE,a.length)} de ${a.length}`:'Nenhum resultado'}</small></div>
-   <ul class="mk-list">${a.slice(offset,offset+PAGE).map(row).join('')||'<li class="mk-empty">Nenhum jogador encontrado com esses filtros.</li>'}</ul>
-   <div class="mk-pager">${offset>0?btn('Anterior','prev'):''}${offset+PAGE<a.length?btn('Próxima','more'):''}</div></section>
+  <section class="mk-list-wrap">${listPart(a)}</section>
   <div class="mk-side">${radar()}${aiMoves()}</div>
  </div></div>`;
 };

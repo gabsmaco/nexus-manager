@@ -13,7 +13,8 @@ Pacote de continuidade (CHATGPT-REVIEW 7367434558) para quem retomar o DOM Espor
 | Regras para agentes | `CLAUDE.md` (inclui requisitos permanentes do titular) |
 | Deploy e homologação | `DEPLOYMENT.md` |
 | Checklist Dev/DBA | `docs/ENGINEERING-CHECKLIST.md` |
-| Decisões aprovadas e limites | `docs/handoff/DECISOES.md` |
+| Decisões aprovadas, limites e papéis dos agentes | `docs/handoff/DECISOES.md` |
+| Demo privada do titular | `docs/dev/PRIVATE-DEMO.md` |
 | Ponte WhatsApp (estado, gate, uso) | `docs/ops/WHATSAPP-PILOT.md` |
 | PI, Riot e parcerias (privado) | `docs/business/RIOT-PLAYBOOK.md`, `docs/business/IP-INVENTORY.md` |
 | Créditos dos dados | `DATA-CREDITS.md` |
@@ -22,8 +23,8 @@ Pacote de continuidade (CHATGPT-REVIEW 7367434558) para quem retomar o DOM Espor
 ## 2. Branches e ambientes
 - **`main`:** produção (Vercel). Só recebe merge depois da homologação e do gate RELEASE-SECURITY.
 - **`v0.4.2-match-engine`:** branch de trabalho; todo commit vai para ela.
-- **PR #1:** canal de auditoria. O ChatGPT comenta com `## CHATGPT-REVIEW`, e o Claude responde a cada ciclo com hash, testes e pendências.
-- **Issue #2 (privada):** canal da ponte WhatsApp, protocolo `[DOM-BRIDGE v1]`.
+- **PR #1:** canal único dos agentes. ChatGPT, Gemini e Muse comentam com `## CHATGPT-REVIEW`, `## GEMINI-REVIEW` e `## MUSE-REVIEW`; o Claude responde a cada ciclo com hash, testes e pendências. Papéis e estado de cada agente estão em `docs/handoff/DECISOES.md`.
+- **Issue #2 (privada):** canal da ponte WhatsApp, protocolo `[DOM-BRIDGE v1]`. **Suspensa** com o WhatsApp.
 - **HEAD atual:** veja `git log --oneline -1` e o topo do `CHECKPOINT.md`.
 
 ## 3. Comandos essenciais

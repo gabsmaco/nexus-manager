@@ -650,10 +650,11 @@
    "rollback": "reverter o commit",
    "id": "gemini-piloto",
    "title": "Piloto Gemini (Antigravity CLI) para pesquisa pública/UX, isolado fora do repo",
-   "prio": 3,
-   "state": "pendente",
+   "prio": 1,
+   "state": "bloqueado",
    "accept": "isolamento demonstrado (--mode plan, --sandbox, workspace DOM-Research, sem segredos/repo); A/B pequeno; relatórios verificados por Claude/ChatGPT",
-   "note": "7390348383, 7390666059, 7390737160, 7390789276; CLI 1.5.23 validado só por --version/--help"
+   "note": "7390348383, 7390666059, 7390737160, 7390789276; CLI 1.5.23 validado só por --version/--help",
+   "blockedBy": "titular: a execução do Antigravity CLI pelo Claude foi negada pelo controle de permissões do Claude Code (2026-12-03, comunicação externa não sancionada); precisa de regra de permissão explícita do titular. Workspace ~/DOM-Research com GEMINI.md e isca ~/DOM-canary prontos"
   },
   {
    "deps": [],
@@ -665,6 +666,17 @@
    "state": "pendente",
    "accept": "medir espaço antes; nunca exceder teto; fora do Git; licença registrada por item",
    "note": "7389436344, 7389394486"
+  },
+  {
+   "id": "agentes-integracao",
+   "title": "Integração operacional dos quatro agentes (ChatGPT, Claude, Gemini, Muse) pelo PR #1",
+   "prio": 1,
+   "deps": [],
+   "state": "em-andamento",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "accept": "leitor com GEMINI/MUSE (feito, 7105ec3); protocolo em DECISOES.md; ack do MUSE-REVIEW; parecer real do Gemini no PR (bloqueado: gemini-piloto); relatório único de homologação; status PARCIAL até troca real das quatro partes",
+   "note": "7391510331, 7392229487, 7392291455, 7392338999, 7392409634"
   }
  ]
 }

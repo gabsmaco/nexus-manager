@@ -436,11 +436,20 @@ async function storage(){
   const p2=await ctx.newPage();
   try{
    await p2.goto(page.url());await p2.waitForFunction(()=>window.NexusStore&&typeof s!=='undefined'&&s.team,null,{timeout:20000});
+   // 1) this tab has no unsaved progress: it follows the newer save by itself and keeps saving
+   const dayA=await p2.evaluate(()=>{s.day+=2;return save()&&s.day});
+   const adopted=await page.waitForFunction(d=>s.day===d,dayA,{timeout:6000}).then(()=>true,()=>false);
+   const savesAfter=await page.evaluate(()=>save()&&NexusStore.status().ok);
+   if(!adopted||!savesAfter){console.log('  abas: aba sem progresso pendente não adotou o save novo '+JSON.stringify({adopted,savesAfter,day:await game(()=>s.day),dayA}));return false}
+   await p2.reload();await p2.waitForFunction(()=>window.NexusStore&&typeof s!=='undefined'&&s.team,null,{timeout:20000});
+   // 2) this tab has unsaved progress when the other one saves: refuse, keep a backup, warn
+   await page.waitForTimeout(600);// let the reload's own startup save reach this tab first
+   await page.evaluate(()=>{s.day+=1});// progress not saved yet
    const day2=await p2.evaluate(()=>{s.day+=3;return save()&&s.day});if(!day2){console.log('  abas: a 2ª aba não salvou');return false}
    const w2=await p2.evaluate(()=>NexusStore.writer);
    await page.waitForFunction(()=>/outra aba/.test(document.getElementById('toast')?.textContent||''),null,{timeout:6000}).catch(()=>{});
    const warnedEarly=/outra aba/.test(await toastText());
-   const r=await page.evaluate(async()=>{const L=async()=>(await NexusStore.backups(store)).map(x=>x.label.slice(0,12)+'@'+x.at%100000);const before=await L();s.day+=1;const ok=save();await NexusStore.pending;return {ok,where:NexusStore.status().where,before,after:await L()}});
+   const r=await page.evaluate(async()=>{const L=async()=>(await NexusStore.backups(store)).map(x=>x.label.slice(0,12)+'@'+x.at%100000);const before=await L();const ok=save();await NexusStore.pending;return {ok,where:NexusStore.status().where,before,after:await L()}});
    // the other tab may autosave again: what matters is that the stored save is still tab 2's, not this tab's
    const kept=await page.evaluate(()=>{const m=JSON.parse(localStorage.getItem(store+':meta')||'{}'),x=JSON.parse(localStorage.getItem(store)||'{}');return {writer:m.writer,day:x.day}});
    // look for the label anywhere in the list (several backups may be close in time); log the store status on failure
@@ -450,6 +459,29 @@ async function storage(){
    await page.reload();await page.waitForFunction(()=>window.NexusStore&&typeof s!=='undefined'&&s.team,null,{timeout:20000});
    return await page.evaluate(d=>s.day===d&&save()&&NexusStore.status().ok,day2);
   }finally{if(!p2.isClosed())await p2.close()}
+ });
+ // Session Trace (local playtest log): visible chip, semantic events only, valid NDJSON, pause/clear, save untouched.
+ // Clicks are dispatched on the element (same click event the logger captures): this step checks the log, not aiming.
+ await feature('Session Trace: registro visível, só eventos permitidos, exportar, pausar e limpar',async()=>{
+  const p3=await ctx.newPage();
+  try{
+   const u=new URL(page.url());u.searchParams.set('trace','1');u.searchParams.delete('start');
+   await p3.goto(u.toString());await p3.waitForFunction(()=>window.NexusTrace&&document.getElementById('dom-trace'),null,{timeout:20000});
+   const save0=await p3.evaluate(()=>localStorage.getItem(store));
+   await p3.evaluate(q=>document.querySelector(q).click(),'#nav button[data-id="market"]');await p3.waitForTimeout(300);
+   const r=await p3.evaluate(()=>{const nd=NexusTrace.ndjson(),p=NexusTraceLib.parse(nd);return {n:p.events.length,bad:p.bad.length,nav:p.events.some(e=>e.type==='nav'&&e.page==='market'),
+    free:p.events.some(e=>Object.values(e).some(v=>typeof v==='string'&&/\s/.test(v))),chip:document.getElementById('dom-trace').textContent}});
+   await p3.evaluate(q=>document.querySelector(q).click(),'#dom-trace [data-tr="toggle"]');const before=await p3.evaluate(()=>NexusTrace.size);
+   await p3.evaluate(q=>document.querySelector(q).click(),'#nav button[data-id="home"]');const paused=await p3.evaluate(b=>NexusTrace.paused&&NexusTrace.size===b,before);
+   await p3.evaluate(()=>NexusTrace.clear());const cleared=await p3.evaluate(()=>NexusTrace.size===0);
+   const saveSame=await p3.evaluate(s0=>{const a=JSON.parse(s0||'{}'),b=JSON.parse(localStorage.getItem(store)||'{}');return a.team===b.team&&a.day===b.day},save0);
+   const ok=r.n>=2&&r.bad===0&&r.nav&&!r.free&&/REC/.test(r.chip)&&paused&&cleared&&saveSame;
+   if(!ok)console.log('  trace: '+JSON.stringify({r,paused,cleared,saveSame}));
+   // the regular game (no badge, no ?trace) records nothing
+   const off=await page.evaluate(()=>!window.NexusTrace&&!document.getElementById('dom-trace'));
+   if(!off)console.log('  trace: ligado fora da demo privada');
+   return ok&&off;
+  }finally{if(!p3.isClosed())await p3.close()}
  });
 }
 async function simulation(){

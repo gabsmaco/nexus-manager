@@ -191,3 +191,13 @@ aside.dm-more-l.dm-more-r{-webkit-mask-image:linear-gradient(90deg,transparent,v
 @keyframes dmBoot{from{background-position:200% 0}to{background-position:-200% 0}}
 /* reserve the space the wallet takes after boot, so the header does not grow under the reader (CLS) */
 html[data-boot] #wallet{min-height:1.4em;min-width:8em}
+
+/* DOM Arena V5 pilot: broadcast scoreboard (gold lead, objectives, active engine buffs) */
+.da-lead{font-weight:700;letter-spacing:.02em;color:var(--muted)}.da-lead.blue{color:var(--side-blue)}.da-lead.red{color:var(--side-red)}
+.da-goldbar{height:4px;margin:4px auto 2px;max-width:320px;border-radius:var(--r-pill);background:var(--side-red);overflow:hidden}
+.da-goldbar i{display:block;height:100%;background:var(--side-blue)}
+@media (prefers-reduced-motion:no-preference){.da-goldbar i{transition:width var(--dur-med) var(--ease-out)}}
+.da-objs{display:flex;justify-content:space-between;gap:var(--sp-3);font-size:var(--fs-xs);color:var(--muted)}
+.da-objs>span{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}.da-objs>.red{justify-content:flex-end}
+.da-o.drake{color:var(--gold)}.da-o.baron{color:#b07cff /* token-ok: Barão, cor de objetivo do mapa */}
+.da-buff{padding:1px 6px;border-radius:var(--r-pill);font-weight:700;color:var(--black);background:#b07cff /* token-ok: Barão */}.da-buff.elder{background:var(--gold)}

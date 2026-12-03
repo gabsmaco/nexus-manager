@@ -100,3 +100,18 @@ console.log(`arena-model: ${games} partidas, ${checkedKills} verificações de p
   assert.equal(dense.map(x=>x.row).join(),'0,1,2,0,1,2','close markers stack instead of hiding');
   assert.equal(AM.timeline([{type:'text',t:100,text:'Barão · Azul'},{type:'text',t:900,text:'Barão · Azul'}],[],1800).map(x=>x.row).join(),'0,0');}assert.ok(tl.every(x=>x.pct>=0&&x.pct<=100));
  console.log('arena timeline ok')}
+
+// V5 pilot: scoreboard from the snapshot and the engine log only
+{const AM=ctx.window.NexusArenaModel||ctx.NexusArenaModel;
+ const lane=(t,i)=>({towers:t,inhibitor:i});
+ const snap={positions:[[{gold:3000},{gold:2000}],[{gold:4500}]],structures:[{lanes:{top:lane([0,1000,1000],1000),mid:lane([1000,1000,1000],1000),bot:lane([1000,1000,1000],1000)}},{lanes:{top:lane([0,0,0],0),mid:lane([0,1000,1000],1000),bot:lane([1000,1000,1000],1000)}}],
+  buffs:[{dragonStacks:2,soul:false,baronUntil:24,elderUntil:0},{dragonStacks:4,soul:true,baronUntil:0,elderUntil:31}]};
+ const ev=[{type:'text',t:1230,text:'Barão · Azul'},{type:'text',t:1700,text:'Barão · Vermelho'},{type:'text',t:1500,text:'Dragão Ancião · Vermelho'}];
+ const sc=AM.scoreAt(snap,ev,1290);
+ assert.equal(sc.gold.join(),'5000,4500');assert.equal(sc.lead,500);
+ assert.equal(sc.towers.join(),'4,1','blue destroyed 4 red towers, red destroyed 1 blue tower');assert.equal(sc.inhibs.join(),'1,0');
+ assert.equal(sc.drakes.join(),'2,4');assert.equal(sc.soul.join(),'false,true');
+ assert.equal(sc.barons.join(),'1,0','future baron not counted yet');assert.equal(sc.elders.join(),'0,0');
+ assert.equal(sc.baronLeft.join(),'150,0');assert.equal(sc.elderLeft.join(),'0,570');
+ const z=AM.scoreAt(null,[],0);assert.equal(z.gold.join(),'0,0');assert.equal(z.lead,0);
+ console.log('arena scoreboard ok')}

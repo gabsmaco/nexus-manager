@@ -80,7 +80,17 @@
   const rows=[-1e9,-1e9,-1e9],gap=1.6;
   return out.filter(x=>x.t>=0&&x.t<=D).sort((a,b)=>a.t-b.t).map(({end,...x})=>{const p=pct(x.t);let row=rows.findIndex(r=>p-r>=gap);if(row<0)row=rows.indexOf(Math.min(...rows));rows[row]=p;return {...x,pct:p,row}})}
 
- const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn,itemKind,actionAt,timeline};
+ // Broadcast scoreboard (V5 pilot): everything from the engine snapshot at clock t and the engine's own log lines.
+ // snap = state at the end of the last finished minute; buff timers are engine minutes (baronUntil etc.).
+ function scoreAt(snap,events,t){const S=[0,1],pos=snap?.positions||[[],[]],st=snap?.structures||[];
+  const gold=S.map(i=>(pos[i]||[]).reduce((n,p)=>n+(p?.gold||0),0));
+  const lost=(i,k)=>['top','mid','bot'].reduce((n,z)=>{const l=st[i]?.lanes?.[z];return n+(k==='t'?(l?.towers||[]).filter(h=>h<=0).length:(l&&l.inhibitor<=0?1:0))},0);
+  const count=re=>S.map(i=>(events||[]).filter(e=>e.type==='text'&&e.t<=t&&re.test(e.text||'')&&(/Vermelho/.test(e.text)?1:0)===i).length);
+  const min=t/60,left=u=>u>min?Math.round((u-min)*60):0,b=snap?.buffs||[];
+  return {gold,lead:gold[0]-gold[1],towers:S.map(i=>lost(1-i,'t')),inhibs:S.map(i=>lost(1-i,'i')),drakes:S.map(i=>b[i]?.dragonStacks||0),soul:S.map(i=>!!b[i]?.soul),
+   barons:count(/^Barão · /),elders:count(/^Dragão Ancião · /),baronLeft:S.map(i=>left(b[i]?.baronUntil||0)),elderLeft:S.map(i=>left(b[i]?.elderUntil||0))}}
+
+ const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn,itemKind,actionAt,timeline,scoreAt};
  root.NexusArenaModel=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -73,7 +73,7 @@
    "accept": "animações só de eventos do motor, sem movimento aleatório; Live Demo 0 erros; capturas",
    "rollback": "reverter; atrás de opção de visualização",
    "changedAt": "2026-12-03T16:16:13.820Z",
-   "note": "lote 1: linha do tempo com marcadores de eventos reais (timeline em arena-model.js). Próximos: placar de transmissão (ouro/torres/dragões) e timers de objetivos"
+   "note": "lote 1: linha do tempo (718dc14, a906bb7); lote 2: placar de transmissão com vantagem de ouro, objetivos e bônus ativos do motor. Próximos: relógio extraído para teste isolado; terreno"
   },
   {
    "id": "watchdog",

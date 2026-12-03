@@ -273,14 +273,18 @@
   if(!document.getElementById('domArenaScore')||!M)return;
   const [,b]=snapAt(clock),mm=String(Math.floor(clock/60)).padStart(2,'0'),ss=String(Math.floor(clock%60)).padStart(2,'0');
   const k=[0,1].map(i=>M.events.filter(e=>e.type==='kill'&&e.side===i&&e.t<=clock).length);
-  const gold=[0,1].map(i=>[0,1,2,3,4].reduce((n,j)=>n+(b?.positions?.[i]?.[j]?.gold||0),0));
-  const towers=[0,1].map(i=>['top','mid','bot'].reduce((n,z)=>n+(b?.structures?.[1-i]?.lanes?.[z]?.towers?.filter(h=>h<=0).length||0),0));
-  const drag=[0,1].map(i=>b?.buffs?.[i]?.dragonStacks||0),soul=[0,1].map(i=>b?.buffs?.[i]?.soul);
+  const sc=window.NexusArenaModel.scoreAt(b,M.events,clock),gold=sc.gold;
   const teamName=i=>h(T[M.teams[i]]?.name||(i?'Adversário':team(s.team)));
   const logoOf=i=>T[M.teams[i]]?.logo?`<img src="${h(T[M.teams[i]].logo)}" alt="">`:`<span class="da-crest">${h((T[M.teams[i]]?.name||'?').slice(0,2))}</span>`;
+  const sec=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+  const obj=i=>`<span class="da-o" title="Torres derrubadas">▲ ${sc.towers[i]}</span><span class="da-o" title="Inibidores derrubados">○ ${sc.inhibs[i]}</span><span class="da-o drake" title="Dragões (acúmulo)">${'●'.repeat(sc.drakes[i])||'—'}${sc.soul[i]?' <b>ALMA</b>':''}</span><span class="da-o baron" title="Barões">◆ ${sc.barons[i]}</span>`
+   +(sc.baronLeft[i]?`<span class="da-buff baron" title="Bônus do Barão ativo (motor)">Barão ${sec(sc.baronLeft[i])}</span>`:'')+(sc.elderLeft[i]?`<span class="da-buff elder" title="Bônus do Ancião ativo (motor)">Ancião ${sec(sc.elderLeft[i])}</span>`:'');
+  const lead=sc.lead,share=gold[0]+gold[1]?Math.round(gold[0]/(gold[0]+gold[1])*1000)/10:50;
   document.getElementById('domArenaScore').innerHTML=`<div class="da-team blue">${logoOf(0)}<b>${teamName(0)}</b></div>
    <div class="da-mid"><div class="da-kills"><span class="blue">${k[0]}</span><em>${mm}:${ss}</em><span class="red">${k[1]}</span></div>
-   <div class="da-sub"><span>${money(gold[0])} ouro · ${towers[0]} torres · ${'●'.repeat(drag[0])}${soul[0]?' ALMA':''}</span><span>${soul[1]?'ALMA ':''}${'●'.repeat(drag[1])} · ${towers[1]} torres · ${money(gold[1])} ouro</span></div></div>
+   <div class="da-sub"><span>${money(gold[0])} ouro</span><span class="da-lead ${lead>0?'blue':lead<0?'red':''}">${lead?(lead>0?'◀ ':'')+money(Math.abs(lead))+(lead<0?' ▶':''):'ouro igual'}</span><span>${money(gold[1])} ouro</span></div>
+   <div class="da-goldbar" role="img" aria-label="Divisão do ouro: azul ${share}%"><i style="width:${share}%"></i></div>
+   <div class="da-objs"><span class="blue">${obj(0)}</span><span class="red">${obj(1)}</span></div></div>
    <div class="da-team red"><b>${teamName(1)}</b>${logoOf(1)}</div>`;
   for(let i=0;i<2;i++){
    document.getElementById('domArenaSide'+i).innerHTML=[0,1,2,3,4].map(j=>{const st=playerState(i,j,clock),n=M.names[i][j],ic=window.NexusChampionIcon(n.champion),ph=M.photos[i][j];

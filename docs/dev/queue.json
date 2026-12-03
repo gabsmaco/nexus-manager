@@ -68,10 +68,12 @@
    "deps": [
     "bridge-pareamento"
    ],
-   "state": "pendente",
+   "state": "em andamento",
    "risk": "médio",
    "accept": "animações só de eventos do motor, sem movimento aleatório; Live Demo 0 erros; capturas",
-   "rollback": "reverter; atrás de opção de visualização"
+   "rollback": "reverter; atrás de opção de visualização",
+   "changedAt": "2026-12-03T16:16:13.820Z",
+   "note": "lote 1: linha do tempo com marcadores de eventos reais (timeline em arena-model.js). Próximos: placar de transmissão (ouro/torres/dragões) e timers de objetivos"
   },
   {
    "id": "watchdog",

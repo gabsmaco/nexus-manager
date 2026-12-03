@@ -64,7 +64,22 @@
    if(e.side===1-i&&e.victim===j&&t<=e.t)return 'hit'}
   return null}
 
- const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn,itemKind,actionAt};
+ // Broadcast timeline (V5 Arena pilot): markers come only from real engine events, kills from the feed with exact
+ // seconds, structure falls from snapshot diffs and objectives from the engine's own log lines ("Dragão · Azul").
+ // Kills of one side within 20 s merge into one marker (a fight), so the bar never turns into noise.
+ const OBJ=[[/^Dragão Ancião · (Azul|Vermelho)/,'elder','Dragão Ancião'],[/^Dragão · (Azul|Vermelho)/,'dragon','Dragão'],[/^Barão · (Azul|Vermelho)/,'baron','Barão'],[/^Arauto · (Azul|Vermelho)/,'herald','Arauto']];
+ function timeline(events,falls,duration,{merge=20}={}){
+  const out=[],D=Math.max(1,duration||1),pct=t=>Math.max(0,Math.min(100,Math.round(t/D*1000)/10));
+  for(const e of events||[]){
+   if(e.type==='kill'&&(e.side===0||e.side===1)){const last=out.findLast?.(x=>x.kind==='kill'&&x.side===e.side)||[...out].reverse().find(x=>x.kind==='kill'&&x.side===e.side);
+    if(last&&e.t-last.end<=merge){last.n++;last.end=e.t;last.label=(e.side?'Vermelho':'Azul')+': '+last.n+' abates';continue}
+    out.push({t:e.t,end:e.t,kind:'kill',side:e.side,n:1,label:(e.side?'Vermelho':'Azul')+': abate'});continue}
+   if(e.type==='text'){for(const [re,kind,name] of OBJ){const m=re.exec(String(e.text||''));if(m){const side=m[1]==='Vermelho'?1:0;out.push({t:e.t,kind,side,label:name+' · '+(side?'Vermelho':'Azul')});break}}}}
+  // a fall of side i is a structure LOST by side i, so the marker belongs to the other team
+  for(const f of falls||[])out.push({t:f.t,kind:f.kind,side:1-f.side,label:(f.kind==='inhib'?'Inibidor':'Torre')+' '+({top:'do topo',mid:'do meio',bot:'do bot'}[f.z]||'')+' · '+(f.side?'Azul derruba':'Vermelho derruba')});
+  return out.filter(x=>x.t>=0&&x.t<=D).sort((a,b)=>a.t-b.t).map(({end,...x})=>({...x,pct:pct(x.t)}))}
+
+ const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn,itemKind,actionAt,timeline};
  root.NexusArenaModel=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

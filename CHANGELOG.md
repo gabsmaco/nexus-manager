@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Alterado
+- **DOM Arena (piloto V5):** a barra de progresso ganhou marcadores de transmissão com os momentos reais da partida: abates (lutas agrupadas), torres, inibidores, dragões, Barão e Arauto, nas cores de cada lado. Clicar num marcador volta o replay a 4 s antes do lance.
 - **Responsividade:** sem barra horizontal de 360 a 1920 px e com zoom de 125% em todos os fluxos jogados; menu em faixa mostra que continua e traz o item ativo para a vista.
 - **Ponte WhatsApp:** primeiro pareamento real concluído; o chat próprio endereçado por LID passa a ser reconhecido.
 - **Ponte WhatsApp:** identidade por conexão, destino só no chat do titular, instância única e verificação do escopo do token.

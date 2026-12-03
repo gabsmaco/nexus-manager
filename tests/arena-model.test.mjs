@@ -86,3 +86,14 @@ assert.equal(AM.itemKind('Nome qualquer'),AM.itemKind('Nome qualquer'));
  if(quiet!==undefined)for(const i of [0,1])for(let j=0;j<5;j++)assert.equal(AM.actionAt(feed,i,j,quiet),null,'no pose without an event');}
 
 console.log(`arena-model: ${games} partidas, ${checkedKills} verificações de placar, desempate ${capped?'real e sintético':'sintético'} ok`);
+
+// V5 pilot: broadcast timeline markers only from real events; fights merge; falls belong to the team that destroyed them
+{const AM=ctx.window.NexusArenaModel||ctx.NexusArenaModel;
+ const ev=[{type:'kill',side:0,t:100},{type:'kill',side:0,t:110},{type:'kill',side:0,t:125},{type:'kill',side:1,t:112},{type:'kill',side:0,t:400},
+  {type:'text',t:630,text:'Dragão · Vermelho'},{type:'text',t:1230,text:'Barão · Azul'},{type:'text',t:1290,text:'Dragão Ancião · Azul'},{type:'text',t:500,text:'Luta no rio'}];
+ const tl=AM.timeline(ev,[{t:770,side:1,z:'mid',kind:'tower'},{t:5000,side:0,z:'top',kind:'tower'}],1800);
+ assert.equal(tl.map(x=>x.kind+x.side).join(),'kill0,kill1,kill0,dragon1,tower0,baron0,elder0');
+ assert.equal(tl[0].n,3);assert.equal(tl[0].label,'Azul: 3 abates');assert.equal(tl[0].pct,5.6);assert.ok(!('end' in tl[0]));
+ assert.match(tl[4].label,/^Torre do meio · Azul derruba$/);
+ assert.equal(AM.timeline([],[],0).length,0);assert.ok(tl.every(x=>x.pct>=0&&x.pct<=100));
+ console.log('arena timeline ok')}

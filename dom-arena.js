@@ -315,7 +315,7 @@
   return `<section class="da-shell">${head}
    <div class="da-score" id="domArenaScore"></div>
    <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
-   <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"> ${btn('Câmera de destaque','dahl')} ${btn('Som','dasound')} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):btn('Nova partida','go','pickban')}</div>
+   <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span> ${btn('Câmera de destaque','dahl')} ${btn('Som','dasound')} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):btn('Nova partida','go','pickban')}</div>
    <ul class="da-legend" aria-label="Legenda do mapa"><li><i class="b"></i>Seu time (azul)</li><li><i class="r"></i>Adversário (vermelho)</li><li><b>▲</b>Torre</li><li><b>○</b>Inibidor</li><li><b>◆</b>Nexus</li><li><i class="baron"></i>Barão</li><li><i class="drag"></i>Dragão</li><li>Personagem = campeão com o retrato; caído = morto até renascer</li><li>Cinza = estrutura destruída</li></ul>
    <div class="da-feed" id="domArenaFeed"></div>
    <small class="da-legal">Retratos de campeões: Riot Games Data Dragon, conforme a política de conteúdo de fãs de League of Legends. DOM Esports Manager não é endossado pela Riot Games. Trajetórias entre zonas são interpoladas; posições por minuto e eventos vêm do motor. Fotos de jogadores: acervo autorizado do projeto.</small></section>`;
@@ -326,6 +326,7 @@
   e.stopImmediatePropagation();if(!M)return;const a=b.dataset.a;
   if(a==='daplay'){if(clock>=M.duration){seek(0);playing=true}else playing=!playing}
   else if(a==='daspeed')speed=Number(b.dataset.id)||1;
+  else if(a==='daseek'){seek(Math.max(0,Number(b.dataset.id)-4));playing=true;if(window.__domArena)Object.assign(window.__domArena,{t:clock,done:false,playing:true})}// timeline marker: replay from 4 s before the moment
   else if(a==='dahl')highlight=!highlight;
   else if(a==='dasound'){sound=!sound;if(sound)blip(660,.05)}
   hud();

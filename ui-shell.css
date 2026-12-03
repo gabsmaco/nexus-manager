@@ -168,3 +168,17 @@ main>footer .dm-heart{position:static;display:inline-grid;place-items:center;wid
 aside.dm-more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
 aside.dm-more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
 aside.dm-more-l.dm-more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+
+/* DOM Arena V5 pilot: broadcast timeline markers over the seek bar (real engine events only) */
+.da-tlw{position:relative;flex:1 1 220px;display:flex;align-items:center;min-width:160px}
+.da-tlw input[type=range]{width:100%}
+.da-tl{position:absolute;left:8px;right:8px;top:-9px;height:8px;pointer-events:none}
+.da-mk{position:absolute;top:0;width:8px;height:8px;margin-left:-4px;padding:0;border:0;border-radius:50%;cursor:pointer;pointer-events:auto;background:#8a9a93;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+.da-mk.s0{background:#4aa3ff}.da-mk.s1{background:#ff5d6c}
+.da-mk.kill{width:6px;height:6px;margin-left:-3px;top:1px;opacity:.85}.da-mk.kill.big{width:9px;height:9px;margin-left:-4.5px;top:-1px;opacity:1}
+.da-mk.tower,.da-mk.inhib{border-radius:1px;transform:rotate(45deg)}.da-mk.inhib{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.da-mk.dragon,.da-mk.elder{background:#ff9b3d!important;box-shadow:0 0 0 2px var(--mkside,#4aa3ff)}.da-mk.baron{background:#b07cff!important;width:11px;height:11px;margin-left:-5.5px;top:-2px;box-shadow:0 0 0 2px var(--mkside,#4aa3ff)}
+.da-mk.herald{background:#c9a6ff!important;box-shadow:0 0 0 2px var(--mkside,#4aa3ff)}
+.da-mk.s1.dragon,.da-mk.s1.elder,.da-mk.s1.baron,.da-mk.s1.herald{--mkside:#ff5d6c}
+.da-mk:hover,.da-mk:focus-visible{outline:2px solid #d9ff5a;outline-offset:2px;z-index:2}
+@media (prefers-reduced-motion:no-preference){.da-mk{transition:transform .12s}.da-mk.kill:hover{transform:scale(1.4)}}

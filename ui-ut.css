@@ -1,7 +1,7 @@
 /* Ultimate Team: original card frames, lobby, squad map, collection and pack opening */
 .ut-tabs{display:flex;gap:6px;margin-bottom:14px}
 .ut-tabs button{border-radius:20px;padding:7px 16px;background:#0b1a13;border:1px solid #1f3a2c;color:#b9cbc1}
-.ut-tabs button.on{background:#d2fb76;color:#0b1606;font-weight:800;border-color:#d2fb76}
+.ut-tabs button.on{background:var(--mint);color:#0b1606;font-weight:800;border-color:var(--mint)}
 .ut-hero{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:26px 28px;border-radius:20px;border:1px solid #2a4a38;
  background:radial-gradient(120% 140% at 85% 20%,#2c5a3c 0%,#0f2419 45%,#08130d 100%);position:relative;overflow:hidden}
 .ut-hero:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff06 0 2px,transparent 2px 14px);pointer-events:none}
@@ -18,14 +18,14 @@
 .ut-rar-row{display:flex;flex-wrap:wrap;gap:8px}
 .ut-chip{display:flex;gap:10px;align-items:center;padding:6px 12px;border-radius:10px;border:1px solid}
 /* Card */
-.ut-card{--w:150px;position:relative;width:var(--w);height:calc(var(--w)*1.42);border-radius:14px 14px 22px 22px;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:center;cursor:default}
+.ut-card{--w:150px;position:relative;width:var(--w);height:calc(var(--w)*1.42);border-radius:14px 14px 22px 22px;padding:0;border:0;background:none;color:var(--white);font:inherit;text-align:center;cursor:default}
 button.ut-card{cursor:pointer}
 .ut-face{position:absolute;inset:0;border-radius:inherit;padding:9px 9px 8px;display:flex;flex-direction:column;align-items:center;overflow:hidden;
  background:var(--ut-bg,var(--bg));border:2px solid var(--edge);box-shadow:inset 0 0 0 1px #ffffff22,inset 0 -30px 40px -20px #0008,0 6px 16px #0007}
 .ut-face:before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#ffffff30,transparent 38%,transparent 70%,#ffffff12);pointer-events:none}
 .ut-top{width:100%;display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
 .ut-ovr{font-size:30px;line-height:1;font-weight:900;color:var(--ink);text-shadow:0 1px 0 #0004}
-.ut-role{display:grid;justify-items:center;gap:2px;font-size:15px;color:var(--ink)}.ut-role small{font-size:10.5px;font-weight:900;letter-spacing:1px;line-height:1;padding:2px 5px;border-radius:5px;background:#08130de6;color:#d2fb76;border:1px solid #d2fb7666}
+.ut-role{display:grid;justify-items:center;gap:2px;font-size:15px;color:var(--ink)}.ut-role small{font-size:10.5px;font-weight:900;letter-spacing:1px;line-height:1;padding:2px 5px;border-radius:5px;background:#08130de6;color:var(--mint);border:1px solid #d2fb7666}
 .ut-photo{width:74%;aspect-ratio:1;margin:-4px 0 2px;border-radius:50%;overflow:hidden;background:#0004;border:2px solid #ffffff30;position:relative;z-index:1}
 .ut-photo img,.ut-photo .avatar{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .ut-name{font-weight:800;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;z-index:1}
@@ -36,17 +36,17 @@ button.ut-card{cursor:pointer}
 .ut-PRATA{--ut-bg:linear-gradient(160deg,#dfe6ee,#8995a5 55%,#3c4552);--edge:#eef3f8;--ink:#141a22}
 .ut-OURO{--ut-bg:linear-gradient(160deg,#ffe49a,#c9952f 55%,#5e4012);--edge:#ffe7a6;--ink:#2a1c03}
 .ut-ELITE{--ut-bg:linear-gradient(160deg,#e3ff9e,#3f9a5c 50%,#0c2c1b);--edge:#d2fb76;--ink:#061409}
-.ut-FLASH{--ut-bg:conic-gradient(from 210deg,#5b2bd6,#16b5c9,#d2fb76,#ff6fb5,#5b2bd6);--edge:#fff;--ink:#fff}
+.ut-FLASH{--ut-bg:conic-gradient(from 210deg,#5b2bd6,#16b5c9,var(--mint),#ff6fb5,#5b2bd6);--edge:#fff;--ink:#fff}
 .ut-FLASH .ut-face{text-shadow:0 1px 3px #000c}
 .ut-ELITE .ut-face:after,.ut-FLASH .ut-face:after{content:"";position:absolute;top:-60%;left:-80%;width:60%;height:220%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff70,transparent);animation:utShine 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes utShine{0%,55%{left:-80%}100%{left:140%}}
-.ut-chip.ut-BRONZE{border-color:#c48a5e;color:#f0c6a5}.ut-chip.ut-PRATA{border-color:#c7d0db}.ut-chip.ut-OURO{border-color:#ffe7a6;color:#ffe7a6}.ut-chip.ut-ELITE{border-color:#d2fb76;color:#d2fb76}.ut-chip.ut-FLASH{border-color:#b89cff;color:#d9ccff}
+.ut-chip.ut-BRONZE{border-color:#c48a5e;color:#f0c6a5}.ut-chip.ut-PRATA{border-color:#c7d0db}.ut-chip.ut-OURO{border-color:#ffe7a6;color:#ffe7a6}.ut-chip.ut-ELITE{border-color:var(--mint);color:var(--mint)}.ut-chip.ut-FLASH{border-color:#b89cff;color:#d9ccff}
 /* Grids */
 .ut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;justify-items:center}
 .ut-grid.small .ut-card{--w:128px}
 .ut-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ut-f{padding:5px 11px;border-radius:16px;font-size:12px;background:#0b1a13;border:1px solid #1f3a2c;color:#b9cbc1}
-.ut-f.on{background:#173322;color:#d2fb76;border-color:#2f5a46}
+.ut-f.on{background:#173322;color:var(--mint);border-color:#2f5a46}
 /* Squad map */
 .ut-squad{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
 .ut-map{position:relative;height:clamp(420px,calc(100vh - 210px),640px);border-radius:20px;border:1px solid #2a4a38;background:radial-gradient(circle at 30% 70%,#163626,#0a1a12 70%);overflow:hidden}
@@ -57,11 +57,11 @@ button.ut-card{cursor:pointer}
 .ut-slot>button{background:none;border:0;padding:0;border-radius:14px}
 .ut-slot .ut-card{--w:clamp(78px,10vw,118px)}
 .ut-slot .ut-name{font-size:11px}.ut-slot .ut-ovr{font-size:22px}
-.ut-slot.on>button{outline:3px solid #d2fb76;outline-offset:4px}
-.ut-empty{width:clamp(78px,10vw,118px);aspect-ratio:1/1.42;border:2px dashed #d2fb7666;border-radius:14px;display:grid;place-content:center;gap:4px;color:#d2fb76;font-size:22px;background:#0b1a13cc}
+.ut-slot.on>button{outline:3px solid var(--mint);outline-offset:4px}
+.ut-empty{width:clamp(78px,10vw,118px);aspect-ratio:1/1.42;border:2px dashed #d2fb7666;border-radius:14px;display:grid;place-content:center;gap:4px;color:var(--mint);font-size:22px;background:#0b1a13cc}
 .ut-empty small{font-size:11px;color:#b9cbc1}
 .ut-ovr-badge{position:absolute;right:14px;top:14px;background:#08130dcc;border:1px solid #d2fb7655;border-radius:12px;padding:6px 12px;text-align:center}
-.ut-ovr-badge small{display:block;font-size:10px;color:#9fb5a8;text-transform:uppercase}.ut-ovr-badge b{font-size:24px;color:#d2fb76}
+.ut-ovr-badge small{display:block;font-size:10px;color:#9fb5a8;text-transform:uppercase}.ut-ovr-badge b{font-size:24px;color:var(--mint)}
 /* Pack opening */
 .ut-open{text-align:center;padding:26px 16px;border-radius:20px;border:1px solid #2a4a38;background:radial-gradient(80% 90% at 50% 40%,#244a33,#08130d)}
 .ut-pack{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:22px 0;perspective:1000px}
@@ -73,7 +73,7 @@ button.ut-card{cursor:pointer}
 .ut-flip.open .ut-inner{transform:rotateY(180deg)}
 .ut-back{position:absolute;inset:0;border-radius:inherit;display:grid;place-items:center;border:2px solid #d2fb7699;
  background:repeating-linear-gradient(45deg,#0f2a1c 0 8px,#123222 8px 16px);box-shadow:0 8px 20px #000a}
-.ut-back span{font-weight:900;letter-spacing:4px;color:#d2fb76;font-size:20px;border:2px solid #d2fb76;border-radius:10px;padding:6px 10px}
+.ut-back span{font-weight:900;letter-spacing:4px;color:var(--mint);font-size:20px;border:2px solid var(--mint);border-radius:10px;padding:6px 10px}
 .ut-flip:not(.open):hover{translate:0 -6px}
 .ut-flip.open.ut-ELITE,.ut-flip.open.ut-FLASH{filter:drop-shadow(0 0 18px #d2fb7699)}
 .ut-flip.open.ut-FLASH{filter:drop-shadow(0 0 22px #b89cffcc)}
@@ -83,9 +83,9 @@ button.ut-card{cursor:pointer}
 
 /* DOM Premium V4 — Ultimate Team: night palette, gold accents; cards, rarities and actions unchanged. */
 .ut-v4 .ut-tabs button{border-radius:3px;background:#0d1426;border-color:#ffffff1a;color:#a9b6c9;font-family:var(--dm-cond,system-ui);letter-spacing:1.5px;text-transform:uppercase}
-.ut-v4 .ut-tabs button.on{background:#ffc94d;border-color:#ffc94d;color:#1b1100}
+.ut-v4 .ut-tabs button.on{background:var(--gold);border-color:var(--gold);color:#1b1100}
 .ut-v4 .ut-hero{background:radial-gradient(ellipse 45% 80% at 100% 0,#ff3d8b22,transparent 70%),radial-gradient(ellipse 40% 70% at 0 100%,#ffc94d1f,transparent 70%),linear-gradient(180deg,#0a1230,#070b16)!important;border-color:#ffffff14!important;border-radius:8px!important}
-.ut-v4 .ut-hero h1{font:900 46px/1 var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:.5px;background:linear-gradient(180deg,#fff 40%,#ffc94d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ut-v4 .ut-hero h1{font:900 46px/1 var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:.5px;background:linear-gradient(180deg,var(--white) 40%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .ut-v4 .ut-hero p{color:#c3cede}.ut-v4 .ut-hero .eyebrow,.ut-v4 .ut-open .eyebrow{color:#19d3c5}
 .ut-v4 .primary{background:linear-gradient(180deg,#ffd970,#ff9f1c)!important;border:0!important;color:#1b1100!important;font-weight:800}
 .ut-v4 .ut-stats div{background:#ffffff0a;border:0;border-left:3px solid #ffffff22;border-radius:0}
@@ -93,4 +93,4 @@ button.ut-card{cursor:pointer}
 .ut-v4 .panel{border-color:#ffffff12;background:#0b1122;border-radius:8px}
 .ut-v4 .ut-map{border-color:#ffffff1f;border-radius:8px;background:radial-gradient(circle at 30% 70%,#14204a,#070b16 70%)}
 .ut-v4 .ut-map .lane{stroke:#ffc94d22}
-.ut-v4 .ut-empty-card{border-color:#ffc94d55;color:#a9b6c9}.ut-v4 .ut-empty{border-color:#ffc94d66;color:#ffc94d;background:#0d1426cc}
+.ut-v4 .ut-empty-card{border-color:#ffc94d55;color:#a9b6c9}.ut-v4 .ut-empty{border-color:#ffc94d66;color:var(--gold);background:#0d1426cc}

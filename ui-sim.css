@@ -6,7 +6,7 @@
 .sm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .sm-segs{display:flex;border:1px solid #1f3a2c;border-radius:10px;overflow:hidden}
 .sm-seg{border:0;border-radius:0;background:#0b1a13;color:#b9cbc1;padding:7px 12px;font-size:12.5px}
-.sm-seg.on{background:#d2fb76;color:#0b1606;font-weight:800}
+.sm-seg.on{background:var(--mint);color:#0b1606;font-weight:800}
 .sm-hint{font-size:12px;margin:0}
 .sm-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .sm-modes button{padding:9px 6px;font-size:12.5px}
@@ -24,7 +24,7 @@
 .sm-staff{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .sm-st{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border:1px solid #1f3a2c;border-radius:9px;background:#0b1a13}
 .sm-st.on{border-color:#d2fb7666}
-.sm-st div{display:grid;gap:2px}.sm-st span{font-size:12px;color:#9fb5a8}.sm-st em{font-size:12px;color:#d2fb76;font-style:normal}
+.sm-st div{display:grid;gap:2px}.sm-st span{font-size:12px;color:#9fb5a8}.sm-st em{font-size:12px;color:var(--mint);font-style:normal}
 .sm-st button{padding:5px 10px;font-size:12px;white-space:nowrap}
 .sm-tag{font-size:9.5px;color:#e7c46d;border:1px solid #e7c46d55;border-radius:6px;padding:0 4px}
 @media (max-width:560px){.sm-modes{grid-template-columns:repeat(2,1fr)}.sm-stops{grid-template-columns:1fr}.sm-grid{grid-template-columns:1fr}}

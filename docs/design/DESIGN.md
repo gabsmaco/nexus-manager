@@ -23,6 +23,7 @@ Documento original do projeto, pedido nas revisões 7385121579 e 7385149132. Ele
 | Camadas | `--z-nav`, `--z-toast`, `--z-modal` | sobreposição |
 
 ### Regras
+1. **Antes e depois:** toda migração visual-neutra roda `node tools/visual-diff.mjs capture` antes e depois e `compare` entre as pastas; diferença acima de ruído de arredondamento (delta 1/255) precisa de justificativa.
 1. **Valores literais:** código novo não escreve cor nem `font-size` em px fora de `tokens.css`. `tools/token-lint.mjs` mede isso por arquivo e trava regressões pela linha de base em `docs/design/token-baseline.json`, que só pode diminuir.
 2. **Uma variável, um dono:** cada propriedade global é definida num único arquivo, e o lint acusa definições repetidas. Variáveis locais de componente usam prefixo próprio (ex.: `--ut-bg` nas cartas).
 3. **Migração por tela:** cada tela troca os valores soltos pelos tokens numa etapa. Antes e depois, rodar `responsive-audit`, `visual-gate`, `boot-filmstrip`, `token-lint` e a Live Demo. Nada de nova camada de CSS por cima do legado.

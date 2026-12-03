@@ -3,15 +3,17 @@
    New screens and refactors use these names; tools/token-lint.mjs keeps raw values from growing. */
 :root{
  color-scheme:dark;
+ /* primitives (raw palette; components use the semantic names below when one fits) */
+ --white:#fff;--black:#000;--red:#ff5d6c;--blue:#4aa3ff;--aqua:#53e1c3;
  /* surfaces */
  --bg:#090e14;--panel:#101a20;--line:#293740;
  --surface-0:var(--bg);--surface-1:var(--panel);--surface-2:#16232b;--surface-3:#1d2d36;
  /* text */
- --text:#edf4f8;--muted:#96a7b5;--text-strong:#ffffff;--text-dim:#6f8191;
+ --text:#edf4f8;--muted:#96a7b5;--text-strong:var(--white);--text-dim:#6f8191;
  /* brand and accents */
  --accent:#c8f86a;--mint:#d2fb76;--lime:#d2fb76;--gold:#ffc94d;--teal:#19d3c5;
  /* sides and states (blue/red only for teams and alerts) */
- --side-blue:#4aa3ff;--side-red:#ff5d6c;--ok:#5fe0a0;--warn:#ffc94d;--danger:#ff5d6c;--info:#4aa3ff;
+ --side-blue:var(--blue);--side-red:var(--red);--ok:#5fe0a0;--warn:var(--gold);--danger:var(--red);--info:var(--blue);
  /* focus */
  --focus-ring:0 0 0 2px var(--bg),0 0 0 4px var(--accent);
  /* type */

@@ -3,7 +3,7 @@
 .mk-stage{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(220px,auto) minmax(0,1fr);align-items:end;gap:14px 24px;padding:22px;border-radius:8px;background:radial-gradient(ellipse 45% 80% at 100% 0,#19d3c522,transparent 70%),radial-gradient(ellipse 40% 70% at 0 100%,#ff9f1c1f,transparent 70%),linear-gradient(180deg,#0a1230,#070b16)}
 .mk-stage:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 44%,#19d3c516 44% 47%,transparent 47% 50%,#ff3d8b12 50% 51%,transparent 51%)}
 .mk-eyebrow{display:block;font:700 12px var(--dm-cond,system-ui);letter-spacing:2.5px;text-transform:uppercase;color:var(--mk-teal)}
-.mk-title h1{margin:4px 0 0;font:900 64px/0.95 var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:1px;background:linear-gradient(180deg,#fff 40%,var(--mk-gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mk-title h1{margin:4px 0 0;font:900 64px/0.95 var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:1px;background:linear-gradient(180deg,var(--white) 40%,var(--mk-gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .mk-kvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .mk-kvs>div{padding:8px 10px;border-left:3px solid #ffffff22;background:#ffffff0a}.mk-kvs small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mk-mute)}.mk-kvs b{font:800 18px var(--dm-cond,system-ui)}
 .mk-kvs .warn{border-left-color:var(--mk-mag)}.mk-kvs .warn b{color:#ff8fb8}

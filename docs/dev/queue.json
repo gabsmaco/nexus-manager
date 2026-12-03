@@ -247,10 +247,12 @@
    "title": "Gate jurídico/PI (7367775701, 7367836529): playbook privado, inventário de proveniência, recomendação ao titular sobre a produção",
    "prio": 1,
    "deps": [],
-   "state": "em-andamento",
+   "state": "bloqueado",
    "risk": "alto",
    "accept": "RIOT-PLAYBOOK.md; inventário completo por ativo; decisão do titular sobre acesso público; nada publicado nem contatado",
-   "rollback": "n/a (documentação)"
+   "rollback": "n/a (documentação)",
+   "blockedBy": "titular: (1) origem e autorização do pacote de retratos V12 e dos escudos; (2) decisão, com orientação jurídica, sobre o acesso público à produção que usa PI da Riot",
+   "changedAt": "2026-12-03T04:48:31.537Z"
   },
   {
    "id": "contato-institucional",

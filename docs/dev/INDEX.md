@@ -1,4 +1,4 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit f5c191f)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 34f1ba5)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
@@ -111,6 +111,8 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 - `tools/bridge/probe-isolation.mjs` (1 KB): Isolation probe (own code only, no third-party package): run with the bridge's isolationArgs, it reports what the
 - `tools/bridge/protocol.mjs` (2 KB): DOM Bridge channel protocol (issue #2, CHATGPT-REVIEW 7366223573). One header line per comment:
   - símbolos: `apply`, `format`, `parse`
+- `tools/bridge/qr-view.mjs` (2 KB): Automatic QR opening (CHATGPT-REVIEW 7367688173). The isolated child only writes .cache/bridge-qr.png; the parent
+  - símbolos: `PAGE`, `createQrOpener`
 - `tools/bridge/queue.mjs` (3 KB): Durable, idempotent queue for the WhatsApp pilot (node:sqlite, built into Node; no dependency).
   - símbolos: `LEASE_MS`, `answer`, `delivered`, `enqueue`, `failedTry`, `lease`, `open`, `outbox`, `pending`, `prune`, `reject`, `sentIds`
 - `tools/bridge/secret.mjs` (4 KB): Owner number at rest (CHATGPT-REVIEW 7366292989): Windows DPAPI, CurrentUser scope, through the built-in
@@ -156,6 +158,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `NEXUS_DATA`
 - `tests/bench/ui-perf.mjs` (6 KB): UI performance benchmark (manual): node tests/bench/ui-perf.mjs [runs=3] [page=home] [label]
 - `tests/bridge-channel.test.mjs` (12 KB): DOM Bridge: channel protocol (issue #2) with a simulated end-to-end flow, DPAPI owner store and process isolation.
+- `tests/bridge-qr.test.mjs` (2 KB): Automatic QR opening with a fictitious QR and a simulated opener: one window per run, nothing before the QR exists,
 - `tests/bridge-session.test.mjs` (6 KB): Bridge session with a FAKE Baileys socket: the reconnect-without-QR case (405), restart after QR (515), bounded
 - `tests/bridge.test.mjs` (8 KB): WhatsApp pilot defensive core and queue, with simulated malicious messages. No network, no WhatsApp, no real number.
 - `tests/browser/smoke.mjs` (3 KB): Browser smoke test (optional, not in CI yet). Usage:

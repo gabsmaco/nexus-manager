@@ -367,6 +367,26 @@
    "risk": "baixo",
    "accept": "documento de arquitetura; nada instalado ou exposto",
    "rollback": "n/a"
+  },
+  {
+   "id": "wpp-entrega-estados",
+   "title": "Distinguir envio aceito / recibo / erro / pedido de reenvio nos registros da ponte; agrupar mensagens consecutivas com debounce curto (7382353355, ideia do ZapFlow, sem copiar código)",
+   "prio": 3,
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "testes offline; nada de material criptográfico nos logs",
+   "rollback": "reverter"
+  },
+  {
+   "id": "scouting-mapa",
+   "title": "DOM Scouting: mapa de oportunidades por região/posição/potencial/orçamento ligado a shortlist e peneiras (7382353355, inspirado no Garimpo, dados próprios rotulados)",
+   "prio": 5,
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "teste determinístico; fatos, rumores e ficção separados; Live Demo",
+   "rollback": "reverter"
   }
  ]
 }

@@ -377,10 +377,12 @@
    "title": "Distinguir envio aceito / recibo / erro / pedido de reenvio nos registros da ponte; agrupar mensagens consecutivas com debounce curto (7382353355, ideia do ZapFlow, sem copiar código)",
    "prio": 3,
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "accept": "testes offline; nada de material criptográfico nos logs",
-   "rollback": "reverter"
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T15:23:09.422Z",
+   "note": "estados e reenvios; debounce de 3 s no canal (ae93721). Prova no celular após reinício"
   },
   {
    "id": "scouting-mapa",

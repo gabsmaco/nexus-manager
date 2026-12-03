@@ -115,7 +115,7 @@ else if(cmd==='--run-child'){
  const S=createSession({notify:arg.includes('--notify'),B:{makeWASocket:B.default,useMultiFileAuthState:()=>B.useMultiFileAuthState(AUTH)},writeQR:qr=>QR.toFile(C+'bridge-qr.png',qr,{width:360}),
   wipeAuth:()=>rmSync(AUTH,{recursive:true,force:true}),removeQR:()=>rmSync(C+'bridge-qr.png',{force:true}),Q,db,me,version,diag,log,logger:pino({level:'silent'}),
   onStop:()=>{clearInterval(tick);setTimeout(()=>process.exit(0),500)},
-  localAnswer:t=>{const rd=f=>{try{return JSON.parse(readFileSync(C+f,'utf8'))}catch{return null}};return localCommand(t,{counts:Q.counts(db),info:rd('bridge-info.json')||{},heartbeat:rd('heartbeat.json'),regress:rd('regress.json')})}});
+  localAnswer:t=>{const rd=f=>{try{return JSON.parse(readFileSync(C+f,'utf8'))}catch{return null}};return localCommand(t,{counts:Q.counts(db),info:rd('bridge-info.json')||{},heartbeat:rd('heartbeat.json'),regress:rd('regress.json'),receipt:Q.lastReceipt(db)})}});
  process.on('uncaughtException',e=>{diag('excecao',classify(null,e?.code));S.stop('erro interno classificado')});
  await S.connect();
  tick=setInterval(async()=>{if(existsSync(KILL))return S.stop('kill switch');await S.deliver();Q.prune(db)},5000);

@@ -38,3 +38,13 @@ assert.match(localCommand('/testes',{regress:{ok:false,at:'2026-12-03T14:55:00Z'
  assert.ok(b.includes('localAnswer:t=>')&&b.includes("rd('regress.json')")&&b.includes('nextDelay({pending:m.pending,failures,retryAfterS})'));
  assert.ok(s.includes('Q.markHandled(db,v.msg.id)')&&s.includes("formatMessage('sistema',local"));}
 console.log('bridge-fast ok');
+
+// delivery states (7382353355): forward-only, error only before confirmation, retry requests counted, old db gains the table
+{const Q=await import('../tools/bridge/queue.mjs'),{RECEIPT}=await import('../tools/bridge/core.mjs');const db=Q.open(':memory:');
+ assert.equal(Q.receipt(db,'A',2,1),true);assert.equal(Q.receipt(db,'A',3,2),true);assert.equal(Q.receipt(db,'A',2,3),false,'never backwards');
+ assert.equal(Q.receipt(db,'A',0,4),false,'error after confirmation ignored');assert.equal(Q.receipt(db,'B',0,5),true);assert.equal(Q.receipt(db,'C',9,6),false);
+ Q.retryRequested(db,'A',7);const r=Q.lastReceipt(db);assert.deepEqual({...r},{status:3,retries:1,at:7});
+ assert.match(localCommand('/status',{receipt:r,now:7+120e3}),/Última mensagem da ponte: entregue no aparelho \(1 pedido\(s\) de reenvio do celular\), há 2 min\./);
+ assert.equal(RECEIPT[4],'lida');Q.open(':memory:');}
+{const s=readFileSync('tools/bridge/session.mjs','utf8');assert.ok(s.includes("mine.ev.on('messages.update'")&&s.includes('Q.retryRequested(db,key.id)'));}
+console.log('bridge-fast receipts ok');

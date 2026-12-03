@@ -120,12 +120,13 @@ export function nextDelay({pending=0,failures=0,retryAfterS=0}={}){
  return pending>0?30e3:120e3}
 // Local commands answered by the bridge itself, without any model: /status, /progresso, /testes, /ajuda.
 // Inputs are local files the bridge may read (.cache); nothing is executed and nothing secret is shown.
-export function localCommand(text,{counts={},info={},heartbeat=null,regress=null,now=Date.now()}={}){
+export const RECEIPT=['erro no envio','aceita pela ponte','recebida pelo servidor','entregue no aparelho','lida','reproduzida'];
+export function localCommand(text,{counts={},info={},heartbeat=null,regress=null,receipt=null,now=Date.now()}={}){
  const c=String(text||'').trim().toLowerCase();if(!/^\/(status|progresso|testes|ajuda)$/.test(c))return null;
  const ago=ms=>{if(!Number.isFinite(ms))return '?';const m=Math.round((now-ms)/60e3);return m<60?m+' min':Math.round(m/60)+' h'};
  if(c==='/ajuda')return 'Comandos locais (respondidos pela ponte, sem IA): /status, /progresso, /testes. Qualquer outro texto vai para a fila do ChatGPT e do Claude.';
  if(c==='/status'){const q=['pendente','atribuido','respondido','entregue','falhou'].map(k=>k+' '+(counts[k]||0)).join(' · ');
-  return 'Ponte ativa'+(info.commit?' (código '+String(info.commit).replace(/[^0-9a-f]/gi,'').slice(0,7)+')':'')+(info.startedAt?', no ar há '+ago(Date.parse(info.startedAt)):'')+'.\nFila: '+q+'.'}
+  return 'Ponte ativa'+(info.commit?' (código '+String(info.commit).replace(/[^0-9a-f]/gi,'').slice(0,7)+')':'')+(info.startedAt?', no ar há '+ago(Date.parse(info.startedAt)):'')+'.\nFila: '+q+'.'+(receipt?'\nÚltima mensagem da ponte: '+(RECEIPT[receipt.status]||'?')+(receipt.retries?' ('+receipt.retries+' pedido(s) de reenvio do celular)':'')+', há '+ago(receipt.at)+'.':'')}
  if(c==='/progresso'){if(!heartbeat)return 'Sem registro de progresso local.';const nx=(heartbeat.next||[]).slice(0,3).map(x=>'• '+String(x).slice(0,80)).join('\n');
   return 'Ciclo '+(heartbeat.cycle??'?')+' ('+String(heartbeat.state||'?').slice(0,20)+', há '+ago(Date.parse(heartbeat.at))+'): '+String(heartbeat.task||'').slice(0,160)+(nx?'\nPróximos:\n'+nx:'')}
  if(!regress)return 'Sem resultado de testes local.';const t=regress.tests||[],ok=t.filter(x=>x.pass).length,bad=t.filter(x=>!x.pass).map(x=>String(x.test).replace(/^tests\//,'')).slice(0,5);

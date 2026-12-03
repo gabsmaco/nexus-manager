@@ -11,7 +11,8 @@ export function open(file){
   CREATE INDEX IF NOT EXISTS items_state ON items(state);
   CREATE TABLE IF NOT EXISTS sent(id TEXT PRIMARY KEY,at INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS rejected(at INTEGER NOT NULL,reason TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS milestones(key TEXT PRIMARY KEY,text TEXT NOT NULL,at INTEGER NOT NULL,sent_at INTEGER,sent_id TEXT);`);
+  CREATE TABLE IF NOT EXISTS milestones(key TEXT PRIMARY KEY,text TEXT NOT NULL,at INTEGER NOT NULL,sent_at INTEGER,sent_id TEXT);
+  CREATE TABLE IF NOT EXISTS receipts(sent_id TEXT PRIMARY KEY,status INTEGER NOT NULL DEFAULT 1,retries INTEGER NOT NULL DEFAULT 0,at INTEGER NOT NULL);`);
  return db;
 }
 export const enqueue=(db,m,now=Date.now())=>db.prepare('INSERT OR IGNORE INTO items(id,text,at,dest,updated) VALUES(?,?,?,?,?)').run(m.id,m.text,m.at,m.to||'any',now).changes===1;
@@ -40,3 +41,10 @@ export const counts=db=>Object.fromEntries(db.prepare('SELECT state,count(*) n F
 export const markHandled=(db,id,now=Date.now())=>db.prepare('INSERT OR IGNORE INTO sent(id,at) VALUES(?,?)').run(id,now);
 // cheap fingerprint of work waiting for the channel (new requests or answers); used to sync right after an enqueue
 export const channelMark=db=>{const r=db.prepare("SELECT count(*) n,max(updated) u FROM items WHERE state IN ('pendente','atribuido','respondido')").get();return {pending:r.n,mark:r.n+':'+(r.u||0)}};
+// Delivery states of OUR messages (7382353355): status only moves forward (1 aceito pelo socket, 2 servidor, 3 aparelho,
+// 4 lida); 0 (erro) is recorded only before any confirmation. Retries count the phone's resend requests. No content stored.
+export function receipt(db,sentId,status,now=Date.now()){if(!sentId||!Number.isInteger(status)||status<0||status>5)return false;
+ db.prepare('INSERT OR IGNORE INTO receipts(sent_id,status,at) VALUES(?,1,?)').run(sentId,now);
+ return db.prepare('UPDATE receipts SET status=?,at=? WHERE sent_id=? AND (status<? AND ?>0 OR ?=0 AND status<=1)').run(status,now,sentId,status,status,status).changes===1}
+export const retryRequested=(db,sentId,now=Date.now())=>{db.prepare('INSERT OR IGNORE INTO receipts(sent_id,status,at) VALUES(?,1,?)').run(sentId,now);db.prepare('UPDATE receipts SET retries=retries+1,at=? WHERE sent_id=?').run(now,sentId)};
+export const lastReceipt=db=>db.prepare('SELECT status,retries,at FROM receipts ORDER BY at DESC LIMIT 1').get()||null;

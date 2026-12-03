@@ -2,7 +2,7 @@
 // (CHATGPT-REVIEW 7366722060: diagnose the reconnect-without-QR path with permitted tests, no real connection).
 // Everything with side effects is injected: Baileys (B), QR writer, file removal, timers, diagnostics and log.
 import {digest} from './milestones.mjs';
-import {formatMessage,validate,rateLimiter,classify,sameAccount,reply,mask} from './core.mjs';
+import {formatMessage,validate,rateLimiter,classify,sameAccount,reply,mask,RECEIPT} from './core.mjs';
 export function createSession({notify=false,B,writeQR,wipeAuth,removeQR,Q,db,me,version,diag,log=()=>{},onStop=()=>{},setTimer=setTimeout,logger,now=()=>Date.now(),localAnswer=null}){
  const allow=rateLimiter(),since=Math.floor(now()/1000)-5;let sock=null,stopped=false,selfJid=null,selfLid=null,restarts=0,authed=null,pending=false,delivering=false;
  // Identity belongs to ONE socket generation (7368164796): authed is the socket that passed the open check; it is cleared
@@ -12,7 +12,7 @@ export function createSession({notify=false,B,writeQR,wipeAuth,removeQR,Q,db,me,
  // for a resend, and Baileys answers only through getMessage. Keep the text of the last 200 messages WE sent, in memory only
  // (never on disk, never anything received), and hand it back for those ids alone.
  const sentCache=new Map(),remember=(id,text)=>{if(!id)return;sentCache.set(id,text);if(sentCache.size>200)sentCache.delete(sentCache.keys().next().value)};
- const getMessage=async key=>{const t=key?.fromMe!==false&&sentCache.get(key?.id);return t?{conversation:t}:undefined};
+ const getMessage=async key=>{const t=key?.fromMe!==false&&sentCache.get(key?.id);if(t){try{Q.retryRequested(db,key.id)}catch{}log('pedido de reenvio do celular atendido')}else if(key?.id)log('pedido de reenvio sem texto em memória (mensagem antiga ou de outra execução)');return t?{conversation:t}:undefined};
  const st={get sock(){return sock},get selfJid(){return selfJid},get selfLid(){return selfLid},get stopped(){return stopped},get ready(){return !!authed&&authed===sock}};
  function stop(why){if(stopped)return;stopped=true;forget();log('parando:',why);try{sock?.end?.()}catch{}onStop(why)}
  function later(fn,ms){if(pending)return;pending=true;setTimer(()=>{pending=false;fn()},ms)}
@@ -41,6 +41,8 @@ export function createSession({notify=false,B,writeQR,wipeAuth,removeQR,Q,db,me,
   });
   // 'notify' = new message; 'append' is accepted too (own messages from the phone may arrive that way), but validate()
   // refuses anything older than the bridge start, so no history is ever queued.
+  mine.ev.on('messages.update',ups=>{if(mine!==sock)return;let ours=null;for(const u of ups||[]){const id=u?.key?.id,st=u?.update?.status;if(!id||!u.key.fromMe||!Number.isInteger(st))continue;ours=ours||Q.sentIds(db);
+   if(ours.has(id)&&Q.receipt(db,id,st))log('estado da mensagem',id.slice(0,6)+'…:',RECEIPT[st]||st)}});
   mine.ev.on('messages.upsert',({messages,type})=>{if(stopped||mine!==sock||authed!==mine||(type!=='notify'&&type!=='append'))return;learnLid();const sent=Q.sentIds(db);
    for(const m of messages||[]){const v=validate(m,{owner:me,sentIds:sent,allow,selfLid,since,now:now()});
     if(v.ok){const local=localAnswer?.(v.msg.text);

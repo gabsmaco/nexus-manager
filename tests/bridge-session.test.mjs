@@ -91,7 +91,8 @@ try{
   Q.enqueue(db,{id:'RTRY0001',text:'oi',at:new Date(T0).toISOString()});Q.lease(db,'RTRY0001','claude',T0);Q.answer(db,'RTRY0001','claude','resposta reenviável',T0);
   assert.equal(await s.deliver(),1);const id='OUT'+f.sent.length;
   assert.deepEqual(await k.opts.getMessage({id,fromMe:true,remoteJid:'550000000000@s.whatsapp.net'}),{conversation:f.sent.at(-1).text});
-  assert.equal(await k.opts.getMessage({id:'NOTOURS1',fromMe:false}),undefined,'never a received message');assert.equal(await k.opts.getMessage({id,fromMe:false}),undefined);}
+  assert.equal(await k.opts.getMessage({id:'NOTOURS1',fromMe:false}),undefined,'never a received message');
+  await k.emit('messages.update',[{key:{id,fromMe:true},update:{status:3}},{key:{id:'NOTOURS2',fromMe:true},update:{status:4}}]);assert.equal(Q.lastReceipt(db).status,3);assert.equal(Q.lastReceipt(db).retries,1,'resend request counted');assert.equal(await k.opts.getMessage({id,fromMe:false}),undefined);}
  // 10. Local command (/status): answered by the bridge as Sistema, never queued, never answered twice on a replayed event.
  {const f=fake(),db=newDb(),s=session(f,db,{localAnswer:x=>x.trim()==='/status'?'Ponte ativa.':null});await s.connect();const k=f.socks[0];
   k.user={id:'550000000000:9@s.whatsapp.net',lid:'987654321:9@lid'};await k.emit('connection.update',{connection:'open'});

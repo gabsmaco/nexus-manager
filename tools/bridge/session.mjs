@@ -50,6 +50,6 @@ export function createSession({notify=false,B,writeQR,wipeAuth,removeQR,Q,db,me,
   try{for(const o of Q.outbox(db)){if(stopped||authed!==s0)break;try{const r=await s0.sendMessage(to,{text:reply(o.agent,o.answer,{now:now()})});Q.delivered(db,o.id,r?.key?.id||('x'+now()));n++;log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}
    // milestone digest (only with --notify): at most one per hour, to the same authenticated self chat
    if(notify&&!stopped&&authed===s0&&Q.pendingMilestones){const d=digest(Q.pendingMilestones(db),Q.lastMilestoneAt(db),now());
-    if(d){try{const r=await s0.sendMessage(to,{text:formatMessage('claude',d.text,{kind:'marcos',now:now()})});Q.milestonesSent(db,d.keys,r?.key?.id||('m'+now()),now());n++;log('marcos entregues',d.keys.length)}catch{}}}}finally{delivering=false}return n}
+    if(d){try{const r=await s0.sendMessage(to,{text:formatMessage('claude',d.text,{kind:'atualização',now:now()})});Q.milestonesSent(db,d.keys,r?.key?.id||('m'+now()),now());n++;log('atualizações entregues',d.keys.length)}catch{}}}}finally{delivering=false}return n}
  return {connect,deliver,stop,state:st};
 }

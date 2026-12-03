@@ -25,5 +25,5 @@ export function compose(m={}){
 // One consolidated notice per hour (or none): the lines of every pending milestone, newest last, capped in size.
 export function digest(pending,lastAt,now,{everyMin=60,max=6}={}){
  if(!pending.length||now-lastAt<everyMin*60e3)return null;const use=pending.slice(-max);
- return {keys:pending.map(p=>p.key),text:`Marcos comprovados (aviso do Claude; não substitui a auditoria do ChatGPT):\n${use.map(p=>p.text).join('\n')}${pending.length>max?`\n(+${pending.length-max} anteriores)`:''}`};
+ return {keys:pending.map(p=>p.key),text:`Atualização do projeto (aviso do Claude; não substitui a auditoria do ChatGPT):\n${use.map(p=>p.text).join('\n')}${pending.length>max?`\n(+${pending.length-max} anteriores)`:''}`};
 }

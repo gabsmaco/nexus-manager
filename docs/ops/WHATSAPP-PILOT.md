@@ -26,7 +26,8 @@
 - a primeira mensagem de teste foi recusada: o LID próprio chega depois do `open` no Baileys 6.7; corrigido em c0043d4;
 - 05:13 UTC: depois de reiniciar a ponte, `@claude teste do piloto` entrou na fila; a resposta via `--reply` foi entregue. **Homologada** pelo titular com evidência visual (02:13 Bahia) e registrada em 7368552659.
 
-Mensagens de outras conversas (31) foram recusadas, como esperado. **Etapa 2 (canal issue #2) ainda não testada:** depende do token estreito.
+Mensagens de outras conversas (31) foram recusadas, como esperado.
+- 06:17 UTC: desconexão 500 (`sessao-invalida`, sessão rejeitada pelo servidor); a ponte parou sozinha, como projetado, sem loop e sem apagar a sessão. Na próxima vez: tentar `--run`; se pedir QR ou repetir 500, `--revoke` e parear de novo. Observar se o 500 se repete (causa não confirmada: pode ser a sessão encerrada pelo celular ou pelo servidor). **Etapa 2 (canal issue #2) ainda não testada:** depende do token estreito.
 
 **Estado: pareamento BLOQUEADO até a auditoria do gate liberar o HEAD do ciclo 68.** Não peço `--run` ao titular antes disso. O titular não precisa executar nada agora.
 

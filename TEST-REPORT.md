@@ -5,6 +5,10 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 ## Regressão offline (`tests/*.test.mjs`)
 | Suíte | O que cobre | Resultado |
 |---|---|---|
+| `store.test.mjs` | **Ampliado (2026-12-03).** Reproduções da auditoria DBA: restaurar a cópia mais antiga preserva o alvo; cópia adulterada recusada; falha ao gravar uma cópia não apaga as anteriores; seq monotônico com cota cheia repetida; estado "mirror-pending" e callback atrasado ignorado | Aprovado |
+| `private-demo.test.mjs` | **Novo.** Selo da demo, retenção sem apagar a atual, a anterior ou a de sessão aberta, `current.json` atômico, launcher (identidade, versão presa, path traversal recusado, reaproveitamento) | Aprovado |
+| `token-contrast.test.mjs` | **Novo.** 17 pares de tokens contra WCAG 2.1 AA (texto ≥ 4,5; UI ≥ 3) | Aprovado |
+| `arena-model.test.mjs` | **Ampliado.** Parser único de objetivos, fronteiras de timer, rewind, seek repetido, inibidores atuais × histórico, `jumpTo` com relógio simulado | Aprovado |
 | `leaguepedia.test.mjs` | Identidade, fotos, adaptação de dados | Aprovado |
 | `ratings.test.mjs` | Calibração por posição, amostras pequenas, dados ausentes | Aprovado |
 | `draft.test.mjs` | Draft determinístico, elegibilidade, bans, conforto | Aprovado |

@@ -2,6 +2,25 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-03 21:05 UTC (ciclos 79–90)
+- **Demo privada no ar** (7b9587b, `docs/dev/PRIVATE-DEMO.md`):
+  - atalho "DOM Esports Manager - Demo" na Área de Trabalho;
+  - promovida em d91ceed e depois em 4474e7d, só com regressão, Live Demo da mesma árvore e CI verdes;
+  - a próxima promoção leva as correções de UT, Arena e Central (de8cdc7, 14784fa, 13ab8c9) após o CI.
+- **Feedback real do titular atendido:**
+  - busca instantânea e filtro de agentes livres no Mercado (18fbab7);
+  - escolha explícita de clube com ficha, sem gravar nada antes de confirmar (ed532e0); o mesmo seletor pelas Configurações, com cancelar (4474e7d);
+  - carta revelada do UT abre a ficha (de8cdc7);
+  - destaque de evolução coerente (13ab8c9).
+- **Saves (auditoria DBA 7388390662):** cópia confirmada antes de reiniciar ou importar; restaurar não expulsa o alvo; seq monotônico; cópias verificadas por tamanho e checksum (f8b237f). Pendente: `store-abas`, depois `backup-externo`.
+- **CI intermitente da Arena:** causa encontrada com evidência. O clique caía a 1 px de um marcador de 6 px. Agora um clique a até 8 px do centro escolhe o marcador mais próximo, sem nova tentativa no teste (14784fa).
+- **Arena:** `scoreAt` com parser único e inibidores atuais × histórico (6a0e07a); `jumpTo` puro (eafb826).
+- **Tokens e acessibilidade:** contraste WCAG testado, foco global; visual-diff com relógio fixo e ruído limitado (7ba4a43, fc72a62).
+- **Decisões do titular, registradas no ROADMAP:** UT é pilar e destaque, 100% online no produto final; sem datas; Universo DOM adiado; desafios semanais aprovados.
+- **Gemini/Antigravity:** só capacidades validadas (CLI 1.5.23, tem `--mode plan` e `--sandbox`). Nenhuma pesquisa automatizada até o isolamento ser demonstrado (`gemini-piloto`).
+- **Testes:** regressão 47/47 (exit 0) e Live Demo 34/34 (exit 0) no HEAD 13ab8c9.
+- **Próximo (WIP=1):** `store-abas`, depois o lote 2 de filtros do Mercado e a ficha de clube reutilizável.
+
 ### Atualização 2026-12-03 16:45 UTC (ciclos 75–78)
 - **WhatsApp suspenso (7384690065).** Incidente P0 (7384649453): o terminal da ponte imprimiu um objeto de sessão Signal com nomes de campos de chaves. O titular encerrou a ponte e desvinculou o aparelho. Tarefas `wpp-p0-logs`, `wpp-dba` e `wpp-visao` estão bloqueadas na fila. Não reconectar, não reusar a sessão, não gerar QR, não apagar a fila nem a sessão. Na retomada, começar pelo P0 (sanitizar stdout/stderr do filho por allowlist).
 - **Arena V5:** linha do tempo com marcadores de eventos reais e salto determinístico (718dc14, a906bb7).

@@ -4,6 +4,22 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Alterado
+- **Nova carreira:** o jogo não começa mais sozinho na paiN.
+  - Você escolhe o clube por região, liga e busca, vendo uma ficha com elenco real, comissão técnica, títulos e dificuldade simulada.
+  - Nada é salvo antes da confirmação.
+  - "Nova carreira" nas Configurações usa o mesmo seletor e pode ser cancelada.
+- **Mercado:** a busca filtra enquanto você digita, ignora acentos e combina com posição, situação (agentes livres) e região. O botão "Limpar" zera os filtros.
+- **Ultimate Team:** clicar numa carta já revelada abre a ficha da carta, sem novo pacote nem custo.
+- **Central:** o destaque de evolução compara potencial e nota de todo o elenco, mostra a margem (+N) e avisa quando o elenco está perto do teto.
+- **DOM Arena:**
+  - clicar ao lado de um marcador da linha do tempo também salta para aquele momento;
+  - o placar separa inibidores derrubados no total dos derrubados agora, porque o motor os restaura.
+- **Saves:**
+  - cópia de segurança confirmada antes de reiniciar ou importar;
+  - restaurar a cópia mais antiga não a apaga mais;
+  - cópias corrompidas são recusadas.
+- **Demo privada:** atalho na Área de Trabalho que abre o último build aprovado em todos os testes, offline.
+- **Acessibilidade:** contraste WCAG AA verificado nos tokens e foco de teclado sempre visível.
 - **DOM Arena (placar V5):** o placar mostra a vantagem de ouro com barra de divisão, torres e inibidores derrubados, dragões (com Alma), Barões e o tempo restante dos bônus de Barão e Ancião, tudo lido do estado real do motor.
 - **Abertura do jogo:** a interface DOM definitiva já vem no primeiro carregamento, com um indicador leve "Carregando sua carreira…"; acabou o flash da interface antiga NEXUS. Se algum arquivo falhar, aparece um aviso com "Recarregar", e o save não é tocado.
 - **DOM Arena (piloto V5):** a barra de progresso ganhou marcadores de transmissão com os momentos reais da partida: abates (lutas agrupadas), torres, inibidores, dragões, Barão e Arauto, nas cores de cada lado. Clicar num marcador volta o replay a 4 s antes do lance.

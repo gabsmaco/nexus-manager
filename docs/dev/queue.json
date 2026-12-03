@@ -576,6 +576,95 @@
    "state": "pendente",
    "accept": "sem serviço novo nem instalação; amostragem limitada; baseline comparável",
    "note": "7388612965"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "mercado-filtros-2",
+   "title": "Mercado lote 2: idade, overall/potencial, salário/taxa, contrato a expirar, ordenação; componente de filtro reaproveitado nas outras telas",
+   "prio": 2,
+   "state": "pendente",
+   "accept": "filtros AND testados na Live Demo; sem rerender destrutivo; total real",
+   "note": "7389087781 (lote 1 feito em 18fbab7)"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "clube-ficha",
+   "title": "Ficha de clube reutilizável (visão geral, diretoria real×simulada, elenco/staff, história/museu, notícias) e auditoria do menu por jornadas",
+   "prio": 2,
+   "state": "pendente",
+   "accept": "acessível pelo header, classificação e mercado sem assumir o clube; fatos reais com fonte, ausentes em branco; diagnóstico do menu no PR antes de mudar",
+   "note": "7389625476; seletor de nova carreira (ed532e0) é o primeiro uso"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "carreira-mundial",
+   "title": "Carreira por região com Tier 2 jogável, regras versionadas por liga/temporada, ofertas de emprego",
+   "prio": 2,
+   "state": "pendente",
+   "accept": "regras só onde existem (fontes oficiais); IDs estáveis; saves antigos migrados",
+   "note": "7389062039"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "uniformes",
+   "title": "Retrato com o uniforme do clube atual após transferência (máscara por foto, cache versionado)",
+   "prio": 3,
+   "state": "bloqueado",
+   "blockedBy": "gate PI: licença para editar e distribuir retratos; fallback = retrato original com escudo atual",
+   "accept": "cartas UT históricas preservam a edição",
+   "note": "7389240308.1"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "staff-mundial",
+   "title": "Staff de todas as ligas e Tier 2/Academy com auditoria de cobertura",
+   "prio": 3,
+   "state": "pendente",
+   "accept": "cobertura por clube/liga/função medida; ausência não vira agente livre; Leaguepedia com rate limit",
+   "note": "7389240308.2"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "evolucao-dados",
+   "title": "Evolução por estatísticas reais: ETL offline versionado com proveniência, normalização por posição/liga",
+   "prio": 3,
+   "state": "pendente",
+   "accept": "licença das fontes verificada antes; dataset pequeno de teste; sem previsão real prometida",
+   "note": "7389240308.3"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "gemini-piloto",
+   "title": "Piloto Gemini (Antigravity CLI) para pesquisa pública/UX, isolado fora do repo",
+   "prio": 3,
+   "state": "pendente",
+   "accept": "isolamento demonstrado (--mode plan, --sandbox, workspace DOM-Research, sem segredos/repo); A/B pequeno; relatórios verificados por Claude/ChatGPT",
+   "note": "7390348383, 7390666059, 7390737160, 7390789276; CLI 1.5.23 validado só por --version/--help"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "acervo-referencias",
+   "title": "Acervo local de referências visuais/audiovisuais (teto agregado 20 GB, fontes legais, inventário)",
+   "prio": 3,
+   "state": "pendente",
+   "accept": "medir espaço antes; nunca exceder teto; fora do Git; licença registrada por item",
+   "note": "7389436344, 7389394486"
   }
  ]
 }

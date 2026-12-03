@@ -20,7 +20,14 @@
 - **Administrador:** `--run` **recusa terminal de administrador**.
 - **Aviso experimental:** o aviso do `--allow-net` foi silenciado. O isolamento continua igual.
 
-## Estado e gate de pareamento (ciclo 68): fonte única
+## Estado e gate de pareamento (ciclo 69): fonte única
+**Etapa 1 (pareamento local) CONCLUÍDA em 2026-12-03, iniciada pelo titular:**
+- 05:07 UTC: QR, reinício 515 e conexão com a identidade do titular conferida;
+- a primeira mensagem de teste foi recusada: o LID próprio chega depois do `open` no Baileys 6.7; corrigido em c0043d4;
+- 05:13 UTC: depois de reiniciar a ponte, `@claude teste do piloto` entrou na fila; a resposta via `--reply` foi registrada como entregue no chat do titular (aguardando confirmação visual do titular).
+
+Mensagens de outras conversas (31) foram recusadas, como esperado. **Etapa 2 (canal issue #2) ainda não testada:** depende do token estreito.
+
 **Estado: pareamento BLOQUEADO até a auditoria do gate liberar o HEAD do ciclo 68.** Não peço `--run` ao titular antes disso. O titular não precisa executar nada agora.
 
 **Duas etapas separadas (7368086970, 7368164796):**

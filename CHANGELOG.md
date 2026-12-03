@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Alterado
+- **Ponte WhatsApp:** primeiro pareamento real concluído; o chat próprio endereçado por LID passa a ser reconhecido.
 - **Ponte WhatsApp:** identidade por conexão, destino só no chat do titular, instância única e verificação do escopo do token.
 - **Desenvolvimento:** inventário de PI gerado, pacote de continuidade (handoff) e backup validado.
 - **Desenvolvimento:** o QR de pareamento abre sozinho numa janela local; playbook privado de propriedade intelectual.

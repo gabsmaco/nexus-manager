@@ -115,12 +115,12 @@
    "title": "Homologar o WhatsApp: pareamento real e teste consentido de envio e recebimento",
    "prio": 1,
    "deps": [],
-   "state": "bloqueado",
-   "blockedBy": "auditoria do HEAD do ciclo 68; depois, teste local consentido (etapa 1, sem canal); canal só com token estreito (etapa 2)",
+   "state": "feito",
    "risk": "alto",
    "accept": "autoteste executado com permissão; QR local; uma mensagem consentida",
    "rollback": "--kill e --revoke",
-   "changedAt": "2026-12-03T04:33:00.777Z"
+   "changedAt": "2026-12-03T05:18:15.617Z",
+   "note": "etapa 1 local OK (c0043d4); etapa 2 canal pendente de token estreito"
   },
   {
    "id": "monitor-iphone",
@@ -281,6 +281,19 @@
    "accept": "bridge-session/bridge-qr/bridge-channel com casos pré-open, pós-close, conversa alheia, lock e escopo",
    "rollback": "reverter",
    "changedAt": "2026-12-03T05:02:31.146Z"
+  },
+  {
+   "id": "wpp-canal-e2e",
+   "title": "Etapa 2: canal issue #2 ponta a ponta com token fine-grained",
+   "prio": 1,
+   "deps": [
+    "bridge-pareamento"
+   ],
+   "state": "bloqueado",
+   "blockedBy": "titular: criar token fine-grained (só este repo, Issues RW) e salvar com --set-channel-token",
+   "risk": "médio",
+   "accept": "pedido postado na issue #2, resposta aplicada e entregue no WhatsApp",
+   "rollback": "--forget-channel-token"
   }
  ]
 }

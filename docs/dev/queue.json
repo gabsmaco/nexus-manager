@@ -435,6 +435,99 @@
    "risk": "médio",
    "accept": "token-lint com meta decrescente; responsive-audit, visual-gate, boot-filmstrip e Live Demo antes/depois; licenças no IP-INVENTORY",
    "rollback": "reverter por tela"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "demo-privada",
+   "title": "Demo privada offline do titular: promoção com gates, launcher loopback, atalho na Área de Trabalho",
+   "prio": 1,
+   "state": "em-andamento",
+   "accept": "atalho abre a última versão validada sem terminal nem internet; gates por código de saída; sessão aberta nunca muda; rollback; testes private-demo",
+   "note": "7388055807, 7388086599"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "ut-contratos",
+   "title": "UT: fronteiras de domínio e contratos versionados (conta, coleção/inventário, elenco, partida, recompensa, moedas, mercado) com fixtures; protótipo offline isolado, nunca migra para economia oficial",
+   "prio": 1,
+   "state": "pendente",
+   "accept": "esquemas versionados validados em teste; adaptador local implementa os contratos; save/economia do protótipo em namespace próprio; nenhum dado do cliente tratado como oficial",
+   "note": "7387779684, 7387814782: UT é pilar e destaque; produto final 100% online"
+  },
+  {
+   "deps": [
+    "ut-contratos"
+   ],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "ut-lote-alto-impacto",
+   "title": "UT: química por posição e sinergia com explicação, competição offline contra IA no motor da carreira, recompensa única por jogo",
+   "prio": 1,
+   "state": "pendente",
+   "accept": "partidas reais no motor; recompensa idempotente ao recarregar; inventário íntegro; testes de determinismo e migração; passo na Live Demo",
+   "note": "7387779684"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "v1-temporada",
+   "title": "Primeira versão privada: temporada completa em 3 seeds × 3 times sem bloqueio",
+   "prio": 1,
+   "state": "pendente",
+   "accept": "teste automatizado percorre pré-temporada→liga→playoffs→mercado→nova temporada nas 9 combinações sem erro",
+   "note": "7387754304"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "v1-decisoes",
+   "title": "Primeira versão privada: decisões com efeito verificável (comparações pareadas por seed)",
+   "prio": 2,
+   "state": "pendente",
+   "accept": "escalação, draft, treino e contratação comparados em pares com as mesmas seeds; efeito e intervalo registrados, sem limiar arbitrário",
+   "note": "7387754304"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "v1-roteiro-30min",
+   "title": "Primeira versão privada: roteiro de 30 min sem beco sem saída (Live Demo)",
+   "prio": 2,
+   "state": "pendente",
+   "accept": "roteiro na Live Demo sem tela sem próxima ação, estado vazio explicado, nenhum botão sem efeito; não equivale a retenção comprovada",
+   "note": "7387754304"
+  },
+  {
+   "deps": [
+    "v1-temporada"
+   ],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "desafios-semanais",
+   "title": "Desafios semanais offline: cenário versionado determinístico, compartilha seed/versão/decisões, save separado",
+   "prio": 2,
+   "state": "pendente",
+   "accept": "reprodução local idêntica; sem dados pessoais, servidor, ranking oficial, prêmio ou alegação de anti-cheat",
+   "note": "7387754304"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "universo-dom",
+   "title": "Universo DOM original (dados e arte neutros)",
+   "prio": 3,
+   "state": "bloqueado",
+   "accept": "adiado por decisão do titular; não iniciar",
+   "note": "7387754304: DEPOIS; adiamento não autoriza distribuir PI de terceiros",
+   "blockedBy": "titular: adiado (DEPOIS) em 7387754304"
   }
  ]
 }

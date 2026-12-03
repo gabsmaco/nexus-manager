@@ -11,6 +11,23 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 - [x] Draft alternado com ordem oficial, IA de bans/picks (counter, flex, negação) e lock na partida — `draft-phase.js`
 - [x] NEXUS Live Demo: navegador visível jogando sozinho, controles, relatórios, recarga por build — `live-demo/`
 
+## Decisões do titular, 2026-12-03 (7387754304, 7387779684, 7387814782, 7387980937, 7388014956)
+- **Sem metas de data.** Qualidade primeiro: progresso medido por evidência (status na fila), sem cronograma nem pressão de prazo.
+- **Primeira versão privada jogável:** carreira offline **e** Ultimate Team, os dois como pilares, com o UT como destaque visual e de gameplay. Critérios na fila:
+  - `v1-temporada`: 3 seeds × 3 times;
+  - `v1-decisoes`: comparações pareadas, sem limiar arbitrário;
+  - `v1-roteiro-30min`.
+
+  Usabilidade não equivale a retenção comprovada.
+- **Ultimate Team 100% online no produto final.** O UT offline atual é só protótipo interno de desenvolvimento.
+  - Agora: fronteiras de domínio e contratos versionados (`ut-contratos`), com save e economia do protótipo isolados.
+  - Progresso e moedas de teste nunca migram para a economia oficial.
+  - Ranking, mercado entre usuários, PvP e desafios oficiais só com backend autoritativo e com os gates.
+- **Duas edições** (em avaliação técnica, sem fork): **DOM Offline** (carreira, Arena, desafios locais) e **DOM Online** (UT definitivo). Mesmo motor, UI e tokens; perfis de build próprios; saves, economia e credenciais separados.
+- **Desafios semanais offline:** aprovados (`desafios-semanais`). Sem ranking oficial, prêmio ou alegação de anti-cheat.
+- **Universo DOM original:** adiado (DEPOIS). Isso não autoriza distribuir PI de terceiros.
+- **Demo privada permanente para playtest do titular:** atalho na Área de Trabalho, atualizado só após os gates (`docs/dev/PRIVATE-DEMO.md`).
+
 ## GATE OBRIGATÓRIO: RELEASE-SECURITY (CHATGPT-REVIEW 7360717918, 2026-12-02)
 
 **Nenhuma divulgação, publicação pública, landing, beta aberto ou merge na main** antes de login e proteção anti-cheat nas versões de navegador e PC instalável.

@@ -1,4 +1,4 @@
 {
-  "events": ["CBLOL/2026", "CBLOL/2027", "Circuito Desafiante/2026", "LigaGG/CELOL Série A/2026"],
-  "note": "Cada alteração deste arquivo pede uma coleta (até 5 prefixos de OverviewPage) de inscrições por evento no CI. Pedido 1: CBLOL 2026 e 2027, Circuito Desafiante 2026, CELOL Série A 2026 (caso Juventus Gaming White)."
+  "events": ["LCK/2026 Season", "LPL/2026 Season", "LEC/2026 Season", "LCS/2026 Season", "LCP/2026 Season"],
+  "note": "Cada alteração deste arquivo pede uma coleta (até 5 prefixos de OverviewPage) de inscrições por evento no CI. Pedido 2: Tier 1 de outras regiões em 2026. Prefixo sem resultado fica como tentado (found 0), nunca preenchido."
 }

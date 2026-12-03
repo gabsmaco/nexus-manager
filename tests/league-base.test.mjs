@@ -28,7 +28,7 @@ const CBLOL=new Set(L.LEAGUES.CBLOL.seasons['2026'].teams);
  assert.ok(s.season.teams.filter(id=>id!=='Juventus Gaming White').every(id=>!CBLOL.has(id)),'no Tier 1 opponent');
  const a=E.initial('Vivo Keyd Stars Academy');assert.equal(a.season.league.tier,2,'Academy is not a Tier 1 participant');}
 // 4. Unknown region: previous behaviour kept (pick returns null).
-assert.equal(L.pick('Korea','T1',['A','B']),null);
+assert.equal(L.pick('Oceania','X',['A','B']),null);
 {const p=L.pick('Brazil','paiN Gaming',['FURIA'],['FURIA','LOUD','Juventus Gaming White']);assert.deepEqual(J(p.teams),['FURIA','LOUD'],'documented teams with partial rosters play; Tier 2 never');assert.ok(p.absent.includes('RED Canids')&&!p.absent.includes('LOUD'),'absent participants reported, not replaced');}
 // 5. Data validation: shipped data valid; duplicates and missing sources rejected.
 assert.deepEqual(J(L.validate()),[]);
@@ -37,4 +37,9 @@ assert.ok(L.validate({X:{region:'R',tier:1,seasons:{'2026':{teams:['A'],source:{
 // 6. Deterministic and save-compatible: same input, same season; an existing season is not rebuilt.
 {assert.deepEqual(J(E.initial('paiN Gaming').season.teams),J(E.initial('paiN Gaming').season.teams));
  const s=old.initial('paiN Gaming'),before=J(s.season.teams);E.seasonInfo(s);assert.deepEqual(J(s.season.teams),before,'season in progress untouched');}
+// 7. Other regions (request 2): Tier 1 teams meet only their documented league; absent names reported.
+for(const [team,lg] of [['T1','LCK'],['G2 Esports','LEC'],['Bilibili Gaming','LPL'],['Cloud9','LCS'],['GAM Esports','LCP']]){const s=E.initial(team),set=new Set(L.LEAGUES[lg].seasons['2026'].teams);
+ assert.equal(s.season.league.name,lg,team);assert.ok(s.season.teams.length>=4,team+' has a league');assert.ok(s.season.teams.every(id=>set.has(id)),team+': only '+lg+' teams');}
+assert.ok(E.initial('Cloud9').season.league.absent.includes('Dignitas'),'missing catalogue name reported as absent');
+assert.equal(E.initial('T1 Esports Academy').season.league.tier,2,'Korean Academy plays the access division');
 console.log('league-base ok');

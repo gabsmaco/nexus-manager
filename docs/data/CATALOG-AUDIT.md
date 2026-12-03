@@ -12,12 +12,22 @@ Só leitura: nada foi alterado. O tier de cada equipe vem do campo `league` dos 
 - Problemas em `league-base.js`: 0
 
 ## Conflitos com a participação documentada
-- nenhum
+- {"team":"Dignitas","league":"LCS","year":"2026","issue":"participante documentado ausente do catálogo"}
+- {"team":"Disguised","league":"LCS","year":"2026","issue":"participante documentado ausente do catálogo"}
+- {"team":"CTBC Flying Oyster","league":"LCP","year":"2026","issue":"participante documentado ausente do catálogo"}
+- {"team":"DetonatioN FocusMe","league":"LCP","year":"2026","issue":"participante documentado ausente do catálogo"}
 
 ## Equipes com jogadores de liga Tier 1 sem participação registrada na região
-Com as inscrições coletadas (`event-data.js`, 22 páginas), sem inferir resultado:
+Com as inscrições coletadas (`event-data.js`, 59 páginas), sem inferir resultado:
 - 9z Globant: CBLOL/2027 Season/Promotion
 - Golden Lions: CBLOL/2027 Season/Promotion
+- Fuego: sem inscrição coletada
+- Solary: sem inscrição coletada
+- University of California Irvine: sem inscrição coletada
+- Valerion: sem inscrição coletada
+- Oh My God: LPL/2026 Season/Split 1; LPL/2026 Season/Split 1 Playoffs; LPL/2026 Season/Split 2
+- Ultra Prime: LPL/2026 Season/Split 1; LPL/2026 Season/Split 2
+- Bilibili Gaming Junior: sem inscrição coletada
 
 ## Avisos (verificar na fonte; nenhum foi corrigido por inferência)
 ### Sem região (37)

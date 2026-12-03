@@ -19,8 +19,18 @@
    // no result. PENDENTE seasons are kept for display and never used to build a season.
    '2027':{status:'PENDENTE',teams:['FURIA','Fluxo W7M','LOUD','Leviatan','LØS','RED Canids','Vivo Keyd Stars','paiN Gaming'],
     promotion:['9z Globant','Estral Esports','Golden Lions','KaBuM! Ilha das Lendas','LØS'],
-    source:{name:'Leaguepedia, TournamentRosters (CBLOL/2027 Season/Cup e Promotion), CC BY-SA 3.0',url:'https://lol.fandom.com/wiki/CBLOL/2027_Season/Promotion',published:'2026-12-03'}}}}
+    source:{name:'Leaguepedia, TournamentRosters (CBLOL/2027 Season/Cup e Promotion), CC BY-SA 3.0',url:'https://lol.fandom.com/wiki/CBLOL/2027_Season/Promotion',published:'2026-12-03'}}}},
+  // Other Tier 1 leagues: teams of the LAST REGULAR stage of 2026 (event-data.js, request 2, collected 2026-12-03),
+  // names exactly as on Leaguepedia. Names missing from the catalogue are reported as absent, never matched by guess.
+  LCK:season('Korea','LCK','2026','LCK/2026 Season/Rounds 3-4',['BNK FEARX','DN SOOPers','Dplus Kia','Gen.G','HANJIN BRION','Hanwha Life Esports','Kiwoom DRX','KT Rolster','Nongshim RedForce','T1']),
+  LPL:season('China','LPL','2026','LPL/2026 Season/Split 3',["Anyone's Legend",'Bilibili Gaming','EDward Gaming','Invictus Gaming','JD Gaming','LGD Gaming','LNG Esports','Ninjas in Pyjamas.CN','Team WE','ThunderTalk Gaming','Top Esports','Weibo Gaming']),
+  LEC:season('EMEA','LEC','2026','LEC/2026 Season/Summer Season',['Fnatic','G2 Esports','GIANTX','Karmine Corp','Movistar KOI','Natus Vincere','Shifters','SK Gaming','Team Heretics','Team Vitality']),
+  LCS:season('North America','LCS','2026','LCS/2026 Season/Summer Season',['Cloud9','Dignitas','Disguised','FlyQuest','LYON (2024 American Team)','Sentinels','Shopify Rebellion','Team Liquid']),
+  LCP:season('Asia Pacific','LCP','2026','LCP/2026 Season/Split 3',['CTBC Flying Oyster','Deep Cross Gaming','DetonatioN FocusMe','Fukuoka SoftBank HAWKS gaming','GAM Esports','Ground Zero Gaming','MVK Esports','Team Secret Whales'])
  };
+ function season(region,name,year,page,teams){
+  return {region,tier:1,name,seasons:{[year]:{status:'NAO_VERIFICADO',teams,source:{name:`Leaguepedia, TournamentRosters (${page}), CC BY-SA 3.0`,url:'https://lol.fandom.com/wiki/'+encodeURIComponent(page.replace(/ /g,'_')).replace(/%2F/g,'/'),published:'2026-12-03'}}}};
+ }
  const ACCESS='Divisão de acesso (simulada)';
  const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
  function validate(L=LEAGUES){

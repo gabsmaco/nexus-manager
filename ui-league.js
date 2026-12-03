@@ -15,7 +15,7 @@ V.league=function(){
  const results=q.results.slice(-12).reverse().map(t=>`<li><small>R${t.round}</small><span class="${t.winner===t.a?'w':''}">${team(t.a)}</span><i>×</i><span class="${t.winner===t.b?'w':''}">${team(t.b)}</span></li>`).join('');
  return `<div class="lg">
  <section class="lg-stage">
-  <div><span class="lg-eyebrow">${q.league?h(q.league.name)+(q.league.tier===1?` · participantes documentados (base ${h(q.league.basis)}, não confirmado para 2027)`:` · simulada, sem acesso automático ao CBLOL`):h(q.region)+' · campeonato regional simulado'}</span><h1>Temporada ${q.number}</h1><p class="lg-phase">${phase}</p></div>
+  <div><span class="lg-eyebrow">${q.league?h(q.league.name)+(q.league.tier===1?` · participantes documentados (base ${h(q.league.basis)}, não confirmado para 2027)`:` · simulada, sem acesso automático à liga principal`):h(q.region)+' · campeonato regional simulado'}</span><h1>Temporada ${q.number}</h1><p class="lg-phase">${phase}</p></div>
   <div class="lg-kvs"><div><small>Posição</small><b>${me>=0?me+1+'º':'—'}</b></div><div><small>Campanha</small><b>${mine.wins}V ${mine.losses}D</b></div><div><small>Equipes</small><b>${q.standings.length}</b></div><div class="lg-cta">${cta}</div></div>
  </section>
  <div class="lg-body">

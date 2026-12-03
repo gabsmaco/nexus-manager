@@ -10,7 +10,8 @@ export function open(file){
   answer TEXT,tries INTEGER NOT NULL DEFAULT 0,sent_id TEXT,updated INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS items_state ON items(state);
   CREATE TABLE IF NOT EXISTS sent(id TEXT PRIMARY KEY,at INTEGER NOT NULL);
-  CREATE TABLE IF NOT EXISTS rejected(at INTEGER NOT NULL,reason TEXT NOT NULL);`);
+  CREATE TABLE IF NOT EXISTS rejected(at INTEGER NOT NULL,reason TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS milestones(key TEXT PRIMARY KEY,text TEXT NOT NULL,at INTEGER NOT NULL,sent_at INTEGER,sent_id TEXT);`);
  return db;
 }
 export const enqueue=(db,m,now=Date.now())=>db.prepare('INSERT OR IGNORE INTO items(id,text,at,dest,updated) VALUES(?,?,?,?,?)').run(m.id,m.text,m.at,m.to||'any',now).changes===1;
@@ -29,3 +30,8 @@ export function failedTry(db,id,now=Date.now()){db.prepare("UPDATE items SET tri
 export const sentIds=db=>new Set(db.prepare('SELECT id FROM sent').all().map(r=>r.id));
 export const pending=db=>db.prepare("SELECT id,text,at,dest AS 'to',state FROM items WHERE state IN ('pendente','atribuido') ORDER BY at").all().map(r=>({...r}));
 export function prune(db,now=Date.now()){const cut=now-RETENTION_DAYS*864e5;db.prepare("DELETE FROM items WHERE state IN ('entregue','falhou') AND updated<?").run(cut);db.prepare('DELETE FROM sent WHERE at<?').run(cut);db.prepare('DELETE FROM rejected WHERE at<?').run(cut)}
+// Milestone notices (7380117667): separate from requests, persistent dedup by key (e.g. module+SHA), delivered later.
+export const addMilestone=(db,key,text,now=Date.now())=>db.prepare('INSERT OR IGNORE INTO milestones(key,text,at) VALUES(?,?,?)').run(key,text,now).changes===1;
+export const pendingMilestones=db=>db.prepare('SELECT key,text,at FROM milestones WHERE sent_at IS NULL ORDER BY at').all();
+export const lastMilestoneAt=db=>db.prepare('SELECT MAX(sent_at) t FROM milestones').get()?.t||0;
+export function milestonesSent(db,keys,sentId,now=Date.now()){const st=db.prepare('UPDATE milestones SET sent_at=?,sent_id=? WHERE key=? AND sent_at IS NULL');for(const k of keys)st.run(now,sentId,k);db.prepare('INSERT OR IGNORE INTO sent(id,at) VALUES(?,?)').run(sentId,now)}

@@ -64,7 +64,7 @@ else if(cmd==='--run'){
  if(!lk.ok){console.error('Recusado: '+lk.reason+'.');process.exit(3)}
  rmSync(C+'bridge-diag.json',{force:true});mkdirSync(AUTH,{recursive:true});for(const p of [AUTH,C+'bridge.sqlite'])restrictToUser(p);
  const R=ROOT.replace(/[\\/]$/,'');
- const child=spawn(process.execPath,['--disable-warning=ExperimentalWarning',...isolationArgs(R),fileURLToPath(import.meta.url),'--run-child'],{stdio:['pipe','inherit','inherit']});
+ const child=spawn(process.execPath,['--disable-warning=ExperimentalWarning',...isolationArgs(R),fileURLToPath(import.meta.url),'--run-child',...(arg.includes('--notify')?['--notify']:[])],{stdio:['pipe','inherit','inherit']});
  child.stdin.end(me+'\n');let syncTimer=null;
  // QR opened automatically by the parent (7367688173): fixed local page, default Windows handler, no shell, once per run.
  const {createQrOpener}=await import('./qr-view.mjs'),QRPNG=C+'bridge-qr.png',QRHTML=C+'bridge-qr.html';
@@ -85,6 +85,9 @@ else if(cmd==='--run'){
    const r=await S.sync({Q,db,api,kind:S.tokenKind(token)});if(r.postados||r.retidos||Object.keys(r.aplicados).length)log('canal:',JSON.stringify(r))}catch(e){log('canal: falha',String(e.message).slice(0,60))}finally{busy=false}};
   setTimeout(pass,15000);syncTimer=setInterval(pass,120000)}
 }
+else if(cmd==='--milestone'){// records a proven milestone for the next notice (dedup by module+SHA+status); never sends by itself
+ const {compose}=await import('./milestones.mjs'),kv=Object.fromEntries(arg.slice(1).map(a=>a.split('=')).filter(p=>p.length>=2).map(([k,...v])=>[k,v.join('=')]));
+ const c=compose(kv);if(!c.ok){console.error('marco recusado: '+c.reason);process.exit(2)}console.log(Q.addMilestone(db,c.key,c.line)?'marco registrado: '+c.key:'marco já registrado: '+c.key);db.close();process.exit(0)}
 else if(cmd==='--run-child'){
  if(typeof process.permission?.has!=='function'||process.permission.has('child')){console.error('Recusado: --run-child só roda isolado (use --run).');process.exit(3)}
  let input='';for await(const ch of process.stdin)input+=ch;const me=normalizeE164(input.trim());input='';
@@ -98,7 +101,7 @@ else if(cmd==='--run-child'){
  let version;try{const v=await B.fetchLatestWaWebVersion({timeout:15000});version=v.version;diag(v.isLatest?'versao-web-atual':'versao-embutida',v.isLatest?null:classify(null,v.error?.code||v.error?.cause?.code));log('versão do WhatsApp Web:',version.join('.'),v.isLatest?'(atual)':'(embutida)')}
  catch(e){diag('versao-web',classify(null,e?.code));version=undefined}
  const {createSession}=await import('./session.mjs');let tick=null;
- const S=createSession({B:{makeWASocket:B.default,useMultiFileAuthState:()=>B.useMultiFileAuthState(AUTH)},writeQR:qr=>QR.toFile(C+'bridge-qr.png',qr,{width:360}),
+ const S=createSession({notify:arg.includes('--notify'),B:{makeWASocket:B.default,useMultiFileAuthState:()=>B.useMultiFileAuthState(AUTH)},writeQR:qr=>QR.toFile(C+'bridge-qr.png',qr,{width:360}),
   wipeAuth:()=>rmSync(AUTH,{recursive:true,force:true}),removeQR:()=>rmSync(C+'bridge-qr.png',{force:true}),Q,db,me,version,diag,log,logger:pino({level:'silent'}),
   onStop:()=>{clearInterval(tick);setTimeout(()=>process.exit(0),500)}});
  process.on('uncaughtException',e=>{diag('excecao',classify(null,e?.code));S.stop('erro interno classificado')});

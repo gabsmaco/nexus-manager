@@ -6,7 +6,7 @@ Fonte: revisões CHATGPT-REVIEW no PR #1 e `CLAUDE.md`. Resume decisões **do pr
 - **Claude Code:** único desenvolvedor, integrador e autor dos commits. Assina como "Claude Code".
 - **ChatGPT:** arquiteto, auditor técnico e DBA. Publica `## CHATGPT-REVIEW`.
 - **Gemini (Antigravity CLI):** direção visual consultiva, protótipos isolados e auditoria independente sob demanda. Publica `## GEMINI-REVIEW`.
-  - **Estado:** piloto **bloqueado** nesta máquina. A execução do CLI pelo Claude foi negada pelo controle de permissões do Claude Code em 2026-12-03, e o isolamento ainda não foi demonstrado. Ver `gemini-piloto` na fila.
+  - **Estado:** isolamento demonstrado em 2026-12-03 com autorização do titular (regra restrita em ~/.gemini/antigravity-cli/settings.json: leitura só em DOM-Research, sem escrita, comando ou URL; sempre --mode plan --sandbox --print, nunca --dangerously-skip-permissions). Primeiro parecer: GEMINI-REVIEW 7392904430, publicado por relay do Claude com procedência.
 - **Muse:** pesquisa externa, experiência do jogador, fiscalização de requisitos e painel no Notion. Publica `## MUSE-REVIEW`.
   - **Estado:** escrita no PR comprovada (7392277959). A tarefa horária e o Notion foram relatados pelo titular.
 - **Titular:** decide tudo que é externo, sensível ou irreversível: produção, publicação, contas, permissões, contatos.
@@ -18,7 +18,7 @@ Fonte: revisões CHATGPT-REVIEW no PR #1 e `CLAUDE.md`. Resume decisões **do pr
 - **Modo degradado:** se um agente consultivo estiver indisponível, o Claude segue a fila, registra a pendência e não declara integração homologada.
 
 ## Prioridades vigentes (2026-12-03, substitui a lista anterior)
-1. **Integração dos agentes** (P1, WIP=1): leitor de revisões com GEMINI/MUSE (7105ec3), protocolo neste arquivo, piloto Gemini (bloqueado por permissão), pareceres reais no PR.
+1. **Integração dos agentes** (P1, WIP=1): leitor de revisões com GEMINI/MUSE (7105ec3), protocolo neste arquivo, piloto Gemini (isolamento demonstrado, 1º parecer 7392904430), pareceres reais no PR.
 2. **Saves:** `store-abas`, depois `backup-externo`.
 3. **Jogo:** primeira versão privada (carreira offline + UT como destaque, UT 100% online no produto final), feedback do playtest da demo privada, ficha de clube e menu.
 4. **WhatsApp: suspenso** desde o P0 7384649453. Não parear, não reconectar, não reutilizar a sessão, não apagar evidência. A retomada exige autorização explícita e começa por `wpp-p0-logs`.

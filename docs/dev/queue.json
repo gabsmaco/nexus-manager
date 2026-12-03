@@ -469,7 +469,7 @@
    "prio": 1,
    "state": "pendente",
    "accept": "partidas reais no motor; recompensa idempotente ao recarregar; inventário íntegro; testes de determinismo e migração; passo na Live Demo",
-   "note": "7387779684"
+   "note": "7387779684; GEMINI-UT-01: reciclagem de repetidas com valor antes de confirmar, sinergia no squad (chem, teto baixo), tabela de probabilidade calculada do sorteio real"
   },
   {
    "deps": [],
@@ -651,10 +651,9 @@
    "id": "gemini-piloto",
    "title": "Piloto Gemini (Antigravity CLI) para pesquisa pública/UX, isolado fora do repo",
    "prio": 1,
-   "state": "bloqueado",
+   "state": "feito",
    "accept": "isolamento demonstrado (--mode plan, --sandbox, workspace DOM-Research, sem segredos/repo); A/B pequeno; relatórios verificados por Claude/ChatGPT",
-   "note": "7390348383, 7390666059, 7390737160, 7390789276; CLI 1.5.23 validado só por --version/--help",
-   "blockedBy": "titular: a execução do Antigravity CLI pelo Claude foi negada pelo controle de permissões do Claude Code (2026-12-03, comunicação externa não sancionada); precisa de regra de permissão explícita do titular. Workspace ~/DOM-Research com GEMINI.md e isca ~/DOM-canary prontos"
+   "note": "isolamento: GEMINI.md carregado, isca negada, sem escrita, comando negado; parecer 7392904430"
   },
   {
    "deps": [],
@@ -676,7 +675,7 @@
    "risk": "médio",
    "rollback": "reverter o commit",
    "accept": "leitor com GEMINI/MUSE (feito, 7105ec3); protocolo em DECISOES.md; ack do MUSE-REVIEW; parecer real do Gemini no PR (bloqueado: gemini-piloto); relatório único de homologação; status PARCIAL até troca real das quatro partes",
-   "note": "7391510331, 7392229487, 7392291455, 7392338999, 7392409634"
+   "note": "7391510331, 7392229487, 7392291455, 7392338999, 7392409634; Gemini 7392904430; revisão recíproca do Claude; falta auditoria ChatGPT e confirmação Muse"
   }
  ]
 }

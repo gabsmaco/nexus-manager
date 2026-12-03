@@ -19,4 +19,8 @@ assert.equal(b.errors.duplicateTeamIds.length,1);assert.deepEqual(b.errors.missi
 const R2=JSON.parse(before);for(const p of R2.players)if(p.team==='LOUD')p.league='Circuito Desafiante';
 assert.ok(audit({R:R2,L:data.L}).warnings.conflicts.some(c=>c.team==='LOUD'&&/Circuito Desafiante/.test(c.issue)));
 assert.equal(JSON.stringify(audit(data).teams),JSON.stringify(a.teams),'deterministic');
+// staff checks: no duplicate ids; similar nicks and employment at teams without roster flagged, never merged
+{const {staffAudit}=await import('../tools/audit-catalog.mjs');assert.ok(a.staff&&a.staff.people>0);assert.deepEqual(a.staff.duplicateIds,[]);
+ const S={people:[{id:'a',nick:'Ábc',status:'DESCONHECIDO'},{id:'b',nick:'abc',status:'EMPREGADO',team:'Inexistente'},{id:'c',nick:'X',status:'EMPREGADO',team:'Ilha das Lendas'}]};const z=staffAudit(S,data.R);
+ assert.deepEqual(z.similarNicks,[['a','b']]);assert.deepEqual(z.employedMissingTeam,['b → Inexistente']);assert.deepEqual(z.employedNoRoster,['c → Ilha das Lendas']);assert.equal(S.people.length,3,'never merged');}
 console.log('catalog-audit ok');

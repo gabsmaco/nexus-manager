@@ -71,3 +71,15 @@ Com as inscrições coletadas (`event-data.js`, 22 páginas), sem inferir result
 ### Sem jogadores atuais
 - Vivo Keyd Stars Academy
 - Ilha das Lendas
+
+## Comissão técnica (`staff-data.js`, 107 pessoas)
+Histórico documentado nunca é apagado. Os itens abaixo pedem revisão na fonte; nada foi fundido nem alterado.
+### EMPREGADO em equipe ausente do catálogo
+- nenhum
+
+### EMPREGADO em equipe sem jogadores atuais
+- lp:ComaRoX → Ilha das Lendas
+
+### Apelidos que diferem só por maiúsculas ou acentos (possível duplicidade)
+- lp:lanterninho, lp:Lanterninho
+- lp:Shaquinn, lp:ShaQuinn

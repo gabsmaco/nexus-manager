@@ -12,9 +12,19 @@ export function load(root=new URL('..',import.meta.url)){
  const ctx=vm.createContext({window:{}});const run=f=>vm.runInContext(readFileSync(new URL(f,root),'utf8'),ctx,{filename:f});
  run('real-base.js');for(let i=0;i<7;i++)run(`real-players-${i}.js`);run('league-base.js');
  try{run('event-data.js')}catch{}
- return {R:ctx.window.NEXUS_REAL,L:ctx.window.NexusLeagues,EV:ctx.window.NEXUS_EVENT_DATA||null};
+ try{run('staff-data.js')}catch{}
+ return {R:ctx.window.NEXUS_REAL,L:ctx.window.NexusLeagues,EV:ctx.window.NEXUS_EVENT_DATA||null,S:ctx.window.NEXUS_STAFF_DATA||null};
 }
-export function audit({R,L,EV=null}){
+// Staff checks (staff-data.js): unique ids, EMPREGADO linked to a team missing from the catalogue or without current
+// players, and nicks that differ only by case or accents (possible duplicate: flagged, never merged).
+export function staffAudit(S,R){
+ if(!S)return null;const P=Array.isArray(S.people)?S.people:Object.values(S.people||{}),T=new Map(R.teams.map(t=>[t.id,t]));
+ const ids=P.map(p=>p.id),dupIds=ids.filter((x,i)=>ids.indexOf(x)!==i),norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+ const by={};for(const p of P)(by[norm(p.nick)]??=[]).push(p.id);
+ const emp=P.filter(p=>p.status==='EMPREGADO'&&p.team);
+ return {people:P.length,duplicateIds:[...new Set(dupIds)],employedMissingTeam:emp.filter(p=>!T.has(p.team)).map(p=>p.id+' → '+p.team),employedNoRoster:emp.filter(p=>T.has(p.team)&&!R.players.some(x=>x.team===p.team)).map(p=>p.id+' → '+p.team),similarNicks:Object.values(by).filter(a=>a.length>1)};
+}
+export function audit({R,L,EV=null,S=null}){
  const reg=id=>EV?Object.entries(EV.events).filter(([,e])=>e.teams.includes(id)).map(([p])=>p):[];
  const T=new Map(R.teams.map(t=>[t.id,t])),count=(a,k)=>a.reduce((o,x)=>(o[k(x)]=(o[k(x)]||0)+1,o),{});
  const dup=a=>Object.entries(count(a,x=>x)).filter(([,n])=>n>1).map(([k])=>k);
@@ -31,9 +41,10 @@ export function audit({R,L,EV=null}){
  const listed=new Set(Object.values(L.LEAGUES).flatMap(l=>Object.values(l.seasons).flatMap(s=>s.teams)));
  const unlisted=teams.filter(t=>t.tier===1&&!listed.has(t.id)&&Object.values(L.LEAGUES).some(l=>l.region===t.region));
  return {
+  staff:staffAudit(S,R),
   registrations:EV?{source:EV.source,events:Object.keys(EV.events).length,attempted:EV.attempted}:null,reg,
   totals:{teams:R.teams.length,players:R.players.length},
-  errors:{duplicateTeamIds:dup(R.teams.map(t=>t.id)),duplicatePlayerIds:dup(R.players.map(p=>p.id)),missingTeams:[...new Set(R.players.filter(p=>p.team&&!T.has(p.team)).map(p=>p.team))],leagueData:[...L.validate()]},
+  errors:{duplicateTeamIds:dup(R.teams.map(t=>t.id)),duplicatePlayerIds:dup(R.players.map(p=>p.id)),missingTeams:[...new Set(R.players.filter(p=>p.team&&!T.has(p.team)).map(p=>p.team))],leagueData:[...L.validate()],duplicateStaffIds:S?staffAudit(S,R).duplicateIds:[]},
   warnings:{noRegion:teams.filter(t=>!t.region).map(t=>t.id),sharedShort:Object.entries(short).filter(([,a])=>a.length>1).map(([k,a])=>({short:k,teams:a})),empty:teams.filter(t=>!t.players).map(t=>t.id),conflicts,tier1NotListed:unlisted.map(t=>({team:t.id,registrations:reg(t.id)}))},
   byTier:count(teams,t=>t.tier===null?'sem dado':'Tier '+t.tier),teams
  };
@@ -69,7 +80,18 @@ ${L(a.warnings.sharedShort.map(x=>x.short+': '+x.teams.join(', ')))}
 
 ### Sem jogadores atuais
 ${L(a.warnings.empty)}
-`;
+${a.staff?`
+## Comissão técnica (\`staff-data.js\`, ${a.staff.people} pessoas)
+Histórico documentado nunca é apagado. Os itens abaixo pedem revisão na fonte; nada foi fundido nem alterado.
+### EMPREGADO em equipe ausente do catálogo
+${L(a.staff.employedMissingTeam)}
+
+### EMPREGADO em equipe sem jogadores atuais
+${L(a.staff.employedNoRoster)}
+
+### Apelidos que diferem só por maiúsculas ou acentos (possível duplicidade)
+${L(a.staff.similarNicks.map(x=>x.join(', ')))}
+`:''}`;
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const a=audit(load()),i=process.argv.indexOf('--md');

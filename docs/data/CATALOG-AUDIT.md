@@ -18,7 +18,7 @@ Só leitura: nada foi alterado. O tier de cada equipe vem do campo `league` dos 
 - {"team":"DetonatioN FocusMe","league":"LCP","year":"2026","issue":"participante documentado ausente do catálogo"}
 
 ## Equipes com jogadores de liga Tier 1 sem participação registrada na região
-Com as inscrições coletadas (`event-data.js`, 59 páginas), sem inferir resultado:
+Com as inscrições coletadas (`event-data.js`, 64 páginas), sem inferir resultado:
 - 9z Globant: CBLOL/2027 Season/Promotion
 - Golden Lions: CBLOL/2027 Season/Promotion
 - Fuego: sem inscrição coletada
@@ -80,6 +80,19 @@ Com as inscrições coletadas (`event-data.js`, 59 páginas), sem inferir result
 ### Sem jogadores atuais
 - Vivo Keyd Stars Academy
 - Ilha das Lendas
+
+## Organização e status (`team-org-data.js`, Leaguepedia Teams)
+Vínculo de Academy só quando duas equipes compartilham OrganizationPage documentada e só uma é participante Tier 1. Nenhum vínculo vem do nome.
+### Academy documentadas
+- MVK Esports Academy → MVK Esports (Vikings Gaming (Organization))
+- Nongshim Esports Academy → Nongshim RedForce (Team Dynamics (Organization))
+- T1 Esports Academy → T1 (T1 (Organization))
+
+### Extintas (IsDisbanded); ficam fora da divisão de acesso
+- Vivo Keyd Stars Academy
+
+- Equipes sem página encontrada na tabela Teams: 54.
+
 
 ## Comissão técnica (`staff-data.js`, 107 pessoas)
 Histórico documentado nunca é apagado. Os itens abaixo pedem revisão na fonte; nada foi fundido nem alterado.

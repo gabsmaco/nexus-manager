@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 export const TIER1_LEAGUES=new Set(['Circuit Brazilian League of Legends','LoL Champions Korea','Tencent LoL Pro League','LoL EMEA Championship','League of Legends Championship Series','League of Legends Championship Pacific']);
 export function load(root=new URL('..',import.meta.url)){
  const ctx=vm.createContext({window:{}});const run=f=>vm.runInContext(readFileSync(new URL(f,root),'utf8'),ctx,{filename:f});
- run('real-base.js');for(let i=0;i<7;i++)run(`real-players-${i}.js`);run('league-base.js');
+ run('real-base.js');for(let i=0;i<7;i++)run(`real-players-${i}.js`);try{run('team-org-data.js')}catch{}run('league-base.js');
  try{run('event-data.js')}catch{}
  try{run('staff-data.js')}catch{}
  return {R:ctx.window.NEXUS_REAL,L:ctx.window.NexusLeagues,EV:ctx.window.NEXUS_EVENT_DATA||null,S:ctx.window.NEXUS_STAFF_DATA||null};
@@ -44,6 +44,7 @@ export function audit({R,L,EV=null,S=null}){
  const unlisted=teams.filter(t=>t.tier===1&&!listed.has(t.id)&&Object.values(L.LEAGUES).some(l=>l.region===t.region));
  return {
   staff:staffAudit(S,R),
+  org:L.academies?{academies:L.academies(),disbanded:R.teams.filter(t=>L.status(t.id)?.disbanded).map(t=>t.id),notFound:R.teams.filter(t=>!L.status(t.id)).length}:null,
   registrations:EV?{source:EV.source,events:Object.keys(EV.events).length,attempted:EV.attempted}:null,reg,
   totals:{teams:R.teams.length,players:R.players.length},
   errors:{duplicateTeamIds:dup(R.teams.map(t=>t.id)),duplicatePlayerIds:dup(R.players.map(p=>p.id)),missingTeams:[...new Set(R.players.filter(p=>p.team&&!T.has(p.team)).map(p=>p.team))],leagueData:[...L.validate()],duplicateStaffIds:S?staffAudit(S,R).duplicateIds:[]},
@@ -82,6 +83,17 @@ ${L(a.warnings.sharedShort.map(x=>x.short+': '+x.teams.join(', ')))}
 
 ### Sem jogadores atuais
 ${L(a.warnings.empty)}
+${a.org?`
+## Organização e status (\`team-org-data.js\`, Leaguepedia Teams)
+Vínculo de Academy só quando duas equipes compartilham OrganizationPage documentada e só uma é participante Tier 1. Nenhum vínculo vem do nome.
+### Academy documentadas
+${L(a.org.academies.map(x=>x.academy+' → '+x.main+' ('+x.org+')'))}
+
+### Extintas (IsDisbanded); ficam fora da divisão de acesso
+${L(a.org.disbanded)}
+
+- Equipes sem página encontrada na tabela Teams: ${a.org.notFound}.
+`:''}
 ${a.staff?`
 ## Comissão técnica (\`staff-data.js\`, ${a.staff.people} pessoas)
 Histórico documentado nunca é apagado. Os itens abaixo pedem revisão na fonte; nada foi fundido nem alterado.

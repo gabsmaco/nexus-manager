@@ -1,4 +1,4 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit a391a69)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 8073ac6)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
@@ -23,7 +23,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `aiMarket`, `assign`, `autoLine`, `clubOf`, `draft`, `enemyDraft`, `fearlessCapacity`, `finances`, `forecast`, `initial`, `marketNews`, `negotiate`, `newSeason`, `next`, `payDebt`, `player`, `quote`, `referenceSummary`, `release`, `renew`, `seasonInfo`, `setReferenceData`, `sign`, `simulate` (+1)
 - `inbox.js` (15 KB): NEXUS Inbox — phase 1: persistent per-save messages derived from real career events.
   - símbolos: `inbox`, `inboxArchive`, `inboxRead`, `inboxRespond`, `newSeason`, `simulate`, `train`
-- `league-base.js` (8 KB): League participation, versioned by league and season (CHATGPT-REVIEW 7362840088, P1 competitive integrity).
+- `league-base.js` (9 KB): League participation, versioned by league and season (CHATGPT-REVIEW 7362840088, P1 competitive integrity).
   - símbolos: `NexusLeagues`
 - `leaguepedia-adapter.js` (3 KB): Original data adapter; preserves existing career IDs and keeps unverified media separate.
 - `match-report.js` (3 KB): NEXUS — per-player match grades (0-10) and MVP. Original module, post-processes the match report.
@@ -89,12 +89,17 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 - `real-players-6.js` (270 KB)
 - `roster-data.js` (12 KB)
 - `staff-data.js` (110 KB)
+- `team-org-data.js` (15 KB)
 
 ## Ferramentas
-- `tools/audit-catalog.mjs` (7 KB): Catalogue audit (CHATGPT-REVIEW 7362840088, P1 step 2). Offline, read-only: never changes data.
+- `tools/audit-catalog.mjs` (8 KB): Catalogue audit (CHATGPT-REVIEW 7362840088, P1 step 2). Offline, read-only: never changes data.
   - símbolos: `TIER1_LEAGUES`, `audit`, `load`, `staffAudit`
+- `tools/dev-index.mjs` (3 KB): Development index (CHATGPT-REVIEW 7364582356): one concise map of files and public symbols, so an agent can resume
+  - símbolos: `describe`
 - `tools/mem-guard.mjs` (3 KB): Memory guard for the development machine (12 GB RAM; the Live Demo was once killed by memory pressure).
   - símbolos: `DEFAULT_MIN_GB`, `check`, `memStatus`, `pagingRate`, `waitForMargin`
+- `tools/regress.mjs` (3 KB): Offline regression runner with a result cache (CHATGPT-REVIEW 7364582356: speed up the development cycle).
+  - símbolos: `reusable`, `treeKey`
 - `tools/roster-sync-lib.mjs` (3 KB): Pure transforms for the CBLOL roster collector (tools/sync-rosters.mjs). No network, no file system: unit-tested
   - símbolos: `WIKI`, `day`, `emptyData`, `fromScript`, `mapRole`, `merge`, `nextBatch`, `quoted`, `toEntry`, `toScript`
 - `tools/staff-sync-lib.mjs` (4 KB): Pure transforms for the staff collector (tools/sync-staff.mjs); tested without network in tests/staff-sync.test.mjs.
@@ -103,6 +108,8 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `MAX_EVENTS`, `emptyEvents`, `fromScript`, `merge`, `pageUrl`, `toEvents`, `toScript`, `validRequest`, `validate`
 - `tools/sync-rosters.mjs` (4 KB): CBLOL roster collector (CI only, manual dispatch): node tools/sync-rosters.mjs [--season 2027] [--write]
 - `tools/sync-staff.mjs` (4 KB): Staff collector (CI only, on request): node tools/sync-staff.mjs [--ref 2026] [--write]
+- `tools/sync-teams.mjs` (4 KB): Team organisation and status collector (CHATGPT-REVIEW 7362840088, P1: Academy and inactive status). CI only, on
+  - símbolos: `BATCH`, `build`, `fromScript`, `toScript`, `toTeams`, `validate`, `yes`
 
 ## Testes
 - `tests/ai-market.test.mjs` (2 KB)
@@ -117,6 +124,8 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 - `tests/catalog-audit.test.mjs` (2 KB): Catalogue audit invariants (P1 step 2): zero integrity errors in the shipped catalogue, tier derived from documented
 - `tests/determinism.test.mjs` (6 KB): Determinism audit (CHATGPT-REVIEW P1, 2026-12-02 13:30): no game path may call Math.random; the same seed and
   - símbolos: `NEXUS_DATA`
+- `tests/dev-tools.test.mjs` (2 KB): Development tools: the regression cache is invalidated by any code/data change and never reuses a failed run;
+  - símbolos: `NexusThing`, `alpha`, `beta`
 - `tests/draft-phase.test.mjs` (7 KB): Alternating tournament draft: order, legality, AI behaviour, lock into the match, saves, Fearless.
   - símbolos: `NEXUS_DATA`
 - `tests/draft.test.mjs` (1 KB)
@@ -129,7 +138,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `NEXUS_DATA`
 - `tests/inbox.test.mjs` (5 KB): NEXUS Inbox phase 1: messages from real career events, stable ids, no duplicates after reloads,
   - símbolos: `NEXUS_DATA`
-- `tests/league-base.test.mjs` (5 KB): League participation (P1 competitive integrity): reproduces Juventus Gaming White inside the CBLOL with the old
+- `tests/league-base.test.mjs` (6 KB): League participation (P1 competitive integrity): reproduces Juventus Gaming White inside the CBLOL with the old
   - símbolos: `NEXUS_DATA`
 - `tests/leaguepedia.test.mjs` (1 KB)
 - `tests/match-engine.test.mjs` (3 KB): Match engine behaviour: dragon soul and Elder, player styles from real stats, grades and MVP,
@@ -151,6 +160,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 - `tests/staff.test.mjs` (9 KB): Club staff (real professionals only): migration, legacy generated members (no wage, no effect, explicit free
   - símbolos: `NEXUS_DATA`
 - `tests/store.test.mjs` (5 KB): NEXUS Store: save, quota failure, mirror recovery, corrupt primary, backups (cap, dedupe, restore), mirror failure,
+- `tests/teams-sync.test.mjs` (2 KB): Team organisation collector transforms (offline fixtures, no network).
 - `tests/transfer-talks.test.mjs` (5 KB): Transfers in stages: inquiry, club counter/accept/fail with cooldown, player demand (bench premium, length),
   - símbolos: `NEXUS_DATA`
 

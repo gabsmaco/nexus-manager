@@ -38,6 +38,18 @@
    {id:'worlds',name:'Worlds',stages:{'Play-In':['Cloud9','FURIA','Karmine Corp','MVK Esports'],'Main Event':["Anyone's Legend",'Bilibili Gaming','CTBC Flying Oyster','Dplus Kia','G2 Esports','Gen.G','Hanwha Life Esports','Invictus Gaming','Karmine Corp','LØS','LYON (2024 American Team)','Movistar KOI','T1','Team Liquid','Team Secret Whales','Top Esports']},source:src('2026 Season World Championship')}
   ]
  };
+ // Organisation and status (team-org-data.js, Leaguepedia Teams). An Academy link exists only when two catalogue squads
+ // share a DOCUMENTED OrganizationPage and exactly one of them is a documented Tier 1 participant: never from names.
+ const ORG=()=>root.NEXUS_TEAM_ORG_DATA?.teams||{};
+ function status(teamId){const t=ORG()[teamId];return t?{org:t.org,disbanded:t.disbanded===true,renamedTo:t.renamedTo}:null}
+ function tier1Set(L=LEAGUES){return new Set(Object.values(L).flatMap(l=>{const y=Object.keys(l.seasons).filter(k=>l.seasons[k]?.status!=='PENDENTE').sort().pop();return y?l.seasons[y].teams:[]}))}
+ function academies(L=LEAGUES){
+  const by={};for(const [n,t] of Object.entries(ORG()))if(t?.org)(by[t.org]??=[]).push(n);
+  const t1=tier1Set(L),out=[];for(const [org,ids] of Object.entries(by)){const mains=ids.filter(i=>t1.has(i));if(mains.length!==1)continue;for(const a of ids)if(a!==mains[0]&&!t1.has(a))out.push({main:mains[0],academy:a,org})}
+  return out.sort((a,b)=>a.main.localeCompare(b.main)||a.academy.localeCompare(b.academy));
+ }
+ const academyOf=teamId=>academies().filter(x=>x.main===teamId).map(x=>x.academy);
+ const mainOf=teamId=>academies().find(x=>x.academy===teamId)?.main||null;
  // Documented international appearances of a team: [{year,event,stages:[...]}].
  function appearances(teamId,I=INTERNATIONAL){
   const out=[];for(const [year,evs] of Object.entries(I))for(const e of evs){const st=Object.entries(e.stages).filter(([,t])=>t.includes(teamId)).map(([k])=>k);if(st.length)out.push({year,event:e.name,stages:st,url:e.source.url})}
@@ -70,7 +82,7 @@
  function pick(region,teamId,candidates,partial=candidates,L=LEAGUES){
   const t=tier1(region,L);if(!t||!Array.isArray(candidates))return null;const set=new Set(t.teams),have=new Set(Array.isArray(partial)?partial:candidates);
   if(set.has(teamId)){const teams=t.teams.filter(id=>id!==teamId&&have.has(id)).slice(0,7);return {teams,league:t.league,tier:1,basis:t.year,status:t.status,source:t.source,absent:t.teams.filter(id=>id!==teamId&&!teams.includes(id))}}
-  return {teams:candidates.filter(id=>id!==teamId&&!set.has(id)).slice(0,7),league:ACCESS,tier:2,basis:null,status:'SIMULADO',source:null,absent:[]};
+  return {teams:candidates.filter(id=>id!==teamId&&!set.has(id)&&status(id)?.disbanded!==true).slice(0,7),league:ACCESS,tier:2,basis:null,status:'SIMULADO',source:null,absent:[]};
  }
- root.NexusLeagues={LEAGUES,ACCESS,INTERNATIONAL,validate,tier1,pending,pick,appearances};
+ root.NexusLeagues={LEAGUES,ACCESS,INTERNATIONAL,validate,tier1,pending,pick,appearances,status,academies,academyOf,mainOf};
 })(typeof window!=='undefined'?window:globalThis);

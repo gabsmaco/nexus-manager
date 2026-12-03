@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs';
 function load(withLeagues){
  const ctx=vm.createContext({window:{},console});const run=f=>vm.runInContext(readFileSync(f,'utf8'),ctx,{filename:f});
  run('data.js');run('real-base.js');for(let i=0;i<7;i++)run('real-players-'+i+'.js');ctx.window.NEXUS_DATA=ctx.window.NEXUS_REAL;
- if(withLeagues)run('league-base.js');
+ if(withLeagues){run('team-org-data.js');run('league-base.js')}
  for(const f of ['leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js'])run(f);
  return {E:ctx.window.NexusEngine,L:ctx.window.NexusLeagues};
 }
@@ -47,4 +47,11 @@ assert.equal(E.initial('T1 Esports Academy').season.league.tier,2,'Korean Academ
  assert.deepEqual(J(L.appearances('LOUD')).map(x=>x.event),['First Stand']);assert.deepEqual(J(L.appearances('Juventus Gaming White')),[]);
  assert.ok(!JSON.stringify(L.INTERNATIONAL).includes('MSI 2026)'),'showmatch teams are not participants');
  for(const e of L.INTERNATIONAL['2026']){assert.ok(e.source.url.startsWith('https://lol.fandom.com/wiki/'),e.name);for(const t of Object.values(e.stages))assert.equal(new Set(t).size,t.length,e.name)}}
+// 9. Academy links only from a shared documented organisation; disbanded teams leave the access division.
+{const A=J(L.academies());assert.ok(A.some(x=>x.main==='T1'&&x.academy==='T1 Esports Academy'),'T1 Academy documented');
+ assert.deepEqual(J(L.academyOf('Nongshim RedForce')),['Nongshim Esports Academy']);assert.equal(L.mainOf('MVK Esports Academy'),'MVK Esports');
+ assert.equal(L.mainOf('paiN Gaming Academy'),null,'no documented organisation: no link, never from the name');
+ assert.ok(A.every(x=>x.main!==x.academy&&!L.tier1('Korea').teams.includes(x.academy)),'an Academy is never a Tier 1 participant');
+ assert.equal(L.status('Vivo Keyd Stars Academy').disbanded,true);assert.equal(L.status('Equipe Inexistente'),null);
+ const p=L.pick('Brazil','Juventus Gaming White',['Juventus Gaming White','Vivo Keyd Stars Academy','INTZ']);assert.ok(!p.teams.includes('Vivo Keyd Stars Academy'),'disbanded excluded');assert.ok(p.teams.includes('INTZ'));}
 console.log('league-base ok');

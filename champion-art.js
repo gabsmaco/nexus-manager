@@ -9,7 +9,7 @@
  let version=null,asked=false;
  try{version=localStorage.getItem('nexus-ddragon-version')}catch{}
  function ask(){if(asked||typeof fetch!=='function')return;asked=true;
-  fetch('https://ddragon.leagueoflegends.com/api/versions.json').then(r=>r.json()).then(v=>{if(Array.isArray(v)&&/^\d+\.\d+\.\d+$/.test(v[0])){const fresh=v[0]!==version;version=v[0];try{localStorage.setItem('nexus-ddragon-version',v[0])}catch{}if(fresh&&typeof g.render==='function')g.render()}}).catch(()=>{})}
+  fetch('https://ddragon.leagueoflegends.com/api/versions.json').then(r=>r.json()).then(v=>{if(Array.isArray(v)&&/^\d+\.\d+\.\d+$/.test(v[0])){const fresh=v[0]!==version;version=v[0];try{localStorage.setItem('nexus-ddragon-version',v[0])}catch{}if(fresh&&typeof g.render==='function'&&g.document?.querySelector?.('img[src*="ddragon.leagueoflegends.com"]'))g.render()}}).catch(()=>{})}
  const name=k=>D?.champions?.find(c=>c.key===k)?.name||k;
  g.NexusChampionIcon=k=>{ask();return version?`https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${id(name(k))}.png`:null};
  g.NexusChampionSplash=k=>`https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${id(name(k))}_0.jpg`;

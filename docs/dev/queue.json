@@ -152,7 +152,8 @@
    "title": "Responsividade global: sem barra horizontal em 360–1920 px e zoom 125%, sem overflow-x:hidden global",
    "prio": 2,
    "deps": [
-    "bridge-pareamento"
+    "bridge-pareamento",
+    "wpp-canal-e2e"
    ],
    "state": "pendente",
    "risk": "médio",

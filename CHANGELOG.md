@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Alterado
+- **Academy e equipes extintas:** vínculos de Academy só por organização documentada na Leaguepedia; equipes extintas ficam fora da divisão de acesso.
 - **Desenvolvimento:** piso de memória de 1 GB com verificação de paginação e pausa; regressão com cache por hash do código; índice de arquivos e símbolos gerado.
 - **Temporada:** mostra a participação documentada da equipe em First Stand, MSI e Worlds 2026, com fonte.
 - **Ligas Tier 1 de outras regiões:** LCK, LPL, LEC, LCS e LCP também usam os participantes documentados de 2026. As demais equipes da região jogam a divisão de acesso simulada.

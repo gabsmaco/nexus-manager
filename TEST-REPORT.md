@@ -35,6 +35,9 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-03 02:11: organização das equipes (cae134b).
+  - CI `teams-leaguepedia` (run 47017004637) com sucesso: 208 equipes encontradas, 54 não encontradas.
+  - Regressão 29/29; Live Demo `--ci` 27/27, 0 erros.
 - 2026-12-03 02:00: ambiente de desenvolvimento (a391a69, f28b39a).
   - `mem-guard.test` (limites, paginação, pausa e retomada com leitores injetados, sem exaurir memória).
   - Verificação real: 7,05 GB disponíveis, 0 páginas/s, cerca de 4 s.

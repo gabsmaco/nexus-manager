@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Alterado
+- **Temporada:** mostra a participação documentada da equipe em First Stand, MSI e Worlds 2026, com fonte.
 - **Ligas Tier 1 de outras regiões:** LCK, LPL, LEC, LCS e LCP também usam os participantes documentados de 2026. As demais equipes da região jogam a divisão de acesso simulada.
 - **Auditoria:** inclui a comissão técnica (possíveis duplicidades e vínculos a revisar), e o tier de cada equipe passa a vir só dos jogadores do lineup.
 - **CBLOL 2026:** agora com as 8 equipes dos splits regulares; as convidadas de showmatch saíram. O CBLOL 2027 aparece como pendente (torneio de promoção sem resultado).

@@ -35,6 +35,10 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-03 01:38: internacionais 2026 (decfd5b).
+  - CI pedido 3 (run 47012503996) com sucesso.
+  - Regressão 26/26; Live Demo `--ci` 27/27, 0 erros.
+  - Captura com Karmine Corp: linha "Internacionais (documentado): MSI 2026 · Worlds 2026 · Play-In/Main Event", sem erros de página.
 - 2026-12-03 01:22: Tier 1 de outras regiões (de4822a).
   - CI `events-leaguepedia` pedido 2 (run 47010409344) com sucesso.
   - Regressão 26/26; Live Demo `--ci` 27/27, 0 erros; auditoria com 0 erros.

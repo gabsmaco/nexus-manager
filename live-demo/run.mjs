@@ -576,6 +576,13 @@ async function playMatch(){
   await click('[data-a="newseason"]');report.seasons++;
   return await game(()=>E.seasonInfo(s).number)===n+1;
  });
+ await feature('Inicialização: interface única, sem flash da UI legada',async()=>{
+  // reload with a frame probe: no legacy frame, one bootstrap, no duplicated nav; the test save is kept
+  await page.evaluate(()=>save());await page.addInitScript(()=>{window.__bootBad=0;const t0=performance.now(),tick=()=>{const b=document.body;if(b&&(!b.classList.contains('dm-h')||document.querySelector('.wordmark,aside .brand,.sidefoot')))window.__bootBad++;if(performance.now()-t0<4000)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+  await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button[data-id]',{state:'attached'});await sleep(600);
+  const r=await page.evaluate(()=>({bad:window.__bootBad,booted:!!window.NEXUS_BOOTED,flag:document.documentElement.hasAttribute('data-boot'),nav:document.querySelectorAll('#nav button[data-id]').length,ids:new Set([...document.querySelectorAll('#nav button[data-id]')].map(b=>b.dataset.id)).size}));
+  return r.bad===0&&r.booted&&!r.flag&&r.nav>0&&r.nav===r.ids;
+ });
  await feature('Desempenho: memória e DOM',async()=>{
   const m=await game(()=>({heapMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,dom:document.getElementsByTagName('*').length,saveKB:Math.round(JSON.stringify(s).length/1024)}));
   report.perf.heapMB=m.heapMB;report.perf.domNodes=m.dom;report.perf.saveKB=m.saveKB;report.perf.maxHeapMB=Math.max(report.perf.maxHeapMB||0,m.heapMB||0);

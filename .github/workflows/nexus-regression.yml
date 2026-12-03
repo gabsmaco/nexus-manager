@@ -57,6 +57,7 @@ jobs:
           node tests/bridge-milestones.test.mjs
           node tests/bridge-fast.test.mjs
           node tests/visual-gate.test.mjs
+          node tests/boot-shell.test.mjs
           node tests/ip-inventory.test.mjs
           node tests/dev-turbo.test.mjs
           node tests/trials.test.mjs

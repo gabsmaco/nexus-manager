@@ -68,7 +68,7 @@
    "deps": [
     "bridge-pareamento"
    ],
-   "state": "em-andamento",
+   "state": "pendente",
    "risk": "médio",
    "accept": "animações só de eventos do motor, sem movimento aleatório; Live Demo 0 erros; capturas",
    "rollback": "reverter; atrás de opção de visualização",
@@ -407,10 +407,12 @@
    "title": "P1 (7384436069): eliminar flash da interface legada no primeiro carregamento: shell definitivo no HTML, bootstrap único com um render, CSS por responsabilidade; evidência por filmstrip com throttle",
    "prio": 1,
    "deps": [],
-   "state": "pendente",
+   "state": "em-andamento",
    "risk": "alto",
    "accept": "zero frames da UI legada (filmstrip frio/quente, mobile/zoom), um render inicial, listeners não multiplicados, FCP/LCP/CLS antes/depois, regressão e Live Demo",
-   "rollback": "reverter por etapa"
+   "rollback": "reverter por etapa",
+   "changedAt": "2026-12-03T16:33:09.981Z",
+   "note": "etapa 1 feita: shell no HTML + bootstrap único (0 quadros legados em 5 cenários). Pendente: re-renders assíncronos (champion-art/photo-local) só quando a tela usa o dado; inventário e limpeza de CSS legado; FCP/LCP/CLS comparados"
   },
   {
    "id": "wpp-p0-logs",

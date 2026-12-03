@@ -66,7 +66,8 @@
    "title": "Piloto V5 da DOM Arena (Complexo)",
    "prio": 4,
    "deps": [
-    "bridge-pareamento"
+    "bridge-pareamento",
+    "wpp-canal-e2e"
    ],
    "state": "pendente",
    "risk": "médio",
@@ -79,7 +80,8 @@
    "prio": 4,
    "deps": [
     "turbo-fila",
-    "bridge-pareamento"
+    "bridge-pareamento",
+    "wpp-canal-e2e"
    ],
    "state": "pendente",
    "risk": "baixo",
@@ -91,7 +93,8 @@
    "title": "Narrativas de aposentadoria (ficção rotulada)",
    "prio": 5,
    "deps": [
-    "bridge-pareamento"
+    "bridge-pareamento",
+    "wpp-canal-e2e"
    ],
    "state": "pendente",
    "risk": "baixo",
@@ -103,7 +106,8 @@
    "title": "Verificar possíveis duplicatas de staff (Shaquinn/ShaQuinn, lanterninho/Lanterninho) e ComaRoX",
    "prio": 6,
    "deps": [
-    "bridge-pareamento"
+    "bridge-pareamento",
+    "wpp-canal-e2e"
    ],
    "state": "pendente",
    "risk": "baixo",
@@ -140,7 +144,8 @@
    "prio": 4,
    "deps": [
     "peneiras",
-    "bridge-pareamento"
+    "bridge-pareamento",
+    "wpp-canal-e2e"
    ],
    "state": "pendente",
    "risk": "alto",
@@ -165,7 +170,8 @@
    "title": "Redesign incremental dos módulos com o acervo docs/design/referencias (210 arquivos, local, fora do Git)",
    "prio": 3,
    "deps": [
-    "responsividade"
+    "responsividade",
+    "wpp-canal-e2e"
    ],
    "state": "pendente",
    "risk": "médio",
@@ -212,7 +218,8 @@
    "title": "Gate visual permanente (7367335257): cobertura de ícones, fotos, escudos, campeões e cartas por módulo",
    "prio": 3,
    "deps": [
-    "responsividade"
+    "responsividade",
+    "wpp-canal-e2e"
    ],
    "state": "pendente",
    "risk": "médio",

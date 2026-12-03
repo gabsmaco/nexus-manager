@@ -2,6 +2,11 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-03 15:40 UTC (ciclos 73–74)
+- **WhatsApp:** formatador (9f3eb8a); escopo com TTL de 30 min, ID do repositório e paginação sem lista parcial (0f7b851); linguagem sem "marcos" (5123c85); `getMessage` para os pedidos de reenvio do celular (9d338d8); Fast com ritmo adaptativo e comandos locais /status /progresso /testes (ae93721). Ponte em execução ainda no código antigo: o titular precisa reiniciar.
+- **Responsividade concluída** (9b8caf7): Live Demo `--viewport` com 360/390 em 28/28 e 1366@125%/padrão em 29/29, 0 vazamentos. Regressão offline 41/41 (14:42).
+- **Próximo:** wpp-entrega-estados; redesign e Arena V5 intercalados.
+
 ### Estado atual consolidado (2026-12-03 14:35 UTC; os itens abaixo dele são histórico)
 - **WhatsApp:**
   - **etapa 1** (pareamento local) e **etapa 2** (canal issue #2 ponta a ponta, teste manual real) estão **homologadas** (7368552659, 7381143939);

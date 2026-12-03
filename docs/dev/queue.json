@@ -407,12 +407,12 @@
    "title": "P1 (7384436069): eliminar flash da interface legada no primeiro carregamento: shell definitivo no HTML, bootstrap único com um render, CSS por responsabilidade; evidência por filmstrip com throttle",
    "prio": 1,
    "deps": [],
-   "state": "em-andamento",
+   "state": "feito",
    "risk": "alto",
    "accept": "zero frames da UI legada (filmstrip frio/quente, mobile/zoom), um render inicial, listeners não multiplicados, FCP/LCP/CLS antes/depois, regressão e Live Demo",
    "rollback": "reverter por etapa",
-   "changedAt": "2026-12-03T16:33:09.981Z",
-   "note": "etapa 1 feita: shell no HTML + bootstrap único (0 quadros legados em 5 cenários). Pendente: re-renders assíncronos (champion-art/photo-local) só quando a tela usa o dado; inventário e limpeza de CSS legado; FCP/LCP/CLS comparados"
+   "changedAt": "2026-12-03T17:08:03.369Z",
+   "note": "cc19021+633784c: 0 quadros legados, 1 render, CLS<0.06 em 5 cenários; consolidação de CSS segue em design-tokens"
   },
   {
    "id": "wpp-p0-logs",
@@ -431,7 +431,7 @@
    "title": "DESIGN.md original + tokens.css nativos + token-lint com linha de base + catálogo local (7385121579/7385149132)",
    "prio": 2,
    "deps": [],
-   "state": "pendente",
+   "state": "em-andamento",
    "risk": "médio",
    "accept": "token-lint com meta decrescente; responsive-audit, visual-gate, boot-filmstrip e Live Demo antes/depois; licenças no IP-INVENTORY",
    "rollback": "reverter por tela"

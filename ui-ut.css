@@ -21,7 +21,7 @@
 .ut-card{--w:150px;position:relative;width:var(--w);height:calc(var(--w)*1.42);border-radius:14px 14px 22px 22px;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:center;cursor:default}
 button.ut-card{cursor:pointer}
 .ut-face{position:absolute;inset:0;border-radius:inherit;padding:9px 9px 8px;display:flex;flex-direction:column;align-items:center;overflow:hidden;
- background:var(--bg);border:2px solid var(--edge);box-shadow:inset 0 0 0 1px #ffffff22,inset 0 -30px 40px -20px #0008,0 6px 16px #0007}
+ background:var(--ut-bg,var(--bg));border:2px solid var(--edge);box-shadow:inset 0 0 0 1px #ffffff22,inset 0 -30px 40px -20px #0008,0 6px 16px #0007}
 .ut-face:before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#ffffff30,transparent 38%,transparent 70%,#ffffff12);pointer-events:none}
 .ut-top{width:100%;display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
 .ut-ovr{font-size:30px;line-height:1;font-weight:900;color:var(--ink);text-shadow:0 1px 0 #0004}
@@ -32,11 +32,11 @@ button.ut-card{cursor:pointer}
 .ut-meta{display:flex;gap:6px;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--ink);opacity:.85;margin-top:2px;z-index:1}
 .ut-face button{margin-top:auto;padding:3px 10px;font-size:11px;z-index:1}
 .ut-dup{position:absolute;right:8px;bottom:36px;font-style:normal;font-size:11px;background:#000a;border-radius:8px;padding:0 5px;z-index:2}
-.ut-BRONZE{--bg:linear-gradient(160deg,#a06a45,#5b3622 55%,#2e1c13);--edge:#c48a5e;--ink:#fff1e6}
-.ut-PRATA{--bg:linear-gradient(160deg,#dfe6ee,#8995a5 55%,#3c4552);--edge:#eef3f8;--ink:#141a22}
-.ut-OURO{--bg:linear-gradient(160deg,#ffe49a,#c9952f 55%,#5e4012);--edge:#ffe7a6;--ink:#2a1c03}
-.ut-ELITE{--bg:linear-gradient(160deg,#e3ff9e,#3f9a5c 50%,#0c2c1b);--edge:#d2fb76;--ink:#061409}
-.ut-FLASH{--bg:conic-gradient(from 210deg,#5b2bd6,#16b5c9,#d2fb76,#ff6fb5,#5b2bd6);--edge:#fff;--ink:#fff}
+.ut-BRONZE{--ut-bg:linear-gradient(160deg,#a06a45,#5b3622 55%,#2e1c13);--edge:#c48a5e;--ink:#fff1e6}
+.ut-PRATA{--ut-bg:linear-gradient(160deg,#dfe6ee,#8995a5 55%,#3c4552);--edge:#eef3f8;--ink:#141a22}
+.ut-OURO{--ut-bg:linear-gradient(160deg,#ffe49a,#c9952f 55%,#5e4012);--edge:#ffe7a6;--ink:#2a1c03}
+.ut-ELITE{--ut-bg:linear-gradient(160deg,#e3ff9e,#3f9a5c 50%,#0c2c1b);--edge:#d2fb76;--ink:#061409}
+.ut-FLASH{--ut-bg:conic-gradient(from 210deg,#5b2bd6,#16b5c9,#d2fb76,#ff6fb5,#5b2bd6);--edge:#fff;--ink:#fff}
 .ut-FLASH .ut-face{text-shadow:0 1px 3px #000c}
 .ut-ELITE .ut-face:after,.ut-FLASH .ut-face:after{content:"";position:absolute;top:-60%;left:-80%;width:60%;height:220%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff70,transparent);animation:utShine 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes utShine{0%,55%{left:-80%}100%{left:140%}}

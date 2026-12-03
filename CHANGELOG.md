@@ -3,6 +3,15 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Corrigido (2026-12-03)
+- **Duas abas no mesmo save:** a aba desatualizada não sobrescreve mais o progresso da outra.
+  - O jogador recebe um aviso, o progresso dessa aba fica numa cópia de segurança e, ao recarregar, o jogo continua do save mais recente.
+  - Uma aba esquecida aberta não expulsa mais as outras cópias.
+### Adicionado (2026-12-03)
+- **Ferramentas internas:**
+  - instruções comuns dos agentes (`docs/handoff/AGENTES.md`);
+  - filtro de segredos e dados pessoais antes de publicar no PR (`tools/pr-post.mjs`);
+  - leitor de revisões com GEMINI-REVIEW e MUSE-REVIEW.
 ### Alterado
 - **Nova carreira:** o jogo não começa mais sozinho na paiN.
   - Você escolhe o clube por região, liga e busca, vendo uma ficha com elenco real, comissão técnica, títulos e dificuldade simulada.

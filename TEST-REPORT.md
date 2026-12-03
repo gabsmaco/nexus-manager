@@ -2,6 +2,14 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-03 22:45 UTC (HEAD 78b3022)
+- **Regressão:** `node tools/regress.mjs` 48/48 em 235 s (exit 0).
+- **Live Demo:** `node live-demo/run.mjs --ci` 35/35 (exit 0). O passo novo usa duas abas reais no mesmo save.
+- **`store.test.mjs`:** duas instâncias, falha entre as gravações do texto e do meta, save antigo, sem inundação de cópias, cópias concorrentes e erro de cópia visível.
+- **`pr-post.test.mjs` (novo):** bloqueios e ausência de falsos positivos. **`pr-reviews.test.mjs`:** quatro agentes.
+- **Execuções reais do Gemini:** isolamento, escrita efetiva, UT-01 e PROT-01.
+- **Contagem de pulados:** a regressão relata arquivos aprovados, não testes pulados. É uma lacuna conhecida, apontada pelo Gemini.
+
 ## Regressão offline (`tests/*.test.mjs`)
 | Suíte | O que cobre | Resultado |
 |---|---|---|

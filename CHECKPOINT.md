@@ -2,6 +2,31 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-03 22:45 UTC (ciclos 91–94, HEAD 78b3022)
+- **Integração dos quatro agentes: PARCIAL.**
+  - **Leitor de revisões:** inclui GEMINI-REVIEW e MUSE-REVIEW (7105ec3).
+  - **Protocolo:** em `docs/handoff/DECISOES.md` (39c2cae).
+  - **Instruções comuns:** `docs/handoff/AGENTES.md`, v1 em 0cf359e e v2 em 14498df, a partir do parecer cruzado do Gemini.
+  - **Filtro antes de publicar:** `tools/pr-post.mjs` bloqueia tokens, chaves, e-mail e telefone.
+- **Gemini:** isolamento demonstrado com autorização do titular.
+  - **Configuração:** regra restrita em `~/.gemini/antigravity-cli/settings.json`, com cópia `.bak-dom`; sempre em modo plano, com sandbox.
+  - **Verificações:** `GEMINI.md` carregado; isca externa negada; escrita efetiva negada (workspace inalterado); comando negado.
+  - **Pareceres:** GEMINI-REVIEW 7392904430 (UT-01) e 7393455512 (PROT-01), publicados por relay com procedência e SHA-256.
+- **Falta para homologar:** pareceres do ChatGPT e do Muse sobre a v2 (14498df).
+  - O Claude não vê nem altera a configuração desses agentes; isso é com o titular.
+- **store-abas feito (78b3022):**
+  - duas abas no mesmo save não perdem progresso: o save da aba desatualizada é recusado, o progresso dela vai para uma vaga única de cópia e o jogador é avisado;
+  - espelho `setIfNewer`; meta com hash e autor, para detectar save rasgado; cópias em fila.
+- **Demo privada promovida para df8cbf0.**
+  - O gate barrou 39c2cae (33/34) e funcionou como deveria.
+  - O clique da Live Demo passou a conferir o alvo no ponto final.
+- **Testes:** regressão 48/48 (exit 0), Live Demo 35/35 (exit 0), `pr-post` e `pr-reviews`.
+- **Próximo:**
+  - promover a demo depois do CI de 78b3022;
+  - `backup-externo`;
+  - pareceres pendentes dos agentes;
+  - Session Trace e auditoria histórica.
+
 ### Atualização 2026-12-03 21:05 UTC (ciclos 79–90)
 - **Demo privada no ar** (7b9587b, `docs/dev/PRIVATE-DEMO.md`):
   - atalho "DOM Esports Manager - Demo" na Área de Trabalho;

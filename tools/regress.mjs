@@ -15,6 +15,7 @@ export function treeKey(files,read,runtime=''){
  const h=createHash('sha256');h.update('runtime\0'+runtime+'\0');for(const f of [...files].filter(f=>CODE.test(f)&&!DOCS.test(f)).sort()){h.update(f+'\0');h.update(read(f));h.update('\0')}return h.digest('hex');
 }
 export function reusable(cache,key){return !!cache&&cache.key===key&&cache.ok===true&&Array.isArray(cache.tests)&&cache.tests.length>0}
+export function currentTreeKey(){return treeKey(tracked(),f=>readFileSync(ROOT+f),process.version)}// same key as the regression cache (used by the Live Demo report and the private demo gate)
 function tracked(){return execFileSync('git',['ls-files','--cached','--others','--exclude-standard'],{cwd:ROOT,encoding:'utf8'}).split('\n').filter(Boolean).filter(f=>existsSync(ROOT+f))}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  {const {preflight}=await import('./dev-queue.mjs'),p=preflight();if(!p.ok){console.error('preflight: fila inválida, testes não iniciados ('+p.ms+' ms):\n'+p.errors.join('\n'));process.exit(1)}}

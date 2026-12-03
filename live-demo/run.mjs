@@ -43,10 +43,11 @@ const URL_=`http://127.0.0.1:${server.address().port}/`;
 const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19),out=join(here,'reports',stamp);
 await mkdir(join(out,'shots'),{recursive:true});
 let commit='?';try{commit=execSync('git rev-parse --short HEAD',{cwd:root}).toString().trim()}catch{}
+let tree=null;try{tree=(await import('../tools/regress.mjs')).currentTreeKey()}catch{}// exact code+data tree this run tested (private demo gate)
 // --viewport 390x844 or 1366x768@1.25: plays the same scenario at that size and records horizontal overflow per step
 const VP=(m=>m&&{w:+m[1],h:+m[2],z:m[3]?+m[3]:1})(String(opt('viewport','')).match(/^(\d+)x(\d+)(?:@([\d.]+))?$/));
 const {measure:measureOverflow}=await import('../tools/responsive-audit.mjs');
-const report={overflow:[],started:new Date().toISOString(),commit,url:URL_,browser:'',headless:HEADLESS,builds:[],cycles:0,matches:0,seasons:0,steps:[],features:{},errors:[],perf:{}};
+const report={tree,overflow:[],started:new Date().toISOString(),commit,url:URL_,browser:'',headless:HEADLESS,builds:[],cycles:0,matches:0,seasons:0,steps:[],features:{},errors:[],perf:{}};
 let shotN=0;
 async function saveReport(){
  const f=Object.entries(report.features),pass=f.filter(([,v])=>v.fail===0).length;

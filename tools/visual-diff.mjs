@@ -9,6 +9,7 @@ import {existsSync} from 'node:fs';
 import {join,normalize,extname,resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),dist=join(root,'dist');
+export const NOISE_PX=20;
 export const VIEWS=['home','roster','market','crew','sponsors','staff','pickban','league','cards','settings','inbox'];
 const exe=()=>[process.env.NEXUS_BROWSER,'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&existsSync(p));
 const pw=()=>import(pathToFileURL(join(root,'live-demo/node_modules/playwright-core/index.mjs')).href).catch(()=>import('playwright-core'));
@@ -30,9 +31,10 @@ async function capture(out,width){
   for(const id of VIEWS){const ok=await p.evaluate(i=>{const e=document.querySelector(`#nav button[data-id="${i}"]`);if(e)e.click();return !!e},id);if(!ok)continue;await p.waitForTimeout(500);await p.screenshot({path:join(out,id+'.png'),fullPage:true})}}
  finally{await b.close();s.close()}console.log('capturas em',out)}
 async function compare(a,c){const {chromium}=await pw(),b=await chromium.launch({executablePath:exe(),headless:true}),p=await b.newPage();let changed=0;
- try{for(const f of (await readdir(a)).filter(x=>x.endsWith('.png'))){if(!existsSync(join(c,f))){console.log(f.padEnd(14),'ausente em',c);changed++;continue}
+ try{for(const f of (await readdir(c)).filter(x=>x.endsWith('.png')&&!existsSync(join(a,x)))){console.log(f.padEnd(14),'tela nova, ausente em',a);changed++}// both directions
+  for(const f of (await readdir(a)).filter(x=>x.endsWith('.png'))){if(!existsSync(join(c,f))){console.log(f.padEnd(14),'ausente em',c);changed++;continue}
   const d=await p.evaluate(diffInPage,['data:image/png;base64,'+(await readFile(join(a,f))).toString('base64'),'data:image/png;base64,'+(await readFile(join(c,f))).toString('base64')]);
-  const noise=d.n>0&&d.max<=1;if(d.n&&!noise)changed++;console.log(f.padEnd(14),d.n<0?'tamanho diferente '+d.size.join('x'):d.n?`${d.n} px diferentes, caixa ${d.box.join(',')}, delta máx ${d.max}/255${noise?' (ruído de arredondamento, ignorado)':''}`:'idêntica')}}
+  /* rounding noise = tiny delta AND tiny area (5 px observed); a wide 1/255 shift is a change */const noise=d.n>0&&d.max<=1&&d.n<=NOISE_PX;if(d.n&&!noise)changed++;console.log(f.padEnd(14),d.n<0?'tamanho diferente '+d.size.join('x'):d.n?`${d.n} px diferentes, caixa ${d.box.join(',')}, delta máx ${d.max}/255${noise?' (ruído de arredondamento, ignorado)':''}`:'idêntica')}}
  finally{await b.close()}process.exitCode=changed?1:0}
 if(process.argv[1]===fileURLToPath(import.meta.url)){const [cmd,x,y]=process.argv.slice(2),i=process.argv.indexOf('--width'),w=i>0?Number(process.argv[i+1]):1366;
  if(cmd==='capture'&&x)await capture(x,w);else if(cmd==='compare'&&x&&y)await compare(x,y);else{console.log('Uso: node tools/visual-diff.mjs capture <dir> [--width N] | compare <dirA> <dirB>');process.exitCode=2}}

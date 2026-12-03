@@ -318,10 +318,12 @@
    "deps": [
     "wpp-canal-e2e"
    ],
-   "state": "pendente",
+   "state": "feito",
    "risk": "médio",
    "accept": "testes offline de cadência, backoff e comandos sem LLM; nenhuma chamada de modelo por polling",
-   "rollback": "reverter"
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T15:21:06.135Z",
+   "note": "ativo só após reinício da ponte pelo titular"
   },
   {
    "id": "wpp-dba",

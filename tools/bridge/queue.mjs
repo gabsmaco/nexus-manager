@@ -35,3 +35,8 @@ export const addMilestone=(db,key,text,now=Date.now())=>db.prepare('INSERT OR IG
 export const pendingMilestones=db=>db.prepare('SELECT key,text,at FROM milestones WHERE sent_at IS NULL ORDER BY at').all();
 export const lastMilestoneAt=db=>db.prepare('SELECT MAX(sent_at) t FROM milestones').get()?.t||0;
 export function milestonesSent(db,keys,sentId,now=Date.now()){const st=db.prepare('UPDATE milestones SET sent_at=?,sent_id=? WHERE key=? AND sent_at IS NULL');for(const k of keys)st.run(now,sentId,k);db.prepare('INSERT OR IGNORE INTO sent(id,at) VALUES(?,?)').run(sentId,now)}
+
+export const counts=db=>Object.fromEntries(db.prepare('SELECT state,count(*) n FROM items GROUP BY state').all().map(r=>[r.state,r.n]));
+export const markHandled=(db,id,now=Date.now())=>db.prepare('INSERT OR IGNORE INTO sent(id,at) VALUES(?,?)').run(id,now);
+// cheap fingerprint of work waiting for the channel (new requests or answers); used to sync right after an enqueue
+export const channelMark=db=>{const r=db.prepare("SELECT count(*) n,max(updated) u FROM items WHERE state IN ('pendente','atribuido','respondido')").get();return {pending:r.n,mark:r.n+':'+(r.u||0)}};

@@ -54,6 +54,7 @@ jobs:
           node tests/bridge-qr.test.mjs
           node tests/bridge-e2e.test.mjs
           node tests/bridge-milestones.test.mjs
+          node tests/bridge-fast.test.mjs
           node tests/ip-inventory.test.mjs
           node tests/dev-turbo.test.mjs
           node tests/trials.test.mjs

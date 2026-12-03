@@ -3,7 +3,7 @@
 // Everything with side effects is injected: Baileys (B), QR writer, file removal, timers, diagnostics and log.
 import {digest} from './milestones.mjs';
 import {formatMessage,validate,rateLimiter,classify,sameAccount,reply,mask} from './core.mjs';
-export function createSession({notify=false,B,writeQR,wipeAuth,removeQR,Q,db,me,version,diag,log=()=>{},onStop=()=>{},setTimer=setTimeout,logger,now=()=>Date.now()}){
+export function createSession({notify=false,B,writeQR,wipeAuth,removeQR,Q,db,me,version,diag,log=()=>{},onStop=()=>{},setTimer=setTimeout,logger,now=()=>Date.now(),localAnswer=null}){
  const allow=rateLimiter(),since=Math.floor(now()/1000)-5;let sock=null,stopped=false,selfJid=null,selfLid=null,restarts=0,authed=null,pending=false,delivering=false;
  // Identity belongs to ONE socket generation (7368164796): authed is the socket that passed the open check; it is cleared
  // on close and whenever a socket is replaced, so nothing is read or sent before a validated open or after a close.
@@ -43,7 +43,9 @@ export function createSession({notify=false,B,writeQR,wipeAuth,removeQR,Q,db,me,
   // refuses anything older than the bridge start, so no history is ever queued.
   mine.ev.on('messages.upsert',({messages,type})=>{if(stopped||mine!==sock||authed!==mine||(type!=='notify'&&type!=='append'))return;learnLid();const sent=Q.sentIds(db);
    for(const m of messages||[]){const v=validate(m,{owner:me,sentIds:sent,allow,selfLid,since,now:now()});
-    if(v.ok){if(Q.enqueue(db,v.msg))log('mensagem na fila',v.msg.id)}else if(m?.key?.fromMe){
+    if(v.ok){const local=localAnswer?.(v.msg.text);
+     if(local){Q.markHandled(db,v.msg.id);const text=formatMessage('sistema',local,{kind:'status',now:now()});mine.sendMessage(m.key.remoteJid,{text}).then(r=>{remember(r?.key?.id,text);if(r?.key?.id)Q.markHandled(db,r.key.id);log('comando local respondido',v.msg.id)}).catch(()=>log('comando local: envio falhou'))}
+     else if(Q.enqueue(db,v.msg))log('mensagem na fila',v.msg.id)}else if(m?.key?.fromMe){
      // sanitised shape of an allowlist refusal (no number, no content): address kind and whether our LID is known
      const j=String(m.key.remoteJid||''),k=j.endsWith('@lid')?'lid':j.endsWith('@s.whatsapp.net')?'pn':'outro';
      Q.reject(db,v.reason==='remetente fora da allowlist'?v.reason+' ('+k+(k==='lid'?(selfLid?', lid próprio conhecido':', lid próprio desconhecido'):'')+')':v.reason)}}});

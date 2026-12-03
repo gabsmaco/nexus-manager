@@ -66,14 +66,16 @@ export async function verifyScope(api){try{const {scopes,repos,more,ids}=await a
  catch(e){return {ok:false,reason:'verificação falhou ('+String(e?.message||'').slice(0,40)+')'}}}
 export function githubApi(token,fetchFn=fetch){
  const H={Authorization:'Bearer '+token,'User-Agent':'dom-bridge','Accept':'application/vnd.github+json'},base=`https://api.github.com/repos/${REPO}/issues/${ISSUE}/comments`;
- const get=async u=>{const r=await fetchFn(u,{headers:H});if(!r.ok)throw new Error('GitHub '+r.status);return r};
+ const fail=r=>{const e=new Error('GitHub '+r.status),ra=Number(r.headers?.get?.('retry-after')),rem=r.headers?.get?.('x-ratelimit-remaining'),rs=Number(r.headers?.get?.('x-ratelimit-reset'));
+  e.retryAfterS=ra>0?ra:rem==='0'&&rs>0?Math.max(0,Math.round(rs-Date.now()/1000)):0;return e};
+ const get=async u=>{const r=await fetchFn(u,{headers:H});if(!r.ok)throw fail(r);return r};
  return {async reach(){const r=await get('https://api.github.com/user/repos?per_page=10');return {scopes:r.headers.get('x-oauth-scopes'),more:/rel="next"/.test(String(r.headers.get('link')||'')),repos:(j=>j.map(x=>x.full_name))(await r.clone().json()),ids:(await r.json()).map(x=>x.id)}},
   async whoami(){return {id:(await (await get('https://api.github.com/user')).json()).id}},
   async list(){const all=new Map();let u=base+'?per_page=100',n=0;
    for(;u;n++){if(n>=20)throw new Error('issue com páginas demais: lista parcial recusada');const r=await get(u);for(const c of await r.json())all.set(c.id,c);
     const nx=(String(r.headers.get('link')||'').match(/<([^>]+)>\s*;\s*rel="next"/)||[])[1]||null;
     if(nx&&!nx.startsWith(base+'?'))throw new Error('link de paginação fora da issue');u=nx}return [...all.values()]},
-  async post(body){const r=await fetchFn(base,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({body})});if(!r.ok)throw new Error('GitHub '+r.status)}};
+  async post(body){const r=await fetchFn(base,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({body})});if(!r.ok)throw fail(r)}};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const token=process.env.GH_TOKEN;if(!token){console.error('Defina GH_TOKEN no ambiente do comando (não é gravado).');process.exit(2)}

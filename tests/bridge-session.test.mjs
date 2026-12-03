@@ -92,6 +92,15 @@ try{
   assert.equal(await s.deliver(),1);const id='OUT'+f.sent.length;
   assert.deepEqual(await k.opts.getMessage({id,fromMe:true,remoteJid:'550000000000@s.whatsapp.net'}),{conversation:f.sent.at(-1).text});
   assert.equal(await k.opts.getMessage({id:'NOTOURS1',fromMe:false}),undefined,'never a received message');assert.equal(await k.opts.getMessage({id,fromMe:false}),undefined);}
+ // 10. Local command (/status): answered by the bridge as Sistema, never queued, never answered twice on a replayed event.
+ {const f=fake(),db=newDb(),s=session(f,db,{localAnswer:x=>x.trim()==='/status'?'Ponte ativa.':null});await s.connect();const k=f.socks[0];
+  k.user={id:'550000000000:9@s.whatsapp.net',lid:'987654321:9@lid'};await k.emit('connection.update',{connection:'open'});
+  const mm=(id,text)=>({key:{id,remoteJid:'987654321@lid',fromMe:true},message:{conversation:text},messageTimestamp:T0/1000});
+  const before=f.sent.length;await k.emit('messages.upsert',{type:'notify',messages:[mm('LOCAL001','/status')]});await new Promise(r=>setTimeout(r,10));
+  assert.equal(f.sent.length,before+1);assert.match(f.sent.at(-1).text,/^🤖 \*DOM • Sistema\* · status · /);assert.ok(f.sent.at(-1).text.endsWith('Ponte ativa.'));
+  assert.equal(Q.counts(db).pendente||0,0,'not queued');
+  await k.emit('messages.upsert',{type:'notify',messages:[mm('LOCAL001','/status')]});await new Promise(r=>setTimeout(r,10));assert.equal(f.sent.length,before+1,'replay ignored');
+  await k.emit('messages.upsert',{type:'notify',messages:[mm('LOCAL002','/status por favor')]});assert.equal(Q.counts(db).pendente,1,'other text goes to the queue');}
  // 6. Local session unreadable (e.g. isolation denied it) → classified stop, no socket.
  {const f=fake();f.B.useMultiFileAuthState=async()=>{const e=new Error('x');e.code='ERR_ACCESS_DENIED';throw e};const s=session(f,newDb());await s.connect();
   assert.equal(f.socks.length,0);assert.ok(f.diags.some(d=>d.kind==='permissao'));assert.match(f.ev.stop,/inacessível/);}

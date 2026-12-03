@@ -9,7 +9,7 @@
 // stdin. No inbound port is ever opened; TLS verification is never disabled. Kill switch: .cache/bridge.kill.
 import {readFileSync,existsSync,writeFileSync,rmSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {normalizeE164,mask,validate,rateLimiter,assignable,reply,isolationArgs,classify,diagEntry,sameAccount,acquireLock} from './core.mjs';
+import {normalizeE164,mask,validate,rateLimiter,assignable,reply,isolationArgs,classify,diagEntry,sameAccount,acquireLock,nextDelay,localCommand} from './core.mjs';
 import * as Q from './queue.mjs';
 import {saveOwner,loadOwner,migratePlain,restrictToUser,supported,saveSecret,loadSecret} from './secret.mjs';
 import {spawn,execFileSync} from 'node:child_process';
@@ -64,6 +64,7 @@ else if(cmd==='--run'){
  if(!lk.ok){console.error('Recusado: '+lk.reason+'.');process.exit(3)}
  rmSync(C+'bridge-diag.json',{force:true});mkdirSync(AUTH,{recursive:true});for(const p of [AUTH,C+'bridge.sqlite'])restrictToUser(p);
  const R=ROOT.replace(/[\\/]$/,'');
+ try{const {execFileSync}=await import('node:child_process');const commit=execFileSync('git',['rev-parse','--short','HEAD'],{cwd:R,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();writeFileSync(C+'bridge-info.json',JSON.stringify({commit,startedAt:new Date().toISOString()}))}catch{}// for /status (local, no secret)
  const child=spawn(process.execPath,['--disable-warning=ExperimentalWarning',...isolationArgs(R),fileURLToPath(import.meta.url),'--run-child',...(arg.includes('--notify')?['--notify']:[])],{stdio:['pipe','inherit','inherit']});
  child.stdin.end(me+'\n');let syncTimer=null;
  // QR opened automatically by the parent (7367688173): fixed local page, default Windows handler, no shell, once per run.
@@ -83,8 +84,17 @@ else if(cmd==='--run'){
    const api=S.githubApi(token);// only an approved scope is cached; a refusal is re-checked on the next pass (token edited on GitHub, same value)
    if(scope?.ok&&Date.now()-scope.at>30*60e3)scope={ok:false,reason:'revalidação periódica'};// TTL 30 min (7380486461)
    if(!scope?.ok){const prev=scope?.reason;scope={...await S.verifyScope(api),at:Date.now()};if(scope.ok)log('canal: escopo do token verificado (só este repositório)');else if(scope.reason!==prev)log('canal desligado: '+scope.reason)}if(!scope.ok)return;
-   const r=await S.sync({Q,db,api,kind:S.tokenKind(token)});if(r.postados||r.retidos||Object.keys(r.aplicados).length)log('canal:',JSON.stringify(r))}catch(e){log('canal: falha',String(e.message).slice(0,60))}finally{busy=false}};
-  setTimeout(pass,15000);syncTimer=setInterval(pass,120000)}
+   const r=await S.sync({Q,db,api,kind:S.tokenKind(token)});passHooks.ok();if(r.postados||r.retidos||Object.keys(r.aplicados).length)log('canal:',JSON.stringify(r))}catch(e){passHooks.fail(e);log('canal: falha',String(e.message).slice(0,60)+(e.retryAfterS?' (nova tentativa em '+e.retryAfterS+' s)':''))}finally{busy=false}};
+  let passHooks={ok(){},fail(){}};
+  // Fast (7381211340): self-scheduling cadence from nextDelay; a local 5 s check of the queue triggers a pass 3 s after a
+  // new request or answer (debounce groups consecutive messages). Only local SQLite reads between passes.
+  let failures=0,retryAfterS=0,due=Date.now()+15000,lastMark=null,changedAt=0;
+  const run=async()=>{try{await pass()}finally{const m=Q.channelMark(db);lastMark=m.mark;due=Date.now()+nextDelay({pending:m.pending,failures,retryAfterS});retryAfterS=0}};
+  passHooks={ok:()=>{failures=0},fail:e=>{failures++;retryAfterS=e?.retryAfterS||0}};
+  syncTimer=setInterval(()=>{if(busy)return;let m;try{m=Q.channelMark(db)}catch{return}
+   if(lastMark!==null&&m.mark!==lastMark&&!changedAt)changedAt=Date.now();
+   if(changedAt&&Date.now()-changedAt>=3000&&!retryAfterS&&!failures){changedAt=0;due=0}
+   if(Date.now()>=due){changedAt=0;due=Infinity;run()}},5000)}
 }
 else if(cmd==='--milestone'){// records a proven milestone for the next notice (dedup by module+SHA+status); never sends by itself
  const {compose}=await import('./milestones.mjs'),kv=Object.fromEntries(arg.slice(1).map(a=>a.split('=')).filter(p=>p.length>=2).map(([k,...v])=>[k,v.join('=')]));
@@ -104,7 +114,8 @@ else if(cmd==='--run-child'){
  const {createSession}=await import('./session.mjs');let tick=null;
  const S=createSession({notify:arg.includes('--notify'),B:{makeWASocket:B.default,useMultiFileAuthState:()=>B.useMultiFileAuthState(AUTH)},writeQR:qr=>QR.toFile(C+'bridge-qr.png',qr,{width:360}),
   wipeAuth:()=>rmSync(AUTH,{recursive:true,force:true}),removeQR:()=>rmSync(C+'bridge-qr.png',{force:true}),Q,db,me,version,diag,log,logger:pino({level:'silent'}),
-  onStop:()=>{clearInterval(tick);setTimeout(()=>process.exit(0),500)}});
+  onStop:()=>{clearInterval(tick);setTimeout(()=>process.exit(0),500)},
+  localAnswer:t=>{const rd=f=>{try{return JSON.parse(readFileSync(C+f,'utf8'))}catch{return null}};return localCommand(t,{counts:Q.counts(db),info:rd('bridge-info.json')||{},heartbeat:rd('heartbeat.json'),regress:rd('regress.json')})}});
  process.on('uncaughtException',e=>{diag('excecao',classify(null,e?.code));S.stop('erro interno classificado')});
  await S.connect();
  tick=setInterval(async()=>{if(existsSync(KILL))return S.stop('kill switch');await S.deliver();Q.prune(db)},5000);

@@ -35,6 +35,10 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-03: ponte WhatsApp endurecida (1177f0c).
+  - Regressão 33/33.
+  - Novo `bridge-channel.test`, com número fictício: protocolo e fluxo simulado ponta a ponta; DPAPI com ciphertext adulterado, migração e ACL; sonda de isolamento própria; sem porta de entrada, TLS preservado, número cru fora dos logs.
+  - Autoteste do Baileys não executado (negado pelo sistema de permissões). Sem mudança no jogo, então Live Demo não executada.
 - 2026-12-03: piloto WhatsApp (5c5d31f).
   - Regressão 32/32 (novo `bridge.test` com mensagens maliciosas simuladas e fila SQLite).
   - Smoke da CLI sem dependências: `--status`, `--run` sem titular recusado, kill switch.

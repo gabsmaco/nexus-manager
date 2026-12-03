@@ -12,8 +12,19 @@ const RULES=[
  ['chave privada',/-----BEGIN [A-Z ]*PRIVATE KEY-----/],
  ['cabeçalho Authorization',/\b(Bearer|token)\s+[A-Za-z0-9._-]{24,}/],
  ['e-mail',/\b[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com\b|anthropic\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/],
- ['telefone',/(?<![\w.#-])(\+?55[\s.-]?)?\(?\d{2}\)?[\s.-]?9\d{4}[\s.-]?\d{4}(?![\w.-])/],
+ // '/' before the digits is excluded: URLs carry long numeric ids (Actions run ids matched in the PR history)
+ ['telefone',/(?<![\w.#/-])(\+?55[\s.-]?)?\(?\d{2}\)?[\s.-]?9\d{4}[\s.-]?\d{4}(?![\w.-])/],
+ // landline (BR, 8 digits after the area code) and international numbers written with a leading +
+ ['telefone fixo',/(?<![\w.#/-])\(\d{2}\)\s?[2-5]\d{3}[\s.-]?\d{4}(?![\w.-])/],
+ // country code and area code are short digit groups: '+2 (7389284267)' (a score next to a comment id) is not a phone
+ ['telefone internacional',/(?<![\w.#/-])\+\d{1,3}(?!\d)[\s.-]?\(?\d{1,4}(?!\d)\)?(?:[\s.-]?\d{2,4}){2,4}(?![\w.-])/],
+ // generic secret assignments: a key word followed by a long value with a digit (prose such as 'segredo: profundidade'
+ // and rule names alone do not match)
+ ['segredo genérico',/\b(senha|password|passwd|secret|segredo|api[_-]?key|access[_-]?key|client[_-]?secret|token)\b["']?\s*[:=]\s*["']?(?=[^\s'"]*\d)[^\s'"]{12,}/i],
+ ['CPF',/(?<![\d./-])\d{3}\.\d{3}\.\d{3}-\d{2}(?![\d./-])/],
 ];
+// Defence in depth, never a guarantee (7394458718): unknown secret formats can still pass, and comments other agents
+// post through their own connectors do not go through this script.
 export const PREFIX=/^\s*## (CLAUDE|CHATGPT|GEMINI|MUSE)-REVIEW\b/;
 export function check(body){
  const problems=[];if(typeof body!=='string'||!body.trim())return ['corpo vazio'];

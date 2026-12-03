@@ -41,3 +41,6 @@ export function assignable(item,agent,now=Date.now(),windowMin=65){
  if(agent==='claude')return item.to==='claude'||now-Date.parse(item.at)>=windowMin*60e3;return false;
 }
 export const reply=(agent,text)=>`${BOT_TAG} · ${agent==='chatgpt'?'ChatGPT':'Claude'}: ${String(text).slice(0,1500)}`;
+// Node Permission Model flags for the isolated bridge child (root without trailing slash): reads only tools/bridge
+// and .cache, writes only .cache, outbound network allowed; child processes, workers, addons, FFI and WASI denied.
+export const isolationArgs=root=>['--permission','--allow-fs-read='+root+'/tools/bridge','--allow-fs-read='+root+'/.cache','--allow-fs-write='+root+'/.cache','--allow-net'];

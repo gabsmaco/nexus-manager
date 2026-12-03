@@ -1,4 +1,4 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 13d8a89)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit d1341fc)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
@@ -98,6 +98,12 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 ## Ferramentas
 - `tools/audit-catalog.mjs` (8 KB): Catalogue audit (CHATGPT-REVIEW 7362840088, P1 step 2). Offline, read-only: never changes data.
   - símbolos: `TIER1_LEAGUES`, `audit`, `load`, `staffAudit`
+- `tools/bridge/bridge.mjs` (9 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
+  - símbolos: `owner`
+- `tools/bridge/core.mjs` (4 KB): WhatsApp pilot: defensive core (CHATGPT-REVIEW 7365659811). Pure functions, no network, no I/O.
+  - símbolos: `BOT_TAG`, `LIMITS`, `assignable`, `isolationArgs`, `mask`, `normalizeE164`, `rateLimiter`, `reply`, `textOf`, `urls`, `validate`
+- `tools/bridge/queue.mjs` (3 KB): Durable, idempotent queue for the WhatsApp pilot (node:sqlite, built into Node; no dependency).
+  - símbolos: `LEASE_MS`, `answer`, `delivered`, `enqueue`, `failedTry`, `lease`, `open`, `outbox`, `pending`, `prune`, `reject`, `sentIds`
 - `tools/dev-index.mjs` (3 KB): Development index (CHATGPT-REVIEW 7364582356): one concise map of files and public symbols, so an agent can resume
   - símbolos: `describe`
 - `tools/heartbeat.mjs` (1 KB): Heartbeat for the development cycle (CHATGPT-REVIEW 7365444248): writes .cache/heartbeat.json, read by the monitor.
@@ -130,6 +136,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 - `tests/bench/persist.mjs` (2 KB): Manual benchmark for the persistence plan (not in the regression loop).
   - símbolos: `NEXUS_DATA`
 - `tests/bench/ui-perf.mjs` (6 KB): UI performance benchmark (manual): node tests/bench/ui-perf.mjs [runs=3] [page=home] [label]
+- `tests/bridge.test.mjs` (5 KB): WhatsApp pilot defensive core and queue, with simulated malicious messages. No network, no WhatsApp, no real number.
 - `tests/browser/smoke.mjs` (3 KB): Browser smoke test (optional, not in CI yet). Usage:
 - `tests/catalog-audit.test.mjs` (2 KB): Catalogue audit invariants (P1 step 2): zero integrity errors in the shipped catalogue, tier derived from documented
 - `tests/determinism.test.mjs` (6 KB): Determinism audit (CHATGPT-REVIEW P1, 2026-12-02 13:30): no game path may call Math.random; the same seed and

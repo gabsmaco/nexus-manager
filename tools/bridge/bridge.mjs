@@ -3,15 +3,20 @@
 // Connection pattern (multi-file auth state, reconnect on DisconnectReason, @lid addresses) studied in ZapFlow
 // (github.com/matheusmongarde/zapflow, MIT); this file is an original, minimal implementation.
 //   node tools/bridge/bridge.mjs --selftest | --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run
-// Config: .cache/bridge.env with OWNER=<número do titular> (git-ignored; never printed in full). Kill switch:
-// .cache/bridge.kill stops the bridge at the next tick and blocks --run. Messages are data: nothing is ever executed.
+// Owner number: DPAPI-protected in .cache/bridge-owner.dpapi (--set-owner, typed without echo; never in args, env, Git or
+// logs). --run decrypts it and starts the bridge in an ISOLATED child (Node Permission Model: reads only tools/bridge and
+// .cache, writes only .cache, network allowed, no child processes, workers, addons or FFI), passing the number through
+// stdin. No inbound port is ever opened; TLS verification is never disabled. Kill switch: .cache/bridge.kill.
 import {readFileSync,existsSync,writeFileSync,rmSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {normalizeE164,mask,validate,rateLimiter,assignable,reply} from './core.mjs';
+import {normalizeE164,mask,validate,rateLimiter,assignable,reply,isolationArgs} from './core.mjs';
 import * as Q from './queue.mjs';
+import {saveOwner,loadOwner,migratePlain,restrictToUser,supported} from './secret.mjs';
+import {spawn} from 'node:child_process';
 const ROOT=fileURLToPath(new URL('../..',import.meta.url)),C=ROOT+'.cache/',AUTH=C+'bridge-auth',KILL=C+'bridge.kill';
 mkdirSync(C,{recursive:true});
-export function owner(file=C+'bridge.env'){if(!existsSync(file))return null;const m=readFileSync(file,'utf8').match(/^\s*OWNER\s*=\s*(.+)$/m);return m?normalizeE164(m[1].trim()):null}
+const SECRET=C+'bridge-owner.dpapi',PLAIN=C+'bridge.env';
+export function owner(){return loadOwner(SECRET)}
 const db=Q.open(C+'bridge.sqlite'),arg=process.argv.slice(2),cmd=arg[0],log=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
 if(cmd==='--status'){const c=db.prepare('SELECT state,COUNT(*) n FROM items GROUP BY state').all();const r=db.prepare('SELECT reason,COUNT(*) n FROM rejected GROUP BY reason').all();
  console.log(JSON.stringify({titular:mask(owner()),killSwitch:existsSync(KILL),pareado:existsSync(AUTH+'/creds.json'),fila:Object.fromEntries(c.map(x=>[x.state,x.n])),recusadas:Object.fromEntries(r.map(x=>[x.reason,x.n]))},null,1));process.exit(0)}
@@ -32,8 +37,27 @@ if(cmd==='--selftest'){const out={};let ok=true;
 if(cmd==='--kill'){writeFileSync(KILL,new Date().toISOString());console.log('kill switch ativado');process.exit(0)}
 if(cmd==='--unkill'){rmSync(KILL,{force:true});console.log('kill switch removido');process.exit(0)}
 if(cmd==='--revoke'){rmSync(AUTH,{recursive:true,force:true});console.log('Sessão local apagada. No celular: WhatsApp → Aparelhos conectados → remova "DOM Bridge".');process.exit(0)}
-if(cmd==='--run'){
- const me=owner();if(!me){console.error('Configure OWNER em .cache/bridge.env (não envie o número por chat).');process.exit(2)}
+if(cmd==='--set-owner'){if(!supported()){console.error('Só no Windows (DPAPI).');process.exit(2)}
+ const rl=(await import('node:readline')).createInterface({input:process.stdin,output:process.stdout,terminal:true});
+ rl._writeToOutput=s=>{if(/Número/.test(s))process.stdout.write(s)};// typed digits are never echoed
+ rl.question('Número do titular (formato internacional; não aparece na tela): ',v=>{rl.close();process.stdout.write('\n');try{saveOwner(SECRET,v);console.log('salvo com DPAPI (CurrentUser):',mask(owner()))}catch(e){console.error(e.message);process.exitCode=2}});
+}
+else if(cmd==='--migrate-owner'){console.log(migratePlain(PLAIN,SECRET));process.exit(0)}
+else if(cmd==='--forget-owner'){rmSync(SECRET,{force:true});console.log('número removido do cache (não é apagamento forense)');process.exit(0)}
+else if(cmd==='--run'){
+ if(existsSync(KILL)){console.error('Kill switch ativo (.cache/bridge.kill).');process.exit(3)}
+ if(process.env.NODE_TLS_REJECT_UNAUTHORIZED==='0'){console.error('TLS sem verificação é proibido: remova NODE_TLS_REJECT_UNAUTHORIZED.');process.exit(3)}
+ if(existsSync(PLAIN)){console.error('Há um número em texto claro (.cache/bridge.env): rode --migrate-owner antes.');process.exit(3)}
+ const me=owner();if(!me){console.error('Configure o número com --set-owner (não envie por chat).');process.exit(2)}
+ mkdirSync(AUTH,{recursive:true});for(const p of [AUTH,C+'bridge.sqlite'])restrictToUser(p);
+ const R=ROOT.replace(/[\\/]$/,'');
+ const child=spawn(process.execPath,[...isolationArgs(R),fileURLToPath(import.meta.url),'--run-child'],{stdio:['pipe','inherit','inherit']});
+ child.stdin.end(me+'\n');child.on('exit',c=>process.exit(c??0));
+}
+else if(cmd==='--run-child'){
+ if(typeof process.permission?.has!=='function'||process.permission.has('child')){console.error('Recusado: --run-child só roda isolado (use --run).');process.exit(3)}
+ let input='';for await(const ch of process.stdin)input+=ch;const me=normalizeE164(input.trim());input='';
+ if(!me){console.error('número ausente');process.exit(2)}
  if(existsSync(KILL)){console.error('Kill switch ativo (.cache/bridge.kill).');process.exit(3)}
  let B,pino,QR;try{B=await import('@whiskeysockets/baileys');pino=(await import('pino')).default;QR=await import('qrcode')}catch{console.error('Dependências não instaladas: veja docs/ops/WHATSAPP-PILOT.md.');process.exit(2)}
  const makeWASocket=B.default,{useMultiFileAuthState,DisconnectReason}=B,allow=rateLimiter();let sock,stopped=false;
@@ -59,4 +83,4 @@ if(cmd==='--run'){
   for(const o of Q.outbox(db)){try{const r=await sock.sendMessage(me.slice(1)+'@s.whatsapp.net',{text:reply(o.agent,o.answer)});Q.delivered(db,o.id,r?.key?.id||('x'+Date.now()));log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}
   Q.prune(db)},5000);
 }
-else if(!['--status','--list','--reply','--kill','--unkill','--revoke','--selftest'].includes(cmd)){console.log('Uso: node tools/bridge/bridge.mjs --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run');process.exit(2)}
+else if(!['--status','--list','--reply','--kill','--unkill','--revoke','--selftest','--set-owner'].includes(cmd)){console.log('Uso: node tools/bridge/bridge.mjs --set-owner | --migrate-owner | --forget-owner | --selftest | --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run');process.exit(2)}

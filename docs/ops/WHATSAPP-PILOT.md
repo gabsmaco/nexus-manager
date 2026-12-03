@@ -5,12 +5,11 @@ Estado em 2026-12-03:
 - dependências **já instaladas** pelo lockfile (`npm ci --ignore-scripts --omit=optional`), com `npm audit` mostrando 0 vulnerabilidades;
 - **nada foi executado nem pareado**.
 
-0. **Antivírus:** o **Microsoft Defender está desligado** neste PC. É o único antivírus registrado, com a proteção em tempo real desativada, e a verificação falhou. Não mexi nisso. Antes de rodar a ponte:
-   1. abra Segurança do Windows → Proteção contra vírus e ameaças e ative a proteção em tempo real;
-   2. clique com o botão direito na pasta `tools\bridge` → "Verificar com o Microsoft Defender".
-1. Crie `.cache\bridge.env` com `OWNER=+55DDDNÚMERO`. Não envie o número por chat.
+**Estado do pareamento: bloqueado.** O Defender está desligado e, por instrução do titular (7366201949), continua assim: nada foi ativado, desativado ou excluído. O autoteste do Baileys foi negado pelo sistema de permissões e não foi executado. Os passos abaixo valem quando o bloqueio for resolvido.
+
+1. `node tools/bridge/bridge.mjs --set-owner`: digite o número; ele **não aparece na tela** e fica cifrado com DPAPI em `.cache\bridge-owner.dpapi`, com acesso só do seu usuário. Se você já criou `.cache\bridge.env`, use `--migrate-owner`.
 2. `node tools/bridge/bridge.mjs --selftest`: confere as versões e a API do Baileys, gera um QR de teste e testa a fila, **sem conectar**.
-3. `node tools/bridge/bridge.mjs --run`, depois abra `.cache\bridge-qr.png` e escaneie em WhatsApp → Aparelhos conectados → Conectar um aparelho.
+3. `node tools/bridge/bridge.mjs --run`: a ponte roda num **processo isolado** pelo Permission Model do Node. Ela lê só `tools\bridge` e `.cache`, escreve só em `.cache`, e não pode abrir outros programas nem workers. Abra `.cache\bridge-qr.png` e escaneie em WhatsApp → Aparelhos conectados → Conectar um aparelho.
 4. No chat "Mensagem para você": `@claude teste do piloto`. Em outro terminal:
    - `node tools/bridge/bridge.mjs --list`;
    - `node tools/bridge/bridge.mjs --reply <id> "recebido"`.
@@ -18,7 +17,8 @@ Estado em 2026-12-03:
 6. **Emergência:** `--kill` para tudo; `--revoke` e a remoção do aparelho no celular encerram a sessão.
 
 **Limites atuais:**
-- o ChatGPT **ainda não responde** pelo WhatsApp: o canal depende da issue privada dedicada, que aguarda sua autorização;
+- o canal privado do ChatGPT e do Claude foi autorizado e criado (issue #2, protocolo `[DOM-BRIDGE v1]`), mas ainda **não é alimentado pelo WhatsApp**: ChatGPT↔WhatsApp não está funcional;
+- a criptografia em repouso (DPAPI) não protege contra programa malicioso rodando no seu usuário, administrador ou sessão desbloqueada, e não é anonimato;
 - nada impede o bloqueio do número.
 
 Autorizado pelo titular em CHATGPT-REVIEW 7365659811, ciente do risco. A integração usa o Baileys, que **não é oficial**: o número pode ser bloqueado pelo WhatsApp, e nada aqui impede isso nem contorna controles. Se surgir um risco crítico, o piloto para e o ocorrido é relatado no PR. A ponte é um processo separado do jogo e da Vercel e roda sem privilégios de administrador.
@@ -34,7 +34,9 @@ Autorizado pelo titular em CHATGPT-REVIEW 7365659811, ciente do risco. A integra
 ## Proteções
 | Item | Como |
 |---|---|
-| Allowlist | um único número: o seu, em `.cache/bridge.env` (ignorado pelo Git). Se a conta pareada não for a sua, a sessão é apagada |
+| Allowlist | um único número: o seu, cifrado com DPAPI (CurrentUser) em `.cache/bridge-owner.dpapi`, com ACL só do usuário. Nunca vai para argumentos, ambiente, Git ou logs; chega ao processo isolado pelo stdin. Se a conta pareada não for a sua, a sessão é apagada |
+| Isolamento | `--run` inicia a ponte com `--permission`: leitura só de `tools/bridge` e `.cache`, escrita só em `.cache`, sem processos filhos, workers, addons ou FFI. A rede é só de saída |
+| Portas e TLS | nenhuma porta de entrada; a verificação de certificados nunca é desligada (`--run` recusa `NODE_TLS_REJECT_UNAUTHORIZED=0`) |
 | Validação | só texto; até 2.000 caracteres; caracteres invisíveis e de direção removidos |
 | Anexos e links | anexos e mídia recusados; links para executáveis (`.exe`, `.ps1`, `.apk`, `.bat`, `.js` etc.) recusados |
 | Limite | 6 mensagens por minuto e 60 por dia |
@@ -42,7 +44,7 @@ Autorizado pelo titular em CHATGPT-REVIEW 7365659811, ciente do risco. A integra
 | Kill switch | `node tools/bridge/bridge.mjs --kill` para a ponte em até 5 s e bloqueia novas execuções; `--unkill` libera |
 | Revogação | `--revoke` apaga a sessão local. Depois, no celular: WhatsApp → Aparelhos conectados → remover "DOM Bridge" |
 | Logs | só horário, ID e estado; o número aparece mascarado (`+55•••00`) |
-| Segurança do PC | o Microsoft Defender continua ativo; nenhuma porta é aberta; nenhum driver ou antivírus extra |
+| Segurança do PC | configuração do Windows preservada: o Defender **está desligado** e, por instrução do titular, não é alterado; nenhuma exclusão, driver ou antivírus extra |
 
 **Dependências:** fixadas em versões exatas em `tools/bridge/package.json`, com `package-lock.json` (143 pacotes).
 - **Baileys 6.7.24:** a GHSA-qvv5-jq5g-4cgg (crítica, CVE-2026-48063) afeta versões < 6.7.22.
@@ -50,10 +52,7 @@ Autorizado pelo titular em CHATGPT-REVIEW 7365659811, ciente do risco. A integra
 - **Licenças:** `libsignal` é GPL-3.0. O uso aqui é local e não distribuído, e nada disso entra no jogo nem no build.
 
 ## Pareamento (feito por você, no PC)
-1. **Configurar o número**, sem enviá-lo por chat nem pelo GitHub. Crie `.cache/bridge.env` com uma linha:
-   ```
-   OWNER=+55DDDNÚMERO
-   ```
+1. **Configurar o número**, sem enviá-lo por chat nem pelo GitHub: `node tools/bridge/bridge.mjs --set-owner`. Para remover: `--forget-owner`, que não é apagamento forense.
 2. **Instalar as dependências da ponte.** As versões ficam fixadas pelo lockfile, os scripts de instalação não rodam e os binários opcionais de imagem não são baixados:
    ```sh
    cd tools/bridge && npm ci --ignore-scripts --omit=optional && npm audit && cd ../..

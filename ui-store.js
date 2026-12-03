@@ -15,11 +15,16 @@
  // Saves go through the store. A failure is shown once per streak instead of being swallowed.
  save=function(){
   const ok=st.save(store,s);
-  if(ok)warned=false;else if(!warned){warned=true;toast(mirror?'Armazenamento principal cheio: progresso guardado na cópia do navegador. Exporte o save em Configurações.':'Não foi possível salvar: armazenamento cheio. Exporte o save em Configurações.')}
+  if(ok)warned=false;else if(!warned){warned=true;const full='Não foi possível salvar: armazenamento cheio. Exporte o save em Configurações.';
+   // the mirror copy is announced only after it is confirmed
+   if(mirror)Promise.resolve(st.pending).then(()=>toast(st.status().where==='mirror'?'Armazenamento principal cheio: progresso guardado na cópia do navegador. Exporte o save em Configurações.':full));else toast(full)}
   return ok;
  };
  const refresh=()=>st.backups(store).then(b=>{list=b;if(page==='settings')render()}).catch(()=>{});
- const backup=label=>st.backup(store,label,JSON.stringify(s)).catch(()=>{});
+ const backup=label=>st.backup(store,label,JSON.stringify(s)).catch(()=>{});// manual snapshot only
+ // Before import/reset: the original action runs only after the backup is confirmed; on failure it does not run.
+ const guarded=async(label,el,go)=>{try{await st.backup(store,label,JSON.stringify(s));el.dataset.stbOk='1';try{go()}finally{delete el.dataset.stbOk}}
+  catch(err){toast('Não foi possível guardar a cópia de segurança; nada foi alterado ('+(err&&err.message||err)+')')}};
 
  // Startup: back up the stored save exactly as it was, before this session's migrations are written over it,
  // then take the mirror if it is newer than the primary or the primary is unreadable.
@@ -30,20 +35,20 @@
   }).catch(()=>{}).then(refresh);
 
  // Before destructive actions: import (file input change) and reset run their own handlers after this capture.
- document.addEventListener('change',e=>{if(e.target&&e.target.id==='import')backup('Antes de importar')},true);
+ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='import'||t.dataset.stbOk)return;e.stopImmediatePropagation();guarded('Antes de importar',t,()=>t.dispatchEvent(new Event('change',{bubbles:true})))},true);
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
-  if(a==='reset'){backup('Antes de reiniciar a carreira');return}
+  if(a==='reset'){if(b.dataset.stbOk)return;e.stopImmediatePropagation();e.preventDefault();guarded('Antes de reiniciar a carreira',b,()=>b.click());return}
   if(!/^stb/.test(a))return;e.stopImmediatePropagation();
   const id=b.dataset.id;
   if(a==='stbsnap')backup('Cópia manual');
   else if(a==='stbrestore'){if(!confirm('Restaurar esta cópia? A carreira atual será guardada antes como cópia.'))return;
-   const current=JSON.stringify(s);st.backup(store,'Antes de restaurar',current).then(()=>st.readBackup(store,id)).then(x=>{if(!valid(x)){toast('Cópia inválida');return}stop();s=x;s.auto=false;save();toast('Cópia restaurada');refresh();render()}).catch(()=>toast('Falha ao restaurar'))}
+   const current=JSON.stringify(s);let x=null;st.readBackup(store,id).then(t=>{x=t;if(!valid(x))throw new Error('cópia inválida ou corrompida');return st.backup(store,'Antes de restaurar',current,{keep:[id]})}).then(()=>{stop();s=x;s.auto=false;save();toast('Cópia restaurada');refresh();render()}).catch(err=>toast('Restauração cancelada: '+(err&&err.message||err)+'; a carreira atual não foi alterada'))}
   else if(a==='stbdl')st.readBackup(store,id).then(x=>{if(!x)return;const u=URL.createObjectURL(new Blob([JSON.stringify(x)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='DOM_SAVE_'+id.split('-')[0]+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
  },true);
 
  function panel(){
   const stt=st.status(),meta=(()=>{try{return JSON.parse(localStorage.getItem(store+':meta')||'{}')}catch(e){return {}}})();
-  const state=stt.ok?`<span class="stb-ok">● Salvo</span>`:`<span class="stb-bad">● ${stt.where==='mirror'?'Só na cópia do navegador':'Não salvo'} (${h(stt.error||'erro')})</span>`;
+  const state=stt.ok?`<span class="stb-ok">● Salvo</span>`:`<span class="stb-bad">● ${stt.where==='mirror'?'Só na cópia do navegador':stt.where==='mirror-pending'?'Guardando na cópia do navegador…':'Não salvo'} (${h(stt.error||'erro')})</span>`;
   return `<section class="panel" id="storePanel"><div class="eyebrow">Armazenamento</div><h3>Saves e cópias de segurança</h3>
    <p>${state} ${meta.at?`· último save ${when(meta.at)} · ${fmtKB(meta.size||0)}`:''} · ${mirror?'cópia espelhada no navegador (IndexedDB)':'sem IndexedDB: só armazenamento principal'}</p>
    <p class="muted">Cópias automáticas ao abrir o jogo, antes de importar, reiniciar ou restaurar. Guardamos as ${L.MAX_BACKUPS} mais recentes, só neste navegador.</p>

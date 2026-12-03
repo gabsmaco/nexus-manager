@@ -15,16 +15,17 @@
  function createStore({primary,mirror=null,now=()=>Date.now(),valid=x=>!!x}){
   const metaKey=k=>k+':meta',bkKey=(k,id)=>k+':backup:'+id;
   const readMeta=k=>{const m=parse(primary.get(metaKey(k))||'');return m&&Number.isFinite(m.seq)?m:{seq:0}};
-  let last={ok:true,where:'primary',error:null};
+  let last={ok:true,where:'primary',error:null},top=0,gen=0;// top = highest seq written or seen (monotonic even when the primary meta write fails)
   const store={
    status:()=>({...last}),
    // Synchronous save: returns true when the primary slot holds this exact state.
    save(k,state){
-    const text=JSON.stringify(state),meta={seq:readMeta(k).seq+1,at:now(),size:text.length};
+    const text=JSON.stringify(state),meta={seq:(top=Math.max(top,readMeta(k).seq)+1),at:now(),size:text.length},my=++gen;
     let ok=true,error=null;
     try{primary.set(k,text);primary.set(metaKey(k),JSON.stringify(meta))}catch(e){ok=false;error=e&&e.name==='QuotaExceededError'?'quota':String(e&&e.message||e)}
-    last={ok,where:ok?'primary':mirror?'mirror':'none',error};
-    if(mirror)store.pending=mirror.set(k,{meta,text}).then(()=>{if(!ok)last={ok:false,where:'mirror',error}},e=>{last={ok,where:ok?'primary':'none',error,mirrorError:String(e&&e.message||e)}});
+    // where:'mirror-pending' until the mirror confirms; callbacks of an older save never overwrite a newer status
+    last={ok,where:ok?'primary':mirror?'mirror-pending':'none',error};
+    if(mirror)store.pending=mirror.set(k,{meta,text}).then(()=>{if(my===gen&&!ok)last={ok:false,where:'mirror',error}},e=>{if(my===gen)last={ok,where:ok?'primary':'none',error,mirrorError:String(e&&e.message||e)}});
     return ok;
    },
    // Best state available: primary unless the mirror is newer or the primary is unreadable/invalid.
@@ -32,17 +33,19 @@
     const raw=primary.get(k),cur=raw&&parse(raw),pm=readMeta(k);
     const m=mirror?await mirror.get(k).catch(()=>null):null,mx=m&&parse(m.text);
     const primaryOk=cur&&valid(cur),mirrorOk=mx&&valid(mx);
+    top=Math.max(top,pm.seq,m?.meta?.seq||0);
     if(mirrorOk&&(!primaryOk||(m.meta?.seq||0)>pm.seq))return {state:mx,from:'mirror',reason:primaryOk?'primary behind mirror':raw?'primary corrupt':'primary missing'};
     return primaryOk?{state:cur,from:'primary'}:{state:null,from:'none'};
    },
    // Named backups live in the mirror when there is one (they are large), otherwise in the primary.
-   async backup(k,label,text){
+   async backup(k,label,text,{keep=[]}={}){
     if(typeof text!=='string'||!text)return null;
     const list=await store.backups(k);
     if(list[0]&&list[0].size===text.length&&list[0].hash===hash(text))return list[0].id; // unchanged since the last one
     const id=String(now())+'-'+hash(text),entry={id,label,at:now(),size:text.length,hash:hash(text),text};
     await put(bkKey(k,id),entry);
-    for(const old of [entry,...list].slice(MAX_BACKUPS))await del(bkKey(k,old.id));
+    const back=await get(bkKey(k,id));if(!back||back.text!==text)throw new Error('cópia não confirmada');// verify before pruning older ones
+    for(const old of [entry,...list].filter(x=>!keep.includes(x.id)).slice(MAX_BACKUPS-keep.length))await del(bkKey(k,old.id));
     return id;
    },
    async backups(k){
@@ -50,7 +53,8 @@
     const out=[];for(const key of ids){const e=await get(key);if(e)out.push({id:e.id,label:e.label,at:e.at,size:e.size,hash:e.hash})}
     return out.sort((a,b)=>b.at-a.at||(b.id>a.id?1:-1));
    },
-   async readBackup(k,id){const e=await get(bkKey(k,id));return e?parse(e.text):null},
+   // checksum of accidental corruption (FNV-1a, not authenticity): a backup whose text no longer matches is refused
+   async readBackup(k,id){const e=await get(bkKey(k,id));if(!e||typeof e.text!=='string'||e.text.length!==e.size||hash(e.text)!==e.hash)return null;return parse(e.text)},
   };
   const get=key=>mirror?mirror.get(key):Promise.resolve(parse(primary.get(key)||''));
   const put=(key,v)=>mirror?mirror.set(key,v):Promise.resolve(primary.set(key,JSON.stringify(v)));

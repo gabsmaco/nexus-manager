@@ -60,3 +60,36 @@ for(const withMirror of [true,false]){
 }
 assert.notEqual(hash('a'),hash('b'));
 console.log('store: save puro, cota com espelho, recuperação, backups com limite e sem duplicata, falha do espelho ok');
+
+// DBA audit 7388390662 — reproductions with fixtures (no real save touched).
+// A3: restoring the OLDEST of MAX_BACKUPS used to evict the target itself (pre-restore backup pruned it first).
+{const mi=memMirror(),st=createStore({primary:memPrimary(),mirror:mi,now,valid});
+ const ids=[];for(let i=1;i<=MAX_BACKUPS;i++)ids.push(await st.backup('k','b'+i,JSON.stringify(game(i))));
+ const target=ids[0];assert.ok(await st.readBackup('k',target),'oldest backup readable');
+ await st.backup('k','Antes de restaurar',JSON.stringify(game(99)),{keep:[target]});
+ assert.ok(await st.readBackup('k',target),'restore target kept while taking the pre-restore backup');
+ assert.equal((await st.backups('k')).length,MAX_BACKUPS,'cap still respected');
+ const st2=createStore({primary:memPrimary(),mirror:memMirror(),now,valid});const old=[];for(let i=1;i<=MAX_BACKUPS;i++)old.push(await st2.backup('k','b'+i,JSON.stringify(game(i))));
+ await st2.backup('k','sem proteção',JSON.stringify(game(98)));assert.equal(await st2.readBackup('k',old[0]),null,'without keep the oldest is pruned (documents the old failure)')}
+// C: a backup that is still valid JSON but no longer matches its checksum/size is refused
+{const mi=memMirror(),st=createStore({primary:memPrimary(),mirror:mi,now,valid});const id=await st.backup('k','x',JSON.stringify(game(5)));
+ const key='k:backup:'+id,e=mi.m.get(key);mi.m.set(key,{...e,text:JSON.stringify(game(6))});assert.equal(await st.readBackup('k',id),null,'tampered/corrupted text refused');
+ mi.m.set(key,{...e,text:e.text.slice(0,-1)+' '});assert.equal(await st.readBackup('k',id),null,'same length, different content refused')}
+// C: a backup write that is not confirmed throws and prunes nothing
+{const mi=memMirror(),st=createStore({primary:memPrimary(),mirror:mi,now,valid});const ids=[];for(let i=1;i<=MAX_BACKUPS;i++)ids.push(await st.backup('k','b'+i,JSON.stringify(game(i))));
+ mi.fail=true;await assert.rejects(()=>st.backup('k','falha',JSON.stringify(game(50))));mi.fail=false;
+ for(const id of ids)assert.ok(await st.readBackup('k',id),'no older backup lost on a failed new one')}
+// B: seq stays monotonic through repeated quota failures and after recovery from the mirror
+{const p=memPrimary(),mi=memMirror(),st=createStore({primary:p,mirror:mi,now,valid});
+ st.save('k',game(1));await st.pending;p.limit=10;
+ st.save('k',game(2));await st.pending;st.save('k',game(3));await st.pending;
+ const s2=(await mi.get('k')).meta.seq;assert.equal(s2,3,'each failed primary write still gets a new, higher seq in the mirror');
+ const r=await st.recover('k');assert.equal(r.from,'mirror');assert.equal(r.state.day,3);
+ p.limit=Infinity;st.save('k',r.state);await st.pending;assert.ok(JSON.parse(p.get('k:meta')).seq>s2,'after recovery the next seq is above the mirror, never reused')}
+// B: status is "mirror-pending" until the mirror confirms; an older save's callback never overwrites a newer status
+{const p=memPrimary(10),mi=memMirror(),st=createStore({primary:p,mirror:mi,now,valid});let release;
+ const slow={...mi,set:(k,v)=>new Promise(r=>{release=()=>{mi.m.set(k,structuredClone(v));r()}})};const st3=createStore({primary:p,mirror:slow,now,valid});
+ st3.save('k',game(4));assert.equal(st3.status().where,'mirror-pending','not reported as kept before the mirror confirms');release();await st3.pending;assert.equal(st3.status().where,'mirror');
+ let r1;const seqMirror={...mi,set:(k,v)=>v.meta.seq===1?new Promise((_,rej)=>{r1=()=>rej(new Error('late'))}):mi.set(k,v)};const st4=createStore({primary:memPrimary(),mirror:seqMirror,now,valid});
+ st4.save('k',game(1));const p1=st4.pending;st4.save('k',game(2));await st4.pending;r1();await p1;assert.equal(st4.status().mirrorError,undefined,'stale failure of save 1 does not overwrite save 2 status')}
+console.log('store DBA audit ok');

@@ -2,7 +2,7 @@
 // UNOFFICIAL integration (Baileys): the owner accepted the risk of the number being blocked; nothing here prevents it.
 // Connection pattern (multi-file auth state, reconnect on DisconnectReason, @lid addresses) studied in ZapFlow
 // (github.com/matheusmongarde/zapflow, MIT); this file is an original, minimal implementation.
-//   node tools/bridge/bridge.mjs --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run
+//   node tools/bridge/bridge.mjs --selftest | --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run
 // Config: .cache/bridge.env with OWNER=<número do titular> (git-ignored; never printed in full). Kill switch:
 // .cache/bridge.kill stops the bridge at the next tick and blocks --run. Messages are data: nothing is ever executed.
 import {readFileSync,existsSync,writeFileSync,rmSync,mkdirSync} from 'node:fs';
@@ -20,6 +20,15 @@ if(cmd==='--reply'){const [id,...t]=arg.slice(1),text=t.join(' ').trim();const i
  if(!it||!text){console.error('Uso: --reply <id> "<texto>" (item pendente)');process.exit(2)}
  if(!assignable(it,'claude')){console.error('Ainda na janela do ChatGPT (65 min) e não endereçada ao Claude.');process.exit(3)}
  const ok=Q.lease(db,id,'claude')&&Q.answer(db,id,'claude',text);console.log(ok?'resposta na fila de envio':'item já atribuído');process.exit(ok?0:1)}
+// Offline self-test: dependencies, pinned versions, QR generation and queue, with no connection to WhatsApp.
+if(cmd==='--selftest'){const out={};let ok=true;
+ const want={'@whiskeysockets/baileys':'6.7.24',pino:'9.6.0',qrcode:'1.5.4'};
+ for(const [p,v] of Object.entries(want)){try{const got=JSON.parse(readFileSync(new URL('./node_modules/'+p+'/package.json',import.meta.url),'utf8')).version;out[p]=got;if(got!==v)ok=false}catch{out[p]='não instalado';ok=false}}
+ try{const B=await import('@whiskeysockets/baileys');out.baileysApi=typeof B.default==='function'&&typeof B.useMultiFileAuthState==='function'?'ok':'inesperada';if(out.baileysApi!=='ok')ok=false}catch(e){out.baileysApi='falhou: '+String(e.message).slice(0,80);ok=false}
+ try{const QR=await import('qrcode');out.qr=(await QR.toString('selftest',{type:'utf8'})).length>100?'ok':'falhou'}catch{out.qr='falhou';ok=false}
+ try{Q.enqueue(db,{id:'selftest-'+Date.now(),text:'x',at:new Date().toISOString()});db.prepare("DELETE FROM items WHERE id LIKE 'selftest-%'").run();out.fila='ok'}catch{out.fila='falhou';ok=false}
+ out.titular=mask(owner());out.pareado=existsSync(AUTH+'/creds.json');out.killSwitch=existsSync(KILL);
+ console.log(JSON.stringify(out,null,1));console.log(ok?'autoteste ok (sem conexão com o WhatsApp)':'autoteste com problemas');process.exit(ok?0:1)}
 if(cmd==='--kill'){writeFileSync(KILL,new Date().toISOString());console.log('kill switch ativado');process.exit(0)}
 if(cmd==='--unkill'){rmSync(KILL,{force:true});console.log('kill switch removido');process.exit(0)}
 if(cmd==='--revoke'){rmSync(AUTH,{recursive:true,force:true});console.log('Sessão local apagada. No celular: WhatsApp → Aparelhos conectados → remova "DOM Bridge".');process.exit(0)}
@@ -50,4 +59,4 @@ if(cmd==='--run'){
   for(const o of Q.outbox(db)){try{const r=await sock.sendMessage(me.slice(1)+'@s.whatsapp.net',{text:reply(o.agent,o.answer)});Q.delivered(db,o.id,r?.key?.id||('x'+Date.now()));log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}
   Q.prune(db)},5000);
 }
-else if(!['--status','--list','--reply','--kill','--unkill','--revoke'].includes(cmd)){console.log('Uso: node tools/bridge/bridge.mjs --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run');process.exit(2)}
+else if(!['--status','--list','--reply','--kill','--unkill','--revoke','--selftest'].includes(cmd)){console.log('Uso: node tools/bridge/bridge.mjs --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run');process.exit(2)}

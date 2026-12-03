@@ -1,5 +1,26 @@
 # Piloto WhatsApp (opção A, não oficial): instruções locais
 
+## Roteiro curto para o titular (03/12)
+Estado em 2026-12-03:
+- dependências **já instaladas** pelo lockfile (`npm ci --ignore-scripts --omit=optional`), com `npm audit` mostrando 0 vulnerabilidades;
+- **nada foi executado nem pareado**.
+
+0. **Antivírus:** o **Microsoft Defender está desligado** neste PC. É o único antivírus registrado, com a proteção em tempo real desativada, e a verificação falhou. Não mexi nisso. Antes de rodar a ponte:
+   1. abra Segurança do Windows → Proteção contra vírus e ameaças e ative a proteção em tempo real;
+   2. clique com o botão direito na pasta `tools\bridge` → "Verificar com o Microsoft Defender".
+1. Crie `.cache\bridge.env` com `OWNER=+55DDDNÚMERO`. Não envie o número por chat.
+2. `node tools/bridge/bridge.mjs --selftest`: confere as versões e a API do Baileys, gera um QR de teste e testa a fila, **sem conectar**.
+3. `node tools/bridge/bridge.mjs --run`, depois abra `.cache\bridge-qr.png` e escaneie em WhatsApp → Aparelhos conectados → Conectar um aparelho.
+4. No chat "Mensagem para você": `@claude teste do piloto`. Em outro terminal:
+   - `node tools/bridge/bridge.mjs --list`;
+   - `node tools/bridge/bridge.mjs --reply <id> "recebido"`.
+5. **Reinício:** Ctrl+C, depois `--run` de novo. A sessão fica em `.cache\bridge-auth` e reconecta sem QR.
+6. **Emergência:** `--kill` para tudo; `--revoke` e a remoção do aparelho no celular encerram a sessão.
+
+**Limites atuais:**
+- o ChatGPT **ainda não responde** pelo WhatsApp: o canal depende da issue privada dedicada, que aguarda sua autorização;
+- nada impede o bloqueio do número.
+
 Autorizado pelo titular em CHATGPT-REVIEW 7365659811, ciente do risco. A integração usa o Baileys, que **não é oficial**: o número pode ser bloqueado pelo WhatsApp, e nada aqui impede isso nem contorna controles. Se surgir um risco crítico, o piloto para e o ocorrido é relatado no PR. A ponte é um processo separado do jogo e da Vercel e roda sem privilégios de administrador.
 
 ## O que a ponte faz (MVP)

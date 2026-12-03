@@ -3,7 +3,7 @@
 Só leitura: nada foi alterado. O tier de cada equipe vem do campo `league` dos jogadores atuais (Leaguepedia, CC BY-SA 3.0), nunca do nome. Equipes sem jogadores atuais ficam sem tier.
 
 - Equipes: 262; jogadores: 1655.
-- Por tier derivado: sem dado 12, Tier 1 61, Tier 2 189.
+- Por tier derivado: sem dado 29, Tier 1 56, Tier 2 177.
 
 ## Erros (precisam ser zero)
 - IDs de equipe repetidos: 0
@@ -17,7 +17,6 @@ Só leitura: nada foi alterado. O tier de cada equipe vem do campo `league` dos 
 ## Equipes com jogadores de liga Tier 1 sem participação registrada na região
 Com as inscrições coletadas (`event-data.js`, 22 páginas), sem inferir resultado:
 - 9z Globant: CBLOL/2027 Season/Promotion
-- Docta Esports Club: sem inscrição coletada
 - Golden Lions: CBLOL/2027 Season/Promotion
 
 ## Avisos (verificar na fonte; nenhum foi corrigido por inferência)

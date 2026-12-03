@@ -1,5 +1,6 @@
 // Catalogue audit (CHATGPT-REVIEW 7362840088, P1 step 2). Offline, read-only: never changes data.
-// The tier of a team is DERIVED from the documented `league` field of its current players (Leaguepedia), never from
+// The tier of a team is DERIVED from the documented `league` field of its current LINEUP players (staff excluded:
+// a coach's league reflects their own career), never from
 // its name. Checks unique IDs, players pointing at missing teams, teams without region, shared short codes, empty teams,
 // and conflicts between the documented Tier 1 participation (league-base.js) and the players' leagues.
 // Usage: node tools/audit-catalog.mjs [--md docs/data/CATALOG-AUDIT.md]
@@ -28,7 +29,8 @@ export function audit({R,L,EV=null,S=null}){
  const reg=id=>EV?Object.entries(EV.events).filter(([,e])=>e.teams.includes(id)).map(([p])=>p):[];
  const T=new Map(R.teams.map(t=>[t.id,t])),count=(a,k)=>a.reduce((o,x)=>(o[k(x)]=(o[k(x)]||0)+1,o),{});
  const dup=a=>Object.entries(count(a,x=>x)).filter(([,n])=>n>1).map(([k])=>k);
- const teams=R.teams.map(t=>{const ps=R.players.filter(p=>p.team===t.id),lg=Object.entries(count(ps.filter(p=>p.league),p=>p.league)).sort((a,b)=>b[1]-a[1]);
+ const LINEUP=new Set(['top','jungle','mid','adc','sup']);
+ const teams=R.teams.map(t=>{const ps=R.players.filter(p=>p.team===t.id),lg=Object.entries(count(ps.filter(p=>p.league&&LINEUP.has(p.role)),p=>p.league)).sort((a,b)=>b[1]-a[1]);
   const league=lg[0]?.[0]||null;return {id:t.id,region:t.region||null,players:ps.length,league,tier:league?(TIER1_LEAGUES.has(league)?1:2):null}});
  const short={};for(const t of R.teams)(short[t.short]??=[]).push(t.id);
  const conflicts=[];

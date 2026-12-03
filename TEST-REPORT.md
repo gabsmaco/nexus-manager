@@ -35,6 +35,7 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-03 (ciclo 68): casos novos em `bridge-session`, `bridge-qr` e `bridge-channel`; regressão 39/39. Sem conexão real; Live Demo não executada (sem mudança no jogo).
 - 2026-12-03 (ciclo 67): `ip-inventory.test` novo; regressão 39/39; bundle restaurado com `trials` e `academy` ok. Live Demo não executada (sem mudança no jogo).
 - 2026-12-03: QR automático (e9abb17) e playbook de PI (1ce76e4).
   - Regressão 38/38 (novo `bridge-qr.test`).

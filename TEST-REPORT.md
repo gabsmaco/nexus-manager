@@ -35,6 +35,10 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-03 00:12: piloto V5 do Complexo.
+  - Regressão 23/23. Live Demo `--ci` 27/27, 0 erros de página (nova verificação: marcadores V5 em todos os prédios).
+  - Hit-test diurno e noturno sem falhas; 390 px sem overflow.
+  - ui-perf complex (3 execuções): V4 764 ms, 14,5 MB, 7 795 nós, 1 long task → V5 738 ms, 12,1 MB, 7 585 nós, 0 long tasks.
 - 2026-12-02 23:58: etapas 5 e 6 da comissão técnica.
   - `staff.test.mjs` §9 (delegação): limiares padrão sem treinador, treinador forte e fraco, limites, legado nunca decide, determinismo.
   - `staff-market.test.mjs` §7 (promoção): novato recusado, prazo inválido sem efeito, promoção sem custo, vaga ocupada sem efeito.

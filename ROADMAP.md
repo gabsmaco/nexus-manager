@@ -18,7 +18,22 @@ Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. 
 - O Denuvo é referência de resistência, não promessa de equivalência. O custo continua zero.
 - O kit de divulgação (`docs/marketing/`) fica preparado, mas só pode ser usado depois deste gate, de revisão de direitos e da aprovação do responsável.
 
-## Agora: profundidade funcional (CHATGPT-REVIEW 7360528297, 2026-12-02)
+## Agora: DOM Premium V5, foco LoL (CHATGPT-REVIEW 7362313670, 7362336376, 7362427910, 7362542116, 7362707332)
+
+Evolução visual de todo o jogo, com qualidade de jogo de esports. O V4 continua como base e rollback.
+- **Ordem:** pilotos Complexo e Arena; depois Central, Elenco, Comissão técnica e Mercado, Draft, Temporada, Mensagens e social, Resenha, UT, Patrocínios, Simulação, Configurações e onboarding.
+- **A cada módulo:**
+  - estudar e registrar as referências abertas (`docs/v5/V5-REFERENCIAS.md`);
+  - capturas antes/depois na mesma resolução;
+  - benchmark (`ui-perf`), hit-test e 1366/1920/390 px;
+  - Live Demo e rollback.
+- **Arte e desempenho:** arte original (SVG, tiles, atlas). Carregamento sob demanda, animação só visível, modo leve e movimento reduzido.
+- **Fora de pausa:** não suspende P1, elencos reais, motor, segurança e integridade de dados.
+- **Estado:**
+  - **Complexo:** piloto 1 feito (d8dda5a).
+  - **Arena:** próximo.
+
+## Concluído: profundidade funcional da comissão técnica (CHATGPT-REVIEW 7360528297, 2026-12-02)
 
 O responsável escreveu: "O design está super aprovado". A **identidade DOM Premium V4 está aprovada** e a fase de reformulação geral está encerrada. A partir de agora:
 - **Visual:** apenas refinamentos pontuais, acessibilidade e consistência.

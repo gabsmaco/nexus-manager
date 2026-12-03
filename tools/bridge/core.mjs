@@ -74,7 +74,7 @@ export function classify(statusCode,errCode=''){
  return {code:'desconhecido',kind:'desconhecido',action:'retry',hint:'motivo não classificado'};
 }
 // Bounded diagnostic entry: an allowlisted phase + classification + time only.
-export const PHASES=['versao-web-atual','versao-embutida','versao-web','sessao-local','conectando','qr','identidade','conectado','desconexao','excecao'];
+export const PHASES=['lid-proprio','versao-web-atual','versao-embutida','versao-web','sessao-local','conectando','qr','identidade','conectado','desconexao','excecao'];
 export const diagEntry=(phase,cls,at=new Date().toISOString())=>({at:typeof at==='string'&&/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(at)?at:new Date().toISOString(),phase:PHASES.includes(phase)?phase:'outra',
  code:cls?.code===undefined||cls?.code===null?null:(Number.isInteger(cls.code)||/^[A-Z_]{3,40}$|^desconhecido$|^divergente$|^ausente$/.test(String(cls.code))?cls.code:'desconhecido'),
  kind:/^[a-z-]{2,24}$/.test(String(cls?.kind??''))?cls.kind:(cls?'desconhecido':null),action:['retry','restart','stop','stop-wipe'].includes(cls?.action)?cls.action:(cls?'desconhecido':null)});

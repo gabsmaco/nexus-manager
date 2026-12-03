@@ -69,6 +69,22 @@ try{
   assert.equal(await s.deliver(),0,'new socket not yet validated');k2.user={id:'550000000000:8@s.whatsapp.net'};await k2.emit('connection.update',{connection:'open'});
   // single-flight delivery: two concurrent ticks send once
   const [a,b]=await Promise.all([s.deliver(),s.deliver()]);assert.equal(a+b,1);assert.equal(f.sent.length,1);assert.equal(f.sent[0].jid,'550000000000@s.whatsapp.net');}
+ // 8. Baileys 6.7: our LID arrives in creds.update together with open (owner's real case, 05:07). Before it is known a
+ //    LID self-chat is refused with a sanitised shape; once known (event or lazy read), the same chat is accepted.
+ {const f=fake(),db=newDb(),s=session(f,db);await s.connect();const k=f.socks[0];k.user={id:'550000000000:9@s.whatsapp.net'};
+  await k.emit('connection.update',{connection:'open'});assert.equal(s.state.selfLid,null);
+  const m=(id,text)=>({key:{id,remoteJid:'987654321@lid',fromMe:true},message:{conversation:text},messageTimestamp:T0/1000});
+  await k.emit('messages.upsert',{type:'notify',messages:[m('EARLY001','antes do lid')]});assert.equal(Q.pending(db).length,0);
+  assert.ok(db.prepare('SELECT reason FROM rejected').all().some(r=>r.reason==='remetente fora da allowlist (lid, lid próprio desconhecido)'));
+  await k.emit('creds.update',{me:{id:'550000000000:9@s.whatsapp.net',lid:'987654321:9@lid'}});assert.equal(s.state.selfLid,'987654321');
+  await k.emit('messages.upsert',{type:'notify',messages:[m('LATE0001','@claude teste do piloto')]});assert.deepEqual(Q.pending(db).map(i=>i.id),['LATE0001']);}
+ {const f=fake(),db=newDb(),s=session(f,db);await s.connect();const k=f.socks[0];k.user={id:'550000000000:9@s.whatsapp.net'};
+  await k.emit('connection.update',{connection:'open'});k.user={...k.user,lid:'987654321:9@lid'};// lazy: user updated without our listener seeing it
+  await k.emit('messages.upsert',{type:'notify',messages:[{key:{id:'LAZY0001',remoteJid:'987654321@lid',fromMe:true},message:{conversation:'oi'},messageTimestamp:T0/1000}]});
+  assert.deepEqual(Q.pending(db).map(i=>i.id),['LAZY0001']);
+  // a foreign LID chat stays refused even with our LID known
+  await k.emit('messages.upsert',{type:'notify',messages:[{key:{id:'FOREIGN1',remoteJid:'111111111@lid',fromMe:true},message:{conversation:'x'},messageTimestamp:T0/1000}]});
+  assert.equal(Q.pending(db).length,1);assert.ok(db.prepare('SELECT reason FROM rejected').all().some(r=>r.reason.endsWith('(lid, lid próprio conhecido)')));}
  // 6. Local session unreadable (e.g. isolation denied it) → classified stop, no socket.
  {const f=fake();f.B.useMultiFileAuthState=async()=>{const e=new Error('x');e.code='ERR_ACCESS_DENIED';throw e};const s=session(f,newDb());await s.connect();
   assert.equal(f.socks.length,0);assert.ok(f.diags.some(d=>d.kind==='permissao'));assert.match(f.ev.stop,/inacessível/);}

@@ -15,6 +15,10 @@ export function createSession({B,writeQR,wipeAuth,removeQR,Q,db,me,version,diag,
   diag('conectando');
   sock=B.makeWASocket({...(version?{version}:{}),auth:auth.state,logger,browser:['DOM Bridge','Desktop','1.0'],syncFullHistory:false,shouldSyncHistoryMessage:()=>false,markOnlineOnConnect:false,generateHighQualityLinkPreview:false});
   const mine=sock;mine.ev.on('creds.update',auth.saveCreds);
+  // Baileys 6.7 delivers our own LID in a creds.update emitted together with 'open', so it may be missing when the open
+  // handler runs. Pick it up whenever it appears, only for the authenticated socket of this generation.
+  const lidOf=v=>String(v||'').split(':')[0].split('@')[0]||null,learnLid=()=>{if(authed===mine&&!selfLid){const l=lidOf(mine.user?.lid);if(l&&/^\d{5,20}$/.test(l)){selfLid=l;diag('lid-proprio')}}};
+  mine.ev.on('creds.update',u=>{if(u?.me?.lid&&authed===mine&&!selfLid){const l=lidOf(u.me.lid);if(l&&/^\d{5,20}$/.test(l)){selfLid=l;diag('lid-proprio')}}});
   mine.ev.on('connection.update',async u=>{
    if(stopped||mine!==sock)return;// events of a replaced socket are ignored
    if(u.qr){try{await writeQR(u.qr);diag('qr');log('QR em .cache/bridge-qr.png: o titular escaneia em WhatsApp → Aparelhos conectados.')}catch(e){diag('qr',classify(null,e?.code))}}
@@ -31,9 +35,12 @@ export function createSession({B,writeQR,wipeAuth,removeQR,Q,db,me,version,diag,
   });
   // 'notify' = new message; 'append' is accepted too (own messages from the phone may arrive that way), but validate()
   // refuses anything older than the bridge start, so no history is ever queued.
-  mine.ev.on('messages.upsert',({messages,type})=>{if(stopped||mine!==sock||authed!==mine||(type!=='notify'&&type!=='append'))return;const sent=Q.sentIds(db);
+  mine.ev.on('messages.upsert',({messages,type})=>{if(stopped||mine!==sock||authed!==mine||(type!=='notify'&&type!=='append'))return;learnLid();const sent=Q.sentIds(db);
    for(const m of messages||[]){const v=validate(m,{owner:me,sentIds:sent,allow,selfLid,since,now:now()});
-    if(v.ok){if(Q.enqueue(db,v.msg))log('mensagem na fila',v.msg.id)}else if(m?.key?.fromMe)Q.reject(db,v.reason)}});
+    if(v.ok){if(Q.enqueue(db,v.msg))log('mensagem na fila',v.msg.id)}else if(m?.key?.fromMe){
+     // sanitised shape of an allowlist refusal (no number, no content): address kind and whether our LID is known
+     const j=String(m.key.remoteJid||''),k=j.endsWith('@lid')?'lid':j.endsWith('@s.whatsapp.net')?'pn':'outro';
+     Q.reject(db,v.reason==='remetente fora da allowlist'?v.reason+' ('+k+(k==='lid'?(selfLid?', lid próprio conhecido':', lid próprio desconhecido'):'')+')':v.reason)}}});
  }
  // Delivery tick: answers go to the AUTHENTICATED self chat only.
  // Single-flight; stops mid-batch if the session closes. Delivery is at-least-once at best: a crash between send and

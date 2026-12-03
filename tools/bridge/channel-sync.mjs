@@ -52,14 +52,17 @@ export async function sync({Q,db,api,dry=false,kind='ampla',allowedIds=null,now=
 }
 // The github_pat_ prefix does not prove scope (7368164796). Before any sync the token must look fine-grained (no classic
 // OAuth scopes header) and reach exactly this one repository. Best effort and fail closed: anything else disables the channel.
-export async function verifyScope(api){try{const {scopes,repos}=await api.reach();
+// Limit (7368371327): this proves single-repository reach, NOT that the only permissions are Issues + Metadata; that part
+// is the owner's configuration when creating the token, documented in the pilot guide.
+export async function verifyScope(api){try{const {scopes,repos,more}=await api.reach();
+ if(more)return {ok:false,reason:'token alcança mais de uma página de repositórios'};
  if(scopes!=null&&scopes!=='')return {ok:false,reason:'token com escopos clássicos (amplo)'};
  if(repos.length!==1||repos[0]!==REPO)return {ok:false,reason:'token alcança '+repos.length+' repositório(s); deve alcançar só este'};return {ok:true}}
  catch(e){return {ok:false,reason:'verificação falhou ('+String(e?.message||'').slice(0,40)+')'}}}
 export function githubApi(token,fetchFn=fetch){
  const H={Authorization:'Bearer '+token,'User-Agent':'dom-bridge','Accept':'application/vnd.github+json'},base=`https://api.github.com/repos/${REPO}/issues/${ISSUE}/comments`;
  const get=async u=>{const r=await fetchFn(u,{headers:H});if(!r.ok)throw new Error('GitHub '+r.status);return r};
- return {async reach(){const r=await get('https://api.github.com/user/repos?per_page=10');return {scopes:r.headers.get('x-oauth-scopes'),repos:(await r.json()).map(x=>x.full_name)}},
+ return {async reach(){const r=await get('https://api.github.com/user/repos?per_page=10');return {scopes:r.headers.get('x-oauth-scopes'),more:/rel="next"/.test(String(r.headers.get('link')||'')),repos:(await r.json()).map(x=>x.full_name)}},
   async whoami(){return {id:(await (await get('https://api.github.com/user')).json()).id}},
   async list(){const all=new Map();let u=base+'?per_page=100',n=0;for(;u&&n<20;n++){const r=await get(u);for(const c of await r.json())all.set(c.id,c);u=(String(r.headers.get('link')||'').match(/<([^>]+)>\s*;\s*rel="next"/)||[])[1]||null}return [...all.values()]},
   async post(body){const r=await fetchFn(base,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({body})});if(!r.ok)throw new Error('GitHub '+r.status)}};

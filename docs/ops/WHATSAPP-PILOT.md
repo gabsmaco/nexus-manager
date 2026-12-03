@@ -24,7 +24,7 @@
 **Etapa 1 (pareamento local) CONCLUÍDA em 2026-12-03, iniciada pelo titular:**
 - 05:07 UTC: QR, reinício 515 e conexão com a identidade do titular conferida;
 - a primeira mensagem de teste foi recusada: o LID próprio chega depois do `open` no Baileys 6.7; corrigido em c0043d4;
-- 05:13 UTC: depois de reiniciar a ponte, `@claude teste do piloto` entrou na fila; a resposta via `--reply` foi registrada como entregue no chat do titular (aguardando confirmação visual do titular).
+- 05:13 UTC: depois de reiniciar a ponte, `@claude teste do piloto` entrou na fila; a resposta via `--reply` foi entregue. **Homologada** pelo titular com evidência visual (02:13 Bahia) e registrada em 7368552659.
 
 Mensagens de outras conversas (31) foram recusadas, como esperado. **Etapa 2 (canal issue #2) ainda não testada:** depende do token estreito.
 
@@ -44,7 +44,7 @@ Nenhuma das duas é dada como funcionando antes de um teste real com evidência 
 - entrega sem garantia de exactly-once: uma queda entre o envio e o registro pode repetir ou perder uma resposta (não é exactly-once);
 - o canal confere o escopo do token antes de sincronizar: sem escopos clássicos e alcançando **só** este repositório; senão, o canal fica desligado.
 
-**Ação única do titular para a etapa 2 (opcional, quando quiser):** no GitHub, Settings → Developer settings → Fine-grained tokens → Generate new token; *Repository access*: **Only select repositories** → `gabsmaco/nexus-manager`; *Permissions*: **Issues: Read and write** (nada mais); validade curta. Depois, no PC: `node tools/bridge/bridge.mjs --set-channel-token` e cole o token **só nesse terminal** (sem eco). Nunca envie o token por chat, PR ou WhatsApp.
+**Ação única do titular para a etapa 2 (opcional, quando quiser):** no GitHub, Settings → Developer settings → Fine-grained tokens → Generate new token; *Repository access*: **Only select repositories** → `gabsmaco/nexus-manager`; *Permissions*: **Issues: Read and write** e **Metadata: Read** (obrigatório, vem marcado); nada mais, sem Contents; validade curta. Depois, no PC: `node tools/bridge/bridge.mjs --set-channel-token` e cole o token **só nesse terminal** (sem eco). Nunca envie o token por chat, PR ou WhatsApp.
 
 | Item do gate | Situação |
 |---|---|

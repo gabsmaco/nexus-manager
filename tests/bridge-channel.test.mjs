@@ -99,4 +99,6 @@ console.log('bridge-channel ok');
 // token scope check (7368164796): prefix is not proof; classic scopes or more than one repository disable the channel
 {const {verifyScope,REPO:RP}=await import('../tools/bridge/channel-sync.mjs');const api=(scopes,repos,fail)=>({reach:async()=>{if(fail)throw new Error('GitHub 401');return {scopes,repos}}});
  const ok=(await verifyScope(api(null,[RP]))).ok,cls=await verifyScope(api('repo, workflow',[RP])),many=await verifyScope(api(null,[RP,'x/y'])),err=await verifyScope(api(null,[],true));
+ const pg=await verifyScope({reach:async()=>({scopes:null,repos:[RP],more:true})});if(pg.ok)throw new Error('pagination');
  if(!ok||cls.ok||many.ok||err.ok||!/amplo/.test(cls.reason)||!/2 repositório/.test(many.reason))throw new Error('verifyScope');console.log('bridge-channel scope ok')}
+{const src=(await import('node:fs')).readFileSync('tools/bridge/bridge.mjs','utf8');if(!src.includes('if(fp!==scopeFor){scope=null'))throw new Error('token swap re-verify');console.log('bridge-channel swap ok')}

@@ -429,6 +429,23 @@ async function simulation(){
   return !!last&&last.played>0&&await game(()=>s.wins+s.losses)===before+last.played;
  });
 }
+async function newCareer(){
+ // 7389029372: a profile without a save shows the club selector (no club hired automatically); nothing is stored
+ // before the confirmation; the sheet shows roster and simulated labels; confirming starts at the chosen club.
+ await feature('Nova carreira: escolha explícita do clube com ficha',async()=>{
+  const sel=await page.evaluate(()=>!!document.querySelector('.nc-pick'));
+  if(!sel){const ok=await page.evaluate(()=>!!localStorage.getItem(store));if(!ok)console.log('  nova carreira: seletor ausente sem save');return ok}
+  const before=await page.evaluate(()=>localStorage.getItem(store));if(before){console.log('  nova carreira: save gravado antes da escolha');return false}
+  await page.selectOption('#ncregion','Brazil');await page.waitForTimeout(150);
+  await click('#ncsearch');await page.keyboard.type('pain',{delay:40});await page.waitForTimeout(150);
+  await click('[data-a="ncteam"][data-id="paiN Gaming"]');await page.waitForSelector('.nc-sheet .nc-roster li');
+  const sh=await page.evaluate(()=>({rows:document.querySelectorAll('.nc-roster li').length,sim:/simulad/.test(document.querySelector('.nc-kv')?.textContent||''),stored:!!localStorage.getItem(store)}));
+  if(sh.rows<1||!sh.sim||sh.stored){console.log('  nova carreira:',JSON.stringify(sh));return false}
+  await page.screenshot({path:join(out,'shots','nova-carreira.png')}).catch(()=>{});
+  await click('[data-a="ncgo"]');await page.waitForTimeout(400);
+  return await page.evaluate(()=>!document.querySelector('.nc-pick')&&s.team==='paiN Gaming'&&!!localStorage.getItem(store));
+ });
+}
 async function shell(){
  await feature('Shell DOM: marca, menu agrupado e atalhos',async()=>{
   await nav('home');
@@ -545,7 +562,7 @@ async function playMatch(){
     const mk=await page.$$eval('.da-tl .da-mk',b=>b.map(x=>({t:+x.dataset.id,l:parseFloat(x.style.left)})));if(!mk.length||mk.some(x=>!(x.l>=0&&x.l<=100))){console.log('  arena: marcadores ausentes ou fora da barra ('+mk.length+')');return false}
     await page.evaluate(()=>document.querySelector('.da-tl')?.scrollIntoView({block:'center'}));// elementFromPoint is null off-screen
     const free=await page.evaluate(()=>[...document.querySelectorAll('.da-tl .da-mk')].filter(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b}).map(b=>+b.dataset.id));if(!free.length){console.log('  arena: nenhum marcador livre de '+mk.length);return false}
-    const tgt=free[Math.floor(free.length/2)];await click('.da-tl .da-mk[data-id="'+tgt+'"]');const st2=await game(()=>({...window.__domArena}));await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});const ok=Number.isFinite(tgt)&&st2.t===Math.max(0,tgt-4)&&st2.playing===false&&st2.done===false;if(!ok)console.log('  arena: salto esperado '+(tgt-4)+', obtido '+JSON.stringify({t:st2.t,playing:st2.playing,done:st2.done}));return ok}// finished replay: paused exactly 4 s before the moment
+    const tgt=free[Math.floor(free.length/2)];await click('.da-tl .da-mk[data-id="'+tgt+'"]');let st2=await game(()=>({...window.__domArena}));if(st2.t===st.duration||st2.done){const under=await page.evaluate(id=>{const b=document.querySelector('.da-tl .da-mk[data-id="'+id+'"]'),r=b?.getBoundingClientRect(),h=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return h?(h.className||h.tagName):'none'},tgt);console.log('  arena: clique no marcador sem efeito (sob o ponto: '+under+'); repetindo uma vez');report.notes=(report.notes||[]).concat('arena: clique de marcador perdido uma vez ('+under+')');await click('.da-tl .da-mk[data-id="'+tgt+'"]');st2=await game(()=>({...window.__domArena}))}await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});const ok=Number.isFinite(tgt)&&st2.t===Math.max(0,tgt-4)&&st2.playing===false&&st2.done===false;if(!ok)console.log('  arena: salto esperado '+(tgt-4)+', obtido '+JSON.stringify({t:st2.t,playing:st2.playing,done:st2.done}));return ok}// finished replay: paused exactly 4 s before the moment
    const limit=st.duration/((st.speed||1)*20)*1000*2+20000; // twice the expected watch time
    if(Date.now()-t0>limit*(st.playing?1:3))throw Error('a partida visual não terminou a tempo: '+JSON.stringify(st));
    await sleep(400);
@@ -609,6 +626,7 @@ async function playMatch(){
 }
 async function cycle(){
  ctl.cycle++;report.cycles++;
+ if(ctl.cycle===1)await newCareer();
  await feature('Abertura: telas principais',async()=>{
   for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;

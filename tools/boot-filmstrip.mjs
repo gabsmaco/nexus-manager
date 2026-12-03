@@ -29,7 +29,7 @@ async function main(){
  let delays={};
  const server=http.createServer(async(q,r)=>{try{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/')p='/index.html';const f=normalize(join(dist,p));if(!f.startsWith(normalize(dist)))throw 0;
   const b=await readFile(f),d=delays[p.slice(1)]||0;if(d)await new Promise(ok=>setTimeout(ok,d));r.writeHead(200,{'content-type':types[extname(f)]||'application/octet-stream','cache-control':'no-store'});r.end(b)}catch{if(!r.headersSent)r.writeHead(404);r.end()}});
- await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const url=`http://127.0.0.1:${server.address().port}/`;
+ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const url=`http://127.0.0.1:${server.address().port}/?start=paiN%20Gaming`;// explicit career (first run shows the club selector)
  const exe=[process.env.NEXUS_BROWSER,'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Google/Chrome/Application/chrome.exe'].find(p=>p&&existsSync(p));
  const browser=await chromium.launch({executablePath:exe,headless:true}),out=[],shots=opt('shots');if(shots)await mkdir(shots,{recursive:true});
  try{for(const s of SCENARIOS){delays=s.delay||{};const z=s.zoom||1;

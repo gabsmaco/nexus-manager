@@ -201,3 +201,19 @@ html[data-boot] #wallet{min-height:1.4em;min-width:8em}
 .da-objs>span{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}.da-objs>.red{justify-content:flex-end}
 .da-o.drake{color:var(--gold)}.da-o.baron{color:#b07cff /* token-ok: Barão, cor de objetivo do mapa */}
 .da-buff{padding:1px 6px;border-radius:var(--r-pill);font-weight:700;color:var(--black);background:#b07cff /* token-ok: Barão */}.da-buff.elder{background:var(--gold)}
+
+/* Nova carreira: club selector and sheet (7389029372) */
+.nc{display:grid;gap:var(--sp-4)}.nc-hero h1{margin:4px 0}.nc-eyebrow{color:var(--accent);font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase}
+.nc-import{display:inline-block;margin-top:var(--sp-2);color:var(--muted);font-size:var(--fs-sm)}
+.nc-body{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.3fr);gap:var(--sp-4);align-items:start}
+@media (max-width:860px){.nc-body{grid-template-columns:1fr}}
+.nc-filters{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;margin-bottom:var(--sp-3)}.nc-filters input{flex:1;min-width:140px}
+.nc-teams{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:70vh;overflow:auto}
+.nc-teams button{width:100%;display:grid;grid-template-columns:28px 1fr auto;grid-template-rows:auto auto;column-gap:var(--sp-2);text-align:left;padding:8px 10px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);color:var(--text)}
+.nc-teams button .teamlogo{grid-row:span 2;width:28px;height:28px;object-fit:contain}.nc-teams button small{color:var(--muted);grid-column:2}.nc-teams button span{grid-row:1/3;grid-column:3;align-self:center;font-weight:700;color:var(--accent)}
+.nc-teams button.on,.nc-teams button:hover{border-color:var(--accent)}
+.nc-sheet{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-4)}.nc-empty{color:var(--muted)}
+.nc-sh{display:flex;gap:var(--sp-3);align-items:center}.nc-sh h2{margin:0}.nc-sh small{color:var(--muted)}.nc-sh .teamlogo{width:48px;height:48px;object-fit:contain}
+.nc-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);margin:var(--sp-3) 0}.nc-kv div{background:var(--surface-2);border-radius:var(--r-md);padding:8px}.nc-kv small{display:block;color:var(--muted)}.nc-kv em{font-style:normal;color:var(--gold)}
+.nc-roster,.nc-staff{list-style:none;margin:0;padding:0;display:grid;gap:4px}.nc-roster li{display:grid;grid-template-columns:32px 1fr 80px 64px 40px;gap:var(--sp-2);align-items:center}.nc-staff li{display:flex;justify-content:space-between;gap:var(--sp-2)}
+.nc-roster span,.nc-staff span{color:var(--muted)}.nc-note{color:var(--muted);font-size:var(--fs-xs);margin-top:var(--sp-3)}.nc-act{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-3)}

@@ -13,7 +13,7 @@ const errors=[];const results={};
 for(const [name,vp] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]){
  const page=await browser.newPage({viewport:vp});
  page.on('pageerror',e=>errors.push(name+': '+e.message));page.on('console',m=>{if(m.type()==='error')errors.push(name+' console: '+m.text())});page.on('response',r=>{if(r.status()>=400)errors.push(name+' '+r.status()+' '+r.url())});
- await page.goto(`http://localhost:${port}/`,{waitUntil:'load'});
+ await page.goto(`http://localhost:${port}/?start=paiN%20Gaming`,{waitUntil:'load'});
  await page.waitForSelector('#nav button');
  const navs=await page.$$eval('#nav button',b=>b.map(x=>x.textContent.trim()));
  await page.click('button[data-id="sponsors"]');

@@ -26,7 +26,7 @@ async function capture(out,width){
  const s=http.createServer(async(q,r)=>{try{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/')p='/index.html';const f=normalize(join(dist,p));if(!f.startsWith(normalize(dist)))throw 0;const b=await readFile(f);r.writeHead(200,{'content-type':types[extname(f)]||'application/octet-stream'});r.end(b)}catch{if(!r.headersSent)r.writeHead(404);r.end()}});
  await new Promise(o=>s.listen(0,'127.0.0.1',o));const b=await chromium.launch({executablePath:exe(),headless:true});
  try{const p=await b.newPage({viewport:{width,height:900},reducedMotion:'reduce'});await p.route(/ddragon\.leagueoflegends\.com/,r=>r.abort());if(p.clock?.setFixedTime)await p.clock.setFixedTime(new Date('2026-12-03T12:00:00Z'));// save timestamps and clocks render the same in every capture
-  await p.goto(`http://127.0.0.1:${s.address().port}/`);await p.waitForSelector('#nav button[data-id]',{state:'attached'});
+  await p.goto(`http://127.0.0.1:${s.address().port}/?start=paiN%20Gaming`);await p.waitForSelector('#nav button[data-id]',{state:'attached'});
   await p.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}'});
   for(const id of VIEWS){const ok=await p.evaluate(i=>{const e=document.querySelector(`#nav button[data-id="${i}"]`);if(e)e.click();return !!e},id);if(!ok)continue;await p.waitForTimeout(500);await p.screenshot({path:join(out,id+'.png'),fullPage:true})}}
  finally{await b.close();s.close()}console.log('capturas em',out)}

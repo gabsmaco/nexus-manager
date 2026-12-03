@@ -50,4 +50,15 @@ if(Q){const dir=mkdtempSync(join(tmpdir(),'bridge-')),db=Q.open(join(dir,'q.sqli
   assert.equal(Q.delivered(db,'B2','SENT1'),true);assert.equal(Q.delivered(db,'B2','SENT1'),false,'idempotent delivery');assert.ok(Q.sentIds(db).has('SENT1'));
   Q.reject(db,'remetente fora da allowlist');Q.prune(db,Date.now()+40*864e5);assert.equal(db.prepare('SELECT COUNT(*) n FROM items').get().n,0,'retention');
  }finally{db.close();rmSync(dir,{recursive:true,force:true})}}
+// disconnect classification is sanitised and fails closed where retrying cannot help
+{const {classify,diagEntry,sameAccount}=await import('../tools/bridge/core.mjs');
+ assert.deepEqual([405,403,401,440,500,411].map(c=>classify(c).action),['stop','stop','stop-wipe','stop','stop','stop']);assert.equal(classify(405).kind,'versao-recusada');
+ assert.equal(classify(515).action,'restart');assert.deepEqual([408,428,503].map(c=>classify(c).action),['retry','retry','retry']);
+ assert.equal(classify(null,'ERR_ACCESS_DENIED').kind,'permissao');assert.equal(classify(null,'ENOTFOUND').kind,'rede');assert.equal(classify(null,'UNABLE_TO_VERIFY_LEAF_SIGNATURE').action,'stop');assert.equal(classify(null,'CERT_HAS_EXPIRED').kind,'tls');
+ assert.equal(classify(999).kind,'desconhecido');assert.equal(classify(undefined).code,'desconhecido');
+ const d=diagEntry('desconexao',classify(405),'T');assert.deepEqual(Object.keys(d).sort(),['action','at','code','kind','phase']);assert.ok(!JSON.stringify(d).match(/d{8,}/),'no number in diagnostics');
+ // BR 9th digit: same account with or without it; never across different numbers or countries
+ assert.equal(sameAccount('5500900000000','+5500900000000'),true);assert.equal(sameAccount('550000000000','+5500900000000'),true,'old JID without the 9');assert.equal(sameAccount('+5500900000000','550000000000'),true);
+ assert.equal(sameAccount('550000000001','+5500900000000'),false);assert.equal(sameAccount('5500800000000','550000000000'),false,'only a leading 9 is dropped');assert.equal(sameAccount('1500900000000','150000000000'),false,'BR rule only');assert.equal(sameAccount('',OWNER),false);
+ assert.equal(validate(msg('oi',{remoteJid:'550000000000@s.whatsapp.net'}),{owner:'+5500900000000'}).ok,true,'self-chat of an old BR JID accepted');}
 console.log('bridge ok');

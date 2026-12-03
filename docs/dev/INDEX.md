@@ -1,4 +1,4 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 119d5b4)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 876323b)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
@@ -46,6 +46,8 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `devBoost`, `fireStaff`, `hireStaff`, `removeLegacyStaff`, `simulate`, `staffActive`, `staffEffect`, `staffInfo`, `staffInstall`, `train`
 - `transfer-talks.js` (8 KB): Realistic market, phase 1: transfers in stages — inquiry -> club -> player -> registration.
   - símbolos: `talkCancel`, `talkComplete`, `talkDemand`, `talkOfferClub`, `talkOfferPlayer`, `talkStart`, `talks`, `train`
+- `trials.js` (7 KB): Talent trials ("peneiras", ROADMAP P1 item 6). Wraps the public NexusEngine API; no engine core change.
+  - símbolos: `initial`, `trialClose`, `trialCost`, `trialInvite`, `trialMatch`, `trialOpen`, `trialRelease`, `trialShortlist`, `trialsInfo`
 
 ## Interface
 - `ui-academy.js` (2 KB): Academy section on the Elenco page (P1). Shown only when the club has an Academy linked by a DOCUMENTED organisation
@@ -76,6 +78,8 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `NexusStore`
 - `ui-talks.js` (5 KB): Market UI for staged transfers: start talks from the negotiation dialog, follow each stage in its own dialog,
   - símbolos: `DomTalkOpen`
+- `ui-trials.js` (4 KB): Talent trials section on the Elenco page (P1). Every candidate and rating is FICTIONAL and SIMULATED, and the screen
+  - símbolos: `NEXUS_VIEWS`
 - `ui-ut.js` (8 KB): Ultimate Team, redesigned: lobby, squad builder on a lane map, collection with filters, and a pack opening with
   - símbolos: `DomUT`, `NEXUS_VIEWS`
 
@@ -98,10 +102,10 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 ## Ferramentas
 - `tools/audit-catalog.mjs` (8 KB): Catalogue audit (CHATGPT-REVIEW 7362840088, P1 step 2). Offline, read-only: never changes data.
   - símbolos: `TIER1_LEAGUES`, `audit`, `load`, `staffAudit`
-- `tools/bridge/bridge.mjs` (9 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
+- `tools/bridge/bridge.mjs` (12 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
   - símbolos: `owner`
-- `tools/bridge/core.mjs` (4 KB): WhatsApp pilot: defensive core (CHATGPT-REVIEW 7365659811). Pure functions, no network, no I/O.
-  - símbolos: `BOT_TAG`, `LIMITS`, `assignable`, `isolationArgs`, `mask`, `normalizeE164`, `rateLimiter`, `reply`, `textOf`, `urls`, `validate`
+- `tools/bridge/core.mjs` (7 KB): WhatsApp pilot: defensive core (CHATGPT-REVIEW 7365659811). Pure functions, no network, no I/O.
+  - símbolos: `BOT_TAG`, `LIMITS`, `assignable`, `classify`, `diagEntry`, `isolationArgs`, `mask`, `normalizeE164`, `rateLimiter`, `reply`, `sameAccount`, `textOf`, `urls`, `validate`
 - `tools/bridge/probe-isolation.mjs` (1 KB): Isolation probe (own code only, no third-party package): run with the bridge's isolationArgs, it reports what the
 - `tools/bridge/protocol.mjs` (2 KB): DOM Bridge channel protocol (issue #2, CHATGPT-REVIEW 7366223573). One header line per comment:
   - símbolos: `apply`, `format`, `parse`
@@ -146,7 +150,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `NEXUS_DATA`
 - `tests/bench/ui-perf.mjs` (6 KB): UI performance benchmark (manual): node tests/bench/ui-perf.mjs [runs=3] [page=home] [label]
 - `tests/bridge-channel.test.mjs` (6 KB): DOM Bridge: channel protocol (issue #2) with a simulated end-to-end flow, DPAPI owner store and process isolation.
-- `tests/bridge.test.mjs` (5 KB): WhatsApp pilot defensive core and queue, with simulated malicious messages. No network, no WhatsApp, no real number.
+- `tests/bridge.test.mjs` (7 KB): WhatsApp pilot defensive core and queue, with simulated malicious messages. No network, no WhatsApp, no real number.
 - `tests/browser/smoke.mjs` (3 KB): Browser smoke test (optional, not in CI yet). Usage:
 - `tests/catalog-audit.test.mjs` (2 KB): Catalogue audit invariants (P1 step 2): zero integrity errors in the shipped catalogue, tier derived from documented
 - `tests/determinism.test.mjs` (6 KB): Determinism audit (CHATGPT-REVIEW P1, 2026-12-02 13:30): no game path may call Math.random; the same seed and
@@ -191,6 +195,8 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 - `tests/store.test.mjs` (5 KB): NEXUS Store: save, quota failure, mirror recovery, corrupt primary, backups (cap, dedupe, restore), mirror failure,
 - `tests/teams-sync.test.mjs` (2 KB): Team organisation collector transforms (offline fixtures, no network).
 - `tests/transfer-talks.test.mjs` (5 KB): Transfers in stages: inquiry, club counter/accept/fail with cooldown, player demand (bench premium, length),
+  - símbolos: `NEXUS_DATA`
+- `tests/trials.test.mjs` (5 KB): Talent trials: fictional candidates only, budget, test matches, shortlist, invite, gradual reveal, migration, determinism.
   - símbolos: `NEXUS_DATA`
 
 ## Live Demo

@@ -9,17 +9,17 @@
 // stdin. No inbound port is ever opened; TLS verification is never disabled. Kill switch: .cache/bridge.kill.
 import {readFileSync,existsSync,writeFileSync,rmSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {normalizeE164,mask,validate,rateLimiter,assignable,reply,isolationArgs} from './core.mjs';
+import {normalizeE164,mask,validate,rateLimiter,assignable,reply,isolationArgs,classify,diagEntry,sameAccount} from './core.mjs';
 import * as Q from './queue.mjs';
 import {saveOwner,loadOwner,migratePlain,restrictToUser,supported} from './secret.mjs';
-import {spawn} from 'node:child_process';
+import {spawn,execFileSync} from 'node:child_process';
 const ROOT=fileURLToPath(new URL('../..',import.meta.url)),C=ROOT+'.cache/',AUTH=C+'bridge-auth',KILL=C+'bridge.kill';
 mkdirSync(C,{recursive:true});
 const SECRET=C+'bridge-owner.dpapi',PLAIN=C+'bridge.env';
 export function owner(){return loadOwner(SECRET)}
 const db=Q.open(C+'bridge.sqlite'),arg=process.argv.slice(2),cmd=arg[0],log=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
 if(cmd==='--status'){const c=db.prepare('SELECT state,COUNT(*) n FROM items GROUP BY state').all();const r=db.prepare('SELECT reason,COUNT(*) n FROM rejected GROUP BY reason').all();
- console.log(JSON.stringify({titular:mask(owner()),killSwitch:existsSync(KILL),pareado:existsSync(AUTH+'/creds.json'),fila:Object.fromEntries(c.map(x=>[x.state,x.n])),recusadas:Object.fromEntries(r.map(x=>[x.reason,x.n]))},null,1));process.exit(0)}
+ console.log(JSON.stringify({titular:mask(owner()),killSwitch:existsSync(KILL),pareado:existsSync(AUTH+'/creds.json'),diagnostico:(()=>{try{return JSON.parse(readFileSync(C+'bridge-diag.json','utf8')).slice(-8)}catch{return []}})(),fila:Object.fromEntries(c.map(x=>[x.state,x.n])),recusadas:Object.fromEntries(r.map(x=>[x.reason,x.n]))},null,1));process.exit(0)}
 if(cmd==='--list'){for(const i of Q.pending(db))console.log(`${i.id} [${i.state}${i.to==='claude'?', para Claude':''}] ${i.at}\n  ${i.text.replace(/\n/g,'\n  ')}`);process.exit(0)}
 if(cmd==='--reply'){const [id,...t]=arg.slice(1),text=t.join(' ').trim();const it=Q.pending(db).find(x=>x.id===id);
  if(!it||!text){console.error('Uso: --reply <id> "<texto>" (item pendente)');process.exit(2)}
@@ -48,10 +48,13 @@ else if(cmd==='--run'){
  if(existsSync(KILL)){console.error('Kill switch ativo (.cache/bridge.kill).');process.exit(3)}
  if(process.env.NODE_TLS_REJECT_UNAUTHORIZED==='0'){console.error('TLS sem verificação é proibido: remova NODE_TLS_REJECT_UNAUTHORIZED.');process.exit(3)}
  if(existsSync(PLAIN)){console.error('Há um número em texto claro (.cache/bridge.env): rode --migrate-owner antes.');process.exit(3)}
+ // Never as administrator (CHATGPT-REVIEW 7366658454): an elevated token would defeat the least-privilege design.
+ if(process.platform==='win32'){let high=false;try{high=/S-1-16-12288|S-1-16-16384/.test(execFileSync('whoami',['/groups'],{encoding:'utf8',windowsHide:true}))}catch{}
+  if(high){console.error('Recusado: terminal com privilégios de administrador. Abra um terminal comum (sem "Executar como administrador") e rode de novo.');process.exit(3)}}
  const me=owner();if(!me){console.error('Configure o número com --set-owner (não envie por chat).');process.exit(2)}
- mkdirSync(AUTH,{recursive:true});for(const p of [AUTH,C+'bridge.sqlite'])restrictToUser(p);
+ rmSync(C+'bridge-diag.json',{force:true});mkdirSync(AUTH,{recursive:true});for(const p of [AUTH,C+'bridge.sqlite'])restrictToUser(p);
  const R=ROOT.replace(/[\\/]$/,'');
- const child=spawn(process.execPath,[...isolationArgs(R),fileURLToPath(import.meta.url),'--run-child'],{stdio:['pipe','inherit','inherit']});
+ const child=spawn(process.execPath,['--disable-warning=ExperimentalWarning',...isolationArgs(R),fileURLToPath(import.meta.url),'--run-child'],{stdio:['pipe','inherit','inherit']});
  child.stdin.end(me+'\n');child.on('exit',c=>process.exit(c??0));
 }
 else if(cmd==='--run-child'){
@@ -60,27 +63,39 @@ else if(cmd==='--run-child'){
  if(!me){console.error('número ausente');process.exit(2)}
  if(existsSync(KILL)){console.error('Kill switch ativo (.cache/bridge.kill).');process.exit(3)}
  let B,pino,QR;try{B=await import('@whiskeysockets/baileys');pino=(await import('pino')).default;QR=await import('qrcode')}catch{console.error('Dependências não instaladas: veja docs/ops/WHATSAPP-PILOT.md.');process.exit(2)}
- const makeWASocket=B.default,{useMultiFileAuthState,DisconnectReason}=B,allow=rateLimiter();let sock,stopped=false;
+ const makeWASocket=B.default,{useMultiFileAuthState}=B,allow=rateLimiter();let sock,stopped=false,selfJid=null,restarts=0;
+ // Sanitised diagnostics (.cache/bridge-diag.json, last 30 events): phase, code, class, action, time. Nothing else.
+ const DIAG=C+'bridge-diag.json',diag=(phase,cls)=>{let d=[];try{d=JSON.parse(readFileSync(DIAG,'utf8'))}catch{}d.push(diagEntry(phase,cls));try{writeFileSync(DIAG,JSON.stringify(d.slice(-30),null,1))}catch{}if(cls)log('fase',phase+':',cls.kind,'('+cls.code+')','→',cls.action,'·',cls.hint);else log('fase',phase)};
  const stop=why=>{if(stopped)return;stopped=true;log('parando:',why);try{sock?.end?.()}catch{}setTimeout(()=>process.exit(0),500)};
+ // The bundled WhatsApp Web version ages; an outdated one is refused before any QR (close 405). Ask web.whatsapp.com for
+ // the current revision over verified TLS; on failure keep the bundled one and say so.
+ let version;try{const v=await B.fetchLatestWaWebVersion({timeout:15000});version=v.version;diag(v.isLatest?'versao-web-atual':'versao-embutida',v.isLatest?null:classify(null,v.error?.code||v.error?.cause?.code));log('versão do WhatsApp Web:',version.join('.'),v.isLatest?'(atual)':'(embutida)')}
+ catch(e){diag('versao-web',classify(null,e?.code));version=undefined}
+ process.on('uncaughtException',e=>{diag('excecao',classify(null,e?.code));stop('erro interno classificado')});
  async function connect(attempt=0){
-  const {state,saveCreds}=await useMultiFileAuthState(AUTH);
-  sock=makeWASocket({auth:state,logger:pino({level:'silent'}),browser:['DOM Bridge','Desktop','1.0'],syncFullHistory:false,shouldSyncHistoryMessage:()=>false,markOnlineOnConnect:false,generateHighQualityLinkPreview:false});
+  let state,saveCreds;try{({state,saveCreds}=await useMultiFileAuthState(AUTH))}catch(e){diag('sessao-local',classify(null,e?.code));return stop('sessão local inacessível')}
+  diag('conectando');
+  sock=makeWASocket({...(version?{version}:{}),auth:state,logger:pino({level:'silent'}),browser:['DOM Bridge','Desktop','1.0'],syncFullHistory:false,shouldSyncHistoryMessage:()=>false,markOnlineOnConnect:false,generateHighQualityLinkPreview:false});
   sock.ev.on('creds.update',saveCreds);
   sock.ev.on('connection.update',async u=>{
-   if(u.qr){await QR.toFile(C+'bridge-qr.png',u.qr,{width:360});log('QR em .cache/bridge-qr.png: o titular escaneia em WhatsApp → Aparelhos conectados.')}
-   if(u.connection==='open'){const acc='+'+String(sock.user?.id||'').split(':')[0].split('@')[0];
-    if(acc!==me){log('conta pareada não é a do titular; sessão apagada');try{await sock.logout()}catch{}rmSync(AUTH,{recursive:true,force:true});return stop('allowlist')}
-    rmSync(C+'bridge-qr.png',{force:true});log('conectado como',mask(acc))}
-   if(u.connection==='close'){const code=u.lastDisconnect?.error?.output?.statusCode;
-    if(code===DisconnectReason.loggedOut){rmSync(AUTH,{recursive:true,force:true});return stop('sessão revogada no celular')}
-    if(attempt>=5)return stop('falhas de conexão seguidas');const wait=Math.min(60e3,2e3*2**attempt);log('reconectando em',wait/1000,'s');setTimeout(()=>!stopped&&connect(attempt+1),wait)}
+   if(u.qr){await QR.toFile(C+'bridge-qr.png',u.qr,{width:360});diag('qr');log('QR em .cache/bridge-qr.png: o titular escaneia em WhatsApp → Aparelhos conectados.')}
+   if(u.connection==='open'){const id=String(sock.user?.id||''),num=id.split(':')[0].split('@')[0];
+    // Fail closed: identity absent, or not the configured owner (9th-digit rule for BR accounts).
+    if(!num||!sameAccount(num,me)){diag('identidade',{code:num?'divergente':'ausente',kind:'allowlist',action:'stop-wipe',hint:'conta pareada não é a do titular'});try{await sock.logout()}catch{}rmSync(AUTH,{recursive:true,force:true});return stop('allowlist')}
+    selfJid=num+'@s.whatsapp.net';attempt=0;restarts=0;rmSync(C+'bridge-qr.png',{force:true});diag('conectado');log('conectado como',mask('+'+num))}
+   if(u.connection==='close'){const err=u.lastDisconnect?.error,cls=classify(err?.output?.statusCode,err?.code||err?.cause?.code);diag('desconexao',cls);
+    if(stopped)return;
+    if(cls.action==='stop-wipe'){rmSync(AUTH,{recursive:true,force:true});return stop(cls.hint)}
+    if(cls.action==='stop')return stop(cls.hint);
+    if(cls.action==='restart'&&restarts<2){restarts++;return setTimeout(()=>!stopped&&connect(attempt),500)}
+    if(attempt>=4)return stop('falhas seguidas ('+cls.kind+'): veja .cache/bridge-diag.json');const wait=Math.min(60e3,2e3*2**attempt);log('reconectando em',wait/1000,'s');setTimeout(()=>!stopped&&connect(attempt+1),wait)}
   });
   sock.ev.on('messages.upsert',({messages,type})=>{if(type!=='notify')return;const sent=Q.sentIds(db);
    for(const m of messages){const v=validate(m,{owner:me,sentIds:sent,allow});if(v.ok){if(Q.enqueue(db,v.msg))log('mensagem na fila',v.msg.id)}else if(m?.key?.fromMe||String(m?.key?.remoteJid||'').endsWith('@s.whatsapp.net'))Q.reject(db,v.reason)}});
  }
  await connect();
  setInterval(async()=>{if(existsSync(KILL))return stop('kill switch');if(!sock?.user)return;
-  for(const o of Q.outbox(db)){try{const r=await sock.sendMessage(me.slice(1)+'@s.whatsapp.net',{text:reply(o.agent,o.answer)});Q.delivered(db,o.id,r?.key?.id||('x'+Date.now()));log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}
+  for(const o of Q.outbox(db)){try{const r=await sock.sendMessage(selfJid||(me.slice(1)+'@s.whatsapp.net'),{text:reply(o.agent,o.answer)});Q.delivered(db,o.id,r?.key?.id||('x'+Date.now()));log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}
   Q.prune(db)},5000);
 }
 else if(!['--status','--list','--reply','--kill','--unkill','--revoke','--selftest','--set-owner'].includes(cmd)){console.log('Uso: node tools/bridge/bridge.mjs --set-owner | --migrate-owner | --forget-owner | --selftest | --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run');process.exit(2)}

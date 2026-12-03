@@ -3,7 +3,7 @@
 // next = highest priority (1 first) task that is 'pendente', with every dependency 'feito'. Blocked tasks need the owner.
 import {readFileSync,writeFileSync,renameSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-const FILE=fileURLToPath(new URL('../docs/dev/queue.json',import.meta.url)),STATES=['pendente','em-andamento','feito','bloqueado'];
+const FILE=fileURLToPath(new URL('../docs/dev/queue.json',import.meta.url)),STATES=['pendente','em-andamento','feito','bloqueado','substituido'];
 export function validate(q){const e=[],ids=new Set();
  for(const t of q?.tasks||[]){if(ids.has(t.id))e.push('id repetido: '+t.id);ids.add(t.id);
   if(!STATES.includes(t.state))e.push(t.id+': estado inválido');if(!Number.isInteger(t.prio))e.push(t.id+': prio');

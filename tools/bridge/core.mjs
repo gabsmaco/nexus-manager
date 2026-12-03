@@ -22,7 +22,7 @@ export function validate(m,{owner,sentIds=new Set(),allow=()=>true,now=Date.now(
   const key=m?.key;if(!key||typeof key.id!=='string'||!/^[\w-]{6,64}$/.test(key.id))return {ok:false,reason:'id inválido'};
   if(sentIds.has(key.id))return {ok:false,reason:'resposta da própria ponte'};
   const jid=String(key.remoteJid||'');if(jid.endsWith('@g.us')||jid.endsWith('@broadcast')||jid.endsWith('@newsletter'))return {ok:false,reason:'grupo, lista ou canal'};
-  const self=key.fromMe===true&&(digits(jid)===owner.slice(1)||digits(key.remoteJidAlt||key.senderPn||'')===owner.slice(1));
+  const self=key.fromMe===true&&(sameAccount(jid.split('@')[0],owner)||sameAccount(String(key.remoteJidAlt||key.senderPn||'').split('@')[0],owner));
   if(!self)return {ok:false,reason:'remetente fora da allowlist'};
   const t=textOf(m);if(t===null)return {ok:false,reason:'só texto é aceito (anexos e mídia recusados)'};
   if(t.startsWith(BOT_TAG))return {ok:false,reason:'resposta da própria ponte'};
@@ -44,3 +44,27 @@ export const reply=(agent,text)=>`${BOT_TAG} · ${agent==='chatgpt'?'ChatGPT':'C
 // Node Permission Model flags for the isolated bridge child (root without trailing slash): reads only tools/bridge
 // and .cache, writes only .cache, outbound network allowed; child processes, workers, addons, FFI and WASI denied.
 export const isolationArgs=root=>['--permission','--allow-fs-read='+root+'/tools/bridge','--allow-fs-read='+root+'/.cache','--allow-fs-write='+root+'/.cache','--allow-net'];
+// Sanitised disconnect/error classification (CHATGPT-REVIEW 7366658454). Input: a Baileys close statusCode and/or an
+// error code; output: {code, kind, action, hint} with NO message text, payload, number, credential or QR.
+// action: 'retry' (bounded backoff), 'restart' (immediate single reconnect, normal right after a QR scan),
+// 'stop' (fail closed), 'stop-wipe' (session revoked: erase local session).
+const CLOSE={401:['sessao-revogada','stop-wipe','sessão encerrada no celular'],403:['proibido','stop','conta recusada pelo WhatsApp (pode estar restrita)'],
+ 405:['versao-recusada','stop','versão do cliente recusada pelo WhatsApp: atualize a versão web informada'],408:['rede-timeout','retry','tempo de conexão esgotado'],
+ 411:['multidevice','stop','incompatibilidade de multi-dispositivo'],428:['conexao-fechada','retry','conexão fechada pelo servidor'],440:['substituida','stop','outra sessão substituiu esta'],
+ 500:['sessao-invalida','stop','sessão local inválida: use --revoke e pareie de novo'],503:['servico-indisponivel','retry','serviço indisponível'],515:['reinicio','restart','reinício pedido pelo servidor (normal após escanear o QR)']};
+export function classify(statusCode,errCode=''){
+ const e=String(errCode||'');
+ if(e==='ERR_ACCESS_DENIED')return {code:e,kind:'permissao',action:'stop',hint:'o isolamento do Node negou um acesso: veja a fase no diagnóstico'};
+ if(/^(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH)$/.test(e))return {code:e,kind:'rede',action:'retry',hint:'falha de rede ou DNS'};
+ if(/CERT|SELF_SIGNED|UNABLE_TO_VERIFY|ERR_TLS|ERR_SSL/.test(e))return {code:e,kind:'tls',action:'stop',hint:'certificado TLS não verificado: a ponte não desliga a verificação'};
+ const c=CLOSE[Number(statusCode)];if(c)return {code:Number(statusCode),kind:c[0],action:c[1],hint:c[2]};
+ return {code:Number.isFinite(Number(statusCode))&&statusCode!=null?Number(statusCode):(e||'desconhecido'),kind:'desconhecido',action:'retry',hint:'motivo não classificado'};
+}
+// Bounded diagnostic log entry: phase + classification + time only.
+export const diagEntry=(phase,cls,at=new Date().toISOString())=>({at,phase:String(phase).slice(0,24),code:cls?.code??null,kind:cls?.kind??null,action:cls?.action??null});
+// Same WhatsApp account? Digits compared exactly, plus the Brazilian mobile 9th-digit rule: older BR accounts keep a
+// JID without the 9 (55 DD XXXXXXXX) while the number is dialled with it (55 DD 9XXXXXXXX). Anything else must match.
+export function sameAccount(a,b){
+ const x=String(a||'').replace(/\D/g,''),y=String(b||'').replace(/\D/g,'');if(!x||!y)return false;if(x===y)return true;
+ const drop9=d=>d.length===13&&d.startsWith('55')&&d[4]==='9'?d.slice(0,4)+d.slice(5):d;return x.startsWith('55')&&y.startsWith('55')&&drop9(x)===drop9(y);
+}

@@ -3,6 +3,29 @@
  "note": "Fila persistente de pequenas entregas (CHATGPT-REVIEW 7366044296). tools/dev-queue.mjs escolhe a próxima tarefa segura já autorizada: maior prioridade, dependências feitas, sem bloqueio externo. Prioridade 1 = mais alta.",
  "tasks": [
   {
+   "id": "wpp-diagnostico",
+   "title": "WhatsApp: diagnóstico offline das reconexões sem QR e correção (classificação sanitizada, versão web atual, regra do 9º dígito, recusa em terminal elevado)",
+   "prio": 1,
+   "deps": [],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "causa provável classificada por revisão estática; testes de classificação e identidade; nenhuma conexão real feita pelo Claude",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-03T04:02:49.024Z"
+  },
+  {
+   "id": "wpp-canal-issue2",
+   "title": "WhatsApp: sincronizar a fila com o canal privado (issue #2) — pedido, ack/lease, resposta e entrega idempotente",
+   "prio": 1,
+   "deps": [
+    "wpp-diagnostico"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "teste simulado com comentários fictícios; sem telefone/QR/sessão no GitHub; autoria e lease verificados",
+   "rollback": "reverter; a ponte continua com --reply local"
+  },
+  {
    "id": "turbo-fila",
    "title": "DOM Turbo: fila priorizada, histórico de testes e relatório a cada 3 ciclos",
    "prio": 1,
@@ -27,8 +50,10 @@
   {
    "id": "arena-v5",
    "title": "Piloto V5 da DOM Arena (Complexo)",
-   "prio": 3,
-   "deps": [],
+   "prio": 4,
+   "deps": [
+    "bridge-pareamento"
+   ],
    "state": "pendente",
    "risk": "médio",
    "accept": "animações só de eventos do motor, sem movimento aleatório; Live Demo 0 erros; capturas",
@@ -39,7 +64,8 @@
    "title": "Watchdog do monitor: heartbeat parado, timeout e alerta local",
    "prio": 4,
    "deps": [
-    "turbo-fila"
+    "turbo-fila",
+    "bridge-pareamento"
    ],
    "state": "pendente",
    "risk": "baixo",
@@ -50,7 +76,9 @@
    "id": "aposentadoria",
    "title": "Narrativas de aposentadoria (ficção rotulada)",
    "prio": 5,
-   "deps": [],
+   "deps": [
+    "bridge-pareamento"
+   ],
    "state": "pendente",
    "risk": "baixo",
    "accept": "nenhuma declaração atribuída a pessoa real; teste; Live Demo",
@@ -60,7 +88,9 @@
    "id": "staff-dup",
    "title": "Verificar possíveis duplicatas de staff (Shaquinn/ShaQuinn, lanterninho/Lanterninho) e ComaRoX",
    "prio": 6,
-   "deps": [],
+   "deps": [
+    "bridge-pareamento"
+   ],
    "state": "pendente",
    "risk": "baixo",
    "accept": "auditoria sem erros; nenhum fato inventado",
@@ -68,37 +98,64 @@
   },
   {
    "id": "bridge-pareamento",
-   "title": "Parear o piloto WhatsApp",
-   "prio": 2,
+   "title": "Homologar o WhatsApp: pareamento real e teste consentido de envio e recebimento",
+   "prio": 1,
    "deps": [],
    "state": "bloqueado",
-   "blockedBy": "titular: regra de permissão para o autoteste do Baileys, ou WSL/Sandbox autorizado",
+   "blockedBy": "titular: rodar --run num terminal SEM administrador com a correção do ciclo 61, escanear o QR e enviar 1 mensagem de teste; enviar ao PR só a saída sanitizada de --status",
    "risk": "alto",
    "accept": "autoteste executado com permissão; QR local; uma mensagem consentida",
-   "rollback": "--kill e --revoke"
+   "rollback": "--kill e --revoke",
+   "changedAt": "2026-12-03T04:02:49.024Z"
   },
   {
    "id": "monitor-iphone",
    "title": "Acesso do iPhone ao monitor (VPN privada)",
    "prio": 7,
    "deps": [],
-   "state": "bloqueado",
-   "blockedBy": "titular: aprovação específica de Tailscale/rede",
+   "state": "substituido",
    "risk": "médio",
    "accept": "sem porta pública; HTTPS autenticado",
-   "rollback": "desinstalar/remover nó"
+   "rollback": "desinstalar/remover nó",
+   "note": "Cancelado pelo titular (7366731054): o WhatsApp é o canal móvel único. Componentes existentes preservados.",
+   "changedAt": "2026-12-03T04:02:49.024Z"
   },
   {
    "id": "peneiras-promocao",
    "title": "Promover prospecto da peneira ao elenco principal (jogador fictício jogável)",
    "prio": 4,
    "deps": [
-    "peneiras"
+    "peneiras",
+    "bridge-pareamento"
    ],
    "state": "pendente",
    "risk": "alto",
    "accept": "jogador fictício entra no motor sem alterar IDs reais; rótulo fictício em todas as telas; migração; determinismo; Live Demo",
    "rollback": "reverter; prospecto volta à base"
+  },
+  {
+   "id": "responsividade",
+   "title": "Responsividade global: sem barra horizontal em 360–1920 px e zoom 125%, sem overflow-x:hidden global",
+   "prio": 2,
+   "deps": [
+    "bridge-pareamento"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "scrollWidth<=clientWidth+1 em todas as telas e viewports; capturas antes/depois; Live Demo",
+   "rollback": "reverter; V4 preservada"
+  },
+  {
+   "id": "redesign",
+   "title": "Redesign incremental dos módulos com o acervo docs/design/referencias (210 arquivos, local, fora do Git)",
+   "prio": 3,
+   "deps": [
+    "responsividade"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "antes/depois por lote; regressão e Live Demo; acervo nunca versionado",
+   "rollback": "reverter por lote"
   }
  ]
 }

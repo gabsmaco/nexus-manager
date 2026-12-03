@@ -1,5 +1,30 @@
 # Piloto WhatsApp (opção A, não oficial): instruções locais
 
+## Diagnóstico das reconexões sem QR (ciclo 61)
+**Evidência do titular (7366658454):**
+- `--set-owner` salvou com DPAPI;
+- `--selftest` passou duas vezes;
+- `bridge.test` passou;
+- o `--run` reconectou em 2/4/8/16 s **sem QR**, num terminal **elevado**.
+
+**Causa provável (revisão estática, não confirmada em conexão real):** o Baileys 6.7.24 traz embutida a versão do WhatsApp Web `2.3000.1043857760`, de julho de 2026. O servidor costuma recusar um cliente desatualizado com *Connection Failure* (405) **antes** de enviar o QR, e a ponte antiga tentava de novo sem registrar o código.
+
+**Correções:**
+- **Versão atual:** `--run` pergunta a versão atual a `web.whatsapp.com`, pela função do próprio Baileys, por TLS com certificado verificado. Se a consulta falhar, usa a embutida e avisa.
+- **Diagnóstico sanitizado:** cada desconexão vira fase + código + classe + ação em `.cache/bridge-diag.json`, que aparece no `--status`, sem texto de erro, número, QR ou credenciais.
+  - Classes: rede, TLS, permissão do isolamento, versão recusada, sessão etc.
+  - 405, 403, 440, 500, 411 e TLS **param na hora**, sem insistir.
+  - Rede tenta até 4 vezes com espera crescente.
+  - 515 (pedido normal de reinício logo após escanear o QR) reconecta uma vez.
+- **9º dígito:** contas brasileiras antigas têm o identificador do WhatsApp **sem o 9º dígito**. Antes, isso faria a ponte recusar a sua própria conta e apagar a sessão. Agora a comparação aceita só essa equivalência; qualquer outra diferença falha fechado.
+- **Administrador:** `--run` **recusa terminal de administrador**.
+- **Aviso experimental:** o aviso do `--allow-net` foi silenciado. O isolamento continua igual.
+
+**Próximo teste (titular), num terminal comum, sem "Executar como administrador":**
+1. `node tools/bridge/bridge.mjs --run`.
+2. Se aparecer o QR, escaneie e envie `@claude teste do piloto`.
+3. Se não aparecer, pare com Ctrl+C e cole no PR só a saída de `node tools/bridge/bridge.mjs --status`, que é sanitizada.
+
 ## Roteiro curto para o titular (03/12)
 Estado em 2026-12-03:
 - dependências **já instaladas** pelo lockfile (`npm ci --ignore-scripts --omit=optional`), com `npm audit` mostrando 0 vulnerabilidades;

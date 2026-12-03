@@ -301,7 +301,8 @@
    "blockedBy": "titular: criar token fine-grained (só este repo, Issues RW) e salvar com --set-channel-token",
    "risk": "médio",
    "accept": "pedido postado na issue #2, resposta aplicada e entregue no WhatsApp",
-   "rollback": "--forget-channel-token"
+   "rollback": "--forget-channel-token",
+   "note": "ensaio offline ponta a ponta OK (bridge-e2e.test); falta o teste real com token estreito"
   }
  ]
 }

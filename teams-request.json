@@ -1,0 +1,4 @@
+{
+  "request": 1,
+  "note": "Cada alteração deste arquivo pede uma coleta, no CI, de OrganizationPage, IsDisbanded e RenamedTo (Leaguepedia Teams) para todas as equipes do catálogo, em lotes de 50 a cada 12 s. Pedido 1: organização das Academy e status de extinção."
+}

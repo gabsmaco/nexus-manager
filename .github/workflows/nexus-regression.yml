@@ -44,6 +44,7 @@ jobs:
           node tests/events-sync.test.mjs
           node tests/mem-guard.test.mjs
           node tests/dev-tools.test.mjs
+          node tests/teams-sync.test.mjs
           node tools/audit-catalog.mjs
           node --check tools/sync-staff.mjs
           node --check tools/sync-rosters.mjs

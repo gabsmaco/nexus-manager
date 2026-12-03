@@ -33,7 +33,7 @@ if(Q){const dir=mkdtempSync(join(tmpdir(),'bridge-ch-')),db=Q.open(join(dir,'q.s
 // channel sync with issue #2 (fake GitHub API, fictitious data): narrow credential only, allowed user id only, secrets
 // held locally, numbers redacted, edited comments ignored, each comment applied once, priority window, audit window
 if(Q){const S=await import('../tools/bridge/channel-sync.mjs'),dir=mkdtempSync(join(tmpdir(),'bridge-sync-')),db=Q.open(join(dir,'q.sqlite'));
- try{const t0=Date.parse('2026-12-03T12:00:00Z'),ME=101,OTHER=202;let comments=[],posts=[],cid=1;
+ try{const t0=Date.parse('2026-12-03T12:28:00Z'),ME=101,OTHER=202;let comments=[],posts=[],cid=1;
   const C=(user,body,edited=false)=>({id:cid++,user:{id:user},author_association:'OWNER',created_at:'2026-12-03T12:00:00Z',updated_at:edited?'2026-12-03T12:09:00Z':'2026-12-03T12:00:00Z',body});
   const api={whoami:async()=>({id:ME}),list:async()=>comments,post:async b=>{posts.push(b);comments.push(C(ME,b))}};
   const run=(now,o={})=>S.sync({Q,db,api,kind:'fine-grained',now,...o});
@@ -51,12 +51,12 @@ if(Q){const S=await import('../tools/bridge/channel-sync.mjs'),dir=mkdtempSync(j
   Q.enqueue(db,{id:'MSG00002',text:'@claude rode os testes',at:new Date(t0).toISOString(),to:'claude'});
   Q.enqueue(db,{id:'MSG00003',text:'senha: hunter2',at:new Date(t0).toISOString()});
   let r=await run(t0+1000);assert.equal(r.postados,2);assert.equal(r.retidos,1,'secret-looking request held locally');
-  assert.ok(posts.every(b=>!/\d{8,}|90000-0000|hunter2/.test(b)),'no phone number or secret reaches GitHub');assert.match(posts[0],/janela: auditoria 09:30 \(Bahia\) · prioridade ChatGPT até 10:05/);
+  assert.ok(posts.every(b=>!/\d{8,}|90000-0000|hunter2/.test(b)),'no phone number or secret reaches GitHub');assert.ok(posts[0].includes('roteamento: ChatGPT pode confirmar (ack) até 09:30 (Bahia); depois o Claude assume · auditoria geral 09:30 (Bahia)'));
   r=await run(t0+2000);assert.equal(r.postados,0,'posted once');
   comments.push(C(OTHER,'[DOM-BRIDGE v1] tipo=resposta id=res00001 autor=chatgpt ref=MSG00001 lease=-\nok'));
   r=await run(t0+3000);assert.deepEqual(r.aplicados,{},'a user id outside the allowed list is ignored, whatever its association');
   comments.push(C(ME,'[DOM-BRIDGE v1] tipo=resposta id=res00002 autor=claude ref=MSG00001 lease=-\ncedo demais'));
-  r=await run(t0+4000);assert.deepEqual(r.aplicados,{'fora da janela':1},'Claude waits 65 min unless addressed');
+  r=await run(t0+4000);assert.deepEqual(r.aplicados,{'fora da janela':1},'near minute 30 Claude waits up to 2 min unless addressed');
   comments.push(C(ME,'[DOM-BRIDGE v1] tipo=resposta id=res00005 autor=chatgpt ref=MSG00001 lease=-\neditado depois',true));
   r=await run(t0+4500);assert.deepEqual(r.aplicados,{});assert.equal(r.editadosIgnorados,1,'edited comments are never applied');
   comments.push(C(ME,'[DOM-BRIDGE v1] tipo=resposta id=res00003 autor=chatgpt ref=MSG00001 lease=-\nStatus: ok.'),C(ME,'[DOM-BRIDGE v1] tipo=resposta id=res00004 autor=claude ref=MSG00002 lease=-\nTestes: ok.'),

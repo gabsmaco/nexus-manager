@@ -30,12 +30,12 @@ try{
   assert.equal(await w.sess.deliver(),0,'delivered once');
   // the echo of our own reply is not queued again
   await k.emit('messages.upsert',{type:'notify',messages:[msg('OUT1',w.sent[0].text,w.now)]});assert.equal(Q.pending(w.db).length,0);}
- // 2. Claude may answer only after the 65-minute window (or when addressed with @claude).
- {const w=world(Date.parse('2026-12-03T13:00:00Z')),k=await online(w);
+ // 2. Near minute 30, Claude waits up to 2 min for a ChatGPT ack, then takes over (7381320637).
+ {const w=world(Date.parse('2026-12-03T13:28:20Z')),k=await online(w);
   await k.emit('messages.upsert',{type:'notify',messages:[msg('WAMSG002','placar do último jogo?',w.now)]});await S.sync({Q,db:w.db,api:w.api,kind:'fine-grained',now:w.now});
-  w.tick(20*60e3);w.comments.push(w.C(ME,format({tipo:'resposta',id:'cl0001',autor:'claude',ref:'WAMSG002'},'cedo demais')));
+  w.tick(60e3);w.comments.push(w.C(ME,format({tipo:'resposta',id:'cl0001',autor:'claude',ref:'WAMSG002'},'cedo demais')));
   let r=await S.sync({Q,db:w.db,api:w.api,kind:'fine-grained',now:w.now});assert.ok(!r.aplicados.respondido,'Claude refused inside the ChatGPT window');assert.equal(await w.sess.deliver(),0);
-  w.tick(50*60e3);w.comments.push(w.C(ME,format({tipo:'resposta',id:'cl0002',autor:'claude',ref:'WAMSG002'},'Fallback do Claude após 65 min.')));
+  w.tick(90e3);w.comments.push(w.C(ME,format({tipo:'resposta',id:'cl0002',autor:'claude',ref:'WAMSG002'},'Fallback do Claude após a espera curta.')));
   r=await S.sync({Q,db:w.db,api:w.api,kind:'fine-grained',now:w.now});assert.equal(r.aplicados.respondido,1);
   assert.equal(await w.sess.deliver(),1);assert.match(w.sent[0].text,/Claude: Fallback/);}
  // 3. A message that looks like a secret never leaves the PC.

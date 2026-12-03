@@ -23,7 +23,7 @@ if(cmd==='--status'){const c=db.prepare('SELECT state,COUNT(*) n FROM items GROU
 if(cmd==='--list'){for(const i of Q.pending(db))console.log(`${i.id} [${i.state}${i.to==='claude'?', para Claude':''}] ${i.at}\n  ${i.text.replace(/\n/g,'\n  ')}`);process.exit(0)}
 if(cmd==='--reply'){const [id,...t]=arg.slice(1),text=t.join(' ').trim();const it=Q.pending(db).find(x=>x.id===id);
  if(!it||!text){console.error('Uso: --reply <id> "<texto>" (item pendente)');process.exit(2)}
- if(!assignable(it,'claude')){console.error('Ainda na janela do ChatGPT (65 min) e não endereçada ao Claude.');process.exit(3)}
+ if(!assignable(it,'claude')){console.error('Ainda na espera curta do ChatGPT (até 2 min perto do minuto 30) ou já assumida.');process.exit(3)}
  const ok=Q.lease(db,id,'claude')&&Q.answer(db,id,'claude',text);console.log(ok?'resposta na fila de envio':'item já atribuído');process.exit(ok?0:1)}
 // Offline self-test: dependencies, pinned versions, QR generation and queue, with no connection to WhatsApp.
 if(cmd==='--selftest'){const out={};let ok=true;

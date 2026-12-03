@@ -46,9 +46,14 @@ export function validate(m,{owner,sentIds=new Set(),allow=()=>true,now=Date.now(
  }catch{return {ok:false,reason:'mensagem malformada'}}
 }
 // Who may answer an item: ChatGPT first; Claude after the fallback window or when addressed directly.
-export function assignable(item,agent,now=Date.now(),windowMin=65){
+// Routing (CHATGPT-REVIEW 7381320637, owner's decision; replaces the fixed 65-minute rule): ChatGPT may take any item not
+// addressed to Claude; Claude takes items addressed to it at once and general items as soon as the grace period ends.
+// Grace: 0 away from the ChatGPT audit; up to 2 min when the request arrives in the 2 minutes before minute 30 (UTC and
+// Bahia share the minute). A valid ChatGPT ack (state 'atribuido') still blocks Claude, because only 'pendente' is assignable.
+export function graceMs(atMs,{minute=30,before=2,wait=2}={}){const m=new Date(atMs).getUTCMinutes();return m>=minute-before&&m<minute?wait*60e3:0}
+export function assignable(item,agent,now=Date.now()){
  if(item.state!=='pendente')return false;if(agent==='chatgpt')return item.to!=='claude';
- if(agent==='claude')return item.to==='claude'||now-Date.parse(item.at)>=windowMin*60e3;return false;
+ if(agent==='claude')return item.to==='claude'||now-Date.parse(item.at)>=graceMs(Date.parse(item.at));return false;
 }
 export const reply=(agent,text)=>`${BOT_TAG} · ${agent==='chatgpt'?'ChatGPT':'Claude'}: ${String(text).slice(0,1500)}`;
 // Node Permission Model flags for the isolated bridge child (root without trailing slash): reads only tools/bridge

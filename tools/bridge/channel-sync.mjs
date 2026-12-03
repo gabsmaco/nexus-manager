@@ -11,6 +11,7 @@
 // runs are redacted; the pilot is for test messages, and posted text stays in the private GitHub issue.
 import {fileURLToPath} from 'node:url';
 import {parse,format,apply} from './protocol.mjs';
+import {graceMs} from './core.mjs';
 export const ISSUE=2,REPO='gabsmaco/nexus-manager';
 export const redact=t=>String(t).replace(/\+?\d[\d\s().-]{6,}\d/g,m=>m.replace(/\D/g,'').length>=8?'[número removido]':m);
 const SECRET=[/gh[pousr]_[A-Za-z0-9]{20,}/,/github_pat_[A-Za-z0-9_]{20,}/,/\bsk-[A-Za-z0-9-]{16,}/,/\bAKIA[0-9A-Z]{16}\b/,/-----BEGIN [A-Z ]*PRIVATE KEY-----/,/\bxox[abpr]-[A-Za-z0-9-]{10,}/,
@@ -25,7 +26,7 @@ export function auditWindow(requestedAtMs,{minute=30,priorityMin=65,reserveMin=1
  const deadline=requestedAtMs+priorityMin*60e3,margin=Math.floor((deadline-next.getTime())/60e3);
  return {requestedAt:t.toISOString(),nextAuditAt:next.toISOString(),deadlineAt:new Date(deadline).toISOString(),marginMin:margin,fits:margin>=reserveMin};
 }
-const bahia=iso=>{const d=new Date(Date.parse(iso)-3*3600e3);return d.toISOString().slice(11,16)};
+const bahia=iso=>{const d=new Date((typeof iso==='number'?iso:Date.parse(iso))-3*3600e3);return d.toISOString().slice(11,16)};
 export function plan(items,comments,{allowedIds=[],seen=new Set()}={}){
  const allowed=new Set(allowedIds),ok=c=>allowed.has(c?.user?.id);
  const all=comments.filter(ok).map(c=>({c,m:parse(c.body)})).filter(x=>x.m);
@@ -33,7 +34,7 @@ export function plan(items,comments,{allowedIds=[],seen=new Set()}={}){
  const toPost=[],held=[];
  for(const i of items){if(i.state!=='pendente'||posted.has(i.id)||!/^[\w-]{6,64}$/.test(i.id))continue;
   if(looksSecret(i.text)){held.push(i.id);continue}
-  const w=auditWindow(Date.parse(i.at)||0),note=`janela: auditoria ${bahia(w.nextAuditAt)} (Bahia) · prioridade ChatGPT até ${bahia(w.deadlineAt)}${w.fits?'':' · margem curta: contingência Claude após o prazo'}`;
+  const w=auditWindow(Date.parse(i.at)||0),g=graceMs(Date.parse(i.at)||0),note=`roteamento: ${g?'ChatGPT pode confirmar (ack) até '+bahia((Date.parse(i.at)||0)+g)+' (Bahia); depois o Claude assume':'o Claude pode assumir já, salvo ack do ChatGPT'} · auditoria geral ${bahia(w.nextAuditAt)} (Bahia)`;
   toPost.push({id:i.id,body:format({tipo:'pedido',id:i.id,autor:'titular'},redact(i.text).slice(0,1400)+'\n\n'+note)})}
  const toApply=all.filter(x=>x.m.tipo!=='pedido'&&!seen.has(x.c.id)&&(!x.c.updated_at||x.c.updated_at===x.c.created_at)).map(x=>({commentId:x.c.id,msg:x.m}));
  const edited=all.filter(x=>x.m.tipo!=='pedido'&&x.c.updated_at&&x.c.updated_at!==x.c.created_at).length;

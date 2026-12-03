@@ -143,3 +143,8 @@ Autorizado pelo titular em CHATGPT-REVIEW 7365659811, ciente do risco. A integra
 - fila: duplicata, lease único, expiração, tentativas limitadas, entrega idempotente e retenção.
 
 O pareamento real e a mensagem de teste dependem de você e ainda não aconteceram.
+
+## Comandos locais e ritmo do canal (ae93721)
+- **Comandos locais:** no seu próprio chat, envie `/status`, `/progresso`, `/testes` ou `/ajuda`. A ponte responde sozinha, como *DOM • Sistema*, sem passar pelo ChatGPT nem pelo Claude, com a versão do código, o tempo no ar, a fila, o último ciclo e a última regressão. Qualquer outro texto continua indo para a fila.
+- **Ritmo do canal:** a issue #2 é sincronizada a cada 30 s enquanto há pedido ou resposta pendente, a cada 2 min quando não há nada pendente, e 3 s depois de uma mensagem nova. Em erro, a espera dobra até 15 min, respeitando o `Retry-After` do GitHub.
+- **Ativação:** só depois de reiniciar a ponte (Ctrl+C e depois `node tools/bridge/bridge.mjs --run --channel`).

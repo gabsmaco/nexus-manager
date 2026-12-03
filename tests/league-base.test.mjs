@@ -20,6 +20,8 @@ const CBLOL=new Set(L.LEAGUES.CBLOL.seasons['2026'].teams);
 // 2. Tier 1 team: every opponent is a documented CBLOL participant; label and basis recorded.
 {const s=E.initial('paiN Gaming');assert.ok(s.season.teams.length>=2);assert.ok(s.season.teams.every(id=>CBLOL.has(id)),'only CBLOL teams');
  assert.ok(!s.season.teams.includes('Juventus Gaming White'));assert.deepEqual(J({...s.season.league,absent:undefined}),{name:'CBLOL',tier:1,basis:'2026',status:'NAO_VERIFICADO'});assert.ok(s.season.teams.length>=5,'enough documented teams: '+s.season.teams.length);
+ for(const g of ['CNB Legends','PaiN Legends','Ilha das Lendas','Sucata'])assert.ok(!CBLOL.has(g),'showmatch guest is not a participant: '+g);
+ assert.equal(L.tier1('Brazil').year,'2026','PENDENTE 2027 never used to build a season');assert.equal(L.pending('Brazil')[0].year,'2027');
  assert.equal(new Set(s.season.teams).size,s.season.teams.length,'no duplicated club');}
 // 3. Non-Tier-1 team (the reported squad): simulated access division, never with CBLOL teams; Academy not promoted.
 {const s=E.initial('Juventus Gaming White');assert.equal(s.season.league.tier,2);assert.equal(s.season.league.name,L.ACCESS);
@@ -27,7 +29,7 @@ const CBLOL=new Set(L.LEAGUES.CBLOL.seasons['2026'].teams);
  const a=E.initial('Vivo Keyd Stars Academy');assert.equal(a.season.league.tier,2,'Academy is not a Tier 1 participant');}
 // 4. Unknown region: previous behaviour kept (pick returns null).
 assert.equal(L.pick('Korea','T1',['A','B']),null);
-{const p=L.pick('Brazil','paiN Gaming',['FURIA'],['FURIA','LOUD','Juventus Gaming White']);assert.deepEqual(J(p.teams),['FURIA','LOUD'],'documented teams with partial rosters play; Tier 2 never');assert.ok(p.absent.includes('Sucata')&&!p.absent.includes('LOUD'),'absent participants reported, not replaced');}
+{const p=L.pick('Brazil','paiN Gaming',['FURIA'],['FURIA','LOUD','Juventus Gaming White']);assert.deepEqual(J(p.teams),['FURIA','LOUD'],'documented teams with partial rosters play; Tier 2 never');assert.ok(p.absent.includes('RED Canids')&&!p.absent.includes('LOUD'),'absent participants reported, not replaced');}
 // 5. Data validation: shipped data valid; duplicates and missing sources rejected.
 assert.deepEqual(J(L.validate()),[]);
 assert.ok(L.validate({X:{region:'R',tier:1,seasons:{'2026':{teams:['A','A'],source:{url:'https://x',published:'2026-01-01'}}}}}).some(e=>/repetida/.test(e)));

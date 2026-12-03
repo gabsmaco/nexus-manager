@@ -12,15 +12,13 @@ Só leitura: nada foi alterado. O tier de cada equipe vem do campo `league` dos 
 - Problemas em `league-base.js`: 0
 
 ## Conflitos com a participação documentada
-- {"team":"CNB Legends","league":"CBLOL","year":"2026","issue":"participante documentado ausente do catálogo"}
-- {"team":"Ilha das Lendas","league":"CBLOL","year":"2026","issue":"sem jogadores atuais no catálogo"}
-- {"team":"PaiN Legends","league":"CBLOL","year":"2026","issue":"participante documentado ausente do catálogo"}
-- {"team":"Sucata","league":"CBLOL","year":"2026","issue":"participante documentado ausente do catálogo"}
+- nenhum
 
 ## Equipes com jogadores de liga Tier 1 sem participação registrada na região
-- 9z Globant
-- Docta Esports Club
-- Golden Lions
+Com as inscrições coletadas (`event-data.js`, 22 páginas), sem inferir resultado:
+- 9z Globant: CBLOL/2027 Season/Promotion
+- Docta Esports Club: sem inscrição coletada
+- Golden Lions: CBLOL/2027 Season/Promotion
 
 ## Avisos (verificar na fonte; nenhum foi corrigido por inferência)
 ### Sem região (37)

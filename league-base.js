@@ -11,8 +11,15 @@
 (function(root){
  const LEAGUES={
   CBLOL:{region:'Brazil',tier:1,name:'CBLOL',seasons:{
-   '2026':{status:'NAO_VERIFICADO',teams:['CNB Legends','FURIA','Fluxo W7M','Ilha das Lendas','LOUD','Leviatan','LØS','PaiN Legends','RED Canids','Sucata','Vivo Keyd Stars','paiN Gaming'],
-    source:{name:'Leaguepedia, TournamentRosters (OverviewPage CBLOL/2026%), CC BY-SA 3.0',url:'https://lol.fandom.com/wiki/CBLOL/2026_Season',published:'2026-12-02'}}}}
+   // Regular splits only (event-data.js, collected 2026-12-03). The earlier list of 12 also had the guests of two
+   // showmatches (CNB Legends, PaiN Legends, Ilha das Lendas, Sucata): they were never CBLOL participants.
+   '2026':{status:'NAO_VERIFICADO',teams:['FURIA','Fluxo W7M','LOUD','Leviatan','LØS','RED Canids','Vivo Keyd Stars','paiN Gaming'],
+    source:{name:'Leaguepedia, TournamentRosters (CBLOL/2026 Season/Split 1 e Split 2), CC BY-SA 3.0',url:'https://lol.fandom.com/wiki/CBLOL/2026_Season/Split_2',published:'2026-12-03'}},
+   // Not official: rosters registered on Leaguepedia for the 2027 Cup and the promotion tournament participants, with
+   // no result. PENDENTE seasons are kept for display and never used to build a season.
+   '2027':{status:'PENDENTE',teams:['FURIA','Fluxo W7M','LOUD','Leviatan','LØS','RED Canids','Vivo Keyd Stars','paiN Gaming'],
+    promotion:['9z Globant','Estral Esports','Golden Lions','KaBuM! Ilha das Lendas','LØS'],
+    source:{name:'Leaguepedia, TournamentRosters (CBLOL/2027 Season/Cup e Promotion), CC BY-SA 3.0',url:'https://lol.fandom.com/wiki/CBLOL/2027_Season/Promotion',published:'2026-12-03'}}}}
  };
  const ACCESS='Divisão de acesso (simulada)';
  const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -22,10 +29,15 @@
     if(!isObj(s?.source)||!/^https:\/\//.test(s.source.url||'')||!/^\d{4}-\d{2}-\d{2}$/.test(s.source.published||''))out.push(`${k}/${y}: fonte com link e data obrigatória`)}}
   return out;
  }
- // Latest documented season of the region's Tier 1 league, or null.
+ // Latest documented (non-pending) season of the region's Tier 1 league, or null.
  function tier1(region,L=LEAGUES){
   const l=Object.values(L).find(x=>isObj(x)&&x.region===region&&x.tier===1);if(!l)return null;
-  const year=Object.keys(l.seasons).sort().pop();return year?{league:l.name,year,...l.seasons[year]}:null;
+  const year=Object.keys(l.seasons).filter(y=>l.seasons[y]?.status!=='PENDENTE').sort().pop();return year?{league:l.name,year,...l.seasons[year]}:null;
+ }
+ // Pending (unofficial) seasons of the region's Tier 1 league, for display only.
+ function pending(region,L=LEAGUES){
+  const l=Object.values(L).find(x=>isObj(x)&&x.region===region&&x.tier===1);if(!l)return [];
+  return Object.entries(l.seasons).filter(([,s])=>s?.status==='PENDENTE').map(([year,s])=>({league:l.name,year,...s}));
  }
  // candidates: same-region teams with a full roster; partial: same-region teams with at least one lineup player (both
  // sorted). A documented Tier 1 participant plays even with an off-season roster (empty slots use the engine's unnamed
@@ -35,5 +47,5 @@
   if(set.has(teamId)){const teams=t.teams.filter(id=>id!==teamId&&have.has(id)).slice(0,7);return {teams,league:t.league,tier:1,basis:t.year,status:t.status,source:t.source,absent:t.teams.filter(id=>id!==teamId&&!teams.includes(id))}}
   return {teams:candidates.filter(id=>id!==teamId&&!set.has(id)).slice(0,7),league:ACCESS,tier:2,basis:null,status:'SIMULADO',source:null,absent:[]};
  }
- root.NexusLeagues={LEAGUES,ACCESS,validate,tier1,pick};
+ root.NexusLeagues={LEAGUES,ACCESS,validate,tier1,pending,pick};
 })(typeof window!=='undefined'?window:globalThis);

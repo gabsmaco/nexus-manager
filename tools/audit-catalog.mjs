@@ -11,9 +11,11 @@ export const TIER1_LEAGUES=new Set(['Circuit Brazilian League of Legends','LoL C
 export function load(root=new URL('..',import.meta.url)){
  const ctx=vm.createContext({window:{}});const run=f=>vm.runInContext(readFileSync(new URL(f,root),'utf8'),ctx,{filename:f});
  run('real-base.js');for(let i=0;i<7;i++)run(`real-players-${i}.js`);run('league-base.js');
- return {R:ctx.window.NEXUS_REAL,L:ctx.window.NexusLeagues};
+ try{run('event-data.js')}catch{}
+ return {R:ctx.window.NEXUS_REAL,L:ctx.window.NexusLeagues,EV:ctx.window.NEXUS_EVENT_DATA||null};
 }
-export function audit({R,L}){
+export function audit({R,L,EV=null}){
+ const reg=id=>EV?Object.entries(EV.events).filter(([,e])=>e.teams.includes(id)).map(([p])=>p):[];
  const T=new Map(R.teams.map(t=>[t.id,t])),count=(a,k)=>a.reduce((o,x)=>(o[k(x)]=(o[k(x)]||0)+1,o),{});
  const dup=a=>Object.entries(count(a,x=>x)).filter(([,n])=>n>1).map(([k])=>k);
  const teams=R.teams.map(t=>{const ps=R.players.filter(p=>p.team===t.id),lg=Object.entries(count(ps.filter(p=>p.league),p=>p.league)).sort((a,b)=>b[1]-a[1]);
@@ -29,9 +31,10 @@ export function audit({R,L}){
  const listed=new Set(Object.values(L.LEAGUES).flatMap(l=>Object.values(l.seasons).flatMap(s=>s.teams)));
  const unlisted=teams.filter(t=>t.tier===1&&!listed.has(t.id)&&Object.values(L.LEAGUES).some(l=>l.region===t.region));
  return {
+  registrations:EV?{source:EV.source,events:Object.keys(EV.events).length,attempted:EV.attempted}:null,reg,
   totals:{teams:R.teams.length,players:R.players.length},
   errors:{duplicateTeamIds:dup(R.teams.map(t=>t.id)),duplicatePlayerIds:dup(R.players.map(p=>p.id)),missingTeams:[...new Set(R.players.filter(p=>p.team&&!T.has(p.team)).map(p=>p.team))],leagueData:[...L.validate()]},
-  warnings:{noRegion:teams.filter(t=>!t.region).map(t=>t.id),sharedShort:Object.entries(short).filter(([,a])=>a.length>1).map(([k,a])=>({short:k,teams:a})),empty:teams.filter(t=>!t.players).map(t=>t.id),conflicts,tier1NotListed:unlisted.map(t=>t.id)},
+  warnings:{noRegion:teams.filter(t=>!t.region).map(t=>t.id),sharedShort:Object.entries(short).filter(([,a])=>a.length>1).map(([k,a])=>({short:k,teams:a})),empty:teams.filter(t=>!t.players).map(t=>t.id),conflicts,tier1NotListed:unlisted.map(t=>({team:t.id,registrations:reg(t.id)}))},
   byTier:count(teams,t=>t.tier===null?'sem dado':'Tier '+t.tier),teams
  };
 }
@@ -54,7 +57,8 @@ Só leitura: nada foi alterado. O tier de cada equipe vem do campo \`league\` do
 ${L(a.warnings.conflicts)}
 
 ## Equipes com jogadores de liga Tier 1 sem participação registrada na região
-${L(a.warnings.tier1NotListed)}
+Com as inscrições coletadas (\`event-data.js\`, ${a.registrations?a.registrations.events+' páginas':'não coletadas'}), sem inferir resultado:
+${L(a.warnings.tier1NotListed.map(x=>x.team+': '+(x.registrations.length?x.registrations.join('; '):'sem inscrição coletada')))}
 
 ## Avisos (verificar na fonte; nenhum foi corrigido por inferência)
 ### Sem região (${a.warnings.noRegion.length})
@@ -70,6 +74,6 @@ ${L(a.warnings.empty)}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const a=audit(load()),i=process.argv.indexOf('--md');
  if(i>0)writeFileSync(process.argv[i+1]||'docs/data/CATALOG-AUDIT.md',md(a));
- console.log(JSON.stringify({totals:a.totals,errors:Object.fromEntries(Object.entries(a.errors).map(([k,v])=>[k,v.length])),conflicts:a.warnings.conflicts.length,noRegion:a.warnings.noRegion.length,tier1NotListed:a.warnings.tier1NotListed}));
+ console.log(JSON.stringify({totals:a.totals,errors:Object.fromEntries(Object.entries(a.errors).map(([k,v])=>[k,v.length])),conflicts:a.warnings.conflicts.length,noRegion:a.warnings.noRegion.length,tier1NotListed:a.warnings.tier1NotListed.map(x=>x.team)}));
  process.exit(Object.values(a.errors).some(v=>v.length)?1:0);
 }

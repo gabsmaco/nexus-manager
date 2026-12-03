@@ -1,5 +1,5 @@
 // CBLOL roster collector (CI only, manual dispatch): node tools/sync-rosters.mjs [--season 2027] [--write]
-// 1. Reads the teams of the reference tournament from Leaguepedia (TournamentRosters, OverviewPage LIKE "CBLOL/<ref>%"),
+// 1. Reads the teams of the reference tournament from Leaguepedia (TournamentRosters, OverviewPage LIKE "CBLOL/<ref>%"), Showmatch pages are excluded (their teams are guests, not participants).
 //    so the league composition is never guessed.
 // 2. Collects RosterChanges since --since for at most 5 teams per run (12 s between requests, no retry: if
 //    Leaguepedia asks to slow down the run stops and nothing is written).
@@ -33,7 +33,7 @@ const stamp=new Date().toISOString();
 let teams=data.meta.teams[season];
 if(!Array.isArray(teams)||!teams.length){
  const rows=await cargo('TournamentRosters','Team,OverviewPage',`OverviewPage LIKE ${quoted('CBLOL/'+ref+'%')}`,'Team');
- teams=[...new Set(rows.map(r=>String(r.Team||'').trim()).filter(Boolean))].sort();
+ teams=[...new Set(rows.filter(r=>!/showmatch/i.test(String(r.OverviewPage||''))).map(r=>String(r.Team||'').trim()).filter(Boolean))].sort();
  if(!teams.length)throw new Error('Nenhum time encontrado para CBLOL/'+ref+'; nada foi gravado.');
  data.meta.teams[season]=teams;
 }

@@ -164,8 +164,11 @@ async function toastText(){return (await page.textContent('#toast').catch(()=>''
 
 /* ---------- Features (pass/fail, timing, screenshot on failure) ---------- */
 let curFeature=null;
+// Between steps: if available RAM drops below the floor, pause and resume (up to 10 checks, 30 s apart); never kills.
+const memGuard=await import('../tools/mem-guard.mjs');
+async function memPause(){if(process.env.NEXUS_IGNORE_MEM||memGuard.memStatus().ok)return;const r=await memGuard.waitForMargin({readPaging:()=>null,log:(s,i)=>console.log(`  memória ${s.free} GB abaixo do piso ${s.min} GB; pausa (tentativa ${i})`)});if(!r.ok){console.error('Memória insuficiente durante a Live Demo; parada sem encerrar outros processos.');process.exit(3)}console.log('  memória recuperada; retomando')}
 async function feature(name,fn){
- await gate();if(reloadPending&&!inFeature)await applyReload();
+ await memPause();await gate();if(reloadPending&&!inFeature)await applyReload();
  inFeature=true;try{return await runFeature(name,fn)}finally{inFeature=false}
 }
 let inFeature=false;

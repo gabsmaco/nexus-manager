@@ -43,7 +43,7 @@ Não há `package.json` nem passo de instalação. Python não é necessário lo
 
 ## Memória da máquina de desenvolvimento (regra permanente, 2026-12-02)
 Windows com 12 GB de RAM física; a Live Demo já foi encerrada por pressão de memória. Vale para todos os ciclos e automações.
-- Antes de build, teste pesado, benchmark ou navegador: `node tools/mem-guard.mjs` (sai com 3 abaixo de 2,5 GB livres; ajuste com `NEXUS_MIN_FREE_GB`). A Live Demo já verifica sozinha e se recusa a abrir o navegador sem margem.
+- Antes de build, teste pesado, benchmark ou navegador: `node tools/mem-guard.mjs`. Ele sai com 3 abaixo de **1 GB de RAM física disponível** (piso autorizado pelo responsável em 2026-12-03, CHATGPT-REVIEW 7364548213; ajuste com `NEXUS_MIN_FREE_GB`) ou com paginação sustentada (`NEXUS_MAX_PAGES_IN`, padrão 300 páginas/s). 1 GB é piso, não meta: swap não substitui RAM. `--wait` pausa e retoma (até 10 verificações a cada 30 s). A Live Demo verifica antes de abrir o navegador e entre os passos, pausando sem encerrar nada.
 - Tudo em sequência: um processo Node/Playwright/Edge próprio por vez, sem Live Demo visível junto com headless, sem ciclos concorrentes.
 - Sem memória: adie a etapa pesada e registre no CHECKPOINT. Encerre apenas processos de teste próprios. Nunca feche programas do usuário, o Claude ou o acesso remoto; não reinicie o Windows nem mexa no pagefile.
 - Testes pequenos primeiro; benchmarks em lotes; históricos paginados e caches limitados. Não reduzir cobertura para contornar falta de memória.

@@ -30,6 +30,27 @@ if(Q){const dir=mkdtempSync(join(tmpdir(),'bridge-ch-')),db=Q.open(join(dir,'q.s
   assert.equal(apply(Q,db,parse(format({tipo:'pedido',id:'req0002',autor:'titular'},'@claude status')),t0),'enfileirado');
   assert.equal(Q.pending(db).find(i=>i.id==='req0002').to,'claude');
  }finally{db.close();rmSync(dir,{recursive:true,force:true})}}
+// channel sync with issue #2 (fake GitHub API, fictitious data): post once, redact numbers, trusted authors only,
+// priority window, answer without ack, idempotent replay
+if(Q){const S=await import('../tools/bridge/channel-sync.mjs'),dir=mkdtempSync(join(tmpdir(),'bridge-sync-')),db=Q.open(join(dir,'q.sqlite'));
+ try{const t0=Date.parse('2026-12-03T12:00:00Z');let comments=[],posts=[];const api={list:async()=>comments,post:async b=>{posts.push(b);comments.push({body:b,author_association:'OWNER'})}};
+  assert.equal(S.redact('ligue +55 (00) 90000-0000 ou 5500900000000; placar 3-1, ano 2026'),'ligue [número removido] ou [número removido]; placar 3-1, ano 2026');
+  Q.enqueue(db,{id:'MSG00001',text:'meu número é +55 00 90000-0000, status?',at:new Date(t0).toISOString()});
+  Q.enqueue(db,{id:'MSG00002',text:'@claude rode os testes',at:new Date(t0).toISOString(),to:'claude'});
+  let r=await S.sync({Q,db,api,now:t0+1000});assert.equal(r.postados,2);assert.ok(posts.every(b=>!/\d{8,}|90000-0000/.test(b)),'no phone number reaches GitHub');
+  r=await S.sync({Q,db,api,now:t0+2000});assert.equal(r.postados,0,'posted once');
+  comments.push({body:'[DOM-BRIDGE v1] tipo=resposta id=res00001 autor=chatgpt ref=MSG00001 lease=-\nok',author_association:'NONE'});
+  r=await S.sync({Q,db,api,now:t0+3000});assert.deepEqual(r.aplicados,{},'untrusted author ignored');
+  comments.push({body:'[DOM-BRIDGE v1] tipo=resposta id=res00002 autor=claude ref=MSG00001 lease=-\ncedo demais',author_association:'OWNER'});
+  r=await S.sync({Q,db,api,now:t0+4000});assert.deepEqual(r.aplicados,{'fora da janela':1},'Claude waits 65 min unless addressed');
+  comments.push({body:'[DOM-BRIDGE v1] tipo=resposta id=res00003 autor=chatgpt ref=MSG00001 lease=-\nStatus: ciclo 61 ok.',author_association:'OWNER'},
+   {body:'[DOM-BRIDGE v1] tipo=resposta id=res00004 autor=claude ref=MSG00002 lease=-\nTestes: 35/35.',author_association:'OWNER'});
+  r=await S.sync({Q,db,api,now:t0+5000});assert.equal(r.aplicados.respondido,2,'answers without ack claim the item');
+  const ob=Q.outbox(db);assert.deepEqual(ob.map(o=>o.agent).sort(),['chatgpt','claude']);
+  r=await S.sync({Q,db,api,now:t0+6000});assert.equal(r.aplicados.respondido||0,0,'replaying the channel changes nothing');assert.equal(Q.outbox(db).length,2);
+  for(const o of ob)Q.delivered(db,o.id,'S-'+o.id);assert.equal(Q.outbox(db).length,0);
+  const dry=await S.sync({Q,db,api:{list:async()=>comments,post:async()=>{throw new Error('dry must not post')}},dry:true,now:t0});assert.equal(typeof dry.postados,'number');
+ }finally{db.close();rmSync(dir,{recursive:true,force:true})}}
 // DPAPI store (Windows only): ciphertext does not contain the number, round-trips, plain file migrated and removed
 if(process.platform==='win32'){const S=await import('../tools/bridge/secret.mjs'),dir=mkdtempSync(join(tmpdir(),'bridge-s-')),f=join(dir,'o.dpapi'),FAKE='+5500000000000';
  try{assert.equal(S.loadOwner(f),null);S.saveOwner(f,'+55 (00) 00000-0000');const raw=readFileSync(f,'utf8');

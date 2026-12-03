@@ -1,4 +1,4 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 876323b)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit e5b0404)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
@@ -102,7 +102,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 ## Ferramentas
 - `tools/audit-catalog.mjs` (8 KB): Catalogue audit (CHATGPT-REVIEW 7362840088, P1 step 2). Offline, read-only: never changes data.
   - símbolos: `TIER1_LEAGUES`, `audit`, `load`, `staffAudit`
-- `tools/bridge/bridge.mjs` (12 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
+- `tools/bridge/bridge.mjs` (13 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
   - símbolos: `owner`
 - `tools/bridge/core.mjs` (7 KB): WhatsApp pilot: defensive core (CHATGPT-REVIEW 7365659811). Pure functions, no network, no I/O.
   - símbolos: `BOT_TAG`, `LIMITS`, `assignable`, `classify`, `diagEntry`, `isolationArgs`, `mask`, `normalizeE164`, `rateLimiter`, `reply`, `sameAccount`, `textOf`, `urls`, `validate`
@@ -149,7 +149,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 - `tests/bench/persist.mjs` (2 KB): Manual benchmark for the persistence plan (not in the regression loop).
   - símbolos: `NEXUS_DATA`
 - `tests/bench/ui-perf.mjs` (6 KB): UI performance benchmark (manual): node tests/bench/ui-perf.mjs [runs=3] [page=home] [label]
-- `tests/bridge-channel.test.mjs` (6 KB): DOM Bridge: channel protocol (issue #2) with a simulated end-to-end flow, DPAPI owner store and process isolation.
+- `tests/bridge-channel.test.mjs` (8 KB): DOM Bridge: channel protocol (issue #2) with a simulated end-to-end flow, DPAPI owner store and process isolation.
 - `tests/bridge.test.mjs` (7 KB): WhatsApp pilot defensive core and queue, with simulated malicious messages. No network, no WhatsApp, no real number.
 - `tests/browser/smoke.mjs` (3 KB): Browser smoke test (optional, not in CI yet). Usage:
 - `tests/catalog-audit.test.mjs` (2 KB): Catalogue audit invariants (P1 step 2): zero integrity errors in the shipped catalogue, tier derived from documented

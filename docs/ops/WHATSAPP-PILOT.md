@@ -20,8 +20,16 @@
 - **Administrador:** `--run` **recusa terminal de administrador**.
 - **Aviso experimental:** o aviso do `--allow-net` foi silenciado. O isolamento continua igual.
 
+**Canal privado (issue #2), ciclo 62:** com `--run --channel`, o processo pai sincroniza a fila com a issue #2 a cada 2 min.
+- **Envio:** posta cada pedido novo como `[DOM-BRIDGE v1] tipo=pedido`, com qualquer sequência parecida com telefone trocada por `[número removido]`.
+- **Respostas:** lê `ack` e `resposta` só de autores OWNER, MEMBER ou COLLABORATOR, e a ponte as entrega no seu chat.
+- **Prioridade:** o ChatGPT responde primeiro; o Claude só depois de 65 min ou com `@claude`. Uma resposta sem `ack` prévio assume o pedido.
+- **Credencial:** o token vem do `git credential fill` a cada passada e fica só na memória.
+- **Limite:** o ChatGPT e o Claude escrevem pela mesma conta do GitHub, então o campo `autor=` é declarado, não autenticado.
+- **Avulso:** `GH_TOKEN=… node tools/bridge/channel-sync.mjs --dry` mostra o que seria feito, sem postar.
+
 **Próximo teste (titular), num terminal comum, sem "Executar como administrador":**
-1. `node tools/bridge/bridge.mjs --run`.
+1. `node tools/bridge/bridge.mjs --run --channel`.
 2. Se aparecer o QR, escaneie e envie `@claude teste do piloto`.
 3. Se não aparecer, pare com Ctrl+C e cole no PR só a saída de `node tools/bridge/bridge.mjs --status`, que é sanitizada.
 

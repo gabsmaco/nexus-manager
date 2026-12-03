@@ -55,7 +55,13 @@ else if(cmd==='--run'){
  rmSync(C+'bridge-diag.json',{force:true});mkdirSync(AUTH,{recursive:true});for(const p of [AUTH,C+'bridge.sqlite'])restrictToUser(p);
  const R=ROOT.replace(/[\\/]$/,'');
  const child=spawn(process.execPath,['--disable-warning=ExperimentalWarning',...isolationArgs(R),fileURLToPath(import.meta.url),'--run-child'],{stdio:['pipe','inherit','inherit']});
- child.stdin.end(me+'\n');child.on('exit',c=>process.exit(c??0));
+ child.stdin.end(me+'\n');let syncTimer=null;child.on('exit',c=>{clearInterval(syncTimer);process.exit(c??0)});
+ // --channel: the (non-isolated) parent syncs the queue with issue #2 every 2 minutes. The token is read from
+ // `git credential fill` on each pass and kept in memory only; failures are logged as a short status, never the token.
+ if(arg.includes('--channel')){const S=await import('./channel-sync.mjs');
+  const pass=async()=>{try{const out=execFileSync('git',['credential','fill'],{input:'protocol=https\nhost=github.com\n\n',encoding:'utf8',windowsHide:true,stdio:['pipe','pipe','ignore']});
+   const token=(out.match(/^password=(.+)$/m)||[])[1];if(!token)return log('canal: sem credencial do GitHub');const r=await S.sync({Q,db,api:S.githubApi(token)});if(r.postados||Object.keys(r.aplicados).length)log('canal:',JSON.stringify(r))}catch(e){log('canal: falha',String(e.message).slice(0,40))}};
+  setTimeout(pass,15000);syncTimer=setInterval(pass,120000)}
 }
 else if(cmd==='--run-child'){
  if(typeof process.permission?.has!=='function'||process.permission.has('child')){console.error('Recusado: --run-child só roda isolado (use --run).');process.exit(3)}
@@ -98,4 +104,4 @@ else if(cmd==='--run-child'){
   for(const o of Q.outbox(db)){try{const r=await sock.sendMessage(selfJid||(me.slice(1)+'@s.whatsapp.net'),{text:reply(o.agent,o.answer)});Q.delivered(db,o.id,r?.key?.id||('x'+Date.now()));log('entregue',o.id)}catch{Q.failedTry(db,o.id)}}
   Q.prune(db)},5000);
 }
-else if(!['--status','--list','--reply','--kill','--unkill','--revoke','--selftest','--set-owner'].includes(cmd)){console.log('Uso: node tools/bridge/bridge.mjs --set-owner | --migrate-owner | --forget-owner | --selftest | --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run');process.exit(2)}
+else if(!['--status','--list','--reply','--kill','--unkill','--revoke','--selftest','--set-owner'].includes(cmd)){console.log('Uso: node tools/bridge/bridge.mjs --set-owner | --migrate-owner | --forget-owner | --selftest | --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run [--channel]');process.exit(2)}

@@ -20,10 +20,11 @@
    "deps": [
     "wpp-diagnostico"
    ],
-   "state": "pendente",
+   "state": "feito",
    "risk": "médio",
    "accept": "teste simulado com comentários fictícios; sem telefone/QR/sessão no GitHub; autoria e lease verificados",
-   "rollback": "reverter; a ponte continua com --reply local"
+   "rollback": "reverter; a ponte continua com --reply local",
+   "changedAt": "2026-12-03T04:11:07.405Z"
   },
   {
    "id": "turbo-fila",

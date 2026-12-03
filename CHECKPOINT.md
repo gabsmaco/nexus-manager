@@ -5,7 +5,7 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
 - HEAD real: conferir com `git rev-parse HEAD` (o ciclo 39 termina no commit de documentação); árvore limpa.
 - **Monitor e ponte** (950b915):
   - DOM Development Monitor local, somente leitura (`node tools/monitor/server.mjs`, `docs/ops/MONITOR.md`); o acesso pelo iPhone via Tailscale aguarda aprovação;
-  - ponte WhatsApp só auditada e planejada (`docs/ops/WHATSAPP-BRIDGE-PLAN.md`); aguarda a escolha A/B/C do titular. Nada foi pareado.
+  - ponte WhatsApp, opção A autorizada (7365659811): núcleo defensivo, fila e CLI em 5c5d31f (`docs/ops/WHATSAPP-PILOT.md`). Aguarda o titular parear; a issue privada para o canal do ChatGPT ainda não está autorizada. Nada foi pareado.
 - **Ambiente de desenvolvimento** (a391a69, f28b39a):
   - mem-guard com piso de 1 GB disponível (autorizado), paginação sustentada e `--wait`; a Live Demo pausa entre passos;
   - `tools/regress.mjs --cached`: reaproveita só se nenhum código ou dado mudou; frio 134 s;

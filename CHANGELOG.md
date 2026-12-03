@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Alterado
+- **Desenvolvimento:** piloto local da ponte WhatsApp (não oficial, autorizado pelo titular) com allowlist, validação, limite, kill switch e fila durável; ainda não pareado.
 - **Desenvolvimento:** monitor local somente leitura do ciclo (fora do jogo) e plano da ponte WhatsApp para aprovação.
 - **Academy:** clubes com Academy de vínculo documentado (T1, Nongshim RedForce, MVK Esports) veem os jogadores dela no Elenco e podem chamá-los ao principal ou devolvê-los.
 - **Academy e equipes extintas:** vínculos de Academy só por organização documentada na Leaguepedia; equipes extintas ficam fora da divisão de acesso.

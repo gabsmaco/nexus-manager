@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Alterado
+- **Desenvolvimento:** fila priorizada de entregas, histórico da regressão e relatório de ciclos (DOM Turbo).
 - **Desenvolvimento:** ponte WhatsApp com número cifrado (DPAPI), execução isolada e protocolo do canal privado; pareamento segue bloqueado.
 - **Desenvolvimento:** piloto local da ponte WhatsApp (não oficial, autorizado pelo titular) com allowlist, validação, limite, kill switch e fila durável; ainda não pareado.
 - **Desenvolvimento:** monitor local somente leitura do ciclo (fora do jogo) e plano da ponte WhatsApp para aprovação.

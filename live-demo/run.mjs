@@ -309,11 +309,22 @@ async function transferTalks(){
  await feature('Academy: chamar e devolver (vínculo documentado, clube T1 temporário)',async()=>{
   // The test save's club has no documented Academy: switch to a temporary T1 career, then restore the save untouched.
   await page.evaluate(()=>{window.__acBak=JSON.stringify(s);s=E.initial('T1');s.money=5e6;page='roster';render()});
-  let ok=await page.locator('.ac .ac-p').count()>0&&/vínculo documentado/.test(await page.locator('.ac-h small').textContent());
+  let ok=await page.locator('.ac:not(.pn) .ac-p').count()>0&&/vínculo documentado/.test(await page.locator('.ac:not(.pn) .ac-h small').textContent());
   const id=ok?await page.locator('.ac [data-a="acup"]').first().getAttribute('data-id'):null;
   if(ok){await click('.ac [data-a="acup"]');ok=await game(()=>s.roster.length)>0&&await page.evaluate(i=>s.roster.includes(i)&&s.academy.history[0].dir==='up',id)}
   if(ok){await click('.ac [data-a="acdown"]');ok=await page.evaluate(i=>!s.roster.includes(i)&&s.academy.history[0].dir==='down',id)}
   await page.evaluate(()=>{s=JSON.parse(window.__acBak);delete window.__acBak;save();page='home';render()});
+  return ok;
+ });
+ await feature('Peneiras: abrir, partida-teste, shortlist, convite e encerrar (talentos fictícios)',async()=>{
+  // Runs on a copy of the test save and restores it, so the demo save keeps no trial state.
+  await page.evaluate(()=>{window.__pnBak=JSON.stringify(s);s.money=Math.max(s.money,1e6);s.trials=null;page='roster';render()});
+  let ok=/talentos fictícios/.test(await page.locator('.pn .ac-h small').textContent());
+  if(ok){await click('.pn [data-a="pnopen"]');ok=await page.locator('.pn .pn-c').count()>=4}
+  if(ok){await click('.pn [data-a="pnmatch"]');ok=await game(()=>s.trials.campaign.matches)===1}
+  if(ok){await click('.pn [data-a="pnshort"]');await click('.pn [data-a="pninvite"]');ok=await game(()=>s.trials.prospects.length)===1&&await page.locator('.pn-base .ac-p').count()===1}
+  if(ok){await click('.pn [data-a="pnclose"]');ok=await game(()=>s.trials.campaign===null&&s.trials.history.length===1)}
+  await page.evaluate(()=>{s=JSON.parse(window.__pnBak);delete window.__pnBak;save();page='home';render()});
   return ok;
  });
  await feature('Mercado: negociação em fases (clube, atleta, registro)',async()=>{

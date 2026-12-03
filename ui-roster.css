@@ -47,3 +47,11 @@
 .ac-up{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.ac-up>small{color:#9fb0c8}.ac-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid #ffffff14;border-radius:4px}
 .ac-empty{margin:10px 0 0;color:#9fb0c8}
 @media (max-width:640px){.ac-p{grid-template-columns:56px 1fr auto}.ac-w{display:none}.ac-p .btn,.ac-p button{grid-column:1/-1}}
+/* Peneiras (ui-trials.js) */
+.pn-open{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.4rem 0}.pn-open label{display:flex;gap:.35rem;align-items:center;font-size:.8rem;opacity:.85}.pn-open small{opacity:.6}
+.pn-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin:.3rem 0 .5rem;font-size:.8rem;letter-spacing:.04em}
+.pn-c{display:grid;grid-template-columns:5.5rem minmax(6rem,1fr) 4.5rem 7.5rem 7rem minmax(9rem,auto);gap:.6rem;align-items:center;padding:.35rem .6rem;border-radius:8px}.pn-c:nth-child(odd){background:rgba(255,255,255,.025)}.pn-c.on{box-shadow:inset 3px 0 0 #c9a54a;background:rgba(201,165,74,.06)}.pn-c button{padding:.3rem .7rem;font-size:.78rem}.pn-act{display:flex;gap:.4rem;justify-content:flex-end;align-items:center}.pn-c .pn-o{justify-self:start}
+@media (max-width:700px){.pn-c{grid-template-columns:4.5rem 1fr auto;}.pn-c .pn-o{grid-column:2}}
+.pn-n small,.pn-p small{opacity:.55;font-size:.7em}.pn-p{color:#9fe0bd}
+.pn-o{font-size:.72rem;padding:.1rem .45rem;border-radius:999px;border:1px solid currentColor}.pn-ok{color:#5fd39a}.pn-mid{color:#d9b85a}.pn-no{color:#c77a7a}
+.pn-tag{font-size:.72rem;opacity:.7}.pn-note{display:block;opacity:.55;margin-top:.35rem}.pn-base{margin-top:.8rem}

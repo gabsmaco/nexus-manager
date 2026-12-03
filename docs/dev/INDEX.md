@@ -1,4 +1,4 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 13c4e5e)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 119d5b4)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
@@ -109,8 +109,12 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `LEASE_MS`, `answer`, `delivered`, `enqueue`, `failedTry`, `lease`, `open`, `outbox`, `pending`, `prune`, `reject`, `sentIds`
 - `tools/bridge/secret.mjs` (3 KB): Owner number at rest (CHATGPT-REVIEW 7366292989): Windows DPAPI, CurrentUser scope, through the built-in
   - símbolos: `loadOwner`, `migratePlain`, `restrictToUser`, `saveOwner`, `supported`
+- `tools/cycle-report.mjs` (4 KB): Light AWR/ASH-style cycle report (CHATGPT-REVIEW 7366044296), every 3 cycles:
+  - símbolos: `cycles`, `deliveries`, `render`, `tests`
 - `tools/dev-index.mjs` (3 KB): Development index (CHATGPT-REVIEW 7364582356): one concise map of files and public symbols, so an agent can resume
   - símbolos: `describe`
+- `tools/dev-queue.mjs` (3 KB): Persistent delivery queue (docs/dev/queue.json, CHATGPT-REVIEW 7366044296).
+  - símbolos: `next`, `setState`, `validate`
 - `tools/heartbeat.mjs` (1 KB): Heartbeat for the development cycle (CHATGPT-REVIEW 7365444248): writes .cache/heartbeat.json, read by the monitor.
   - símbolos: `STATES`, `beat`
 - `tools/mem-guard.mjs` (3 KB): Memory guard for the development machine (12 GB RAM; the Live Demo was once killed by memory pressure).
@@ -149,6 +153,7 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `NEXUS_DATA`
 - `tests/dev-tools.test.mjs` (2 KB): Development tools: the regression cache is invalidated by any code/data change and never reuses a failed run;
   - símbolos: `NexusThing`, `alpha`, `beta`
+- `tests/dev-turbo.test.mjs` (4 KB): DOM Turbo: delivery queue, cycle report and regression cache key (pure functions; no files touched).
 - `tests/draft-phase.test.mjs` (7 KB): Alternating tournament draft: order, legality, AI behaviour, lock into the match, saves, Fearless.
   - símbolos: `NEXUS_DATA`
 - `tests/draft.test.mjs` (1 KB)
@@ -189,4 +194,4 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
   - símbolos: `NEXUS_DATA`
 
 ## Live Demo
-- `live-demo/run.mjs` (42 KB): NEXUS Live Demo — a visible browser plays the game like a person would.
+- `live-demo/run.mjs` (43 KB): NEXUS Live Demo — a visible browser plays the game like a person would.

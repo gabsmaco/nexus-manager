@@ -18,10 +18,11 @@
    "title": "P1 peneiras de talentos (fictícios e rotulados)",
    "prio": 2,
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "médio",
    "accept": "migração idempotente, determinístico por rng, rótulo 'simulado' na UI, teste novo, passo na Live Demo",
-   "rollback": "reverter; a migração só adiciona campo opcional"
+   "rollback": "reverter; a migração só adiciona campo opcional",
+   "changedAt": "2026-12-03T03:58:49.145Z"
   },
   {
    "id": "arena-v5",

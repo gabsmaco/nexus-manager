@@ -20,25 +20,37 @@
 - **Administrador:** `--run` **recusa terminal de administrador**.
 - **Aviso experimental:** o aviso do `--allow-net` foi silenciado. O isolamento continua igual.
 
-**Canal privado (issue #2), ciclo 62:** com `--run --channel`, o processo pai sincroniza a fila com a issue #2 a cada 2 min.
-- **Envio:** posta cada pedido novo como `[DOM-BRIDGE v1] tipo=pedido`, com qualquer sequência parecida com telefone trocada por `[número removido]`.
-- **Respostas:** lê `ack` e `resposta` só de autores OWNER, MEMBER ou COLLABORATOR, e a ponte as entrega no seu chat.
-- **Prioridade:** o ChatGPT responde primeiro; o Claude só depois de 65 min ou com `@claude`. Uma resposta sem `ack` prévio assume o pedido.
-- **Credencial:** o token vem do `git credential fill` a cada passada e fica só na memória.
-- **Limite:** o ChatGPT e o Claude escrevem pela mesma conta do GitHub, então o campo `autor=` é declarado, não autenticado.
-- **Avulso:** `GH_TOKEN=… node tools/bridge/channel-sync.mjs --dry` mostra o que seria feito, sem postar.
+## Estado e gate de pareamento (ciclo 65): fonte única
+**Estado: pareamento BLOQUEADO pelo gate pré-pareamento (7367463740).** Não peço `--run` ao titular enquanto o gate não for liberado em auditoria. O titular não precisa executar nada agora.
 
-**Próximo teste (titular), num terminal comum, sem "Executar como administrador":**
-1. `node tools/bridge/bridge.mjs --run --channel`.
-2. Se aparecer o QR, escaneie e envie `@claude teste do piloto`.
-3. Se não aparecer, pare com Ctrl+C e cole no PR só a saída de `node tools/bridge/bridge.mjs --status`, que é sanitizada.
+| Item do gate | Situação |
+|---|---|
+| 1. Classificador sem códigos crus (7367182706) | feito: só códigos de listas fechadas; fase, código e ação do diagnóstico validados; teste com injeção |
+| 2. Identidade no canal (7367351594) | feito: só comentários do ID de usuário autenticado. O papel `autor=` é lógico, porque ChatGPT e Claude usam a mesma conta; nada no canal autoriza ação sensível |
+| 3. Dados mínimos | feito: pedidos com aparência de segredo ficam retidos no PC; números são removidos; o piloto é só para mensagens de teste. O texto postado fica guardado na issue privada do GitHub |
+| 4. Escopo da credencial | feito no código: o canal recusa a credencial ampla do Git (OAuth com `repo, workflow, gist, read:org`) e só usa um token **fine-grained** deste repositório (Issues), salvo com `--set-channel-token` (DPAPI). Sem esse token, o canal fica desligado e a ponte funciona sem ele |
+| 5. Documentação coerente | feito: esta seção substitui as instruções anteriores |
+| 6. Horário das mensagens | feito: horário ausente, inválido ou futuro é recusado, sem trocar pelo relógio local |
+| Liberação | **pendente:** auditoria do ChatGPT sobre este commit |
+
+**Condições do teste real consentido, quando o gate for liberado:**
+- terminal comum, sem administrador;
+- número já salvo com DPAPI;
+- Defender inalterado;
+- uma única mensagem de teste (`@claude teste do piloto`), sem segredos;
+- se falhar, só a saída sanitizada de `--status` vai para o PR.
+
+**Canal privado (issue #2):** `--run --channel` sincroniza a cada 2 min, só com o token estreito.
+- **Envio:** cada pedido é postado uma vez, com a janela de auditoria (minuto 30, horário da Bahia) e o prazo de prioridade do ChatGPT (65 min).
+- **Respostas:** cada comentário é aplicado no máximo uma vez; comentários editados são ignorados; uma resposta sem `ack` assume o pedido de forma atômica.
+- **Avulso:** `GH_TOKEN=… node tools/bridge/channel-sync.mjs --dry` mostra o plano sem postar.
 
 ## Roteiro curto para o titular (03/12)
 Estado em 2026-12-03:
 - dependências **já instaladas** pelo lockfile (`npm ci --ignore-scripts --omit=optional`), com `npm audit` mostrando 0 vulnerabilidades;
 - **nada foi executado nem pareado**.
 
-**Estado do pareamento: bloqueado.** O Defender está desligado e, por instrução do titular (7366201949), continua assim: nada foi ativado, desativado ou excluído. O autoteste do Baileys foi negado pelo sistema de permissões e não foi executado. Os passos abaixo valem quando o bloqueio for resolvido.
+**Estado:** veja "Estado e gate de pareamento" acima. Os passos abaixo valem só depois da liberação do gate. O Defender continua desligado e inalterado por instrução do titular.
 
 1. `node tools/bridge/bridge.mjs --set-owner`: digite o número; ele **não aparece na tela** e fica cifrado com DPAPI em `.cache\bridge-owner.dpapi`, com acesso só do seu usuário. Se você já criou `.cache\bridge.env`, use `--migrate-owner`.
 2. `node tools/bridge/bridge.mjs --selftest`: confere as versões e a API do Baileys, gera um QR de teste e testa a fila, **sem conectar**.

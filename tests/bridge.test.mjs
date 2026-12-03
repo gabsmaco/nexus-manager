@@ -18,7 +18,7 @@ assert.match(R(msg('oi'),{owner:null}),/titular/);
 assert.match(R(msg('oi',{fromMe:false,remoteJid:'5511999999999@s.whatsapp.net'})),/allowlist/,'third party refused');
 assert.match(R(msg('oi',{fromMe:true,remoteJid:'5511999999999@s.whatsapp.net'})),/allowlist/,'owner writing to someone else is not a command');
 assert.match(R(msg('oi',{remoteJid:'123@g.us'})),/grupo/);
-assert.match(R({key:{id:'IDmedia01',remoteJid:SELF,fromMe:true},message:{documentMessage:{fileName:'x.exe'}}}),/só texto/,'attachments refused');
+assert.match(R({key:{id:'IDmedia01',remoteJid:SELF,fromMe:true},message:{documentMessage:{fileName:'x.exe'}},messageTimestamp:1764730000}),/só texto/,'attachments refused');
 assert.match(R(msg('x'.repeat(LIMITS.maxChars+1))),/longa/);
 assert.match(R(msg('baixe https://evil.example/setup.exe agora')),/executável/);
 assert.match(R(msg('veja http://x.example/a.ps1?x=1')),/executável/);
@@ -61,4 +61,15 @@ if(Q){const dir=mkdtempSync(join(tmpdir(),'bridge-')),db=Q.open(join(dir,'q.sqli
  assert.equal(sameAccount('5500900000000','+5500900000000'),true);assert.equal(sameAccount('550000000000','+5500900000000'),true,'old JID without the 9');assert.equal(sameAccount('+5500900000000','550000000000'),true);
  assert.equal(sameAccount('550000000001','+5500900000000'),false);assert.equal(sameAccount('5500800000000','550000000000'),false,'only a leading 9 is dropped');assert.equal(sameAccount('1500900000000','150000000000'),false,'BR rule only');assert.equal(sameAccount('',OWNER),false);
  assert.equal(validate(msg('oi',{remoteJid:'550000000000@s.whatsapp.net'}),{owner:'+5500900000000'}).ok,true,'self-chat of an old BR JID accepted');}
+// classification never echoes arbitrary strings; diagnostics accept only allowlisted phases and shapes
+{const {classify,diagEntry}=await import('../tools/bridge/core.mjs');
+ for(const bad of ['CERT_FAKE\n+5500900000000','token ghp_abc123','ECONNRESET ','x'.repeat(500),'SELF_SIGNED_extra_data','‮405',{toString:()=>'ENOTFOUND'}])
+  {const c=classify(null,bad);assert.equal(c.code,'desconhecido',JSON.stringify(String(bad)).slice(0,30));assert.equal(c.kind,'desconhecido')}
+ for(const s of ['405\n','4050',405.5,'abc',-1,{valueOf:()=>405}])assert.equal(classify(s).code,'desconhecido',String(s));assert.equal(classify('405').kind,'versao-recusada');
+ const d=diagEntry('fase\ncom +5500900000000',{code:'livre\ntexto',kind:'Kind With Spaces',action:'rm -rf'},'not-a-date');
+ assert.equal(d.phase,'outra');assert.equal(d.code,'desconhecido');assert.equal(d.kind,'desconhecido');assert.equal(d.action,'desconhecido');assert.match(d.at,/Z$/);
+ assert.ok(!/\n|5500900000000|rm -rf/.test(JSON.stringify(d)),'nothing raw survives');assert.deepEqual(diagEntry('conectando',null,'2026-12-03T00:00:00Z'),{at:'2026-12-03T00:00:00Z',phase:'conectando',code:null,kind:null,action:null});}
+// timestamps: missing, garbage, too old or in the future are refused (no clock substitution)
+for(const ts of [undefined,0,'abc',123,1e12,Math.floor(Date.now()/1000)+3600,'17647x0000',1764730000.5])assert.match(R({...msg('oi'),messageTimestamp:ts}),/horário/,String(ts));
+assert.equal(validate({...msg('oi'),messageTimestamp:{toString:()=>'1764730000'}},{owner:OWNER}).ok,true,'Long-like timestamps accepted');
 console.log('bridge ok');

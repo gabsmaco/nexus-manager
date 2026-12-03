@@ -116,11 +116,11 @@
    "prio": 1,
    "deps": [],
    "state": "bloqueado",
-   "blockedBy": "titular: rodar --run num terminal SEM administrador com a correção do ciclo 61, escanear o QR e enviar 1 mensagem de teste; enviar ao PR só a saída sanitizada de --status",
+   "blockedBy": "auditoria do ChatGPT deve liberar o gate pré-pareamento (commit do ciclo 65); depois, teste consentido do titular em terminal sem administrador. Token fine-grained é opcional (só para o canal)",
    "risk": "alto",
    "accept": "autoteste executado com permissão; QR local; uma mensagem consentida",
    "rollback": "--kill e --revoke",
-   "changedAt": "2026-12-03T04:02:49.024Z"
+   "changedAt": "2026-12-03T04:33:00.777Z"
   },
   {
    "id": "monitor-iphone",
@@ -170,6 +170,64 @@
    "risk": "médio",
    "accept": "antes/depois por lote; regressão e Live Demo; acervo nunca versionado",
    "rollback": "reverter por lote"
+  },
+  {
+   "id": "pr-reviews-cursor",
+   "title": "Leitura de revisões do PR #1 com paginação completa (Link rel=next), dedup por ID e cursor persistente",
+   "prio": 1,
+   "deps": [],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "tools/pr-reviews.mjs lista as 8 revisões perdidas; teste de paginação",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T04:33:00.777Z"
+  },
+  {
+   "id": "wpp-gate",
+   "title": "Gate pré-pareamento (7367463740): classificador fechado, identidade por ID, token estreito, segredos retidos, horário estrito, docs coerentes",
+   "prio": 1,
+   "deps": [
+    "wpp-sessao"
+   ],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "testes offline; liberação depende de auditoria",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T04:33:00.777Z"
+  },
+  {
+   "id": "handoff",
+   "title": "Pacote de continuidade docs/handoff (7367434558): retomada, arquitetura, decisões, protocolo WPP, janela de auditoria, backup git bundle testado",
+   "prio": 2,
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "README de retomada; restauração de git bundle testada fora do repo; nada de .cache, credenciais, telefone ou conversas",
+   "rollback": "reverter"
+  },
+  {
+   "id": "gate-visual",
+   "title": "Gate visual permanente (7367335257): cobertura de ícones, fotos, escudos, campeões e cartas por módulo",
+   "prio": 3,
+   "deps": [
+    "responsividade"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "inventário e cobertura medidos; fallbacks dignos; sem retratos inventados",
+   "rollback": "reverter"
+  },
+  {
+   "id": "negocios",
+   "title": "Hipóteses de negócio e crescimento frugal (7367617875) documentadas no handoff/roadmap, sem publicar nem criar contas",
+   "prio": 5,
+   "deps": [
+    "handoff"
+   ],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "documento de hipóteses e métricas; nada publicado",
+   "rollback": "reverter"
   }
  ]
 }

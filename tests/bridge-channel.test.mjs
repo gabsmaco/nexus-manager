@@ -30,27 +30,49 @@ if(Q){const dir=mkdtempSync(join(tmpdir(),'bridge-ch-')),db=Q.open(join(dir,'q.s
   assert.equal(apply(Q,db,parse(format({tipo:'pedido',id:'req0002',autor:'titular'},'@claude status')),t0),'enfileirado');
   assert.equal(Q.pending(db).find(i=>i.id==='req0002').to,'claude');
  }finally{db.close();rmSync(dir,{recursive:true,force:true})}}
-// channel sync with issue #2 (fake GitHub API, fictitious data): post once, redact numbers, trusted authors only,
-// priority window, answer without ack, idempotent replay
+// channel sync with issue #2 (fake GitHub API, fictitious data): narrow credential only, allowed user id only, secrets
+// held locally, numbers redacted, edited comments ignored, each comment applied once, priority window, audit window
 if(Q){const S=await import('../tools/bridge/channel-sync.mjs'),dir=mkdtempSync(join(tmpdir(),'bridge-sync-')),db=Q.open(join(dir,'q.sqlite'));
- try{const t0=Date.parse('2026-12-03T12:00:00Z');let comments=[],posts=[];const api={list:async()=>comments,post:async b=>{posts.push(b);comments.push({body:b,author_association:'OWNER'})}};
+ try{const t0=Date.parse('2026-12-03T12:00:00Z'),ME=101,OTHER=202;let comments=[],posts=[],cid=1;
+  const C=(user,body,edited=false)=>({id:cid++,user:{id:user},author_association:'OWNER',created_at:'2026-12-03T12:00:00Z',updated_at:edited?'2026-12-03T12:09:00Z':'2026-12-03T12:00:00Z',body});
+  const api={whoami:async()=>({id:ME}),list:async()=>comments,post:async b=>{posts.push(b);comments.push(C(ME,b))}};
+  const run=(now,o={})=>S.sync({Q,db,api,kind:'fine-grained',now,...o});
   assert.equal(S.redact('ligue +55 (00) 90000-0000 ou 5500900000000; placar 3-1, ano 2026'),'ligue [número removido] ou [número removido]; placar 3-1, ano 2026');
+  for(const s of ['meu token ghp_ABCDEFGHIJKLMNOPQRSTUVWX12','github_pat_11ABCDEFG0123456789_abcdefghij','senha: hunter2','api key = sk-abcdefghijklmnopqrstu','AKIAABCDEFGHIJKLMNOP','-----BEGIN RSA PRIVATE KEY-----','e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'])assert.ok(S.looksSecret(s),s.slice(0,12));
+  for(const s of ['status do ciclo?','placar 3-1 no CBLOL','@claude rode os testes'])assert.ok(!S.looksSecret(s),s);
+  assert.equal(S.tokenKind('github_pat_x'),'fine-grained');assert.equal(S.tokenKind('gho_x'),'ampla');
+  await assert.rejects(S.sync({Q,db,api,kind:'ampla',now:t0}),/credencial ampla/,'a broad credential never posts or applies');
+  // audit window: hourly at :30 (Bahia = UTC-3, so :30 UTC); 65-minute priority from arrival
+  {const W=iso=>S.auditWindow(Date.parse(iso));let w=W('2026-12-03T10:29:00Z');assert.equal(w.nextAuditAt,'2026-12-03T10:30:00.000Z');assert.equal(w.marginMin,64);assert.equal(w.fits,true);
+   w=W('2026-12-03T10:30:00Z');assert.equal(w.nextAuditAt,'2026-12-03T11:30:00.000Z');assert.equal(w.marginMin,5);assert.equal(w.fits,false,'only 5 min of margin');
+   w=W('2026-12-03T10:31:00Z');assert.equal(w.marginMin,6);w=W('2026-12-03T10:59:00Z');assert.equal(w.nextAuditAt,'2026-12-03T11:30:00.000Z');assert.equal(w.marginMin,34);
+   w=W('2026-12-31T23:45:00Z');assert.equal(w.nextAuditAt,'2027-01-01T00:30:00.000Z','day and year roll over');assert.equal(w.deadlineAt,'2027-01-01T00:50:00.000Z');}
   Q.enqueue(db,{id:'MSG00001',text:'meu número é +55 00 90000-0000, status?',at:new Date(t0).toISOString()});
   Q.enqueue(db,{id:'MSG00002',text:'@claude rode os testes',at:new Date(t0).toISOString(),to:'claude'});
-  let r=await S.sync({Q,db,api,now:t0+1000});assert.equal(r.postados,2);assert.ok(posts.every(b=>!/\d{8,}|90000-0000/.test(b)),'no phone number reaches GitHub');
-  r=await S.sync({Q,db,api,now:t0+2000});assert.equal(r.postados,0,'posted once');
-  comments.push({body:'[DOM-BRIDGE v1] tipo=resposta id=res00001 autor=chatgpt ref=MSG00001 lease=-\nok',author_association:'NONE'});
-  r=await S.sync({Q,db,api,now:t0+3000});assert.deepEqual(r.aplicados,{},'untrusted author ignored');
-  comments.push({body:'[DOM-BRIDGE v1] tipo=resposta id=res00002 autor=claude ref=MSG00001 lease=-\ncedo demais',author_association:'OWNER'});
-  r=await S.sync({Q,db,api,now:t0+4000});assert.deepEqual(r.aplicados,{'fora da janela':1},'Claude waits 65 min unless addressed');
-  comments.push({body:'[DOM-BRIDGE v1] tipo=resposta id=res00003 autor=chatgpt ref=MSG00001 lease=-\nStatus: ciclo 61 ok.',author_association:'OWNER'},
-   {body:'[DOM-BRIDGE v1] tipo=resposta id=res00004 autor=claude ref=MSG00002 lease=-\nTestes: 35/35.',author_association:'OWNER'});
-  r=await S.sync({Q,db,api,now:t0+5000});assert.equal(r.aplicados.respondido,2,'answers without ack claim the item');
-  const ob=Q.outbox(db);assert.deepEqual(ob.map(o=>o.agent).sort(),['chatgpt','claude']);
-  r=await S.sync({Q,db,api,now:t0+6000});assert.equal(r.aplicados.respondido||0,0,'replaying the channel changes nothing');assert.equal(Q.outbox(db).length,2);
+  Q.enqueue(db,{id:'MSG00003',text:'senha: hunter2',at:new Date(t0).toISOString()});
+  let r=await run(t0+1000);assert.equal(r.postados,2);assert.equal(r.retidos,1,'secret-looking request held locally');
+  assert.ok(posts.every(b=>!/\d{8,}|90000-0000|hunter2/.test(b)),'no phone number or secret reaches GitHub');assert.match(posts[0],/janela: auditoria 09:30 \(Bahia\) · prioridade ChatGPT até 10:05/);
+  r=await run(t0+2000);assert.equal(r.postados,0,'posted once');
+  comments.push(C(OTHER,'[DOM-BRIDGE v1] tipo=resposta id=res00001 autor=chatgpt ref=MSG00001 lease=-\nok'));
+  r=await run(t0+3000);assert.deepEqual(r.aplicados,{},'a user id outside the allowed list is ignored, whatever its association');
+  comments.push(C(ME,'[DOM-BRIDGE v1] tipo=resposta id=res00002 autor=claude ref=MSG00001 lease=-\ncedo demais'));
+  r=await run(t0+4000);assert.deepEqual(r.aplicados,{'fora da janela':1},'Claude waits 65 min unless addressed');
+  comments.push(C(ME,'[DOM-BRIDGE v1] tipo=resposta id=res00005 autor=chatgpt ref=MSG00001 lease=-\neditado depois',true));
+  r=await run(t0+4500);assert.deepEqual(r.aplicados,{});assert.equal(r.editadosIgnorados,1,'edited comments are never applied');
+  comments.push(C(ME,'[DOM-BRIDGE v1] tipo=resposta id=res00003 autor=chatgpt ref=MSG00001 lease=-\nStatus: ok.'),C(ME,'[DOM-BRIDGE v1] tipo=resposta id=res00004 autor=claude ref=MSG00002 lease=-\nTestes: ok.'),
+   C(ME,'[DOM-BRIDGE v1] tipo=resposta id=res00006 autor=claude ref=MSG00001 lease=-\nconcorrente tardia'));
+  r=await run(t0+5000);assert.equal(r.aplicados.respondido,2,'answers without ack claim the item atomically');assert.ok(!r.aplicados['respondido']||r.aplicados.respondido===2);
+  const ob=Q.outbox(db);assert.deepEqual(ob.map(o=>o.agent).sort(),['chatgpt','claude']);assert.equal(ob.find(o=>o.id==='MSG00001').answer,'Status: ok.','the late concurrent answer does not replace the first');
+  r=await run(t0+6000);assert.deepEqual(r.aplicados,{},'every comment is applied at most once (restart-safe)');
   for(const o of ob)Q.delivered(db,o.id,'S-'+o.id);assert.equal(Q.outbox(db).length,0);
-  const dry=await S.sync({Q,db,api:{list:async()=>comments,post:async()=>{throw new Error('dry must not post')}},dry:true,now:t0});assert.equal(typeof dry.postados,'number');
+  const dry=await S.sync({Q,db,api:{...api,post:async()=>{throw new Error('dry must not post')}},dry:true,kind:'ampla',now:t0});assert.equal(typeof dry.postados,'number','dry run allowed with any credential');
  }finally{db.close();rmSync(dir,{recursive:true,force:true})}}
+// DPAPI generic secret (fictitious token value): round-trip, nothing in clear, invalid values refused
+if(process.platform==='win32'){const S=await import('../tools/bridge/secret.mjs'),dir=mkdtempSync(join(tmpdir(),'bridge-t-')),f=join(dir,'c.dpapi'),FAKE='github_pat_TESTONLY0000000000000000';
+ try{assert.equal(S.loadSecret(f),null);S.saveSecret(f,FAKE);assert.ok(!readFileSync(f,'utf8').includes('TESTONLY'),'not in clear');assert.equal(S.loadSecret(f),FAKE);
+  assert.throws(()=>S.saveSecret(f,'curto'),/inválido/);assert.throws(()=>S.saveSecret(f,'com espaço no meio 0000000000'),/inválido/);
+  const ownerFile=join(dir,'o.dpapi');S.saveOwner(ownerFile,'+5500900000000');assert.equal(S.loadSecret(ownerFile),null,'separate DPAPI label: the owner file does not open as a channel secret');
+ }finally{rmSync(dir,{recursive:true,force:true})}}
 // DPAPI store (Windows only): ciphertext does not contain the number, round-trips, plain file migrated and removed
 if(process.platform==='win32'){const S=await import('../tools/bridge/secret.mjs'),dir=mkdtempSync(join(tmpdir(),'bridge-s-')),f=join(dir,'o.dpapi'),FAKE='+5500000000000';
  try{assert.equal(S.loadOwner(f),null);S.saveOwner(f,'+55 (00) 00000-0000');const raw=readFileSync(f,'utf8');

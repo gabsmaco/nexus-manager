@@ -1,4 +1,4 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit bc451f8)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit cc4dc11)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
@@ -102,19 +102,21 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 ## Ferramentas
 - `tools/audit-catalog.mjs` (8 KB): Catalogue audit (CHATGPT-REVIEW 7362840088, P1 step 2). Offline, read-only: never changes data.
   - símbolos: `TIER1_LEAGUES`, `audit`, `load`, `staffAudit`
-- `tools/bridge/bridge.mjs` (10 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
+- `tools/bridge/bridge.mjs` (11 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
   - símbolos: `owner`
-- `tools/bridge/channel-sync.mjs` (3 KB): Sync between the bridge queue and the private channel (issue #2, CHATGPT-REVIEW 7366223573, 7366722060).
-  - símbolos: `ISSUE`, `githubApi`, `plan`, `redact`, `sync`
-- `tools/bridge/core.mjs` (7 KB): WhatsApp pilot: defensive core (CHATGPT-REVIEW 7365659811). Pure functions, no network, no I/O.
-  - símbolos: `BOT_TAG`, `LIMITS`, `assignable`, `classify`, `diagEntry`, `isolationArgs`, `mask`, `normalizeE164`, `rateLimiter`, `reply`, `sameAccount`, `textOf`, `urls`, `validate`
+- `tools/bridge/channel-sync.mjs` (6 KB): Sync between the bridge queue and the private channel (issue #2). CHATGPT-REVIEW 7366223573, 7367351594, 7367369448,
+  - símbolos: `ISSUE`, `auditWindow`, `githubApi`, `looksSecret`, `plan`, `redact`, `sync`, `tokenKind`
+- `tools/bridge/core.mjs` (8 KB): WhatsApp pilot: defensive core (CHATGPT-REVIEW 7365659811). Pure functions, no network, no I/O.
+  - símbolos: `BOT_TAG`, `LIMITS`, `PHASES`, `assignable`, `classify`, `diagEntry`, `isolationArgs`, `mask`, `normalizeE164`, `rateLimiter`, `reply`, `sameAccount`, `textOf`, `urls`, `validate`
 - `tools/bridge/probe-isolation.mjs` (1 KB): Isolation probe (own code only, no third-party package): run with the bridge's isolationArgs, it reports what the
 - `tools/bridge/protocol.mjs` (2 KB): DOM Bridge channel protocol (issue #2, CHATGPT-REVIEW 7366223573). One header line per comment:
   - símbolos: `apply`, `format`, `parse`
 - `tools/bridge/queue.mjs` (3 KB): Durable, idempotent queue for the WhatsApp pilot (node:sqlite, built into Node; no dependency).
   - símbolos: `LEASE_MS`, `answer`, `delivered`, `enqueue`, `failedTry`, `lease`, `open`, `outbox`, `pending`, `prune`, `reject`, `sentIds`
-- `tools/bridge/secret.mjs` (3 KB): Owner number at rest (CHATGPT-REVIEW 7366292989): Windows DPAPI, CurrentUser scope, through the built-in
-  - símbolos: `loadOwner`, `migratePlain`, `restrictToUser`, `saveOwner`, `supported`
+- `tools/bridge/secret.mjs` (4 KB): Owner number at rest (CHATGPT-REVIEW 7366292989): Windows DPAPI, CurrentUser scope, through the built-in
+  - símbolos: `loadOwner`, `loadSecret`, `migratePlain`, `restrictToUser`, `saveOwner`, `saveSecret`, `supported`
+- `tools/bridge/session.mjs` (4 KB): WhatsApp session logic of the isolated bridge child, extracted so it can be tested with a fake Baileys socket
+  - símbolos: `createSession`
 - `tools/cycle-report.mjs` (4 KB): Light AWR/ASH-style cycle report (CHATGPT-REVIEW 7366044296), every 3 cycles:
   - símbolos: `cycles`, `deliveries`, `render`, `tests`
 - `tools/dev-index.mjs` (3 KB): Development index (CHATGPT-REVIEW 7364582356): one concise map of files and public symbols, so an agent can resume
@@ -151,8 +153,9 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 - `tests/bench/persist.mjs` (2 KB): Manual benchmark for the persistence plan (not in the regression loop).
   - símbolos: `NEXUS_DATA`
 - `tests/bench/ui-perf.mjs` (6 KB): UI performance benchmark (manual): node tests/bench/ui-perf.mjs [runs=3] [page=home] [label]
-- `tests/bridge-channel.test.mjs` (8 KB): DOM Bridge: channel protocol (issue #2) with a simulated end-to-end flow, DPAPI owner store and process isolation.
-- `tests/bridge.test.mjs` (7 KB): WhatsApp pilot defensive core and queue, with simulated malicious messages. No network, no WhatsApp, no real number.
+- `tests/bridge-channel.test.mjs` (12 KB): DOM Bridge: channel protocol (issue #2) with a simulated end-to-end flow, DPAPI owner store and process isolation.
+- `tests/bridge-session.test.mjs` (6 KB): Bridge session with a FAKE Baileys socket: the reconnect-without-QR case (405), restart after QR (515), bounded
+- `tests/bridge.test.mjs` (8 KB): WhatsApp pilot defensive core and queue, with simulated malicious messages. No network, no WhatsApp, no real number.
 - `tests/browser/smoke.mjs` (3 KB): Browser smoke test (optional, not in CI yet). Usage:
 - `tests/catalog-audit.test.mjs` (2 KB): Catalogue audit invariants (P1 step 2): zero integrity errors in the shipped catalogue, tier derived from documented
 - `tests/determinism.test.mjs` (6 KB): Determinism audit (CHATGPT-REVIEW P1, 2026-12-02 13:30): no game path may call Math.random; the same seed and

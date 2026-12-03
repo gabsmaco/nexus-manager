@@ -11,11 +11,11 @@ import {readFileSync,existsSync,writeFileSync,rmSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {normalizeE164,mask,validate,rateLimiter,assignable,reply,isolationArgs,classify,diagEntry,sameAccount} from './core.mjs';
 import * as Q from './queue.mjs';
-import {saveOwner,loadOwner,migratePlain,restrictToUser,supported} from './secret.mjs';
+import {saveOwner,loadOwner,migratePlain,restrictToUser,supported,saveSecret,loadSecret} from './secret.mjs';
 import {spawn,execFileSync} from 'node:child_process';
 const ROOT=fileURLToPath(new URL('../..',import.meta.url)),C=ROOT+'.cache/',AUTH=C+'bridge-auth',KILL=C+'bridge.kill';
 mkdirSync(C,{recursive:true});
-const SECRET=C+'bridge-owner.dpapi',PLAIN=C+'bridge.env';
+const SECRET=C+'bridge-owner.dpapi',PLAIN=C+'bridge.env',CHAN=C+'bridge-channel.dpapi';
 export function owner(){return loadOwner(SECRET)}
 const db=Q.open(C+'bridge.sqlite'),arg=process.argv.slice(2),cmd=arg[0],log=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
 if(cmd==='--status'){const c=db.prepare('SELECT state,COUNT(*) n FROM items GROUP BY state').all();const r=db.prepare('SELECT reason,COUNT(*) n FROM rejected GROUP BY reason').all();
@@ -43,6 +43,14 @@ if(cmd==='--set-owner'){if(!supported()){console.error('Só no Windows (DPAPI).'
  rl.question('Número do titular (formato internacional; não aparece na tela): ',v=>{rl.close();process.stdout.write('\n');try{saveOwner(SECRET,v);console.log('salvo com DPAPI (CurrentUser):',mask(owner()))}catch(e){console.error(e.message);process.exitCode=2}});
 }
 else if(cmd==='--migrate-owner'){console.log(migratePlain(PLAIN,SECRET));process.exit(0)}
+else if(cmd==='--set-channel-token'){if(!supported()){console.error('Só no Windows (DPAPI).');process.exit(2)}
+ const rl=(await import('node:readline')).createInterface({input:process.stdin,output:process.stdout,terminal:true});
+ rl._writeToOutput=s=>{if(/Token/.test(s))process.stdout.write(s)};// never echoed
+ rl.question('Token fine-grained do canal (só este repositório, Issues: leitura e escrita; não aparece na tela): ',v=>{rl.close();process.stdout.write('\n');
+  if(!String(v).trim().startsWith('github_pat_')){console.error('Recusado: use um token fine-grained (começa com github_pat_), limitado a este repositório.');process.exitCode=2;return}
+  try{saveSecret(CHAN,v);console.log('token do canal salvo com DPAPI (CurrentUser)')}catch(e){console.error(e.message);process.exitCode=2}});
+}
+else if(cmd==='--forget-channel-token'){rmSync(CHAN,{force:true});console.log('token do canal removido (revogue-o também no GitHub)');process.exit(0)}
 else if(cmd==='--forget-owner'){rmSync(SECRET,{force:true});console.log('número removido do cache (não é apagamento forense)');process.exit(0)}
 else if(cmd==='--run'){
  if(existsSync(KILL)){console.error('Kill switch ativo (.cache/bridge.kill).');process.exit(3)}
@@ -56,11 +64,11 @@ else if(cmd==='--run'){
  const R=ROOT.replace(/[\\/]$/,'');
  const child=spawn(process.execPath,['--disable-warning=ExperimentalWarning',...isolationArgs(R),fileURLToPath(import.meta.url),'--run-child'],{stdio:['pipe','inherit','inherit']});
  child.stdin.end(me+'\n');let syncTimer=null;child.on('exit',c=>{clearInterval(syncTimer);process.exit(c??0)});
- // --channel: the (non-isolated) parent syncs the queue with issue #2 every 2 minutes. The token is read from
- // `git credential fill` on each pass and kept in memory only; failures are logged as a short status, never the token.
+ // --channel: the (non-isolated) parent syncs the queue with issue #2 every 2 minutes, ONLY with the narrow token saved by
+ // --set-channel-token (DPAPI). The broad Git credential is never used for the channel. Failures log a short status only.
  if(arg.includes('--channel')){const S=await import('./channel-sync.mjs');
-  const pass=async()=>{try{const out=execFileSync('git',['credential','fill'],{input:'protocol=https\nhost=github.com\n\n',encoding:'utf8',windowsHide:true,stdio:['pipe','pipe','ignore']});
-   const token=(out.match(/^password=(.+)$/m)||[])[1];if(!token)return log('canal: sem credencial do GitHub');const r=await S.sync({Q,db,api:S.githubApi(token)});if(r.postados||Object.keys(r.aplicados).length)log('canal:',JSON.stringify(r))}catch(e){log('canal: falha',String(e.message).slice(0,40))}};
+  const pass=async()=>{try{const token=loadSecret(CHAN);if(!token)return log('canal: sem token estreito (use --set-channel-token); canal desligado');
+   const r=await S.sync({Q,db,api:S.githubApi(token),kind:S.tokenKind(token)});if(r.postados||r.retidos||Object.keys(r.aplicados).length)log('canal:',JSON.stringify(r))}catch(e){log('canal: falha',String(e.message).slice(0,60))}};
   setTimeout(pass,15000);syncTimer=setInterval(pass,120000)}
 }
 else if(cmd==='--run-child'){
@@ -83,4 +91,4 @@ else if(cmd==='--run-child'){
  await S.connect();
  tick=setInterval(async()=>{if(existsSync(KILL))return S.stop('kill switch');await S.deliver();Q.prune(db)},5000);
 }
-else if(!['--status','--list','--reply','--kill','--unkill','--revoke','--selftest','--set-owner'].includes(cmd)){console.log('Uso: node tools/bridge/bridge.mjs --set-owner | --migrate-owner | --forget-owner | --selftest | --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run [--channel]');process.exit(2)}
+else if(!['--status','--list','--reply','--kill','--unkill','--revoke','--selftest','--set-owner','--set-channel-token'].includes(cmd)){console.log('Uso: node tools/bridge/bridge.mjs --set-owner | --set-channel-token | --forget-channel-token | --migrate-owner | --forget-owner | --selftest | --status | --list | --reply <id> "<texto>" | --kill | --unkill | --revoke | --run [--channel]');process.exit(2)}

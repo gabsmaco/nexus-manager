@@ -28,3 +28,15 @@ export function migratePlain(plainFile,file){
  if(!m){rmSync(plainFile,{force:true});return 'arquivo antigo vazio removido'}
  saveOwner(file,m[1].trim());rmSync(plainFile,{force:true});return 'migrado (o arquivo antigo foi removido; não é apagamento forense)';
 }
+// Generic DPAPI secret (the channel's narrow GitHub token, CHATGPT-REVIEW 7367463740). Separate entropy label from the
+// owner number; travels through stdin/stdout only; the file gets a user-only ACL. Never printed.
+const P2=s=>s.replace(/'dom-bridge-owner'/g,"'dom-bridge-secret'");
+export function saveSecret(file,value){
+ if(!supported())throw new Error('DPAPI só no Windows');const v=String(value||'').trim();if(!/^[\x21-\x7e]{20,255}$/.test(v))throw new Error('valor inválido');
+ const blob=ps(P2(PROTECT),v);if(!blob||blob.includes(v.slice(4,16)))throw new Error('falha ao proteger');
+ writeFileSync(file+'.tmp',JSON.stringify({v:1,scheme:'dpapi-currentuser',blob}));renameSync(file+'.tmp',file);restrictToUser(file);return true;
+}
+export function loadSecret(file){
+ if(!supported()||!existsSync(file))return null;
+ try{const d=JSON.parse(readFileSync(file,'utf8'));if(d.v!==1||d.scheme!=='dpapi-currentuser'||typeof d.blob!=='string')return null;const v=ps(P2(UNPROTECT),d.blob);return /^[\x21-\x7e]{20,255}$/.test(v)?v:null}catch{return null}
+}

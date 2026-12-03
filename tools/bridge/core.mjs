@@ -27,7 +27,9 @@ export function validate(m,{owner,sentIds=new Set(),allow=()=>true,now=Date.now(
   const lidUser=jid.endsWith('@lid')?jid.split('@')[0].split(':')[0]:null;
   const self=key.fromMe===true&&((!lidUser&&sameAccount(jid.split('@')[0],owner))||sameAccount(String(key.remoteJidAlt||key.senderPn||'').split('@')[0],owner)||(!!lidUser&&!!selfLid&&lidUser===String(selfLid)));
   if(!self)return {ok:false,reason:'remetente fora da allowlist'};
-  const ts0=Number(m.messageTimestamp?.toString?.()??m.messageTimestamp)||0;if(since&&ts0&&ts0<since)return {ok:false,reason:'mensagem anterior à ponte'};
+  const ts0=Number(m.messageTimestamp?.toString?.()??m.messageTimestamp);
+  if(!Number.isInteger(ts0)||ts0<=1.5e9||ts0>Math.floor(now/1000)+300)return {ok:false,reason:'horário ausente ou inválido'};
+  if(since&&ts0<since)return {ok:false,reason:'mensagem anterior à ponte'};
   const t=textOf(m);if(t===null)return {ok:false,reason:'só texto é aceito (anexos e mídia recusados)'};
   if(t.startsWith(BOT_TAG))return {ok:false,reason:'resposta da própria ponte'};
   const clean=t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩]/g,'').trim();
@@ -35,7 +37,7 @@ export function validate(m,{owner,sentIds=new Set(),allow=()=>true,now=Date.now(
   if(clean.length>LIMITS.maxChars)return {ok:false,reason:'mensagem longa demais'};
   if(urls(clean).some(u=>RISKY.test(u)))return {ok:false,reason:'link para arquivo executável'};
   if(!allow(now))return {ok:false,reason:'limite de mensagens atingido'};
-  const ts=Number(m.messageTimestamp?.toString?.()??m.messageTimestamp)||Math.floor(now/1000);
+  const ts=ts0;
   return {ok:true,msg:{id:key.id,text:clean,at:new Date(ts*1000).toISOString(),to:/^\s*@claude\b/i.test(clean)?'claude':'any'}};
  }catch{return {ok:false,reason:'mensagem malformada'}}
 }
@@ -56,16 +58,22 @@ const CLOSE={401:['sessao-revogada','stop-wipe','sessão encerrada no celular'],
  405:['versao-recusada','stop','versão do cliente recusada pelo WhatsApp: atualize a versão web informada'],408:['rede-timeout','retry','tempo de conexão esgotado'],
  411:['multidevice','stop','incompatibilidade de multi-dispositivo'],428:['conexao-fechada','retry','conexão fechada pelo servidor'],440:['substituida','stop','outra sessão substituiu esta'],
  500:['sessao-invalida','stop','sessão local inválida: use --revoke e pareie de novo'],503:['servico-indisponivel','retry','serviço indisponível'],515:['reinicio','restart','reinício pedido pelo servidor (normal após escanear o QR)']};
+// Only codes from these allowlists ever leave classify(): an arbitrary error string is never echoed (7367182706).
+const NET=['ENOTFOUND','EAI_AGAIN','ECONNREFUSED','ECONNRESET','ETIMEDOUT','ENETUNREACH','EHOSTUNREACH'];
+const TLS=['CERT_HAS_EXPIRED','CERT_NOT_YET_VALID','DEPTH_ZERO_SELF_SIGNED_CERT','SELF_SIGNED_CERT_IN_CHAIN','UNABLE_TO_VERIFY_LEAF_SIGNATURE','UNABLE_TO_GET_ISSUER_CERT_LOCALLY','ERR_TLS_CERT_ALTNAME_INVALID','ERR_SSL_WRONG_VERSION_NUMBER','ERR_TLS_HANDSHAKE_TIMEOUT'];
 export function classify(statusCode,errCode=''){
- const e=String(errCode||'');
+ const e=typeof errCode==='string'?errCode:'',s=Number.isInteger(statusCode)?statusCode:(typeof statusCode==='string'&&/^\d{3}$/.test(statusCode)?Number(statusCode):null);
  if(e==='ERR_ACCESS_DENIED')return {code:e,kind:'permissao',action:'stop',hint:'o isolamento do Node negou um acesso: veja a fase no diagnóstico'};
- if(/^(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH)$/.test(e))return {code:e,kind:'rede',action:'retry',hint:'falha de rede ou DNS'};
- if(/CERT|SELF_SIGNED|UNABLE_TO_VERIFY|ERR_TLS|ERR_SSL/.test(e))return {code:e,kind:'tls',action:'stop',hint:'certificado TLS não verificado: a ponte não desliga a verificação'};
- const c=CLOSE[Number(statusCode)];if(c)return {code:Number(statusCode),kind:c[0],action:c[1],hint:c[2]};
- return {code:Number.isFinite(Number(statusCode))&&statusCode!=null?Number(statusCode):(e||'desconhecido'),kind:'desconhecido',action:'retry',hint:'motivo não classificado'};
+ if(NET.includes(e))return {code:e,kind:'rede',action:'retry',hint:'falha de rede ou DNS'};
+ if(TLS.includes(e))return {code:e,kind:'tls',action:'stop',hint:'certificado TLS não verificado: a ponte não desliga a verificação'};
+ const c=s!==null?CLOSE[s]:null;if(c)return {code:s,kind:c[0],action:c[1],hint:c[2]};
+ return {code:'desconhecido',kind:'desconhecido',action:'retry',hint:'motivo não classificado'};
 }
-// Bounded diagnostic log entry: phase + classification + time only.
-export const diagEntry=(phase,cls,at=new Date().toISOString())=>({at,phase:String(phase).slice(0,24),code:cls?.code??null,kind:cls?.kind??null,action:cls?.action??null});
+// Bounded diagnostic entry: an allowlisted phase + classification + time only.
+export const PHASES=['versao-web-atual','versao-embutida','versao-web','sessao-local','conectando','qr','identidade','conectado','desconexao','excecao'];
+export const diagEntry=(phase,cls,at=new Date().toISOString())=>({at:typeof at==='string'&&/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(at)?at:new Date().toISOString(),phase:PHASES.includes(phase)?phase:'outra',
+ code:cls?.code===undefined||cls?.code===null?null:(Number.isInteger(cls.code)||/^[A-Z_]{3,40}$|^desconhecido$|^divergente$|^ausente$/.test(String(cls.code))?cls.code:'desconhecido'),
+ kind:/^[a-z-]{2,24}$/.test(String(cls?.kind??''))?cls.kind:(cls?'desconhecido':null),action:['retry','restart','stop','stop-wipe'].includes(cls?.action)?cls.action:(cls?'desconhecido':null)});
 // Same WhatsApp account? Digits compared exactly, plus the Brazilian mobile 9th-digit rule: older BR accounts keep a
 // JID without the 9 (55 DD XXXXXXXX) while the number is dialled with it (55 DD 9XXXXXXXX). Anything else must match.
 export function sameAccount(a,b){

@@ -523,11 +523,12 @@ async function playMatch(){
    const st=await game(()=>window.__domArena);
    if(!st)return false;
    if(!shot&&st.t>st.duration*.45){shot=true;await page.screenshot({path:join(out,'shots','arena-'+String(report.matches).padStart(3,'0')+'.png')}).catch(()=>{})}
-   if(st.done){report.perf.arenaWatchMs=Date.now()-t0;if(!(st.shownKills===st.totalKills&&st.narration>0))return false;
+   if(st.done){report.perf.arenaWatchMs=Date.now()-t0;if(!(st.shownKills===st.totalKills&&st.narration>0)){console.log('  arena: abates mostrados '+st.shownKills+'/'+st.totalKills+', narração '+st.narration);return false}
     // V5 timeline: markers exist, all inside the bar, and a click on one jumps the replay to just before that moment
-    const mk=await page.$$eval('.da-tl .da-mk',b=>b.map(x=>({t:+x.dataset.id,l:parseFloat(x.style.left)})));if(!mk.length||mk.some(x=>!(x.l>=0&&x.l<=100)))return false;
-    const free=await page.evaluate(()=>[...document.querySelectorAll('.da-tl .da-mk')].filter(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b}).map(b=>+b.dataset.id));if(!free.length)return false;
-    const tgt=free[Math.floor(free.length/2)];await click('.da-tl .da-mk[data-id="'+tgt+'"]');const st2=await game(()=>({...window.__domArena}));await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});return Number.isFinite(tgt)&&st2.t===Math.max(0,tgt-4)&&st2.playing===false&&st2.done===false}// finished replay: paused exactly 4 s before the moment
+    const mk=await page.$$eval('.da-tl .da-mk',b=>b.map(x=>({t:+x.dataset.id,l:parseFloat(x.style.left)})));if(!mk.length||mk.some(x=>!(x.l>=0&&x.l<=100))){console.log('  arena: marcadores ausentes ou fora da barra ('+mk.length+')');return false}
+    await page.evaluate(()=>document.querySelector('.da-tl')?.scrollIntoView({block:'center'}));// elementFromPoint is null off-screen
+    const free=await page.evaluate(()=>[...document.querySelectorAll('.da-tl .da-mk')].filter(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b}).map(b=>+b.dataset.id));if(!free.length){console.log('  arena: nenhum marcador livre de '+mk.length);return false}
+    const tgt=free[Math.floor(free.length/2)];await click('.da-tl .da-mk[data-id="'+tgt+'"]');const st2=await game(()=>({...window.__domArena}));await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});const ok=Number.isFinite(tgt)&&st2.t===Math.max(0,tgt-4)&&st2.playing===false&&st2.done===false;if(!ok)console.log('  arena: salto esperado '+(tgt-4)+', obtido '+JSON.stringify({t:st2.t,playing:st2.playing,done:st2.done}));return ok}// finished replay: paused exactly 4 s before the moment
    const limit=st.duration/((st.speed||1)*20)*1000*2+20000; // twice the expected watch time
    if(Date.now()-t0>limit*(st.playing?1:3))throw Error('a partida visual não terminou a tempo: '+JSON.stringify(st));
    await sleep(400);

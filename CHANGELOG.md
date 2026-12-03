@@ -21,6 +21,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 - **Comissão técnica só com profissionais reais:** candidatos fictícios gerados foram removidos da carreira; vagas sem profissional real elegível ficam abertas; fictícios de saves antigos viram legado sem salário nem efeito e são removidos pelo usuário sem custo.
 
 ### Adicionado
+- **Peneiras:** abra peneiras com olheiros e vagas, faça partidas-teste, monte a shortlist e convide talentos fictícios para a base; o potencial é revelado aos poucos. Todas as avaliações são simuladas.
 - **Delegação pela comissão real:** com treinador contratado, o treino delegado segue limiares definidos pelo nível simulado dele, e a decisão diz quem decidiu.
 - **Promoção de jogador a treinador:** jogadores do elenco com 100+ jogos documentados podem virar treinador de desenvolvimento, sem rescisão.
 - **Propostas à comissão técnica real** (só na carreira, termos simulados): liberação fictícia ao clube para empregados, nenhuma proposta para situação desconhecida, contraproposta, renovação e interesse rival fictício.

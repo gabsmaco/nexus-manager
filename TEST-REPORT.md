@@ -35,6 +35,10 @@ Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o qu
 - 1366×768, 1920×1080 e 390×844: título DOM Esports Manager, 4 grupos, 10 itens, sem navegação duplicada, sem rolagem horizontal, 0 erros de página; tecla 2 abre Elenco, ? abre atalhos.
 
 ## Live Demo (`live-demo/run.mjs`)
+- 2026-12-03: peneiras (524b962).
+  - Regressão 35/35 (novo `trials.test`).
+  - Live Demo headless 29/29, 0 erros de página. O novo passo de peneiras roda numa cópia do save e o restaura. O 1º run deu 28/29: o seletor da Academy pegava a seção de peneiras; corrigido no mesmo commit.
+  - Captura: `docs/v5/peneiras-elenco.png`.
 - 2026-12-03: DOM Turbo (07b7903).
   - Regressão 34/34 (novo `dev-turbo.test`: fila, relatório e chave do cache); a reexecução com `--cached` foi um acerto de cache.
   - Sem mudança no jogo, então Live Demo não executada.

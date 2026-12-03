@@ -45,7 +45,7 @@ Legenda: **=** equivalente · **+** NEXUS superior · **−** NEXUS inferior · 
 | Negociação | Contraproposta, recusa, moral −10/−12, concorrência de clubes | Negociação simples | − |
 | Leilão de jogadores | 3 dias, vários lances | Não há | ✗ |
 | Empréstimos | Até fim do split/temporada, taxa, pedidos de IA | Não há | ✗ |
-| Base / time trainee | Peneira por split, jogadores gerados, renomear | Academy real só com vínculo documentado (Leaguepedia Teams): elenco no Elenco, chamar e devolver; peneiras ainda não | ◐ |
+| Base / time trainee | Peneira por split, jogadores gerados, renomear | Academy real só com vínculo documentado (Leaguepedia Teams): elenco no Elenco, chamar e devolver; peneiras com talentos fictícios rotulados (olheiros, vagas, partidas-teste, parecer, shortlist, convite, potencial revelado aos poucos); promoção ao elenco principal ainda não | ◐ |
 | Comissão técnica | Analista, auxiliar, estrategista, olheiros | Só profissionais reais (sem candidatos gerados); vagas com efeito no motor (treinador de desenvolvimento, preparador físico); base real CBLOL/Academy (107 pessoas, Leaguepedia, não verificada) com filtros, perfil e comparação. propostas, contrapropostas e renovação com termos simulados (só na carreira) | ◐ |
 | Scouting | Olheiro, relatório em N dias, potencial escondido | Potencial visível direto | ✗ |
 | Evolução por idade | Jovens +50%, veteranos 27+ caem, "enferrujando" | Treino aleatório de +1; sem idade | − |

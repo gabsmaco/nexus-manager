@@ -87,6 +87,18 @@
    "risk": "médio",
    "accept": "sem porta pública; HTTPS autenticado",
    "rollback": "desinstalar/remover nó"
+  },
+  {
+   "id": "peneiras-promocao",
+   "title": "Promover prospecto da peneira ao elenco principal (jogador fictício jogável)",
+   "prio": 4,
+   "deps": [
+    "peneiras"
+   ],
+   "state": "pendente",
+   "risk": "alto",
+   "accept": "jogador fictício entra no motor sem alterar IDs reais; rótulo fictício em todas as telas; migração; determinismo; Live Demo",
+   "rollback": "reverter; prospecto volta à base"
   }
  ]
 }

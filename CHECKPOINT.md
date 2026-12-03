@@ -5,7 +5,8 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
 - HEAD real: conferir com `git rev-parse HEAD` (o ciclo 39 termina no commit de documentação); árvore limpa.
 - **Monitor e ponte** (950b915):
   - DOM Development Monitor local, somente leitura (`node tools/monitor/server.mjs`, `docs/ops/MONITOR.md`); o acesso pelo iPhone via Tailscale aguarda aprovação;
-  - DOM Turbo (07b7903): fila `docs/dev/queue.json` (`node tools/dev-queue.mjs next`), histórico de testes e relatório a cada 3 ciclos. Próxima tarefa segura: peneiras.
+  - Peneiras (524b962): talentos fictícios rotulados no Elenco (olheiros, vagas, partidas-teste, parecer, shortlist, convite, base com potencial revelado aos poucos), migração `s.trials`. Promoção ao elenco principal é a próxima etapa (o motor só joga atletas do catálogo).
+  - DOM Turbo (07b7903): fila `docs/dev/queue.json` (`node tools/dev-queue.mjs next`), histórico de testes e relatório a cada 3 ciclos. 
   - ponte WhatsApp, opção A autorizada (7365659811): núcleo defensivo, fila e CLI em 5c5d31f (`docs/ops/WHATSAPP-PILOT.md`). Dependências instaladas (b7af535); número cifrado com DPAPI, `--run` isolado pelo Permission Model e protocolo do canal (1177f0c); issue privada #2 criada como autorizado. Pareamento BLOQUEADO: Defender desligado e mantido assim por instrução do titular; autoteste do Baileys negado pelo sistema de permissões e não executado. ChatGPT↔WhatsApp não funcional. Nada foi pareado.
 - **Ambiente de desenvolvimento** (a391a69, f28b39a):
   - mem-guard com piso de 1 GB disponível (autorizado), paginação sustentada e `--wait`; a Live Demo pausa entre passos;

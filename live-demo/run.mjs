@@ -471,6 +471,16 @@ async function resetCareer(){
   return t1==='LOUD'&&await page.evaluate(()=>s.team==='paiN Gaming'&&!document.querySelector('.nc-pick'));
  });
 }
+async function growthStory(){
+ // 7389284267: the Central highlight uses potential - intrinsic rating over the whole roster and shows the margin
+ await feature('Central: destaque de evolução coerente com o elenco inteiro',async()=>{
+  await nav('home');
+  const v=await page.evaluate(()=>{const room=s.roster.map(id=>E.player(s,id)).filter(Boolean).map(p=>p.potential-p.rating);const max=Math.max(...room);
+   const h=document.querySelector('.v4-story.feat h3')?.textContent||'';return {max,h}});
+  const ok=v.max>=3?v.h.includes('(+'+v.max+')'):v.h.includes('+'+v.max)&&/perto do teto/.test(v.h);
+  if(!ok)console.log('  destaque:',JSON.stringify(v));return ok;
+ });
+}
 async function shell(){
  await feature('Shell DOM: marca, menu agrupado e atalhos',async()=>{
   await nav('home');
@@ -653,7 +663,7 @@ async function playMatch(){
 }
 async function cycle(){
  ctl.cycle++;report.cycles++;
- if(ctl.cycle===1){await newCareer();await resetCareer()}
+ if(ctl.cycle===1){await newCareer();await resetCareer();await growthStory()}
  await feature('Abertura: telas principais',async()=>{
   for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;

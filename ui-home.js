@@ -72,9 +72,13 @@
   const head=!info?'Central':info.finished?['Temporada','encerrada']:info.phase==='playoffs'?['Noite de','playoffs']:played===0?['Dia de','estreia']:['Rodada',String(info.round)];
   const eyebrow=info?`${h(info.region||'Liga')} · ${info.phase==='playoffs'?'Playoffs':`Rodada ${info.round} de ${info.total}`} · MD1`:'';
   // Editorial column: a data story about the squad (simulated ratings, labelled) and real inbox items.
-  const lu=E.lineup(s).map(([r,p])=>({r,p}));const top=lu.slice().sort((a,b)=>(b.p.potential-b.p.overall)-(a.p.potential-a.p.overall))[0];
-  const story=top?`<article class="v4-story feat"><div class="v4-k"><span class="t1">Destaque · simulado</span><small>comissão técnica</small></div>
-    <h3>${h(top.p.name)} é a maior margem de evolução do elenco</h3><p>${ROLE[top.r]}: nota ${top.p.overall}, potencial ${top.p.potential}. Avaliações simuladas pelo jogo.</p></article>`:'';
+  // 7389284267: growth room = potential - intrinsic rating (not overall, which also discounts role proficiency),
+  // over the whole roster; the margin, ties and the reason are shown; a squad near its ceiling says so.
+  const room=s.roster.map(id=>E.player(s,id)).filter(p=>p&&Number.isFinite(p.potential)&&Number.isFinite(p.rating)).map(p=>({p,m:p.potential-p.rating})).sort((a,b)=>b.m-a.m||((a.p.age??99)-(b.p.age??99)));
+  const best=room[0],ties=best?room.filter(x=>x.m===best.m):[];
+  const story=best?`<article class="v4-story feat"><div class="v4-k"><span class="t1">Destaque · simulado</span><small>comissão técnica</small></div>
+    ${best.m>=3?`<h3>${h(best.p.name)} tem a maior margem de evolução do elenco (+${best.m})${ties.length>1?` · empatado com ${ties.slice(1,3).map(x=>h(x.p.name)).join(', ')}${ties.length>3?' e outros':''}`:''}</h3><p>${ROLE[best.p.role]||h(best.p.role)}: nota ${best.p.rating}, potencial ${best.p.potential}${best.p.age!=null?`, ${best.p.age} anos`:''}. A margem compara potencial e nota do próprio jogador (sem o ajuste de posição). Avaliações simuladas pelo jogo.</p>`
+     :`<h3>Elenco perto do teto: maior margem é +${best.m}</h3><p>Nenhum jogador tem margem de evolução de 3 pontos ou mais (${h(best.p.name)}: nota ${best.p.rating}, potencial ${best.p.potential}). Para crescer, procure jovens no Mercado ou na Academy. Avaliações simuladas pelo jogo.</p>`}</article>`:'';
   const news=mails.slice(0,2).map(m=>`<button class="v4-story" data-a="ibjump" data-id="${h(m.id)}"><div class="v4-k"><span class="t3">${h(m.from||'Mensagem')}</span><small>caixa de entrada</small></div><h3>${h(m.subject)}</h3></button>`).join('');
   const ticker=(mails.length?mails.map(m=>`<span><i>${h(m.from||'Mensagem')}</i>${h(m.subject)}</span>`):[`<span><i>Clube</i>Nada novo na caixa de entrada</span>`]).join('');
   const table=st.slice(0,8).map((x,i)=>`<li class="${x.id===s.team?'me':''}"><span>${i+1}</span>${lg(x.id)}<b>${h(team(x.id))}</b><em>${x.wins}</em><em>${x.losses}</em></li>`).join('');

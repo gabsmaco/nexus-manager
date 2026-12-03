@@ -109,9 +109,24 @@ console.log(`arena-model: ${games} partidas, ${checkedKills} verificações de p
  const ev=[{type:'text',t:1230,text:'Barão · Azul'},{type:'text',t:1700,text:'Barão · Vermelho'},{type:'text',t:1500,text:'Dragão Ancião · Vermelho'}];
  const sc=AM.scoreAt(snap,ev,1290);
  assert.equal(sc.gold.join(),'5000,4500');assert.equal(sc.lead,500);
- assert.equal(sc.towers.join(),'4,1','blue destroyed 4 red towers, red destroyed 1 blue tower');assert.equal(sc.inhibs.join(),'1,0');
+ assert.equal(sc.towers.join(),'4,1','blue destroyed 4 red towers, red destroyed 1 blue tower');assert.equal(sc.inhibsDown.join(),'1,0');assert.equal(sc.inhibs.join(),'0,0','no inhibitor line in the log yet');
  assert.equal(sc.drakes.join(),'2,4');assert.equal(sc.soul.join(),'false,true');
  assert.equal(sc.barons.join(),'1,0','future baron not counted yet');assert.equal(sc.elders.join(),'0,0');
  assert.equal(sc.baronLeft.join(),'150,0');assert.equal(sc.elderLeft.join(),'0,570');
  const z=AM.scoreAt(null,[],0);assert.equal(z.gold.join(),'0,0');assert.equal(z.lead,0);
  console.log('arena scoreboard ok')}
+
+// scoreAt boundaries (7386915317): buff timer before / exactly at / after expiry (engine minutes vs clock seconds), rewind
+// after a future objective, repeated seek without accumulation, unknown labels ignored, inhibitor history vs down now
+{const AM=ctx.window.NexusArenaModel||ctx.NexusArenaModel;const snap={buffs:[{baronUntil:24},{elderUntil:30}]};
+ assert.equal(AM.scoreAt(snap,[],23*60).baronLeft[0],60);assert.equal(AM.scoreAt(snap,[],24*60).baronLeft[0],0,'exactly at expiry');
+ assert.equal(AM.scoreAt(snap,[],24*60+1).baronLeft[0],0,'clamped after expiry');assert.equal(AM.scoreAt(snap,[],29*60+59.6).elderLeft[1],0,'rounds to 0 at the edge');
+ const ev=[{type:'text',t:600,text:'Inibidor mid · Azul'},{type:'text',t:900,text:'Inibidor restaurado · Vermelho mid'},{type:'text',t:1000,text:'Inibidor mid · Azul'},{type:'text',t:1200,text:'Barão · Vermelho'},
+  {type:'text',t:700,text:'Barão roubado · Azul?'},{type:'text',t:800,text:'Dragão · Roxo'},{type:'kill',side:0,t:650}];
+ const late=AM.scoreAt({},ev,1300),early=AM.scoreAt({},ev,700);
+ assert.equal(late.inhibs.join(),'2,0');assert.equal(late.barons.join(),'0,1');
+ assert.equal(early.inhibs.join(),'1,0','rewind: only lines up to t');assert.equal(early.barons.join(),'0,0','future baron hidden after rewind');
+ assert.equal(JSON.stringify(AM.scoreAt({},ev,1300)),JSON.stringify(late),'repeated seek: same answer, nothing accumulates');
+ assert.equal(AM.objectiveOf('Barão roubado · Azul?'),null);assert.equal(AM.objectiveOf('Dragão · Roxo'),null);assert.equal(AM.objectiveOf(undefined),null);
+ assert.equal(JSON.stringify(AM.objectiveOf('Inibidor restaurado · Vermelho mid')),JSON.stringify({kind:'inhibBack',name:'Inibidor restaurado',side:1}));
+ console.log('arena scoreboard boundaries ok')}

@@ -67,14 +67,17 @@
  // Broadcast timeline (V5 Arena pilot): markers come only from real engine events, kills from the feed with exact
  // seconds, structure falls from snapshot diffs and objectives from the engine's own log lines ("Dragão · Azul").
  // Kills of one side within 20 s merge into one marker (a fight), so the bar never turns into noise.
- const OBJ=[[/^Dragão Ancião · (Azul|Vermelho)/,'elder','Dragão Ancião'],[/^Dragão · (Azul|Vermelho)/,'dragon','Dragão'],[/^Barão · (Azul|Vermelho)/,'baron','Barão'],[/^Arauto · (Azul|Vermelho)/,'herald','Arauto']];
+ const OBJ=[[/^Dragão Ancião · (Azul|Vermelho)$/,'elder','Dragão Ancião'],[/^Dragão · (Azul|Vermelho)$/,'dragon','Dragão'],[/^Barão · (Azul|Vermelho)$/,'baron','Barão'],[/^Arauto · (Azul|Vermelho)$/,'herald','Arauto'],
+  [/^Inibidor (?:top|mid|bot) · (Azul|Vermelho)$/,'inhib','Inibidor'],[/^Inibidor restaurado · (Azul|Vermelho)\b/,'inhibBack','Inibidor restaurado']];
+ // engine.js: objective lines name the team that took it; "Inibidor restaurado · X" names the team whose inhibitor came back.
+ function objectiveOf(text){const t=String(text||'');for(const [re,kind,name] of OBJ){const m=re.exec(t);if(m)return {kind,name,side:m[1]==='Vermelho'?1:0}}return null}
  function timeline(events,falls,duration,{merge=20}={}){
   const out=[],D=Math.max(1,duration||1),pct=t=>Math.max(0,Math.min(100,Math.round(t/D*1000)/10));
   for(const e of events||[]){
    if(e.type==='kill'&&(e.side===0||e.side===1)){const last=out.findLast?.(x=>x.kind==='kill'&&x.side===e.side)||[...out].reverse().find(x=>x.kind==='kill'&&x.side===e.side);
     if(last&&e.t-last.end<=merge){last.n++;last.end=e.t;last.label=(e.side?'Vermelho':'Azul')+': '+last.n+' abates';continue}
     out.push({t:e.t,end:e.t,kind:'kill',side:e.side,n:1,label:(e.side?'Vermelho':'Azul')+': abate'});continue}
-   if(e.type==='text'){for(const [re,kind,name] of OBJ){const m=re.exec(String(e.text||''));if(m){const side=m[1]==='Vermelho'?1:0;out.push({t:e.t,kind,side,label:name+' · '+(side?'Vermelho':'Azul')});break}}}}
+   if(e.type==='text'){const o=objectiveOf(e.text);if(o&&['elder','dragon','baron','herald'].includes(o.kind))out.push({t:e.t,kind:o.kind,side:o.side,label:o.name+' · '+(o.side?'Vermelho':'Azul')})}}
   // a fall of side i is a structure LOST by side i, so the marker belongs to the other team
   for(const f of falls||[])out.push({t:f.t,kind:f.kind,side:1-f.side,label:(f.kind==='inhib'?'Inibidor':'Torre')+' '+({top:'do topo',mid:'do meio',bot:'do bot'}[f.z]||'')+' · '+(f.side?'Azul derruba':'Vermelho derruba')});
   const rows=[-1e9,-1e9,-1e9],gap=1.6;
@@ -85,12 +88,15 @@
  function scoreAt(snap,events,t){const S=[0,1],pos=snap?.positions||[[],[]],st=snap?.structures||[];
   const gold=S.map(i=>(pos[i]||[]).reduce((n,p)=>n+(p?.gold||0),0));
   const lost=(i,k)=>['top','mid','bot'].reduce((n,z)=>{const l=st[i]?.lanes?.[z];return n+(k==='t'?(l?.towers||[]).filter(h=>h<=0).length:(l&&l.inhibitor<=0?1:0))},0);
-  const count=re=>S.map(i=>(events||[]).filter(e=>e.type==='text'&&e.t<=t&&re.test(e.text||'')&&(/Vermelho/.test(e.text)?1:0)===i).length);
+  // engine log lines up to t only (no future data); seconds throughout; the function keeps no state, so any seek or
+  // repeated call gives the same answer
+  const n={elder:[0,0],baron:[0,0],inhib:[0,0]};for(const e of events||[]){if(e.type!=='text'||!(e.t<=t))continue;const o=objectiveOf(e.text);if(o&&n[o.kind])n[o.kind][o.side]++}
   const min=t/60,left=u=>u>min?Math.round((u-min)*60):0,b=snap?.buffs||[];
-  return {gold,lead:gold[0]-gold[1],towers:S.map(i=>lost(1-i,'t')),inhibs:S.map(i=>lost(1-i,'i')),drakes:S.map(i=>b[i]?.dragonStacks||0),soul:S.map(i=>!!b[i]?.soul),
-   barons:count(/^Barão · /),elders:count(/^Dragão Ancião · /),baronLeft:S.map(i=>left(b[i]?.baronUntil||0)),elderLeft:S.map(i=>left(b[i]?.elderUntil||0))}}
+  // inhibitors regenerate in the engine (5 min): inhibsDown = enemy inhibitors down right now (snapshot), inhibs = total taken
+  return {gold,lead:gold[0]-gold[1],towers:S.map(i=>lost(1-i,'t')),inhibsDown:S.map(i=>lost(1-i,'i')),inhibs:n.inhib,drakes:S.map(i=>b[i]?.dragonStacks||0),soul:S.map(i=>!!b[i]?.soul),
+   barons:n.baron,elders:n.elder,baronLeft:S.map(i=>left(b[i]?.baronUntil||0)),elderLeft:S.map(i=>left(b[i]?.elderUntil||0))}}
 
- const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn,itemKind,actionAt,timeline,scoreAt};
+ const api={ROLES,deaths,deadAt,kdaAt,killsAt,outcome,snapIndex,duration,legacyRespawn,itemKind,actionAt,timeline,scoreAt,objectiveOf};
  root.NexusArenaModel=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

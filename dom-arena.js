@@ -277,7 +277,7 @@
   const teamName=i=>h(T[M.teams[i]]?.name||(i?'Adversário':team(s.team)));
   const logoOf=i=>T[M.teams[i]]?.logo?`<img src="${h(T[M.teams[i]].logo)}" alt="">`:`<span class="da-crest">${h((T[M.teams[i]]?.name||'?').slice(0,2))}</span>`;
   const sec=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
-  const obj=i=>`<span class="da-o" title="Torres derrubadas">▲ ${sc.towers[i]}</span><span class="da-o" title="Inibidores derrubados">○ ${sc.inhibs[i]}</span><span class="da-o drake" title="Dragões (acúmulo)">${'●'.repeat(sc.drakes[i])||'—'}${sc.soul[i]?' <b>ALMA</b>':''}</span><span class="da-o baron" title="Barões">◆ ${sc.barons[i]}</span>`
+  const obj=i=>`<span class="da-o" title="Torres derrubadas">▲ ${sc.towers[i]}</span><span class="da-o" title="Inibidores derrubados no total (${sc.inhibsDown[i]} abatidos agora; o motor os restaura)">○ ${sc.inhibs[i]}</span><span class="da-o drake" title="Dragões (acúmulo)">${'●'.repeat(sc.drakes[i])||'—'}${sc.soul[i]?' <b>ALMA</b>':''}</span><span class="da-o baron" title="Barões">◆ ${sc.barons[i]}</span>`
    +(sc.baronLeft[i]?`<span class="da-buff baron" title="Bônus do Barão ativo (motor)">Barão ${sec(sc.baronLeft[i])}</span>`:'')+(sc.elderLeft[i]?`<span class="da-buff elder" title="Bônus do Ancião ativo (motor)">Ancião ${sec(sc.elderLeft[i])}</span>`:'');
   const lead=sc.lead,share=gold[0]+gold[1]?Math.round(gold[0]/(gold[0]+gold[1])*1000)/10:50;
   document.getElementById('domArenaScore').innerHTML=`<div class="da-team blue">${logoOf(0)}<b>${teamName(0)}</b></div>

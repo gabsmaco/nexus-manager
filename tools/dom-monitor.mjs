@@ -22,9 +22,9 @@ export function classify({hb,procs=[],progress=[],now=Date.now()}){
  if(!hb&&!busy.length&&!live.length)return {state:'sem telemetria',color:'gray',why:'nenhum heartbeat, processo ou progresso registrado'};
  if(hb?.state==='erro'&&hbAge<3600)return {state:'bloqueado',color:'red',why:'último heartbeat registrou erro: '+hb.task};
  if(busy.length||live.length){const what=live[0]?`${live[0].name} ${live[0].done??'?'}/${live[0].total??'?'}`:busy.map(p=>p.kind).join(', ');
-  return /aguardando/.test(hb?.state||'')||busy.every(p=>['coleta','teste','live-demo','regressao'].includes(p.kind))?{state:'aguardando',color:'cyan',why:'processo em segundo plano: '+what}:{state:'trabalhando',color:'green',why:what}}
+  return /aguardando/.test(hb?.state||'')||busy.every(p=>['coleta','teste','live-demo','regressao'].includes(p.kind))?{state:'aguardando',color:'cyan',why:'observado: '+what}:{state:'trabalhando',color:'green',why:'observado: '+what}}
  if(hb&&['executando','testando','aguardando-ci'].includes(hb.state)){
-  if(hbAge<900)return {state:'trabalhando',color:'green',why:'heartbeat há '+fmtAge(hbAge)};
+  if(hbAge<900)return {state:'trabalhando',color:'green',why:'inferido do heartbeat de '+fmtAge(hbAge)+' atrás; nenhum processo longo observado'};
   return {state:'sem evidência recente',color:'yellow',why:`heartbeat "${hb.state}" há ${fmtAge(hbAge)} sem processo ativo (possível travamento ou sessão encerrada; não confirmado)`}}
  return {state:'ocioso',color:'blue',why:hb?`último heartbeat "${hb.state}" há ${fmtAge(hbAge)}`:'sem heartbeat'};
 }
@@ -67,7 +67,7 @@ export function render(d,color=true){
  L.push(' Status: '+b(c(st.color,st.state.toUpperCase()))+c('gray','  ('+st.why+')'));
  const hbAge=d.hb?age(d.hb.at,now):null;
  L.push(' Tarefa: '+(d.hb?clean(d.hb.task,110):c('gray','sem heartbeat'))+c('gray',d.hb?`  [${d.hb.state}] · última atividade há ${fmtAge(hbAge)}`:''));
- L.push(' /goal:  '+(d.goal?(d.goal.state==='ativo'?c('green','ATIVO'):c('gray','ENCERRADO'))+' '+clean(d.goal.text,100):c('gray','não registrado no monitor')));
+ L.push(' /goal:  '+(d.goal?(d.goal.state==='ativo'?c('green','ATIVO'):c('gray','ENCERRADO'))+c('gray',' (declarado pelo Claude há '+fmtAge(age(d.goal.at,now))+') ')+clean(d.goal.text,90):c('gray','não registrado no monitor')));
  L.push('');L.push(b(' PROGRESSO REAL'));
  const prog=d.progress.filter(p=>age(p.at,now)<6*3600).sort((a,x)=>String(x.at).localeCompare(String(a.at)));
  if(!prog.length)L.push(c('gray','  nenhuma etapa longa instrumentada nas últimas 6 h'));
@@ -79,7 +79,7 @@ export function render(d,color=true){
  L.push('');L.push(b(' TESTES'));
  const busy=d.procs.filter(p=>p.kind!=='monitor');
  L.push('  em execução: '+(busy.length?busy.map(p=>c('cyan',p.kind)+c('gray',' pid '+p.pid+' há '+fmtAge(age(p.at,now)))).join(', '):c('gray','nenhum processo do projeto')));
- if(d.reg)L.push('  regressão:   '+(d.reg.ok?c('green',`${d.reg.passed??d.reg.tests}/${d.reg.tests} ok`):c('red',`FALHOU ${d.reg.passed}/${d.reg.tests}`))+c('gray',` · ${(d.reg.ms/1000|0)} s · ${hm(d.reg.at)}`));
+ if(d.reg)L.push('  regressão:   '+(d.reg.ok?c('green',`${d.reg.passed??d.reg.tests}/${d.reg.tests} ok`):c('red',`FALHOU ${d.reg.passed}/${d.reg.tests}`))+c('gray',` · ${(d.reg.ms/1000|0)} s · ${hm(d.reg.at)} (há ${fmtAge(age(d.reg.at,now))}) · fonte: regress-history`));
  if(d.report)L.push('  live demo:   '+(d.report.done?(d.report.summary&&d.report.summary.split('/')[0]===d.report.summary.split('/')[1]?c('green',d.report.summary+' aprovadas'):c('red',(d.report.summary||'?')+' aprovadas')):c('cyan','em andamento · '+d.report.shots+' capturas'))+c('gray',' · '+d.report.id));
  L.push('');L.push(b(' AGENTES (PR #1, última leitura local)'));
  if(d.reviews){L.push(`  pendentes: ${d.reviews.pending?c('yellow',d.reviews.pending):c('green',0)} · lido às ${hm(d.reviews.at)}`);for(const r of (d.reviews.last||[]).slice(-3))L.push(c('gray','  '+hm(r.at)+' ')+c('mag',r.agent.padEnd(7))+' '+clean(r.title,92))}

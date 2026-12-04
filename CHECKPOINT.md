@@ -2,6 +2,21 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 10:45 UTC (ciclos 106–107)
+- **Commits:**
+  - 7298abb: probabilidades e reciclagem no UT;
+  - 0de8032: clique estável na Live Demo;
+  - 332124e: replay de amistoso;
+  - eaa9315 e cc3b9b4: coletor de imagens da Leaguepedia, bloqueado pela CDN com 403;
+  - 9dd3ff8: DOM MONITOR;
+  - 4da8088: teaser V3.
+- **Testes:** regressão 64/64, Live Demo 44/44.
+- **Pendências do titular:**
+  - fonte das imagens: arquivos, permissão de acesso à CDN ou mudança da regra do TransferLoL (a Liquipedia foi descartada pelos termos);
+  - avaliação da V3;
+  - laboratório Linux.
+- **O monitor aparece como "Administrador":** a sessão do Claude roda elevada; o UAC não foi alterado.
+
 ### Atualização 2026-12-04 08:30 UTC (ciclos 103–105)
 - **3ad55f0:** adversário com vaga contrata agente livre real (sem "Reserva IA").
 - **1841949:** rumores de imprensa (paiN 2027) no radar, rotulados com fonte.

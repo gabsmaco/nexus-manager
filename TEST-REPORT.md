@@ -2,6 +2,25 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-04 10:45 UTC (ciclos 105–107)
+- **Regressão:** `node tools/regress.mjs` 63/63 (2844f18, 7298abb), 63/63 (332124e) e 64/64 (9dd3ff8, com o novo `tests/dom-monitor.test.mjs`).
+- **Live Demo `--ci`:**
+  - 44/44 com 0 erros de página em todas as rodadas finais;
+  - três rodadas seguidas 44/44 para fechar `arena-mk-flaky`;
+  - falhas intermediárias, todas corrigidas antes do commit:
+    - ação da copa capturada pelo handler `ut*`;
+    - squad incompleto no passo da demo;
+    - leitura da Arena antes do `seek`;
+    - um marcador encoberto, intermitente.
+- **Testes novos ou ampliados:**
+  - `ut-cup`: química, copa, probabilidades comparadas com 6.000 cartas e reciclagem;
+  - `visual-audit`: mapa das fotos da comissão vindas da Leaguepedia, com caso de caminho inseguro;
+  - `dom-monitor`: estados por evidência, sanitização e reconhecimento de processos.
+- **Coleta da Leaguepedia:**
+  - a API localizou 175 escudos e 2 fotos;
+  - a CDN de imagens recusou os 177 downloads (HTTP 403), então 0 arquivos foram gravados.
+- **Teaser:** a V2 (narrada, 24,9 s) e a V3 (vitrine legendada, 48,8 s) foram renderizadas, e os quadros foram conferidos a partir do arquivo gravado.
+
 ## Atualização 2026-12-04 05:40 UTC (lote visual, antes do teaser)
 - **Regressão:**
   - `node tools/regress.mjs` passou com 60/60 em 757 s, antes de entrar o teste novo.

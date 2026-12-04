@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DOM MONITOR 3.2</title>
+<title>DOM MONITOR 3.3</title>
 <style>
 :root{--bg:#060d0b;--panel:#0d1a16;--panel2:#112620;--line:#1f3d33;--ink:#eef6f1;--mute:#93ada3;--gold:#e8b54a;--teal:#4ee6d0;
  --green:#3ddc84;--yellow:#ffc845;--red:#ff5d5d;--blue:#6aa8ff;--r:14px;--gap:clamp(8px,1.1vh,14px)}
@@ -15,7 +15,7 @@ main{height:100vh;padding:var(--gap) calc(var(--gap)*1.6);display:grid;gap:var(-
 .clock{color:var(--mute)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:var(--gap);min-height:0}
 .col{display:grid;gap:var(--gap);min-height:0}
-.left{grid-template-rows:auto auto auto auto minmax(0,1fr)}.right{grid-template-rows:minmax(0,1fr) auto}
+.left{grid-template-rows:auto auto auto minmax(0,1fr)}.right{grid-template-rows:minmax(0,1fr) auto}
 h3{margin:0 0 6px;font-size:.78em;letter-spacing:.2em;color:var(--mute);font-weight:700}
 /* hero */
 .hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;border-width:2px}
@@ -24,7 +24,7 @@ h3{margin:0 0 6px;font-size:.78em;letter-spacing:.2em;color:var(--mute);font-wei
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
 .state{font:900 clamp(30px,5.4vh,54px)/1 "Segoe UI";letter-spacing:.04em;color:var(--c)}
 .why{font-size:1.15em;margin-top:4px;overflow-wrap:anywhere}.meta{color:var(--mute);margin-top:3px}
-.s-produzindo{--c:var(--green)}.s-testando{--c:var(--teal)}.s-aguardando{--c:var(--yellow)}.s-travado{--c:var(--red)}.s-concluido{--c:var(--blue)}
+.s-produzindo{--c:var(--green)}.s-testando{--c:var(--teal)}.s-aguardando{--c:var(--yellow)}.s-ocioso{--c:#8aa39a}.s-contingencia{--c:#ff9f43}.s-bloqueado{--c:var(--red)}.s-concluido{--c:var(--blue)}
 .hero.s-produzindo,.hero.s-testando{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
 /* alerts */
 .alert{border:2px solid var(--yellow);background:linear-gradient(180deg,#2b2410,#1c180b)}
@@ -58,9 +58,25 @@ h3{margin:0 0 6px;font-size:.78em;letter-spacing:.2em;color:var(--mute);font-wei
 .gauge{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
 .ring{--s:clamp(54px,8vh,78px);width:var(--s);height:var(--s);border-radius:50%;background:conic-gradient(var(--gc) calc(var(--p)*1%),#14271f 0);display:grid;place-items:center}
 .ring>b{width:calc(var(--s) - 16px);height:calc(var(--s) - 16px);border-radius:50%;background:var(--panel);display:grid;place-items:center;font:800 .95em "Segoe UI"}
-.gauge .t{font-size:.95em;overflow-wrap:anywhere}.gauge .t small{display:block;color:var(--mute);font-size:.8em}
+.gauge .t{font-size:clamp(11px,1.45vh,15px);overflow-wrap:normal;word-break:keep-all;min-width:0}.gauge .t small{display:block;color:var(--mute);font-size:.8em}
 /* agents */
-.agents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.agents{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap)}
+.agent{display:flex;flex-direction:column;gap:2px;height:clamp(92px,15vh,150px);overflow:hidden}
+.agent>*{flex-shrink:0;min-width:0}.agent .nm small{display:block;margin-left:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent .st,.agent .ago{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agent .sig{flex-shrink:1;min-height:0}
+.agent .sig{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.agent .st{color:var(--teal);font-size:.86em;font-weight:600}
+/* you / activities (3.3) */
+.you{display:flex;align-items:center;gap:10px;font-weight:600}.you.need{border:2px solid var(--yellow);background:linear-gradient(180deg,#2b2410,#1c180b)}.you.free{color:var(--green)}
+.you ul{margin:4px 0 0;padding-left:20px;font-weight:400}
+.acts{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}.acts .list{overflow:auto;min-height:0;display:grid;align-content:start;gap:7px;padding-right:4px}
+.job{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#0a1612}
+.job .l1{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.job .w{font-weight:600;overflow-wrap:anywhere}
+.job .l2{color:var(--mute);font-size:.84em;margin-top:2px;overflow-wrap:anywhere}
+.chip{font:800 .7em "Segoe UI";letter-spacing:.08em;padding:2px 8px;border-radius:99px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
+.mini{height:6px;border-radius:4px;background:#0a1512;border:1px solid var(--line);overflow:hidden;margin-top:5px}.mini>i{display:block;height:100%;background:var(--teal)}
+details{margin-top:2px}details summary{cursor:pointer;color:var(--mute);font-size:.86em}details ul{margin:4px 0 0;padding-left:18px;font-size:.85em}
+.gitline b{color:var(--ink)}.warnc{color:var(--yellow)}
 .agent .nm{font:800 1.12em/1.1 "Segoe UI"}.agent .nm small{color:var(--mute);font:500 .72em "Segoe UI";margin-left:6px}
 .agent .sig{margin-top:4px;overflow-wrap:anywhere}
 .agent .ago{font-size:.85em;color:var(--mute);margin-top:3px}.agent.fresh{border-color:color-mix(in srgb,var(--green) 50%,var(--line))}
@@ -120,22 +136,33 @@ function render(x){
  last=x;const st=x.status,pct=x.progress.total?Math.round(100*x.progress.done/x.progress.total):0,m=x.machine,l=x.live;
  const used=100*(1-m.freeGB/m.totalGB),ramC=m.freeGB<m.floorGB?'var(--red)':m.freeGB<m.floorGB+m.marginGB?'var(--yellow)':'var(--green)',cpuC=m.cpu>85?'var(--red)':m.cpu>60?'var(--yellow)':'var(--teal)';
  const vmRun=m.vm.state==='running',vmLabel={running:'ligada',saved:'salva (pausada)',poweroff:'desligada',aborted:'interrompida'}[m.vm.state]||m.vm.state;
+ const stChip=k=>({produzindo:'s-produzindo',testando:'s-testando',aguardando:'s-aguardando'}[k]||'s-ocioso');
+ const stName=k=>({produzindo:'PRODUZINDO',testando:'TESTANDO',aguardando:'AGUARDANDO PROCESSO'}[k]||k.toUpperCase());
  const agents=x.agents.map(a=>{const fresh=a.at&&(Date.now()-Date.parse(a.at))<15*60e3;return `<div class="card agent ${fresh?'fresh':''}" title="fonte: ${esc(a.src)}"><div class="nm">${esc(a.name)}<small>${esc(a.role)}</small></div>
-  <div class="sig">${a.title?esc(a.title):'<span class="sub">nenhum sinal registrado</span>'}</div><div class="ago">${a.at?`último sinal ${ago(a.at)} · ${hm(a.at)}`:'—'}</div></div>`}).join('');
+  ${a.status?`<div class="st" title="${esc(a.status)}">${esc(a.status)}</div>`:''}<div class="sig">${a.title?esc(a.title):'<span class="sub">nenhum sinal registrado</span>'}</div><div class="ago">${a.at?`último sinal ${ago(a.at)} · ${hm(a.at)}`:'—'}${a.error?` · último erro: ${esc(a.error)}`:''}</div></div>`}).join('');
+ const hb=x.hub||{},hubCard=`<div class="card agent" title="Google Drive: ${esc(hb.sync||'')}"><div class="nm">Creative Hub<small>Drive · Notion</small></div>
+  <div class="st">${hb.files!=null?`Drive: ${hb.files} arquivos · ${hb.mb} MB · ${hb.zips} ZIPs`:hb.drive?'Drive montado; pasta do Hub não encontrada':'Google Drive não montado'}</div>
+  <div class="sig">${hb.manifest?'manifesto presente · ':''}envio à nuvem: feito pelo app do Drive (não verificável daqui)</div><div class="ago">Notion: ${esc(hb.notion||'—')}</div></div>`;
+ const jobs=x.jobs||[],procs=(x.processes||[]).filter(p=>!p.job);
+ const jobRow=j=>`<div class="job"><div class="l1"><span class="w">${esc(j.what)}</span><span class="chip ${j.alive===false?'s-bloqueado':stChip(j.state)}">${j.alive===false?'SEM PROCESSO':stName(j.state)}</span></div>
+  <div class="l2">${esc(j.owner)} · há ${dur(j.startedAt)}${j.waits?` · <b class="warnc">aguardando:</b> ${esc(j.waits)}`:''}${j.next?` · depois: ${esc(j.next)}`:''}${j.alive===false?' · o processo declarado não está mais rodando (registro antigo)':''}</div>
+  ${j.pct!=null?`<div class="mini"><i style="width:${j.pct}%"></i></div><div class="l2">${j.pct}% · ${esc(j.progressText)}</div>`:j.progressText?`<div class="l2">${esc(j.progressText)}</div>`:''}</div>`;
+ const g=x.git;
  $('#app').innerHTML=`
- <div class="top"><div class="brand">DOM MONITOR 3.2<small>somente leitura · dados reais desta máquina</small></div><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
+ <div class="top"><div class="brand">DOM MONITOR 3.3<small>somente leitura · dados reais desta máquina</small></div><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
  <div class="cols">
   <div class="col left">
    <section class="card hero s-${st.key}"><div class="dot ${x.proven?'live':''}"></div><div><div class="state">${st.label}</div><div class="why">${esc(st.why)}</div>
     <div class="meta">Última atividade ${ago(x.pulse.ago!=null?Date.now()-x.pulse.ago*1000:null)} · ${x.goal?`em produção há ${dur(x.goal.since)}`:'sem /goal registrado'}</div></div></section>
-   ${x.owner.length?`<section class="card alert"><b class="h">⚠ Precisa de você (${x.owner.length})</b> <span class="sub">— o resto continua sem você</span><ul>${x.owner.map(o=>`<li>${esc(o.ask)}<span class="id">${esc(o.id)}</span></li>`).join('')}</ul></section>`:`<section class="card ok">✓ Nada depende de você agora.</section>`}
-   ${(x.aiWork||[]).length?`<section class="card aiw"><b class="h">🤖 IAs resolvendo por você (${x.aiWork.length})</b><ul>${x.aiWork.map(o=>`<li><b>${esc(o.id)}</b>: ${esc(o.what)}</li>`).join('')}</ul></section>`:''}
+   <section class="card you ${x.you.need?'need':'free'}">${x.you.need?`<div><b>⚠ ${esc(x.you.line)}</b><ul>${x.owner.map(o=>`<li>${esc(o.ask)} <span class="sub">${esc(o.id)}</span></li>`).join('')}</ul></div>`:`✓ ${esc(x.you.line)}`}</section>
    <section class="card"><div class="prow"><div><h3>PROGRESSO DO BETA</h3><span class="big">${pct}%</span> <span class="sub">${x.progress.done} de ${x.progress.total} tarefas</span></div><div class="sub">${esc(x.progress.basis)}</div></div><div class="bar"><i style="width:${pct}%"></i></div></section>
-   <section class="tasks">
-    <div class="card"><h3>FAZENDO AGORA</h3><div class="v">${x.task?esc(x.task):'<span class="sub">nenhuma tarefa declarada</span>'}</div></div>
-    <div class="card"><h3>PRÓXIMA</h3><div class="v">${x.next?esc(x.next):'<span class="sub">não declarada</span>'}</div></div>
-    <div class="card"><h3>ÚLTIMA ENTREGA</h3><div class="v">${x.delivery?esc(x.delivery.subject):'—'}<small>${x.delivery?`${esc(x.delivery.hash)} · ${hm(x.delivery.at)} · ${x.delivery.pushed?'no GitHub':x.delivery.pushed===false?'não enviado':''}`:''}</small></div></div>
-   </section>
+   <section class="card acts"><h3>ATIVIDADES AGORA</h3><div class="list">
+    <div class="job"><div class="l1"><span class="w">Claude: ${x.task?esc(x.task):'nenhuma tarefa declarada'}</span><span class="chip s-${st.key==='aguardando'?'aguardando':st.key==='testando'?'testando':st.key==='ocioso'?'ocioso':'produzindo'}">${st.label}</span></div>${x.next?`<div class="l2">próxima: ${esc(x.next)}</div>`:''}</div>
+    ${jobs.map(jobRow).join('')}
+    ${procs.length?`<div class="job"><div class="l1"><span class="w">Outros processos nesta máquina (${procs.length})</span></div><div class="l2">${procs.map(p=>`${esc(p.kind)}: ${esc(p.does)} · há ${dur(p.since)}`).join('<br>')}</div></div>`:''}
+    ${(x.aiWork||[]).length?`<details><summary>🤖 IAs resolvendo por você (${x.aiWork.length})</summary><ul>${x.aiWork.map(o=>`<li><b>${esc(o.id)}</b>: ${esc(o.what)}</li>`).join('')}</ul></details>`:''}
+    ${(x.recentJobs||[]).length?`<details><summary>Concluídos recentemente (${x.recentJobs.length})</summary><ul>${x.recentJobs.map(j=>`<li>${esc(j.what)}${j.result?' · '+esc(j.result):''} <span class="sub">${ago(j.endedAt)}</span></li>`).join('')}</ul></details>`:''}
+   </div></section>
   </div>
   <div class="col right">
    <section class="card live"><div class="lhead"><span class="lname">NEXUS LIVE<small>transmissão real dos testes</small></span><span>${liveTag(l)} <button class="btn" id="expand" ${hasImg(l)?'':'disabled'}>⤢ Ampliar</button></span></div>
@@ -148,9 +175,8 @@ function render(x){
    </section>
   </div>
  </div>
- <section class="agents">${agents}</section>
- <div class="foot"><span>Atualiza a cada 3 s · fechar esta janela não interrompe nenhum trabalho · nada aqui é simulado</span><button class="btn" id="dopen">Detalhes técnicos (${x.blocked.length} bloqueios técnicos)</button></div>`;
- syncVid(l);if(!full)placeVid(l);
+ <section class="agents">${agents}${hubCard}</section>
+ <div class="foot"><span class="gitline">${g?`Código: <b>${esc(g.hash)}</b> (${esc(g.branch||'')}) · ${g.dirty?`<span class="warnc">${g.dirty} alteração(ões) local(is) ainda não salvas em commit</span>`:'sem alterações locais'} · ${g.ahead>0?`<span class="warnc">${g.ahead} commit(s) ainda não enviados ao GitHub</span>`:g.pushed?'tudo publicado no GitHub':'estado do GitHub desconhecido'}`:'Git: sem leitura'} · atualiza a cada 3 s · nada aqui é simulado</span><button class="btn" id="dopen">Detalhes técnicos (${x.blocked.length} bloqueios técnicos)</button></div>`; syncVid(l);if(!full)placeVid(l);
  $('#expand')?.addEventListener('click',openFull);
  $('#screen').addEventListener('click',openFull);
  $('#dopen').addEventListener('click',()=>{drawer=true;$('#drawer').classList.add('open')});

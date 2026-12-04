@@ -1,7 +1,7 @@
 // DOM MONITOR 3.2 (graphical panel + NEXUS LIVE): main status from evidence only, nothing simulated, local-only page and server.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {mainStatus,state,nameOf} from '../tools/dom-panel.mjs';
+import {mainStatus,state,nameOf,jobsView,processesView} from '../tools/dom-panel.mjs';
 const now=Date.parse('2026-12-04T13:00:00Z'),iso=s=>new Date(now-s*1000).toISOString();
 const P=(level,line='x')=>({level,line,ago:level==='stopped'?null:5});
 const ok={state:'ok'};
@@ -11,18 +11,29 @@ assert.match(mainStatus({pu:P('run'),st:ok,hb:null,goal:null,procs:[{kind:'regre
 assert.equal(mainStatus({pu:P('live','editou engine.js'),st:ok,hb:null,goal:null,procs:[],now}).key,'produzindo');
 assert.equal(mainStatus({pu:P('run'),st:ok,hb:null,goal:null,procs:[{kind:'build'}],now}).key,'produzindo');
 assert.equal(mainStatus({pu:P('quiet'),st:ok,hb:{state:'aguardando-ci',at:iso(300)},goal:null,procs:[],now}).key,'aguardando');
-assert.equal(mainStatus({pu:P('think'),st:ok,hb:null,goal:null,procs:[],now}).key,'aguardando');
-assert.equal(mainStatus({pu:P('live'),st:{state:'bloqueado',why:'erro X'},hb:null,goal:null,procs:[],now}).key,'travado');
-assert.equal(mainStatus({pu:P('stopped'),st:ok,hb:{state:'executando',at:iso(3600)},goal:null,procs:[],now}).key,'travado','declared work with no signal for 1 h');
+assert.equal(mainStatus({pu:P('think'),st:ok,hb:null,goal:null,procs:[],now}).key,'produzindo','an active session (thinking) is production, not waiting for a process');
+assert.equal(mainStatus({pu:P('live'),st:{state:'bloqueado',why:'erro X'},hb:null,goal:null,procs:[],now}).key,'bloqueado');
+assert.equal(mainStatus({pu:P('stopped'),st:ok,hb:{state:'executando',at:iso(3600)},goal:null,procs:[],now}).key,'bloqueado','declared work with no signal for 1 h');
 assert.match(mainStatus({pu:P('stopped'),st:ok,hb:{state:'executando',at:iso(3600)},goal:null,procs:[],now}).why,/não confirmado/);
 assert.equal(mainStatus({pu:P('live'),st:ok,hb:null,goal:{state:'encerrado'},procs:[],now}).key,'concluido');
-assert.equal(mainStatus({pu:P('run'),st:ok,hb:null,goal:null,procs:[{kind:'monitor'}],now}).key,'aguardando','the monitor itself is not work');
+assert.equal(mainStatus({pu:P('run'),st:ok,hb:null,goal:null,procs:[{kind:'monitor'}],now}).key,'ocioso','the monitor itself is not work');
+// 3.3: six states; contingency only with evidence of Claude executing; waiting only for a declared live job
+assert.equal(mainStatus({pu:P('run'),st:ok,hb:null,goal:null,procs:[{kind:'outro'}],now}).key,'ocioso','an undeclared node process is not work');
+assert.equal(mainStatus({pu:P('quiet'),st:ok,hb:null,goal:null,procs:[],now,jobs:[{state:'aguardando',waits:'CI do GitHub',alive:true}]}).label,'AGUARDANDO PROCESSO');
+assert.equal(mainStatus({pu:P('quiet'),st:ok,hb:null,goal:null,procs:[],now,jobs:[{state:'aguardando',waits:'CI',alive:false}]}).key,'ocioso','a stale job is not waiting');
+assert.equal(mainStatus({pu:P('live'),st:ok,hb:null,goal:null,procs:[],now,fo:{owner:'claude',task:{id:'redesign-04',by:'claude'}}}).key,'contingencia');
+assert.equal(mainStatus({pu:P('quiet'),st:ok,hb:null,goal:null,procs:[],now,fo:{owner:'claude',task:{id:'x',by:'claude'}}}).key,'ocioso','no contingency label without execution evidence');
+assert.equal(mainStatus({pu:P('quiet'),st:ok,hb:{state:'erro',task:'falhou',at:iso(10)},goal:null,procs:[],now}).key,'bloqueado');
+{const jv=jobsView({jobs:[{id:'v',what:'validação',state:'testando',match:'regress.mjs',progress:'regressao',startedAt:iso(60)},{id:'w',what:'ci',state:'aguardando',match:'ci-wait',startedAt:iso(60)}],procs:[{pid:1,kind:'regressao',cmd:'tools/regress.mjs'}],progress:[{name:'regressao',done:20,total:80}],now});
+ assert.equal(jv[0].alive,true);assert.equal(jv[0].pct,25);assert.equal(jv[1].alive,false,'declared but not running = stale');
+ const pv=processesView({procs:[{pid:1,kind:'regressao',cmd:'tools/regress.mjs'},{pid:2,kind:'outro',cmd:'x.mjs'}],jobs:[{id:'v',what:'validação final',owner:'Claude',match:'regress.mjs'}]});
+ assert.equal(pv[0].does,'validação final');assert.equal(pv[1].owner,'desconhecido')}
 assert.equal(nameOf('live-demo'),'Live Demo');assert.equal(nameOf('desconhecido'),'desconhecido');
 // 2. real state: every block present, progress is a real count, capacity derived from measured memory
 {const x=state();for(const k of ['status','pulse','progress','machine','owner','blocked','agents','tests','log'])assert.ok(k in x,k);
  assert.ok(Number.isInteger(x.progress.done)&&Number.isInteger(x.progress.total)&&x.progress.done<=x.progress.total);assert.match(x.progress.basis,/contagem, não esforço/);
  assert.ok(x.machine.totalGB>0&&x.machine.freeGB>=0);assert.equal(x.machine.headroomGB,Math.max(0,x.machine.freeGB-x.machine.floorGB-2));
- assert.deepEqual(x.agents.map(a=>a.name),['Claude','ChatGPT','Gemini','Muse']);
+ assert.deepEqual(x.agents.map(a=>a.name),['Claude','Gemini','ChatGPT','Muse']);
  for(const a of x.agents){assert.ok(a.src,'every card names its source');if(!a.at)assert.equal(a.title,null,'no signal -> no invented text')}
  for(const o of x.owner)assert.ok(o.ask&&o.id)}
 // 3. page: no external resources (works offline, sends nothing out); Portuguese; logs collapsed by default
@@ -31,7 +42,7 @@ assert.equal(nameOf('live-demo'),'Live Demo');assert.equal(nameOf('desconhecido'
  assert.match(h,/html,body\{[^}]*overflow:hidden/,'dashboard fits the window, no scrolling');assert.match(h,/main\{height:100vh/);
  assert.match(h,/id="full"/);assert.match(h,/Escape/,'full screen returns with Esc');
  assert.ok(!/requestAnimationFrame|Math\.random/.test(h),'no generated animation or random activity');
- for(const w of ['PRODUZINDO','Precisa de você','PROGRESSO DO BETA','NEXUS LIVE','Folga','Ampliar'])assert.ok(h.includes(w)||readFileSync('tools/dom-panel.mjs','utf8').includes(w),w)}
+ for(const w of ['PRODUZINDO','TESTANDO','AGUARDANDO PROCESSO','OCIOSO','CONTINGÊNCIA','BLOQUEADO','Você não precisa fazer nada','ATIVIDADES AGORA','Creative Hub','PROGRESSO DO BETA','NEXUS LIVE','Folga','Ampliar'])assert.ok(h.includes(w)||readFileSync('tools/dom-panel.mjs','utf8').includes(w),w)}
 // 5. NEXUS LIVE: "ao vivo" only with a Live Demo process AND a reachable stream; otherwise the real state, labelled
 {const {mkdtempSync,writeFileSync}=await import('node:fs');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
  const {liveInfo}=await import('../tools/dom-panel.mjs');const dir=mkdtempSync(join(tmpdir(),'live-'));const t=Date.now();

@@ -6,18 +6,21 @@
 //   node tools/dom-panel.mjs            start (or reuse) the panel server and open the window
 //   node tools/dom-panel.mjs --no-open  server only     ·   node tools/dom-panel.mjs --state   print one state (tests)
 import http from 'node:http';
-import {readFileSync,existsSync,writeFileSync,mkdirSync,unlinkSync,statSync} from 'node:fs';
+import {readFileSync,existsSync,writeFileSync,mkdirSync,unlinkSync,statSync,readdirSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFile,spawn} from 'node:child_process';
 import os from 'node:os';
 import {gather,pulse,classify,scanProcs,scanGit,scanEdits} from './dom-monitor.mjs';
-import {clean} from './dev-status.mjs';
+import {clean,readJobs} from './dev-status.mjs';
+import * as FO from './ai-failover.mjs';
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),C=join(ROOT,'.cache'),PORT=Number(process.env.DOM_PANEL_PORT)||47620;
 const VBOX=process.env.VBOXMANAGE||'C:\\Program Files\\Oracle\\VirtualBox\\VBoxManage.exe';
 const EDGE=process.env.NEXUS_BROWSER||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const NAMES={regressao:'regressão completa',teste:'teste isolado','live-demo':'Live Demo',build:'build',coleta:'coleta de imagens','lab-vm':'VM de laboratório',teaser:'teaser'};
+const NAMES={regressao:'regressão completa',teste:'teste isolado','live-demo':'Live Demo',build:'build',coleta:'coleta de imagens','lab-vm':'VM de laboratório',teaser:'teaser',monitor:'DOM MONITOR (este painel)',outro:'processo Node sem descrição'};
+// what each kind of process does, for the owner (plain words)
+const DOES={regressao:'roda todos os testes de lógica do jogo',teste:'roda um teste isolado','live-demo':'joga o jogo sozinho e confere cada tela',build:'gera a versão publicável (dist/)',coleta:'baixa e converte imagens (escudos e fotos)','lab-vm':'opera a VM de homologação',teaser:'gera o vídeo teaser',monitor:'serve esta tela (somente leitura)',outro:'não declarado pelo Claude'};
 export const nameOf=k=>NAMES[k]||k;
 const ts=iso=>{const t=Date.parse(iso||'');return Number.isFinite(t)?t:null};
 // VM DOM-HOMOLOG: state and memory from VBoxManage (every 15 s, light); unknown when VirtualBox is absent
@@ -26,26 +29,52 @@ export function scanVm(){if(!existsSync(VBOX)){vm={state:'VirtualBox ausente',me
  execFile(VBOX,['showvminfo','DOM-HOMOLOG','--machinereadable'],{timeout:8000,windowsHide:true},(e,out)=>{if(e){vm={state:'sem VM',memMB:null,at:Date.now()};return}
   const g=k=>(String(out).match(new RegExp('^'+k+'="?([^"\\r\\n]*)','m'))||[])[1];vm={state:g('VMState')||'desconhecido',memMB:Number(g('memory'))||null,at:Date.now()}})}
 // main status for the owner, from evidence only
-export function mainStatus({pu,st,hb,goal,procs,now}){
- const run=procs.filter(p=>p.kind!=='monitor'),testing=run.some(p=>['regressao','teste','live-demo'].includes(p.kind));
- const hbAge=hb?(now-ts(hb.at))/1000:null;
+export function mainStatus({pu,st,hb,goal,procs,now,jobs=[],fo=null}){
+ const run=procs.filter(p=>!['monitor','outro'].includes(p.kind)),testing=run.some(p=>['regressao','teste','live-demo'].includes(p.kind));
+ const hbAge=hb?(now-ts(hb.at))/1000:null,waiting=jobs.filter(j=>j.alive!==false&&j.state==='aguardando');
  if(goal&&goal.state&&goal.state!=='ativo')return {key:'concluido',label:'CONCLUÍDO',why:'o /goal foi encerrado'};
- if(st.state==='bloqueado')return {key:'travado',label:'TRAVADO',why:st.why};
+ if(st.state==='bloqueado'||hb?.state==='erro')return {key:'bloqueado',label:'BLOQUEADO',why:st.why||hb?.task||'erro declarado'};
+ const cont=fo&&fo.owner==='claude'&&fo.task?.by==='claude';
+ if(cont&&(run.length||pu.level==='live'))return {key:'contingencia',label:'CONTINGÊNCIA',why:'Gemini indisponível: o Claude assumiu '+(fo.task.id||'a tarefa')};
  if(testing)return {key:'testando',label:'TESTANDO',why:'rodando '+[...new Set(run.map(p=>nameOf(p.kind)))].join(' + ')};
  if(run.length||pu.level==='live')return {key:'produzindo',label:'PRODUZINDO',why:pu.line};
- if(hb?.state==='aguardando-ci'&&hbAge!=null&&hbAge<3600)return {key:'aguardando',label:'AGUARDANDO',why:'aguardando o CI no GitHub'};
- if(pu.level==='think'||pu.level==='quiet')return {key:'aguardando',label:'AGUARDANDO',why:pu.line};
- if(hb&&['executando','testando'].includes(hb.state)&&hbAge>1800)return {key:'travado',label:'TRAVADO',why:`heartbeat "${hb.state}" há ${Math.round(hbAge/60)} min sem nenhum sinal (possível sessão encerrada; não confirmado)`};
- return {key:'aguardando',label:'AGUARDANDO',why:pu.line};
+ if(waiting.length)return {key:'aguardando',label:'AGUARDANDO PROCESSO',why:'esperando: '+waiting.map(j=>j.waits||j.what).join(' · ')};
+ if(hb?.state==='aguardando-ci'&&hbAge!=null&&hbAge<3600)return {key:'aguardando',label:'AGUARDANDO PROCESSO',why:'aguardando o CI no GitHub'};
+ if(hb&&['executando','testando'].includes(hb.state)&&hbAge>1800)return {key:'bloqueado',label:'BLOQUEADO',why:`heartbeat "${hb.state}" há ${Math.round(hbAge/60)} min sem nenhum sinal (possível sessão encerrada; não confirmado)`};
+ if(pu.level==='think')return {key:'produzindo',label:'PRODUZINDO',why:pu.line};
+ return {key:'ocioso',label:'OCIOSO',why:pu.line||'nenhum processo nem edição recente'};
 }
-function agents(d,now){
- const by=d.reviews?.byAgent||{},card=(name,role,src,sig)=>({name,role,src,at:sig?.at||null,title:sig?.title?clean(sig.title,140):null});
- const research=d.research?{at:new Date(d.research.t).toISOString(),title:'arquivo '+clean(d.research.f,60)+' em ~/DOM-Research'}:null;
- const gem=[by.GEMINI&&{at:by.GEMINI.at,title:by.GEMINI.title},research].filter(Boolean).sort((a,b)=>ts(b.at)-ts(a.at))[0];
+// declared jobs cross-checked with the real process list: a record whose process is gone is shown as stale, never as running
+export function jobsView({jobs,procs,progress,now}){
+ return jobs.map(j=>{const alive=j.match?procs.some(p=>(p.cmd||'').includes(j.match)):null,pr=j.progress?progress.find(p=>p.name===j.progress):null;
+  const pct=pr&&Number.isFinite(pr.done)&&Number.isFinite(pr.total)&&pr.total>0?Math.round(100*pr.done/pr.total):null;
+  return {...j,alive,pct,progressText:pr&&pr.total?`${pr.done}/${pr.total}${pr.detail?' · '+pr.detail:''}`:null,ageS:Math.round((now-ts(j.startedAt))/1000)}});
+}
+// every node process, described; matched to a declared job when possible
+export function processesView({procs,jobs}){
+ return procs.map(p=>{const j=jobs.find(x=>x.match&&(p.cmd||'').includes(x.match));
+  return {pid:p.pid,since:p.at,kind:nameOf(p.kind),does:j?j.what:DOES[p.kind]||DOES.outro,owner:j?j.owner:p.kind==='monitor'?'painel':p.kind==='outro'?'desconhecido':'Claude',job:j?.id||null}});
+}
+// Creative Hub on the Drive (local mirror of the Drive app; the cloud upload itself is not verifiable from here)
+let hub={at:0};
+export function scanHub(dir=process.env.DOM_HUB||'G:\\Meu Drive\\NEXUS — CREATIVE HUB'){
+ if(Date.now()-hub.at<60000)return hub;
+ try{let files=0,bytes=0,zips=0;const walk=d=>{for(const e of readdirSync(d,{withFileTypes:true})){const p=join(d,e.name);if(e.isDirectory())walk(p);else{files++;bytes+=statSync(p).size;if(/\.zip$/i.test(e.name))zips++}}};walk(dir);
+  hub={at:Date.now(),drive:true,files,mb:Math.round(bytes/1048576),zips,manifest:existsSync(join(dir,'MANIFESTO.md'))}}
+ catch{hub={at:Date.now(),drive:existsSync('G:\\'),files:null}}
+ return hub;
+}
+function agents(d,now,fo){
+ const by=d.reviews?.byAgent||{},card=(name,role,src,sig,extra={})=>({name,role,src,at:sig?.at||null,title:sig?.title?clean(sig.title,140):null,...extra});
  const claudeAt=Math.max(d.session||0,...(d.edits||[]).map(e=>e.t),ts(d.hb?.at)||0)||null;
+ const gemSig=[by.GEMINI&&{at:by.GEMINI.at,title:by.GEMINI.title},fo?.lastSuccess&&{at:fo.lastSuccess.at,title:'resposta real da API ('+(fo.lastSuccess.model||'modelo ?')+')'}].filter(Boolean).sort((a,b)=>ts(b.at)-ts(a.at))[0];
+ const gemState=!fo?null:fo.owner==='claude'?'contingência: o Claude assumiu '+(fo.task?.id||''):fo.state==='operacional'||fo.state==='recuperado'?(fo.lastSuccess?'API ativa (geração comprovada)':'API autenticada, sem geração registrada'):fo.state==='degradado'?`instável: ${fo.attempts}/${fo.max} tentativas na rodada`:fo.state==='pausado'?(fo.reason==='quota'?'pausado por cota (429) até '+hm2(fo.pausedUntil):fo.reason==='permanent'?'parado: erro permanente (chave/permissão)':'pausado: teto de '+fo.max+' tentativas'):fo.state==='sondagem'?'testando a volta (sondagem única)':fo.state;
  return [card('Claude','desenvolvedor e integrador','sessão local, arquivos e heartbeat',claudeAt?{at:new Date(claudeAt).toISOString(),title:d.hb?.task||'atividade na sessão'}:null),
-  card('ChatGPT','arquiteto e auditor','última CHATGPT-REVIEW no PR #1',by.CHATGPT),card('Gemini','design e revisão consultiva','PR #1 e ~/DOM-Research',gem),card('Muse','pesquisa, requisitos e Notion','último MUSE-REVIEW no PR #1',by.MUSE)];
+  card('Gemini','direção de arte, pesquisa e revisão','API (failover) e PR #1',gemSig,{status:gemState,attempts:fo?`${fo.attempts}/${fo.max}`:null,error:fo?.lastError?.msg||null}),
+  card('ChatGPT','arquiteto e auditor','última CHATGPT-REVIEW no PR #1',by.CHATGPT),
+  card('Muse','Drive, Notion e documentação','último MUSE-REVIEW no PR #1',by.MUSE,{status:by.MUSE?null:'nenhum sinal real registrado no PR'})];
 }
+const hm2=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'?';
 // NEXUS LIVE: what the mini screen may show, from evidence only (no animation is ever generated here)
 const DATA=process.env.DOM_DATA_ROOT||ROOT,LIVE=join(DATA,'.cache','live');
 // stream: the Live Demo's live stream state as last polled (null when unreachable); only it can mean "AO VIVO"
@@ -70,7 +99,8 @@ async function pollStream(){const t=streamTarget();if(!t){streamCache=null;retur
 export const hostOk=(req,port)=>{const h=String(req.headers.host||'');return h===`127.0.0.1:${port}`||h===`localhost:${port}`};
 export function state(now=Date.now()){
  const d=gather(now),pu=pulse({now,session:d.session,edits:d.edits||[],hb:d.hb,progress:d.progress,events:d.events,procs:d.procs}),st=classify({hb:d.hb,procs:d.procs,progress:d.progress,now});
- const status=mainStatus({pu,st,hb:d.hb,goal:d.goal,procs:d.procs,now});
+ const fo=FO.summary(FO.load(),now),J=readJobs(),jobs=jobsView({jobs:J.jobs,procs:d.procs,progress:d.progress,now});
+ const status=mainStatus({pu,st,hb:d.hb,goal:d.goal,procs:d.procs,now,jobs,fo});
  const beta=d.q.filter(t=>t.prio<=2&&t.state!=='substituido'),done=beta.filter(t=>t.state==='feito').length;
  const owner=d.q.filter(t=>t.needsOwner&&!['feito','substituido'].includes(t.state)).map(t=>({id:t.id,ask:t.needsOwner}));
  const aiWork=d.q.filter(t=>t.aiWorking&&!t.needsOwner&&!['feito','substituido'].includes(t.state)).map(t=>({id:t.id,what:t.aiWorking}));
@@ -84,11 +114,15 @@ export function state(now=Date.now()){
   machine:{cpu:d.cpu,freeGB,totalGB,floorGB:Number(process.env.NEXUS_MIN_FREE_GB)||1,marginGB:2,vm:{state:vm.state,memGB:vm.memMB?vm.memMB/1024:null},
    // headroom for new heavy work: free RAM minus the mem-guard floor and a 2 GB margin; a running VM is already in "used"
    headroomGB:Math.max(0,freeGB-(Number(process.env.NEXUS_MIN_FREE_GB)||1)-2),vmCountedInUsed:vmGB>0},
-  running:d.procs.filter(p=>p.kind!=='monitor').map(p=>({kind:nameOf(p.kind),pid:p.pid,since:p.at})),
+  running:d.procs.filter(p=>!['monitor','outro'].includes(p.kind)).map(p=>({kind:nameOf(p.kind),pid:p.pid,since:p.at})),
   tests:{regression:d.reg?{ok:!!d.reg.ok,passed:d.reg.passed??d.reg.tests,total:d.reg.tests,at:d.reg.at}:null,
    liveDemo:d.report?{done:d.report.done,summary:d.report.summary,id:d.report.id}:null},
   live:liveInfo({procs:d.procs,progress:d.progress,report:d.report,stream:streamCache,now}),
-  owner,aiWork,blocked,agents:agents(d,now),reviewsPending:d.reviews?.pending??null,
+  owner,aiWork,blocked,agents:agents(d,now,fo),reviewsPending:d.reviews?.pending??null,
+  you:owner.length?{need:true,line:'Há '+owner.length+' decisão(ões) que só você pode tomar (abaixo).'}:{need:false,line:'Você não precisa fazer nada: pode só acompanhar.'},
+  jobs,recentJobs:J.recent.slice(0,4),processes:processesView({procs:d.procs,jobs:J.jobs}),failover:fo,
+  hub:{...scanHub(),notion:'sem conector do Notion neste ambiente; organização a cargo do Muse',sync:'cópia local do app Google Drive; o envio à nuvem é feito pelo app e não é verificável daqui'},
+  git:d.git?.hash?{hash:d.git.hash,branch:d.git.branch||null,dirty:d.git.dirty??null,ahead:d.git.ahead??null,pushed:d.git.pushed}:null,
   log:d.events.slice(-12).reverse().map(e=>({at:e.at,level:e.level,msg:clean(e.msg,200)})),edits:(d.edits||[]).map(e=>({f:e.f,at:new Date(e.t).toISOString()}))};
 }
 function serve(){
@@ -113,5 +147,5 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const alive=await fetch(`http://127.0.0.1:${PORT}/api/state`).then(r=>r.ok,()=>false);
  if(alive){console.log('DOM MONITOR 3.0 já está rodando; abrindo a janela.');if(!process.argv.includes('--no-open'))openWindow();process.exit(0)}
  let n=0;const tick=()=>{if(n%3===0)scanProcs();if(n%5===0){scanGit();scanVm()}scanEdits();n++};tick();setInterval(tick,3000);
- serve().listen(PORT,'127.0.0.1',()=>{console.log(`DOM MONITOR 3.2 em http://127.0.0.1:${PORT}/ (somente leitura; fechar esta janela encerra o painel, não o trabalho)`);if(!process.argv.includes('--no-open'))setTimeout(openWindow,600)});
+ serve().listen(PORT,'127.0.0.1',()=>{console.log(`DOM MONITOR 3.3 em http://127.0.0.1:${PORT}/ (somente leitura; fechar esta janela encerra o painel, não o trabalho)`);if(!process.argv.includes('--no-open'))setTimeout(openWindow,600)});
 }

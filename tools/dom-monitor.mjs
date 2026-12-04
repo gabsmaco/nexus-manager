@@ -19,7 +19,7 @@ export const fmtAge=s=>s==null?'desconhecido':s<60?Math.round(s)+' s':s<3600?Mat
 // Status from evidence only. Silence or low CPU is never proof of a hang: without recent evidence the state says so.
 export function classify({hb,procs=[],progress=[],now=Date.now()}){
  const hbAge=hb?age(hb.at,now):null,live=progress.filter(p=>age(p.at,now)!=null&&age(p.at,now)<180&&(p.total==null||p.done==null||p.done<p.total));
- const busy=procs.filter(p=>p.kind!=='monitor');
+ const busy=procs.filter(p=>!['monitor','outro'].includes(p.kind));
  if(!hb&&!busy.length&&!live.length)return {state:'sem telemetria',color:'gray',why:'nenhum heartbeat, processo ou progresso registrado'};
  if(hb?.state==='erro'&&hbAge<3600)return {state:'bloqueado',color:'red',why:'último heartbeat registrou erro: '+hb.task};
  if(busy.length||live.length){const what=live[0]?`${live[0].name} ${live[0].done??'?'}/${live[0].total??'?'}`:busy.map(p=>p.kind).join(', ');
@@ -40,7 +40,7 @@ export function pulse({now=Date.now(),session=null,edits=[],hb=null,progress=[],
  for(const p of progress)add(Date.parse(p.at),p.name+(p.phase?' · '+p.phase:''));
  for(const e of events)add(Date.parse(e.at),e.msg||'evento');
  const last=sig.sort((a,b)=>b.t-a.t)[0]||null,ago=last?Math.max(0,(now-last.t)/1000):null;
- const run=procs.filter(p=>p.kind!=='monitor');
+ const run=procs.filter(p=>!['monitor','outro'].includes(p.kind));
  if(run.length){const p=run[0];return {level:'run',color:'green',title:'TRABALHANDO AGORA',line:'rodando '+run.map(x=>x.kind).join(' + ')+' (processo real, pid '+p.pid+')',ago,last}}
  if(ago!=null&&ago<120)return {level:'live',color:'green',title:'TRABALHANDO AGORA',line:last.what,ago,last};
  if(ago!=null&&ago<600)return {level:'think',color:'yellow',title:'PENSANDO / ESCREVENDO',line:'último sinal: '+last.what,ago,last};
@@ -62,14 +62,16 @@ let procs=[],procAt=0,cpuPrev=os.cpus();
 export function scanProcs(){
  const ps="Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { $_.ProcessId.ToString() + '|' + $_.CreationDate.ToString('o') + '|' + $_.CommandLine }";
  execFile('powershell',['-NoProfile','-NonInteractive','-Command',ps],{timeout:8000,windowsHide:true},(e,out)=>{if(e)return;
-  procs=String(out).split(/\r?\n/).filter(Boolean).map(l=>{const [pid,at,...cmd]=l.split('|');const c=cmd.join('|');return {pid:+pid,at,kind:kindOf(c)}}).filter(p=>p.kind&&p.pid!==process.pid);procAt=Date.now()});
+  procs=String(out).split(/\r?\n/).filter(Boolean).map(l=>{const [pid,at,...cmd]=l.split('|');const c=cmd.join('|');return {pid:+pid,at,kind:kindOf(c)||'outro',cmd:clean(c.replace(/"/g,'').replace(/^\S*node(\.exe)?\s+/i,''),140)}}).filter(p=>p.pid!==process.pid);procAt=Date.now()});
 }
 function cpuPct(){const now=os.cpus();let idle=0,tot=0;now.forEach((c,i)=>{const p=cpuPrev[i]?.times||c.times;for(const k in c.times){const d=c.times[k]-p[k];tot+=d;if(k==='idle')idle+=d}});cpuPrev=now;return tot?Math.round(100*(1-idle/tot)):null}
 let git={},gitAt=0;
-export function scanGit(){execFile('git',['log','-1','--format=%h|%cI|%s'],{cwd:ROOT,timeout:5000,windowsHide:true},(e,out)=>{if(e)return;const [h,at,...s]=String(out).trim().split('|');
+function scanGitExtra(){execFile('git',['status','--porcelain'],{cwd:ROOT,timeout:5000,windowsHide:true},(e,out)=>{if(!e)git.dirty=String(out).split('\n').filter(Boolean).length});
+ execFile('git',['rev-list','--count','@{u}..HEAD'],{cwd:ROOT,timeout:5000,windowsHide:true},(e,out)=>{git.ahead=e?null:Number(String(out).trim())})}
+export function scanGit(){scanGitExtra();execFile('git',['log','-1','--format=%h|%cI|%s'],{cwd:ROOT,timeout:5000,windowsHide:true},(e,out)=>{if(e)return;const [h,at,...s]=String(out).trim().split('|');
  let pushed=null;try{const br=readFileSync(join(ROOT,'.git','HEAD'),'utf8').trim().replace('ref: refs/heads/','');const r=join(ROOT,'.git','refs','remotes','origin',br);
   const remote=existsSync(r)?readFileSync(r,'utf8').trim():(readFileSync(join(ROOT,'.git','packed-refs'),'utf8').split('\n').find(l=>l.endsWith('refs/remotes/origin/'+br))||'').split(' ')[0];pushed=!!remote&&remote.startsWith(h);git.branch=br}catch{}
- git={...git,hash:h,at,subject:clean(s.join('|'),90),pushed};gitAt=Date.now()})}
+ git={...git,hash:h,at,subject:clean(s.join('|'),90),pushed:pushed&&!(git.ahead>0)};gitAt=Date.now()})}
 function latestReport(){const d=join(ROOT,'live-demo','reports');if(!existsSync(d))return null;const last=readdirSync(d).filter(x=>/^\d{4}-/.test(x)).sort().pop();if(!last)return null;
  const md=join(d,last,'report.md'),shots=existsSync(join(d,last,'shots'))?readdirSync(join(d,last,'shots')).length:0;
  let summary=null;if(existsSync(md)){const rows=readFileSync(md,'utf8').split('\n').filter(l=>/^\| /.test(l)&&!/^\| Funcionalidade/.test(l)).map(l=>l.split('|').map(x=>x.trim()));if(rows.length)summary=rows.filter(x=>x[3]==='0').length+'/'+rows.length}return {id:last,shots,summary,done:existsSync(md)}}
@@ -119,7 +121,7 @@ export function render(d,color=true){
  L.push(`  Leaguepedia  escudos: ${loc(m.crest)} localizados · ${c(cf?'green':'white',cf)} baixados · ${blk(m.crest)?c('red',blk(m.crest)+' recusados pela CDN'):'0 recusados'} · ${noimg(m.crest)} sem imagem (de ${m.crest.length})`);
  L.push(`               comissão: ${loc(m.staff)} localizadas · ${c(sf?'green':'white',sf)} baixadas · ${blk(m.staff)?c('red',blk(m.staff)+' recusadas pela CDN'):'0 recusadas'} · ${noimg(m.staff)} sem imagem (de ${m.staff.length})`);
  L.push('');L.push(b(' TESTES'));
- const busy=d.procs.filter(p=>p.kind!=='monitor');
+ const busy=d.procs.filter(p=>!['monitor','outro'].includes(p.kind));
  L.push('  em execução: '+(busy.length?busy.map(p=>c('cyan',p.kind)+c('gray',' pid '+p.pid+' há '+fmtAge(age(p.at,now)))).join(', '):c('gray','nenhum processo do projeto')));
  if(d.reg)L.push('  regressão:   '+(d.reg.ok?c('green',`${d.reg.passed??d.reg.tests}/${d.reg.tests} ok`):c('red',`FALHOU ${d.reg.passed}/${d.reg.tests}`))+c('gray',` · ${(d.reg.ms/1000|0)} s · ${hm(d.reg.at)} (há ${fmtAge(age(d.reg.at,now))}) · fonte: regress-history`));
  if(d.report)L.push('  live demo:   '+(d.report.done?(d.report.summary&&d.report.summary.split('/')[0]===d.report.summary.split('/')[1]?c('green',d.report.summary+' aprovadas'):c('red',(d.report.summary||'?')+' aprovadas')):c('cyan','em andamento · '+d.report.shots+' capturas'))+c('gray',' · '+d.report.id));

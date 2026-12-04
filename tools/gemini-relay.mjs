@@ -156,7 +156,10 @@ if(isMain){
   if(imgs.length>IMG.max){console.error('no máximo '+IMG.max+' imagens');process.exit(1)}
   const tracked=new Set(spawnSync('git',['ls-files','docs/media/capturas','docs/v5/capturas'],{cwd:ROOT,encoding:'utf8'}).stdout.split('\n').map(x=>x.trim()));
   const images=[];for(const rel of imgs){const buf=existsSync(join(ROOT,rel))?readFileSync(join(ROOT,rel)):null,p=imagePolicy(rel,buf,tracked.has(rel));if(p){console.error('imagem recusada: '+p);process.exit(1)}images.push({mime:mimeOf(rel),data:buf.toString('base64')})}
-  deployRelay();const a=images.length?vmJson('vm-ask --json'+(optv('--model')?' --model '+optv('--model'):''),JSON.stringify({prompt:text,images})):vmJson('vm-ask'+(optv('--model')?' --model '+optv('--model'):''),text);if(!a.ok)out(a);
+  // DOM AI FAILOVER: one global breaker shared by every relay run (tools/ai-failover.mjs)
+  const FO=await import('./ai-failover.mjs'),fo0=FO.begin(FO.load(),{task:optv('--mission')||briefingId(text),sha:spawnSync('git',['rev-parse','--short','HEAD'],{cwd:ROOT,encoding:'utf8'}).stdout.trim()});
+  if(fo0._refused){console.error('Gemini em contingência: '+fo0._refused+' · o Claude assume esta tarefa (node tools/ai-failover.mjs takeover <id>)');process.exit(3)}FO.save(fo0);
+  deployRelay();const a=images.length?vmJson('vm-ask --json'+(optv('--model')?' --model '+optv('--model'):''),JSON.stringify({prompt:text,images})):vmJson('vm-ask'+(optv('--model')?' --model '+optv('--model'):''),text);FO.save(FO.record(FO.load(),a));if(!a.ok)out(a);
   const sha=spawnSync('git',['log','-1','--format=%h','--','docs/handoff/AGENTES.md'],{cwd:ROOT,encoding:'utf8'}).stdout.trim();
   const rv=await reviewBody({id,answer:a.text,model:a.model,sha,date:new Date().toISOString().slice(0,16)+'Z',mission:optv('--mission')});
   mkdirSync(join(ROOT,'.cache','gemini'),{recursive:true});const file=join(ROOT,'.cache','gemini',id+'.md');writeFileSync(file,rv.md);

@@ -453,6 +453,14 @@ async function ultimateTeam(){
     synthetic:Object.values(E.draftTools.enemyPlayers(c)).some(p=>String(p.id).startsWith('ai-')),untouched:!s.season.postponed}});
   console.log('  sem reserva: '+JSON.stringify({...r,msg:r.msg.slice(0,70)}));return !!(r.postponed&&r.same&&!r.synthetic&&/Sem resultado nem pontos/.test(r.msg)&&r.untouched);
  });
+ await feature('Elenco inicial 2027: paiN com o quinteto informado pela imprensa (Showtana), rotulado, sem duplicar jogador',async()=>{
+  const r=await page.evaluate(()=>{const P=window.NexusProjection;if(!P||!P.info())return {err:'projeção ausente'};const n=E.initial('paiN Gaming'),own={};
+   for(const p of E.D.players)(own[p.id]??=new Set()).add(p.team);
+   return {lineup:n.lineup,label:E.D.players.find(p=>p.id==='Rabelo')?.projection?.label||null,src:/Showtana/.test(E.D.players.find(p=>p.id==='Trymbi')?.projection?.source?.name||''),
+    dup:Object.values(own).some(t=>t.size>1),unresolved:P.info().unresolved.length,loud:E.initial('LOUD').roster.includes('Rabelo')}});
+  console.log('  elenco 2027: '+JSON.stringify(r));const L=r.lineup||{};
+  return !r.err&&L.top==='Boal'&&L.jungle==='STEPZ (Eloy Rodríguez)'&&L.mid==='Namiru'&&L.adc==='Rabelo'&&L.sup==='Trymbi'&&/imprensa/.test(r.label||'')&&r.src&&!r.dup&&!r.loud&&r.unresolved===0;
+ });
  await feature('Salas: lobby, sala privada, convite, Pronto travado e amistoso (teste local)',async()=>{
   // explicit LOCAL TEST transport (both sides in this browser); the screen must say it is not multiplayer
   await page.evaluate(()=>{window.NEXUS_SALAS_LOCAL=true});

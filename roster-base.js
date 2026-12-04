@@ -3,14 +3,16 @@
    market news and never become signings. Every entry carries a status:
      CONFIRMADO     official announcement or verifiable evidence (requires a source URL and publication date)
      REPORTADO      identified journalism (requires source name and URL)
+     IMPRENSA       press source the owner declared trustworthy (2026-12-04, e.g. Luis Showtana): same weight as the
+                    Leaguepedia for the starting roster, always labelled as press projection (requires source name + date)
      RUMOR          market talk; shown only as a labelled rumour
      NAO_VERIFICADO collected but not yet reviewed
-   Only CONFIRMADO entries may shape a starting roster. Nothing here is invented: seasons stay empty until real,
+   Only CONFIRMADO and IMPRENSA entries may shape a starting roster (roster-projection.js). Nothing here is invented: seasons stay empty until real,
    sourced entries are added by a reviewed update (CI sync or manual review), never by guessing.
    Pure logic, no DOM: loadable in Node tests and in the browser (window.NexusRosters). */
 (function(root){
  'use strict';
- const STATUS=['CONFIRMADO','REPORTADO','RUMOR','NAO_VERIFICADO'];
+ const STATUS=['CONFIRMADO','IMPRENSA','REPORTADO','RUMOR','NAO_VERIFICADO'];
  const SLOT=['titular','reserva','comissao','indefinido'];
  const DIRECTION=['entrada','saida'];
  const ROLE=['top','jungle','mid','adc','sup','coach','staff'];
@@ -42,6 +44,7 @@
      if(e.direction!=null&&!DIRECTION.includes(e.direction))out.push(at+': direção inválida');
      const src=e.source||{};
      if(e.status==='CONFIRMADO'&&(!isUrl(src.url)||!DATE.test(src.published||'')))out.push(at+': CONFIRMADO exige fonte (url https) e data de publicação');
+     if(e.status==='IMPRENSA'&&(!src.name||!DATE.test(src.published||'')))out.push(at+': IMPRENSA exige nome da fonte e data');
      if(e.status==='REPORTADO'&&(!src.name||!isUrl(src.url)))out.push(at+': REPORTADO exige nome e url da fonte');
      if(e.effective!=null&&!DATE.test(e.effective))out.push(at+': data efetiva inválida');
      const k=e.status==='CONFIRMADO'?`${e.team}|${e.player}`:null;

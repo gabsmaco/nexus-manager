@@ -5,7 +5,7 @@
 (()=>{
 const V=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
 const ROLE={top:'Topo',jungle:'Selva',mid:'Meio',adc:'Atirador',sup:'Suporte'},rn=r=>ROLE[r]||role(r);
-const ST={CONFIRMADO:'Confirmado',REPORTADO:'Reportado',RUMOR:'Rumor',NAO_VERIFICADO:'Não verificado'};
+const ST={CONFIRMADO:'Confirmado',IMPRENSA:'Imprensa (projeção 2027)',REPORTADO:'Reportado',RUMOR:'Rumor',NAO_VERIFICADO:'Não verificado'};
 const PAGE=50;
 // Reactive search (7389087781): filters as you type, accent/case-insensitive, AND with position, situation and region;
 // only the list is redrawn, so the input keeps focus and cursor. Situation: "livre" = no club in this career

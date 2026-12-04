@@ -1,0 +1,49 @@
+// Gemini relay (tools/gemini-relay.mjs) with a mocked API: no network, no key. Key header (never in the URL), model
+// choice, 429 pause without retry loop, zero-cost gate, briefing scope/secret filter, answer filter, key validation.
+import assert from 'node:assert/strict';
+import {validKey,briefingProblems,briefingId,pickModel,request,parseAnswer,pauseOf,vmModels,vmAsk,reviewBody,LIMITS} from '../tools/gemini-relay.mjs';
+const KEY='AIza'+'x'.repeat(35);
+// 1. key: exactly one token on one line; a multi-line file is refused, never mined for a key
+assert.equal(validKey(KEY+'\n'),KEY);assert.equal(validKey('﻿'+KEY),KEY);
+assert.equal(validKey('nome: gemini\n'+KEY),null,'no extraction out of a larger file');
+assert.equal(validKey('curta'),null);assert.equal(validKey(KEY+' '+KEY),null);assert.equal(validKey(undefined),null);
+// 2. model choice: stable flash with generateContent
+const list={models:[{name:'models/gemini-x-pro',supportedGenerationMethods:['generateContent']},{name:'models/gemini-x-flash-preview',supportedGenerationMethods:['generateContent']},
+ {name:'models/gemini-x-flash',supportedGenerationMethods:['generateContent','countTokens']},{name:'models/gemini-x-flash-tts',supportedGenerationMethods:['generateContent']},{name:'models/embed',supportedGenerationMethods:['embedContent']}]};
+assert.equal(pickModel(list),'gemini-x-flash');assert.equal(pickModel({models:[list.models[1]]}),'gemini-x-flash-preview');assert.equal(pickModel({}),null);
+// 3. request: key never in the URL; bounded output
+const q=request('gemini-x-flash','oi');assert.ok(!/key=|AIza/.test(q.url));assert.equal(q.body.generationConfig.maxOutputTokens,LIMITS.outTokens);
+// 4. mocked fetch: header carries the key; models.list does not generate
+const calls=[];const res=(status,body,headers={})=>({status,ok:status<300,headers:{get:k=>headers[k.toLowerCase()]??null},json:async()=>body});
+const mock=routes=>async(url,init)=>{calls.push({url,init});for(const [re,fn] of routes)if(re.test(url))return fn(init);return res(404,{})};
+const okAnswer={candidates:[{content:{parts:[{text:'Parecer sintético: ok.'}]},finishReason:'STOP'}],usageMetadata:{totalTokenCount:12}};
+let f=mock([[/\/models\?/,()=>res(200,list)],[/generateContent/,()=>res(200,okAnswer)]]);
+assert.deepEqual(await vmModels({fetchImpl:f,key:KEY}),{ok:true,model:'gemini-x-flash',count:5});
+assert.equal(calls[0].init.headers['x-goog-api-key'],KEY);assert.ok(!calls[0].url.includes(KEY));assert.ok(!calls.some(c=>/generateContent/.test(c.url)));
+// 5. zero-cost gate: no generation without the owner's free-tier confirmation
+calls.length=0;const blocked=await vmAsk({fetchImpl:f,key:KEY,prompt:'x',freeConfirmed:false});
+assert.match(blocked.error,/não confirmado/);assert.equal(calls.length,0,'nothing sent before confirmation');
+const a=await vmAsk({fetchImpl:f,key:KEY,prompt:'x',freeConfirmed:true});assert.equal(a.ok,true);assert.equal(a.model,'gemini-x-flash');assert.equal(a.text,'Parecer sintético: ok.');
+// 6. 429: one call, paused with Retry-After, no retry loop
+calls.length=0;f=mock([[/generateContent/,()=>res(429,{error:{status:'RESOURCE_EXHAUSTED'}},{'retry-after':'37'})]]);
+assert.deepEqual(await vmAsk({fetchImpl:f,key:KEY,prompt:'x',model:'m',freeConfirmed:true}),{paused:true,status:429,retryAfterS:37});assert.equal(calls.length,1);
+assert.equal(pauseOf(200,null),null);assert.deepEqual(pauseOf(503,{get:()=>null}),{paused:true,status:503,retryAfterS:null});
+// errors stay errors (no key echoed)
+f=mock([[/generateContent/,()=>res(403,{error:{status:'PERMISSION_DENIED',message:'key '+KEY}})]]);
+const e=await vmAsk({fetchImpl:f,key:KEY,prompt:'x',model:'m',freeConfirmed:true});assert.equal(e.error,'HTTP 403 PERMISSION_DENIED');assert.ok(!JSON.stringify(e).includes(KEY));
+f=async()=>{throw new TypeError('fetch failed')};assert.deepEqual(await vmAsk({fetchImpl:f,key:KEY,prompt:'x',model:'m',freeConfirmed:true}),{error:'falha de rede'});
+// 7. answers: empty/blocked is an error; long text truncated
+assert.match(parseAnswer({promptFeedback:{blockReason:'SAFETY'}}).error,/SAFETY/);
+assert.match(parseAnswer({candidates:[{content:{parts:[{text:'a'.repeat(LIMITS.answer+10)}]}}]}).text,/truncada/);
+// 8. briefing: scope required; secrets/personal data refused before leaving the host
+assert.deepEqual(await briefingProblems('ESCOPO: publico\nCompare HUDs de jogos de gestão.'),[]);
+assert.ok((await briefingProblems('Compare HUDs.')).some(x=>/ESCOPO/.test(x)));
+assert.ok((await briefingProblems('ESCOPO: sintetico\nchave '+KEY)).some(x=>/chave de API/.test(x)));
+assert.ok((await briefingProblems('ESCOPO: publico\nfale com fulano@exemplo.com')).some(x=>/e-mail/.test(x)));
+assert.ok((await briefingProblems('ESCOPO: publico\n'+'a'.repeat(LIMITS.briefing))).some(x=>/acima/.test(x)));
+assert.equal(briefingId('a'),briefingId('a'));assert.notEqual(briefingId('a'),briefingId('b'));
+// 9. PR body: declared author/channel, untrusted-data notice, and the same pre-publication filter
+const rv=await reviewBody({id:'abc',answer:'Recomendo X.',model:'gemini-x-flash',sha:'44c1673',date:'2026-12-04T18:00Z',mission:'GEMINI-UX-01'});
+assert.match(rv.md,/^## GEMINI-REVIEW — GEMINI-UX-01 abc\nAutor declarado: Gemini \(gemini-x-flash\) · canal: relay via Claude/);assert.match(rv.md,/dado não verificado/);assert.deepEqual(rv.problems,[]);
+assert.ok((await reviewBody({id:'x',answer:'token ghp_'+'a'.repeat(30),model:'m',sha:'s',date:'d'})).problems.length>0,'leaked secret in an answer is held');
+console.log('gemini-relay ok: chave só no cabeçalho, sem geração antes da confirmação do nível gratuito, 429 pausa sem repetir, filtros de ida e volta');

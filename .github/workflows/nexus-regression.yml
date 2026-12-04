@@ -86,6 +86,7 @@ jobs:
           node tests/roster-projection.test.mjs
           node tests/market-filters.test.mjs
           node tests/action-audit.test.mjs
+          node tests/gemini-relay.test.mjs
           node tests/git-audit.test.mjs
           node tests/wikidata-media.test.mjs
           node tests/ai-window.test.mjs

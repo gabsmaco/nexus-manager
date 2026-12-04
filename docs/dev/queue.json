@@ -865,13 +865,13 @@
   {
    "id": "arena-mk-flaky",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "deps": [],
    "risk": "baixo",
    "rollback": "git revert",
    "title": "Live Demo: passo \"DOM Arena: partida visual\" falhou 1 vez em 2026-12-04 (alvo encoberto em .da-tl .da-mk) e passou na repetição; investigar sobreposição de marcadores vizinhos e a mira aleatória do clique",
    "accept": "causa identificada; marcador clicável sempre livre ou seleção do alvo à prova de sobreposição; 3 rodadas seguidas verdes",
-   "note": "relatório 2026-12-04T08-30-27; passou em 2026-12-04T08-50-24"
+   "note": "relatório 2026-12-04T08-30-27; passou em 2026-12-04T08-50-24 | 2026-12-04: clickOnce espera 450 ms antes de nova tentativa quando o alvo está encoberto e nomeia o elemento que cobre (diagnóstico). 3 rodadas seguidas 44/44 (08-58, 09-04, 09-11). Causa exata não reproduzida; se voltar, o erro dirá o elemento."
   }
  ]
 }

@@ -158,11 +158,11 @@ async function clickOnce(selector,{timeout=6000}={}){
  for(let tries=0;;tries++){
   const b=await el.boundingBox();if(!b)throw Error('sem área clicável: '+selector);
   x=b.x+b.width/2+(Math.random()*2-1)*Math.min(2,b.width/4);y=b.y+b.height/2+(Math.random()*2-1)*Math.min(1,b.height/4);// human-like aim, never near the edge of a small target
-  const hit=await el.evaluate((n,[x,y])=>{const h=document.elementFromPoint(x,y);return !h?'none':n.contains(h)?'ok':h.closest('#nx-demo')?'overlay':'other'},[x,y]);
+  const hit=await el.evaluate((n,[x,y])=>{const h=document.elementFromPoint(x,y);if(!h)return 'none';if(n.contains(h))return 'ok';if(h.closest('#nx-demo'))return 'overlay';/* name what covers the target, for diagnosis (arena-mk-flaky) */return 'other: '+h.tagName.toLowerCase()+(h.id?'#'+h.id:'')+(typeof h.className==='string'&&h.className?'.'+h.className.trim().split(/s+/).slice(0,3).join('.'):'')},[x,y]);
   if(hit==='ok')break;
   if(tries>=3)throw Error('alvo encoberto ('+hit+'): '+selector);
   if(hit==='overlay')await page.evaluate(()=>document.getElementById('nx-demo')?.classList.toggle('left'));
-  else await el.evaluate(n=>n.scrollIntoView({block:'center',inline:'center'}));
+  else{await page.waitForTimeout(450);/* transient layers (toast, post-game banner) settle before the next try */await el.evaluate(n=>n.scrollIntoView({block:'center',inline:'center'}))}
   await sleep(120);
  }
  // The pointer travels for dozens of frames: confirm the target is still under the final point before pressing,

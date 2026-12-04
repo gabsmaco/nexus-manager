@@ -25,5 +25,23 @@
   }
   return {day,label:'Elenco documentado em '+day.split('-').reverse().join('/')+' (snapshot histórico, Leaguepedia)',teams,complete,incomplete:want.size-complete};
  }
- g.NexusRosterSnapshot={ROLES,teamAt,at};
+ // fromRegistrations(players, data, page): the lineups REGISTERED for one event (Leaguepedia TournamentPlayers, collected
+ // by tools/sync-tournament-players.mjs). Only registered players that exist in the catalogue are used; a registered
+ // player missing from the catalogue is reported (missing), never replaced; a position with nobody stays null.
+ function fromRegistrations(players,data,page){
+  const e=data?.pages?.[page];if(!e)return {error:'evento não coletado: '+page};
+  const ids=new Map((players||[]).filter(p=>p&&p.id&&!p.inactive).map(p=>[String(p.id).toLowerCase(),p]));
+  const teams={};let complete=0;const missing=[];
+  for(const [team,list] of Object.entries(e.teams||{})){
+   const lineup={},extra=[];
+   for(const x of list){if(!ROLES.includes(x.role))continue;const p=ids.get(String(x.player).toLowerCase());
+    if(!p){missing.push({team,player:x.player,role:x.role});continue}
+    if(!lineup[x.role])lineup[x.role]=p.id;else extra.push(p.id)}
+   for(const r of ROLES)lineup[r]=lineup[r]||null;const gaps=ROLES.filter(r=>!lineup[r]);if(!gaps.length)complete++;
+   teams[team]={lineup,extra,gaps};
+  }
+  return {page,collected:e.collected,url:e.url,label:'Elenco inscrito em '+page+' (Leaguepedia, coletado em '+String(e.collected).split('-').reverse().join('/')+'; snapshot histórico, não é elenco 2027)',
+   teams,complete,incomplete:Object.keys(teams).length-complete,missing};
+ }
+ g.NexusRosterSnapshot={ROLES,teamAt,at,fromRegistrations};
 })(typeof window!=='undefined'?window:globalThis);

@@ -24,3 +24,16 @@ assert.equal(S.at(players,['A'],'2024-01-01').teams.A.gaps.length,5);
 assert.ok(S.at(players,['A'],'2026/03/01').error);assert.equal(S.teamAt(players[6],'2026-03-01'),null);
 assert.equal(JSON.stringify(players),before);
 console.log('roster-snapshot ok');
+// fromRegistrations: registered lineups of one event; missing catalogue players reported, never replaced
+{const data={pages:{'L/2026 Season/Split 2':{collected:'2026-12-04',url:'https://lol.fandom.com/wiki/L',teams:{
+  A:[{player:'a',role:'top'},{player:'B',role:'jungle'},{player:'c',role:'mid'},{player:'d',role:'adc'},{player:'e',role:'sup'},{player:'f',role:'sup'},{player:'Coach X',role:'coach'}],
+  B:[{player:'fantasma',role:'adc'},{player:'h',role:'mid'}]}}}};
+ const cat=[...players,{id:'b',role:'jungle'}];
+ const r=S.fromRegistrations(cat,data,'L/2026 Season/Split 2');
+ assert.deepEqual({...r.teams.A.lineup},{top:'a',jungle:'b',mid:'c',adc:'d',sup:'e'},'case-insensitive id match; first registered per role');
+ assert.deepEqual([...r.teams.A.extra],['f']);assert.equal(r.complete,1);
+ assert.equal(r.teams.B.lineup.adc,null,'unknown player not replaced');assert.equal(r.teams.B.lineup.mid,null,'inactive player not used');
+ assert.deepEqual([...r.missing.map(x=>x.player)],['fantasma','h']);
+ assert.match(r.label,/snapshot histórico, não é elenco 2027/);
+ assert.ok(S.fromRegistrations(cat,data,'outro').error);}
+console.log('roster-snapshot ok (inscrições)');

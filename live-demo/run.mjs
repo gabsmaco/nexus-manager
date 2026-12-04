@@ -399,7 +399,7 @@ async function ultimateTeam(){
    // incomplete squad (CHATGPT-REVIEW 7398812487): never filled in. Pronto blocked, count and vacant positions shown,
    // no fallback lineup. The valid-squad flow to the result is covered by tests/rooms-ui.test.mjs (isolated fixture).
    const t=await page.locator('.rm-err').textContent();
-   const ok=/Jogadores insuficientes: [0-4] de 5/.test(t)&&!await page.locator('[data-a="rmconfirm"],[data-a="rmtestsquad"]').count();
+   const ok=/Pronto bloqueado — .*[0-4] de 5/.test(t)&&!await page.locator('[data-a="rmconfirm"],[data-a="rmtestsquad"]').count();
    console.log('  squad incompleto: Pronto bloqueado, sem preenchimento');await click('[data-a="rmback"]');return ok;
   }
   await click('[data-a="rmconfirm"]');

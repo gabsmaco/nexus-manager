@@ -9,6 +9,10 @@ Regras que valem para todos:
   - Consultas Claude–Gemini (UX) e Claude–ChatGPT (validação, arquitetura, DBA, segurança) são **obrigatórias** nas decisões relevantes.
   - Enquanto uma resposta está pendente, o Claude segue em outra tarefa independente, sem encerrar a etapa que depende dela.
 - **O Muse não é dependência do caminho crítico.** Ele concentra marketing, audiovisual, trailer e tutoriais (DOM-MARKETING-01) e o Notion como estúdio criativo (DOM-NOTION-02). As aprovações manuais dele são do titular. Contribuições dele sobre produto e redesign são aproveitadas quando chegam, sem espera nem retrabalho.
+- **Decisões técnicas entre auditorias (7399560149):** o Claude decide provisoriamente, preferindo o reversível, testável e de menor risco.
+  - Cada decisão é registrada no PR com contexto, alternativas, justificativa, riscos, testes, commit e rollback, marcada **"decisão provisória do Claude — revisão ChatGPT pendente"**. Nunca se atribui ao ChatGPT um parecer que ele não emitiu.
+  - O Gemini é ouvido quando a decisão é de UX.
+  - **Ficam com o titular:** o irreversível, segurança e PI, dados reais, saves de terceiros, gastos, credenciais e permissões, publicação, deploy e infraestrutura.
 - **Liderança do redesign:** Gemini. O Claude garante o handoff e a implementação; o ChatGPT revisa.
 - **Integridade de elencos (7398812487):** nenhum time é completado com jogador inventado, emprestado ou não possuído. Fixtures sintéticas só em testes isolados.
 

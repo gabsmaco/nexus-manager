@@ -34,15 +34,21 @@ const valid=()=>({cards:cardsOk.map(c=>({...c})),squad:Object.fromEntries(cardsO
 // 2. invalid squads are never filled in (CHATGPT-REVIEW 7398812487): 0-4 players, duplicated card, card not owned.
 //    The screen says how many players and which positions are missing; Pronto stays blocked; no fallback lineup exists.
 const cases=[
- ['0 jogadores',{cards:[],squad:{}},0],
- ...[1,2,3,4].map(n=>[n+' jogadores',{cards:cardsOk.slice(0,n).map(c=>({...c})),squad:Object.fromEntries(cardsOk.slice(0,n).map(c=>[c.role,c.uid]))},n]),
- ['carta duplicada',{cards:cardsOk.map(c=>({...c})),squad:{...Object.fromEntries(cardsOk.map(c=>[c.role,c.uid])),mid:'c0'}},null],
- ['carta não possuída',{cards:cardsOk.slice(0,4).map(c=>({...c})),squad:{...Object.fromEntries(cardsOk.slice(0,4).map(c=>[c.role,c.uid])),sup:'alheia'}},4]];
-for(const [tag,sq,n] of cases){
+ ['0 jogadores',{cards:[],squad:{}},'elenco vazio: 0 de 5','Topo, Selva, Meio, Atirador, Suporte'],
+ ...[1,2,3,4].map(n=>[n+' jogadores',{cards:cardsOk.slice(0,n).map(c=>({...c})),squad:Object.fromEntries(cardsOk.slice(0,n).map(c=>[c.role,c.uid]))},'jogadores insuficientes: '+n+' de 5','Posições vagas']),
+ ['carta duplicada',{cards:cardsOk.map(c=>({...c})),squad:{...Object.fromEntries(cardsOk.map(c=>[c.role,c.uid])),mid:'c0'}},'carta duplicada (4 de 5 válidas)','Carta repetida em: Meio'],
+ ['carta não possuída',{cards:cardsOk.map(c=>({...c})),squad:{...Object.fromEntries(cardsOk.map(c=>[c.role,c.uid])),sup:'alheia'}},'carta não possuída (4 de 5 válidas)','fora da sua coleção em: Suporte'],
+ ['jogador inelegível',{cards:cardsOk.map(c=>c.role==='adc'?{...c,role:'sup'}:{...c}),squad:Object.fromEntries(cardsOk.map(c=>[c.role,c.uid]))},'jogador inelegível (4 de 5 válidas)','inelegível para a posição em: Atirador']];
+for(const [tag,sq,title,detail] of cases){
  const p=page({flag:true,s:{...sq,money:1000,coins:50,history:[]}});assert.match(p.view(),/não é multiplayer/);
  p.click('rmcreate');p.click('rmguestjoin');assert.equal(p.room().state,'full',tag);
  const v=p.view();assert.match(v,/rm-err/,tag);assert.doesNotMatch(v,/data-a="rmconfirm"|rmtestsquad|elenco de teste/,tag);
- if(n!==null)assert.match(v,new RegExp('Jogadores insuficientes: '+n+' de 5'),tag);
+ assert.ok(v.includes('Pronto bloqueado — '+title),tag+': '+title);assert.ok(v.includes(detail),tag+': '+detail);
+ assert.doesNotMatch(v,/5 de 5/,tag+': never "5 de 5" for an invalid lineup');
+ // accessible block (GEMINI-REVIEW 7399420260): alert region, a focusable disabled Pronto that points to it, a fix action
+ assert.match(v,/role="alert" id="rmBlock"/);assert.match(v,/data-a="rmblocked" aria-disabled="true" aria-describedby="rmBlock"/);
+ assert.match(v,/data-a="go" data-id="cards"/);
+ p.click('rmblocked');assert.equal(p.room().snapshots.host,undefined,tag);
  p.click('rmready');p.click('rmtestsquad');assert.equal(p.room().snapshots.host,undefined,tag+': ready refused, nothing filled in');
  assert.equal(p.room().state,'full',tag);}
 // no URL switch for the synthetic opponent: ?salas=local alone gives the honest "no server" screen
@@ -68,3 +74,10 @@ for(const [tag,sq,n] of cases){
  p.click('rmtestsquad');p.click('rmguestready');assert.equal(p.room().snapshots.host,undefined);assert.equal(p.room().snapshots.guest,undefined);
  assert.doesNotMatch(v,/não é multiplayer/);}
 console.log('rooms-ui ok: sem servidor, squads inválidos (0-4, duplicada, não possuída) bloqueados sem preenchimento, squad válido até resultado imutável, botões de teste ausentes fora do teste local');
+// 5. guest view (GEMINI-REVIEW 7399420260): the host's Pronto must not read as "your lineup is locked" for the guest
+{const T={kind:'server',...K.memoryRooms()},s=valid(),p=page({transport:T,s});
+ const host=T.create('anfitriao','private').room;p.fields.rmCode={value:host.code};p.click('rmjoin');
+ assert.equal(p.room().guest,'voce');assert.equal(p.room().state,'full');
+ const hc=cardsOk.map(c=>({...c}));T.ready(host.id,'anfitriao',K.snapshot(Object.fromEntries(hc.map(c=>[c.role,c.uid])),hc,'balanced'));
+ const v=p.view();assert.doesNotMatch(v,/Seu elenco está travado/);assert.match(v,/data-a="rmconfirm"/);
+ console.log('rooms-ui ok: convidado vê o próprio estado');}

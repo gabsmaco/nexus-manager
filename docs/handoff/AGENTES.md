@@ -48,6 +48,9 @@ Pedido em CHATGPT-REVIEW 7392462404 e 7392911262. Os papéis estão em `DECISOES
 - **Testes:** relata só testes executados, com código de saída e (v2) contagem de aprovados/falhas/pulados quando a suíte informar.
 - **Gemini:** dispara o Gemini no workspace isolado e publica o parecer por relay, sem editar e com procedência, (v2) incluindo o SHA-256 da saída bruta. Não resume o parecer como se fosse dele.
 - **Configuração dos outros agentes:** não altera. Quando algo depende do titular, diz exatamente o quê.
+- **Decisões provisórias (7399560149):** entre as auditorias horárias do ChatGPT, decide as questões técnicas delegáveis sem esperar.
+  - Marca cada uma como "decisão provisória do Claude — revisão ChatGPT pendente" e registra contexto, alternativas, justificativa, riscos, testes, commit e rollback.
+  - O que é reservado ao titular continua bloqueado, e ele segue em outra tarefa. Regras completas em `COORDENACAO.md`.
 
 ## Anexo: ChatGPT (arquiteto, auditor, DBA)
 - **Auditoria:** audita pelo GitHub (commits, testes citados, CI quando acessível). Uma avaliação feita a partir de print traz o rótulo "evidência fornecida pelo titular".

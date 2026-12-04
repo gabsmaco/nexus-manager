@@ -756,6 +756,52 @@
    "rollback": "reverter o commit",
    "title": "DOM Arena aceita relatório externo: replay do amistoso de sala sem gravar no histórico da carreira",
    "accept": "botão Ver replay na sala concluída; replay idêntico ao resultado; save da carreira intacto"
+  },
+  {
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "elenco-0-dados",
+   "prio": 1,
+   "deps": [],
+   "title": "Etapa 0: elencos datados 2026 das ligas Tier 1 a partir de history (Leaguepedia) + coleta incremental dos jogadores ausentes do catálogo (TournamentPlayers, rate limit)",
+   "accept": "snapshot datado por liga com fonte e data; relatório de vagas restantes; nada inferido",
+   "note": "veredito 7399543277"
+  },
+  {
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "elenco-1-janela-ia",
+   "prio": 1,
+   "deps": [
+    "elenco-0-dados"
+   ],
+   "title": "Pré-temporada: janela de mercado da IA (Academy documentada, depois agentes livres com saída documentada), regras de contrato do usuário, determinística por seed, notícia SIMULADO",
+   "accept": "testes de orçamento/recusa/janela, Academy sem elegível, disputa entre clubes, unicidade de vínculo"
+  },
+  {
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "elenco-2-sem-reserva-ia",
+   "prio": 1,
+   "deps": [
+    "elenco-1-janela-ia"
+   ],
+   "title": "Remover Reserva IA do motor; partida sem elenco é adiada (janela finita), sem resultado/pontos; avanço dependente pausado com ação",
+   "accept": "nenhum id ai- no motor; tabela e playoffs íntegros; adiamento repetido com limite; v1-season sem Reserva IA"
+  },
+  {
+   "id": "capturas-limpas",
+   "prio": 2,
+   "state": "pendente",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "title": "Pacote de capturas PI-neutro com HUD limpo: Live Demo --capture oculta o painel da demo; build --pi-neutro; manifesto com commit e tela visível",
+   "accept": "nenhum painel NEXUS LIVE DEMO nas imagens; zero retratos/escudos; manifesto válido",
+   "note": "pedido Muse 7399413594 / ChatGPT 7399085826"
   }
  ]
 }

@@ -20,6 +20,23 @@
  // the guest's lineup in the local test: real players chosen from the room id (deterministic), never your cards
  function guestCards(id){return K.ROLES.map((r,i)=>{const pool=E.D.players.filter(p=>p.role===r);const p=pool[K.fnv(id+':'+r)%pool.length];return {uid:'g-'+i,id:p.id,role:r,rating:70+(K.fnv(id+r)%15),rarity:'OURO'}})}
  const squadOf=cs=>Object.fromEntries(cs.map(c=>[c.role,c.uid]));
+ // why Pronto is blocked (CHATGPT-REVIEW 7398812487, GEMINI-REVIEW 7399420260): vacant positions are counted apart from
+ // invalid cards, so a full but invalid lineup never reads "insuficientes: 5 de 5". Nothing is ever filled in.
+ function blocker(squad,cards){
+  if(!K.validateSquad(squad,cards).length)return null;
+  const by=new Map(cards.map(c=>[c.uid,c])),seen=new Set(),vag=[],dup=[],alien=[],inel=[];let ok=0;
+  for(const r of K.ROLES){const uid=squad[r],c=by.get(uid);
+   if(!uid){vag.push(r);continue}if(!c){alien.push(r);continue}if(seen.has(uid)){dup.push(r);continue}seen.add(uid);
+   if(c.role!==r||K.validateCard(c).length){inel.push(r);continue}ok++}
+  const L=a=>a.map(r=>ROLE[r]).join(', '),items=[];
+  if(vag.length)items.push('Posições vagas: '+L(vag)+'.');
+  if(dup.length)items.push('Carta repetida em: '+L(dup)+'. Cada posição exige uma carta distinta da sua coleção.');
+  if(alien.length)items.push('Carta fora da sua coleção em: '+L(alien)+'.');
+  if(inel.length)items.push('Carta inelegível para a posição em: '+L(inel)+'.');
+  const title=!dup.length&&!alien.length&&!inel.length?(ok?`Pronto bloqueado — jogadores insuficientes: ${ok} de 5`:'Pronto bloqueado — elenco vazio: 0 de 5')
+   :`Pronto bloqueado — ${dup.length?'carta duplicada':alien.length?'carta não possuída':'jogador inelegível'} (${ok} de 5 válidas)`;
+  return {title,items,ok};
+ }
  function lobby(){
   const pub=tp().listPublic();
   return `<section class="rm-lobby">
@@ -35,11 +52,10 @@
   if(r.state==='open')body=`<p>${r.visibility==='private'?`Código da sala: <b class="rm-code">${h(r.code)}</b> · `:''}Expira em ${mmss(left)} sem oponente.</p>
    ${mine?`<label>Convidar usuário <input id="rmInvite" placeholder="apelido"></label> ${btn('Convidar','rminvite')}${r.invited?` <small>convite pendente: ${h(r.invited)}</small>`:''}`:''}
    ${test?`<p class="rm-test">${btn('Teste local: convidado entra','rmguestjoin')}</p>`:''}`;
-  if(r.state==='full'){const done=!!r.snapshots.host;
-   body=`<p>Confirmação em ${mmss(left)}.</p>${done?'<p>Seu elenco está travado. Aguardando o oponente.</p>':(()=>{const e=K.validateSquad(s.squad||{},s.cards||[]);
-    // incomplete squad: never filled in (CHATGPT-REVIEW 7398812487); say how many and which positions are missing
-    const own=new Set((s.cards||[]).map(c=>c.uid)),vag=K.ROLES.filter(r=>!(s.squad||{})[r]||!own.has(s.squad[r]));
-    return e.length?`<p class="rm-err"><b>Jogadores insuficientes: ${5-vag.length} de 5.</b>${vag.length?` Posições vagas: ${vag.map(r=>ROLE[r]).join(', ')}.`:''} ${h(e.join('; '))}. Pronto fica bloqueado até o squad ficar válido; monte-o em Ultimate Team com cartas suas.</p>`:`<label>Tática <select id="rmTactic">${Object.entries(TACT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  if(r.state==='full'){const done=!!r.snapshots[mine?'host':'guest'];
+   body=`<p>Confirmação em ${mmss(left)}.</p>${done?'<p>Seu elenco está travado. Aguardando o oponente.</p>':(()=>{const b=blocker(s.squad||{},s.cards||[]);
+    return b?`<div class="rm-err" role="alert" id="rmBlock"><b>${b.title}</b><ul>${b.items.map(x=>`<li>${x}</li>`).join('')}</ul><p>Nenhuma sala completa o elenco automaticamente.</p>${btn('Editar escalação em Cartas','go','cards','primary')}</div>
+     <button class="ghosted" data-a="rmblocked" aria-disabled="true" aria-describedby="rmBlock">Travar elenco e marcar Pronto</button>`:`<label>Tática <select id="rmTactic">${Object.entries(TACT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
      ${confirm?`<p class="rm-warn">Após confirmar, o elenco não pode ser alterado sem sair da sala.</p>${btn('Confirmar e travar elenco','rmready','','primary')} ${btn('Voltar','rmnoconfirm')}`:btn('Travar elenco e marcar Pronto','rmconfirm','','primary')}`})()}
     ${test&&!r.snapshots.guest?`<p class="rm-test">${btn('Teste local: convidado marca Pronto','rmguestready')}</p>`:''}`}
   if(r.state==='ready')body=`<p>Elencos travados · seed determinística ${(r.seed>>>0).toString(16).padStart(8,'0')}.</p>${btn('▶ Iniciar partida','rmplay','','primary')}`;
@@ -68,6 +84,7 @@
   else if(a==='rmleave'){out(tp().leave(current,ME));confirm=false}
   else if(a==='rmconfirm'){confirm=true}
   else if(a==='rmnoconfirm'){confirm=false}
+  else if(a==='rmblocked'){msg='Pronto bloqueado: corrija a escalação em Cartas.'}
   else if(a==='rmready'){const snap=K.snapshot(s.squad||{},s.cards||[],document.getElementById('rmTactic')?.value||'balanced');if(snap.error)msg=snap.error;else out(tp().ready(current,ME,snap));confirm=false}
   else if(a==='rmplay'){out(tp().play(current,{E,P:E.P}))}
   else if(a==='rmguestjoin'&&tp().kind==='local'){out(tp().join(current,GUEST,room()?.code))}

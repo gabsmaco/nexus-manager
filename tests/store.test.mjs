@@ -189,3 +189,15 @@ for(const point of ['between text and meta','after meta','inside A read']){
  assert.notEqual(st.status().where,'mirror','a refused mirror write is not reported as kept');
 }
 console.log('store intercalação ok');
+// Conflict + backup failure (7396389683, 7396830091): status reports the backup error, so the UI says NOT kept
+{
+ const p=memPrimary(),mi=memMirror();const A=createStore({primary:p,mirror:mi,now,valid,writer:'A'}),B=createStore({primary:p,mirror:mi,now,valid,writer:'B'});
+ A.save('k',game(1));await A.pending;await A.recover('k');await B.recover('k');
+ assert.equal(B.save('k',game(2)),true);await B.pending;
+ mi.fail=true;assert.equal(A.save('k',game(9)),false);await A.pending;
+ const st=A.status();assert.equal(st.where,'conflict');assert.ok(st.backupError,'backup failure is reported');
+ assert.equal(JSON.parse(p.get('k')).day,2,'the other tab save is untouched');
+ // once the backup works again the error clears on the next refused save
+ mi.fail=false;assert.equal(A.save('k',game(9)),false);await A.pending;assert.equal(A.status().backupError,undefined);
+ console.log('store conflito com falha de cópia ok');
+}

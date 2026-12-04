@@ -135,3 +135,4 @@ jobs:
       - run: node tests/rooms-capacity.test.mjs
       - run: node tests/rooms-pool.test.mjs
       - run: node tests/anti-tamper.test.mjs
+      - run: node tests/acervo.test.mjs

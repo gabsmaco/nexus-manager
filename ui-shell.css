@@ -138,7 +138,7 @@ header h2{font:900 24px/1.1 var(--dm-cond,system-ui);letter-spacing:1.5px;text-t
 body.dm-h{grid-template-columns:minmax(0,1fr);grid-template-rows:64px auto 1fr;background:radial-gradient(ellipse 60% 40% at 55% 0,#10283f 0,transparent 70%),radial-gradient(ellipse 50% 50% at 100% 100%,#0c2a2a 0,transparent 70%),#060a14}
 body.dm-h.dm-collapsed{grid-template-columns:minmax(0,1fr)}
 body.dm-h .topbar{grid-column:1;background:linear-gradient(180deg,#070d1cf5,#060b17f0);border-bottom:1px solid #ffffff12}
-body.dm-h aside{grid-row:2;grid-column:1;position:sticky;top:0;z-index:20;height:auto;display:flex;flex-direction:row;align-items:stretch;padding:0 22px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid #ffffff12;background:#070c18f2;box-shadow:0 8px 20px #0006;scrollbar-width:thin}
+body.dm-h aside{grid-row:2;grid-column:1;position:sticky;top:var(--dm-top,0);z-index:20;height:auto;display:flex;flex-direction:row;align-items:stretch;padding:0 22px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid #ffffff12;background:#070c18f2;box-shadow:0 8px 20px #0006;scrollbar-width:thin}
 body.dm-h #nav{display:flex;flex-direction:row;align-items:stretch;gap:0;min-width:max-content}
 body.dm-h .dm-group{display:flex;flex-direction:row;align-items:stretch;margin:0;padding:0 0 0 6px;border-top:0;border-left:1px solid #ffffff12}
 body.dm-h .dm-group:first-of-type{border-left:0}

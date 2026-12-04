@@ -78,7 +78,10 @@
  // strip continues to the left/right. Pure presentation; no state is changed.
  function navEdges(){const side=document.querySelector('aside');if(!side)return;
   const upd=()=>{const max=side.scrollWidth-side.clientWidth;side.classList.toggle('dm-more-l',max>2&&side.scrollLeft>2);side.classList.toggle('dm-more-r',max>2&&side.scrollLeft<max-2)};
-  if(!side.dataset.dmEdges){side.dataset.dmEdges='1';side.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd,{passive:true})}
+  // the strip sticks right under the topbar when the topbar itself stays on screen (DOM-REDESIGN-01, 7397934619: both
+  // stuck at top:0 and the strip covered the topbar while scrolling)
+  const top=()=>{const tb=document.querySelector('#topbar,.topbar'),p=tb&&getComputedStyle(tb).position;document.documentElement.style.setProperty('--dm-top',(p==='sticky'||p==='fixed')?tb.offsetHeight+'px':'0px')};top();
+  if(!side.dataset.dmEdges){side.dataset.dmEdges='1';side.addEventListener('scroll',upd,{passive:true});addEventListener('resize',()=>{top();upd()},{passive:true})}
   const act=side.querySelector('.nav.dm-nav.active');if(act&&side.scrollWidth>side.clientWidth){const l=act.offsetLeft,r=l+act.offsetWidth;if(l<side.scrollLeft||r>side.scrollLeft+side.clientWidth)side.scrollLeft=Math.max(0,l-(side.clientWidth-act.offsetWidth)/2)}
   upd()}
  const previous=render;

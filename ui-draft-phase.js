@@ -8,7 +8,7 @@
  {const k=nav.findIndex(x=>x[0]==='draft');if(k>=0)nav.splice(k,1)}
  const baseGo=go;go=function(p){return baseGo(p==='draft'?'pickban':p)};
  if(page==='draft')page='pickban';
- const ROLE_NAMES={top:'Topo',jungle:'Caçador',mid:'Meio',adc:'Atirador',sup:'Suporte'};
+ const ROLE_NAMES={top:'Topo',jungle:'Selva',mid:'Meio',adc:'Atirador',sup:'Suporte'};
  const STYLE={agressivo:'Agressivo',seguro:'Seguro',equilibrado:'Equilibrado'};
  const STEP_SECONDS=30;
  let roleSel=null,roleFilter='all',search='',timerOn=true,deadline=0,timerStep=-1,timerHandle=null;

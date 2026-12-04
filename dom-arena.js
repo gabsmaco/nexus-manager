@@ -6,6 +6,8 @@
    a monogram is drawn when an image is unavailable. */
 (function(){
  'use strict';
+ // club monogram: own 3-letter uppercase mark (short tag, else first letters of the name); same in the PI-neutral build
+ const mono=t=>String(t?.short||String(t?.name||'?').replace(/[^A-Za-z0-9]/g,'')||'?').toUpperCase().slice(0,3);
  const views=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
  nav.splice(Math.max(0,nav.findIndex(x=>x[0]==='league')),0,['arena','◉  DOM Arena']);
 
@@ -275,7 +277,7 @@
   const k=[0,1].map(i=>M.events.filter(e=>e.type==='kill'&&e.side===i&&e.t<=clock).length);
   const sc=window.NexusArenaModel.scoreAt(b,M.events,clock),gold=sc.gold;
   const teamName=i=>h(T[M.teams[i]]?.name||(i?'Adversário':team(s.team)));
-  const logoOf=i=>T[M.teams[i]]?.logo?`<img src="${h(T[M.teams[i]].logo)}" alt="">`:`<span class="da-crest">${h((T[M.teams[i]]?.name||'?').slice(0,2))}</span>`;
+  const logoOf=i=>T[M.teams[i]]?.logo?`<img src="${h(T[M.teams[i]].logo)}" alt="">`:`<span class="da-crest">${h(mono(T[M.teams[i]]))}</span>`;
   const sec=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
   const obj=i=>`<span class="da-o" title="Torres derrubadas">▲ ${sc.towers[i]}</span><span class="da-o" title="Inibidores derrubados no total (${sc.inhibsDown[i]} abatidos agora; o motor os restaura)">○ ${sc.inhibs[i]}</span><span class="da-o drake" title="Dragões (acúmulo)">${'●'.repeat(sc.drakes[i])||'—'}${sc.soul[i]?' <b>ALMA</b>':''}</span><span class="da-o baron" title="Barões">◆ ${sc.barons[i]}</span>`
    +(sc.baronLeft[i]?`<span class="da-buff baron" title="Bônus do Barão ativo (motor)">Barão ${sec(sc.baronLeft[i])}</span>`:'')+(sc.elderLeft[i]?`<span class="da-buff elder" title="Bônus do Ancião ativo (motor)">Ancião ${sec(sc.elderLeft[i])}</span>`:'');

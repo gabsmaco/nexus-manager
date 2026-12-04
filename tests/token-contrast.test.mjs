@@ -8,7 +8,7 @@ const lum=h=>{const [r,g,b]=rgb(h).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.
 export const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
 // [foreground, background, minimum]: 4.5 body text, 3 large text / UI components (WCAG 2.1 AA)
 const PAIRS=[['--text','--bg',4.5],['--text','--panel',4.5],['--text','--surface-2',4.5],['--text','--surface-3',4.5],['--muted','--bg',4.5],['--muted','--panel',4.5],['--muted','--surface-2',4.5],
- ['--accent','--bg',4.5],['--accent','--panel',4.5],['--gold','--panel',4.5],['--black','--accent',4.5],['--black','--gold',4.5],['--side-blue','--panel',3],['--side-red','--panel',3],['--ok','--panel',3],['--text-dim','--panel',4.5],['--text-dim','--bg',4.5]];
+ ['--accent','--bg',4.5],['--accent','--panel',4.5],['--gold','--panel',4.5],['--black','--accent',4.5],['--black','--gold',4.5],['--side-blue','--panel',3],['--side-red','--panel',3],['--ok','--panel',3],['--text-dim','--panel',4.5],['--text-dim','--bg',4.5],['--text-dim','--surface-3',4.5]];
 const out=[];for(const [f,b,min] of PAIRS){const r=ratio(val(f),val(b));out.push(`${f} sobre ${b}: ${r.toFixed(2)}`);assert.ok(r>=min,`${f} sobre ${b}: ${r.toFixed(2)} < ${min}`)}
 assert.match(raw['--focus-ring'],/var\(--accent\)/,'focus ring uses the accent');
 console.log('token-contrast ok · '+out.join(' · '));

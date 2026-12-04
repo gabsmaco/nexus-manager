@@ -733,6 +733,17 @@
    "title": "DOM-REDESIGN-01: briefing com capturas reais para Gemini e Muse, réplica cruzada, handoff local (tools/pr-assets.mjs), implementar só aprovados de alto impacto e baixo risco",
    "accept": "manifesto versionado; APROVADOS.md; nada fora do fluxo do beta antes de 20/12",
    "note": "7397204595, 7397231289"
+  },
+  {
+   "id": "store-v2",
+   "prio": 2,
+   "state": "pendente",
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "title": "STORE-V2: IndexedDB primário transacional (CAS por revisão), namespace novo, localStorage só para preferências e aviso entre abas",
+   "accept": "duas páginas concorrentes, fechamento durante gravação, cota, falha de cópia, recuperação; sem apagar dados de terceiros",
+   "note": "gatilho: nova falha de save sem causa corrigida, perda reproduzida ou carreira offline como save oficial (7397858247, 7397892141)"
   }
  ]
 }

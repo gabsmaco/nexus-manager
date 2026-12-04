@@ -9,7 +9,7 @@
  --bg:#090e14;--panel:#101a20;--line:#293740;
  --surface-0:var(--bg);--surface-1:var(--panel);--surface-2:#16232b;--surface-3:#1d2d36;
  /* text */
- --text:#edf4f8;--muted:#96a7b5;--text-strong:var(--white);--text-dim:#768898;
+ --text:#edf4f8;--muted:#96a7b5;--text-strong:var(--white);--text-dim:#8ea0b2;
  /* brand and accents */
  --accent:#c8f86a;--mint:#d2fb76;--lime:#d2fb76;--gold:#ffc94d;--teal:#19d3c5;
  /* sides and states (blue/red only for teams and alerts) */

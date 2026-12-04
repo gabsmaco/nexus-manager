@@ -1,7 +1,7 @@
 // Gemini relay (tools/gemini-relay.mjs) with a mocked API: no network, no key. Key header (never in the URL), model
 // choice, 429 pause without retry loop, zero-cost gate, briefing scope/secret filter, answer filter, key validation.
 import assert from 'node:assert/strict';
-import {vmCheck,validKey,briefingProblems,briefingId,pickModel,request,parseAnswer,pauseOf,vmModels,vmAsk,reviewBody,LIMITS} from '../tools/gemini-relay.mjs';
+import {vmCheck,modelCandidates,validKey,briefingProblems,briefingId,pickModel,request,parseAnswer,pauseOf,vmModels,vmAsk,reviewBody,LIMITS} from '../tools/gemini-relay.mjs';
 const KEY='AIza'+'x'.repeat(35);
 // 1. key: exactly one token on one line; a multi-line file is refused, never mined for a key
 assert.equal(validKey(KEY+'\n'),KEY);assert.equal(validKey('﻿'+KEY),KEY);
@@ -11,6 +11,10 @@ assert.equal(validKey('curta'),null);assert.equal(validKey(KEY+' '+KEY),null);as
 const list={models:[{name:'models/gemini-x-pro',supportedGenerationMethods:['generateContent']},{name:'models/gemini-x-flash-preview',supportedGenerationMethods:['generateContent']},
  {name:'models/gemini-x-flash',supportedGenerationMethods:['generateContent','countTokens']},{name:'models/gemini-x-flash-tts',supportedGenerationMethods:['generateContent']},{name:'models/embed',supportedGenerationMethods:['embedContent']}]};
 assert.equal(pickModel(list),'gemini-x-flash');assert.equal(pickModel({models:[list.models[1]]}),'gemini-x-flash-preview');assert.equal(pickModel({}),null);
+// real 2026-12-04 shape: highest version first, stable before preview, lite after full, -latest last, no image/tts/omni
+const gm=n=>({name:'models/'+n,supportedGenerationMethods:['generateContent']});
+assert.deepEqual(modelCandidates({models:['gemini-2.5-flash','gemini-flash-latest','gemini-3-flash-preview','gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.8-flash','gemini-3.8-flash-tts','gemini-omni-1.2-flash','gemini-3.1-flash-image'].map(gm)}),
+ ['gemini-3.8-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-3-flash-preview','gemini-2.5-flash','gemini-flash-latest']);
 // 3. request: key never in the URL; bounded output
 const q=request('gemini-x-flash','oi');assert.ok(!/key=|AIza/.test(q.url));assert.equal(q.body.generationConfig.maxOutputTokens,LIMITS.outTokens);
 // 4. mocked fetch: header carries the key; models.list does not generate
@@ -22,7 +26,11 @@ assert.deepEqual(await vmModels({fetchImpl:f,key:KEY}),{ok:true,model:'gemini-x-
 assert.equal(calls[0].init.headers['x-goog-api-key'],KEY);assert.ok(!calls[0].url.includes(KEY));assert.ok(!calls.some(c=>/generateContent/.test(c.url)));
 // 4b. check = models.list + countTokens (no generation)
 calls.length=0;f=mock([[/\/models\?/,()=>res(200,list)],[/countTokens/,()=>res(200,{totalTokens:9})]]);
-const ck=await vmCheck({fetchImpl:f,key:KEY});assert.equal(ck.ok,true);assert.equal(ck.countTokens.totalTokens,9);assert.ok(!calls.some(c=>/generateContent/.test(c.url)),'check never generates');
+const ck=await vmCheck({fetchImpl:f,key:KEY});assert.equal(ck.ok,true);
+// a listed model that answers 404 'no longer available' is skipped; bounded attempts
+{const cl=[];const f2=async(u)=>{cl.push(u);if(/\/models\?/.test(u))return res(200,{models:['gemini-2.5-flash','gemini-3.8-flash'].map(gm)});if(/3\.8/.test(u))return res(404,{error:{status:'NOT_FOUND'}});return res(200,{totalTokens:5})};
+ const r2=await vmCheck({fetchImpl:f2,key:KEY});assert.equal(r2.ok,true);assert.equal(r2.model,'gemini-2.5-flash');assert.equal(r2.tried.length,1);
+ const f3=async(u)=>/\/models\?/.test(u)?res(200,{models:Array.from({length:9},(_,i)=>gm('gemini-3.'+i+'-flash'))}):res(404,{});const r3=await vmCheck({fetchImpl:f3,key:KEY});assert.equal(r3.ok,false);assert.equal(r3.tried.length,4,'at most 4 attempts')}assert.equal(ck.countTokens.totalTokens,9);assert.ok(!calls.some(c=>/generateContent/.test(c.url)),'check never generates');
 f=mock([[/\/models\?/,()=>res(200,list)],[/generateContent/,()=>res(200,okAnswer)]]);
 // 5. zero-cost gate: no generation without the owner's free-tier confirmation
 calls.length=0;const blocked=await vmAsk({fetchImpl:f,key:KEY,prompt:'x',freeConfirmed:false});

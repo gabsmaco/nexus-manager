@@ -36,11 +36,17 @@ export async function briefingProblems(text){
 export const briefingId=text=>createHash('sha256').update(text).digest('hex').slice(0,16);
 
 // models.list -> a stable "flash" model that supports generateContent (no -preview/-exp), else any flash, else null
-export function pickModel(list){
+// flash candidates, best first: highest version, stable before preview, the -latest alias as fallback; no image/tts/
+// audio/live/omni variants. Real data 2026-12-04: gemini-2.5-flash is listed but answers 404 'no longer available to
+// new users', so the list order alone is not enough: vmCheck walks the candidates (bounded) until one answers.
+const verOf=n=>{const m=/gemini-(\d+(?:\.\d+)?)/.exec(n);return m?Number(m[1]):-1};
+export function modelCandidates(list){
  const ok=(list?.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name||'').replace(/^models\//,''));
- const flash=ok.filter(n=>/flash/i.test(n)&&!/lite|image|tts|live|audio/i.test(n));
- return flash.find(n=>!/preview|exp|latest/i.test(n))||flash[0]||null;
+ const flash=ok.filter(n=>/flash/i.test(n)&&!/image|tts|live|audio|omni|customtools/i.test(n));
+ const rank=n=>[/latest/.test(n)?1:0,/preview|exp/.test(n)?1:0,/lite/.test(n)?1:0];
+ return flash.sort((x,y)=>{const a=rank(x),b=rank(y);return a[0]-b[0]||verOf(y)-verOf(x)||a[1]-b[1]||a[2]-b[2]||(x<y?-1:1)});
 }
+export const pickModel=list=>modelCandidates(list)[0]||null;
 export function request(model,prompt){
  return {url:`${API}/models/${encodeURIComponent(model)}:generateContent`,
   body:{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:LIMITS.outTokens,temperature:0.4}}};
@@ -67,9 +73,17 @@ async function call(fetchImpl,key,url,init={}){
 export async function vmModels({fetchImpl=fetch,key}){const r=await call(fetchImpl,key,`${API}/models?pageSize=200`);return r.json?{ok:true,model:pickModel(r.json),count:(r.json.models||[]).length}:r}
 // countTokens touches the chosen model without generating content (documented by Google as free of charge): a real,
 // zero-cost end-to-end check of key + model access before any generation is allowed
-export async function vmCheck({fetchImpl=fetch,key}){const l=await vmModels({fetchImpl,key});if(!l.ok)return l;if(!l.model)return {...l,ok:false,error:'nenhum modelo flash com generateContent'};
- const c=await call(fetchImpl,key,`${API}/models/${encodeURIComponent(l.model)}:countTokens`,{method:'POST',body:JSON.stringify({contents:[{role:'user',parts:[{text:'NEXUS relay: verificação sintética.'}]}]})});
- if(!c.json)return {...l,ok:false,countTokens:c};return {...l,countTokens:{ok:Number.isFinite(c.json.totalTokens),totalTokens:c.json.totalTokens??null},generation:'bloqueada até a confirmação do nível gratuito'}}
+export async function vmCheck({fetchImpl=fetch,key,max=4}){
+ const l=await call(fetchImpl,key,`${API}/models?pageSize=200`);if(!l.json)return l;const cands=modelCandidates(l.json),tried=[];
+ if(!cands.length)return {ok:false,error:'nenhum modelo flash com generateContent'};
+ for(const m of cands.slice(0,max)){
+  const c=await call(fetchImpl,key,`${API}/models/${encodeURIComponent(m)}:countTokens`,{method:'POST',body:JSON.stringify({contents:[{role:'user',parts:[{text:'NEXUS relay: verificação sintética.'}]}]})});
+  if(c.paused)return {ok:false,...c,tried};
+  if(c.json&&Number.isFinite(c.json.totalTokens))return {ok:true,model:m,count:(l.json.models||[]).length,tried,countTokens:{ok:true,totalTokens:c.json.totalTokens},generation:'bloqueada até a confirmação do nível gratuito'};
+  tried.push(m+': '+(c.error||'sem totalTokens'));
+ }
+ return {ok:false,error:'nenhum candidato respondeu ao countTokens',tried};
+}
 export async function vmAsk({fetchImpl=fetch,key,prompt,model,freeConfirmed}){
  if(!freeConfirmed)return {error:'nível gratuito não confirmado pelo titular (marcador ausente na VM): geração bloqueada por custo zero'};
  let m=model;if(!m){const l=await vmModels({fetchImpl,key});if(!l.ok)return l;m=l.model;if(!m)return {error:'nenhum modelo flash com generateContent disponível'}}

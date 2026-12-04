@@ -951,12 +951,13 @@
    "state": "em-andamento",
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "changedAt": "2026-12-04T16:55:30.972Z",
+   "changedAt": "2026-12-04T17:19:17.530Z",
    "id": "gemini-relay",
    "prio": 1,
    "title": "Relay Gemini Developer API ↔ PR #1 (7417605873…7417919124): chave só na VM, token GitHub só no host, GEMINI-REVIEW declarado",
    "accept": "chamada real mínima (models.list) com a chave na VM; geração só após confirmação do nível gratuito; resposta publicada como GEMINI-REVIEW via relay; 429 pausa; nenhum segredo em Git/logs",
-   "needsOwner": "Pôr na pasta compartilhada um arquivo contendo SÓ a nova chave Gemini (uma linha) — o KEY.txt atual tem 11 linhas e nenhuma chave no formato Gemini — e confirmar no AI Studio que o projeto está no nível gratuito (sem faturamento)"
+   "needsOwner": "Confirmar no AI Studio que o projeto da chave Gemini está no nível gratuito (sem faturamento): a API não permite verificar isso, e só então a geração de conteúdo é liberada",
+   "note": "2026-12-04: host key da VM conferida pelo console (SHA256:mFWf80mf…egQQ = known_hosts); chave AQ. provisionada da pasta (arquivo com 1 linha) na VM 0600/0700; chamada real: models.list 67 modelos + countTokens em gemini-3.8-flash = 11 tokens (custo zero); gemini-2.5-flash responde 404 no longer available (seleção corrigida)"
   },
   {
    "deps": [],

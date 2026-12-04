@@ -33,6 +33,10 @@ export const ALLOW=[
  {rule:'email',re:/@(users\.noreply\.github\.com|anthropic\.com|example\.(com|org)|exemplo\.com|localhost)\b/i},
  {rule:'email',re:/^(noreply|no-reply|security|privacy|contato|suporte)@/i},
  {rule:'*',re:/^(x{6,}|a{6,}|0{6,})$/i},
+ // the two invented fixtures committed whole in 2d04ecf (tests/secret-scan.test.mjs); the test now builds its values by
+ // concatenation, but history keeps these exact strings: allowed by exact value only, in that file only (see scanText)
+ {rule:'url-credentials',path:/^tests\/secret-scan\.test\.mjs$/,re:/^https:\/\/admin:S3cr3tPassw0rd@db\.example\.net$/},
+ {rule:'generic-secret-assignment',path:/^tests\/secret-scan\.test\.mjs$/,re:/^Qw8Er2Ty6Ui0Op4As8Df$/},
 ];
 export const SKIP_PATH=/(^|\/)(node_modules|\.git)\//;
 const mask=v=>{const s=String(v);return s.length<=8?'*'.repeat(s.length):s.slice(0,4)+'…'+s.slice(-2)+' ('+s.length+')'};
@@ -42,7 +46,7 @@ export function scanText(text,path=''){
  const out=[];
  for(const r of RULES){r.re.lastIndex=0;let m;
   while((m=r.re.exec(text))){const v=r.id==='generic-secret-assignment'?m[1]:m[0]; // only that rule captures the value; elsewhere group 1 is a prefix
-   if(ALLOW.some(a=>(a.rule===r.id||a.rule==='*')&&a.re.test(v)))continue;
+   if(ALLOW.some(a=>(a.rule===r.id||a.rule==='*')&&(!a.path||a.path.test(path))&&a.re.test(v)))continue;
    if(/^tests\//.test(path)&&synthetic(v))continue;
    // a private-key HEADER with no key body is a string (sanitizer fixtures), not a key; outside tests it still blocks
    if(r.id==='private-key'&&/^tests\//.test(path)&&!/PRIVATE KEY-----\s{0,4}[A-Za-z0-9+/=]{64,}/.test(text.slice(m.index,m.index+400)))continue;

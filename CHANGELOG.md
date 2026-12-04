@@ -3,6 +3,24 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Corrigido e adicionado (2026-12-04, lote visual antes do teaser)
+- **Adversários completos:** jogadores sem clube na entressafra pertencem ao time pela lista de elenco documentada (mesma regra já usada para o clube do jogador). Adversários deixam de entrar com "Reserva IA" quando o elenco existe.
+- **Comissão técnica com fotos:**
+  - retratos do acervo local exibidos quando há evidência de identidade (time em comum ou mesma região), inclusive Tockers;
+  - casos ambíguos ficam sem foto.
+- **Escudos:**
+  - o escudo oficial aparece sempre que existir em `logos/` (estrutura preservada);
+  - onde falta o arquivo, entra um escudo provisório próprio rotulado, com a sigla do time e cor coerente com o nome;
+  - o card "Próxima VS" usa o mesmo escudo do restante do jogo.
+- **Botão Jogar:** com escalação incompleta, a ação principal vira "Completar escalação" / "Escalar time" e leva ao Elenco; Simular fica inativo.
+- **Menu horizontal:** cabe em 1280 px sem cortar abas.
+- **Auditoria visual de todos os registros:** `tools/visual-audit.mjs` gera `docs/dev/VISUAL-AUDIT.md`.
+- **Ferramentas de captura e teaser:**
+  - `tools/shots.mjs`: capturas limpas;
+  - `tools/teaser.mjs`: teaser com frames reais e trilha WebAudio original;
+  - `tools/feature-poster.mjs`: imagem com todos os recursos e o status honesto de cada um.
+- **Determinação do titular registrada** em `CLAUDE.md` e `docs/handoff/DECISOES.md`: identidade competitiva real preservada; build neutra só como alternativa.
+
 ### Adicionado (2026-12-04)
 - **Servidor de salas (prova de conceito, laboratório):** salas públicas e privadas, convites, "Pronto" só com as cartas guardadas no servidor, partida executada uma única vez no servidor, replay para os dois jogadores e resultado mantido após reinício. Login apenas de teste, local; não é o login oficial nem está publicado.
 - **Laboratório Linux:** testes do servidor rodam no CI em Ubuntu; script de VM privada (VirtualBox, só 127.0.0.1).

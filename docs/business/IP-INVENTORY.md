@@ -1,10 +1,10 @@
-# Inventário de PI e proveniência (gerado em 2026-12-03)
+# Inventário de PI e proveniência (gerado em 2026-12-04)
 
 Gerado por `node tools/ip-inventory.mjs --write` a partir do manifesto do build (`build.mjs`) e dos arquivos de dados. Não é parecer jurídico. "Não documentada" quer dizer que o repositório não registra a origem nem a licença: **não** quer dizer que seja indevida, mas exige verificação antes de qualquer distribuição.
 
 | Ativo | Quantidade | Origem registrada | Situação |
 |---|---|---|---|
-| Código do motor e da interface | 71 arquivos publicados | original deste repositório (histórico Git) | autoria do projeto |
+| Código do motor e da interface | 80 arquivos publicados | original deste repositório (histórico Git) | autoria do projeto |
 | Nomes de campeões | 173 | Riot Games (League of Legends) | PI da Riot em jogo: **conflita com a política oficial** |
 | Imagens de campeões | carregadas em tempo real | Riot Data Dragon (`champion-art.js`) | PI da Riot em jogo: **conflita** |
 | Jogadores (nomes, times, histórico) | 1655 | Leaguepedia, CC BY-SA 3.0 (`DATA-CREDITS.md`) | texto da wiki licenciado; nomes de pessoas reais e marcas exigem avaliação |
@@ -27,4 +27,6 @@ Gerado por `node tools/ip-inventory.mjs --write` a partir do manifesto do build 
 ## Próximos passos (decisão do titular)
 1. Confirmar a origem e a autorização do pacote de retratos e dos escudos.
 2. Decidir, com orientação jurídica, sobre o acesso público à produção, que usa PI da Riot (ver `RIOT-PLAYBOOK.md`).
-3. Se for o caso, planejar o "pacote neutro" ou o universo original.
+3. A build `--pi-neutro` é alternativa separada para demonstração externa; o jogo principal mantém escudos, retratos e identidade dos clubes (determinação do titular, 2026-12-04, CHATGPT-REVIEW 7401299142).
+4. O plano de contato institucional com a Riot para licenciamento e parcerias (`RIOT-PLAYBOOK.md`) é mantido; só o titular o executa. Até haver autorização documentada, nenhum ativo com direitos pendentes é publicado ou usado publicamente, e o projeto não alega licença nem afiliação.
+5. Escudos: o código exibe `logos/<time>.webp` automaticamente quando o arquivo existe; hoje nenhum arquivo de escudo está no repositório (fila: `escudos-acervo`).

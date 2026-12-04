@@ -465,6 +465,16 @@ async function careerHome(){
   if(ok)await click('dialog#modal [data-a="close"]');
   return ok;
  });
+ await feature('Central: escalação incompleta leva ao Elenco (sem Jogar ativo) e o card VS usa o escudo do clube',async()=>{
+  await nav('home');
+  const keep=await game(()=>({...s.lineup}));
+  await page.evaluate(()=>{s.lineup.jungle=null;render()});
+  const st=await page.evaluate(()=>({fix:document.querySelector('.v4-left .v4-play.v4-fix')?.dataset.id,sim:!!document.querySelector('.v4-sim.ghosted[disabled]'),top:document.querySelector('.dm-cta.dm-cta-fix')?.textContent||'',crest:document.querySelectorAll('.v4-bug em.v4-cr .teamlogo').length}));
+  await page.evaluate(k=>{Object.assign(s.lineup,k);render()},keep);
+  const back=await page.locator('.v4-left .v4-play:not(.v4-fix)').count();
+  if(!(st.fix==='roster'&&st.sim&&/escala/i.test(st.top)&&st.crest===2&&back===1)){console.log('  escalação incompleta: '+JSON.stringify({...st,back}));return false}
+  return true;
+ });
  // Playoffs: the agenda and the subtitle follow the club's open series (once "Nada agendado" and "MD1" here).
  // Separate browser context: isolated storage, the demo save is never touched.
  await feature('Central nos playoffs: agenda mostra a série e o formato MD3',async()=>{

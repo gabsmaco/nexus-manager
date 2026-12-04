@@ -37,3 +37,9 @@
 #modal .cw-bars i,.cw-bars i{background-color:#ffffff14;background-image:linear-gradient(90deg,#ff9f1c,var(--gold));background-size:var(--v) 100%;background-repeat:no-repeat;border-radius:4px}
 .cw-rival{color:#ff8fb8;font-style:normal}.cw-counter{padding:8px 10px;border-left:3px solid var(--gold);background:#ffc94d14;color:#ffd970}
 .cw-id small{display:block}
+/* staff portraits (staff-photos.js, identity checked): a fixed square column so the grid keeps its shape */
+.cw-row{grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) auto 52px auto}
+.cw-row>.avatar,.cw-g>.avatar{width:40px;height:40px;flex:none;margin:0}
+.cw-g>.avatar+div{flex:1}
+#modal .row>.avatar{width:56px;height:56px;margin-right:12px;flex:none}
+@media (max-width:760px){.cw-row{grid-template-columns:40px minmax(0,1fr) auto}}

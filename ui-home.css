@@ -126,3 +126,11 @@ html.dom-hidden .v4-beam,html.dom-hidden .v4-run{animation-play-state:paused}
  .v4-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.v4-low{grid-template-columns:minmax(0,1fr)}.hm-rounds{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){.v4-beam,.v4-run{animation:none}.v4-cta button,.v4-p,.v4-mode{transition:none}}
+/* next-match bug: the same crest as header and tables (real file when present, provisional marker otherwise) */
+.v4-bug em.v4-cr{width:34px;height:34px;background:none!important;border-radius:0}
+.v4-bug em.v4-cr .teamlogo{width:34px;height:34px;margin:0}
+.v4-bug span{max-width:190px}
+
+.v4-play.v4-fix{background:transparent;color:var(--v4-gold);box-shadow:inset 0 0 0 2px var(--v4-gold)}
+.v4-sim.ghosted{opacity:.45;cursor:not-allowed}
+.v4-bug span{max-width:200px;letter-spacing:.02em}

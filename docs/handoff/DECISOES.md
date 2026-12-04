@@ -29,6 +29,12 @@ Instruções vigentes: `docs/handoff/AGENTES.md` **v2.3**, atualizada em 2026-12
 5. **Gates de PI e RELEASE-SECURITY** continuam bloqueando merge e divulgação.
 6. **Sem metas de data** (7388014956). Universo DOM adiado; desafios semanais aprovados.
 
+## Identidade competitiva real (titular, 2026-12-04; 7401299142)
+- O jogo principal mantém escudos, fotos reais de jogadores e comissão (inclusive Tockers), uniformes e identidade dos clubes. Nenhum agente remove acervo ou suporte a imagens, nem impõe monogramas como decisão de produto.
+- `--pi-neutro` é alternativa separada para demonstração externa. Fallback próprio só onde falta arquivo, rotulado.
+- Gemini recomenda e audita; Claude implementa; o titular decide a identidade.
+- Nada com direitos pendentes é publicado; o plano de contato com a Riot é mantido (executado só pelo titular).
+
 ## Requisitos permanentes do produto
 - A central de partidas chama-se **DOM Arena**, com a dedicatória ao DOM. Nunca remover nem renomear.
 - Animações só de eventos reais do motor, sem movimento decorativo aleatório.

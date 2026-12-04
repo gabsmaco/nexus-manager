@@ -217,3 +217,16 @@ html[data-boot] #wallet{min-height:1.4em;min-width:8em}
 .nc-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);margin:var(--sp-3) 0}.nc-kv div{background:var(--surface-2);border-radius:var(--r-md);padding:8px}.nc-kv small{display:block;color:var(--muted)}.nc-kv em{font-style:normal;color:var(--gold)}
 .nc-roster,.nc-staff{list-style:none;margin:0;padding:0;display:grid;gap:4px}.nc-roster li{display:grid;grid-template-columns:32px 1fr 80px 64px 40px;gap:var(--sp-2);align-items:center}.nc-staff li{display:flex;justify-content:space-between;gap:var(--sp-2)}
 .nc-roster span,.nc-staff span{color:var(--muted)}.nc-note{color:var(--muted);font-size:var(--fs-xs);margin-top:var(--sp-3)}.nc-act{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-3)}
+/* 1280-1499 px (GEMINI-REVIEW DOM-VISUAL-02, achado 3): every tab fully visible without horizontal cuts. Icons are
+   dropped (labels stay, tooltips/aria unchanged), tighter padding; the strip still scrolls as a last resort. */
+@media (max-width:1499px){
+ body.dm-h aside{padding:0 8px}
+ body.dm-h .nav.dm-nav{padding:0 7px;gap:0;letter-spacing:.03em}
+ body.dm-h .nav.dm-nav i{display:none}
+ body.dm-h .dm-group{padding-left:3px}
+ body.dm-h .dm-collapse span{display:none}
+ body.dm-h .dm-collapse{padding:0 6px}
+}
+
+/* incomplete lineup: the call to action fixes the squad (amber outline, not the gold "play" fill) */
+.dm-cta.dm-cta-fix{background:transparent;color:var(--v4-gold);box-shadow:inset 0 0 0 2px var(--v4-gold)}

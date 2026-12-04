@@ -7,6 +7,9 @@
 //   never means "free"); counter-offer and renewal modals. Ratings and money for real people are simulated, labelled.
 (()=>{
 const V=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
+// portrait of a staff member: only a path from staff-photos.js (identity checked by tools/visual-audit.mjs) that the
+// build actually ships (absent in the PI-neutral build); otherwise the labelled initials fallback of avatar()
+const face=(pid,nick)=>{const path=(window.NEXUS_STAFF_PHOTOS||{})[pid],ok=path&&(window.NEXUS_HOSTED_MEDIA||[]).includes(path);return avatar({name:nick,photo:ok?path:null})};
 if(!nav.some(x=>x[0]==='crew'))nav.splice(Math.max(0,nav.findIndex(x=>x[0]==='market'))+1,0,['crew','✪  Comissão técnica']);
 const PAGE=24,ui={role:'',status:'',team:'',q:'',off:0,cmp:[]};
 const ST_LABEL={EMPREGADO:'Empregado · não verificado',LIVRE_CONFIRMADO:'Livre (confirmado)',DESCONHECIDO:'Situação desconhecida',APOSENTADO:'Aposentado',RUMOR:'Rumor'};
@@ -41,15 +44,15 @@ function game(){
  const q=E.staffInfo(s);
  const slot=r=>{const m=q.hired[r];
   if(m&&m.legacy)return `<li class="cw-g legacy"><div><b>${h(m.name)} <span class="cw-badge nv">Fictício · versão anterior</span></b><small>${h(m.label)} · sem salário e sem efeito desde a atualização</small></div>${btn('Remover (sem custo)','cwlegacy',r,'cw-go')}</li>`;
-  if(m)return `<li class="cw-g on"><div><b>${h(m.name)} <span class="cw-badge sim">Real · carreira</span></b><small>${h(m.label)} · nível simulado ${m.skill} · ${money(m.weekly)}/sem · até o dia ${m.until}</small><em>${h(m.effect)}</em>${r==='coach'&&E.staffThresholds?(t=>`<em>Treino delegado: descanso com cansaço médio ≥ ${t.rest}; treino de posição abaixo de ${t.prof}%</em>`)(E.staffThresholds(s)):''}</div><span class="cw-act">${btn('Renovar','cwrenew',r)}${btn('Dispensar','smfire',r,'ghost')}</span></li>`;
+  if(m)return `<li class="cw-g on">${m.person?face(m.person,m.name):""}<div><b>${h(m.name)} <span class="cw-badge sim">Real · carreira</span></b><small>${h(m.label)} · nível simulado ${m.skill} · ${money(m.weekly)}/sem · até o dia ${m.until}</small><em>${h(m.effect)}</em>${r==='coach'&&E.staffThresholds?(t=>`<em>Treino delegado: descanso com cansaço médio ≥ ${t.rest}; treino de posição abaixo de ${t.prof}%</em>`)(E.staffThresholds(s)):''}</div><span class="cw-act">${btn('Renovar','cwrenew',r)}${btn('Dispensar','smfire',r,'ghost')}</span></li>`;
   const sug=suggestions(r);
-  return `<li class="cw-g open"><div><b>${h(E.staffRoles[r])}</b><small>Vaga aberta</small></div></li>${sug.length?sug.map(t=>`<li class="cw-g sug"><div><b>${h(t.nick)}</b><small>${t.team?h(t.team)+' · ':''}nível simulado ${t.skill} · pede ${money(t.ask)}/sem${t.release?' · liberação '+money(t.release):''}</small><em>${h(t.effect)}</em></div>${btn('Proposta','cwoffer',t.pid,'cw-go')}</li>`).join(''):'<li class="cw-empty">Nenhum profissional real elegível agora: a vaga fica aberta.</li>'}${r==='coach'?promos():''}`};
+  return `<li class="cw-g open"><div><b>${h(E.staffRoles[r])}</b><small>Vaga aberta</small></div></li>${sug.length?sug.map(t=>`<li class="cw-g sug">${face(t.pid,t.nick)}<div><b>${h(t.nick)}</b><small>${t.team?h(t.team)+' · ':''}nível simulado ${t.skill} · pede ${money(t.ask)}/sem${t.release?' · liberação '+money(t.release):''}</small><em>${h(t.effect)}</em></div>${btn('Proposta','cwoffer',t.pid,'cw-go')}</li>`).join(''):'<li class="cw-empty">Nenhum profissional real elegível agora: a vaga fica aberta.</li>'}${r==='coach'?promos():''}`};
  return `<section class="cw-card"><div class="cw-h"><b>Sua comissão</b><span class="cw-badge sim">Só profissionais reais</span></div><ul class="cw-glist">${Object.keys(E.staffRoles).map(slot).join('')}</ul>
  <small class="cw-note">Identidades reais da base; nível, salário e efeito são simulados pelo jogo. Rescisão custa 4 semanas de salário. Situação desconhecida não recebe proposta.</small></section>`;
 }
 function row(p){
  const a=S().attributes(p),on=ui.cmp.includes(p.id);
- return `<li class="cw-row"><div class="cw-id"><b>${h(p.nick)}</b><small>${h(roles(p))}</small></div><span class="cw-team">${p.team?h(p.team):'—'}</span><span class="cw-st ${p.status.toLowerCase()}">${h(stLabel(p))}</span><span class="cw-conf" title="Confiança da estimativa simulada">${h(a?.confidence||'—')}</span><span class="cw-act">${btn('Perfil','cwprof',p.id)}${E.staffTerms&&E.staffTerms(s,p.id).ok?btn('Proposta','cwoffer',p.id,'cw-go'):''}${btn(on?'Remover':'Comparar','cwcmp',p.id,on?'cw-on':'')}</span></li>`;
+ return `<li class="cw-row">${face(p.id,p.nick)}<div class="cw-id"><b>${h(p.nick)}</b><small>${h(roles(p))}</small></div><span class="cw-team">${p.team?h(p.team):'—'}</span><span class="cw-st ${p.status.toLowerCase()}">${h(stLabel(p))}</span><span class="cw-conf" title="Confiança da estimativa simulada">${h(a?.confidence||'—')}</span><span class="cw-act">${btn('Perfil','cwprof',p.id)}${E.staffTerms&&E.staffTerms(s,p.id).ok?btn('Proposta','cwoffer',p.id,'cw-go'):''}${btn(on?'Remover':'Comparar','cwcmp',p.id,on?'cw-on':'')}</span></li>`;
 }
 function compare(){
  if(!ui.cmp.length)return '';
@@ -72,7 +75,7 @@ function base(){
 }
 function profile(id){
  const N=S(),p=N&&N.byId(id);if(!p)return;const a=N.attributes(p);
- $('modal').innerHTML=`<div class="row"><h2>${h(p.nick)}</h2><span class="spacer"></span>${btn('Fechar','close')}</div>
+ $('modal').innerHTML=`<div class="row">${face(p.id,p.nick)}<h2>${h(p.nick)}</h2><span class="spacer"></span>${btn('Fechar','close')}</div>
  <p>${p.name?h(p.name)+' · ':''}${h(roles(p))} · ${h(p.region||'')}</p>
  <p><span class="cw-st ${p.status.toLowerCase()}">${h(stLabel(p))}</span>${p.team?' · '+h(p.team):''}</p>
  <h3>Atributos simulados <small>(confiança ${h(a.confidence)})</small></h3>

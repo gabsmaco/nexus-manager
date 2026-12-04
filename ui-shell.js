@@ -50,7 +50,9 @@
    const crest=logo(s.team)||`<span class="dm-crest">${h(ini)}</span>`;
    const m=Number(s.money)||0,cash=s.sandbox?'∞':Math.abs(m)>=1e6?'R$ '+(m/1e6).toFixed(2).replace('.',',')+' mi':'R$ '+Math.round(m/1e3)+' mil';
    const phase=info.finished?'Encerrada':info.phase==='playoffs'?'Playoffs':`${info.round}/${info.total}`;
-   const go=info.finished?btn('Nova temporada','go','league','dm-cta'):btn('▷  Jogar','go','pickban','dm-cta');
+   const full=['top','jungle','mid','adc','sup'].every(r=>s.lineup&&s.lineup[r]);
+   // an incomplete lineup never shows an active "Jogar": the call to action leads to the squad instead (GEMINI-REVIEW DOM-VISUAL-02)
+   const go=info.finished?btn('Nova temporada','go','league','dm-cta'):full?btn('▷  Jogar','go','pickban','dm-cta'):btn('Completar escalação','go','roster','dm-cta dm-cta-fix');
    return `<div class="dm-club">${crest}<div><b>${team(s.team)}</b><small>${h(info.region||'')}${pos?' · '+pos+'º':''} · ${h(when)}</small></div></div>
     <div class="dm-stats"><span><em>Temporada</em><b>${info.number}</b></span><span><em>Rodada</em><b>${h(phase)}</b></span>${op?`<span class="dm-op"><em>Próximo</em><b>${team(op.id)}</b></span>`:''}</div>
     <div class="dm-cash"><em>Caixa</em><b>${cash}</b></div>${go}`;

@@ -2,6 +2,27 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 05:45 UTC (ciclo 102: lote visual antes do teaser)
+- **8becdc1:** Salas online no laboratório: transporte HTTP, dois jogadores e backup. Validado na Live Demo com dois navegadores.
+- **Determinação do titular (7401299142):**
+  - identidade real preservada: escudos, fotos de jogadores e comissão, uniformes;
+  - `--pi-neutro` é só alternativa de demonstração;
+  - registrada em `CLAUDE.md` e `DECISOES.md`.
+- **Lote visual (este commit):**
+  - adversários completos pela lista de elenco documentada, sem "Reserva IA";
+  - fotos da comissão com evidência de identidade (31, inclusive Tockers);
+  - escudo provisório rotulado só onde falta arquivo, com a sigla e cor coerente, e o mesmo escudo no card VS;
+  - ação principal honesta com escalação incompleta;
+  - menu cabe em 1280 px;
+  - auditoria de todos os registros em `docs/dev/VISUAL-AUDIT.md`.
+- **Escudos reais:** os 212 caminhos `logos/*.webp` estão preservados e são exibidos automaticamente, mas não existe nenhum arquivo. Tarefa `escudos-acervo`, bloqueada pelo titular.
+- **Elenco da paiN 2027 (pedido do titular):**
+  - a API da Leaguepedia registra só a saída do Rabelo da LOUD, em 2026-12-02;
+  - tarefa `rumores-elenco-2027`: categoria "notícia de imprensa" para relatos do Luis Showtana, que o titular declarou fonte confiável.
+- **Testes:** regressão 60/60, `visual-audit.test.mjs` ok, Live Demo 40/40.
+- **Próximo:**
+  - teaser privado `DOM_TEASER_BETA` e imagem `DOM_RECURSOS_BETA` na Área de Trabalho, com `tools/teaser.mjs` e `tools/feature-poster.mjs`;
+  - depois: VM (`lab-vm start/node/deploy`), `rumores-elenco-2027` e `escudos-acervo`, quando o titular fornecer o acervo.
 ### Atualização 2026-12-04 05:30 UTC (ciclos 100–101, laboratório Linux e servidor de salas)
 - **Automação:** o `/goal` do titular está ativo. O loop d41310d2 foi cancelado, então existe **uma única automação**.
 - **65f0e6b:** servidor autoritativo de salas (PoC, `server/rooms-server.mjs`), sem dependências.

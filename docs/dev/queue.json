@@ -815,6 +815,29 @@
    "title": "VM DOM-HOMOLOG (VirtualBox 7.2 existente): Ubuntu Server 24.04 LTS, 2 vCPU, 2 GB, NAT + encaminhamento só em 127.0.0.1; provisionamento idempotente com ISO oficial e hash",
    "accept": "mem-guard >= 1 GB durante a execução; VM desligada quando ociosa; nenhuma porta pública; nada instalado no Windows",
    "note": "inventário 2026-12-04: VBox 7.2.22, nenhuma VM, Hyper-V ativo, 4,6 GB livres | tools/lab-vm.mjs (plan/iso/create/status/start/stop/node/deploy/destroy), plano testado em tests/lab-vm.test.mjs"
+  },
+  {
+   "id": "rumores-elenco-2027",
+   "prio": 2,
+   "state": "pendente",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "git revert do commit",
+   "title": "Elencos 2027 por fonte de imprensa confiável: o titular (2026-12-04) declarou Luis Showtana fonte confiável. Os relatos dele entram como NOTÍCIA DE IMPRENSA (categoria própria, entre rumor e fato da Leaguepedia), com fonte e data, e podem definir o elenco da próxima temporada. Primeiro caso: paiN 2027 com Boal, STEPZ, Namiru, Rabelo e Tymbri",
+   "accept": "categoria e fonte visíveis (\"imprensa: Luis Showtana, via titular\"); o registro da Leaguepedia prevalece quando existir; Tymbri importado da Leaguepedia (Players) sem inventar dados; idade só de birthdate; migração idempotente; teste; passo na Live Demo",
+   "note": "API Leaguepedia 2026-12-04: Rabelo saiu da LOUD em 2026-12-02; sem registro de entrada de STEPZ, Rabelo ou Tymbri na paiN; Tymbri não está no catálogo. Fonte jornalística só por leitura pública autorizada, sem automatizar contas de terceiros. | Titular: \"o Luis Showtana só posta verdade, pode confiar nele\". Não temos leitura direta da página dele (rede social, sem automação de contas de terceiros): a fonte registrada é o titular citando o jornalista."
+  },
+  {
+   "id": "escudos-acervo",
+   "prio": 1,
+   "state": "bloqueado",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "remover arquivos de logos/",
+   "title": "Escudos reais: 212 times têm localLogoPath (logos/*.webp) e o código já os exibe automaticamente, mas nenhum arquivo existe no repositório nem nos pacotes locais",
+   "accept": "titular fornece o acervo de escudos com origem registrada; build valida; auditoria visual mostra crestFile por liga",
+   "note": "bloqueio: depende do titular (acervo + evidência de permissão; CHATGPT 7401299142 pede evidência, não nova coleta indiscriminada)",
+   "blockedBy": "titular: fornecer o acervo de escudos com origem/permissão registrada (7401299142)"
   }
  ]
 }

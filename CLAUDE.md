@@ -46,6 +46,13 @@ Não há `package.json` nem passo de instalação. Python não é necessário lo
 - **Live Demo:** todo fluxo novo entra no cenário de `live-demo/run.mjs`; após cada build validado, a demo visível é aberta ou recarregada para o responsável acompanhar.
 - Preservar funcionalidades, saves e IDs; produção intocada até a homologação; trabalhar dentro dos limites do plano.
 
+## Identidade competitiva real (determinação do titular, 2026-12-04; CHATGPT-REVIEW 7401299142)
+- O jogo principal mantém escudos corretos das organizações, fotos reais de jogadores e de toda a comissão técnica (inclusive Tockers), uniformes e identidade dos clubes, com dados e elencos fundamentados na Leaguepedia. **Nunca** remover acervo, mapeamentos ou o suporte a `photos/` e `logos/`, nem trocar definitivamente por iniciais ou elementos genéricos.
+- Escudo provisório e iniciais são **só fallback rotulado** quando o arquivo falta; a correção é cobrir associação, enquadramento e imagens ausentes.
+- A build `--pi-neutro` é alternativa separada e reversível, para demonstração externa; não substitui o jogo principal.
+- Gemini recomenda e audita; Claude decide a implementação delegável; **o titular decide a identidade do produto**.
+- Direitos: nada com autorização pendente é publicado ou usado publicamente; não alegar licença nem afiliação; Leaguepedia é fonte factual, não licença de imagem. Inventário em `docs/business/IP-INVENTORY.md`; o plano de contato institucional com a Riot (`docs/business/RIOT-PLAYBOOK.md`) é mantido e só o titular o executa.
+
 ## Memória da máquina de desenvolvimento (regra permanente, 2026-12-02)
 Windows com 12 GB de RAM física; a Live Demo já foi encerrada por pressão de memória. Vale para todos os ciclos e automações.
 - Antes de build, teste pesado, benchmark ou navegador: `node tools/mem-guard.mjs`. Ele sai com 3 abaixo de **1 GB de RAM física disponível** (piso autorizado pelo responsável em 2026-12-03, CHATGPT-REVIEW 7364548213; ajuste com `NEXUS_MIN_FREE_GB`) ou com paginação sustentada (`NEXUS_MAX_PAGES_IN`, padrão 300 páginas/s). 1 GB é piso, não meta: swap não substitui RAM. `--wait` pausa e retoma (até 10 verificações a cada 30 s). A Live Demo verifica antes de abrir o navegador e entre os passos, pausando sem encerrar nada.

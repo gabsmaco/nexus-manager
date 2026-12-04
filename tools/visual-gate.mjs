@@ -20,7 +20,7 @@ export function inventory(kindSrc){const kindOf=new Function('return '+kindSrc)(
   if(!i.complete)o.pending++;else if(i.naturalWidth>0)o.ok++;else{o.broken++;if(out.broken.length<10)out.broken.push(k+': '+(i.getAttribute('src')||'').slice(0,80))}void r}
  // CSS backgrounds (portrait cards, crests): counted as loaded when present; their failures cannot be observed here
  const bg={};for(const el of document.body.querySelectorAll('*')){const b=getComputedStyle(el).backgroundImage;if(!b||b==='none'||!b.includes('url('))continue;for(const m of b.matchAll(/url\("?([^")]+)/g)){const k=kindOf(m[1]);bg[k]=(bg[k]||0)+1}}out.backgrounds=bg;
- for(const el of document.querySelectorAll('[class*="nophoto"],.failed,.vacant,.ghost')){const c=[...el.classList].find(x=>/nophoto|failed|vacant|ghost/.test(x))||'outro';out.fallbacks[c]=(out.fallbacks[c]||0)+1}
+ for(const el of document.querySelectorAll('[class*="nophoto"],.failed,.vacant,.ghost,svg.crest')){const c=[...el.classList].find(x=>/nophoto|failed|vacant|ghost|crest/.test(x))||'outro';out.fallbacks[c]=(out.fallbacks[c]||0)+1}
  for(const f of window.NEXUS_PHOTO_FAIL||[]){const k=kindOf(f);out.imgs[k]=out.imgs[k]||{ok:0,broken:0,pending:0};out.imgs[k].broken++;if(out.broken.length<10)out.broken.push(k+' (trocada por iniciais): '+String(f).slice(0,80))}
  window.NEXUS_PHOTO_FAIL=[];return out}
 export function summarize(rows){const tot={},fb={};let siteBroken=0;

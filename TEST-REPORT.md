@@ -2,6 +2,20 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-04 05:40 UTC (lote visual, antes do teaser)
+- **Regressão:**
+  - `node tools/regress.mjs` passou com 60/60 em 757 s, antes de entrar o teste novo.
+  - Duas rodadas anteriores falharam e foram corrigidas: token-lint, por um font-size a mais, e dev-turbo, por estado inválido e falta de `blockedBy` na fila.
+- **`tests/visual-audit.test.mjs` (novo):** passa.
+  - Cobre a regra de identidade das fotos da comissão; achou e eu corrigi um bug real: campos vazios contavam como time em comum.
+  - Verifica a auditoria do catálogo inteiro: 0 caminhos quebrados, 0 divergências e `staff-photos.js` em dia.
+  - Verifica os adversários montados pela lista de elenco documentada.
+- **Simulação direta pelo motor** (LOUD, Fluxo W7M, paiN, RED, FURIA, KT, T1, BLG, G2): 0 ocorrências de "Reserva IA" nos resultados.
+- **Live Demo `--ci`:**
+  - 39/39 com 0 erros de página, incluindo pela primeira vez as Salas online com dois navegadores;
+  - depois 40/40 com o passo novo (escalação incompleta leva ao Elenco; o card VS tem 2 escudos).
+- **Capturas a 1280×720:** menu sem corte (aside com 1280 px de largura útil); conferi Central com paiN (incompleta) e Fluxo W7M (completa).
+
 ## Atualização 2026-12-04 05:30 UTC (HEAD 945cda3)
 - **Regressão:** `node tools/regress.mjs` 58/58 em e70670c (344 s) e 58/58 em 308b1a6 (366 s).
 - **`rooms-server.test.mjs`:** HTTP real em 127.0.0.1 e SQLite em disco.

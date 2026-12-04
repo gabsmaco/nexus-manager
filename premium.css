@@ -123,3 +123,8 @@ body{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:68
 .rm-result{font-size:var(--fs-lg);margin:6px 0}
 @media (max-width:640px){.rm-sides{grid-template-columns:1fr}.rm-vs{justify-self:center}}
 .rm-err ul{margin:6px 0;padding-left:18px}.rm-err p{margin:4px 0}
+
+/* original provisional crest (app.js crestSvg): fills its slot; the Arena slot drops its square background */
+.crest{display:inline-block;vertical-align:middle;flex:none}
+.da-crest-svg{background:none!important;border:0!important;padding:0}
+.da-crest-svg svg{width:100%;height:100%;margin:0}

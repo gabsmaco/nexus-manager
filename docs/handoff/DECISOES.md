@@ -3,14 +3,14 @@
 Fonte: revisões CHATGPT-REVIEW no PR #1 e `CLAUDE.md`. Resume decisões **do projeto**. Não reproduz conversas privadas.
 
 ## Versão canônica das instruções (7396635111)
-Instruções vigentes: `docs/handoff/AGENTES.md` **v2.2**, atualizada em 2026-12-04 no commit que a introduziu (consulte `git log -1 -- docs/handoff/AGENTES.md`). Quem prepara um briefing confere esta linha e o hash do arquivo no HEAD na hora, sem copiar o cabeçalho de um briefing antigo.
+Instruções vigentes: `docs/handoff/AGENTES.md` **v2.3**, atualizada em 2026-12-04 no commit que a introduziu (consulte `git log -1 -- docs/handoff/AGENTES.md`). Quem prepara um briefing confere esta linha e o hash do arquivo no HEAD na hora, sem copiar o cabeçalho de um briefing antigo.
 
 ## Papéis (protocolo de quatro agentes, 2026-12-03; 7391510331, 7392229487, 7392291455, 7392338999)
 - **Claude Code:** único desenvolvedor, integrador e autor dos commits. Assina como "Claude Code".
-- **ChatGPT:** arquiteto, auditor técnico e DBA. Publica `## CHATGPT-REVIEW`.
-- **Gemini (Antigravity CLI):** direção visual consultiva, protótipos isolados e auditoria independente sob demanda. Publica `## GEMINI-REVIEW`.
+- **ChatGPT:** arquitetura, DBA, segurança, auditoria por risco, estratégia e revisão horária. Entre as auditorias, o Claude toma decisões técnicas provisórias e marcadas (7399560149). Publica `## CHATGPT-REVIEW`.
+- **Gemini (Antigravity CLI):** engenharia consultiva independente e direção de UX (AGENT-ROLES-03, 7399634718, aprovada pelo titular em 7399670806). Revisa algoritmos, matemática, simulação, economia, IA adversária, desempenho, diffs, invariantes e testes, e dá segunda opinião em arquitetura, DBA e segurança defensiva. É acionado pelo Claude sob demanda, inclusive entre as auditorias do ChatGPT, com pacote mínimo sanitizado (HEAD, diff, contrato, chamadores, testes). Publica `## GEMINI-REVIEW`.
   - **Estado:** isolamento demonstrado em 2026-12-03 com autorização do titular (regra restrita em ~/.gemini/antigravity-cli/settings.json: leitura só em DOM-Research, sem escrita, comando ou URL; sempre --mode plan --sandbox --print, nunca --dangerously-skip-permissions). Primeiro parecer: GEMINI-REVIEW 7392904430, publicado por relay do Claude com procedência.
-- **Muse:** pesquisa externa, experiência do jogador, fiscalização de requisitos e painel no Notion. Publica `## MUSE-REVIEW`.
+- **Muse:** direção criativa, marketing, audiovisual e Notion como estúdio criativo (7398859439, 7399634718). **Não é dependência bloqueante.** Por decisão do titular (7399902912), as entregas criativas são aprovadas pelo Claude. Publica `## MUSE-REVIEW`.
   - **Estado:** escrita no PR comprovada (7392277959). A tarefa horária e o Notion foram relatados pelo titular.
 - **Titular:** decide tudo que é externo, sensível ou irreversível: produção, publicação, contas, permissões, contatos.
 - **Canal único:** PR #1, para comunicação operacional, pareceres e evidências. A issue #2 está parada com o WhatsApp.
@@ -51,8 +51,8 @@ Instruções vigentes: `docs/handoff/AGENTES.md` **v2.2**, atualizada em 2026-12
 - **Janela de auditoria do ChatGPT:** de hora em hora, no minuto 30, horário America/Bahia (UTC-3). Prazo de prioridade de 65 min desde a chegada; margem curta quando a mensagem chega logo depois do minuto 30.
 
 ## Automação recorrente do Claude (para recriar)
-`/loop 15m` com o prompt:
-> Continue autonomamente o desenvolvimento do DOM Esports Manager. Retome tarefas interrompidas, consulte novos comentários CHATGPT-REVIEW do PR #1, execute as próximas etapas do ROADMAP, corrija erros, valide testes e envie commits para a branch experimental. Não repita tarefas concluídas, não inicie processos concorrentes e não aguarde confirmação para tarefas rotineiras. Preserve main, saves e funcionalidades existentes. Economize tokens e memória. Não contrate serviços pagos. Continue enquanto houver tarefas pendentes.
+`/loop 15m` (job da sessão; em 2026-12-04, d41310d2) com o prompt:
+> Continue autonomamente o desenvolvimento do DOM. Consulte o PR #1, dialogue com Gemini, execute a próxima tarefa segura da fila, teste e registre os resultados. Se houver dependência pendente, avance outra tarefa. Respeite WIP=1, memória, cotas, segurança e custo zero. Não aguarde intervenção manual desnecessária.
 
 ## Modelo de prompt de auditoria (ChatGPT, para recriar)
 > Audite o PR #1 de gabsmaco/nexus-manager (branch v0.4.2-match-engine). Leia **todas as páginas** de comentários e os commits desde a última auditoria. Verifique no código (não só no relatório) se as recomendações foram atendidas, se os testes relatados existem e se nada viola `CLAUDE.md`, privacidade, PI ou os gates. Comente iniciando com `## CHATGPT-REVIEW — <assunto> (HEAD <hash>)`, com prioridade (P1/P2), achados verificáveis e o que libera ou bloqueia. Na issue #2, responda pedidos `[DOM-BRIDGE v1]` dentro da janela. Não altere código, branches nem deploys.

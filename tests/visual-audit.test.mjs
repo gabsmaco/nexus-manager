@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {staffPortraits,audit,loadData,packNames} from '../tools/visual-audit.mjs';
+import {staffPortraits,audit,loadData,packNames,lpStaffMap,readLpProv} from '../tools/visual-audit.mjs';
 
 // 1. identity rule: same nickname is not enough; a shared team or region is required
 {const D={players:[{id:'Tockers',team:'paiN Gaming',region:'Brazil',history:[{team:'INTZ'}],localPhotoPath:'photos/tockers.webp'},{id:'Djoko',team:'X',region:'Korea',localPhotoPath:'photos/djoko.webp'}],teams:[]};
@@ -18,7 +18,10 @@ import {staffPortraits,audit,loadData,packNames} from '../tools/visual-audit.mjs
  assert.equal(tot('total'),D.players.length);assert.equal(tot('broken'),0);assert.equal(a.mismatch.length,0);
  const ctx={window:{}};vm.runInNewContext(readFileSync('staff-photos.js','utf8'),ctx);
  assert.deepEqual(JSON.parse(JSON.stringify(ctx.window.NEXUS_STAFF_PHOTOS)),a.staffMap,'staff-photos.js desatualizado: rode node tools/visual-audit.mjs --write');
- assert.equal(a.staffMap['lp:tockers'],'photos/tockers.webp')}
+ assert.equal(a.staffMap['lp:tockers'],'photos/tockers.webp');
+ // Leaguepedia staff photos: map derived only from the versioned provenance, only staff with a downloaded file
+ assert.equal(JSON.stringify(ctx.window.NEXUS_STAFF_PHOTOS_LP||{}),JSON.stringify(lpStaffMap(readLpProv())),'staff-photos.js desatualizado (LP)');
+ assert.deepEqual(lpStaffMap({items:{a:{kind:'staff',id:'lp:x',file:'x.png',dest:'photos/staff-x.webp'},b:{kind:'staff',id:'lp:y',dest:'photos/staff-y.webp'},c:{kind:'crest',id:'T1',file:'t.png',dest:'logos/t1.webp'},d:{kind:'staff',id:'lp:z',file:'z.png',dest:'../evil.webp'}}}),{'lp:x':'photos/staff-x.webp'})}
 
 // 3. opponents: clubOf accepts an id or a player object (an object once made every club look empty and filled
 //    matches with "Reserva IA"); explicit ownership (null included) wins; a complete opponent fields no synthetic id

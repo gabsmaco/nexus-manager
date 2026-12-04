@@ -9,7 +9,7 @@
 const V=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
 // portrait of a staff member: only a path from staff-photos.js (identity checked by tools/visual-audit.mjs) that the
 // build actually ships (absent in the PI-neutral build); otherwise the labelled initials fallback of avatar()
-const face=(pid,nick)=>{const path=(window.NEXUS_STAFF_PHOTOS||{})[pid],ok=path&&(window.NEXUS_HOSTED_MEDIA||[]).includes(path);return avatar({name:nick,photo:ok?path:null})};
+const face=(pid,nick)=>{const path=(window.NEXUS_STAFF_PHOTOS||{})[pid]||(window.NEXUS_STAFF_PHOTOS_LP||{})[pid],ok=path&&(window.NEXUS_HOSTED_MEDIA||[]).includes(path);return avatar({name:nick,photo:ok?path:null})};
 if(!nav.some(x=>x[0]==='crew'))nav.splice(Math.max(0,nav.findIndex(x=>x[0]==='market'))+1,0,['crew','✪  Comissão técnica']);
 const PAGE=24,ui={role:'',status:'',team:'',q:'',off:0,cmp:[]};
 const ST_LABEL={EMPREGADO:'Empregado · não verificado',LIVRE_CONFIRMADO:'Livre (confirmado)',DESCONHECIDO:'Situação desconhecida',APOSENTADO:'Aposentado',RUMOR:'Rumor'};

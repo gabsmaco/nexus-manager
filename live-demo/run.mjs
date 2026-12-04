@@ -367,6 +367,17 @@ async function transferTalks(){
   if(!(st.li&&/Imprensa/.test(st.label)&&st.src)){console.log('  imprensa: '+JSON.stringify(st));return false}
   return true;
  });
+ await feature('Mercado lote 2: filtros combinados (idade, overall, ordenação) com total real e sem recriar a busca',async()=>{
+  await nav('market');
+  await page.evaluate(()=>{document.querySelector('#search').__mark=1});
+  await page.selectOption('[data-mkf="minOvr"]','75');await page.selectOption('[data-mkf="age"]','21-24');await page.selectOption('[data-mkf="sort"]','young');
+  const st=await page.evaluate(()=>{const all=window.__mkResults();const n=+document.querySelector('[data-mk-count]').textContent;const rows=[...document.querySelectorAll('.mk-list .mk-row .mk-ovr')].map(x=>+x.textContent);
+   const ages=all.map(p=>E.player(s,p.id).age);return {n,len:all.length,rowsOk:rows.length>0&&rows.every(v=>v>=75),agesOk:ages.every(a=>a>=21&&a<=24),sorted:ages.every((a,i)=>!i||ages[i-1]<=a),same:document.querySelector('#search').__mark===1,note:!!document.querySelector('.mk-f2-note')}});
+  await page.click('[data-a="mkclear"]');
+  const back=await page.evaluate(()=>window.__mkResults().length);
+  if(!(st.n===st.len&&st.len>0&&st.rowsOk&&st.agesOk&&st.sorted&&st.same&&st.note&&back>st.len)){console.log('  filtros: '+JSON.stringify({...st,back}));return false}
+  return true;
+ });
  await feature('Mercado: negociação em fases (clube, atleta, registro)',async()=>{
   await nav('market');
   const id=await page.evaluate(()=>{s.money=Math.max(s.money,8e7);const mine=new Set(s.roster);return E.D.players.filter(p=>E.R.includes(p.role)&&p.team&&!mine.has(p.id)&&E.quote(s,p.id)).sort((a,b)=>E.rating(a)-E.rating(b))[0].id});

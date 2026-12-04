@@ -34,3 +34,7 @@
 @media (max-width:760px){.mk-stage{grid-template-columns:minmax(0,1fr)}.mk-title h1{font-size:46px}.mk-kvs{grid-template-columns:repeat(2,minmax(0,1fr))}
  .mk-row{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px}.mk-fee{grid-column:2;text-align:left}.mk-act{grid-column:1/-1}.mk-act button{flex:1}}
 @media (prefers-reduced-motion:reduce){.mk-row{transition:none}}
+/* batch 2 filters (market-filters.js): compact second row */
+.mk-f2{gap:6px}
+.mk-f2 select{flex:1 1 130px;height:36px;font-size:var(--fs-sm)}
+.mk-f2-note{grid-column:1/-1;display:block;margin-top:-2px}

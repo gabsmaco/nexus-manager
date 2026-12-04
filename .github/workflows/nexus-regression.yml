@@ -84,6 +84,7 @@ jobs:
           node tests/live-stream.test.mjs
           node tests/roster-gaps.test.mjs
           node tests/roster-projection.test.mjs
+          node tests/market-filters.test.mjs
           node tests/git-audit.test.mjs
           node tests/wikidata-media.test.mjs
           node tests/ai-window.test.mjs

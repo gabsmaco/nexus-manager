@@ -65,6 +65,11 @@ async function call(fetchImpl,key,url,init={}){
 }
 // VM side: the key is read here and never printed; output is JSON on stdout
 export async function vmModels({fetchImpl=fetch,key}){const r=await call(fetchImpl,key,`${API}/models?pageSize=200`);return r.json?{ok:true,model:pickModel(r.json),count:(r.json.models||[]).length}:r}
+// countTokens touches the chosen model without generating content (documented by Google as free of charge): a real,
+// zero-cost end-to-end check of key + model access before any generation is allowed
+export async function vmCheck({fetchImpl=fetch,key}){const l=await vmModels({fetchImpl,key});if(!l.ok)return l;if(!l.model)return {...l,ok:false,error:'nenhum modelo flash com generateContent'};
+ const c=await call(fetchImpl,key,`${API}/models/${encodeURIComponent(l.model)}:countTokens`,{method:'POST',body:JSON.stringify({contents:[{role:'user',parts:[{text:'NEXUS relay: verificação sintética.'}]}]})});
+ if(!c.json)return {...l,ok:false,countTokens:c};return {...l,countTokens:{ok:Number.isFinite(c.json.totalTokens),totalTokens:c.json.totalTokens??null},generation:'bloqueada até a confirmação do nível gratuito'}}
 export async function vmAsk({fetchImpl=fetch,key,prompt,model,freeConfirmed}){
  if(!freeConfirmed)return {error:'nível gratuito não confirmado pelo titular (marcador ausente na VM): geração bloqueada por custo zero'};
  let m=model;if(!m){const l=await vmModels({fetchImpl,key});if(!l.ok)return l;m=l.model;if(!m)return {error:'nenhum modelo flash com generateContent disponível'}}
@@ -95,10 +100,11 @@ if(isMain){
  const [cmd,arg]=process.argv.slice(2),flag=n=>process.argv.includes(n),optv=n=>{const i=process.argv.indexOf(n);return i>0?process.argv[i+1]:null};
  const mdl=optv('--model');if(mdl!=null&&!/^[A-Za-z0-9._-]{1,80}$/.test(mdl)){console.error('modelo inválido');process.exit(2)}
  const out=o=>{console.log(JSON.stringify(o));process.exit(o.ok?0:o.paused?75:1)};
- if(cmd==='vm-models'||cmd==='vm-ask'){
+ if(cmd==='vm-models'||cmd==='vm-ask'||cmd==='vm-check'){
   const kp=join(homedir(),KEY_REL);if(!existsSync(kp))out({error:'chave ausente na VM ('+KEY_REL+')'});
   const key=validKey(readFileSync(kp,'utf8'));if(!key)out({error:'arquivo de chave inválido na VM'});
   if(cmd==='vm-models')out(await vmModels({key}));
+  if(cmd==='vm-check')out(await vmCheck({key}));
   out(await vmAsk({key,prompt:readFileSync(0,'utf8'),model:optv('--model'),freeConfirmed:existsSync(join(homedir(),FREE_MARK_REL))}));
  }else if(cmd==='provision'){
   const f=optv('--file');const raw=f?readFileSync(f,'utf8'):await hiddenPrompt('Cole a NOVA chave Gemini (não aparece na tela) e tecle Enter: ');
@@ -106,7 +112,7 @@ if(isMain){
   const r=ssh('umask 077 && mkdir -p ~/.config/nexus && chmod 700 ~/.config/nexus && cat > ~/'+KEY_REL+'.tmp && mv ~/'+KEY_REL+'.tmp ~/'+KEY_REL+' && chmod 600 ~/'+KEY_REL+' && echo ok',key+'\n');
   if(r.stdout.trim()!=='ok'){console.error('falha ao gravar na VM (SSH verificado?)');process.exit(1)}
   console.log('chave gravada na VM ('+KEY_REL+', 0600); valide com: node tools/gemini-relay.mjs check');
- }else if(cmd==='check'){deployRelay();out(vmJson('vm-models'))}
+ }else if(cmd==='check'){deployRelay();out(vmJson('vm-check'))}
  else if(cmd==='relay'){
   const text=readFileSync(arg,'utf8'),p=await briefingProblems(text);if(p.length){console.error('briefing recusado: '+p.join('; '));process.exit(1)}
   const id=briefingId(text),cache=join(ROOT,'.cache','gemini-relay.json'),seen=existsSync(cache)?JSON.parse(readFileSync(cache,'utf8')):{};

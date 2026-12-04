@@ -1,7 +1,7 @@
 // Gemini relay (tools/gemini-relay.mjs) with a mocked API: no network, no key. Key header (never in the URL), model
 // choice, 429 pause without retry loop, zero-cost gate, briefing scope/secret filter, answer filter, key validation.
 import assert from 'node:assert/strict';
-import {validKey,briefingProblems,briefingId,pickModel,request,parseAnswer,pauseOf,vmModels,vmAsk,reviewBody,LIMITS} from '../tools/gemini-relay.mjs';
+import {vmCheck,validKey,briefingProblems,briefingId,pickModel,request,parseAnswer,pauseOf,vmModels,vmAsk,reviewBody,LIMITS} from '../tools/gemini-relay.mjs';
 const KEY='AIza'+'x'.repeat(35);
 // 1. key: exactly one token on one line; a multi-line file is refused, never mined for a key
 assert.equal(validKey(KEY+'\n'),KEY);assert.equal(validKey('﻿'+KEY),KEY);
@@ -20,6 +20,10 @@ const okAnswer={candidates:[{content:{parts:[{text:'Parecer sintético: ok.'}]},
 let f=mock([[/\/models\?/,()=>res(200,list)],[/generateContent/,()=>res(200,okAnswer)]]);
 assert.deepEqual(await vmModels({fetchImpl:f,key:KEY}),{ok:true,model:'gemini-x-flash',count:5});
 assert.equal(calls[0].init.headers['x-goog-api-key'],KEY);assert.ok(!calls[0].url.includes(KEY));assert.ok(!calls.some(c=>/generateContent/.test(c.url)));
+// 4b. check = models.list + countTokens (no generation)
+calls.length=0;f=mock([[/\/models\?/,()=>res(200,list)],[/countTokens/,()=>res(200,{totalTokens:9})]]);
+const ck=await vmCheck({fetchImpl:f,key:KEY});assert.equal(ck.ok,true);assert.equal(ck.countTokens.totalTokens,9);assert.ok(!calls.some(c=>/generateContent/.test(c.url)),'check never generates');
+f=mock([[/\/models\?/,()=>res(200,list)],[/generateContent/,()=>res(200,okAnswer)]]);
 // 5. zero-cost gate: no generation without the owner's free-tier confirmation
 calls.length=0;const blocked=await vmAsk({fetchImpl:f,key:KEY,prompt:'x',freeConfirmed:false});
 assert.match(blocked.error,/não confirmado/);assert.equal(calls.length,0,'nothing sent before confirmation');

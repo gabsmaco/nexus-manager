@@ -13,6 +13,8 @@ put(path.join(root, 'docs/marketing/assets/banner.svg'), '<svg/>');
 put(path.join(root, 'live-demo/reports/2026-12-01T10-00-00/old.png'), 'old');
 put(path.join(root, 'live-demo/reports/2026-12-04T17-06-52/shots/a.png'), 'shot-1'); // duplicate of 01.jpg
 put(path.join(root, 'live-demo/reports/2026-12-04T17-06-52/shots/b.png'), 'shot-2');
+put(path.join(root, 'live-demo/reports/2026-12-04T17-06-52/report.md'), '#');
+put(path.join(root, 'live-demo/reports/2026-12-05T09-00-00/shots/running.png'), 'half'); // no report.md yet: still running
 put(path.join(root, 'docs/design/referencias/02-revisao-local/01-novas-imagens/01-lol-manager-tencent/x.png'), 'third');
 put(path.join(root, 'docs/design/referencias/02-revisao-local/00-referencias-locais/LoL-TransferLoL/y.png'), 'third2');
 put(path.join(root, 'docs/design/referencias/02-revisao-local/01-estado-atual/nexus.png'), 'ours');

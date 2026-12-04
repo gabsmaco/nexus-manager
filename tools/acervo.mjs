@@ -26,7 +26,8 @@ export const THIRD_PARTY = /referencias[\\/]02-revisao-local[\\/](01-novas-image
 
 export function latestReport(dir) {
   if (!fs.existsSync(dir)) return null;
-  const r = fs.readdirSync(dir).filter(d => /^\d{4}-\d\d-\d\dT/.test(d)).sort();
+  // only finished runs: report.md is written at the end, so a Live Demo still running is never packaged half-written
+  const r = fs.readdirSync(dir).filter(d => /^\d{4}-\d\d-\d\dT/.test(d) && fs.existsSync(path.join(dir, d, 'report.md'))).sort();
   return r.length ? path.join(dir, r[r.length - 1]) : null;
 }
 export function sources({root = ROOT, home = HOME} = {}) {
@@ -87,7 +88,7 @@ export function manifestMd(p, sha) {
 }
 const TAR = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:/Windows', 'System32/tar.exe') : 'tar';
 function build(dest) {
-  const p = plan(), hub = path.join(dest, 'NEXUS — CREATIVE HUB');
+  const p = plan(), hub = path.join(dest, 'NEXUS-CREATIVE-HUB'); // ASCII: the Windows tar rewrites the em dash inside zips
   const sha = spawnSync('git', ['rev-parse', '--short', 'HEAD'], {cwd: ROOT, encoding: 'utf8'}).stdout.trim();
   for (const i of p.items) { const t = path.join(hub, ...i.rel.split('/')); fs.mkdirSync(path.dirname(t), {recursive: true}); fs.copyFileSync(i.file, t); }
   fs.writeFileSync(path.join(hub, 'MANIFESTO.md'), manifestMd(p, sha));

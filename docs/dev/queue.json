@@ -478,9 +478,9 @@
    "id": "v1-temporada",
    "title": "Primeira versão privada: temporada completa em 3 seeds × 3 times sem bloqueio",
    "prio": 1,
-   "state": "pendente",
+   "state": "feito",
    "accept": "teste automatizado percorre pré-temporada→liga→playoffs→mercado→nova temporada nas 9 combinações sem erro",
-   "note": "7387754304"
+   "note": "7387754304; tests/v1-season.test.mjs: 9 temporadas (LOUD, 1TAP Dino, 3BL Esports x seeds 11/22/33), ~83 s"
   },
   {
    "deps": [],

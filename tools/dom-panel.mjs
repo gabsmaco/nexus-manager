@@ -73,7 +73,8 @@ export function state(now=Date.now()){
  const status=mainStatus({pu,st,hb:d.hb,goal:d.goal,procs:d.procs,now});
  const beta=d.q.filter(t=>t.prio<=2&&t.state!=='substituido'),done=beta.filter(t=>t.state==='feito').length;
  const owner=d.q.filter(t=>t.needsOwner&&!['feito','substituido'].includes(t.state)).map(t=>({id:t.id,ask:t.needsOwner}));
- const blocked=d.q.filter(t=>t.state==='bloqueado'&&!t.needsOwner).map(t=>({id:t.id,why:t.blockedBy||'não informado',title:t.title}));
+ const aiWork=d.q.filter(t=>t.aiWorking&&!t.needsOwner&&!['feito','substituido'].includes(t.state)).map(t=>({id:t.id,what:t.aiWorking}));
+ const blocked=d.q.filter(t=>t.state==='bloqueado'&&!t.needsOwner&&!t.aiWorking).map(t=>({id:t.id,why:t.blockedBy||'não informado',title:t.title}));
  const freeGB=d.free/2**30,totalGB=d.total/2**30,vmGB=vm.state==='running'&&vm.memMB?vm.memMB/1024:0;
  return {now,status,proven:pu.level==='run'||pu.level==='live',pulse:{level:pu.level,line:pu.line,ago:pu.ago},
   task:d.hb?.task||null,taskState:d.hb?.state||null,next:(d.hb?.next||[])[0]||null,
@@ -87,7 +88,7 @@ export function state(now=Date.now()){
   tests:{regression:d.reg?{ok:!!d.reg.ok,passed:d.reg.passed??d.reg.tests,total:d.reg.tests,at:d.reg.at}:null,
    liveDemo:d.report?{done:d.report.done,summary:d.report.summary,id:d.report.id}:null},
   live:liveInfo({procs:d.procs,progress:d.progress,report:d.report,stream:streamCache,now}),
-  owner,blocked,agents:agents(d,now),reviewsPending:d.reviews?.pending??null,
+  owner,aiWork,blocked,agents:agents(d,now),reviewsPending:d.reviews?.pending??null,
   log:d.events.slice(-12).reverse().map(e=>({at:e.at,level:e.level,msg:clean(e.msg,200)})),edits:(d.edits||[]).map(e=>({f:e.f,at:new Date(e.t).toISOString()}))};
 }
 function serve(){

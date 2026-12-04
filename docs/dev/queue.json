@@ -260,7 +260,8 @@
    "accept": "RIOT-PLAYBOOK.md; inventário completo por ativo; decisão do titular sobre acesso público; nada publicado nem contatado",
    "rollback": "n/a (documentação)",
    "blockedBy": "titular: (1) origem e autorização do pacote de retratos V12 e dos escudos; (2) decisão, com orientação jurídica, sobre o acesso público à produção que usa PI da Riot",
-   "changedAt": "2026-12-03T04:48:31.537Z"
+   "changedAt": "2026-12-04T13:30:08.829Z",
+   "needsOwner": "Confirmar a origem e a autorização do pacote de retratos V12 (direito de uso: só você pode afirmar)"
   },
   {
    "id": "contato-institucional",
@@ -831,8 +832,9 @@
    "rollback": "git revert do commit",
    "title": "Elencos 2027 por fonte de imprensa confiável: o titular (2026-12-04) declarou Luis Showtana fonte confiável. Os relatos dele entram como NOTÍCIA DE IMPRENSA (categoria própria, entre rumor e fato da Leaguepedia), com fonte e data, e podem definir o elenco da próxima temporada. Primeiro caso: paiN 2027 com Boal, STEPZ, Namiru, Rabelo e Tymbri",
    "accept": "categoria e fonte visíveis (\"imprensa: Luis Showtana, via titular\"); o registro da Leaguepedia prevalece quando existir; Tymbri importado da Leaguepedia (Players) sem inventar dados; idade só de birthdate; migração idempotente; teste; passo na Live Demo",
-   "note": "API Leaguepedia 2026-12-04: Rabelo saiu da LOUD em 2026-12-02; sem registro de entrada de STEPZ, Rabelo ou Tymbri na paiN; Tymbri não está no catálogo. Fonte jornalística só por leitura pública autorizada, sem automatizar contas de terceiros. | Titular: \"o Luis Showtana só posta verdade, pode confiar nele\". Não temos leitura direta da página dele (rede social, sem automação de contas de terceiros): a fonte registrada é o titular citando o jornalista. | 2026-12-04: relatos registrados como RUMOR em roster-data.js (STEPZ, Rabelo, Tymbri entrando na paiN; fonte nomeada, sem URL). Radar mostra fonte e rótulo; passo na Live Demo. Para virar REPORTADO falta a URL das postagens; só CONFIRMADO (anúncio oficial) muda elenco inicial pela regra 7356655205, salvo nova decisão do titular.",
-   "needsOwner": "Enviar as URLs das matérias (Luis Showtana) para os elencos 2027"
+   "note": "API Leaguepedia 2026-12-04: Rabelo saiu da LOUD em 2026-12-02; sem registro de entrada de STEPZ, Rabelo ou Tymbri na paiN; Tymbri não está no catálogo. Fonte jornalística só por leitura pública autorizada, sem automatizar contas de terceiros. | Titular: \"o Luis Showtana só posta verdade, pode confiar nele\". Não temos leitura direta da página dele (rede social, sem automação de contas de terceiros): a fonte registrada é o titular citando o jornalista. | 2026-12-04: relatos registrados como RUMOR em roster-data.js (STEPZ, Rabelo, Tymbri entrando na paiN; fonte nomeada, sem URL). Radar mostra fonte e rótulo; passo na Live Demo. Para virar REPORTADO falta a URL das postagens; só CONFIRMADO (anúncio oficial) muda elenco inicial pela regra 7356655205, salvo nova decisão do titular. | 2026-12-04 (7412804513): titular deu à imprensa de confiança (Showtana) o peso da Leaguepedia no elenco inicial; status IMPRENSA + roster-projection.js; paiN 2027 = Boal, STEPZ, Namiru, Rabelo, Trymbi (Tymbri = Trymbi do catálogo). Titular não precisa mais enviar URLs.",
+   "aiWorking": "Gemini pesquisa fontes públicas (anúncios oficiais, mídia especializada, Showtana) para todos os times, com URL, data e status; Claude integra (7412540176, 7412804513)",
+   "changedAt": "2026-12-04T13:30:08.829Z"
   },
   {
    "id": "escudos-acervo",
@@ -844,7 +846,8 @@
    "title": "Escudos reais: 212 times têm localLogoPath (logos/*.webp) e o código já os exibe automaticamente, mas nenhum arquivo existe no repositório nem nos pacotes locais",
    "accept": "titular fornece o acervo de escudos com origem registrada; build valida; auditoria visual mostra crestFile por liga",
    "note": "bloqueio: depende do titular (acervo + evidência de permissão; CHATGPT 7401299142 pede evidência, não nova coleta indiscriminada) | 2026-12-04: titular autorizou obter pela API da comunidade (Leaguepedia); tools/lp-media.mjs + lp-media-apply.mjs; uso privado, origem em docs/business/media-provenance.json.",
-   "needsOwner": "Escolher a fonte das imagens de escudos e comissão: a CDN da Leaguepedia recusou (HTTP 403)"
+   "aiWorking": "Gemini e Claude pesquisam fontes autorizadas (sites oficiais dos clubes, Wikimedia Commons, GRID Open Access, PandaScore, Liquipedia): custo, licença e termos; sem contornar o HTTP 403; o titular só autoriza quando houver fonte concreta (7412540176)",
+   "changedAt": "2026-12-04T13:30:08.829Z"
   },
   {
    "id": "adversario-incompleto",
@@ -893,7 +896,7 @@
   {
    "id": "decisao-playoff-adiamento",
    "prio": 2,
-   "state": "bloqueado",
+   "state": "pendente",
    "deps": [
     "elenco-2-sem-reserva-ia"
    ],
@@ -901,22 +904,43 @@
    "rollback": "git revert",
    "title": "Playoffs: regra quando o adversário segue sem jogador elegível após o limite de adiamentos (hoje só adia; cancelar decidiria a série)",
    "accept": "regra escolhida pelo titular implementada com teste",
-   "needsOwner": "Escolher a regra de playoff no limite de adiamento: W.O. para o lado completo, adiar indefinidamente, ou outra",
-   "changedAt": "2026-12-04T12:26:54.893Z",
-   "blockedBy": "decisão do titular"
+   "changedAt": "2026-12-04T13:30:08.829Z",
+   "aiWorking": "Claude e Gemini pesquisam os regulamentos oficiais por liga; regra configurável e finita, W.O. só onde o regulamento permitir; ao titular só se for preferência de produto (7412540176)"
   },
   {
    "id": "trailer-v4-avaliacao",
-   "prio": 3,
+   "prio": 5,
    "state": "bloqueado",
    "deps": [],
    "risk": "baixo",
    "rollback": "nenhum",
    "title": "Avaliação do DOM_TRAILER_V4_COMPLETO.mp4 pelo titular (marketing em segundo plano por BETA-ACCEL-01)",
    "accept": "aprovado ou ajustes listados",
-   "needsOwner": "Avaliar o trailer V4 completo (Área de Trabalho)",
-   "changedAt": "2026-12-04T12:26:54.893Z",
-   "blockedBy": "decisão do titular"
+   "changedAt": "2026-12-04T13:30:08.829Z",
+   "blockedBy": "decisão do titular",
+   "note": " | 7412540176: fora do caminho crítico do BETA; direitos de divulgação seguem como gate separado."
+  },
+  {
+   "id": "auditoria-git",
+   "title": "Auditoria completa do Git a cada 3 ciclos ou 4 h (ordem do titular 2026-12-04): redesign, ícones, fotos de jogadores, comissão e escudos, elencos, fila, revisões; lacunas resolvidas com o Gemini",
+   "prio": 1,
+   "deps": [],
+   "state": "em-andamento",
+   "risk": "baixo",
+   "accept": "node tools/git-audit.mjs --write gera docs/dev/GIT-AUDIT.md com status e responsável por lacuna; teste no CI; cadência registrada; lacunas delegáveis viram briefing do Gemini",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-04T13:30:08.829Z"
+  },
+  {
+   "id": "live-highlights",
+   "title": "NEXUS LIVE Highlights (7412749301): marcar melhores momentos por eventos reais dos testes, buffer curto, catálogo local, botão no painel",
+   "prio": 4,
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "só trechos de testes aprovados, falhas separadas, sem gravar a sessão inteira, catálogo fora do Git, sem publicação automática",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-04T13:30:08.829Z"
   }
  ]
 }

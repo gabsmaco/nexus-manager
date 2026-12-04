@@ -15,7 +15,7 @@ main{height:100vh;padding:var(--gap) calc(var(--gap)*1.6);display:grid;gap:var(-
 .clock{color:var(--mute)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:var(--gap);min-height:0}
 .col{display:grid;gap:var(--gap);min-height:0}
-.left{grid-template-rows:auto auto auto minmax(0,1fr)}.right{grid-template-rows:minmax(0,1fr) auto}
+.left{grid-template-rows:auto auto auto auto minmax(0,1fr)}.right{grid-template-rows:minmax(0,1fr) auto}
 h3{margin:0 0 6px;font-size:.78em;letter-spacing:.2em;color:var(--mute);font-weight:700}
 /* hero */
 .hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;border-width:2px}
@@ -30,6 +30,7 @@ h3{margin:0 0 6px;font-size:.78em;letter-spacing:.2em;color:var(--mute);font-wei
 .alert{border:2px solid var(--yellow);background:linear-gradient(180deg,#2b2410,#1c180b)}
 .alert b.h{color:var(--yellow);font-size:1.08em}.alert ul{margin:4px 0 0;padding-left:20px}.alert li{margin:2px 0;overflow-wrap:anywhere}.alert .id{color:var(--mute);font-size:.8em;margin-left:6px}
 .ok{color:var(--green)}
+.aiw{border-color:color-mix(in srgb,var(--teal) 45%,var(--line))}.aiw b.h{color:var(--teal)}.aiw ul{margin:4px 0 0;padding-left:20px;font-size:.88em}.aiw li{margin:2px 0;overflow-wrap:anywhere}
 /* progress */
 .prow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .big{font:800 clamp(22px,3.4vh,32px)/1 "Segoe UI"}.sub{color:var(--mute);font-size:.88em}
@@ -128,6 +129,7 @@ function render(x){
    <section class="card hero s-${st.key}"><div class="dot ${x.proven?'live':''}"></div><div><div class="state">${st.label}</div><div class="why">${esc(st.why)}</div>
     <div class="meta">Última atividade ${ago(x.pulse.ago!=null?Date.now()-x.pulse.ago*1000:null)} · ${x.goal?`em produção há ${dur(x.goal.since)}`:'sem /goal registrado'}</div></div></section>
    ${x.owner.length?`<section class="card alert"><b class="h">⚠ Precisa de você (${x.owner.length})</b> <span class="sub">— o resto continua sem você</span><ul>${x.owner.map(o=>`<li>${esc(o.ask)}<span class="id">${esc(o.id)}</span></li>`).join('')}</ul></section>`:`<section class="card ok">✓ Nada depende de você agora.</section>`}
+   ${(x.aiWork||[]).length?`<section class="card aiw"><b class="h">🤖 IAs resolvendo por você (${x.aiWork.length})</b><ul>${x.aiWork.map(o=>`<li><b>${esc(o.id)}</b>: ${esc(o.what)}</li>`).join('')}</ul></section>`:''}
    <section class="card"><div class="prow"><div><h3>PROGRESSO DO BETA</h3><span class="big">${pct}%</span> <span class="sub">${x.progress.done} de ${x.progress.total} tarefas</span></div><div class="sub">${esc(x.progress.basis)}</div></div><div class="bar"><i style="width:${pct}%"></i></div></section>
    <section class="tasks">
     <div class="card"><h3>FAZENDO AGORA</h3><div class="v">${x.task?esc(x.task):'<span class="sub">nenhuma tarefa declarada</span>'}</div></div>

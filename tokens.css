@@ -29,6 +29,12 @@
  /* layering */
  --z-nav:20;--z-toast:50;--z-modal:60;
 }
+:root{/* DOM green identity: exact values already used by the components (2026-12-04), named by role; same rendering */
+ --dom-border:#1f3a2c;--dom-border-strong:#2f5a46;--dom-border-muted:#2a4a3e;--dom-border-arena:#1f3a30;
+ --dom-surface-ink:#0d1426;--dom-surface-green:#0b1a13;--dom-panel-night:#0b1122;--dom-night-0:#070b16;--dom-night-1:#0a1230;
+ --dom-on-gold:#1b1100;--dom-gold-soft:#e7c46d;--dom-gold-bright:#ffd970;--dom-alert-pink:#ff8fb8;
+ --dom-text-cool:#a9b6c9;--dom-text-sage:#b9cbc1;--dom-text-bright:#f5f7fb;
+}
 @media (prefers-reduced-motion:reduce){:root{--dur-fast:0s;--dur-med:0s;--dur-slow:0s}}
 /* keyboard focus always visible (zero specificity: components may refine it, never remove it) */
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}

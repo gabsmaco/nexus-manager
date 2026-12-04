@@ -10,7 +10,7 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
   - registrada em `CLAUDE.md` e `DECISOES.md`.
 - **Lote visual (este commit):**
   - adversários pelo vínculo do save (`clubOf` aceita id ou objeto); a inferência pela lista de elenco foi retirada após a revisão 7401455598, porque não muda nenhum caso (0 duplicados, 0 com `team` nulo);
-  - "Reserva IA" ainda aparece contra elencos realmente incompletos (paiN 3/5): tarefa `adversario-incompleto`;
+  - elencos incompletos (ex.: paiN 3/5) cobrem a vaga com agente livre real (`E.coverVacancies`, tarefa `adversario-incompleto` feita): nenhum "Reserva IA" em campo;
   - fotos da comissão com evidência de identidade (31, inclusive Tockers);
   - escudo provisório rotulado só onde falta arquivo, com a sigla e cor coerente, e o mesmo escudo no card VS;
   - ação principal honesta com escalação incompleta;

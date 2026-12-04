@@ -842,21 +842,19 @@
   {
    "id": "adversario-incompleto",
    "prio": 1,
-   "state": "pendente",
+   "state": "feito",
    "deps": [],
    "risk": "médio",
    "rollback": "git revert do commit",
    "title": "Adversário com elenco incompleto no catálogo (ex.: paiN 3/5, FURIA 3/5 na entressafra): hoje o motor completa com \"Reserva IA\" (id sintético), o que conflita com a integridade de elenco (7398812487). Decidir e implementar regra explícita (adiamento sem resultado, W.O. rotulado ou reforço documentado), nunca jogador inventado",
    "accept": "nenhum id ai-* em partida oficial; regra visível ao jogador; testes de elenco 0–4, adiamento, temporada e saves antigos (7401455598); migração idempotente; passo na Live Demo",
-   "note": "Diagnóstico 2026-12-04: a lista de elenco não resolve (0 jogadores de elenco com team nulo, 0 duplicados); o Reserva IA restante é de elencos realmente incompletos."
+   "note": "Diagnóstico 2026-12-04: a lista de elenco não resolve (0 jogadores de elenco com team nulo, 0 duplicados); o Reserva IA restante é de elencos realmente incompletos. | Feito 2026-12-04: E.coverVacancies (agente livre real e ativo, região do clube primeiro, regras do mercado IA, registrado como vaga/simulado), chamado antes de escalar o adversário; tests/vacancy.test.mjs; passo na Live Demo."
   },
   {
    "id": "living-career-mvp",
    "prio": 3,
    "state": "pendente",
-   "deps": [
-    "adversario-incompleto"
-   ],
+   "deps": [],
    "risk": "médio",
    "rollback": "feature flag desligada + git revert",
    "title": "DOM-LIVING-CAREER-01 (inclusão condicional, teto 8 h): diálogos por opções, palestra pré-jogo, coletiva simples e memória limitada de relacionamento, reaproveitando Caixa de entrada (consequências), moral, reputação e Nexus Feed já existentes; regras determinísticas locais; eventos sobre pessoas reais rotulados SIMULADO",

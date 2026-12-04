@@ -77,6 +77,7 @@ jobs:
           node tests/dev-turbo.test.mjs
           node tests/trials.test.mjs
           node tests/visual-audit.test.mjs
+          node tests/vacancy.test.mjs
           node tools/audit-catalog.mjs
           node --check tools/sync-staff.mjs
           node --check tools/sync-rosters.mjs

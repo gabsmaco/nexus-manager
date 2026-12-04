@@ -729,6 +729,11 @@ async function playMatch(){
   const all=[...i.bans.blue,...i.bans.red,...i.picks.blue.map(p=>p.key),...i.picks.red.map(p=>p.key)];
   return i.done&&all.length===20&&new Set(all).size===20;
  });
+ await feature('Adversário: só jogadores reais (vaga coberta por agente livre, nunca "Reserva IA")',async()=>{
+  const st=await game(()=>{const ep=Object.values(E.draftTools.enemyPlayers(s)),o=E.next(s);return {syn:ep.filter(p=>String(p.id).startsWith('ai-')).length,own:ep.every(p=>E.clubOf(s,p)===o?.id),n:ep.length}});
+  if(st.syn||!st.own||st.n!==5){console.log('  adversário: '+JSON.stringify(st));return false}
+  return true;
+ });
  await feature('Partida: simulação',async()=>{
   const h0=await game(()=>s.history.length),t=Date.now();
   await click('[data-a="pbarena"]');

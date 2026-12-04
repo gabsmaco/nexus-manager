@@ -106,7 +106,8 @@ g.NexusEngine={D,R,P,T,clubOf,rating,initial,player,lineup,assign,swap,price,sig
   const sig=x=>1/(1+Math.exp(-x));
   const familiarity=(p,c)=>{const row=(p?.pool||[]).find(x=>x[0]===c.name||x[0]===c.key);return Math.min(5,Math.log1p(Math.max(0,Number(row?.[1])||0))*1.1)};
   const enemyTeam=s=>E.next(s);
-  function enemyPlayers(s){const op=enemyTeam(s);return Object.fromEntries(R.map(r=>{const p=D.players.filter(x=>E.clubOf(s,x)===op?.id&&x.role===r).sort((a,b)=>E.rating(b)-E.rating(a))[0];return [r,p?{...p,overall:E.rating(p)}:{id:`ai-${r}`,name:"Reserva IA",role:r,overall:65,pool:[]}]}))}
+  function enemyPlayers(s){const op=enemyTeam(s);if(op&&E.coverVacancies)E.coverVacancies(s,op.id);// real free agent before any synthetic filler (7398812487)
+ return Object.fromEntries(R.map(r=>{const p=D.players.filter(x=>E.clubOf(s,x)===op?.id&&x.role===r).sort((a,b)=>E.rating(b)-E.rating(a))[0];return [r,p?{...p,overall:E.rating(p)}:{id:`ai-${r}`,name:"Reserva IA",role:r,overall:65,pool:[]}]}))}
   function synergy(c,other){return (trait(c,"engage")*trait(other,"burst")+trait(c,"peel")*trait(other,"dps")+trait(c,"cc")*trait(other,"poke"))/120}
   function laneEdge(a,b,r){if(!a||!b)return 0;return cap(historicalEdge(a,b,r)*12+(trait(a,"poke")+trait(a,"sustain")+trait(a,"burst")+trait(a,"waveclear")-trait(b,"poke")-trait(b,"sustain")-trait(b,"burst")-trait(b,"waveclear"))/8,-3,3)}
   function choose(players,excluded,against={},fixed={}){
@@ -638,6 +639,27 @@ function match(s,x,rng){
   m.lastSeason=seasonNumber;
   m.history=[...moves.map(x=>({...x,season:seasonNumber})),...m.history].slice(0,100);
   if(moves.length)s.log.unshift("Mercado IA: "+moves.length+" contratações na temporada "+seasonNumber);
+  return moves;
+ };
+ // Vacancy cover (queue adversario-incompleto; lineup integrity 7398812487): before its match, a club with an empty
+ // role signs the best REAL, active free agent of that role (own region first), by the AI market's own rules. Never a
+ // synthetic player. Recorded in the save's ownership and in aiMarket.history (kind "vaga"), shown as simulated news.
+ // Idempotent: once the role is filled nothing else happens; deterministic: rating, then id.
+ const REG={Brazil:'Brasil',EMEA:'Europa','North America':'América do Norte',Korea:'Coreia',China:'China','Asia Pacific':'Pacífico'};
+ E.coverVacancies=function(s,teamId){
+  if(!s||!teamId||teamId===s.team||!T[teamId])return [];
+  const c=E.migrateCareer(s);
+  if(!c.aiMarket||c.aiMarket.version!==1)c.aiMarket={version:1,lastSeason:0,budgets:Object.create(null),history:[]};
+  const m=c.aiMarket;if(!Array.isArray(m.history))m.history=[];
+  const club=p=>owns(c.ownership,p.id)?c.ownership[p.id]:p.team,mine=new Set(s.roster||[]),reg=REG[T[teamId].region],moves=[];
+  for(const role of R){
+   if(D.players.some(p=>p.role===role&&club(p)===teamId))continue;
+   const pool=D.players.filter(p=>p.role===role&&!p.inactiveSince&&!mine.has(p.id)&&club(p)==null),local=pool.filter(p=>p.region===reg);
+   const pick=(local.length?local:pool).sort((a,b)=>E.rating(b)-E.rating(a)||String(a.id).localeCompare(String(b.id)))[0];
+   if(!pick)continue;
+   c.ownership[pick.id]=teamId;moves.push({id:pick.id,from:null,to:teamId,role,fee:0,bonus:0,kind:'vaga',season:s.season?.number||1});
+  }
+  if(moves.length){m.history=[...moves,...m.history].slice(0,100);if(Array.isArray(s.log))s.log.unshift('Mercado IA (simulado): '+(T[teamId].name||teamId)+' contratou '+moves.map(x=>x.id).join(', ')+' para posição vaga')}
   return moves;
  };
  E.marketNews=function(s){return E.migrateCareer(s).aiMarket?.history||[]};

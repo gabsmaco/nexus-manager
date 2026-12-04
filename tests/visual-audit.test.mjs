@@ -32,5 +32,6 @@ import {staffPortraits,audit,loadData,packNames} from '../tools/visual-audit.mjs
  assert.equal(ep.filter(x=>String(x.id).startsWith('ai-')).length,0,'nenhum id sintético contra adversário completo');
  assert.ok(ep.every(x=>E.clubOf(s,x)===o.id),'todos os escalados pertencem ao adversário');
  // a transfer recorded in the save moves the player: he no longer plays for the old club
- s.career.ownership[ep[0].id]=null;assert.equal(E.clubOf(s,ep[0]),null);assert.ok(!Object.values(E.draftTools.enemyPlayers(s)).some(x=>x.id===ep[0].id))}
+ const other=E.D.teams.find(t=>t.id!==o.id&&t.id!==s.team&&t.region===E.T[o.id].region).id;
+ s.career.ownership[ep[0].id]=other;assert.equal(E.clubOf(s,ep[0]),other);assert.ok(!Object.values(E.draftTools.enemyPlayers(s)).some(x=>x.id===ep[0].id))}
 console.log('visual-audit ok');

@@ -51,3 +51,8 @@ const PI_NEUTRAL=process.argv.includes("--pi-neutro")||process.env.NEXUS_PI_NEUT
 if(PI_NEUTRAL){await rm("dist/photos",{recursive:true,force:true});await rm("dist/logos",{recursive:true,force:true});media.length=0;console.log("NEXUS: build neutra a PI: sem retratos, escudos nem arte de campeão de terceiros.")}
 await writeFile("dist/media-hosted.js","window.NEXUS_HOSTED_MEDIA="+JSON.stringify(media)+";"+(PI_NEUTRAL?"window.NEXUS_PI_NEUTRAL=true;":"")+"\n");
 console.log("NEXUS: "+media.length+" imagens autorizadas incluídas.");
+// DOM PROTECTION (P0): pre-publication gate. dist/ is what Vercel and the private demo serve: any credential or
+// private key in it aborts the build (exit 1), so nothing with a secret is ever distributed. Values are never printed.
+{const {scanTree}=await import("./tools/secret-scan.mjs");const r=scanTree("dist"),bad=r.findings.filter(f=>f.block);
+ if(bad.length){console.error("NEXUS: publicação bloqueada: possível credencial em dist/: "+bad.slice(0,10).map(f=>f.rule+" "+f.path+":"+f.line).join("; "));process.exit(1)}
+ console.log("NEXUS: varredura de segredos em dist/ ok ("+r.files+" arquivos de texto)");}

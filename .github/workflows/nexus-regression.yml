@@ -14,6 +14,10 @@ jobs:
       NODE_OPTIONS: --max-old-space-size=1536
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history: secret scan of every commit (DOM PROTECTION)
+      - name: Secret scan (whole history, values masked)
+        run: node tools/secret-scan.mjs history
       - run: |
           for f in engine.js career-growth.js draft-phase.js champion-art.js match-report.js ut-contracts.js app.js premium.js ui-career.js ui-draft-phase.js dom-arena.js ratings.js draft-planner.js leaguepedia-adapter.js ui-home.js ui-roster.js ui-market.js ui-league.js roster-base.js staff-base.js ui-staff.js staff-market.js league-base.js academy.js ui-academy.js trials.js ui-trials.js; do node --check "$f" || exit 1; done
           node tools/dev-queue.mjs check
@@ -87,6 +91,7 @@ jobs:
           node tests/market-filters.test.mjs
           node tests/action-audit.test.mjs
           node tests/gemini-relay.test.mjs
+          node tests/secret-scan.test.mjs
           node tests/git-audit.test.mjs
           node tests/wikidata-media.test.mjs
           node tests/ai-window.test.mjs
@@ -129,3 +134,4 @@ jobs:
       - run: node tests/rooms-online.test.mjs
       - run: node tests/rooms-capacity.test.mjs
       - run: node tests/rooms-pool.test.mjs
+      - run: node tests/anti-tamper.test.mjs

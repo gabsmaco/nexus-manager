@@ -26,7 +26,7 @@ export const SPEC={cpus:1,memoryMB:2048,diskMB:30*1024,ostype:'Ubuntu_64',user:'
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const LAB=process.env.NEXUS_LAB_DIR||join(homedir(),'.nexus-lab');
 const VBOX=process.env.VBOXMANAGE||'C:\\Program Files\\Oracle\\VirtualBox\\VBoxManage.exe';
-export const LAB_TESTS=['tests/rooms-server.test.mjs','tests/rooms-pool.test.mjs'];
+export const LAB_TESTS=['tests/rooms-server.test.mjs','tests/rooms-pool.test.mjs','tests/anti-tamper.test.mjs'];
 export const SERVER_FILES=['server/rooms-server.mjs','server/match-pool.mjs','tools/rooms-capacity.mjs',...LAB_TESTS,'data.js','real-base.js',...Array.from({length:7},(_,i)=>'real-players-'+i+'.js'),'leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','ut-contracts.js'];
 
 // pure: the post-install command (runs as root inside the target); key validated, script base64-encoded

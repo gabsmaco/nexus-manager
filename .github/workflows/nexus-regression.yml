@@ -28,6 +28,7 @@ jobs:
           node tests/match-engine.test.mjs
           node tests/save-size.test.mjs
           node tests/arena-model.test.mjs
+          node tests/lab-vm.test.mjs
           node tests/inbox.test.mjs
           node tests/inbox-actions.test.mjs
           node tests/sim-long.test.mjs

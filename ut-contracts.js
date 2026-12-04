@@ -99,9 +99,20 @@
   if(room.state==='done')return {room,repeated:true};
   room=expire(room,now).room;if(room.state!=='ready')return {error:room.state==='expired'?'sala expirada':'sala não está pronta'};
   const seed=seedOf?seedOf(room.seed)>>>0:secret?fnv(room.seed+':'+secret):room.seed;
+  const result=matchResult(room,{E,P,seed});if(result.error)return {error:result.error};
+  return finish(room,result,now);
+ }
+ // the heavy, pure part of play(): same snapshots + same seed -> same result (the server may run it in a worker thread)
+ function matchResult(room,{E,P,seed}){
   const g2=E.squadMatch({blue:toPlayers(room.snapshots.host,P),red:toPlayers(room.snapshots.guest,P),blueTactic:room.snapshots.host.tactic,redTactic:room.snapshots.guest.tactic},rng(seed));
   if(g2.error)return {error:g2.error};
-  const result={v:V,winner:g2.win?room.host:room.guest,kills:[g2.kills,g2.enemy],minutes:g2.minutes,draft:g2.draft,report:g2.report,events:g2.events,seed};
+  return {v:V,winner:g2.win?room.host:room.guest,kills:[g2.kills,g2.enemy],minutes:g2.minutes,draft:g2.draft,report:g2.report,events:g2.events,seed};
+ }
+ // the transition of play() with a result computed elsewhere: idempotent (done -> repeated), refuses rooms not ready
+ function finish(room,result,now){
+  if(room.state==='done')return {room,repeated:true};
+  room=expire(room,now).room;if(room.state!=='ready')return {error:room.state==='expired'?'sala expirada':'sala não está pronta'};
+  if(!result||result.v!==V||result.seed==null)return {error:'resultado inválido'};
   return next(room,{state:'done',result},now);
  }
  // tiny in-memory adapter with the same contract the server will expose (no UI, no persistence): used by tests
@@ -122,5 +133,5 @@
   };
  }
  g.NexusCards={V,ROLES,RARITIES,STATES,TACTICS,TTL,fnv,rng,validateCard,validateSquad,snapshot,validateSnapshot,toPlayers,
-  createRoom,invite,join,decline,leave,ready,play,expire,memoryRooms};
+  createRoom,invite,join,decline,leave,ready,play,matchResult,finish,expire,memoryRooms};
 })(typeof window!=='undefined'?window:globalThis);

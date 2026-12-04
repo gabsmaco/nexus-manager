@@ -125,3 +125,4 @@ jobs:
       - run: node tests/rooms-server.test.mjs
       - run: node tests/rooms-online.test.mjs
       - run: node tests/rooms-capacity.test.mjs
+      - run: node tests/rooms-pool.test.mjs

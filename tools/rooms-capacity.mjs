@@ -14,8 +14,8 @@ import {loadEngine,openStore,createServer,grantCards} from '../server/rooms-serv
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const pct=(a,p)=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);return Math.round(s[Math.min(s.length-1,Math.floor(p*s.length))])};
-export async function measure(pairs,{E,K}=loadEngine()){
- const db=openStore(':memory:'),srv=createServer({db,E,K,testAuth:true,rate:{perMin:1e9,loginPerMin:1e9}});
+export async function measure(pairs,{E,K}=loadEngine(),{pool=null}={}){
+ const db=openStore(':memory:'),srv=createServer({db,E,K,testAuth:true,rate:{perMin:1e9,loginPerMin:1e9},pool});
  await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+srv.address().port,lat={};
  const call=async(step,method,path,token,body)=>{const t=performance.now();const r=await fetch(base+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));(lat[step]||=[]).push(performance.now()-t);return {status:r.status,body:j}};

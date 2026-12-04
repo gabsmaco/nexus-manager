@@ -14,6 +14,7 @@
 // Review that shaped v2: GEMINI-REVIEW DOM-SERVER-REVIEW-01 (expiry in play/decline, stale invites, HMAC seed, typed
 // input, double 413, schema path, code collisions, reconnection, incremental sync, rate limit).
 import http from 'node:http';
+import {isMainThread} from 'node:worker_threads';
 import vm from 'node:vm';
 import {readFileSync,mkdirSync,existsSync,statSync} from 'node:fs';
 import {randomBytes,createHash,createHmac,timingSafeEqual} from 'node:crypto';
@@ -93,7 +94,8 @@ export function starterPack(E,K,account){return K.ROLES.map((r,i)=>{const pool=E
  const p=pool[K.fnv('starter:'+account+':'+r)%pool.length];return {uid:'lab-'+account+'-'+i,id:p.id,role:r,rating:70+K.fnv(account+r)%9,rarity:'PRATA'}})}
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
 
-export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={perMin:120,loginPerMin:10},staticDir=null}){
+export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={perMin:120,loginPerMin:10},staticDir=null,pool=null}){
+ const inflight=new Map();
  const secret=db.prepare('SELECT v FROM meta WHERE k=?').get('secret').v;
  const seedFor=room=>s=>createHmac('sha256',secret).update(room.id+':'+s).digest().readUInt32BE(0);
  const allow=limiter(rate.perMin,60e3,now),allowLogin=limiter(rate.loginPerMin,60e3,now);
@@ -185,8 +187,17 @@ export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={per
    const off=K.ROLES.filter(r=>!E.P[snap.lineup[r].id]);if(off.length)fail(422,'elenco inválido: jogador fora do catálogo em '+off.join(', '));
    const out=mutate(m[1],u,room=>K.ready(room,{user:u,snap,now:now()}));return {room:view(out.room,u)}}],
   ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/play$/,(req,b,m)=>{const u=auth(req);
-   const out=mutate(m[1],u,room=>{if(!isPart(room,u))return {error:'usuário não está na sala'};return K.play(room,{E,P:E.P,now:now(),seedOf:seedFor(room)})});
-   return {room:view(out.room,u),repeated:!!out.repeated}}],
+   const inline=()=>{const out=mutate(m[1],u,room=>{if(!isPart(room,u))return {error:'usuário não está na sala'};return K.play(room,{E,P:E.P,now:now(),seedOf:seedFor(room)})});
+    return {room:view(out.room,u),repeated:!!out.repeated}};
+   const cur=pool&&getRoom(m[1]);if(!cur||!isPart(cur,u)||settle(cur).state!=='ready')return inline();
+   // the heavy match runs in a worker; both players' requests for the same room share ONE computation
+   const key=cur.id+':'+cur.rev;let job=inflight.get(key);
+   if(!job){job=pool.run({room:{host:cur.host,guest:cur.guest,snapshots:cur.snapshots},seed:seedFor(cur)(cur.seed)>>>0}).finally(()=>inflight.delete(key));inflight.set(key,job)}
+   return job.then(result=>{if(result?.error)fail(409,result.error);
+    const out=mutate(m[1],u,room=>{if(!isPart(room,u))return {error:'usuário não está na sala'};if(room.state==='done')return {room,repeated:true};
+     // the room changed while the worker ran: fall back to the inline computation (same rules, same seed source)
+     if(room.rev!==cur.rev)return K.play(room,{E,P:E.P,now:now(),seedOf:seedFor(room)});return K.finish(room,result,now())});
+    return {room:view(out.room,u),repeated:!!out.repeated}})}],
   ['GET',/^\/api\/rooms\/(r[0-9a-f]{16})\/replay$/,(req,b,m)=>{const u=auth(req);const room=getRoom(m[1]);if(!room||!isPart(room,u))fail(404,'sala inexistente');
    if(room.state!=='done')fail(409,'partida ainda não jogada');const x=room.result;return {winner:x.winner,kills:x.kills,minutes:x.minutes,draft:x.draft,report:x.report,events:x.events}}],
  ];
@@ -209,10 +220,12 @@ export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={per
   req.on('end',()=>{if(aborted||res.writableEnded)return;let body={};
    if(chunks.length){try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return send(400,{error:'JSON inválido'})}}
    if(!body||typeof body!=='object'||Array.isArray(body))return send(400,{error:'corpo inválido'});
-   try{send(200,hit[2](req,body,hit[1].exec(url.pathname),req.socket.remoteAddress||'?',url))}
-   catch(e){if(e instanceof HttpError)send(e.status,{error:e.message});
+   const onErr=e=>{if(e instanceof HttpError)send(e.status,{error:e.message});
     else if(/SQLITE_BUSY|database is locked/i.test(String(e.message)))send(503,{error:'servidor ocupado; tente de novo'});
-    else{send(500,{error:'erro interno'});console.error('erro interno:',sanitize(e.message))}}});
+    else{send(500,{error:'erro interno'});console.error('erro interno:',sanitize(e.message))}};
+   try{const out=hit[2](req,body,hit[1].exec(url.pathname),req.socket.remoteAddress||'?',url);
+    if(out&&typeof out.then==='function')out.then(v=>send(200,v),onErr);else send(200,out)}
+   catch(e){onErr(e)}});
  });
  // measured (tools/rooms-capacity.mjs): matches run synchronously, so under load the event loop is busy for seconds and
  // Node's default 5 s keep-alive closed sockets the client was reusing (ECONNRESET at 25 concurrent pairs). Keep idle
@@ -221,13 +234,15 @@ export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={per
  return server;
 }
 
-if(process.argv[1]===fileURLToPath(import.meta.url)){
+// isMainThread: a match worker imports this module with the parent's argv and must not start a server
+if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
  const arg=(k,d)=>{const i=process.argv.indexOf(k);return i>0?process.argv[i+1]:d};
  const host=arg('--host','127.0.0.1'),port=Number(arg('--port','8787')),file=arg('--db',join(ROOT,'.cache','rooms-lab.sqlite'));mkdirSync(dirname(file),{recursive:true});
  if(host!=='127.0.0.1'&&process.env.NEXUS_LAB_VM!=='1'){console.error('recusado: fora de 127.0.0.1 só dentro da VM de laboratório (NEXUS_LAB_VM=1)');process.exit(2)}
  if(process.argv.includes('--backup')){const db=openStore(file),out=backup(db,arg('--backup'));db.close();console.log('backup gravado em',out);process.exit(0)}
  const {E,K}=loadEngine(),db=openStore(file),testAuth=process.env.NEXUS_TEST_AUTH==='1',st=arg('--static',null),staticDir=st?normalize(join(process.cwd(),st)):null;
- const srv=createServer({db,E,K,testAuth,staticDir}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':'desligada'}`));
- const stop=()=>{srv.close(()=>{db.close();process.exit(0)});setTimeout(()=>process.exit(0),3000).unref()};
+ const {createPool,defaultSize}=await import('./match-pool.mjs');const pool=defaultSize()>0?createPool({root:ROOT}):null;
+ const srv=createServer({db,E,K,testAuth,staticDir,pool}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':'desligada'} · partidas em ${pool?pool.size+' worker(s)':'linha (ROOMS_WORKERS=0)'}`));
+ const stop=()=>{pool?.close();srv.close(()=>{db.close();process.exit(0)});setTimeout(()=>process.exit(0),3000).unref()};
  process.on('SIGINT',stop);process.on('SIGTERM',stop);
 }

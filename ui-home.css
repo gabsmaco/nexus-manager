@@ -81,7 +81,7 @@
 .v4-mode:hover{transform:translateY(-3px);border-color:var(--v4-gold);filter:none}
 /* Ticker */
 .v4-ticker{display:flex;align-items:center;height:32px;margin-top:10px;overflow:hidden;border-radius:4px;background:#05080f;border:1px solid #ffffff14;font:700 12px var(--dm-cond);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
-.v4-ticker>b{flex:0 0 auto;height:100%;display:grid;place-items:center;padding:0 14px;background:var(--v4-mag);color:var(--white);letter-spacing:3px}
+.v4-ticker>b{flex:0 0 auto;height:100%;display:grid;place-items:center;padding:0 14px;background:#0d2a20;border-left:3px solid var(--v4-gold);border-right:1px solid #ffffff14;color:var(--v4-gold);letter-spacing:3px}
 .v4-run{display:flex;animation:v4tick 45s linear infinite;will-change:transform}
 .v4-run span{padding:0 20px;color:#d7deea}.v4-run span i{font-style:normal;color:var(--v4-gold);margin-right:8px}
 @keyframes v4tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}

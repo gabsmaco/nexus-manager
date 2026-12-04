@@ -72,9 +72,10 @@
   if(!isStr(user)||user===room.host)return {error:'usuário inválido'};
   // private rooms: the code or an invitation is required; a third user never gets in
   if(room.visibility==='private'&&c!==room.code&&room.invited!==user)return {error:'sala privada: código ou convite necessário'};
-  return next(room,{guest:user,state:'full',expiresAt:now+TTL.full},now);
+  // the pending invitation ends here: a stale invite must not keep access to the room (GEMINI-REVIEW server-review)
+  return next(room,{guest:user,invited:null,state:'full',expiresAt:now+TTL.full},now);
  }
- function decline(room,{user,now}){if(room.invited!==user||room.state!=='open')return {error:'nenhum convite pendente'};return next(room,{invited:null},now)}
+ function decline(room,{user,now}){room=expire(room,now).room;if(room.invited!==user||room.state!=='open')return {error:'nenhum convite pendente'};return next(room,{invited:null},now)}
  function leave(room,{user,now}){
   room=expire(room,now).room;if(!live(room)||room.state==='playing')return {error:'não é possível sair agora'};
   if(user===room.host)return next(room,{state:'cancelled'},now);
@@ -90,13 +91,14 @@
   const snapshots={...room.snapshots,[side]:snap};
   if(!(snapshots.host&&snapshots.guest))return next(room,{snapshots},now);
   // neither side alone picks the seed; the server will mix in a secret it never discloses before the result
-  return next(room,{snapshots,state:'ready',seed:fnv([room.id,snapshots.host.hash,snapshots.guest.hash].join(':'))},now);
+  return next(room,{snapshots,state:'ready',expiresAt:now+TTL.full,seed:fnv([room.id,snapshots.host.hash,snapshots.guest.hash].join(':'))},now);
  }
  // runs once: a room already done returns its stored result (idempotent; replays never change the outcome)
- function play(room,{E,P,now,secret=''}){
+ // seedOf: the server's keyed mix (HMAC) of the public seed; without it, the plain FNV mix of the local prototype
+ function play(room,{E,P,now,secret='',seedOf=null}){
   if(room.state==='done')return {room,repeated:true};
-  if(room.state!=='ready')return {error:'sala não está pronta'};
-  const seed=secret?fnv(room.seed+':'+secret):room.seed;
+  room=expire(room,now).room;if(room.state!=='ready')return {error:room.state==='expired'?'sala expirada':'sala não está pronta'};
+  const seed=seedOf?seedOf(room.seed)>>>0:secret?fnv(room.seed+':'+secret):room.seed;
   const g2=E.squadMatch({blue:toPlayers(room.snapshots.host,P),red:toPlayers(room.snapshots.guest,P),blueTactic:room.snapshots.host.tactic,redTactic:room.snapshots.guest.tactic},rng(seed));
   if(g2.error)return {error:g2.error};
   const result={v:V,winner:g2.win?room.host:room.guest,kills:[g2.kills,g2.enemy],minutes:g2.minutes,draft:g2.draft,report:g2.report,events:g2.events,seed};

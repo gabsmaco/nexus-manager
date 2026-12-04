@@ -21,24 +21,30 @@ let {db,srv,base}=await start();
 try{
  // health; test login (labelled); invalid names; no token
  assert.equal((await call(base,'GET','/api/health')).body.auth,'teste-local');
- const login=async u=>{const r=await call(base,'POST','/api/test/login',null,{user:u});assert.equal(r.status,200,u);assert.match(r.body.aviso,/TESTE/);return r.body.token};
+ const login=async u=>{const r=await call(base,'POST','/api/test/login',null,{user:u,pin:'pin'+u});assert.equal(r.status,200,u);assert.match(r.body.aviso,/TESTE/);return r.body.token};
  const ana=await login('ana'),beto=await login('beto'),caio=await login('caio');
- assert.equal((await call(base,'POST','/api/test/login',null,{user:'A B'})).status,400);
+ assert.equal((await call(base,'POST','/api/test/login',null,{user:'A B',pin:'1234'})).status,400);
+ assert.equal((await call(base,'POST','/api/test/login',null,{user:'ana',pin:'errado1'})).status,401,'no impersonation without the PIN');
+ assert.equal((await call(base,'POST','/api/test/login',null,{user:['ana'],pin:'pinana'})).status,400,'typed input: array user');
  assert.equal((await call(base,'GET','/api/rooms')).status,401);assert.equal((await call(base,'GET','/api/rooms',`${'0'.repeat(64)}`)).status,401);
  // fixture: explicit cards per account (server-side collection)
- const aCards=deck('a-'),bCards=deck('b-',5);grantCards(db,K,'ana',aCards);grantCards(db,K,'beto',bCards);grantCards(db,K,'caio',deck('c-',2).slice(0,3));
+ const aCards=deck('a-'),bCards=deck('b-',5);grantCards(db,K,'ana',aCards,E);grantCards(db,K,'beto',bCards,E);grantCards(db,K,'caio',deck('c-',2).slice(0,3),E);
+ assert.throws(()=>grantCards(db,K,'caio',[{uid:'c-x',id:'id-inexistente',role:'top',rating:70,rarity:'OURO'}],E),/fora do catálogo/);
  assert.equal((await call(base,'GET','/api/me/cards',beto)).body.cards.length,5);
  assert.ok((await call(base,'GET','/api/me/cards',beto)).body.cards.every(c=>c.uid.startsWith('b-')),'isolation: only own cards');
 
  // private room: third user without code or invite cannot see or enter; invite + decline; code works
  let r=await call(base,'POST','/api/rooms',ana,{visibility:'private'});assert.equal(r.status,200);const priv=r.body.room;assert.match(priv.code,/^[A-Z0-9]{6}$/);
  assert.equal((await call(base,'GET','/api/rooms/'+priv.id,caio)).status,404,'private room hidden from a third user');
- assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/join`,caio,{})).status,409);
- assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/invite`,beto,{user:'caio'})).status,409,'only the host invites');
+ assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/join`,caio,{})).status,404,'same answer as a missing room');
+ assert.equal((await call(base,'POST','/api/rooms/r0000000000000000/join',caio,{})).status,404);
+ assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/invite`,beto,{user:'caio'})).status,404,'non-participant cannot probe a private room');
+ assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/invite`,ana,{user:'ana'})).status,409,'host cannot invite itself');
+ assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/invite`,ana,{user:['beto']})).status,400);
  assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/invite`,ana,{user:'beto'})).status,200);
  assert.equal((await call(base,'GET','/api/rooms/'+priv.id,beto)).body.room.code,priv.code,'the invited user sees the code');
  assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/decline`,beto,{})).status,200);
- assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/join`,beto,{})).status,409,'declined invitation no longer opens the room');
+ assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/join`,beto,{})).status,404,'declined invitation no longer opens the room');
  r=await call(base,'POST','/api/rooms/join',beto,{code:priv.code});assert.equal(r.status,200);assert.equal(r.body.room.state,'full');
  assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/join`,caio,{code:priv.code})).status,409,'full room: third user refused');
 
@@ -54,7 +60,7 @@ try{
  r=await call(base,'POST',`/api/rooms/${priv.id}/ready`,beto,{squad:squadOf(bCards)});assert.equal(r.body.room.state,'ready');
 
  // play: third user refused; concurrent plays -> exactly one result; repeats return it
- assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/play`,caio,{})).status,409);
+ assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/play`,caio,{})).status,404);
  const plays=await Promise.all([call(base,'POST',`/api/rooms/${priv.id}/play`,ana,{}),call(base,'POST',`/api/rooms/${priv.id}/play`,beto,{}),call(base,'POST',`/api/rooms/${priv.id}/play`,ana,{})]);
  assert.ok(plays.every(p=>p.status===200),JSON.stringify(plays.map(p=>p.status)));
  assert.equal(plays.filter(p=>!p.body.repeated).length,1,'executed once');
@@ -71,7 +77,8 @@ try{
  r=await call(base,'POST','/api/rooms',caio,{visibility:'public'});const pub2=r.body.room;
  assert.equal((await call(base,'POST',`/api/rooms/${pub.id}/leave`,beto,{})).body.room.state,'cancelled');
  clock+=31*60e3;assert.equal((await call(base,'GET','/api/rooms',ana)).body.rooms.some(x=>x.id===pub2.id),false,'expired room not listed');
- assert.equal((await call(base,'POST',`/api/rooms/${pub2.id}/join`,ana,{})).status,409);
+ assert.equal((await call(base,'POST',`/api/rooms/${pub2.id}/join`,ana,{})).status,404,'expired public room no longer visible');
+ assert.equal(db.prepare('SELECT state FROM rooms WHERE id=?').get(pub2.id).state,'expired','expiry written back to SQLite');
 
  // hostile input
  assert.equal((await call(base,'POST','/api/rooms',ana,'{oops')).status,400);
@@ -79,12 +86,69 @@ try{
  assert.equal((await call(base,'POST','/api/rooms',ana,JSON.stringify({pad:'x'.repeat(20000)}))).status,413);
  assert.equal((await call(base,'GET','/api/rooms/../../etc',ana)).status,404);
 
+ // stale invitation (GEMINI-REVIEW): ana invites beto, caio joins with the code; beto loses all access
+ r=await call(base,'POST','/api/rooms',ana,{visibility:'private'});const st=r.body.room;
+ await call(base,'POST',`/api/rooms/${st.id}/invite`,ana,{user:'beto'});
+ assert.equal((await call(base,'POST','/api/rooms/join',caio,{code:st.code})).status,200);
+ assert.equal((await call(base,'GET','/api/rooms/'+st.id,beto)).status,404,'stale invite gives no access');
+ assert.equal((await call(base,'POST',`/api/rooms/${st.id}/join`,beto,{})).status,404);
+ assert.equal((await call(base,'POST',`/api/rooms/${st.id}/ready`,caio,{squad:{top:'c-0',jungle:'c-1',mid:'c-2'}})).status,422,'caio has only 3 cards');
+ assert.equal((await call(base,'POST',`/api/rooms/${st.id}/leave`,caio,{})).status,200);
+ // reconnection + incremental sync
+ const me=(await call(base,'GET','/api/me/rooms',ana)).body;assert.ok(me.rooms.some(x=>x.id===st.id)&&me.rooms.some(x=>x.id===priv.id));
+ r=await call(base,'POST','/api/rooms',beto,{visibility:'private'});const rc=r.body.room;await call(base,'POST',`/api/rooms/${rc.id}/invite`,beto,{user:'ana'});
+ assert.ok((await call(base,'GET','/api/me/rooms',ana)).body.invites.some(x=>x.id===rc.id&&x.code===rc.code),'pending invite found without a saved id');
+ const rev=(await call(base,'GET','/api/rooms/'+rc.id,beto)).body.room.rev;
+ assert.deepEqual((await call(base,'GET',`/api/rooms/${rc.id}?sinceRev=${rev}`,beto)).body,{changed:false,rev});
+ // play after expiry (P0): both ready, then idle past the TTL -> expired, play refused
+ r=await call(base,'POST','/api/rooms/join',ana,{code:rc.code});assert.equal(r.body.room.state,'full');
+ assert.ok((await call(base,'GET',`/api/rooms/${rc.id}?sinceRev=${rev}`,beto)).body.room,'change visible to the other player');
+ // wrong role / bad tactic / bad body types
+ assert.equal((await call(base,'POST',`/api/rooms/${rc.id}/ready`,beto,{squad:{...squadOf(bCards),top:'b-2',mid:'b-0'}})).status,422,'card in the wrong role');
+ assert.equal((await call(base,'POST',`/api/rooms/${rc.id}/ready`,beto,{squad:squadOf(bCards),tactic:''})).status,422,'empty tactic refused');
+ assert.equal((await call(base,'POST',`/api/rooms/${rc.id}/ready`,beto,'[]')).status,400);assert.equal((await call(base,'POST',`/api/rooms/${rc.id}/ready`,beto,'null')).status,400);
+ assert.equal((await call(base,'POST','/api/rooms/join',caio,{code:123456})).status,400);
+ await call(base,'POST',`/api/rooms/${rc.id}/ready`,beto,{squad:squadOf(bCards)});r=await call(base,'POST',`/api/rooms/${rc.id}/ready`,ana,{squad:squadOf(aCards)});assert.equal(r.body.room.state,'ready');
+ clock+=16*60e3;
+ assert.equal((await call(base,'GET','/api/rooms/'+rc.id,ana)).body.room.state,'expired');
+ assert.equal((await call(base,'POST',`/api/rooms/${rc.id}/play`,beto,{})).status,409,'no match after expiry');
+ assert.equal(db.prepare('SELECT state FROM rooms WHERE id=?').get(rc.id).state,'expired');
+ // decline after expiry; leave after done
+ r=await call(base,'POST','/api/rooms',ana,{visibility:'private'});const dx=r.body.room;await call(base,'POST',`/api/rooms/${dx.id}/invite`,ana,{user:'caio'});
+ clock+=31*60e3;assert.equal((await call(base,'POST',`/api/rooms/${dx.id}/decline`,caio,{})).status,409,'expired invitation refused');
+ assert.equal((await call(base,'POST',`/api/rooms/${priv.id}/leave`,ana,{})).status,409,'cannot leave a finished match');
+ // room cap and rate limit (separate server with low limits)
+ for(let i=0;i<3;i++)assert.equal((await call(base,'POST','/api/rooms',caio,{visibility:'public'})).status,200);
+ assert.equal((await call(base,'POST','/api/rooms',caio,{visibility:'public'})).status,429,'3 open rooms per account');
+ {const lim=createServer({db,E,K,now,testAuth:true,rate:{perMin:3,loginPerMin:2}});await new Promise(r=>lim.listen(0,'127.0.0.1',r));const lb='http://127.0.0.1:'+lim.address().port;
+  const st2=[];for(let i=0;i<4;i++)st2.push((await call(lb,'GET','/api/me/cards',ana)).status);assert.deepEqual(st2,[200,200,200,429]);
+  const lg=[];for(let i=0;i<3;i++)lg.push((await call(lb,'POST','/api/test/login',null,{user:'dani',pin:'pindani'})).status);assert.deepEqual(lg,[200,200,429]);
+  await new Promise(r=>lim.close(r))}
+ // oversized body in several chunks: one 413, no crash
+ {const {request}=await import('node:http');const u=new URL(base);
+  const st3=await new Promise((ok,ko)=>{const q=request({host:u.hostname,port:u.port,method:'POST',path:'/api/rooms',headers:{authorization:'Bearer '+ana,'content-type':'application/json'}},res=>{res.resume();ok(res.statusCode)});q.on('error',e=>ok('reset'));
+   for(let i=0;i<4;i++)q.write('x'.repeat(12*1024));q.end()});
+  assert.ok(st3===413||st3==='reset',String(st3));assert.equal((await call(base,'GET','/api/health')).status,200,'server still up')}
+ // logout ends the session
+ const tmp=await login('eva');assert.equal((await call(base,'POST','/api/logout',tmp,{})).status,200);assert.equal((await call(base,'GET','/api/me/cards',tmp)).status,401);
+ assert.equal((await call(base,'GET','/api/me/cards','abc')).status,401,'malformed token');
  // restart: same database file, new process state -> result and sessions persist
  await new Promise(r=>srv.close(r));db.close();({db,srv,base}=await start());
  const again=await call(base,'POST',`/api/rooms/${priv.id}/play`,beto,{});assert.equal(again.status,200);assert.equal(again.body.repeated,true);
  assert.deepEqual(again.body.room.result,res,'result survives the restart');
+ assert.equal((await call(base,'GET','/api/me/cards',beto)).status,200,'session survives the restart');clock+=12*3600e3+1;assert.equal((await call(base,'GET','/api/me/cards',beto)).status,401,'session expires');
  // test auth off: the login route does not exist
  const off=createServer({db,E,K,now,testAuth:false});await new Promise(r=>off.listen(0,'127.0.0.1',r));
  assert.equal((await call('http://127.0.0.1:'+off.address().port,'POST','/api/test/login',null,{user:'zed'})).status,404);await new Promise(r=>off.close(r));
  console.log('rooms-server ok: 2 usuários + terceiro, privada/pública, convite, Pronto só com cartas do servidor, partida única sob concorrência, replay compartilhado, reinício, entrada hostil');
 }finally{await new Promise(r=>srv.close(r));db.close();rmSync(dir,{recursive:true,force:true})}
+
+// schema path: a v1 database (no accounts.pin) migrates to v2 idempotently; a newer one is refused
+{const {DatabaseSync}=await import('node:sqlite');const {SCHEMA}=await import('../server/rooms-server.mjs');
+ const d2=mkdtempSync(join(tmpdir(),'nexus-mig-')),f2=join(d2,'v1.sqlite');
+ try{const old=new DatabaseSync(f2);old.exec("CREATE TABLE meta(k TEXT PRIMARY KEY,v TEXT NOT NULL);INSERT INTO meta VALUES('schema','1');CREATE TABLE accounts(id TEXT PRIMARY KEY,created INTEGER NOT NULL);INSERT INTO accounts VALUES('velho',1);");old.close();
+  let m=openStore(f2);assert.equal(m.prepare("SELECT v FROM meta WHERE k='schema'").get().v,String(SCHEMA));assert.ok(m.prepare('PRAGMA table_info(accounts)').all().some(c=>c.name==='pin'));
+  assert.equal(m.prepare('SELECT id FROM accounts').get().id,'velho','existing account kept');m.close();
+  m=openStore(f2);m.prepare("UPDATE meta SET v='99' WHERE k='schema'").run();m.close();assert.throws(()=>openStore(f2),/mais nova/);
+  console.log('rooms-server migração ok: v1→v'+SCHEMA+' idempotente, banco mais novo recusado');
+ }finally{rmSync(d2,{recursive:true,force:true})}}

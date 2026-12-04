@@ -2,24 +2,31 @@
 // Zero dependencies: Node's http and built-in SQLite (node:sqlite). Reuses the pure room transitions of ut-contracts.js
 // and the shared match engine, so the client and the server follow the same rules.
 // - Authority: the server keeps each account's cards; "Pronto" builds the snapshot from the SERVER's copy (a client
-//   cannot lock cards it does not own); the match runs once, on the server, with a secret the clients never see.
-// - Persistence: every mutation is one SQLite transaction with a revision check (compare-and-set); results survive
-//   restarts; a repeated "play" returns the stored result.
-// - Test authentication only (NEXUS_TEST_AUTH=1): local, labelled as such, NOT the official login. Off by default.
+//   cannot lock cards it does not own); the match runs once, on the server, seeded by an HMAC with a secret the clients
+//   never see.
+// - Persistence: every mutation is one SQLite transaction with a revision check (compare-and-set); expirations are
+//   written back; results survive restarts; a repeated "play" returns the stored result. Versioned schema with
+//   idempotent migrations; a newer database is refused.
+// - Privacy: a non-participant gets the same 404 whether a private room exists or not; a stale invitation gives no access.
+// - Test authentication only (NEXUS_TEST_AUTH=1): local, labelled, account protected by a test PIN; NOT the official
+//   login. Off by default. Rate limited per account and per address.
 // - Binds to 127.0.0.1 by default. No public exposure, no external service, no cost.
+// Review that shaped v2: GEMINI-REVIEW DOM-SERVER-REVIEW-01 (expiry in play/decline, stale invites, HMAC seed, typed
+// input, double 413, schema path, code collisions, reconnection, incremental sync, rate limit).
 import http from 'node:http';
 import vm from 'node:vm';
 import {readFileSync,mkdirSync} from 'node:fs';
-import {randomBytes,createHash} from 'node:crypto';
+import {randomBytes,createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {fileURLToPath} from 'node:url';
 import {dirname,join} from 'node:path';
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const ENGINE_FILES=['data.js','real-base.js',...Array.from({length:7},(_,i)=>'real-players-'+i+'.js'),'leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','ut-contracts.js'];
-export const SCHEMA=1;
-const USER=/^[a-z0-9_-]{3,20}$/,ROOM=/^r[0-9a-f]{16}$/,MAX_BODY=16*1024;
+export const SCHEMA=2;
+const USER=/^[a-z0-9_-]{3,20}$/,PIN=/^[A-Za-z0-9]{4,32}$/,CODE=/^[A-Z0-9]{6}$/,MAX_BODY=16*1024,SESSION_MS=12*3600e3;
 const sha=s=>createHash('sha256').update(s).digest('hex');
+const isUser=v=>typeof v==='string'&&USER.test(v);
 
 export function loadEngine(root=ROOT){
  const ctx=vm.createContext({window:{},console:{log(){},warn(){},error(){}}});
@@ -27,93 +34,157 @@ export function loadEngine(root=ROOT){
  return {E:ctx.window.NexusEngine,K:ctx.window.NexusCards};
 }
 
+// schema migrations: from version n to n+1, each idempotent (safe to re-run after a crash mid-way)
+const MIGRATIONS={
+ 1:db=>{if(!db.prepare('PRAGMA table_info(accounts)').all().some(c=>c.name==='pin'))db.exec('ALTER TABLE accounts ADD COLUMN pin TEXT')},
+};
 export function openStore(file=':memory:'){
  const db=new DatabaseSync(file);
+ try{return initStore(db)}catch(e){db.close();throw e}
+}
+function initStore(db){
  db.exec(`PRAGMA journal_mode=WAL;PRAGMA foreign_keys=ON;PRAGMA busy_timeout=3000;
-  CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY,created INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v TEXT NOT NULL);`);
+ const row=db.prepare('SELECT v FROM meta WHERE k=?').get('schema');
+ const fresh=!row,cur=fresh?SCHEMA:Number(row.v);
+ if(!Number.isInteger(cur)||cur<1)throw new Error('versão de banco inválida ('+(row&&row.v)+'); recusa abrir');
+ if(cur>SCHEMA)throw new Error('banco de versão mais nova ('+cur+'); recusa abrir');
+ db.exec(`CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY,created INTEGER NOT NULL${fresh?',pin TEXT':''});
   CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY,account TEXT NOT NULL REFERENCES accounts(id),expires INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS cards(account TEXT NOT NULL REFERENCES accounts(id),uid TEXT NOT NULL,id TEXT NOT NULL,role TEXT NOT NULL,rating INTEGER NOT NULL,rarity TEXT NOT NULL,PRIMARY KEY(account,uid));
-  CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,code TEXT NOT NULL UNIQUE,visibility TEXT NOT NULL,host TEXT NOT NULL,guest TEXT,invited TEXT,state TEXT NOT NULL,rev INTEGER NOT NULL,json TEXT NOT NULL);`);
- const v=db.prepare('SELECT v FROM meta WHERE k=?').get('schema');
- if(!v)db.prepare('INSERT INTO meta(k,v) VALUES(?,?)').run('schema',String(SCHEMA));
- else if(Number(v.v)>SCHEMA)throw new Error('banco de versão mais nova ('+v.v+'); recusa abrir');
+  CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,code TEXT NOT NULL UNIQUE,visibility TEXT NOT NULL,host TEXT NOT NULL,guest TEXT,invited TEXT,state TEXT NOT NULL,rev INTEGER NOT NULL,json TEXT NOT NULL);
+  CREATE INDEX IF NOT EXISTS rooms_open ON rooms(visibility,state);`);
+ if(fresh)db.prepare('INSERT INTO meta(k,v) VALUES(?,?)').run('schema',String(SCHEMA));
+ else for(let v=cur;v<SCHEMA;v++){const m=MIGRATIONS[v];if(!m)throw new Error('sem migração '+v+'→'+(v+1));tx(db,()=>{m(db);db.prepare('UPDATE meta SET v=? WHERE k=?').run(String(v+1),'schema')})}
  // the match secret is generated once and kept in the database (never sent to clients, never in the repository)
  if(!db.prepare('SELECT v FROM meta WHERE k=?').get('secret'))db.prepare('INSERT INTO meta(k,v) VALUES(?,?)').run('secret',randomBytes(32).toString('hex'));
  return db;
 }
-// isolated test/lab fixture: grants explicit cards to an account (validated); never called by the API
-export function grantCards(db,K,account,cards){
+// isolated test/lab fixture: grants explicit cards to an account (validated against the catalogue); never called by the API
+export function grantCards(db,K,account,cards,E=null){
  const ins=db.prepare('INSERT INTO cards(account,uid,id,role,rating,rarity) VALUES(?,?,?,?,?,?)');
- tx(db,()=>{ensureAccount(db,account);for(const c of cards){const e=K.validateCard(c);if(e.length)throw new Error('carta inválida: '+e.join(','));ins.run(account,c.uid,c.id,c.role,c.rating,c.rarity)}});
+ tx(db,()=>{ensureAccount(db,account);for(const c of cards){const e=K.validateCard(c);if(e.length)throw new Error('carta inválida: '+e.join(','));if(E&&!E.P[c.id])throw new Error('carta fora do catálogo: '+c.id);ins.run(account,c.uid,c.id,c.role,c.rating,c.rarity)}});
 }
 function ensureAccount(db,id){db.prepare('INSERT OR IGNORE INTO accounts(id,created) VALUES(?,?)').run(id,Date.now())}
-function tx(db,fn){db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}
+// the original error wins over a failing ROLLBACK (SQLite may already have ended the transaction)
+function tx(db,fn){db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r}catch(e){try{db.exec('ROLLBACK')}catch{}throw e}}
 
 class HttpError extends Error{constructor(status,msg){super(msg);this.status=status}}
 const fail=(s,m)=>{throw new HttpError(s,m)};
 
-export function createServer({db,E,K,now=()=>Date.now(),testAuth=false}){
+// fixed-window counter per key (account or address); in memory: a restart resets it, which is fine for a lab
+function limiter(max,windowMs,now){const m=new Map();return key=>{const t=now(),e=m.get(key);
+ if(!e||t-e.start>=windowMs){m.set(key,{start:t,n:1});if(m.size>10000)for(const [k,v] of m)if(t-v.start>=windowMs)m.delete(k);return true}
+ return ++e.n<=max}}
+
+export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={perMin:120,loginPerMin:10}}){
  const secret=db.prepare('SELECT v FROM meta WHERE k=?').get('secret').v;
- const getRoom=id=>{const r=db.prepare('SELECT json,rev FROM rooms WHERE id=?').get(id);return r?JSON.parse(r.json):null};
+ const seedFor=room=>s=>createHmac('sha256',secret).update(room.id+':'+s).digest().readUInt32BE(0);
+ const allow=limiter(rate.perMin,60e3,now),allowLogin=limiter(rate.loginPerMin,60e3,now);
+ const getRoom=id=>{const r=db.prepare('SELECT json FROM rooms WHERE id=?').get(id);return r?JSON.parse(r.json):null};
  const save=(room,prevRev)=>{
   const info=prevRev==null
    ?db.prepare('INSERT INTO rooms(id,code,visibility,host,guest,invited,state,rev,json) VALUES(?,?,?,?,?,?,?,?,?)').run(room.id,room.code,room.visibility,room.host,room.guest,room.invited,room.state,room.rev,JSON.stringify(room))
    :db.prepare('UPDATE rooms SET guest=?,invited=?,state=?,rev=?,json=? WHERE id=? AND rev=?').run(room.guest,room.invited,room.state,room.rev,JSON.stringify(room),room.id,prevRev);
   if(info.changes!==1)fail(409,'conflito de revisão; tente de novo');
  };
- // one mutation = one transaction: read, pure transition, compare-and-set write
- const mutate=(id,fn)=>tx(db,()=>{const room=getRoom(id);if(!room)fail(404,'sala inexistente');const out=fn(room);if(out.error)fail(409,out.error);
-  if(out.room.rev!==room.rev)save(out.room,room.rev);return out});
- const auth=req=>{const m=/^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization||'');if(!m)fail(401,'não autenticado');
-  const s=db.prepare('SELECT account,expires FROM sessions WHERE token_hash=?').get(sha(m[1]));if(!s||s.expires<now())fail(401,'sessão inválida');return s.account};
- // what a user may see: participants see everything; others only open public rooms; the opponent's lineup only once both are locked
- const view=(room,user)=>{
-  const side=user===room.host?'host':user===room.guest?'guest':null;
-  if(!side&&!(room.visibility==='public'&&room.state==='open')&&room.invited!==user)return null;
-  const both=room.state==='ready'||room.state==='done'||room.state==='playing';
-  const snaps={};for(const k of ['host','guest'])if(room.snapshots[k])snaps[k]=(k===side||both)?room.snapshots[k]:{locked:true};
-  return {id:room.id,code:side==='host'||room.invited===user?room.code:undefined,visibility:room.visibility,host:room.host,guest:room.guest,invited:side==='host'?room.invited:undefined,
-   state:room.state,expiresAt:room.expiresAt,rev:room.rev,snapshots:snaps,reward:room.reward,result:room.result?{winner:room.result.winner,kills:room.result.kills,minutes:room.result.minutes}:null};
+ // expiry is written back, so the database never keeps a room "open" past its time
+ const settle=room=>{const ex=K.expire(room,now()).room;if(ex.rev!==room.rev)save(ex,room.rev);return ex};
+ const sweep=()=>tx(db,()=>{for(const r of db.prepare("SELECT json FROM rooms WHERE state IN ('open','full','ready')").all())settle(JSON.parse(r.json))});
+ const isPart=(room,u)=>u===room.host||u===room.guest;
+ const pendingInvite=(room,u)=>room.state==='open'&&room.invited===u;
+ // who may see a room at all: participants, the user with a pending invitation, anyone for an open public room
+ const visible=(room,u)=>isPart(room,u)||pendingInvite(room,u)||(room.visibility==='public'&&room.state==='open');
+ // one mutation = one transaction: read, settle expiry, pure transition, compare-and-set write.
+ // A transition error is reported after the commit, so the expiry written by settle() is kept.
+ const mutate=(id,u,fn,{code}={})=>{
+  const out=tx(db,()=>{const stored=getRoom(id);
+   // same answer for "does not exist" and "exists but not yours", unless the private code is presented
+   if(!stored||!(visible(stored,u)||(code!==undefined&&code===stored.code)))fail(404,'sala inexistente');
+   const room=settle(stored),r=fn(room);if(r.error)return r;if(r.room.rev!==room.rev)save(r.room,room.rev);return r});
+  if(out.error)fail(409,out.error);return out;
  };
+ const auth=req=>{const m=/^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization||'');if(!m)fail(401,'não autenticado');
+  const s=db.prepare('SELECT account,expires FROM sessions WHERE token_hash=?').get(sha(m[1]));if(!s||s.expires<now())fail(401,'sessão inválida');
+  if(!allow('u:'+s.account))fail(429,'muitas requisições; aguarde um minuto');return s.account};
+ // what a user may see: the opponent's lineup only once both are locked; the code only to the host and the invited user
+ const view=(room,user)=>{
+  if(!visible(room,user))return null;const side=user===room.host?'host':user===room.guest?'guest':null;
+  const both=room.state==='ready'||room.state==='done'||room.state==='playing';
+  const snaps={};if(side)for(const k of ['host','guest'])if(room.snapshots[k])snaps[k]=(k===side||both)?room.snapshots[k]:{locked:true};
+  return {id:room.id,code:side==='host'||pendingInvite(room,user)?room.code:undefined,visibility:room.visibility,host:room.host,guest:room.guest,invited:side==='host'?room.invited:undefined,
+   state:room.state,expiresAt:room.expiresAt,rev:room.rev,snapshots:snaps,reward:room.reward,result:side&&room.result?{winner:room.result.winner,kills:room.result.kills,minutes:room.result.minutes}:null};
+ };
+ const tactic=b=>{if(b.tactic===undefined)return 'balanced';if(typeof b.tactic!=='string'||!K.TACTICS.includes(b.tactic))fail(422,'tática inválida');return b.tactic};
  const routes=[
   ['GET',/^\/api\/health$/,()=>({ok:true,schema:SCHEMA,auth:testAuth?'teste-local':'desligada'})],
-  ['POST',/^\/api\/test\/login$/,(req,b)=>{if(!testAuth)fail(404,'rota inexistente');if(!USER.test(b.user||''))fail(400,'usuário inválido');
-   const token=randomBytes(32).toString('hex');tx(db,()=>{ensureAccount(db,b.user);db.prepare('INSERT INTO sessions(token_hash,account,expires) VALUES(?,?,?)').run(sha(token),b.user,now()+12*3600e3)});
+  // test login: the first login creates the account with a test PIN; later logins need the same PIN (no impersonation)
+  ['POST',/^\/api\/test\/login$/,(req,b,m,ip)=>{if(!testAuth)fail(404,'rota inexistente');if(!allowLogin('ip:'+ip))fail(429,'muitas tentativas; aguarde um minuto');
+   if(!isUser(b.user))fail(400,'usuário inválido');if(typeof b.pin!=='string'||!PIN.test(b.pin))fail(400,'PIN de teste inválido (4 a 32 letras ou números)');
+   const token=randomBytes(32).toString('hex'),ph=sha('pin:'+b.user+':'+b.pin);
+   tx(db,()=>{const a=db.prepare('SELECT pin FROM accounts WHERE id=?').get(b.user);
+    if(!a)db.prepare('INSERT INTO accounts(id,created,pin) VALUES(?,?,?)').run(b.user,now(),ph);
+    else if(a.pin==null)db.prepare('UPDATE accounts SET pin=? WHERE id=?').run(ph,b.user);
+    else if(!timingSafeEqual(Buffer.from(a.pin),Buffer.from(ph)))fail(401,'usuário ou PIN incorretos');
+    db.prepare('DELETE FROM sessions WHERE expires<?').run(now());
+    db.prepare('INSERT INTO sessions(token_hash,account,expires) VALUES(?,?,?)').run(sha(token),b.user,now()+SESSION_MS)});
    return {token,user:b.user,aviso:'autenticação de TESTE local; não é o login oficial'}}],
-  ['GET',/^\/api\/me\/cards$/,req=>{const u=auth(req);return {cards:db.prepare('SELECT uid,id,role,rating,rarity FROM cards WHERE account=? ORDER BY uid').all(u)}}],
-  ['GET',/^\/api\/rooms$/,req=>{const u=auth(req);return {rooms:db.prepare("SELECT json FROM rooms WHERE visibility='public' AND state='open'").all().map(r=>K.expire(JSON.parse(r.json),now()).room).filter(r=>r.state==='open').map(r=>view(r,u))}}],
-  ['POST',/^\/api\/rooms$/,(req,b)=>{const u=auth(req);const out=K.createRoom({id:'r'+randomBytes(8).toString('hex'),host:u,visibility:b.visibility,now:now()});if(out.error)fail(400,out.error);
-   tx(db,()=>save(out.room,null));return {room:view(out.room,u)}}],
-  ['POST',/^\/api\/rooms\/join$/,(req,b)=>{const u=auth(req);const r=db.prepare('SELECT id FROM rooms WHERE code=?').get(String(b.code||''));if(!r)fail(404,'código não encontrado');
-   const out=mutate(r.id,room=>K.join(room,{user:u,code:b.code,now:now()}));return {room:view(out.room,u)}}],
-  ['GET',/^\/api\/rooms\/(r[0-9a-f]{16})$/,(req,b,m)=>{const u=auth(req);const room=getRoom(m[1]);const v=room&&view(K.expire(room,now()).room,u);if(!v)fail(404,'sala inexistente');return {room:v}}],
-  ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/join$/,(req,b,m)=>{const u=auth(req);const out=mutate(m[1],room=>K.join(room,{user:u,code:b.code,now:now()}));return {room:view(out.room,u)}}],
-  ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/invite$/,(req,b,m)=>{const u=auth(req);if(!USER.test(b.user||''))fail(400,'usuário inválido');const out=mutate(m[1],room=>K.invite(room,{by:u,user:b.user,now:now()}));return {room:view(out.room,u)}}],
-  ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/decline$/,(req,b,m)=>{const u=auth(req);const out=mutate(m[1],room=>K.decline(room,{user:u,now:now()}));return {ok:true,state:out.room.state}}],
-  ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/leave$/,(req,b,m)=>{const u=auth(req);const out=mutate(m[1],room=>K.leave(room,{user:u,now:now()}));return {room:view(out.room,u)||{state:out.room.state}}}],
+  ['POST',/^\/api\/logout$/,req=>{auth(req);const t=/^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization)[1];db.prepare('DELETE FROM sessions WHERE token_hash=?').run(sha(t));return {ok:true}}],
+  ['GET',/^\/api\/me\/cards$/,req=>{const u=auth(req);return {cards:db.prepare('SELECT uid,id,role,rating,rarity FROM cards WHERE account=? ORDER BY uid').all(u).map(c=>({...c}))}}],
+  // reconnection: the rooms this account is in and its pending invitations, without needing a saved room id
+  ['GET',/^\/api\/me\/rooms$/,req=>{const u=auth(req);sweep();
+   const rows=db.prepare("SELECT json FROM rooms WHERE (host=? OR guest=? OR (invited=? AND state='open')) AND state IN ('open','full','ready','playing','done') ORDER BY rowid DESC LIMIT 50").all(u,u,u);
+   const rooms=rows.map(r=>JSON.parse(r.json));
+   return {rooms:rooms.filter(r=>isPart(r,u)).map(r=>view(r,u)),invites:rooms.filter(r=>!isPart(r,u)&&pendingInvite(r,u)).map(r=>view(r,u))}}],
+  ['GET',/^\/api\/rooms$/,req=>{const u=auth(req);sweep();return {rooms:db.prepare("SELECT json FROM rooms WHERE visibility='public' AND state='open' ORDER BY rowid DESC LIMIT 100").all().map(r=>view(JSON.parse(r.json),u))}}],
+  ['POST',/^\/api\/rooms$/,(req,b)=>{const u=auth(req);
+   if(db.prepare("SELECT COUNT(*) n FROM rooms WHERE host=? AND state='open'").get(u).n>=3){sweep();if(db.prepare("SELECT COUNT(*) n FROM rooms WHERE host=? AND state='open'").get(u).n>=3)fail(429,'limite de 3 salas abertas por conta')}
+   // the 6-character code is derived from the id; on the rare collision a new id is drawn
+   for(let i=0;i<5;i++){const out=K.createRoom({id:'r'+randomBytes(8).toString('hex'),host:u,visibility:b.visibility,now:now()});if(out.error)fail(400,out.error);
+    if(db.prepare('SELECT 1 FROM rooms WHERE code=?').get(out.room.code))continue;tx(db,()=>save(out.room,null));return {room:view(out.room,u)}}
+   fail(503,'não foi possível gerar um código; tente de novo')}],
+  ['POST',/^\/api\/rooms\/join$/,(req,b,m,ip)=>{const u=auth(req);if(typeof b.code!=='string'||!CODE.test(b.code))fail(400,'código inválido');
+   if(!allowLogin('code:'+u))fail(429,'muitas tentativas de código; aguarde um minuto');
+   const r=db.prepare('SELECT id FROM rooms WHERE code=?').get(b.code);if(!r)fail(404,'código não encontrado');
+   const out=mutate(r.id,u,room=>K.join(room,{user:u,code:b.code,now:now()}),{code:b.code});return {room:view(out.room,u)}}],
+  // incremental sync: ?sinceRev=N answers {changed:false} while nothing changed (cheap polling for the other player)
+  ['GET',/^\/api\/rooms\/(r[0-9a-f]{16})$/,(req,b,m,ip,url)=>{const u=auth(req);const stored=getRoom(m[1]);if(!stored||!visible(stored,u))fail(404,'sala inexistente');
+   const room=tx(db,()=>settle(stored));const v=view(room,u);if(!v)fail(404,'sala inexistente');
+   const since=Number(url.searchParams.get('sinceRev'));if(Number.isInteger(since)&&since>=room.rev)return {changed:false,rev:room.rev};return {room:v}}],
+  ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/join$/,(req,b,m)=>{const u=auth(req);if(b.code!==undefined&&typeof b.code!=='string')fail(400,'código inválido');
+   const out=mutate(m[1],u,room=>K.join(room,{user:u,code:b.code,now:now()}),{code:b.code});return {room:view(out.room,u)}}],
+  ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/invite$/,(req,b,m)=>{const u=auth(req);if(!isUser(b.user))fail(400,'usuário inválido');const out=mutate(m[1],u,room=>K.invite(room,{by:u,user:b.user,now:now()}));return {room:view(out.room,u)}}],
+  ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/decline$/,(req,b,m)=>{const u=auth(req);const out=mutate(m[1],u,room=>K.decline(room,{user:u,now:now()}));return {ok:true,state:out.room.state}}],
+  ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/leave$/,(req,b,m)=>{const u=auth(req);const out=mutate(m[1],u,room=>K.leave(room,{user:u,now:now()}));return {room:view(out.room,u)||{state:out.room.state}}}],
   // the client sends only which of ITS cards go where; the snapshot is built from the server's copy of the collection
-  ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/ready$/,(req,b,m)=>{const u=auth(req);
+  ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/ready$/,(req,b,m)=>{const u=auth(req);const t=tactic(b);
+   if(!b.squad||typeof b.squad!=='object'||Array.isArray(b.squad))fail(422,'elenco inválido: escalação ausente');
    const cards=db.prepare('SELECT uid,id,role,rating,rarity FROM cards WHERE account=?').all(u).map(c=>({...c}));
-   const squad=b.squad&&typeof b.squad==='object'?Object.fromEntries(K.ROLES.map(r=>[r,typeof b.squad[r]==='string'?b.squad[r]:null])):{};
-   const snap=K.snapshot(squad,cards,b.tactic||'balanced');if(snap.error)fail(422,'elenco inválido: '+snap.error);
-   const out=mutate(m[1],room=>K.ready(room,{user:u,snap,now:now()}));return {room:view(out.room,u)}}],
+   const squad=Object.fromEntries(K.ROLES.map(r=>[r,typeof b.squad[r]==='string'?b.squad[r]:null]));
+   const snap=K.snapshot(squad,cards,t);if(snap.error)fail(422,'elenco inválido: '+snap.error);
+   const off=K.ROLES.filter(r=>!E.P[snap.lineup[r].id]);if(off.length)fail(422,'elenco inválido: jogador fora do catálogo em '+off.join(', '));
+   const out=mutate(m[1],u,room=>K.ready(room,{user:u,snap,now:now()}));return {room:view(out.room,u)}}],
   ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/play$/,(req,b,m)=>{const u=auth(req);
-   const out=mutate(m[1],room=>{if(u!==room.host&&u!==room.guest)return {error:'usuário não está na sala'};return K.play(room,{E,P:E.P,now:now(),secret})});
+   const out=mutate(m[1],u,room=>{if(!isPart(room,u))return {error:'usuário não está na sala'};return K.play(room,{E,P:E.P,now:now(),seedOf:seedFor(room)})});
    return {room:view(out.room,u),repeated:!!out.repeated}}],
-  ['GET',/^\/api\/rooms\/(r[0-9a-f]{16})\/replay$/,(req,b,m)=>{const u=auth(req);const room=getRoom(m[1]);if(!room||(u!==room.host&&u!==room.guest))fail(404,'sala inexistente');
+  ['GET',/^\/api\/rooms\/(r[0-9a-f]{16})\/replay$/,(req,b,m)=>{const u=auth(req);const room=getRoom(m[1]);if(!room||!isPart(room,u))fail(404,'sala inexistente');
    if(room.state!=='done')fail(409,'partida ainda não jogada');const x=room.result;return {winner:x.winner,kills:x.kills,minutes:x.minutes,draft:x.draft,report:x.report,events:x.events}}],
  ];
  return http.createServer((req,res)=>{
-  const send=(status,obj)=>{const body=JSON.stringify(obj);res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','content-length':Buffer.byteLength(body)});res.end(body)};
+  res.on('error',()=>{});
+  const send=(status,obj)=>{if(res.headersSent)return;const body=JSON.stringify(obj);res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','content-length':Buffer.byteLength(body)});res.end(body)};
   const url=new URL(req.url,'http://localhost');const hit=routes.find(([m,re])=>m===req.method&&re.test(url.pathname));
-  if(!hit)return send(404,{error:'rota inexistente'});
-  let size=0;const chunks=[];
-  req.on('data',c=>{size+=c.length;if(size>MAX_BODY){send(413,{error:'corpo grande demais'});req.destroy();return}chunks.push(c)});
-  req.on('end',()=>{if(res.writableEnded)return;let body={};
+  if(!hit){req.resume();return send(404,{error:'rota inexistente'})}
+  let size=0,aborted=false;const chunks=[];
+  req.on('error',()=>{aborted=true});
+  req.on('data',c=>{if(aborted)return;size+=c.length;if(size>MAX_BODY){aborted=true;chunks.length=0;res.setHeader('connection','close');send(413,{error:'corpo grande demais'});req.resume();return}chunks.push(c)});
+  req.on('end',()=>{if(aborted||res.writableEnded)return;let body={};
    if(chunks.length){try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return send(400,{error:'JSON inválido'})}}
    if(!body||typeof body!=='object'||Array.isArray(body))return send(400,{error:'corpo inválido'});
-   try{send(200,hit[2](req,body,hit[1].exec(url.pathname)))}catch(e){if(e instanceof HttpError)send(e.status,{error:e.message});else{send(500,{error:'erro interno'});console.error('erro interno:',e.message)}}});
+   try{send(200,hit[2](req,body,hit[1].exec(url.pathname),req.socket.remoteAddress||'?',url))}
+   catch(e){if(e instanceof HttpError)send(e.status,{error:e.message});
+    else if(/SQLITE_BUSY|database is locked/i.test(String(e.message)))send(503,{error:'servidor ocupado; tente de novo'});
+    else{send(500,{error:'erro interno'});console.error('erro interno:',e.message)}}});
  });
 }
 
@@ -122,5 +193,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const host=arg('--host','127.0.0.1'),port=Number(arg('--port','8787')),file=arg('--db',join(ROOT,'.cache','rooms-lab.sqlite'));mkdirSync(dirname(file),{recursive:true});
  if(host!=='127.0.0.1'&&process.env.NEXUS_LAB_VM!=='1'){console.error('recusado: fora de 127.0.0.1 só dentro da VM de laboratório (NEXUS_LAB_VM=1)');process.exit(2)}
  const {E,K}=loadEngine(),db=openStore(file),testAuth=process.env.NEXUS_TEST_AUTH==='1';
- createServer({db,E,K,testAuth}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':'desligada'}`));
+ const srv=createServer({db,E,K,testAuth}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':'desligada'}`));
+ const stop=()=>{srv.close(()=>{db.close();process.exit(0)});setTimeout(()=>process.exit(0),3000).unref()};
+ process.on('SIGINT',stop);process.on('SIGTERM',stop);
 }

@@ -93,3 +93,18 @@ console.log('ut contratos: guardas do motor comum ok');
  assert.equal(cardReports.filter(x=>!x.report.compact).length,1,'one full card report');assert.ok(!cardReports[0].report.compact,'latest stays full');
  console.log('ut contratos: histórico de cartas compactado ok');
 }
+
+// GEMINI-REVIEW DOM-SERVER-REVIEW-01: join clears the pending invitation; decline and play respect expiry;
+// "ready" renews the deadline; the server's keyed seed mix replaces the plain FNV mix
+{let t=1000;const room0=K.createRoom({id:'rx',host:'h',visibility:'private',now:t}).room;
+ const inv=K.invite(room0,{by:'h',user:'b',now:t}).room;const j=K.join(inv,{user:'c',code:inv.code,now:t}).room;
+ assert.equal(j.invited,null,'join clears the invitation');
+ assert.ok(K.decline(inv,{user:'b',now:t+K.TTL.open}).error,'decline after expiry refused');
+ const cards=u=>K.ROLES.map((r,i)=>({uid:u+i,id:D.players.filter(p=>p.role===r)[i].id,role:r,rating:70,rarity:'OURO'}));
+ const sq=u=>Object.fromEntries(K.ROLES.map((r,i)=>[r,u+i]));
+ let r=K.ready(j,{user:'h',snap:K.snapshot(sq('h'),cards('h')),now:t+60e3}).room;r=K.ready(r,{user:'c',snap:K.snapshot(sq('c'),cards('c')),now:t+120e3}).room;
+ assert.equal(r.state,'ready');assert.equal(r.expiresAt,t+120e3+K.TTL.full,'ready renews the deadline');
+ assert.equal(K.play(r,{E,P:E.P,now:r.expiresAt}).error,'sala expirada');
+ const a=K.play(r,{E,P:E.P,now:t+130e3,seedOf:()=>7}).room,b=K.play(r,{E,P:E.P,now:t+130e3,seedOf:()=>7}).room;
+ assert.equal(a.result.seed,7);assert.deepEqual(a.result.kills,b.result.kills,'keyed seed is deterministic');
+ console.log('ut contratos: convite limpo, expiração em decline/play, seed com chave do servidor ok')}

@@ -1,0 +1,35 @@
+name: Tournament players (Leaguepedia, unverified)
+# Runs only on request: a commit that changes tournament-players-request.json on the experimental branch (at most 5 exact overview
+# prefixes per request). Shares the Leaguepedia concurrency group, so it never runs alongside the other collectors.
+on:
+  push:
+    branches: [v0.4.2-match-engine]
+    paths: [tournament-players-request.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: leaguepedia-pilot
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/v0.4.2-match-engine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the transforms, then collect one request
+        run: |
+          node tests/tournament-players-sync.test.mjs
+          node tools/sync-tournament-players.mjs --write
+          node tests/tournament-players-sync.test.mjs
+      - name: Commit the event data only
+        run: |
+          git add -N tournament-players-data.js 2>/dev/null || true
+          git diff --quiet -- tournament-players-data.js && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tournament-players-data.js
+          git commit -m 'Tournament players: one Leaguepedia request (unverified)'
+          git pull --rebase origin v0.4.2-match-engine
+          git push origin HEAD:refs/heads/v0.4.2-match-engine

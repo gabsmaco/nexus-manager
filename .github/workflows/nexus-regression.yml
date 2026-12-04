@@ -62,6 +62,7 @@ jobs:
           node tests/rooms-ui.test.mjs
           node tests/roster-audit.test.mjs
           node tests/roster-snapshot.test.mjs
+          node tests/tournament-players-sync.test.mjs
           node tests/bridge-qr.test.mjs
           node tests/bridge-e2e.test.mjs
           node tests/bridge-milestones.test.mjs

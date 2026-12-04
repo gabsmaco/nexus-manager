@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {loadEngine,openStore,createServer,grantCards} from '../server/rooms-server.mjs';
+import {loadEngine,openStore,createServer,grantCards,backup} from '../server/rooms-server.mjs';
 
 const {E,K}=loadEngine();
 const dir=mkdtempSync(join(tmpdir(),'nexus-rooms-')),file=join(dir,'lab.sqlite');
@@ -136,12 +136,15 @@ try{
  await new Promise(r=>srv.close(r));db.close();({db,srv,base}=await start());
  const again=await call(base,'POST',`/api/rooms/${priv.id}/play`,beto,{});assert.equal(again.status,200);assert.equal(again.body.repeated,true);
  assert.deepEqual(again.body.room.result,res,'result survives the restart');
+ {const bf=join(dir,'backup','salas.sqlite');backup(db,bf);assert.throws(()=>backup(db,bf),/já existe/);const rb=openStore(bf);
+  {const x=JSON.parse(rb.prepare('SELECT json FROM rooms WHERE id=?').get(priv.id).json).result;assert.deepEqual({winner:x.winner,kills:x.kills,minutes:x.minutes},res,'restore from backup keeps the result');assert.ok(x.report)}
+  assert.equal(rb.prepare("SELECT v FROM meta WHERE k='secret'").get().v,db.prepare("SELECT v FROM meta WHERE k='secret'").get().v);rb.close()}
  assert.equal((await call(base,'GET','/api/me/cards',beto)).status,200,'session survives the restart');clock+=12*3600e3+1;assert.equal((await call(base,'GET','/api/me/cards',beto)).status,401,'session expires');
  // test auth off: the login route does not exist
  const off=createServer({db,E,K,now,testAuth:false});await new Promise(r=>off.listen(0,'127.0.0.1',r));
  assert.equal((await call('http://127.0.0.1:'+off.address().port,'POST','/api/test/login',null,{user:'zed'})).status,404);await new Promise(r=>off.close(r));
  console.log('rooms-server ok: 2 usuários + terceiro, privada/pública, convite, Pronto só com cartas do servidor, partida única sob concorrência, replay compartilhado, reinício, entrada hostil');
-}finally{await new Promise(r=>srv.close(r));db.close();rmSync(dir,{recursive:true,force:true})}
+}finally{await new Promise(r=>srv.close(r));db.close();try{rmSync(dir,{recursive:true,force:true})}catch{}}
 
 // schema path: a v1 database (no accounts.pin) migrates to v2 idempotently; a newer one is refused
 {const {DatabaseSync}=await import('node:sqlite');const {SCHEMA}=await import('../server/rooms-server.mjs');

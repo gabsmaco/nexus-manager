@@ -15,11 +15,11 @@
 // input, double 413, schema path, code collisions, reconnection, incremental sync, rate limit).
 import http from 'node:http';
 import vm from 'node:vm';
-import {readFileSync,mkdirSync} from 'node:fs';
+import {readFileSync,mkdirSync,existsSync,statSync} from 'node:fs';
 import {randomBytes,createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {fileURLToPath} from 'node:url';
-import {dirname,join} from 'node:path';
+import {dirname,join,normalize,extname,sep} from 'node:path';
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const ENGINE_FILES=['data.js','real-base.js',...Array.from({length:7},(_,i)=>'real-players-'+i+'.js'),'leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','ut-contracts.js'];
@@ -60,6 +60,11 @@ function initStore(db){
  if(!db.prepare('SELECT v FROM meta WHERE k=?').get('secret'))db.prepare('INSERT INTO meta(k,v) VALUES(?,?)').run('secret',randomBytes(32).toString('hex'));
  return db;
 }
+// consistent online backup (SQLite VACUUM INTO): a single file that openStore() opens as-is to restore
+export function backup(db,file){
+ if(existsSync(file))throw new Error('backup recusado: arquivo já existe ('+file+')');
+ mkdirSync(dirname(file),{recursive:true});db.prepare('VACUUM INTO ?').run(file);return file;
+}
 // isolated test/lab fixture: grants explicit cards to an account (validated against the catalogue); never called by the API
 export function grantCards(db,K,account,cards,E=null){
  const ins=db.prepare('INSERT INTO cards(account,uid,id,role,rating,rarity) VALUES(?,?,?,?,?,?)');
@@ -77,7 +82,13 @@ function limiter(max,windowMs,now){const m=new Map();return key=>{const t=now(),
  if(!e||t-e.start>=windowMs){m.set(key,{start:t,n:1});if(m.size>10000)for(const [k,v] of m)if(t-v.start>=windowMs)m.delete(k);return true}
  return ++e.n<=max}}
 
-export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={perMin:120,loginPerMin:10}}){
+// lab starter pack: 5 real catalogue players (one per role) chosen by the SERVER from the account name; test label.
+// The client never sends cards, and local offline cards never migrate here (ut-contracts: no official economy).
+export function starterPack(E,K,account){return K.ROLES.map((r,i)=>{const pool=E.D.players.filter(p=>p.role===r&&E.P[p.id]).sort((a,b)=>a.id<b.id?-1:1);
+ const p=pool[K.fnv('starter:'+account+':'+r)%pool.length];return {uid:'lab-'+account+'-'+i,id:p.id,role:r,rating:70+K.fnv(account+r)%9,rarity:'PRATA'}})}
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
+
+export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={perMin:120,loginPerMin:10},staticDir=null}){
  const secret=db.prepare('SELECT v FROM meta WHERE k=?').get('secret').v;
  const seedFor=room=>s=>createHmac('sha256',secret).update(room.id+':'+s).digest().readUInt32BE(0);
  const allow=limiter(rate.perMin,60e3,now),allowLogin=limiter(rate.loginPerMin,60e3,now);
@@ -130,6 +141,10 @@ export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={per
     db.prepare('INSERT INTO sessions(token_hash,account,expires) VALUES(?,?,?)').run(sha(token),b.user,now()+SESSION_MS)});
    return {token,user:b.user,aviso:'autenticação de TESTE local; não é o login oficial'}}],
   ['POST',/^\/api\/logout$/,req=>{auth(req);const t=/^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization)[1];db.prepare('DELETE FROM sessions WHERE token_hash=?').run(sha(t));return {ok:true}}],
+  // lab only: grants the server-chosen starter pack once (idempotent)
+  ['POST',/^\/api\/test\/starter$/,req=>{if(!testAuth)fail(404,'rota inexistente');const u=auth(req);
+   if(!db.prepare('SELECT 1 FROM cards WHERE account=?').get(u))grantCards(db,K,u,starterPack(E,K,u),E);
+   return {cards:db.prepare('SELECT uid,id,role,rating,rarity FROM cards WHERE account=? ORDER BY uid').all(u).map(c=>({...c})),aviso:'pacote de TESTE do laboratório, atribuído pelo servidor'}}],
   ['GET',/^\/api\/me\/cards$/,req=>{const u=auth(req);return {cards:db.prepare('SELECT uid,id,role,rating,rarity FROM cards WHERE account=? ORDER BY uid').all(u).map(c=>({...c}))}}],
   // reconnection: the rooms this account is in and its pending invitations, without needing a saved room id
   ['GET',/^\/api\/me\/rooms$/,req=>{const u=auth(req);sweep();
@@ -173,7 +188,15 @@ export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={per
  return http.createServer((req,res)=>{
   res.on('error',()=>{});
   const send=(status,obj)=>{if(res.headersSent)return;const body=JSON.stringify(obj);res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','content-length':Buffer.byteLength(body)});res.end(body)};
-  const url=new URL(req.url,'http://localhost');const hit=routes.find(([m,re])=>m===req.method&&re.test(url.pathname));
+  const url=new URL(req.url,'http://localhost');
+  // lab: serve the built page from the same origin (read-only, no directory listing, no traversal)
+  if(staticDir&&req.method==='GET'&&!url.pathname.startsWith('/api/')){
+   if(url.pathname==='/rooms-config.js'){const b='window.NEXUS_ROOMS_API="/api";window.NEXUS_ROOMS_LAB='+(testAuth?'true':'false')+';\n';res.writeHead(200,{'content-type':MIME['.js'],'cache-control':'no-store'});return res.end(b)}
+   let p;try{p=decodeURIComponent(url.pathname)}catch{return send(400,{error:'caminho inválido'})}
+   if(p.endsWith('/'))p+='index.html';const full=normalize(join(staticDir,p));
+   if(!full.startsWith(normalize(staticDir+sep))||!existsSync(full)||!statSync(full).isFile())return send(404,{error:'arquivo inexistente'});
+   res.writeHead(200,{'content-type':MIME[extname(full).toLowerCase()]||'application/octet-stream','x-content-type-options':'nosniff','cache-control':'no-store'});return res.end(readFileSync(full))}
+  const hit=routes.find(([m,re])=>m===req.method&&re.test(url.pathname));
   if(!hit){req.resume();return send(404,{error:'rota inexistente'})}
   let size=0,aborted=false;const chunks=[];
   req.on('error',()=>{aborted=true});
@@ -192,8 +215,9 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const arg=(k,d)=>{const i=process.argv.indexOf(k);return i>0?process.argv[i+1]:d};
  const host=arg('--host','127.0.0.1'),port=Number(arg('--port','8787')),file=arg('--db',join(ROOT,'.cache','rooms-lab.sqlite'));mkdirSync(dirname(file),{recursive:true});
  if(host!=='127.0.0.1'&&process.env.NEXUS_LAB_VM!=='1'){console.error('recusado: fora de 127.0.0.1 só dentro da VM de laboratório (NEXUS_LAB_VM=1)');process.exit(2)}
- const {E,K}=loadEngine(),db=openStore(file),testAuth=process.env.NEXUS_TEST_AUTH==='1';
- const srv=createServer({db,E,K,testAuth}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':'desligada'}`));
+ if(process.argv.includes('--backup')){const db=openStore(file),out=backup(db,arg('--backup'));db.close();console.log('backup gravado em',out);process.exit(0)}
+ const {E,K}=loadEngine(),db=openStore(file),testAuth=process.env.NEXUS_TEST_AUTH==='1',st=arg('--static',null),staticDir=st?normalize(join(process.cwd(),st)):null;
+ const srv=createServer({db,E,K,testAuth,staticDir}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':'desligada'}`));
  const stop=()=>{srv.close(()=>{db.close();process.exit(0)});setTimeout(()=>process.exit(0),3000).unref()};
  process.on('SIGINT',stop);process.on('SIGTERM',stop);
 }

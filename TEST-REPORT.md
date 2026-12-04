@@ -2,6 +2,16 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-04 05:30 UTC (HEAD 945cda3)
+- **Regressão:** `node tools/regress.mjs` 58/58 em e70670c (344 s) e 58/58 em 308b1a6 (366 s).
+- **`rooms-server.test.mjs`:** HTTP real em 127.0.0.1 e SQLite em disco.
+  - Cobre: dois usuários e um terceiro; privada/pública; convite e recusa; convite antigo; tentativas de burlar o Pronto; partidas concorrentes resultando em uma única execução; replay compartilhado; partida após expiração (409); reconexão; `sinceRev`; limite de taxa; 413 em partes; logout; expiração de sessão; reinício; migração v1→v2.
+  - Falhas reais encontradas pelo teste e corrigidas: handle do banco aberto após recusa de versão (EPERM ao apagar); expectativas 409→404 por causa da resposta uniforme.
+- **`ut-contracts.test.mjs`:** as novas transições (convite limpo, expiração em decline/play, seed com chave) ok.
+- **`lab-vm.test.mjs` (novo):** o plano da VM recusa encaminhamento fora de 127.0.0.1, rede bridged ou host-only e outra VM.
+- **CI:** `rooms-lab` success em 65f0e6b, e70670c e 308b1a6. A regressão falhou em 65f0e6b (estado da fila) e passou em e70670c.
+- **Não executado:** Live Demo nesta rodada, porque não houve mudança de interface. A VM ainda não foi criada.
+
 ## Atualização 2026-12-04 02:30 UTC (HEAD 2ce9fd5)
 - **Regressão:** `for t in tests/*.test.mjs` 54/54 (exit 0).
 - **Live Demo:** `node live-demo/run.mjs --ci` 38/38, 0 erros de página (relatório 2026-12-04T02-15-04).

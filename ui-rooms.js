@@ -14,7 +14,12 @@
  const LABEL={open:'Aberta',full:'Completa',ready:'Pronta',playing:'Jogando',done:'Concluída',cancelled:'Cancelada',expired:'Expirada'};
  const ROLE={top:'Topo',jungle:'Selva',mid:'Meio',adc:'Atirador',sup:'Suporte'};
  const TACT={balanced:'Equilibrada',aggressive:'Agressiva',objectives:'Objetivos',split:'Pressão lateral',scaling:'Escalonamento'};
- let current=null,msg='',confirm=false;
+ let current=null,msg='',confirm=false,pick={};
+ // who I am: the logged-in account on the server; the fixed local name in the local test
+ const me=()=>tp()?.user||ME,online=()=>tp()?.kind==='http';
+ // which lineup Pronto checks: online, the cards the SERVER holds for this account and the squad picked here;
+ // offline/local test, the career's card collection and squad
+ const myCards=()=>online()?tp().cards:(s.cards||[]),mySquad=()=>online()?pick:(s.squad||{});
  const room=()=>{const r=current&&tp()?tp().get(current):null;return r?K.expire(r,Date.now()).room:null};
  const mmss=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),x=Math.floor(ms%60000/1000);return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
  // the guest's lineup in the local test: real players chosen from the room id (deterministic), never your cards
@@ -42,24 +47,35 @@
   return `<section class="rm-lobby">
    <div class="rm-box"><h3>Criar sala</h3><label><input type="radio" name="rmvis" value="public" checked> Pública</label> <label><input type="radio" name="rmvis" value="private"> Privada por código</label><div>${btn('Criar sala','rmcreate','','primary')}</div></div>
    <div class="rm-box"><h3>Entrar por código</h3><input id="rmCode" maxlength="6" placeholder="CÓDIGO" autocomplete="off" ${tp().kind==='local'?'disabled':''}> ${btn('Entrar','rmjoin','',tp().kind==='local'?'ghosted':'')}${tp().kind==='local'?'<small>Entrar na sala de outra pessoa exige o servidor.</small>':''}</div>
+   ${online()?`<div class="rm-box"><h3>Minhas salas</h3>${tp().mine().length?`<ul class="rm-list">${tp().mine().map(r=>`<li>${LABEL[r.state]} · ${r.visibility==='private'?'privada':'pública'} · ${h(r.host)} × ${h(r.guest||'vaga')} ${btn('Abrir','rmopen',r.id)}</li>`).join('')}</ul>`:'<p class="muted">Nenhuma sala sua em andamento.</p>'}
+    ${tp().invites().length?`<h3>Convites</h3><ul class="rm-list">${tp().invites().map(r=>`<li>${h(r.host)} convidou você · código <b>${h(r.code)}</b> ${btn('Aceitar','rmaccept',r.id)} ${btn('Recusar','rmdecline',r.id)}</li>`).join('')}</ul>`:''}</div>`:''}
    <div class="rm-box"><h3>Salas públicas abertas</h3>${pub.length?`<ul class="rm-list">${pub.map(r=>`<li><b>${h(r.code)}</b> · anfitrião ${h(r.host)} · expira em ${mmss(r.expiresAt-Date.now())} ${btn('Abrir','rmopen',r.id)}</li>`).join('')}</ul>`:'<p class="muted">Nenhuma sala pública aberta.</p>'}</div>
   </section>`;
  }
- function side(r,who,label){const snap=r.snapshots[who];return `<div class="rm-side rm-${who}"><small>${label}</small><b>${h(r[who]||'Vaga aberta')}</b>${snap?`<em>Pronto (elenco travado) · ${TACT[snap.tactic]}</em><ol>${K.ROLES.map(x=>`<li>${ROLE[x]} · ${h(E.P[snap.lineup[x].id]?.name||snap.lineup[x].id)} ${snap.lineup[x].rating}</li>`).join('')}</ol>`:(r[who]?'<em>Escolhendo elenco</em>':'')}</div>`}
+ function side(r,who,label){const snap=r.snapshots[who];return `<div class="rm-side rm-${who}"><small>${label}</small><b>${h(r[who]||'Vaga aberta')}</b>${snap&&snap.locked?'<em>Pronto (elenco travado; revelado quando os dois confirmarem)</em>':snap?`<em>Pronto (elenco travado) · ${TACT[snap.tactic]}</em><ol>${K.ROLES.map(x=>`<li>${ROLE[x]} · ${h(E.P[snap.lineup[x].id]?.name||snap.lineup[x].id)} ${snap.lineup[x].rating}</li>`).join('')}</ol>`:(r[who]?'<em>Escolhendo elenco</em>':'')}</div>`}
+ // online: choose, per position, one of YOUR server cards for that position; nothing is preselected or filled in
+ function picker(){const cs=myCards();return `<div class="rm-box rm-pick"><h3>Seu elenco no servidor</h3>${cs.length?K.ROLES.map(r=>{const opts=cs.filter(c=>c.role===r);
+   return `<label>${ROLE[r]} <select data-rmpick="${r}"><option value="">— escolher —</option>${opts.map(c=>`<option value="${h(c.uid)}" ${pick[r]===c.uid?'selected':''}>${h(E.P[c.id]?.name||c.id)} · ${c.rating}</option>`).join('')}</select></label>`}).join(' ')
+  :`<p>Sua conta ainda não tem cartas no servidor.</p>${tp().lab?btn('Receber pacote de teste do laboratório','rmstarter','','primary')+'<small> 5 jogadores reais escolhidos pelo servidor · só laboratório · sem valor</small>':''}`}</div>`}
+ // online login (lab): test account protected by a test PIN; not the official login
+ function login(){return `<section class="rm-lobby"><div class="rm-box"><h3>Entrar no laboratório de salas</h3>
+   <p class="muted">Conta de <b>teste</b> deste servidor local, protegida por um PIN de teste. Não é o login oficial.</p>
+   <label>Apelido <input id="rmUser" maxlength="20" autocomplete="off" placeholder="ex.: ana"></label> <label>PIN de teste <input id="rmPin" type="password" maxlength="32" autocomplete="off"></label>
+   <div>${btn('Entrar','rmlogin','','primary')}</div></div></section>`}
  function roomView(r){
-  const left=r.expiresAt-Date.now(),mine=r.host===ME,test=tp().kind==='local';
+  const left=r.expiresAt-Date.now(),mine=r.host===me(),test=tp().kind==='local';
   let body='';
   if(r.state==='open')body=`<p>${r.visibility==='private'?`Código da sala: <b class="rm-code">${h(r.code)}</b> · `:''}Expira em ${mmss(left)} sem oponente.</p>
    ${mine?`<label>Convidar usuário <input id="rmInvite" placeholder="apelido"></label> ${btn('Convidar','rminvite')}${r.invited?` <small>convite pendente: ${h(r.invited)}</small>`:''}`:''}
    ${test?`<p class="rm-test">${btn('Teste local: convidado entra','rmguestjoin')}</p>`:''}`;
   if(r.state==='full'){const done=!!r.snapshots[mine?'host':'guest'];
-   body=`<p>Confirmação em ${mmss(left)}.</p>${done?'<p>Seu elenco está travado. Aguardando o oponente.</p>':(()=>{const b=blocker(s.squad||{},s.cards||[]);
-    return b?`<div class="rm-err" role="alert" id="rmBlock"><b>${b.title}</b><ul>${b.items.map(x=>`<li>${x}</li>`).join('')}</ul><p>Nenhuma sala completa o elenco automaticamente.</p>${btn('Editar escalação em Cartas','go','cards','primary')}</div>
+   body=`<p>Confirmação em ${mmss(left)}.</p>${done?'<p>Seu elenco está travado. Aguardando o oponente.</p>':(()=>{const b=blocker(mySquad(),myCards());
+    return (online()?picker():'')+(b?`<div class="rm-err" role="alert" id="rmBlock"><b>${b.title}</b><ul>${b.items.map(x=>`<li>${x}</li>`).join('')}</ul><p>Nenhuma sala completa o elenco automaticamente.</p>${online()?'':btn('Editar escalação em Cartas','go','cards','primary')}</div>
      <button class="ghosted" data-a="rmblocked" aria-disabled="true" aria-describedby="rmBlock">Travar elenco e marcar Pronto</button>`:`<label>Tática <select id="rmTactic">${Object.entries(TACT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
-     ${confirm?`<p class="rm-warn">Após confirmar, o elenco não pode ser alterado sem sair da sala.</p>${btn('Confirmar e travar elenco','rmready','','primary')} ${btn('Voltar','rmnoconfirm')}`:btn('Travar elenco e marcar Pronto','rmconfirm','','primary')}`})()}
+     ${confirm?`<p class="rm-warn">Após confirmar, o elenco não pode ser alterado sem sair da sala.</p>${btn('Confirmar e travar elenco','rmready','','primary')} ${btn('Voltar','rmnoconfirm')}`:btn('Travar elenco e marcar Pronto','rmconfirm','','primary')}`)})()}
     ${test&&!r.snapshots.guest?`<p class="rm-test">${btn('Teste local: convidado marca Pronto','rmguestready')}</p>`:''}`}
-  if(r.state==='ready')body=`<p>Elencos travados · seed determinística ${(r.seed>>>0).toString(16).padStart(8,'0')}.</p>${btn('▶ Iniciar partida','rmplay','','primary')}`;
-  if(r.state==='done'){const x=r.result;body=`<div class="rm-result"><b>${x.winner===ME?'Vitória':'Derrota'}</b> · ${x.kills[0]} × ${x.kills[1]} · ${x.minutes} min</div><p class="muted">Amistoso · sem recompensa econômica. Resultado imutável: repetir a partida devolve o mesmo resultado.</p>`}
+  if(r.state==='ready')body=`<p>Elencos travados · ${online()?'a partida roda uma única vez no servidor, com semente secreta.':'seed determinística '+(r.seed>>>0).toString(16).padStart(8,'0')+'.'}</p>${btn('▶ Iniciar partida','rmplay','','primary')}`;
+  if(r.state==='done'){const x=r.result;body=`<div class="rm-result"><b>${x.winner===me()?'Vitória':'Derrota'}</b> · ${x.kills[0]} × ${x.kills[1]} · ${x.minutes} min</div><p class="muted">Amistoso · sem recompensa econômica. Resultado imutável: repetir a partida devolve o mesmo resultado.</p>`}
   if(r.state==='cancelled')body='<p>Sala cancelada pelo anfitrião.</p>';
   if(r.state==='expired')body=`<p class="rm-warn">Sala expirada (${r.guest?'15 min sem confirmação de Pronto':'30 min sem oponente'}).</p>`;
   const canLeave=['open','full'].includes(r.state);
@@ -68,28 +84,48 @@
    <div class="rm-sides">${side(r,'host','Anfitrião (azul)')}<span class="rm-vs">VS</span>${side(r,'guest','Convidado (vermelho)')}</div>${body}</section>`;
  }
  views.rooms=function(){
-  const banner=`<div class="rm-banner">${tp()?tp().kind==='local'?'<b>Teste local</b> · os dois lados neste navegador · <b>não é multiplayer</b> · amistoso sem recompensa':'Salas online · amistoso sem recompensa':'<b>Servidor de salas ainda não configurado.</b> O multiplayer real (salas públicas e privadas, convites) depende do servidor autoritativo do beta. Nada aqui é simulado como online.'}</div>`;
+  const banner=`<div class="rm-banner">${tp()?tp().kind==='local'?'<b>Teste local</b> · os dois lados neste navegador · <b>não é multiplayer</b> · amistoso sem recompensa':`<b>${tp().lab?'Laboratório de salas':'Salas online'}</b> · servidor autoritativo${tp().lab?' local de teste (não publicado)':''} · amistoso sem recompensa${tp().user?` · conectado como <b>${h(tp().user)}</b> ${btn('Sair','rmlogout')}`:''}`:'<b>Servidor de salas ainda não configurado.</b> O multiplayer real (salas públicas e privadas, convites) depende do servidor autoritativo do beta. Nada aqui é simulado como online.'}</div>`;
   const r=room();
-  return `<section class="hero rm-hero"><div class="eyebrow">Modo de cartas · salas</div><h1>Salas</h1><p>Crie uma sala, convide um amigo e joguem um amistoso com os elencos travados.</p></section>${banner}${msg?`<p class="rm-msg" role="status">${h(msg)}</p>`:''}${tp()?(r?roomView(r):lobby()):''}`;
+  return `<section class="hero rm-hero"><div class="eyebrow">Modo de cartas · salas</div><h1>Salas</h1><p>Crie uma sala, convide um amigo e joguem um amistoso com os elencos travados.</p></section>${banner}${msg?`<p class="rm-msg" role="status">${h(msg)}</p>`:''}${tp()?(online()&&!tp().user?login():r?roomView(r):lobby()):''}`;
  };
  if(typeof nav!=='undefined'&&Array.isArray(nav)&&!nav.some(x=>x[0]==='rooms'))nav.push(['rooms','⌂  Salas']);
- document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!/^rm/.test(b.dataset.a))return;e.stopImmediatePropagation();
-  const a=b.dataset.a,id=b.dataset.id;msg='';const out=x=>{if(x&&x.error)msg=x.error;return x};
+ // actions: the local test answers synchronously, the server asynchronously; both go through the same code
+ let busy=false;
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||!/^rm/.test(b.dataset.a))return;e.stopImmediatePropagation();
+  const a=b.dataset.a,id=b.dataset.id;msg='';if(busy)return;
+  const out=async x=>{x=await x;if(x&&x.error)msg=x.error;return x||{}};
   if(!tp()){render();return}
-  if(a==='rmcreate'){const vis=document.querySelector('input[name="rmvis"]:checked')?.value||'public';const x=out(tp().create(ME,vis));if(x.room)current=x.room.id;confirm=false}
-  else if(a==='rmopen'){current=id}
-  else if(a==='rmback'){current=null;confirm=false}
-  else if(a==='rmjoin'){const c=(document.getElementById('rmCode')?.value||'').trim().toUpperCase();const r=tp().byCode(c);if(!r)msg='Código não encontrado.';else{const x=out(tp().join(r.id,ME,c));if(x.room)current=r.id}}
-  else if(a==='rminvite'){out(tp().invite(current,ME,(document.getElementById('rmInvite')?.value||'').trim()))}
-  else if(a==='rmleave'){out(tp().leave(current,ME));confirm=false}
-  else if(a==='rmconfirm'){confirm=true}
-  else if(a==='rmnoconfirm'){confirm=false}
-  else if(a==='rmblocked'){msg='Pronto bloqueado: corrija a escalação em Cartas.'}
-  else if(a==='rmready'){const snap=K.snapshot(s.squad||{},s.cards||[],document.getElementById('rmTactic')?.value||'balanced');if(snap.error)msg=snap.error;else out(tp().ready(current,ME,snap));confirm=false}
-  else if(a==='rmplay'){out(tp().play(current,{E,P:E.P}))}
-  else if(a==='rmguestjoin'&&tp().kind==='local'){out(tp().join(current,GUEST,room()?.code))}
-  else if(a==='rmguestready'&&tp().kind==='local'){const cs=guestCards(current);out(tp().ready(current,GUEST,K.snapshot(squadOf(cs),cs,'balanced')))}
+  busy=true;
+  try{
+   if(a==='rmlogin'){await out(tp().login((document.getElementById('rmUser')?.value||'').trim().toLowerCase(),document.getElementById('rmPin')?.value||''))}
+   else if(a==='rmlogout'){await tp().logout();current=null;pick={}}
+   else if(a==='rmstarter'){await out(tp().starter())}
+   else if(a==='rmcreate'){const vis=document.querySelector('input[name="rmvis"]:checked')?.value||'public';const x=await out(tp().create(me(),vis));if(x.room)current=x.room.id;confirm=false;pick={}}
+   else if(a==='rmopen'){current=id;pick={};if(online())await tp().refresh(current)}
+   else if(a==='rmback'){current=null;confirm=false}
+   else if(a==='rmjoin'){const c=(document.getElementById('rmCode')?.value||'').trim().toUpperCase();
+    if(tp().joinCode){const x=await out(tp().joinCode(c));if(x.room){current=x.room.id;pick={}}}
+    else{const r=tp().byCode(c);if(!r)msg='Código não encontrado.';else{const x=await out(tp().join(r.id,me(),c));if(x.room)current=r.id}}}
+   else if(a==='rmaccept'){const r=tp().get(id);const x=await out(tp().join(id,me(),r?.code));if(x.room){current=id;pick={}}}
+   else if(a==='rmdecline'){await out(tp().decline(id,me()));if(online())await tp().refresh()}
+   else if(a==='rminvite'){await out(tp().invite(current,me(),(document.getElementById('rmInvite')?.value||'').trim().toLowerCase()))}
+   else if(a==='rmleave'){await out(tp().leave(current,me()));confirm=false}
+   else if(a==='rmconfirm'){confirm=true}
+   else if(a==='rmnoconfirm'){confirm=false}
+   else if(a==='rmblocked'){msg=online()?'Pronto bloqueado: escolha uma carta sua para cada posição.':'Pronto bloqueado: corrija a escalação em Cartas.'}
+   else if(a==='rmready'){const snap=K.snapshot(mySquad(),myCards(),document.getElementById('rmTactic')?.value||'balanced');if(snap.error)msg=snap.error;else await out(tp().ready(current,me(),snap));confirm=false}
+   else if(a==='rmplay'){await out(tp().play(current,{E,P:E.P}))}
+   else if(a==='rmguestjoin'&&tp().kind==='local'){await out(tp().join(current,GUEST,room()?.code))}
+   else if(a==='rmguestready'&&tp().kind==='local'){const cs=guestCards(current);await out(tp().ready(current,GUEST,K.snapshot(squadOf(cs),cs,'balanced')))}
+  }finally{busy=false}
   render();
  },true);
+ // online squad picks: only uids of this account's server cards for that position are accepted
+ document.addEventListener('change',e=>{const el=e.target.closest('[data-rmpick]');if(!el||!online())return;const r=el.dataset.rmpick,c=tp().cards.find(x=>x.uid===el.value&&x.role===r);
+  if(c)pick[r]=c.uid;else delete pick[r];confirm=false;render()},true);
+ // the other player's moves arrive by polling the server (incremental by revision); never re-render while typing
+ if(typeof setInterval==='function')setInterval(async()=>{if(!online()||!tp().user||busy||!document.querySelector('.rm-hero'))return;
+  const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&ae.closest('.rm-lobby,.rm-room'))return;
+  if(await tp().refresh(current))render()},3000);
  window.DomRooms={transport:()=>tp()?.kind||null,room:()=>room()};
 })();

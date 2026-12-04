@@ -4,11 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado (2026-12-04)
+- **Servidor de salas (prova de conceito, laboratório):** salas públicas e privadas, convites, "Pronto" só com as cartas guardadas no servidor, partida executada uma única vez no servidor, replay para os dois jogadores e resultado mantido após reinício. Login apenas de teste, local; não é o login oficial nem está publicado.
+- **Laboratório Linux:** testes do servidor rodam no CI em Ubuntu; script de VM privada (VirtualBox, só 127.0.0.1).
 - **Salas (protótipo):** lobby com sala pública ou privada, entrada por código, convite e confirmação antes de travar o elenco, mais amistoso com resultado imutável.
   - Ainda **sem servidor online**: a tela diz isso.
   - O modo de teste local é rotulado como "não é multiplayer".
   - Amistosos não dão recompensa nem mexem na carreira.
 ### Corrigido (2026-12-04)
+- Jogadores transferidos na carreira deixavam de contar para o novo clube nas previsões e na escolha de adversários.
 - A barra de abas não cobre mais o topo ao rolar.
 - "Selva" em todo o jogo.
 - Escudos da DOM Arena com 3 letras maiúsculas.

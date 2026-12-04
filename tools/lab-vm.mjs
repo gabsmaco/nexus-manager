@@ -20,7 +20,7 @@ import {pipeline} from 'node:stream/promises';
 export const VM='DOM-HOMOLOG';
 export const ISO={name:'ubuntu-24.04.3-live-server-amd64.iso',url:'https://releases.ubuntu.com/24.04/ubuntu-24.04.3-live-server-amd64.iso',
  sha256:'c3514bf0056180d09376462a7a1b4f213c1d6e8ea67fae5c25099c6fd3d8274b',sums:'https://releases.ubuntu.com/24.04/SHA256SUMS'};
-export const SPEC={cpus:2,memoryMB:2048,diskMB:30*1024,ostype:'Ubuntu_64',user:'nexus',hostname:'dom-homolog.lab',
+export const SPEC={cpus:1,memoryMB:2048,diskMB:30*1024,ostype:'Ubuntu_64',user:'nexus',hostname:'dom-homolog.lab',
  // NAT only; forwards bound to 127.0.0.1 so nothing is reachable from the network
  forwards:[['ssh','tcp','127.0.0.1',2222,'',22],['salas','tcp','127.0.0.1',8788,'',8787]]};
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
@@ -37,7 +37,7 @@ export function createPlan({iso,pub,passwordFile,base=join(homedir(),'VirtualBox
   ['modifyvm',VM,'--cpus',String(SPEC.cpus),'--memory',String(SPEC.memoryMB),'--nic1','nat','--audio-enabled','off','--usb','off','--clipboard-mode','disabled','--drag-and-drop','disabled','--graphicscontroller','vmsvga','--vram','16'],
   ...SPEC.forwards.map(f=>['modifyvm',VM,'--natpf1',f.join(',')]),
   ['createmedium','disk','--filename',disk,'--size',String(SPEC.diskMB),'--variant','Standard'],
-  ['storagectl',VM,'--name','SATA','--add','sata','--controller','IntelAhci'],
+  ['storagectl',VM,'--name','SATA','--add','sata','--controller','IntelAhci','--portcount','2'],
   ['storageattach',VM,'--storagectl','SATA','--port','0','--device','0','--type','hdd','--medium',disk],
   ['storageattach',VM,'--storagectl','SATA','--port','1','--device','0','--type','dvddrive','--medium','emptydrive'],
   ['unattended','install',VM,'--iso='+iso,'--user='+SPEC.user,'--password-file='+passwordFile,'--full-user-name=NEXUS lab','--hostname='+SPEC.hostname,'--locale=en_US','--time-zone=UTC','--post-install-command='+late],

@@ -2,6 +2,35 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 05:30 UTC (ciclos 100–101, laboratório Linux e servidor de salas)
+- **Automação:** o `/goal` do titular está ativo. O loop d41310d2 foi cancelado, então existe **uma única automação**.
+- **65f0e6b:** servidor autoritativo de salas (PoC, `server/rooms-server.mjs`), sem dependências.
+  - Usa `node:http` e `node:sqlite` e as mesmas transições puras de `ut-contracts.js`.
+  - Escuta só em 127.0.0.1.
+- **308b1a6:** servidor v2, com as correções da revisão técnica independente do Gemini (DOM-SERVER-REVIEW-01, relay 7400514809).
+  - **P0 corrigido:** partida após a expiração.
+  - Convite antigo deixa de dar acesso.
+  - A expiração passa a ser gravada no banco.
+  - Seed derivada por HMAC.
+  - Entrada tipada e 413 único.
+  - Esquema v2 com migração idempotente.
+  - PIN de teste, logout e limite de taxa.
+  - Reconexão (`/api/me/rooms`) e sincronização incremental (`?sinceRev`).
+- **e70670c:** `clubOf(s,p)` faz o motor respeitar `career.ownership`; antes, um jogador transferido ainda contava para o clube antigo. Também corrige um estado inválido na fila, que derrubou a regressão do CI em 65f0e6b.
+- **945cda3:** `tools/lab-vm.mjs` provisiona a VM DOM-HOMOLOG.
+  - Usa o VirtualBox 7.2 já instalado.
+  - Ubuntu 24.04.3 com o hash fixado.
+  - Rede NAT, encaminhamentos só em 127.0.0.1 e SSH só por chave.
+  - Toca só essa VM.
+  - **Situação: a ISO está baixando.** A VM ainda **não está comprovadamente criada**.
+- **Laboratório Linux no CI:** o job `rooms-lab` (ubuntu-latest, Node 24) passou em 65f0e6b, e70670c e 308b1a6.
+- **Pendentes:**
+  - criar a VM e rodar `deploy`;
+  - ligar `ui-rooms.js` ao servidor com transporte HTTP;
+  - `elenco-0-dados`: o snapshot na criação de carreira;
+  - `elenco-1` e `elenco-2`, com a remoção do Reserva IA;
+  - replay do amistoso;
+  - capturas limpas.
 ### Atualização 2026-12-04 02:30 UTC (ciclos 98–99, DOM-REDESIGN-01 e Salas)
 - **8edceff:** correções rápidas do Gemini (7397934619), cada uma conferida no navegador antes:
   - a nav horizontal não cobre mais o topbar ao rolar;

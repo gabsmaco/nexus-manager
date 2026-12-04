@@ -412,6 +412,42 @@ async function ultimateTeam(){
   await click('[data-a="rmback"]');
   return r.st==='done'&&!!r.txt&&r.res.kills.length===2&&r.after===before;
  });
+ // Two real browsers (isolated contexts) against the authoritative lab server (CHATGPT-REVIEW 7399997911/7400012559):
+ // in-process server on 127.0.0.1 serving dist/ with an in-memory database; test login with PIN; server-chosen lab pack;
+ // invite seen by polling; cards picked by hand; one match on the server; the same result on both screens.
+ await feature('Salas online (laboratório): dois navegadores, convite, Pronto e partida única no servidor',async()=>{
+  let lab,db,c1,c2;
+  try{
+   const S=await import('../server/rooms-server.mjs');const {E:SE,K:SK}=S.loadEngine();db=S.openStore(':memory:');
+   lab=S.createServer({db,E:SE,K:SK,testAuth:true,staticDir:dist});await new Promise(ok=>lab.listen(0,'127.0.0.1',ok));
+   const LAB=`http://127.0.0.1:${lab.address().port}/?start=paiN%20Gaming`;
+   const open=async()=>{const c=await browser.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();await p.goto(LAB);
+    await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&window.DomRooms,null,{timeout:30000});
+    await p.click('#nav button[data-id="rooms"]');await p.waitForSelector('.rm-hero');return [c,p]};
+   let a,b;[c1,a]=await open();[c2,b]=await open();
+   if(await a.evaluate(()=>DomRooms.transport())!=='http')return false;
+   const login=async(p,u,pin)=>{await p.fill('#rmUser',u);await p.fill('#rmPin',pin);await p.click('[data-a="rmlogin"]');await p.waitForSelector('.rm-banner >> text=conectado como')};
+   await login(a,'ana','1234');await login(b,'beto','5678');
+   await a.check('input[name="rmvis"][value="private"]');await a.click('[data-a="rmcreate"]');await a.waitForSelector('.rm-room');
+   await a.fill('#rmInvite','beto');await a.click('[data-a="rminvite"]');
+   await b.waitForSelector('[data-a="rmaccept"]',{timeout:15000});await b.click('[data-a="rmaccept"]');await b.waitForSelector('.rm-state.rm-full');
+   await a.waitForSelector('.rm-state.rm-full',{timeout:15000});
+   const pickAll=async p=>{await p.click('[data-a="rmstarter"]');await p.waitForSelector('select[data-rmpick]');
+    if(!/elenco vazio: 0 de 5/.test(await p.locator('.rm-err').textContent()))return false;// nothing preselected
+    for(const r of ['top','jungle','mid','adc','sup']){const v=await p.locator(`select[data-rmpick="${r}"] option`).nth(1).getAttribute('value');await p.selectOption(`select[data-rmpick="${r}"]`,v)}
+    await p.click('[data-a="rmconfirm"]');await p.click('[data-a="rmready"]');return true};
+   if(!await pickAll(a))return false;
+   await b.waitForSelector('text=revelado quando os dois confirmarem',{timeout:15000});
+   if(!await pickAll(b))return false;await b.waitForSelector('.rm-state.rm-ready');await a.waitForSelector('.rm-state.rm-ready',{timeout:15000});
+   await Promise.all([a.click('[data-a="rmplay"]'),b.click('[data-a="rmplay"]')]);
+   await a.waitForSelector('.rm-result',{timeout:20000});await b.waitForSelector('.rm-result',{timeout:20000});
+   const ra=await a.evaluate(()=>DomRooms.room().result),rb=await b.evaluate(()=>DomRooms.room().result);
+   const ta=await a.locator('.rm-result b').textContent(),tb=await b.locator('.rm-result b').textContent();
+   await a.screenshot({path:join(out,'salas-online-a.png')});await b.screenshot({path:join(out,'salas-online-b.png')});
+   const ok=JSON.stringify(ra)===JSON.stringify(rb)&&new Set([ta,tb]).size===2;
+   console.log('  salas online: '+ta+' × '+tb+' · '+ra.kills.join('×')+' · '+ra.minutes+' min');return ok;
+  }finally{if(c1)await c1.close();if(c2)await c2.close();if(lab)await new Promise(ok=>lab.close(ok));if(db)db.close()}
+ });
 }
 async function careerHome(){
  await feature('Central: próxima partida, titulares, agenda, classificação e perfil',async()=>{

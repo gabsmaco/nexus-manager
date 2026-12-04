@@ -47,9 +47,20 @@ export function modelCandidates(list){
  return flash.sort((x,y)=>{const a=rank(x),b=rank(y);return a[0]-b[0]||verOf(y)-verOf(x)||a[1]-b[1]||a[2]-b[2]||(x<y?-1:1)});
 }
 export const pickModel=list=>modelCandidates(list)[0]||null;
-export function request(model,prompt){
+// images for multimodal briefings: ONLY captures already public in the repository (tracked by Git under the capture
+// folders), real JPEG/PNG/WebP bytes, at most 6 files of 1.5 MB each. Anything else is refused before leaving the host.
+export const IMG={max:6,bytes:1.5*1024*1024,dirs:/^docs\/(media\/capturas|v5\/capturas)\/[-\w.\/]+\.(jpe?g|png|webp)$/i};
+export function imagePolicy(rel,buf,tracked){
+ if(!IMG.dirs.test(rel)||rel.includes('..'))return 'fora das pastas de capturas públicas: '+rel;
+ if(!tracked)return 'não rastreado pelo Git (não público): '+rel;
+ if(!buf||buf.length>IMG.bytes)return 'tamanho fora do limite: '+rel;
+ const png=buf[0]===0x89&&buf.toString('latin1',1,4)==='PNG',jpg=buf[0]===0xff&&buf[1]===0xd8,webp=buf.toString('latin1',0,4)==='RIFF'&&buf.toString('latin1',8,12)==='WEBP';
+ return png||jpg||webp?null:'não é imagem válida: '+rel;
+}
+export const mimeOf=rel=>/\.png$/i.test(rel)?'image/png':/\.webp$/i.test(rel)?'image/webp':'image/jpeg';
+export function request(model,prompt,images=[]){
  return {url:`${API}/models/${encodeURIComponent(model)}:generateContent`,
-  body:{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:LIMITS.outTokens,temperature:0.4}}};
+  body:{contents:[{role:'user',parts:[{text:prompt},...images.map(i=>({inline_data:{mime_type:i.mime,data:i.data}}))]}],generationConfig:{maxOutputTokens:LIMITS.outTokens,temperature:0.4}}};
 }
 // answer text only, bounded; anything else is an error object
 export function parseAnswer(json){
@@ -86,13 +97,13 @@ export async function vmCheck({fetchImpl=fetch,key,max=4}){
 }
 // 503 'high demand' is per model and temporary: walk to the next candidate (at most 3 models, one call each, no
 // retry of the same model). 429 is quota: stop at once and honour Retry-After, never fall through to other models.
-export async function vmAsk({fetchImpl=fetch,key,prompt,model,freeConfirmed,max=3}){
+export async function vmAsk({fetchImpl=fetch,key,prompt,images=[],model,freeConfirmed,max=3}){
  if(!freeConfirmed)return {error:'nível gratuito não confirmado pelo titular (marcador ausente na VM): geração bloqueada por custo zero'};
  let cands=model?[model]:null;
  if(!cands){const l=await call(fetchImpl,key,`${API}/models?pageSize=200`);if(!l.json)return l;cands=modelCandidates(l.json);if(!cands.length)return {error:'nenhum modelo flash com generateContent disponível'}}
  const busy=[];
  for(const m of cands.slice(0,max)){
-  const q=request(m,prompt),r=await call(fetchImpl,key,q.url,{method:'POST',body:JSON.stringify(q.body)});
+  const q=request(m,prompt,images),r=await call(fetchImpl,key,q.url,{method:'POST',body:JSON.stringify(q.body)});
   if((r.paused&&r.status===503)||r.error==='tempo esgotado'){busy.push(m);continue} // a model that hangs is busy too (3.8-flash: >150 s)
   const w=o=>busy.length?{...o,busy}:o; // keep the plain shape when no model was busy
   if(!r.json)return w(r);const a=parseAnswer(r.json);return a.error?w(a):w({ok:true,model:m,...a});
@@ -128,7 +139,8 @@ if(isMain){
   const key=validKey(readFileSync(kp,'utf8'));if(!key)out({error:'arquivo de chave inválido na VM'});
   if(cmd==='vm-models')out(await vmModels({key}));
   if(cmd==='vm-check')out(await vmCheck({key}));
-  out(await vmAsk({key,prompt:readFileSync(0,'utf8'),model:optv('--model'),freeConfirmed:existsSync(join(homedir(),FREE_MARK_REL))}));
+  const raw=readFileSync(0,'utf8');let prompt=raw,images=[];if(flag('--json')){const j=JSON.parse(raw);prompt=String(j.prompt||'');images=(j.images||[]).slice(0,IMG.max).filter(i=>/^image\/(jpeg|png|webp)$/.test(i.mime)&&typeof i.data==='string')}
+  out(await vmAsk({key,prompt,images,model:optv('--model'),freeConfirmed:existsSync(join(homedir(),FREE_MARK_REL))}));
  }else if(cmd==='provision'){
   const f=optv('--file');const raw=f?readFileSync(f,'utf8'):await hiddenPrompt('Cole a NOVA chave Gemini (não aparece na tela) e tecle Enter: ');
   const key=validKey(raw);if(!key){console.error('recusado: a entrada precisa ser exatamente uma chave, numa linha só (nada foi enviado)');process.exit(1)}
@@ -140,7 +152,11 @@ if(isMain){
   const text=readFileSync(arg,'utf8'),p=await briefingProblems(text);if(p.length){console.error('briefing recusado: '+p.join('; '));process.exit(1)}
   const id=briefingId(text),cache=join(ROOT,'.cache','gemini-relay.json'),seen=existsSync(cache)?JSON.parse(readFileSync(cache,'utf8')):{};
   if(seen[id]?.posted){console.log('já publicado: '+seen[id].posted+' (deduplicado)');process.exit(0)}
-  deployRelay();const a=vmJson('vm-ask'+(optv('--model')?' --model '+optv('--model'):''),text);if(!a.ok)out(a);
+  const imgs=(optv('--images')||'').split(',').map(x=>x.trim().replace(/\\/g,'/')).filter(Boolean);
+  if(imgs.length>IMG.max){console.error('no máximo '+IMG.max+' imagens');process.exit(1)}
+  const tracked=new Set(spawnSync('git',['ls-files','docs/media/capturas','docs/v5/capturas'],{cwd:ROOT,encoding:'utf8'}).stdout.split('\n').map(x=>x.trim()));
+  const images=[];for(const rel of imgs){const buf=existsSync(join(ROOT,rel))?readFileSync(join(ROOT,rel)):null,p=imagePolicy(rel,buf,tracked.has(rel));if(p){console.error('imagem recusada: '+p);process.exit(1)}images.push({mime:mimeOf(rel),data:buf.toString('base64')})}
+  deployRelay();const a=images.length?vmJson('vm-ask --json'+(optv('--model')?' --model '+optv('--model'):''),JSON.stringify({prompt:text,images})):vmJson('vm-ask'+(optv('--model')?' --model '+optv('--model'):''),text);if(!a.ok)out(a);
   const sha=spawnSync('git',['log','-1','--format=%h','--','docs/handoff/AGENTES.md'],{cwd:ROOT,encoding:'utf8'}).stdout.trim();
   const rv=await reviewBody({id,answer:a.text,model:a.model,sha,date:new Date().toISOString().slice(0,16)+'Z',mission:optv('--mission')});
   mkdirSync(join(ROOT,'.cache','gemini'),{recursive:true});const file=join(ROOT,'.cache','gemini',id+'.md');writeFileSync(file,rv.md);

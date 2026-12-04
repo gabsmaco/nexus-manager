@@ -27,6 +27,17 @@ assert.equal(calls[0].init.headers['x-goog-api-key'],KEY);assert.ok(!calls[0].ur
 // 4b. check = models.list + countTokens (no generation)
 calls.length=0;f=mock([[/\/models\?/,()=>res(200,list)],[/countTokens/,()=>res(200,{totalTokens:9})]]);
 const ck=await vmCheck({fetchImpl:f,key:KEY});assert.equal(ck.ok,true);
+// images: only tracked public captures, real image bytes, bounded; they travel as inline_data parts
+{const {imagePolicy,mimeOf,IMG}=await import('../tools/gemini-relay.mjs');const jpg=Buffer.concat([Buffer.from([0xff,0xd8,0xff,0xe0]),Buffer.alloc(40)]);
+ assert.equal(imagePolicy('docs/media/capturas/33e7ddb/01-x.jpg',jpg,true),null);
+ assert.match(imagePolicy('docs/media/capturas/33e7ddb/01-x.jpg',jpg,false),/não rastreado/);
+ assert.match(imagePolicy('photos/player.jpg',jpg,true),/fora das pastas/);
+ assert.match(imagePolicy('docs/media/capturas/../../.cache/x.jpg',jpg,true),/fora das pastas/);
+ assert.match(imagePolicy('docs/v5/capturas/a.png',Buffer.from('<html>'),true),/não é imagem/);
+ assert.match(imagePolicy('docs/v5/capturas/a.png',Buffer.alloc(IMG.bytes+1),true),/tamanho/);
+ assert.equal(mimeOf('a.PNG'),'image/png');
+ const q=request('m','oi',[{mime:'image/jpeg',data:'AAAA'}]);assert.deepEqual(q.body.contents[0].parts[1],{inline_data:{mime_type:'image/jpeg',data:'AAAA'}});
+ assert.equal(request('m','oi').body.contents[0].parts.length,1,'text-only stays text-only')}
 // generation: 503 on one model walks to the next (bounded); 429 stops at once without trying other models
 {const seen=[];const lst={models:['gemini-3.8-flash','gemini-3.5-flash','gemini-2.5-flash','gemini-2.0-flash'].map(gm)};
  const ans={candidates:[{content:{parts:[{text:'proposta'}]},finishReason:'STOP'}]};

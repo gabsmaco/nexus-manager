@@ -61,6 +61,7 @@ jobs:
           node tests/v1-season.test.mjs
           node tests/rooms-ui.test.mjs
           node tests/roster-audit.test.mjs
+          node tests/roster-snapshot.test.mjs
           node tests/bridge-qr.test.mjs
           node tests/bridge-e2e.test.mjs
           node tests/bridge-milestones.test.mjs

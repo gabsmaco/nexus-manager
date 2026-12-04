@@ -469,7 +469,7 @@
    "prio": 1,
    "state": "feito",
    "accept": "partidas reais no motor; recompensa idempotente ao recarregar; inventário íntegro; testes de determinismo e migração; passo na Live Demo",
-   "note": "7387779684; GEMINI-UT-01: reciclagem de repetidas com valor antes de confirmar, sinergia no squad (chem, teto baixo), tabela de probabilidade calculada do sorteio real | Feito 2026-12-04: ut-cup.js (química com explicação, teto +3; copa offline de 3 etapas no E.squadMatch, rng por hash; recompensa única por etapa), painéis no lobby, tests/ut-cup.test.mjs, passo na Live Demo. Pendente do lote GEMINI-UT-01: reciclagem de repetidas e tabela de probabilidade."
+   "note": "7387779684; GEMINI-UT-01: reciclagem de repetidas com valor antes de confirmar, sinergia no squad (chem, teto baixo), tabela de probabilidade calculada do sorteio real | Feito 2026-12-04: ut-cup.js (química com explicação, teto +3; copa offline de 3 etapas no E.squadMatch, rng por hash; recompensa única por etapa), painéis no lobby, tests/ut-cup.test.mjs, passo na Live Demo. Reciclagem de repetidas (valor antes de confirmar) e tabela de probabilidade do sorteio real também feitas."
   },
   {
    "deps": [],
@@ -861,6 +861,17 @@
    "title": "DOM-LIVING-CAREER-01 (inclusão condicional, teto 8 h): diálogos por opções, palestra pré-jogo, coletiva simples e memória limitada de relacionamento, reaproveitando Caixa de entrada (consequências), moral, reputação e Nexus Feed já existentes; regras determinísticas locais; eventos sobre pessoas reais rotulados SIMULADO",
    "accept": "feature flag desligável; migração idempotente; sem repetição de efeitos ao recarregar; testes de persistência, regressão e rollback; passo na Live Demo; só depois do caminho crítico do BETA",
    "note": "Decisão provisória do Claude (2026-12-04): adiar até P0 e homologação; não desloca a meta 20/12. Referências externas (PES Remake, Pro Manager Simulator) apenas como ideia de produto: nada copiado. Microfone, diálogo generativo, vozes e 3D ficam pós-BETA."
+  },
+  {
+   "id": "arena-mk-flaky",
+   "prio": 2,
+   "state": "pendente",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "git revert",
+   "title": "Live Demo: passo \"DOM Arena: partida visual\" falhou 1 vez em 2026-12-04 (alvo encoberto em .da-tl .da-mk) e passou na repetição; investigar sobreposição de marcadores vizinhos e a mira aleatória do clique",
+   "accept": "causa identificada; marcador clicável sempre livre ou seleção do alvo à prova de sobreposição; 3 rodadas seguidas verdes",
+   "note": "relatório 2026-12-04T08-30-27; passou em 2026-12-04T08-50-24"
   }
  ]
 }

@@ -110,3 +110,7 @@ button.ut-card{cursor:pointer}
 .ut-cup-steps li.won{border-color:var(--ok)}.ut-cup-steps li.won em{color:var(--ok)}
 .ut-cup-steps li.lost{opacity:.7}.ut-cup-steps li.lost em{color:var(--danger)}
 @media (max-width:900px){.ut-extras{grid-template-columns:1fr}}
+.ut-extras2{grid-template-columns:1fr 1fr}
+.ut-odds table{width:100%;border-collapse:collapse}
+.ut-odds td{padding:4px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
+.ut-odds td:last-child{text-align:right;font-weight:700;color:var(--text-strong)}

@@ -37,4 +37,18 @@ const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.
  const s5=JSON.parse(saved);s5.squad.mid=null;delete s5.utCup;assert.match(U.play(s5).error,/cinco posições/);
  // the normal card battle uses the same chemistry bonus
  assert.equal(E.utChem(s).bonus,ch.bonus);assert.ok(E.utChem(s).bonus<=3)}
+// odds: computed from the real draw; sums to 100; Flash 3.5%; matches a large simulated draw within tolerance
+{const W=load(),{E,s}=setup(W),U=W.DomUtCup;const o=U.odds().perCard;
+ const sum=Object.values(o).reduce((a,b)=>a+b,0);assert.ok(Math.abs(sum-100)<1e-9,String(sum));assert.ok(Math.abs(o.FLASH-3.5)<1e-9);
+ let seed=7;const rng=()=>(seed=(seed*16807)%2147483647)/2147483647;s.sandbox=true;s.cards=[];
+ for(let i=0;i<1200;i++)E.pack(s,rng);const n=s.cards.length,obs=k=>s.cards.filter(c=>c.rarity===k).length/n*100;
+ for(const k of Object.keys(o))assert.ok(Math.abs(obs(k)-o[k])<2.5,k+' observado '+obs(k).toFixed(2)+' vs '+o[k].toFixed(2));
+ // recycling: keeps the best copy and every squad card; value shown first; stale quote refused; idempotent
+ s.sandbox=false;s.coins=0;const p=E.D.players.find(x=>x.role==='mid');
+ s.cards=[{uid:'a',id:p.id,role:'mid',rating:70,rarity:'PRATA'},{uid:'b',id:p.id,role:'mid',rating:80,rarity:'OURO'},{uid:'c',id:p.id,role:'mid',rating:60,rarity:'BRONZE'},{uid:'d',id:'x-unique',role:'top',rating:70,rarity:'PRATA'}];
+ s.squad={mid:'c'};const q=U.quote(s);
+ assert.equal(JSON.stringify(q.cards.map(c=>c.uid).sort()),'["a"]','mantém a melhor (b) e a do squad (c)');assert.equal(q.coins,40);
+ s.cards.push({uid:'e',id:p.id,role:'mid',rating:50,rarity:'BRONZE'});assert.match(U.recycle(s,q.sig).error,/mudou/);assert.equal(s.coins,0);
+ const q2=U.quote(s);const r=U.recycle(s,q2.sig);assert.equal(r.recycled,2);assert.equal(s.coins,60);
+ assert.equal(JSON.stringify(s.cards.map(c=>c.uid).sort()),'["b","c","d"]');assert.match(U.recycle(s,U.quote(s).sig).error,/Nenhuma/)}
 console.log('ut-cup ok');

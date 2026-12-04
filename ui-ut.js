@@ -42,7 +42,14 @@
   const cup=`<section class="panel ut-cup"><h3>Copa offline nº ${c.cup} <small>contra a IA · motor da carreira · recompensa única por etapa</small></h3><ol class="ut-cup-steps">${steps}</ol>
    <div class="ut-actions">${c.done?btn('Nova copa','dcupnew','','primary'):btn('Jogar '+st[c.stage].name,'dcup','',ch.complete?'primary':'ghost')}</div>
    ${last&&last.cup===c.cup?`<p class="muted">Última: ${h(last.name)} · ${last.win?'vitória':'derrota'} ${last.kills}×${last.enemy} · +${last.reward} moedas</p>`:''}</section>`;
-  return `<div class="ut-extras">${chem}${cup}</div>`;
+  const o=U.odds(),q=U.quote(s),pct=x=>x>=1?x.toFixed(1).replace('.',','):x.toFixed(2).replace('.',',');
+  const odds=`<section class="panel ut-odds"><h3>Probabilidades do pacote <small>por carta · calculadas do sorteio real (${o.pool} jogadores)</small></h3>
+   <table><tbody>${['FLASH','ELITE','OURO','PRATA','BRONZE'].map(k=>`<tr><td><span class="ut-chip ut-${k}">${RLABEL[k]}</span></td><td>${pct(o.perCard[k])}%</td></tr>`).join('')}</tbody></table></section>`;
+  const rec=`<section class="panel ut-rec"><h3>Cartas repetidas <small>a melhor cópia e as do squad ficam</small></h3>
+   ${q.cards.length?(window.__dRecPrep===q.sig?`<p>Reciclar <b>${q.cards.length}</b> carta(s) por <b>${num(q.coins)}</b> moedas?</p><div class="ut-actions">${btn('Confirmar reciclagem','drecgo',q.sig,'primary')}${btn('Cancelar','drecno','','')}</div>`
+    :`<p>${q.cards.length} repetida(s) · valem <b>${num(q.coins)}</b> moedas</p><div class="ut-actions">${btn('Ver e reciclar','drecprep',q.sig,'')}</div>`)
+    :'<p class="muted">Nenhuma carta repetida.</p>'}</section>`;
+  return `<div class="ut-extras">${chem}${cup}</div><div class="ut-extras ut-extras2">${odds}${rec}</div>`;
  }
  function squad(){
   const sq=squadCards(),pos={top:[16,22],jungle:[30,60],mid:[52,40],adc:[83,74],sup:[62,76]};
@@ -99,8 +106,11 @@
 })();
 
 // offline cup actions (capture phase, own handler)
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dcup"],[data-a="dcupnew"]');if(!b||!window.DomUtCup)return;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dcup"],[data-a="dcupnew"],[data-a="drecprep"],[data-a="drecgo"],[data-a="drecno"]');if(!b||!window.DomUtCup)return;
  e.preventDefault();e.stopImmediatePropagation();
- const r=b.dataset.a==='dcup'?DomUtCup.play(s):DomUtCup.next(s);
+ const a=b.dataset.a;
+ if(a==='drecprep'||a==='drecno'){window.__dRecPrep=a==='drecprep'?b.dataset.id:null;if(typeof render==='function')render();return}
+ if(a==='drecgo'){const x=DomUtCup.recycle(s,b.dataset.id);window.__dRecPrep=null;toast(x.error||`${x.recycled} carta(s) reciclada(s) · +${x.coins} moedas`);if(typeof save==='function')save();if(typeof render==='function')render();return}
+ const r=a==='dcup'?DomUtCup.play(s):DomUtCup.next(s);
  if(r.error)toast(r.error);else if(b.dataset.a==='dcup')toast(`${r.name}: ${r.win?'vitória':'derrota'} ${r.kills}×${r.enemy} · +${r.reward} moedas${r.champion?' · CAMPEÃO!':''}`);
  if(typeof save==='function')save();if(typeof render==='function')render()},true);

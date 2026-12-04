@@ -59,6 +59,33 @@
   return {...res,champion:game.win&&c.done};
  }
  function next(s){const c=migrate(s);if(!c.done)return {error:'A copa atual ainda está em andamento.'};c.cup++;c.stage=0;c.done=false;return {cup:c.cup}}
+ // Pack odds computed from the real draw (E.pack): a uniform pick among catalogue players with a position, 3.5% Flash
+ // (+8), otherwise the rarity follows the rating bands. Per card, in percent; recomputed from the live catalogue.
+ const FLASH=.035,band=r=>r>=85?'ELITE':r>=75?'OURO':r>=65?'PRATA':'BRONZE';
+ function odds(){
+  const pool=(E.D.players||[]).filter(p=>R.includes(p.role)),n=pool.length||1,c={FLASH:0,ELITE:0,OURO:0,PRATA:0,BRONZE:0};
+  for(const p of pool)c[band(Math.max(40,Math.min(99,E.rating(p))))]++;
+  const out={FLASH:FLASH*100};for(const k of ['ELITE','OURO','PRATA','BRONZE'])out[k]=(1-FLASH)*c[k]/n*100;
+  return {perCard:out,pool:pool.length,cards:5};
+ }
+ // Duplicates: extra copies of the same player. The best copy and any card in the squad are always kept. The value is
+ // shown before confirming; the confirmation must carry the quote's signature, so a stale quote never recycles.
+ const VALUE={BRONZE:20,PRATA:40,OURO:80,ELITE:150,FLASH:300};
+ function quote(s){
+  const inSquad=new Set(Object.values(s.squad||{})),byPlayer=new Map();
+  for(const c of s.cards||[])if(c&&c.id){const l=byPlayer.get(c.id)||[];l.push(c);byPlayer.set(c.id,l)}
+  const list=[];
+  for(const l of byPlayer.values()){if(l.length<2)continue;const keep=[...l].sort((a,b)=>b.rating-a.rating||String(a.uid).localeCompare(String(b.uid)))[0];// best copy always kept; squad cards are never recycled either
+   for(const c of l)if(c!==keep&&!inSquad.has(c.uid))list.push(c)}
+  const coins=list.reduce((a,c)=>a+(VALUE[c.rarity]||20),0);
+  return {cards:list.map(c=>({uid:c.uid,id:c.id,rarity:c.rarity,rating:c.rating})),coins,sig:list.map(c=>c.uid).sort().join(',')};
+ }
+ function recycle(s,sig){
+  const q=quote(s);if(!q.cards.length)return {error:'Nenhuma carta repetida para reciclar.'};
+  if(sig!==q.sig)return {error:'A coleção mudou: confira o valor de novo antes de confirmar.'};
+  const drop=new Set(q.cards.map(c=>c.uid));s.cards=s.cards.filter(c=>!drop.has(c.uid));if(!s.sandbox)s.coins=(s.coins||0)+q.coins;
+  return {recycled:q.cards.length,coins:q.coins};
+ }
  E.utChem=chem;
- g.DomUtCup={chem,migrate,play,next,stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
+ g.DomUtCup={chem,migrate,play,next,odds,quote,recycle,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
 })(typeof window==='undefined'?globalThis:window);

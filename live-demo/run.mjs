@@ -415,6 +415,16 @@ async function ultimateTeam(){
   const sandbox=await game(()=>!!s.sandbox);
   const paidOk=after.paid===before.paid+1&&(sandbox||after.coins===before.coins+after.last.reward)&&re.paid===after.paid&&re.coins===after.coins;
   if(!paidOk)console.log('  copa: '+JSON.stringify({before,after,re,sandbox}));
+  // odds table (five rarities, from the real draw) and duplicate recycling with the value shown before confirming
+  await nav('cards');await click('[data-a="utab"][data-id="lobby"]');
+  const rows=await page.locator('.ut-odds tr').count();if(rows!==5){console.log('  probabilidades: '+rows+' linhas');return false}
+  if(await page.locator('[data-a="drecprep"]').count()){
+   const q=await game(()=>DomUtCup.quote(s));const c0=await game(()=>s.coins);
+   await click('[data-a="drecprep"]');await page.waitForSelector('[data-a="drecgo"]',{timeout:3000});
+   await click('[data-a="drecgo"]');await pace(300);
+   const st=await game(()=>({coins:s.coins,left:DomUtCup.quote(s).cards.length}));
+   if(st.left!==0||(!sandbox&&st.coins!==c0+q.coins)){console.log('  reciclagem: '+JSON.stringify({q:q.coins,c0,st}));return false}
+  }
   return paidOk;
  });
  await feature('Salas: lobby, sala privada, convite, Pronto travado e amistoso (teste local)',async()=>{

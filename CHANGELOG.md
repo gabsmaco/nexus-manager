@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Corrigido e adicionado (2026-12-04, lote visual antes do teaser)
+- **Ultimate Team: probabilidades e repetidas.** Tabela de chance por raridade calculada do sorteio real (Flash 3,5%). Reciclagem de cartas repetidas com o valor mostrado antes de confirmar; a melhor cópia e as cartas do squad nunca são recicladas.
 - **Ultimate Team:** química do squad com explicação (posição de origem, mesmo time, passado em comum, mesma região; teto de +3 de overall). Copa offline de três etapas contra a IA no motor da carreira, determinística, com recompensa única por etapa, que recarregar não paga de novo.
 - **Menu inicial:** Carreira, Modo de Cartas e Salas numa tela só. Abre uma vez por sessão para quem já tem carreira, e reabre ao clicar na marca DOM; Esc fecha. O nome do modo de cartas é configurável.
 - **Radar de mercado com imprensa:** relatos do jornalista Luis Showtana (paiN 2027: STEPZ, Rabelo e Tymbri), informados pelo titular, aparecem como **Rumor** com a fonte nomeada. Não mudam elencos: pela regra de elencos, só anúncio oficial confirma; com a URL da matéria passam a "Reportado".

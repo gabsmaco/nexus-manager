@@ -585,9 +585,10 @@
    "id": "mercado-filtros-2",
    "title": "Mercado lote 2: idade, overall/potencial, salário/taxa, contrato a expirar, ordenação; componente de filtro reaproveitado nas outras telas",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "accept": "filtros AND testados na Live Demo; sem rerender destrutivo; total real",
-   "note": "7389087781 (lote 1 feito em 18fbab7)"
+   "note": "7389087781 (lote 1 feito em 18fbab7)",
+   "changedAt": "2026-12-04T15:49:14.379Z"
   },
   {
    "deps": [],

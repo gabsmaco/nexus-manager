@@ -2,6 +2,11 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-04 16:05 UTC (ciclo 113)
+- **e9f3f4f:** regressão 75/75 (901 s), Live Demo 48/48 com 0 erros, CI verde, demo privada promovida.
+- **bc0a63c:** regressão 74/74, Live Demo 47/47, CI verde.
+- **market-filters.test.mjs (novo):** 1310 jogadores no mercado, 1032 com idade conhecida, 297 com término de contrato.
+
 ## Atualização 2026-12-04 15:10 UTC (ciclo 112)
 - **51b2edb:** regressão 74/74 (900 s), Live Demo 47/47 com 0 erros de página, CI NEXUS offline regression verde, demo privada promovida.
 - **0202e60 (anterior):** regressão 72/72 e Live Demo 46/47, com um passo desatualizado depois corrigido. O CI falhou (git-audit sem `.cache`) e foi corrigido em 51b2edb.

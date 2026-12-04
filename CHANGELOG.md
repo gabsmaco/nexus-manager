@@ -3,6 +3,8 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado (2026-12-04, ciclo 113)
+- **Mercado:** filtros combinados por idade, overall, potencial, taxa, salário e contrato a expirar, com ordenação.
 ### Adicionado e alterado (2026-12-04, ciclo 112)
 - **Servidor de salas:** as partidas rodam num pool de workers, com uma computação por sala; a vazão subiu de 173 para 409 partidas/min com 50 pares.
 - **Redesign:** tokens da identidade verde com valores exatos, sem mudança visual.

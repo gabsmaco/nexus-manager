@@ -2,6 +2,11 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 16:05 UTC (ciclo 113: mercado lote 2)
+- **e9f3f4f:** filtros de mercado por idade, overall, potencial, taxa, salário, contrato a expirar e ordenação (`market-filters.js`, reaproveitável). Idade só pela data de nascimento e término de contrato só pelo dado real; sem dado, fica de fora do filtro, com rótulo na tela.
+- **Validação:** regressão 75/75, Live Demo 48/48 (passo novo), CI verde, demo privada em e9f3f4f.
+- **bc0a63c** (redesign passo 2 e capacidade): regressão 74/74, Live Demo 47/47, CI verde.
+- **Próximo:** v1-roteiro-30min, VM DOM-HOMOLOG.
 ### Atualização 2026-12-04 15:10 UTC (ciclo 112: pool de partidas, pesquisa de imagens, redesign 1–2, CI)
 - **Commits:**
   - 7f8863c: pesquisa de fontes de imagem (`docs/dev/MEDIA-SOURCES.md`, `tools/wikidata-media.mjs`). Correção achada pelo piloto 01 do Gemini: datas impossíveis deixam de contar como saída documentada.

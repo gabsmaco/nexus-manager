@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOM MONITOR 3.0</title>
+<style>
+:root{--bg:#060d0b;--panel:#0d1a16;--panel2:#112620;--line:#1f3d33;--ink:#eef6f1;--mute:#93ada3;--gold:#e8b54a;--teal:#4ee6d0;
+ --green:#3ddc84;--yellow:#ffc845;--red:#ff5d5d;--blue:#6aa8ff;--r:18px}
+*{box-sizing:border-box}html,body{margin:0;background:radial-gradient(1200px 700px at 20% -10%,#123a2e 0,transparent 60%),var(--bg);color:var(--ink);
+ font:18px/1.45 "Segoe UI",system-ui,sans-serif;min-height:100%}
+main{max-width:1240px;margin:0 auto;padding:22px 26px 40px;display:grid;gap:18px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font:800 15px/1 "Segoe UI";letter-spacing:.32em;color:var(--gold)}.brand small{color:var(--mute);letter-spacing:.08em;font-weight:500;margin-left:10px}
+.clock{color:var(--mute);font-size:16px}
+/* hero status */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;border-width:2px}
+.dot{width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:0 0 0 0 var(--c)}
+.dot.live{animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}100%{box-shadow:0 0 0 22px transparent}}
+.state{font:900 56px/1 "Segoe UI";letter-spacing:.04em;color:var(--c)}
+.why{font-size:21px;margin-top:8px;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:16px;margin-top:6px}
+.s-produzindo{--c:var(--green)}.s-testando{--c:var(--teal)}.s-aguardando{--c:var(--yellow)}.s-travado{--c:var(--red)}.s-concluido{--c:var(--blue)}
+.hero.s-produzindo,.hero.s-testando{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+/* alerts */
+.alert{border:2px solid var(--yellow);background:linear-gradient(180deg,#2b2410,#1c180b)}
+.alert h2{margin:0 0 10px;color:var(--yellow);font-size:22px}.alert li{margin:8px 0;font-size:19px;overflow-wrap:anywhere}.alert .id{color:var(--mute);font-size:14px;margin-left:6px}
+.ok{color:var(--green);font-size:18px}
+/* progress */
+.bar{height:30px;border-radius:15px;background:#0a1512;border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#1f9e6e,var(--green),var(--teal));transition:width .8s ease}
+.prow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.big{font:800 34px/1 "Segoe UI"}.sub{color:var(--mute);font-size:15px}
+h3{margin:0 0 12px;font-size:14px;letter-spacing:.2em;color:var(--mute);font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:1000px){.grid3,.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.grid3,.grid4,.hero{grid-template-columns:1fr}}
+.v{font-size:20px;overflow-wrap:anywhere}.v small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+/* agents */
+.agent .nm{font:800 22px/1.1 "Segoe UI"}.agent .rl{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.agent .sig{font-size:16px;overflow-wrap:anywhere}.agent .ago{font-size:15px;margin-top:8px}
+.agent.fresh{border-color:color-mix(in srgb,var(--green) 50%,var(--line))}.agent .src{color:var(--mute);font-size:12.5px;margin-top:8px}
+/* gauges */
+.gauge{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--gc) calc(var(--p)*1%),#14271f 0);display:grid;place-items:center}
+.ring>b{width:74px;height:74px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font:800 20px "Segoe UI"}
+.gauge .t{font-size:17px}.gauge .t small{display:block;color:var(--mute);font-size:13.5px}
+details{color:var(--mute)}summary{cursor:pointer;font-size:16px;color:var(--ink)}
+.log{font:14px/1.5 Consolas,monospace;margin-top:12px;display:grid;gap:4px}.log span{color:var(--mute)}
+.lv-ok{color:var(--green)}.lv-warn{color:var(--yellow)}.lv-erro{color:var(--red)}
+.foot{color:var(--mute);font-size:13.5px;text-align:center}
+.err{color:var(--red)}
+</style></head>
+<body><main id="app"><div class="card">Carregando dados locais…</div></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ago=t=>{if(!t)return 'sem sinal registrado';const s=Math.max(0,(Date.now()-(typeof t==='number'?t:Date.parse(t)))/1000);return s<60?`há ${Math.round(s)} s`:s<3600?`há ${Math.round(s/60)} min`:s<86400?`há ${(s/3600).toFixed(1)} h`:`há ${Math.round(s/86400)} dias`};
+const hm=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
+const dur=t=>{if(!t)return '—';const s=Math.max(0,(Date.now()-Date.parse(t))/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')} min`:`${m} min`};
+const ring=(p,c,label,sub,val)=>`<div class="gauge"><div class="ring" style="--p:${Math.max(0,Math.min(100,p??0))};--gc:${c}"><b>${val}</b></div><div class="t">${label}<small>${sub}</small></div></div>`;
+let openLog=false;
+function render(x){
+ if(x.error){$('#app').innerHTML=`<div class="card err">Erro ao ler os dados locais: ${esc(x.error)}. Nova tentativa em 3 s.</div>`;return}
+ const st=x.status,pct=x.progress.total?Math.round(100*x.progress.done/x.progress.total):0,m=x.machine;
+ const used=100*(1-m.freeGB/m.totalGB),ramC=m.freeGB<m.floorGB?'var(--red)':m.freeGB<m.floorGB+m.marginGB?'var(--yellow)':'var(--green)';
+ const cpuC=m.cpu>85?'var(--red)':m.cpu>60?'var(--yellow)':'var(--teal)';
+ const vmRun=m.vm.state==='running',vmLabel={running:'ligada',saved:'salva (pausada)',poweroff:'desligada',aborted:'interrompida'}[m.vm.state]||m.vm.state;
+ const agents=x.agents.map(a=>{const fresh=a.at&&(Date.now()-Date.parse(a.at))<15*60e3;return `<div class="card agent ${fresh?'fresh':''}"><div class="nm">${esc(a.name)}</div><div class="rl">${esc(a.role)}</div>
+  <div class="sig">${a.title?esc(a.title):'<span class="sub">nenhum sinal registrado</span>'}</div><div class="ago">${a.at?`último sinal ${ago(a.at)} · ${hm(a.at)}`:''}</div><div class="src">fonte: ${esc(a.src)}</div></div>`}).join('');
+ const tests=[x.tests.regression?`Regressão: <b class="${x.tests.regression.ok?'lv-ok':'lv-erro'}">${x.tests.regression.passed}/${x.tests.regression.total} ${x.tests.regression.ok?'aprovados':'com falha'}</b> <small>${ago(x.tests.regression.at)}</small>`:'Regressão: sem registro',
+  x.tests.liveDemo?`Live Demo: <b>${x.tests.liveDemo.done?esc(x.tests.liveDemo.summary||'?')+' aprovadas':'em andamento'}</b> <small>${esc(x.tests.liveDemo.id)}</small>`:'Live Demo: sem registro'].map(t=>`<div class="v">${t}</div>`).join('');
+ $('#app').innerHTML=`
+ <div class="top"><div class="brand">DOM MONITOR 3.0<small>somente leitura · dados reais desta máquina</small></div><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
+ <section class="card hero s-${st.key}"><div class="dot ${x.proven?'live':''}"></div><div><div class="state">${st.label}</div><div class="why">${esc(st.why)}</div>
+  <div class="meta">Última atividade ${ago(x.pulse.ago!=null?Date.now()-x.pulse.ago*1000:null)} · ${x.goal?`em produção há ${dur(x.goal.since)}`:'produção sem /goal registrado'}${x.running.length?` · rodando agora: ${x.running.map(r=>esc(r.kind)).join(', ')}`:''}</div></div></section>
+ ${x.owner.length?`<section class="card alert"><h2>⚠ Precisa de você (${x.owner.length})</h2><ul>${x.owner.map(o=>`<li>${esc(o.ask)}<span class="id">${esc(o.id)}</span></li>`).join('')}</ul><div class="sub">O resto continua andando sem você.</div></section>`:`<section class="card ok">✓ Nada depende de você agora.</section>`}
+ <section class="card"><div class="prow"><div><h3>PROGRESSO DO BETA</h3><span class="big">${pct}%</span> <span class="sub">${x.progress.done} de ${x.progress.total} tarefas</span></div><div class="sub">${esc(x.progress.basis)}</div></div><div class="bar"><i style="width:${pct}%"></i></div></section>
+ <section class="grid3">
+  <div class="card"><h3>FAZENDO AGORA</h3><div class="v">${x.task?esc(x.task):'<span class="sub">nenhuma tarefa declarada</span>'}<small>${x.taskState?'estado declarado: '+esc(x.taskState):''}</small></div></div>
+  <div class="card"><h3>PRÓXIMA</h3><div class="v">${x.next?esc(x.next):'<span class="sub">não declarada</span>'}</div></div>
+  <div class="card"><h3>ÚLTIMA ENTREGA</h3><div class="v">${x.delivery?esc(x.delivery.subject):'—'}<small>${x.delivery?`${esc(x.delivery.hash)} · ${hm(x.delivery.at)} · ${x.delivery.pushed?'enviado ao GitHub':x.delivery.pushed===false?'ainda não enviado':''}`:''}</small></div></div>
+ </section>
+ <section><h3 style="margin-left:6px">AGENTES</h3><div class="grid4">${agents}</div>${x.reviewsPending?`<div class="sub" style="margin:8px 6px">${x.reviewsPending} revisão(ões) aguardando leitura do Claude</div>`:''}</section>
+ <section class="grid4">
+  <div class="card">${ring(m.cpu,cpuC,'Processador',`uso total da máquina`,m.cpu==null?'?':m.cpu+'%')}</div>
+  <div class="card">${ring(used,ramC,'Memória',`${m.freeGB.toFixed(1)} GB livres de ${m.totalGB.toFixed(1)} GB · piso ${m.floorGB} GB`,Math.round(used)+'%')}</div>
+  <div class="card">${ring(vmRun?100:0,vmRun?'var(--teal)':'#2a3f37','VM de laboratório',`DOM-HOMOLOG: ${esc(vmLabel)}${m.vm.memGB?` · ${m.vm.memGB.toFixed(0)} GB reservados`:''}`,vmRun?'ON':'OFF')}</div>
+  <div class="card">${ring(Math.min(100,100*m.headroomGB/Math.max(1,m.totalGB-m.floorGB-m.marginGB)),m.headroomGB>=2?'var(--green)':m.headroomGB>0?'var(--yellow)':'var(--red)','Folga para tarefas pesadas',`livre − piso ${m.floorGB} GB − margem ${m.marginGB} GB${m.vmCountedInUsed?' (VM já contada no uso)':''}`,m.headroomGB.toFixed(1)+' GB')}</div>
+ </section>
+ <section class="card"><h3>TESTES</h3>${tests}</section>
+ <section class="card"><details ${openLog?'open':''} id="det"><summary>Detalhes técnicos: registro de eventos, bloqueios técnicos (${x.blocked.length}) e arquivos alterados</summary>
+  ${x.blocked.length?`<h3 style="margin-top:16px">BLOQUEIOS TÉCNICOS (não dependem de você)</h3>${x.blocked.map(b=>`<div class="v" style="font-size:16px;margin:6px 0">${esc(b.id)} <small>motivo: ${esc(b.why)}</small></div>`).join('')}`:''}
+  <h3 style="margin-top:16px">EVENTOS</h3><div class="log">${x.log.map(e=>`<div><span>${hm(e.at)}</span> <b class="lv-${esc(e.level)}">${esc(e.level)}</b> ${esc(e.msg)}</div>`).join('')||'<div>nenhum evento</div>'}</div>
+  <h3 style="margin-top:16px">ARQUIVOS ALTERADOS</h3><div class="log">${x.edits.map(e=>`<div>${esc(e.f)} <span>${ago(e.at)}</span></div>`).join('')}</div></details></section>
+ <div class="foot">Atualiza a cada 3 s. Fechar esta janela não interrompe nenhum trabalho. Nada aqui é simulado: sem dado, o painel diz que não há.</div>`;
+ $('#det').addEventListener('toggle',e=>{openLog=e.target.open});
+}
+async function tick(){try{render(await (await fetch('/api/state',{cache:'no-store'})).json())}catch(e){$('#app').innerHTML='<div class="card err">Painel sem conexão com o servidor local (node tools/dom-panel.mjs). Nova tentativa em 3 s.</div>'}}
+tick();setInterval(tick,3000);
+</script></body></html>

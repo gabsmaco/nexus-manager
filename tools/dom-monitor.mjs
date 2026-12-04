@@ -11,7 +11,8 @@ import {execFile} from 'node:child_process';
 import os from 'node:os';
 import {clean} from './dev-status.mjs';
 
-const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),C=join(ROOT,'.cache');
+// DOM_DATA_ROOT: read the data of another checkout (e.g. the panel run from a worktree shows the main folder's work)
+const ROOT=process.env.DOM_DATA_ROOT||join(dirname(fileURLToPath(import.meta.url)),'..'),C=join(ROOT,'.cache');
 const read=(f,d=null)=>{try{return JSON.parse(readFileSync(f,'utf8').replace(/^﻿/,''))}catch{return d}};
 const age=(iso,now)=>{const t=Date.parse(iso||'');return Number.isFinite(t)?Math.max(0,(now-t)/1000):null};
 export const fmtAge=s=>s==null?'desconhecido':s<60?Math.round(s)+' s':s<3600?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h';
@@ -47,25 +48,25 @@ export function pulse({now=Date.now(),session=null,edits=[],hb=null,progress=[],
  return {level:'stopped',color:'red',title:'PARADO',line:last?'último sinal: '+last.what:'nenhum sinal registrado',ago,last};
 }
 // newest Claude session file for this project: modification time only (statSync), never its content
-function sessionMtime(){const d=join(os.homedir(),'.claude','projects','C--Users-alice-nexus-manager');if(!existsSync(d))return null;let t=null;
+export function sessionMtime(){const d=join(os.homedir(),'.claude','projects','C--Users-alice-nexus-manager');if(!existsSync(d))return null;let t=null;
  for(const f of readdirSync(d)){if(!f.endsWith('.jsonl'))continue;try{const m=statSync(join(d,f)).mtimeMs;if(t==null||m>t)t=m}catch{}}return t}
 // project files edited recently (top-level and main folders; bounded scan, names only)
 let edits=[],editsAt=0;
-function scanEdits(){const out=[];for(const dir of ['','tools','tests','docs/dev','live-demo','.github/workflows']){const p=join(ROOT,dir);if(!existsSync(p))continue;
+export function scanEdits(){const out=[];for(const dir of ['','tools','tests','docs/dev','live-demo','.github/workflows']){const p=join(ROOT,dir);if(!existsSync(p))continue;
  for(const f of readdirSync(p)){if(!/\.(m?js|css|html|md|json|ya?ml|py)$/.test(f))continue;try{const s=statSync(join(p,f));if(s.isFile())out.push({f:(dir?dir+'/':'')+f,t:s.mtimeMs})}catch{}}}
  edits=out.sort((a,b)=>b.t-a.t).slice(0,3);editsAt=Date.now()}
 // own processes only, identified by command line; no other program is listed
-export const KINDS=[[/tools[\\/]lp-media(-apply)?\.mjs/,'coleta'],[/tools[\\/]regress\.mjs/,'regressao'],[/tests[\\/][^ ]+\.test\.mjs/,'teste'],[/live-demo[\\/]run\.mjs/,'live-demo'],[/tools[\\/]teaser\.mjs/,'teaser'],[/build\.mjs/,'build'],[/tools[\\/]dom-monitor\.mjs/,'monitor'],[/tools[\\/]lab-vm\.mjs/,'lab-vm']];
+export const KINDS=[[/tools[\\/]lp-media(-apply)?\.mjs/,'coleta'],[/tools[\\/]regress\.mjs/,'regressao'],[/tests[\\/][^ ]+\.test\.mjs/,'teste'],[/live-demo[\\/]run\.mjs/,'live-demo'],[/tools[\\/]teaser\.mjs/,'teaser'],[/build\.mjs/,'build'],[/tools[\\/]dom-monitor\.mjs/,'monitor'],[/tools[\\/]dom-panel\.mjs/,'monitor'],[/tools[\\/]lab-vm\.mjs/,'lab-vm'],[/tools[\\/]private-demo\.mjs/,'promoção da demo'],[/tools[\\/]trailer\.mjs/,'trailer'],[/tools[\\/]rooms-capacity\.mjs/,'medição de capacidade']];
 export const kindOf=cmd=>{for(const [re,k] of KINDS)if(re.test(cmd||''))return k;return null};
 let procs=[],procAt=0,cpuPrev=os.cpus();
-function scanProcs(){
+export function scanProcs(){
  const ps="Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { $_.ProcessId.ToString() + '|' + $_.CreationDate.ToString('o') + '|' + $_.CommandLine }";
  execFile('powershell',['-NoProfile','-NonInteractive','-Command',ps],{timeout:8000,windowsHide:true},(e,out)=>{if(e)return;
   procs=String(out).split(/\r?\n/).filter(Boolean).map(l=>{const [pid,at,...cmd]=l.split('|');const c=cmd.join('|');return {pid:+pid,at,kind:kindOf(c)}}).filter(p=>p.kind&&p.pid!==process.pid);procAt=Date.now()});
 }
 function cpuPct(){const now=os.cpus();let idle=0,tot=0;now.forEach((c,i)=>{const p=cpuPrev[i]?.times||c.times;for(const k in c.times){const d=c.times[k]-p[k];tot+=d;if(k==='idle')idle+=d}});cpuPrev=now;return tot?Math.round(100*(1-idle/tot)):null}
 let git={},gitAt=0;
-function scanGit(){execFile('git',['log','-1','--format=%h|%cI|%s'],{cwd:ROOT,timeout:5000,windowsHide:true},(e,out)=>{if(e)return;const [h,at,...s]=String(out).trim().split('|');
+export function scanGit(){execFile('git',['log','-1','--format=%h|%cI|%s'],{cwd:ROOT,timeout:5000,windowsHide:true},(e,out)=>{if(e)return;const [h,at,...s]=String(out).trim().split('|');
  let pushed=null;try{const br=readFileSync(join(ROOT,'.git','HEAD'),'utf8').trim().replace('ref: refs/heads/','');const r=join(ROOT,'.git','refs','remotes','origin',br);
   const remote=existsSync(r)?readFileSync(r,'utf8').trim():(readFileSync(join(ROOT,'.git','packed-refs'),'utf8').split('\n').find(l=>l.endsWith('refs/remotes/origin/'+br))||'').split(' ')[0];pushed=!!remote&&remote.startsWith(h);git.branch=br}catch{}
  git={...git,hash:h,at,subject:clean(s.join('|'),90),pushed};gitAt=Date.now()})}

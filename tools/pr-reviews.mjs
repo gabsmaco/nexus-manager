@@ -34,6 +34,9 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   {// local summary for the DOM MONITOR: counts and the title line only, never bodies, tokens or user data
    const title=c=>String(c.body||'').split('\n')[0].replace(/^\s*##\s*(CHATGPT|GEMINI|MUSE)-REVIEW\s*[—-]?\s*/,'').slice(0,120);
    const sum={at:new Date().toISOString(),total:all.filter(isReview).length,pending:p.length,pendingIds:p.map(c=>c.id),last:all.filter(isReview).slice(-6).map(c=>({id:c.id,at:c.created_at,agent:agentOf(c),title:title(c)}))};
+   // latest comment per agent (DOM MONITOR 3.0 cards): only the date and title line; Claude's own posts start with ## CLAUDE-REVIEW
+   const byAgent={};for(const c of all){const ag=/^\s*##\s*CLAUDE-REVIEW/.test(String(c.body||''))?'CLAUDE':isReview(c)?agentOf(c):null;if(ag)byAgent[ag]={id:c.id,at:c.created_at,title:(String(c.body||'').replace(/^\s*##\s*[A-Z]+-REVIEW\s*[—-]?\s*/,'').split('\n').map(l=>l.replace(/^[#*\s>-]+/,'').trim()).find(l=>l&&!/^(autor|canal|proced[eê]ncia|vers[aã]o)\b/i.test(l))||'').slice(0,120)}}
+   sum.byAgent=byAgent;
    mkdirSync(ROOT+'.cache',{recursive:true});writeFileSync(ROOT+'.cache/reviews-summary.json.tmp',JSON.stringify(sum));renameSync(ROOT+'.cache/reviews-summary.json.tmp',ROOT+'.cache/reviews-summary.json')}
   for(const c of p)console.log(`\n===== ${c.id} ${c.created_at} ${agentOf(c)} (autor declarado)\n${c.body}`);
  }catch(e){console.error('falha na leitura (cursor inalterado):',String(e.message).slice(0,60));process.exit(1)}

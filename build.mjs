@@ -45,5 +45,9 @@ if (portraitPack) {
   if (seen.size !== 1281 || offset + 4 > portraitPack.length || portraitPack.readUInt32LE(offset) !== 0x02014b50) throw new Error('Pacote de retratos incompleto');
   console.log('NEXUS: '+seen.size+' retratos V12 verificados e hospedados automaticamente.');
 }
-await writeFile("dist/media-hosted.js","window.NEXUS_HOSTED_MEDIA="+JSON.stringify(media)+";\n");
+// --pi-neutro (BETA-2012 consensus, task pi-neutro): no third-party portraits, crests or champion art in the build; the
+// UI falls back to its own monograms. Mitigation for the PI gate, not its approval. The default build is unchanged.
+const PI_NEUTRAL=process.argv.includes("--pi-neutro")||process.env.NEXUS_PI_NEUTRO==="1";
+if(PI_NEUTRAL){await rm("dist/photos",{recursive:true,force:true});await rm("dist/logos",{recursive:true,force:true});media.length=0;console.log("NEXUS: build neutra a PI: sem retratos, escudos nem arte de campeão de terceiros.")}
+await writeFile("dist/media-hosted.js","window.NEXUS_HOSTED_MEDIA="+JSON.stringify(media)+";"+(PI_NEUTRAL?"window.NEXUS_PI_NEUTRAL=true;":"")+"\n");
 console.log("NEXUS: "+media.length+" imagens autorizadas incluídas.");

@@ -61,14 +61,14 @@
   const mine=side===i.side,picks=i.picks[side],next=!i.done&&i.turn===side&&i.type==='pick';
   if(mine){const lineup=Object.fromEntries(E.lineup(s));
    return R.map(r=>{const p=picks.find(x=>x.role===r),pl=lineup[r],active=next&&roleSel===r&&!p;
-    return `<div class="bd-slot ${side} ${p?'locked':''} ${active?'active':''}" style="${p?`--splash:url('${h(splash(p.key))}')`:''}">${photo(pl)}<div class="bd-sinfo"><small>${ROLE_NAMES[r]}</small><b>${h(pl?.name||'Vaga')}</b><em>${p?h(champ(p.key)?.name):active?'Escolhendo…':''}</em></div></div>`}).join('');}
+    return `<div class="bd-slot ${side} ${p?'locked':''} ${active?'active':''}" style="${p&&splash(p.key)?`--splash:url('${h(splash(p.key))}')`:''}">${photo(pl)}<div class="bd-sinfo"><small>${ROLE_NAMES[r]}</small><b>${h(pl?.name||'Vaga')}</b><em>${p?h(champ(p.key)?.name):active?'Escolhendo…':''}</em></div></div>`}).join('');}
   const enemy=E.draftTools?.enemyPlayers?.(s)||{};
   // Opponent starters are public information: photos and names are shown from the start. Which champion
   // each of them will play stays hidden until the draft ends (pick slots below).
   const known=R.map(r=>enemy[r]).filter(Boolean).map(pl=>P[pl.id]?{...pl,photo:P[pl.id].photo}:pl);
   const strip=known.length&&!i.done?`<div class="bd-roster" aria-label="Titulares adversários">${known.map(pl=>`<span title="${h(pl.name)}">${photo(pl)}<b>${h(pl.name)}</b></span>`).join('')}</div>`:'';
   return strip+[0,1,2,3,4].map(n=>{const p=picks[n],pl=p&&i.done?enemy[p.role]:null,ph=pl&&P[pl.id]?{...pl,photo:P[pl.id].photo}:pl,active=next&&picks.length===n;
-   return `<div class="bd-slot ${side} ${p?'locked':''} ${active?'active':''}" style="${p?`--splash:url('${h(splash(p.key))}')`:''}">${i.done&&ph?photo(ph):`<span class="bd-photo bd-nophoto">${n+1}</span>`}<div class="bd-sinfo"><small>${p&&i.done?ROLE_NAMES[p.role]:'Pick '+(n+1)}</small><b>${h(i.done&&pl?pl.name:p?'Posição oculta':active?'Escolhendo…':'—')}</b><em>${p?h(champ(p.key)?.name):''}</em></div></div>`}).join('');
+   return `<div class="bd-slot ${side} ${p?'locked':''} ${active?'active':''}" style="${p&&splash(p.key)?`--splash:url('${h(splash(p.key))}')`:''}">${i.done&&ph?photo(ph):`<span class="bd-photo bd-nophoto">${n+1}</span>`}<div class="bd-sinfo"><small>${p&&i.done?ROLE_NAMES[p.role]:'Pick '+(n+1)}</small><b>${h(i.done&&pl?pl.name:p?'Posição oculta':active?'Escolhendo…':'—')}</b><em>${p?h(champ(p.key)?.name):''}</em></div></div>`}).join('');
  }
  function bans(i,side){return `<div class="bd-banrow ${side}">${[0,1,2,3,4].map(n=>{const k=i.bans[side][n];return `<span class="bd-ban ${k?'on':''}">${k?por(k):''}</span>`}).join('')}</div>`}
  function analysisHtml(key){

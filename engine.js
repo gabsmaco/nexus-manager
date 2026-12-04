@@ -385,7 +385,7 @@ function match(s,x,rng){
  return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:7,reference:E.referenceSummary(),snapshots,structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x})),feed}};
 }
   E.simulate=function(s,card=false,rng=Math.random){
-    if(card)return oldSim(s,true,rng);
+    if(card)return cardBattle(s,rng);
     const x=context(s),picks=R.map(r=>x.blue[r]),excluded=blocked(s);
     if(R.some(r=>!x.own[r]))return {error:"Complete as cinco posições antes de jogar."};
     if(picks.some(k=>!k)||new Set(picks).size!==5||R.some(r=>!C.get(x.blue[r])?.roles.includes(r)||excluded.has(x.blue[r])))return {error:"Draft inválido: confira posições, bans e Fearless."};
@@ -398,6 +398,18 @@ function match(s,x,rng){
     if((s.wins+s.losses)%3===0)s.used=[];
     s.draft={};s.bans=[];E.train(s);s.history.unshift(result);return result;
   };
+  // Card battle against the AI on the shared engine (veredito 7396740069): the squad's cards (rating as overall) vs an
+  // AI squad of real players drawn by rng, with the same difficulty range as before (72-87). Same rewards and counters.
+  function cardBattle(s,rng){
+    const own=Object.fromEntries(R.map(r=>{const c=(s.cards||[]).find(x=>x.uid===s.squad?.[r]);const p=c&&D.players.find(x=>x.id===c.id)||null;return [r,c&&p?{...p,role:r,overall:c.rating}:null]}));
+    if(R.some(r=>!own[r]))return {error:"Complete as cinco posições antes de jogar."};
+    const used=new Set(R.map(r=>own[r].id));
+    const ai=Object.fromEntries(R.map(r=>{const pool=D.players.filter(p=>p.role===r&&!used.has(p.id));const p=pool[Math.floor(rng()*pool.length)];return [r,{...p,role:r,overall:72+Math.floor(rng()*16)}]}));
+    const game=E.squadMatch({blue:own,red:ai,blueTactic:s.tactic||"balanced"},rng);if(game.error)return game;
+    const result={day:s.day,opponent:"Nexus Rivals (IA)",win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,events:game.events,report:game.report,chem:E.chem(Object.values(own)),prob:null,card:true,engine:"shared"};
+    s.cardWins=(s.cardWins||0)+ +game.win;s.cardLosses=(s.cardLosses||0)+ +!game.win;s.coins=(s.coins||0)+(game.win?350:120);
+    s.history.unshift(result);return result;
+  }
   // Shared engine for the card mode and, later, the authoritative server: two squads {role: player}, the same draft
   // planner and the same match() as the career. Pure (no save touched) and deterministic for a given rng.
   E.squadMatch=function({blue,red,blueTactic="balanced",redTactic="balanced"}={},rng){

@@ -24,10 +24,11 @@
  const FULL=3,MAX=300,KEEP=["blue","red","mvp","mvpGrade","grades","tactic","model","capped","enemyDraft"];
  E.compactHistory=function(s){
   if(!Array.isArray(s.history))return s;
-  let full=0;
+  let full=0,fullCard=0;// card battles (shared engine) carry full reports too: only the latest one stays full
   for(const r of s.history){
-   if(!r||typeof r!=="object"||!r.report||r.card)continue;
-   if(full<FULL&&!r.report.compact){full++;continue}
+   if(!r||typeof r!=="object"||!r.report)continue;
+   if(r.card){if(fullCard<1&&!r.report.compact){fullCard++;continue}}
+   else if(full<FULL&&!r.report.compact){full++;continue}
    if(r.report.compact)continue;
    const slim={compact:true};for(const k of KEEP)if(k in r.report)slim[k]=r.report[k];
    for(const side of ["blue","red"])if(slim[side])slim[side]={kills:slim[side].kills,gold:slim[side].gold,towers:slim[side].towers,dragons:slim[side].dragons,barons:slim[side].barons};

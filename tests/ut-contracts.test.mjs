@@ -73,3 +73,23 @@ console.log('ut contratos: salas públicas, saída e expiração ok');
 assert.match(E.squadMatch({blue:{},red:{}},K.rng(1)).error,/cinco/);
 assert.match(E.squadMatch({blue:K.toPlayers(sA,P),red:K.toPlayers(sB,P)}).error,/rng/,'no rng, no match (no Math.random)');
 console.log('ut contratos: guardas do motor comum ok');
+
+// Card battle vs AI now runs on the shared engine: real report (Arena replay), same rewards, deterministic per rng
+{
+ const mk=()=>{const s=E.initial(D.teams[0].id);s.cards=j(cardsA);s.squad=squadOf(cardsA);s.coins=0;s.cardWins=0;s.cardLosses=0;return s};
+ const s1=mk(),s2=mk(),r1=E.simulate(s1,true,K.rng(7)),r2=E.simulate(s2,true,K.rng(7));
+ assert.ok(!r1.error,r1.error);assert.equal(r1.engine,'shared');assert.equal(r1.card,true);
+ assert.ok(r1.report?.snapshots?.length>0,'card match has a replay');
+ assert.deepEqual(j(r1),j(r2),'same rng, same card battle');
+ assert.equal(s1.coins,r1.win?350:120);assert.equal(s1.cardWins+s1.cardLosses,1);assert.equal(s1.history[0].card,true);
+ const s3=mk();s3.squad.mid=null;assert.match(E.simulate(s3,true,K.rng(1)).error,/cinco/);
+ console.log('ut contratos: batalha contra IA no motor comum ok');
+}
+// save size: card battles keep only the latest full report; career matches keep their own 3
+{
+ const s=E.initial(D.teams[0].id);s.cards=j(cardsA);s.squad=squadOf(cardsA);
+ for(let i=0;i<4;i++)assert.ok(!E.simulate(s,true,K.rng(100+i)).error);
+ const cardReports=s.history.filter(x=>x.card&&x.report);assert.equal(cardReports.length,4);
+ assert.equal(cardReports.filter(x=>!x.report.compact).length,1,'one full card report');assert.ok(!cardReports[0].report.compact,'latest stays full');
+ console.log('ut contratos: histórico de cartas compactado ok');
+}

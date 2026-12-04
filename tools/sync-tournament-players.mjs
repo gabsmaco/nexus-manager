@@ -17,10 +17,20 @@ export function validRequest(q){
  const bad=q.pages.find(p=>typeof p!=='string'||!PAGE.test(p)||p.includes('//')||p.includes('%'));return bad===undefined?'':'página inválida: '+bad;
 }
 // rows: TournamentPlayers {Team, Player, Role, OverviewPage} -> {team:[{player, role}]}, unique per team, sorted
+// The remote answer is untrusted data (CHATGPT-REVIEW 7399788826): only plain strings of bounded length, no control or
+// markup characters, the exact requested page, bounded row and team counts. Anything else is dropped or refuses the page.
+export const MAX_ROWS=600,MAX_TEAMS=40,MAX_PER_TEAM=20;
+const NAME=/^[^\u0000-\u001f\u007f<>{}[\]\\`"]{1,80}$/u;
+export const safeName=v=>typeof v==='string'&&NAME.test(v.trim());
 export function toPage(page,rows,day){
+ if(!Array.isArray(rows))throw new Error('resposta não é lista; nada foi gravado.');
+ if(rows.length>MAX_ROWS)throw new Error('resposta grande demais ('+rows.length+' linhas); nada foi gravado.');
  const by={};
- for(const r of rows||[]){const t=String(r?.Team||'').trim(),p=String(r?.Player||'').trim(),o=String(r?.OverviewPage||'').trim();
-  if(!t||!p||o!==page)continue;const list=by[t]??=new Map();if(!list.has(p))list.set(p,{player:p,role:mapRole(r.Role)})}
+ for(const r of rows){if(!r||typeof r!=='object')continue;
+  if(typeof r.Team!=='string'||typeof r.Player!=='string'||typeof r.OverviewPage!=='string')continue;
+  const t=r.Team.trim(),p=r.Player.trim(),o=r.OverviewPage.trim();
+  if(o!==page||!safeName(t)||!safeName(p))continue;const list=by[t]??=new Map();if(!list.has(p))list.set(p,{player:p,role:mapRole(r.Role)})}
+ if(Object.keys(by).length>MAX_TEAMS||Object.values(by).some(m=>m.size>MAX_PER_TEAM))throw new Error('equipes ou inscritos acima do limite; nada foi gravado.');
  const teams={};for(const t of Object.keys(by).sort((a,b)=>a.localeCompare(b)))teams[t]=[...by[t].values()].sort((a,b)=>a.player.localeCompare(b.player));
  return {teams,collected:day,url:pageUrl(page)};
 }
@@ -60,7 +70,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const req=JSON.parse(readFileSync(new URL('../tournament-players-request.json',import.meta.url),'utf8')),err=validRequest(req);if(err){console.error(err);process.exit(2)}
  const file=new URL('../tournament-players-data.js',import.meta.url),day=new Date().toISOString().slice(0,10);
  let data=existsSync(file)?fromScript(readFileSync(file,'utf8')):emptyData();
- for(const page of req.pages){const e=toPage(page,await cargo(page),day);data=merge(data,page,e,day);console.log(page,'→',Object.keys(e.teams).length,'equipe(s),',Object.values(e.teams).reduce((n,l)=>n+l.length,0),'jogador(es)')}
+ for(const page of req.pages){const e=toPage(page,await cargo(page),day);if(!Object.keys(e.teams).length&&data.pages[page]){console.log(page,'→ resposta vazia; snapshot anterior preservado');data.attempted[page]={day,teams:0,kept:data.pages[page].collected};continue}data=merge(data,page,e,day);console.log(page,'→',Object.keys(e.teams).length,'equipe(s),',Object.values(e.teams).reduce((n,l)=>n+l.length,0),'jogador(es)')}
  const problems=validate(data);if(problems.length){console.error(problems.join('\n'));process.exit(1)}
  if(process.argv.includes('--write')){const tmp=new URL('../tournament-players-data.js.tmp',import.meta.url);writeFileSync(tmp,toScript(data));renameSync(tmp,file);console.log('tournament-players-data.js gravado')}
 }

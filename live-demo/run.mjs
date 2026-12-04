@@ -431,6 +431,14 @@ async function ultimateTeam(){
   }
   return paidOk;
  });
+ await feature('Janela da pré-temporada da IA: Academy documentada, livre com saída documentada, uma vez por temporada (cópia do save)',async()=>{
+  // runs on a deep copy: the demo save is never changed. Opens a vacancy at an AI club, then checks the window fills it.
+  const r=await page.evaluate(()=>{if(!E.aiWindow)return {err:'E.aiWindow ausente'};const c=JSON.parse(JSON.stringify(s));c.season.number=Math.max(2,(c.season.number||1)+1);
+   const club=c.season.teams.find(id=>id!==c.team);for(const p of E.D.players)if(p.role==='sup'&&E.clubOf(c,p.id)===club)c.career.ownership[p.id]=null;
+   const m=E.aiWindow(c),again=E.aiWindow(c);const ok=m.some(x=>x.to===club&&x.role==='sup')&&again.length===0&&/SIMULADO/.test(c.log[0])&&m.every(x=>E.clubOf(c,x.id)===x.to&&!c.roster.includes(x.id));
+   return {ok,n:m.length,src:m.map(x=>x.source),untouched:!s.career.aiWindow||s.career.aiWindow.lastSeason<c.season.number}});
+  console.log('  janela IA: '+JSON.stringify(r));return !!(r.ok&&r.untouched);
+ });
  await feature('Salas: lobby, sala privada, convite, Pronto travado e amistoso (teste local)',async()=>{
   // explicit LOCAL TEST transport (both sides in this browser); the screen must say it is not multiplayer
   await page.evaluate(()=>{window.NEXUS_SALAS_LOCAL=true});

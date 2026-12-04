@@ -79,6 +79,7 @@ jobs:
           node tests/visual-audit.test.mjs
           node tests/vacancy.test.mjs
           node tests/ut-cup.test.mjs
+          node tests/dom-monitor.test.mjs
           node tools/audit-catalog.mjs
           node --check tools/sync-staff.mjs
           node --check tools/sync-rosters.mjs

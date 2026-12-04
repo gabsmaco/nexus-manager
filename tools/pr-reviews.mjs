@@ -31,6 +31,10 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   if(a[0]==='--ack'){const ids=a.slice(1).map(Number);mkdirSync(ROOT+'.cache',{recursive:true});writeFileSync(CUR+'.tmp',JSON.stringify(ack(load(),ids)));renameSync(CUR+'.tmp',CUR);console.log('processadas:',ids.join(', '));process.exit(0)}
   const all=await fetchAll('https://api.github.com/repos/gabsmaco/nexus-manager/issues/1/comments?per_page=100',H),p=pending(all,load());
   console.log(`comentários: ${all.length}; revisões: ${all.filter(isReview).length}; pendentes: ${p.length}; última revisão: ${all.filter(isReview).at(-1)?.id??'-'}`);
+  {// local summary for the DOM MONITOR: counts and the title line only, never bodies, tokens or user data
+   const title=c=>String(c.body||'').split('\n')[0].replace(/^\s*##\s*(CHATGPT|GEMINI|MUSE)-REVIEW\s*[—-]?\s*/,'').slice(0,120);
+   const sum={at:new Date().toISOString(),total:all.filter(isReview).length,pending:p.length,pendingIds:p.map(c=>c.id),last:all.filter(isReview).slice(-6).map(c=>({id:c.id,at:c.created_at,agent:agentOf(c),title:title(c)}))};
+   mkdirSync(ROOT+'.cache',{recursive:true});writeFileSync(ROOT+'.cache/reviews-summary.json.tmp',JSON.stringify(sum));renameSync(ROOT+'.cache/reviews-summary.json.tmp',ROOT+'.cache/reviews-summary.json')}
   for(const c of p)console.log(`\n===== ${c.id} ${c.created_at} ${agentOf(c)} (autor declarado)\n${c.body}`);
  }catch(e){console.error('falha na leitura (cursor inalterado):',String(e.message).slice(0,60));process.exit(1)}
 }

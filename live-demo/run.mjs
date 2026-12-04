@@ -187,9 +187,13 @@ let curFeature=null;
 // Between steps: if available RAM drops below the floor, pause and resume (up to 10 checks, 30 s apart); never kills.
 const memGuard=await import('../tools/mem-guard.mjs');
 async function memPause(){if(process.env.NEXUS_IGNORE_MEM||memGuard.memStatus().ok)return;const r=await memGuard.waitForMargin({readPaging:()=>null,log:(s,i)=>console.log(`  memória ${s.free} GB abaixo do piso ${s.min} GB; pausa (tentativa ${i})`)});if(!r.ok){console.error('Memória insuficiente durante a Live Demo; parada sem encerrar outros processos.');process.exit(3)}console.log('  memória recuperada; retomando')}
+// DOM MONITOR telemetry (local file only; the total is unknown in advance, the monitor estimates it from the last report)
+const DS=await import('../tools/dev-status.mjs').catch(()=>null);const LDP={n:0,ok:0,fail:0};
 async function feature(name,fn){
  await memPause();await gate();if(reloadPending&&!inFeature)await applyReload();
- inFeature=true;try{return await runFeature(name,fn)}finally{inFeature=false}
+ DS?.progress('live-demo',{phase:'executando',done:LDP.n,total:null,detail:name+' · '+LDP.ok+' ok, '+LDP.fail+' falhas'});
+ inFeature=true;let r;try{r=await runFeature(name,fn);return r}finally{inFeature=false;LDP.n++;if(r===false)LDP.fail++;else LDP.ok++;
+  DS?.progress('live-demo',{phase:'executando',done:LDP.n,total:null,detail:LDP.ok+' ok, '+LDP.fail+' falhas · último: '+name})}
 }
 let inFeature=false;
 async function runFeature(name,fn){
@@ -455,7 +459,9 @@ async function ultimateTeam(){
   const hist0=await page.evaluate(()=>JSON.stringify(s.history||[]));
   await click('[data-a="rmreplay"]');await page.waitForSelector('.da-mode.ext',{timeout:5000});
   await page.waitForFunction(()=>window.__domArena&&window.__domArena.duration>0,null,{timeout:5000});await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});
-  await page.waitForFunction(()=>window.__domArena?.done,null,{timeout:5000}).catch(()=>{});
+  // 7407421093: no masked timeout; if the replay never reaches its end the step fails with the arena state
+  const reached=await page.waitForFunction(()=>window.__domArena?.done,null,{timeout:5000}).then(()=>true,()=>false);
+  if(!reached){console.log("  replay amistoso: não chegou ao fim em 5 s "+JSON.stringify(await page.evaluate(()=>window.__domArena)));await click('[data-a="daextclose"]').catch(e=>console.log("  replay amistoso: fechar falhou "+e.message));return false}
   const rp=await page.evaluate(()=>({st:{...window.__domArena},hist:JSON.stringify(s.history||[])}));
   const sameKills=rp.st.totalKills===r.res.kills[0]+r.res.kills[1]&&rp.st.shownKills===rp.st.totalKills;
   await click('[data-a="daextclose"]');
@@ -953,6 +959,7 @@ try{
 }finally{
  await saveReport();
  const f=report.summary;exit=f.failing>0||f.errors>0?1:0;
+  DS?.progress("live-demo",{phase:f.passing===f.features?"concluída":"com falhas",done:f.features,total:f.features,detail:f.passing+"/"+f.features+" aprovadas, "+f.errors+" erros de página"});DS?.event(f.passing===f.features?"ok":"erro","Live Demo "+f.passing+"/"+f.features+" aprovadas");
  console.log(`Resumo: ${f.passing}/${f.features} funcionalidades aprovadas, ${f.errors} erros de página. ${join(out,'report.md')}`);
  if(VP){const seen=new Map();for(const o of report.overflow)if(!seen.has(o.name))seen.set(o.name,o);console.log(`Overflow horizontal em ${VP.w}x${VP.h}${VP.z!==1?'@'+VP.z:''}: ${seen.size} passo(s)`);for(const o of seen.values())console.log(`  ${o.name}: +${o.doc}px ${o.offenders.map(x=>x.sel+' +'+x.over).join(', ')}`)}
  if(MAX_CYCLES!==Infinity){await browser.close().catch(()=>{});server.close();process.exit(CI?exit:0)}

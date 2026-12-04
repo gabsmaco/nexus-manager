@@ -24,9 +24,11 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const HIST=ROOT+'.cache/regress-history.jsonl',hist=e=>{mkdirSync(ROOT+'.cache',{recursive:true});const old=existsSync(HIST)?readFileSync(HIST,'utf8').split('\n').filter(Boolean).slice(-199):[];writeFileSync(HIST,[...old,JSON.stringify({at:new Date().toISOString(),...e})].join('\n')+'\n')};
  if(process.argv.includes('--cached')&&reusable(cache,key)){hist({cache:'hit',ok:true,ms:0,tests:cache.tests.length});console.log(`regressão: ${cache.tests.length}/${cache.tests.length} (cache de ${cache.at}, código idêntico, chave ${key.slice(0,12)})`);process.exit(0)}
  const tests=files.filter(f=>/^tests\/[^/]+\.test\.mjs$/.test(f)).sort(),results=[];let ok=true;const t0=Date.now();
- for(const t of tests){const s=Date.now(),r=spawnSync(process.execPath,[t],{cwd:ROOT,encoding:'utf8'});const pass=r.status===0;results.push({test:t,pass,ms:Date.now()-s});
+ const DS=await import('./dev-status.mjs').catch(()=>null);// DOM MONITOR telemetry (local file)
+ for(const t of tests){DS?.progress('regressao',{phase:'executando',done:results.length,total:tests.length,detail:t.slice(6)});const s=Date.now(),r=spawnSync(process.execPath,[t],{cwd:ROOT,encoding:'utf8'});const pass=r.status===0;results.push({test:t,pass,ms:Date.now()-s});
   if(!pass){ok=false;console.log('FALHOU',t,'\n'+(r.stderr||r.stdout||'').split('\n').slice(0,12).join('\n'));break}}
  const total=Date.now()-t0;
+ DS?.progress('regressao',{phase:ok?'concluída':'falhou',done:results.filter(r=>r.pass).length,total:tests.length,detail:ok?'todos passaram':'falhou: '+results.at(-1)?.test.slice(6)});DS?.event(ok?'ok':'erro','regressão '+results.filter(r=>r.pass).length+'/'+tests.length);
  console.log(`regressão: ${results.filter(r=>r.pass).length}/${tests.length} em ${(total/1000).toFixed(1)} s; mais lentos: ${[...results].sort((a,b)=>b.ms-a.ms).slice(0,3).map(r=>r.test.slice(6)+' '+(r.ms/1000).toFixed(1)+'s').join(', ')}`);
  hist({cache:'miss',ok,ms:total,tests:tests.length,passed:results.filter(r=>r.pass).length});
  if(ok){mkdirSync(ROOT+'.cache',{recursive:true});writeFileSync(CACHE,JSON.stringify({key,ok,at:new Date().toISOString(),totalMs:total,tests:results},null,1))}

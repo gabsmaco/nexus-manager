@@ -759,7 +759,7 @@
    "note": " | Feito 2026-12-04: NexusArena.openExternal/closeExternal; botão na sala concluída; rótulo amistoso sem efeito na carreira; Live Demo confere abates iguais ao resultado e s.history intacto."
   },
   {
-   "state": "pendente",
+   "state": "feito",
    "risk": "médio",
    "rollback": "reverter o commit",
    "id": "elenco-0-dados",
@@ -767,7 +767,8 @@
    "deps": [],
    "title": "Etapa 0: elencos datados 2026 das ligas Tier 1 a partir de history (Leaguepedia) + coleta incremental dos jogadores ausentes do catálogo (TournamentPlayers, rate limit)",
    "accept": "snapshot datado por liga com fonte e data; relatório de vagas restantes; nada inferido",
-   "note": "veredito 7399543277"
+   "note": "veredito 7399543277",
+   "changedAt": "2026-12-04T11:00:34.268Z"
   },
   {
    "state": "pendente",

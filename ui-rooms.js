@@ -2,16 +2,15 @@
    UX from DOM-REDESIGN-01-GEMINI (7397934619): single lobby screen (create public/private, join by code, public list)
    and the seven room states with an explicit confirmation before the immutable "Pronto" snapshot.
    Honest by construction: real multiplayer needs the authoritative server (not configured yet). Without a transport
-   the screen says so. ?salas=local enables a LOCAL TEST transport (both sides in this browser, labelled as such) used
+   the screen says so. Only the test harness (window.NEXUS_SALAS_LOCAL, set by the Live Demo) enables a LOCAL TEST transport (both sides in this browser, labelled as such) used
    by the Live Demo and playtests. Friendly matches only: no reward, nothing written to the career save. */
 (function(){
  'use strict';
  const K=window.NexusCards,views=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};if(!K||!window.NexusEngine)return;
- const LOCAL=/[?&]salas=local\b/.test(location.search);
  const ME='voce',GUEST='convidado-teste';
  // transport contract (the server will implement the same calls); local test = in-memory rooms of this page
- // resolved on first use; window.NEXUS_SALAS_LOCAL=true is the Live Demo's explicit test switch (same local transport)
- let _t=null;const tp=()=>_t||(_t=window.NexusRoomsTransport||((LOCAL||window.NEXUS_SALAS_LOCAL===true)?{kind:'local',...K.memoryRooms()}:null));
+ // resolved on first use. No URL switch: synthetic opponents exist only in test harnesses (CHATGPT-REVIEW 7398812487)
+ let _t=null;const tp=()=>_t||(_t=window.NexusRoomsTransport||(window.NEXUS_SALAS_LOCAL===true?{kind:'local',...K.memoryRooms()}:null));
  const LABEL={open:'Aberta',full:'Completa',ready:'Pronta',playing:'Jogando',done:'Concluída',cancelled:'Cancelada',expired:'Expirada'};
  const ROLE={top:'Topo',jungle:'Selva',mid:'Meio',adc:'Atirador',sup:'Suporte'};
  const TACT={balanced:'Equilibrada',aggressive:'Agressiva',objectives:'Objetivos',split:'Pressão lateral',scaling:'Escalonamento'};
@@ -38,7 +37,9 @@
    ${test?`<p class="rm-test">${btn('Teste local: convidado entra','rmguestjoin')}</p>`:''}`;
   if(r.state==='full'){const done=!!r.snapshots.host;
    body=`<p>Confirmação em ${mmss(left)}.</p>${done?'<p>Seu elenco está travado. Aguardando o oponente.</p>':(()=>{const e=K.validateSquad(s.squad||{},s.cards||[]);
-    return e.length?`<p class="rm-err">Seu squad não está pronto: ${h(e.join('; '))}. Monte-o em Ultimate Team.</p>${test?`<p class="rm-test">${btn('Teste local: travar com elenco de teste','rmtestsquad')} <small>jogadores reais escolhidos pela sala, não são suas cartas</small></p>`:''}`:`<label>Tática <select id="rmTactic">${Object.entries(TACT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+    // incomplete squad: never filled in (CHATGPT-REVIEW 7398812487); say how many and which positions are missing
+    const own=new Set((s.cards||[]).map(c=>c.uid)),vag=K.ROLES.filter(r=>!(s.squad||{})[r]||!own.has(s.squad[r]));
+    return e.length?`<p class="rm-err"><b>Jogadores insuficientes: ${5-vag.length} de 5.</b>${vag.length?` Posições vagas: ${vag.map(r=>ROLE[r]).join(', ')}.`:''} ${h(e.join('; '))}. Pronto fica bloqueado até o squad ficar válido; monte-o em Ultimate Team com cartas suas.</p>`:`<label>Tática <select id="rmTactic">${Object.entries(TACT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
      ${confirm?`<p class="rm-warn">Após confirmar, o elenco não pode ser alterado sem sair da sala.</p>${btn('Confirmar e travar elenco','rmready','','primary')} ${btn('Voltar','rmnoconfirm')}`:btn('Travar elenco e marcar Pronto','rmconfirm','','primary')}`})()}
     ${test&&!r.snapshots.guest?`<p class="rm-test">${btn('Teste local: convidado marca Pronto','rmguestready')}</p>`:''}`}
   if(r.state==='ready')body=`<p>Elencos travados · seed determinística ${(r.seed>>>0).toString(16).padStart(8,'0')}.</p>${btn('▶ Iniciar partida','rmplay','','primary')}`;
@@ -69,7 +70,6 @@
   else if(a==='rmnoconfirm'){confirm=false}
   else if(a==='rmready'){const snap=K.snapshot(s.squad||{},s.cards||[],document.getElementById('rmTactic')?.value||'balanced');if(snap.error)msg=snap.error;else out(tp().ready(current,ME,snap));confirm=false}
   else if(a==='rmplay'){out(tp().play(current,{E,P:E.P}))}
-  else if(a==='rmtestsquad'&&tp().kind==='local'){const cs=guestCards('host:'+current);out(tp().ready(current,ME,K.snapshot(squadOf(cs),cs,'balanced')))}
   else if(a==='rmguestjoin'&&tp().kind==='local'){out(tp().join(current,GUEST,room()?.code))}
   else if(a==='rmguestready'&&tp().kind==='local'){const cs=guestCards(current);out(tp().ready(current,GUEST,K.snapshot(squadOf(cs),cs,'balanced')))}
   render();

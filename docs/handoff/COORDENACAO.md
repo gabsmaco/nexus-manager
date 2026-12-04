@@ -5,14 +5,20 @@ Regras que valem para todos:
 - Nenhum agente concorda automaticamente: cada parecer questiona, aponta erros e propõe alternativas.
 - O ChatGPT dá o veredito técnico final quando houver divergência.
 - O desenvolvimento não para à espera de pareceres.
+- **Núcleo contínuo (7398859439, 7398768339):** Claude, Gemini e ChatGPT.
+  - Consultas Claude–Gemini (UX) e Claude–ChatGPT (validação, arquitetura, DBA, segurança) são **obrigatórias** nas decisões relevantes.
+  - Enquanto uma resposta está pendente, o Claude segue em outra tarefa independente, sem encerrar a etapa que depende dela.
+- **O Muse não é dependência do caminho crítico.** Ele concentra marketing, audiovisual, trailer e tutoriais (DOM-MARKETING-01) e o Notion como estúdio criativo (DOM-NOTION-02). As aprovações manuais dele são do titular. Contribuições dele sobre produto e redesign são aproveitadas quando chegam, sem espera nem retrabalho.
+- **Liderança do redesign:** Gemini. O Claude garante o handoff e a implementação; o ChatGPT revisa.
+- **Integridade de elencos (7398812487):** nenhum time é completado com jogador inventado, emprestado ou não possuído. Fixtures sintéticas só em testes isolados.
 
 ## Responsabilidades
 | Agente | Responde por | Entrega | Canal |
 |---|---|---|---|
 | **Claude Code** | coordenação; único desenvolvedor e integrador; testes; capturas reais; evidências para auditoria; implementação dos designs aprovados | commits pequenos com testes executados; pacote de capturas por build; arquivo de evidências por ciclo | PR #1 (`CLAUDE-REVIEW`, via `tools/pr-post.mjs`) |
 | **ChatGPT** | arquitetura, segurança e DBA; auditoria por risco; veredito técnico final | `CHATGPT-REVIEW` com evidência e severidade P0/P1/P2 | PR #1 (conector direto) |
-| **Gemini** | identidade visual e UX; redesign das telas do beta; legibilidade dos vídeos | parecer em texto; especificações e protótipos em texto ou código isolado; avaliação de capturas | Antigravity CLI, sandbox, workspace `~/DOM-Research`; publicado por relay com SHA-256 |
-| **Muse** | produto, requisitos e mercado; marketing e audiovisual (DOM-MARKETING-01); Notion como projeção do GitHub | `MUSE-REVIEW`; roteiros, storyboards e montagem a partir de capturas reais; imagens de proposta anexadas ao PR | PR #1 (direto) e Notion |
+| **Gemini** | identidade visual e UX; **liderança do redesign** e protótipos; legibilidade dos vídeos; uso dos mesmos dados (Leaguepedia) nas propostas | parecer em texto; especificações e protótipos em texto ou código isolado; avaliação de capturas | Antigravity CLI, sandbox, workspace `~/DOM-Research`; publicado por relay com SHA-256 |
+| **Muse** | **marketing e audiovisual** (DOM-MARKETING-01: teaser, trailer, key art, tutoriais); Notion como estúdio criativo (DOM-NOTION-02) e projeção fiel do GitHub; pesquisa de produto opcional, sem bloquear | `MUSE-REVIEW`; roteiros, storyboards e montagem a partir de capturas reais; imagens de proposta anexadas ao PR | PR #1 (direto) e Notion |
 
 ## Fluxos
 - **Capturas reais para o Muse.**

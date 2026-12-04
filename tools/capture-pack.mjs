@@ -12,6 +12,8 @@ import {createHash} from 'node:crypto';
 const root=fileURLToPath(new URL('..',import.meta.url));
 export const featureOf=f=>basename(f,'.png').replace(/^\d{4}-/,'').replace(/-FALHA$/,'');
 // first shot of each feature, failures excluded, stable order
+// screen visible in the shot (the step's end state), recorded by the Live Demo; null for older reports
+export const screenOf=(rep,f)=>(rep.steps||[]).find(s=>s.shot&&s.shot.endsWith('/'+f))?.screen||null;
 export function pick(files,max=24){const seen=new Set(),out=[];for(const f of [...files].sort()){if(!/^\d{4}-.*\.png$/.test(f)||/-FALHA\.png$/.test(f))continue;const k=featureOf(f);if(seen.has(k))continue;seen.add(k);out.push(f);if(out.length>=max)break}return out}
 
 async function main(){
@@ -36,7 +38,7 @@ async function main(){
    const scale=Math.min(1,1280/w);await p.setViewportSize({width:Math.round(w*scale),height:Math.round(h*scale)});
    await p.evaluate(s=>{const im=document.images[0];document.body.style.margin='0';im.style.width=(im.naturalWidth*s)+'px';im.style.display='block'},scale);
    const name=String(i+1).padStart(2,'0')+'-'+featureOf(f).slice(0,60)+'.jpg',buf=await p.screenshot({type:'jpeg',quality:80});
-   writeFileSync(join(dest,name),buf);files.push({file:name,module:featureOf(f).replace(/_/g,' '),kind:'tela',bytes:buf.length,sha256:createHash('sha256').update(buf).digest('hex')});
+   writeFileSync(join(dest,name),buf);files.push({file:name,module:featureOf(f).replace(/_/g,' '),screen:screenOf(rep,f),note:'estado final do passo',kind:'tela',bytes:buf.length,sha256:createHash('sha256').update(buf).digest('hex')});
   }
  }finally{await b.close()}
  const vdir=join(dir,'video');

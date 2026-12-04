@@ -20,7 +20,10 @@ assert.equal(missionOf('## MUSE-REVIEW DOM-MARKETING-01 x'),'DOM-MARKETING-01');
 assert.equal(plan(comments,{files:[]})[0].mission,'DOM-REDESIGN-01');
 console.log('pr-assets ok');
 // capture-pack: one shot per feature, failures excluded
-const {pick,featureOf}=await import('../tools/capture-pack.mjs');
+const {pick,featureOf,screenOf}=await import('../tools/capture-pack.mjs');
+// the manifest names the screen visible at the end of the step (MUSE-REVIEW 7398528810), null for old reports
+assert.equal(screenOf({steps:[{shot:'shots/0006-Complexo.png',screen:'Elenco'}]},'0006-Complexo.png'),'Elenco');
+assert.equal(screenOf({steps:[{shot:'shots/0006-Complexo.png'}]},'0006-Complexo.png'),null);assert.equal(screenOf({},'x.png'),null);
 assert.deepEqual(pick(['0002-B.png','0001-A.png','0003-A.png','0004-C-FALHA.png','arena-001.png','0005-D.png'],3),['0001-A.png','0002-B.png','0005-D.png']);
 assert.equal(featureOf('0013-Draft_alternado.png'),'Draft_alternado');
 console.log('capture-pack ok');

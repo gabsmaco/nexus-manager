@@ -199,7 +199,9 @@ async function runFeature(name,fn){
  if(ok&&report.errors.length>before){ok=false;err='erro na página: '+report.errors.at(-1).text}
  const ms=Date.now()-t;v.ms+=ms;ok?v.pass++:v.fail++;if(!ok)v.lastError=err;
  const step={at:new Date().toISOString(),cycle:ctl.cycle,name,ok,ms,error:err||undefined};
- if(!ok||CI&&shotN<40){step.shot=`shots/${String(++shotN).padStart(4,'0')}-${name.replace(/\W+/g,'_')}${ok?'':'-FALHA'}.png`;await page.screenshot({path:join(out,step.shot)}).catch(()=>{})}
+ if(!ok||CI&&shotN<40){step.shot=`shots/${String(++shotN).padStart(4,'0')}-${name.replace(/\W+/g,'_')}${ok?'':'-FALHA'}.png`;await page.screenshot({path:join(out,step.shot)}).catch(()=>{});
+  // the shot is the END state of the step, which may be another screen (MUSE-REVIEW 7398528810): record which one
+  step.screen=await page.evaluate(()=>{const b=document.querySelector('#nav button.active');return b?(b.getAttribute('aria-label')||b.textContent.trim()):null}).catch(()=>null)}
  if(VP){const m=await page.evaluate(measureOverflow).catch(()=>null);if(m&&m.doc>0){step.overflow=m.doc;report.overflow.push({name,doc:m.doc,offenders:m.offenders});if(report.overflow.length<=40)await page.screenshot({path:join(out,`shots/overflow-${String(report.overflow.length).padStart(3,'0')}.png`)}).catch(()=>{})}}
  report.steps.push(step);if(report.steps.length>3000)report.steps.splice(0,1000);
  if(!ok){console.log(`✗ ${name}: ${err}`);await page.keyboard.press('Escape').catch(()=>{})}
@@ -394,14 +396,15 @@ async function ultimateTeam(){
   if(await page.evaluate(()=>DomRooms.room()?.state)!=='full')return false;
   const squadErr=await page.locator('.rm-err').count();
   if(squadErr){
-   // incomplete squad: Pronto stays blocked; the labelled local test lineup is used instead
-   if(await page.locator('[data-a="rmconfirm"]').count())return false;
-   console.log('  squad incompleto: Pronto bloqueado; elenco de teste rotulado');await click('[data-a="rmtestsquad"]');
-  }else{
-   await click('[data-a="rmconfirm"]');
-   if(!await page.locator('.rm-warn').filter({hasText:'não pode ser alterado'}).count())return false;
-   await click('[data-a="rmready"]');
-  }await click('[data-a="rmguestready"]');
+   // incomplete squad (CHATGPT-REVIEW 7398812487): never filled in. Pronto blocked, count and vacant positions shown,
+   // no fallback lineup. The valid-squad flow to the result is covered by tests/rooms-ui.test.mjs (isolated fixture).
+   const t=await page.locator('.rm-err').textContent();
+   const ok=/Jogadores insuficientes: [0-4] de 5/.test(t)&&!await page.locator('[data-a="rmconfirm"],[data-a="rmtestsquad"]').count();
+   console.log('  squad incompleto: Pronto bloqueado, sem preenchimento');await click('[data-a="rmback"]');return ok;
+  }
+  await click('[data-a="rmconfirm"]');
+  if(!await page.locator('.rm-warn').filter({hasText:'não pode ser alterado'}).count())return false;
+  await click('[data-a="rmready"]');await click('[data-a="rmguestready"]');
   if(await page.evaluate(()=>DomRooms.room()?.state)!=='ready')return false;
   const before=await page.evaluate(()=>JSON.stringify({m:s.money,c:s.coins,h:(s.history||[]).length}));
   await click('[data-a="rmplay"]');

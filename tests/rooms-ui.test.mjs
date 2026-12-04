@@ -24,22 +24,32 @@ function page({search='',flag=false,transport=null,s}){
 // a valid squad: five real players as cards, one per role
 const cardsOk=K.ROLES.map((r,i)=>{const p=E.D.players.find(x=>x.role===r);return {uid:'c'+i,id:p.id,role:r,rating:80,rarity:'ELITE'}});
 const valid=()=>({cards:cardsOk.map(c=>({...c})),squad:Object.fromEntries(cardsOk.map(c=>[c.role,c.uid])),money:1000,coins:50,history:[]});
-const invalid=()=>({cards:cardsOk.slice(0,3).map(c=>({...c})),squad:{top:'c0',jungle:'c1',mid:'c2'},money:1000,coins:50,history:[]});
+
 
 // 1. no transport: says the server is not configured, offers nothing that looks online
 {const p=page({s:valid()});const v=p.view();
  assert.match(v,/Servidor de salas ainda não configurado/);assert.doesNotMatch(v,/data-a="rmcreate"/);assert.equal(p.kind(),null);
  assert.ok(p.nav.some(x=>x[0]==='rooms'),'Salas in the menu');}
 
-// 2. local test, invalid squad: Pronto blocked, labelled test lineup offered
-{const p=page({flag:true,s:invalid()});assert.match(p.view(),/não é multiplayer/);
- p.click('rmcreate');p.click('rmguestjoin');assert.equal(p.room().state,'full');
- const v=p.view();assert.match(v,/rm-err/);assert.doesNotMatch(v,/data-a="rmconfirm"/);assert.match(v,/data-a="rmtestsquad"/);
- p.click('rmready');assert.equal(p.room().snapshots.host,undefined,'ready refused with an invalid squad');
- p.click('rmtestsquad');assert.ok(p.room().snapshots.host,'labelled test lineup locks');}
+// 2. invalid squads are never filled in (CHATGPT-REVIEW 7398812487): 0-4 players, duplicated card, card not owned.
+//    The screen says how many players and which positions are missing; Pronto stays blocked; no fallback lineup exists.
+const cases=[
+ ['0 jogadores',{cards:[],squad:{}},0],
+ ...[1,2,3,4].map(n=>[n+' jogadores',{cards:cardsOk.slice(0,n).map(c=>({...c})),squad:Object.fromEntries(cardsOk.slice(0,n).map(c=>[c.role,c.uid]))},n]),
+ ['carta duplicada',{cards:cardsOk.map(c=>({...c})),squad:{...Object.fromEntries(cardsOk.map(c=>[c.role,c.uid])),mid:'c0'}},null],
+ ['carta não possuída',{cards:cardsOk.slice(0,4).map(c=>({...c})),squad:{...Object.fromEntries(cardsOk.slice(0,4).map(c=>[c.role,c.uid])),sup:'alheia'}},4]];
+for(const [tag,sq,n] of cases){
+ const p=page({flag:true,s:{...sq,money:1000,coins:50,history:[]}});assert.match(p.view(),/não é multiplayer/);
+ p.click('rmcreate');p.click('rmguestjoin');assert.equal(p.room().state,'full',tag);
+ const v=p.view();assert.match(v,/rm-err/,tag);assert.doesNotMatch(v,/data-a="rmconfirm"|rmtestsquad|elenco de teste/,tag);
+ if(n!==null)assert.match(v,new RegExp('Jogadores insuficientes: '+n+' de 5'),tag);
+ p.click('rmready');p.click('rmtestsquad');assert.equal(p.room().snapshots.host,undefined,tag+': ready refused, nothing filled in');
+ assert.equal(p.room().state,'full',tag);}
+// no URL switch for the synthetic opponent: ?salas=local alone gives the honest "no server" screen
+{const p=page({search:'?salas=local',s:valid()});assert.match(p.view(),/Servidor de salas ainda não configurado/);assert.equal(p.kind(),null);}
 
 // 3. local test, valid squad: confirmation, locked lineup, ready, immutable result, career save untouched
-{const s=valid(),before=JSON.stringify(s),p=page({search:'?salas=local',s});
+{const s=valid(),before=JSON.stringify(s),p=page({flag:true,s});
  p.fields.vis='private';p.click('rmcreate');assert.match(p.room().code,/^[A-Z0-9]{6}$/);assert.equal(p.room().visibility,'private');
  p.click('rmguestjoin');assert.equal(p.room().state,'full');
  assert.doesNotMatch(p.view(),/data-a="rmtestsquad"/,'no test lineup when the squad is valid');
@@ -52,9 +62,9 @@ const invalid=()=>({cards:cardsOk.slice(0,3).map(c=>({...c})),squad:{top:'c0',ju
  assert.match(p.view(),/sem recompensa econômica/);assert.equal(JSON.stringify(s),before,'career save untouched');}
 
 // 4. non-local transport (stands in for the official server): no test buttons, and their actions are inert
-{const T={kind:'server',...K.memoryRooms()},p=page({flag:true,transport:T,s:invalid()});
+{const T={kind:'server',...K.memoryRooms()},p=page({flag:true,transport:T,s:{cards:[],squad:{},money:1000,coins:50,history:[]}});
  p.click('rmcreate');const id=p.room().id;T.join(id,'outro',p.room().code);
  const v=p.view();assert.doesNotMatch(v,/rmtestsquad|rmguestjoin|rmguestready|Teste local/);
  p.click('rmtestsquad');p.click('rmguestready');assert.equal(p.room().snapshots.host,undefined);assert.equal(p.room().snapshots.guest,undefined);
  assert.doesNotMatch(v,/não é multiplayer/);}
-console.log('rooms-ui ok: sem servidor, squad inválido, squad válido até resultado imutável, botões de teste ausentes fora do teste local');
+console.log('rooms-ui ok: sem servidor, squads inválidos (0-4, duplicada, não possuída) bloqueados sem preenchimento, squad válido até resultado imutável, botões de teste ausentes fora do teste local');

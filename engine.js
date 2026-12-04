@@ -404,7 +404,8 @@ function match(s,x,rng){
   // Card battle against the AI on the shared engine (veredito 7396740069): the squad's cards (rating as overall) vs an
   // AI squad of real players drawn by rng, with the same difficulty range as before (72-87). Same rewards and counters.
   function cardBattle(s,rng){
-    const own=Object.fromEntries(R.map(r=>{const c=(s.cards||[]).find(x=>x.uid===s.squad?.[r]);const p=c&&D.players.find(x=>x.id===c.id)||null;return [r,c&&p?{...p,role:r,overall:c.rating}:null]}));
+    const chemBonus=E.utChem?E.utChem(s).bonus:0;// squad chemistry, ceiling +3 (ut-cup.js)
+    const own=Object.fromEntries(R.map(r=>{const c=(s.cards||[]).find(x=>x.uid===s.squad?.[r]);const p=c&&D.players.find(x=>x.id===c.id)||null;return [r,c&&p?{...p,role:r,overall:c.rating+chemBonus}:null]}));
     if(R.some(r=>!own[r]))return {error:"Complete as cinco posições antes de jogar."};
     const used=new Set(R.map(r=>own[r].id));
     const ai=Object.fromEntries(R.map(r=>{const pool=D.players.filter(p=>p.role===r&&!used.has(p.id));const p=pool[Math.floor(rng()*pool.length)];return [r,{...p,role:r,overall:72+Math.floor(rng()*16)}]}));

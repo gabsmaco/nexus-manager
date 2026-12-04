@@ -1,0 +1,40 @@
+// UT batch (ut-lote-alto-impacto): chemistry with explanation and low ceiling, offline cup on the shared engine,
+// deterministic, one reward per stage (reload/replay never pays twice), migration of old/corrupted saves.
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const load=()=>{const c=vm.createContext({window:{},console:{log(){},warn(){}}});
+ for(const f of ['data.js','real-base.js',...Array.from({length:7},(_,i)=>'real-players-'+i+'.js')])vm.runInContext(readFileSync(f,'utf8'),c);c.window.NEXUS_DATA=c.window.NEXUS_REAL;
+ for(const f of ['leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','ut-cup.js'])vm.runInContext(readFileSync(f,'utf8'),c);return c.window};
+const R=['top','jungle','mid','adc','sup'];
+// a squad of five T1 players in their own positions (strong chemistry) as cards
+const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.players.find(p=>p.team==='T1'&&p.role===r));
+ s.cards=t1.map((p,i)=>({uid:'u'+i,id:p.id,rating:80,rarity:'OURO'}));s.squad=Object.fromEntries(R.map((r,i)=>[r,'u'+i]));s.coins=0;s.sandbox=false;return {E,s}};
+{const W=load(),{E,s}=setup(W),U=W.DomUtCup;
+ // chemistry: position fit + same team, explained, ceiling +3
+ const ch=U.chem(s);assert.ok(ch.complete);assert.ok(ch.parts.some(x=>x.k==='posicao'&&x.pts===20));assert.ok(ch.parts.some(x=>x.k==='time'));
+ assert.ok(ch.bonus>=2&&ch.bonus<=3,String(ch.bonus));assert.ok(ch.links.length>=4&&ch.links.every(l=>typeof l[2]==='string'));
+ // off-position squad: lower chemistry
+ const s2=JSON.parse(JSON.stringify(s));s2.squad={top:'u1',jungle:'u0',mid:'u2',adc:'u3',sup:'u4'};assert.ok(U.chem(s2).score<ch.score);
+ // migration: old save without utCup, corrupted values
+ delete s.utCup;assert.equal(U.migrate(s).stage,0);s.utCup={version:1,cup:-3,stage:99,results:'x',paid:[1,'a','a']};const m=U.migrate(s);
+ assert.equal(m.cup,1);assert.equal(m.stage,0);assert.deepEqual(JSON.parse(JSON.stringify(m.paid)),['a']);assert.ok(Array.isArray(m.results));
+ delete s.utCup;
+ // play: reward once per stage, deterministic
+ const r1=U.play(s);assert.ok(!r1.error,r1.error);assert.equal(s.coins,r1.reward);assert.equal(s.utCup.paid.length,1);
+ const coins=s.coins,saved=JSON.stringify(s);
+ // "reload": the same save object revived plays the NEXT stage (or refuses when the cup ended), never repays stage 0
+ const s3=JSON.parse(saved);const again=U.play(s3);if(!again.error)assert.notEqual(again.id,r1.id);assert.ok(s3.coins>=coins);
+ assert.equal(s3.utCup.paid.filter(x=>x===r1.id).length,1);
+ // a forced replay of a paid stage is refused
+ const s4=JSON.parse(saved);s4.utCup.stage=r1.stage;s4.utCup.done=false;assert.match(U.play(s4).error,/já disputada/);assert.equal(s4.coins,coins);
+ // determinism across independent engines
+ const W2=load(),b=setup(W2);const r2=W2.DomUtCup.play(b.s);assert.equal(JSON.stringify([r2.win,r2.kills,r2.enemy,r2.seed]),JSON.stringify([r1.win,r1.kills,r1.enemy,r1.seed]));
+ // full cup: ends (champion or eliminated), then a new cup starts at stage 0
+ let guard=0;while(!s.utCup.done&&guard++<5)assert.ok(!U.play(s).error);assert.ok(s.utCup.done);
+ assert.match(U.play(s).error,/encerrada/);assert.equal(U.next(s).cup,2);assert.equal(s.utCup.stage,0);
+ // incomplete squad
+ const s5=JSON.parse(saved);s5.squad.mid=null;delete s5.utCup;assert.match(U.play(s5).error,/cinco posições/);
+ // the normal card battle uses the same chemistry bonus
+ assert.equal(E.utChem(s).bonus,ch.bonus);assert.ok(E.utChem(s).bonus<=3)}
+console.log('ut-cup ok');

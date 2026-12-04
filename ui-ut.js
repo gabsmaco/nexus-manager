@@ -27,8 +27,22 @@
    <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}</div></div>
    <div class="ut-hero-card">${best?card(best):'<div class="ut-empty-card">Abra seu primeiro pacote</div>'}</div></section>
    <div class="ut-stats"><div><small>Overall do squad</small><b>${ovr()||'—'}</b></div><div><small>Coleção</small><b>${s.cards.length}</b></div><div><small>Batalhas</small><b>${s.cardWins||0}V · ${s.cardLosses||0}D</b></div><div><small>Moedas</small><b>${s.sandbox?'∞':num(s.coins)}</b></div></div>
+   ${extras()}
    <section class="panel ut-rar"><h3>Raridades</h3><div class="ut-rar-row">${counts.map(([r,n])=>`<div class="ut-chip ut-${r}"><b>${RLABEL[r]}</b><span>${n}</span></div>`).join('')}</div>
    <p class="muted">Flash: versão especial (+8 sobre a avaliação simulada, 3,5% por carta). Elite ≥ 85, Ouro ≥ 75, Prata ≥ 65, Bronze abaixo disso. Avaliações são simuladas.</p></section>`;
+ }
+ // chemistry explanation + offline cup (ut-cup.js); hidden if the module is absent
+ function extras(){
+  const U=window.DomUtCup;if(!U)return '';
+  const ch=U.chem(s),c=U.migrate(s),st=U.stages(),last=c.results[0];
+  const chem=`<section class="panel ut-chem"><h3>Química do squad <small>teto +3 de overall na partida</small></h3>
+   <div class="ut-chem-bar"><i style="width:${ch.score}%"></i></div><p><b>${ch.score}</b>/100 · bônus <b>+${ch.bonus}</b>${ch.complete?'':' · complete as cinco posições'}</p>
+   <ul class="ut-chem-list">${ch.parts.length?ch.parts.map(x=>`<li><span>${h(x.label)}</span><b>+${x.pts}</b></li>`).join(''):'<li class="muted">Sem ligações: jogadores na posição de origem, do mesmo time, com passado em comum ou da mesma região somam química.</li>'}</ul></section>`;
+  const steps=st.map((x,i)=>{const r=c.results.find(y=>y.cup===c.cup&&y.stage===i);return `<li class="${r?(r.win?'won':'lost'):i===c.stage&&!c.done?'next':''}"><b>${h(x.name)}</b><small>IA overall ${x.ovr} · vitória +${x.win}</small>${r?`<em>${r.win?'Vitória':'Derrota'} ${r.kills}×${r.enemy}</em>`:''}</li>`}).join('');
+  const cup=`<section class="panel ut-cup"><h3>Copa offline nº ${c.cup} <small>contra a IA · motor da carreira · recompensa única por etapa</small></h3><ol class="ut-cup-steps">${steps}</ol>
+   <div class="ut-actions">${c.done?btn('Nova copa','dcupnew','','primary'):btn('Jogar '+st[c.stage].name,'dcup','',ch.complete?'primary':'ghost')}</div>
+   ${last&&last.cup===c.cup?`<p class="muted">Última: ${h(last.name)} · ${last.win?'vitória':'derrota'} ${last.kills}×${last.enemy} · +${last.reward} moedas</p>`:''}</section>`;
+  return `<div class="ut-extras">${chem}${cup}</div>`;
  }
  function squad(){
   const sq=squadCards(),pos={top:[16,22],jungle:[30,60],mid:[52,40],adc:[83,74],sup:[62,76]};
@@ -83,3 +97,10 @@
  },true);
  window.DomUT={tab:()=>tab,revealedAll:()=>lastPack.every(c=>revealed.has(c.uid))};
 })();
+
+// offline cup actions (capture phase, own handler)
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dcup"],[data-a="dcupnew"]');if(!b||!window.DomUtCup)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const r=b.dataset.a==='dcup'?DomUtCup.play(s):DomUtCup.next(s);
+ if(r.error)toast(r.error);else if(b.dataset.a==='dcup')toast(`${r.name}: ${r.win?'vitória':'derrota'} ${r.kills}×${r.enemy} · +${r.reward} moedas${r.champion?' · CAMPEÃO!':''}`);
+ if(typeof save==='function')save();if(typeof render==='function')render()},true);

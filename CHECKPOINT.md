@@ -2,6 +2,14 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 08:30 UTC (ciclos 103–105)
+- **3ad55f0:** adversário com vaga contrata agente livre real (sem "Reserva IA").
+- **1841949:** rumores de imprensa (paiN 2027) no radar, rotulados com fonte.
+- **3937ce9:** menu inicial com três modos.
+- **Este commit:** UT com química explicada e copa offline com recompensa única.
+- **Testes:** regressão 63/63, Live Demo 44/44.
+- **Incidente de memória:** a espera da VM foi encerrada pelo sistema; a VM foi salva. Numa rodada, o mem-guard acusou paginação (687/s) e o encadeamento `| tail -1` não respeitou o código de saída. Corrigido: usar o código de saída do mem-guard.
+
 ### Atualização 2026-12-04 05:45 UTC (ciclo 102: lote visual antes do teaser)
 - **8becdc1:** Salas online no laboratório: transporte HTTP, dois jogadores e backup. Validado na Live Demo com dois navegadores.
 - **Determinação do titular (7401299142):**

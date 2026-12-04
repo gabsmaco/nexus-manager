@@ -467,9 +467,9 @@
    "id": "ut-lote-alto-impacto",
    "title": "UT: química por posição e sinergia com explicação, competição offline contra IA no motor da carreira, recompensa única por jogo",
    "prio": 1,
-   "state": "pendente",
+   "state": "feito",
    "accept": "partidas reais no motor; recompensa idempotente ao recarregar; inventário íntegro; testes de determinismo e migração; passo na Live Demo",
-   "note": "7387779684; GEMINI-UT-01: reciclagem de repetidas com valor antes de confirmar, sinergia no squad (chem, teto baixo), tabela de probabilidade calculada do sorteio real"
+   "note": "7387779684; GEMINI-UT-01: reciclagem de repetidas com valor antes de confirmar, sinergia no squad (chem, teto baixo), tabela de probabilidade calculada do sorteio real | Feito 2026-12-04: ut-cup.js (química com explicação, teto +3; copa offline de 3 etapas no E.squadMatch, rng por hash; recompensa única por etapa), painéis no lobby, tests/ut-cup.test.mjs, passo na Live Demo. Pendente do lote GEMINI-UT-01: reciclagem de repetidas e tabela de probabilidade."
   },
   {
    "deps": [],

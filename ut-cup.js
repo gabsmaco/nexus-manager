@@ -1,0 +1,64 @@
+/* Ultimate Team batch (queue ut-lote-alto-impacto; 7387779684, GEMINI-UT-01):
+   - squad chemistry by position and synergy, with an explanation and a LOW ceiling (at most +3 overall in matches);
+   - offline cup against the AI in three stages, played on the shared engine (E.squadMatch), deterministic: the rng
+     and the AI squad derive from a hash of the cup number, the stage and the squad, never from Math.random;
+   - one reward per stage, keyed by id: replaying, reloading or a second click never pays twice.
+   Pure logic on the public NexusEngine API; prototype economy only (virtual coins), never official. */
+(function(g){
+ 'use strict';
+ const E=g.NexusEngine;if(!E)return;
+ const R=['top','jungle','mid','adc','sup'];
+ const STAGES=[{name:'Quartas',ovr:74,win:300},{name:'Semifinal',ovr:79,win:500},{name:'Final',ovr:84,win:900}],LOSS=100;
+ const fnv=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h>>>0};
+ const rngOf=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
+ const P=id=>E.P&&E.P[id]||(E.D.players||[]).find(p=>p.id===id)||null;
+ const squad=s=>R.map(r=>{const c=(s.cards||[]).find(x=>x&&x.uid===s.squad?.[r]);const p=c&&P(c.id);return c&&p?{slot:r,card:c,p}:null});
+ // Chemistry: position fit + real links between the five players (current team, shared history, region).
+ function chem(s){
+  const sq=squad(s).filter(Boolean),parts=[],links=[];let pts=0;
+  const fit=sq.filter(x=>x.p.role===x.slot).length;if(fit){pts+=fit*4;parts.push({k:'posicao',label:`${fit} na posição de origem`,pts:fit*4})}
+  let team=0,hist=0,reg=0;
+  for(let i=0;i<sq.length;i++)for(let j=i+1;j<sq.length;j++){const a=sq[i].p,b=sq[j].p;
+   if(a.team&&a.team===b.team){team++;links.push([sq[i].slot,sq[j].slot,'mesmo time: '+a.team]);continue}
+   const ha=new Set((a.history||[]).map(h=>h.team).filter(Boolean));const shared=(b.history||[]).find(h=>h.team&&ha.has(h.team));
+   if(shared){hist++;links.push([sq[i].slot,sq[j].slot,'jogaram juntos: '+shared.team]);continue}
+   if(a.region&&a.region===b.region){reg++;links.push([sq[i].slot,sq[j].slot,'mesma região: '+a.region])}}
+  if(team){pts+=team*6;parts.push({k:'time',label:`${team} dupla(s) do mesmo time`,pts:team*6})}
+  if(hist){pts+=hist*3;parts.push({k:'historico',label:`${hist} dupla(s) com passado em comum`,pts:hist*3})}
+  if(reg){pts+=reg*2;parts.push({k:'regiao',label:`${reg} dupla(s) da mesma região`,pts:reg*2})}
+  const score=Math.min(100,pts);return {score,bonus:Math.min(3,Math.floor(score/30)),parts,links,complete:sq.length===5};
+ }
+ function migrate(s){
+  let c=s&&s.utCup;
+  if(!c||typeof c!=='object'||Array.isArray(c)||c.version!==1)c={version:1,cup:1,stage:0,done:false,results:[],paid:[]};
+  if(!Number.isSafeInteger(c.cup)||c.cup<1)c.cup=1;
+  if(!Number.isSafeInteger(c.stage)||c.stage<0||c.stage>STAGES.length)c.stage=0;
+  if(typeof c.done!=='boolean')c.done=c.stage>=STAGES.length;
+  if(!Array.isArray(c.results))c.results=[];c.results=c.results.filter(x=>x&&typeof x==='object').slice(0,30);
+  if(!Array.isArray(c.paid))c.paid=[];c.paid=[...new Set(c.paid.filter(x=>typeof x==='string'))].slice(-200);
+  s.utCup=c;return c;
+ }
+ // AI squad of real players for a stage: deterministic pick per role, overall fixed by the stage.
+ function rival(cupNo,stage,exclude){
+  return Object.fromEntries(R.map(r=>{const pool=(E.D.players||[]).filter(p=>p.role===r&&!exclude.has(p.id)).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+   const p=pool[fnv(`utcup|${cupNo}|${stage}|${r}`)%pool.length];return [r,{...p,role:r,overall:STAGES[stage].ovr}]}));
+ }
+ function play(s){
+  const c=migrate(s);if(c.done)return {error:'Copa encerrada: comece uma nova copa.'};
+  const sq=squad(s);if(sq.some(x=>!x))return {error:'Complete as cinco posições antes de jogar.'};
+  const id=`cup${c.cup}-s${c.stage}`;if(c.paid.includes(id))return {error:'Etapa já disputada.'};
+  const ch=chem(s),own=Object.fromEntries(sq.map(x=>[x.slot,{...x.p,role:x.slot,overall:x.card.rating+ch.bonus}]));
+  const seed=fnv(`utcup|${s.team}|${c.cup}|${c.stage}|${sq.map(x=>x.card.uid).join(',')}`);
+  const game=E.squadMatch({blue:own,red:rival(c.cup,c.stage,new Set(sq.map(x=>x.p.id))),blueTactic:s.tactic||'balanced'},rngOf(seed));
+  if(game.error)return game;
+  const st=STAGES[c.stage],reward=game.win?st.win:LOSS;
+  c.paid.push(id);if(!s.sandbox)s.coins=(s.coins||0)+reward;
+  const res={id,cup:c.cup,stage:c.stage,name:st.name,win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,reward,chem:ch.score,seed};
+  c.results.unshift(res);c.results=c.results.slice(0,30);
+  if(game.win&&c.stage<STAGES.length-1)c.stage++;else{c.stage=game.win?STAGES.length:c.stage;c.done=true}
+  return {...res,champion:game.win&&c.done};
+ }
+ function next(s){const c=migrate(s);if(!c.done)return {error:'A copa atual ainda está em andamento.'};c.cup++;c.stage=0;c.done=false;return {cup:c.cup}}
+ E.utChem=chem;
+ g.DomUtCup={chem,migrate,play,next,stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
+})(typeof window==='undefined'?globalThis:window);

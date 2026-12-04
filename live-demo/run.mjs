@@ -393,6 +393,30 @@ async function ultimateTeam(){
   await click('[data-a="utab"][data-id="lobby"]');
   return ok&&await page.locator('.ut-hero').count()===1;
  });
+ await feature('Ultimate Team: química explicada e copa offline com recompensa única por etapa',async()=>{
+  await nav('cards');await page.evaluate(()=>{const b=document.querySelector('[data-a="utab"][data-id="lobby"]');if(b)b.click()});await pace(300);
+  const panel=await page.evaluate(()=>({chem:!!document.querySelector('.ut-chem .ut-chem-bar'),steps:document.querySelectorAll('.ut-cup-steps li').length,play:!!document.querySelector('[data-a="dcup"],[data-a="dcupnew"]')}));
+  if(!panel.chem||panel.steps!==3||!panel.play){console.log('  copa: '+JSON.stringify(panel));return false}
+  // like a player: open packs until the collection covers the five positions, then fill the squad automatically
+  for(let i=0;i<8&&!await game(()=>DomUtCup.chem(s).complete);i++){
+   const covered=await game(()=>E.R.every(r=>s.cards.some(c=>c.role===r)));
+   if(!covered){await page.evaluate(()=>{s.coins=Math.max(s.coins||0,600);render()});await click('[data-a="pack"]');await page.waitForSelector('[data-a="utrevealall"]',{timeout:4000}).catch(()=>{});
+    if(await page.locator('[data-a="utrevealall"]').count())await click('[data-a="utrevealall"]');await pace(300);}
+   await click('[data-a="utab"][data-id="squad"]');await click('[data-a="utauto"]');await click('[data-a="utab"][data-id="lobby"]');
+  }
+  if(!await game(()=>DomUtCup.chem(s).complete)){console.log('  copa: squad incompleto após abrir pacotes');return false}
+  if(await page.locator('[data-a="dcupnew"]').count())await click('[data-a="dcupnew"]');
+  const before=await game(()=>({coins:s.coins,paid:DomUtCup.migrate(s).paid.length}));
+  await click('[data-a="dcup"]');await pace(500);
+  const after=await game(()=>({coins:s.coins,paid:DomUtCup.migrate(s).paid.length,last:DomUtCup.migrate(s).results[0]}));
+  // reload: the stage is not paid again
+  await page.evaluate(()=>save());await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button[data-id]');
+  const re=await game(()=>({coins:s.coins,paid:DomUtCup.migrate(s).paid.length}));
+  const sandbox=await game(()=>!!s.sandbox);
+  const paidOk=after.paid===before.paid+1&&(sandbox||after.coins===before.coins+after.last.reward)&&re.paid===after.paid&&re.coins===after.coins;
+  if(!paidOk)console.log('  copa: '+JSON.stringify({before,after,re,sandbox}));
+  return paidOk;
+ });
  await feature('Salas: lobby, sala privada, convite, Pronto travado e amistoso (teste local)',async()=>{
   // explicit LOCAL TEST transport (both sides in this browser); the screen must say it is not multiplayer
   await page.evaluate(()=>{window.NEXUS_SALAS_LOCAL=true});

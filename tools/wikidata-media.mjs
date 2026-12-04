@@ -15,13 +15,20 @@ const OUT=join(ROOT,'.cache','wikidata-media'),RAW=join(ROOT,'.cache','lp-media'
 const UA={'user-agent':'nexus-manager-private-media-audit/1.0 (private, non-commercial)'};
 const WAIT=Number(process.env.WD_WAIT_MS)||3000; // measured: ~1 req/s hit HTTP 429 after ~45 requests
 export const LICENCE_OK=/^(public domain|pd\b|pd-|cc0|cc[- ]by(-sa)?[- ]\d)/i;
-export const TEAM_DESC=/e-?sports?|gaming|video ?game|league of legends|organi[sz]ation|clube|equipe|team/i;
+// generic words (organisation, team, club) are NOT identity: 2026-12-04 'BvP' matched 'Indian right-wing organisation'
+export const TEAM_DESC=/e-?sports?|gaming|video ?games?|league of legends|jogos eletr[oô]nicos/i;
 export const PERSON_DESC=/league of legends|e-?sports?|professional gamer|pro gamer|coach|treinador|jogador profissional|streamer/i;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function get(url){for(let i=0;i<2;i++){const r=await fetch(url,{headers:UA});if(r.status===429){await sleep(15000);continue}if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}throw new Error('HTTP 429')}
 const wd=p=>'https://www.wikidata.org/w/api.php?format=json&origin=*&'+new URLSearchParams(p);
 const commons=p=>'https://commons.wikimedia.org/w/api.php?format=json&origin=*&'+new URLSearchParams(p);
 // exact-name candidates described as esports; returns {id,desc} or {skip:reason}
+// a nickname is not identity (2026-12-04: staff 'Godv (Matías Cesaretti)' matched a Chinese player also called GodV):
+// when our record carries the real name in parentheses, every word of it must appear in the item's label, aliases or
+// description; otherwise the candidate is skipped, never guessed
+export function realNameCheck(t,item){const m=/\(([^)]+)\)\s*$/.exec(String(t?.name||''));if(!m||t.kind==='crest')return null;
+ const n=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();const hay=n([item?.label,...(item?.aliases||[]),item?.description].join(' '));
+ return n(m[1]).split(/\s+/).filter(w=>w.length>1).every(w=>hay.includes(w))?null:'nome real não confere com o item'}
 export function pick(results,name,re){
  const n=s=>String(s||'').trim().toLowerCase();
  const exact=(results||[]).filter(r=>n(r.label)===n(name)||(r.aliases||[]).some(a=>n(a)===n(name))||n(r.match?.text)===n(name));
@@ -35,6 +42,7 @@ async function lookup(t){
  const name=t.kind==='crest'?t.name.replace(/ Academy$/,' Academy'):t.nick||t.name;
  const s=await get(wd({action:'wbsearchentities',search:name,language:'en',uselang:'en',type:'item',limit:'10'}));await sleep(WAIT);
  const p=pick(s.search,name,t.kind==='crest'?TEAM_DESC:PERSON_DESC);if(p.skip)return {skip:p.skip};
+ const rn=realNameCheck(t,s.search.find(r=>r.id===p.id));if(rn)return {skip:rn};
  const e=await get(wd({action:'wbgetclaims',entity:p.id,property:t.kind==='crest'?'P154':'P18'}));await sleep(WAIT);
  const c=Object.values(e.claims||{})[0]?.[0]?.mainsnak?.datavalue?.value;if(!c)return {skip:'item sem '+(t.kind==='crest'?'logo (P154)':'foto (P18)'),item:p.id};
  const im=await get(commons({action:'query',titles:'File:'+c,prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'320'}));await sleep(WAIT);
@@ -58,7 +66,7 @@ async function main(mode){
  console.log(`alvos ${todo.length} · aceitos ${acc.length} (escudos ${acc.filter(x=>x.kind==='crest').length}, comissão ${acc.filter(x=>x.kind==='staff').length}) · ignorados ${v.filter(x=>x.skip).length} · erros ${v.filter(x=>x.error).length}`);
  if(mode!=='fetch')return;
  mkdirSync(RAW,{recursive:true});let got=0;
- for(const [key,x] of Object.entries(res)){if(!x.thumb||P.items[key]?.file)continue;
+ for(const [key,x] of Object.entries(res)){if(!x.thumb||P.items[key]?.file||P.items[key]?.rejected)continue;// a rejection recorded by review is final
   const r=await fetch(x.thumb,{headers:UA});await sleep(WAIT);if(!r.ok){console.log('falhou',x.name,r.status);continue}
   const ext=(x.thumb.match(/\.(png|jpe?g|webp|gif)(?:$|\?)/i)?.[1]||'png').toLowerCase().replace('jpeg','jpg');const file='wd-'+key.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.'+ext;
   writeFileSync(join(RAW,file),Buffer.from(await r.arrayBuffer()));

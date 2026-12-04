@@ -966,13 +966,21 @@
    "dest": "logos/gen-g.webp",
    "page": "https://lol.fandom.com/wiki/Gen.G",
    "image": "Gen.Glogo square.png",
-   "none": "HTTP 403",
    "url": "https://static.wikia.nocookie.net/lolesports_gamepedia_en/images/e/e3/Gen.Glogo_square.png/revision/latest/scale-to-width-down/300?cb=20260114104755",
    "filePage": "https://lol.fandom.com/wiki/File:Gen.Glogo_square.png",
    "mime": "image/png",
    "license": null,
-   "author": null,
-   "credit": null
+   "author": "Gen.G",
+   "credit": null,
+   "file": "wd-team-gen-g.png",
+   "source": "Wikimedia Commons via Wikidata",
+   "wikidata": "https://www.wikidata.org/wiki/Q55726679",
+   "commons": "https://commons.wikimedia.org/wiki/File:Gen.G_Logo.svg",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "trademark": true,
+   "rights": "pendente (uso privado; marca registrada: publicação exige autorização do titular)",
+   "fetchedAt": "2026-12-04T21:17:34.462Z"
   },
   "team:FlyQuest": {
    "kind": "crest",
@@ -1686,13 +1694,18 @@
    "dest": "logos/bvp.webp",
    "page": "https://lol.fandom.com/wiki/BvP",
    "image": "BvPlogo square.png",
-   "none": "HTTP 403",
    "url": "https://static.wikia.nocookie.net/lolesports_gamepedia_en/images/e/e9/BvPlogo_square.png/revision/latest/scale-to-width-down/300?cb=20261001190928",
    "filePage": "https://lol.fandom.com/wiki/File:BvPlogo_square.png",
    "mime": "image/png",
    "license": null,
-   "author": null,
-   "credit": null
+   "credit": null,
+   "rights": "pendente (uso privado; marca registrada: publicação exige autorização do titular)",
+   "fetchedAt": "2026-12-04T21:17:42.965Z",
+   "rejected": {
+    "source": "Wikimedia Commons via Wikidata",
+    "item": "Q12443870",
+    "reason": "identidade errada: o escudo é da organização indiana Bharat Vikas Parishad (mesma sigla), conferido visualmente pelo Claude em 2026-12-04"
+   }
   },
   "team:Cloud eSport": {
    "kind": "crest",
@@ -3468,12 +3481,18 @@
   },
   "staff:lp:Godv (Matías Cesaretti)": {
    "kind": "staff",
-   "name": "Godv (Matías Cesaretti)",
+   "name": "Godv",
    "dest": "photos/staff-godv.webp",
    "id": "lp:Godv (Matías Cesaretti)",
    "page": "https://lol.fandom.com/wiki/Godv_(Mat%C3%ADas_Cesaretti)",
    "image": null,
-   "none": "sem imagem na Leaguepedia"
+   "rights": "pendente (uso privado; marca registrada: publicação exige autorização do titular)",
+   "fetchedAt": "2026-12-04T21:17:51.344Z",
+   "rejected": {
+    "source": "Wikimedia Commons via Wikidata",
+    "item": "Q22774420",
+    "reason": "pessoa errada: o item é um jogador chinês com o mesmo apelido; o membro da comissão é Matías Cesaretti (conferido pelo Claude em 2026-12-04)"
+   }
   },
   "staff:lp:Golfin": {
    "kind": "staff",
@@ -4013,5 +4032,5 @@
    "none": "sem imagem na Leaguepedia"
   }
  },
- "updatedAt": "2026-12-04T18:33:32.270Z"
+ "updatedAt": "2026-12-04T21:17:51.344Z"
 }

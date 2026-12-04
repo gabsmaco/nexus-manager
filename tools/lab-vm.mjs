@@ -28,10 +28,23 @@ const LAB=process.env.NEXUS_LAB_DIR||join(homedir(),'.nexus-lab');
 const VBOX=process.env.VBOXMANAGE||'C:\\Program Files\\Oracle\\VirtualBox\\VBoxManage.exe';
 const SERVER_FILES=['server/rooms-server.mjs','tests/rooms-server.test.mjs','data.js','real-base.js',...Array.from({length:7},(_,i)=>'real-players-'+i+'.js'),'leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','ut-contracts.js'];
 
+// pure: the post-install command (runs as root inside the target); key validated, script base64-encoded
+export function postInstallScript(pub){
+ if(!/^ssh-ed25519 [A-Za-z0-9+/=]{40,} ?[\w.@-]*$/.test(String(pub).trim()))throw new Error('chave pública ed25519 inválida');
+ return ['set -e','export DEBIAN_FRONTEND=noninteractive','apt-get install -y openssh-server',
+  'install -d -m 755 /etc/ssh/nexus-keys',`echo '${String(pub).trim()}' > /etc/ssh/nexus-keys/${SPEC.user}`,`chmod 644 /etc/ssh/nexus-keys/${SPEC.user}`,
+  "printf 'AuthorizedKeysFile .ssh/authorized_keys /etc/ssh/nexus-keys/%%u\\nPasswordAuthentication no\\nKbdInteractiveAuthentication no\\nPermitRootLogin no\\n' > /etc/ssh/sshd_config.d/60-nexus.conf",
+  'sshd -t','systemctl enable ssh.socket ssh.service || systemctl enable ssh'].join('\n')+'\n';
+}
+export function postInstall(pub){return 'echo '+Buffer.from(postInstallScript(pub)).toString('base64')+' | base64 -d | sh'}
 // pure: the VBoxManage argument lists for creation (tested without VirtualBox)
 export function createPlan({iso,pub,passwordFile,base=join(homedir(),'VirtualBox VMs')}){
  const disk=join(base,VM,VM+'.vdi');
- const late=`curtin in-target --target=/target -- sh -c 'apt-get install -y openssh-server && install -d -m 700 -o ${SPEC.user} -g ${SPEC.user} /home/${SPEC.user}/.ssh && echo "${pub}" > /home/${SPEC.user}/.ssh/authorized_keys && chown ${SPEC.user}:${SPEC.user} /home/${SPEC.user}/.ssh/authorized_keys && chmod 600 /home/${SPEC.user}/.ssh/authorized_keys && sed -i "s/^#\\?PasswordAuthentication.*/PasswordAuthentication no/" /etc/ssh/sshd_config'`;
+ // VirtualBox's vboxpostinstall.sh already runs INSIDE the installed system (curtin in-target), so no curtin here
+ // (2026-12-04: 'curtin: command not found', exit 127, no key installed). The user only exists after first boot
+ // (cloud-init), so the key does not go to ~/.ssh: sshd also reads /etc/ssh/nexus-keys/%u (global, no Match block).
+ // The script travels base64-encoded: no quote nesting through the VirtualBox template.
+ const late=postInstall(pub);
  return [
   ['createvm','--name',VM,'--ostype',SPEC.ostype,'--register','--basefolder',base],
   ['modifyvm',VM,'--cpus',String(SPEC.cpus),'--memory',String(SPEC.memoryMB),'--nic1','nat','--audio-enabled','off','--usb','off','--clipboard-mode','disabled','--drag-and-drop','disabled','--graphicscontroller','vmsvga','--vram','16'],

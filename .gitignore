@@ -11,3 +11,6 @@ live-demo/node_modules/
 live-demo/reports/
 live-demo/package-lock.json
 .cache/
+
+# design handoff: third-party inspiration stays local (may not be redistributable); manifests/definitions versioned
+design/handoff/*/inspiracao/

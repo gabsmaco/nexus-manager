@@ -98,7 +98,9 @@ report.browser=browser.version();
 let ctx,page,stepName='boot';
 async function openSession(){
  if(ctx)await ctx.close().catch(()=>{});
- ctx=await browser.newContext(VP?{viewport:{width:Math.round(VP.w/VP.z),height:Math.round(VP.h/VP.z)},deviceScaleFactor:VP.z}:{viewport:HEADLESS?{width:1440,height:900}:null}); // fresh, isolated storage = test save only
+ // --video: records the real run (webm per page, in the report folder) as raw gameplay footage for the trailer (COORDENACAO.md)
+ const vsize=VP?{width:Math.round(VP.w/VP.z),height:Math.round(VP.h/VP.z)}:{width:1440,height:900};
+ ctx=await browser.newContext({...(VP?{viewport:vsize,deviceScaleFactor:VP.z}:{viewport:HEADLESS?vsize:null}),...(flag('video')?{recordVideo:{dir:join(out,'video'),size:vsize}}:{})}); // fresh, isolated storage = test save only
  await ctx.exposeBinding('nexusDemoCtl',(_src,cmd)=>{
   if(cmd==='start'||cmd==='resume')ctl.state='running';else if(cmd==='pause')ctl.state='paused';
   else if(cmd==='restart'){ctl.restart=true;ctl.state='running'}else if(cmd?.startsWith('speed:'))ctl.speed=Number(cmd.slice(6))||1;

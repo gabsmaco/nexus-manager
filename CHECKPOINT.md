@@ -2,6 +2,21 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 12:30 UTC (ciclos 108–109)
+- **Commits:**
+  - 061ac92, 836c22a (CI), 4cd021c: elenco-0-dados, com relatório de vagas (51/56 times Tier 1 completos) e coleta de inscritos ausentes sob pedido. Hena, Evi, Bie e Bvoy estão aposentados na Leaguepedia; eXyu não tem página com esse título exato.
+  - 4a2f6f5: ferramentas do trailer V4. `DOM_TRAILER_V4_COMPLETO.mp4` foi gravado da build principal, para avaliação privada.
+  - 71ef375: elenco-1-janela-ia, a janela da pré-temporada da IA (`ai-window.js`).
+  - 912c196: faixa grande de status no DOM MONITOR, pedida pelo titular.
+  - 8ef6040: elenco-2-sem-reserva-ia. Sem Reserva IA; adiamento finito; IA×IA com elenco curto é cancelada sem pontos.
+- **Testes:** regressão 67/67 e Live Demo 46/46 em 8ef6040. A demo privada foi promovida para 931f381; a promoção de 8ef6040 aguarda o CI.
+- **Pendências do titular:**
+  - regra dos playoffs no limite de adiamento (hoje só adia);
+  - avaliação do trailer;
+  - fonte de imagens para escudos e comissão;
+  - URLs para rumores-elenco-2027.
+- **Próximo (BETA-ACCEL-01, P0):** laboratório Linux DOM-HOMOLOG e beta-servidor-poc, dentro do piso de memória.
+
 ### Atualização 2026-12-04 10:45 UTC (ciclos 106–107)
 - **Commits:**
   - 7298abb: probabilidades e reciclagem no UT;

@@ -2,6 +2,15 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-04 12:30 UTC (ciclos 108–109)
+- **Regressão:** 65/65 (061ac92), 66/66 (71ef375, com `tests/ai-window.test.mjs`) e 67/67 (8ef6040, com `tests/sem-reserva.test.mjs`).
+- **Live Demo `--ci`:** 44/44, depois 45/45 (passo da janela da IA) e 46/46 (passo sem Reserva IA), sempre com 0 erros de página.
+- **Testes isolados:** `tests/roster-gaps.test.mjs` e `tests/dom-monitor.test.mjs` (faixa de status) verdes.
+- **Falhas intermediárias corrigidas antes do commit:**
+  - a janela da IA parava quando uma rodada só tinha recusas;
+  - premissas do teste sem-reserva (bye do usuário, paiN sem atirador e Vivo Keyd sem meio no catálogo);
+  - barra invertida perdida no heredoc do teste do monitor.
+
 ## Atualização 2026-12-04 10:45 UTC (ciclos 105–107)
 - **Regressão:** `node tools/regress.mjs` 63/63 (2844f18, 7298abb), 63/63 (332124e) e 64/64 (9dd3ff8, com o novo `tests/dom-monitor.test.mjs`).
 - **Live Demo `--ci`:**

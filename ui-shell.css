@@ -256,3 +256,6 @@ html[data-boot] #wallet{min-height:1.4em;min-width:8em}
 main>header.dm-own-h1{justify-content:flex-end}main>header.dm-own-h1>div:first-child{display:none}
 /* one balance on screen: money is in the top bar (ui-shell.js) */
 #wallet .dm-w-money{display:none}
+/* dark crests on the dark-green UI (paiN, black marks): a thin light outline keeps any crest readable without
+   recolouring it; light crests only get a faint halo (Live Demo shots 0019, arena-004) */
+img.teamlogo,img.bd-crest,.da-team>img{filter:drop-shadow(0 0 1px rgba(255,255,255,.6)) drop-shadow(0 0 3px rgba(255,255,255,.16))}

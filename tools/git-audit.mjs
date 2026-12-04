@@ -11,7 +11,7 @@ import {execFileSync} from 'node:child_process';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),C=join(ROOT,'.cache');
 export const EVERY_MS=4*3600e3,EVERY_CYCLES=3;
 const rd=(f,d=null)=>{try{return readFileSync(join(ROOT,f),'utf8')}catch{return d}};
-const json=(f,d=null)=>{try{return JSON.parse(rd(f))}catch{return d}};
+const json=(f,d=null)=>{const t=rd(f);if(t==null)return d;try{return JSON.parse(t)??d}catch{return d}}; // JSON.parse(null) is null, not an error (CI has no .cache)
 
 // topics the owner listed + keywords used to find what PR #1 asked about each one
 export const TOPICS=[

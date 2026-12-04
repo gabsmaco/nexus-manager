@@ -360,10 +360,11 @@ async function transferTalks(){
   await page.evaluate(()=>{s=JSON.parse(window.__pnBak);delete window.__pnBak;save();page='home';render()});
   return ok;
  });
- await feature('Mercado: rumor de imprensa rotulado com fonte, sem alterar elencos',async()=>{
+ // owner's decision 2026-12-04 (7412804513): Showtana's reports are IMPRENSA (shape the 2027 start), always labelled with source
+ await feature('Mercado: relato de imprensa (Showtana) rotulado como projeção 2027, com fonte',async()=>{
   await nav('market');
-  const st=await page.evaluate(()=>{const li=[...document.querySelectorAll('.mk-radar li')].find(x=>/Tymbri/.test(x.textContent));return {li:!!li,label:li?.querySelector('.mk-st')?.textContent||'',src:/Showtana/.test(li?.textContent||''),stepz:E.clubOf(s,E.P['STEPZ (Eloy Rodríguez)'])}});
-  if(!(st.li&&/Rumor/.test(st.label)&&st.src&&st.stepz!=='paiN Gaming')){console.log('  rumor: '+JSON.stringify(st));return false}
+  const st=await page.evaluate(()=>{const li=[...document.querySelectorAll('.mk-radar li')].find(x=>/Trymbi/.test(x.textContent));return {li:!!li,label:li?.querySelector('.mk-st')?.textContent||'',src:/Showtana/.test(li?.textContent||''),rumorsKept:[...document.querySelectorAll('.mk-radar .mk-st')].some(x=>/Rumor|Não verificado/.test(x.textContent))}});
+  if(!(st.li&&/Imprensa/.test(st.label)&&st.src)){console.log('  imprensa: '+JSON.stringify(st));return false}
   return true;
  });
  await feature('Mercado: negociação em fases (clube, atleta, registro)',async()=>{

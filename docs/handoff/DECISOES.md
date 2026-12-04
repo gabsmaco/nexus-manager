@@ -67,3 +67,20 @@ Instruções vigentes: `docs/handoff/AGENTES.md` **v2.3**, atualizada em 2026-12
 - **RELEASE-SECURITY:** nenhum merge em `main` ou release pública antes de login e anti-cheat server-authoritative.
 - **PI:** nenhuma divulgação, monetização ou beta público com PI de terceiros sem licença escrita.
 - **Pareamento WhatsApp:** só depois da auditoria do gate e com teste consentido do titular.
+
+## Sincronização das quatro IAs (ordem do titular, 2026-12-04 ~19:20 -03)
+- **Missões:** a fonte única das missões é `docs/dev/agent-missions.json`, com objetivo, importância, etapas, próximo passo, dependências e se depende do titular.
+  - O DOM MONITOR 3.4 mostra esse arquivo.
+  - Cada agente confirma pelo PR #1 com o id da missão.
+  - O estado só muda com evidência.
+- **Muse:** o PROMPT MESTRE MUSE V2 está em `docs/handoff/MUSE-PROMPT-V2.md` e no Creative Hub.
+  - Baseia-se em 34 skills auditadas; não são 37.
+  - Nenhuma missão nova antes do ACK com teste de recuperação.
+  - Missões, uma por vez: MUSE-OPS-01 (pedidos do titular), MUSE-COPY-01 (textos da interface), MUSE-QA-01 (BETA fechado), MUSE-VIDEO-01 (vídeo do BETA com capturas reais).
+- **Divisão sem sobreposição:**
+  - Gemini: pesquisa de elencos/regulamentos, design e revisão de código.
+  - ChatGPT: auditoria de segurança, saves, CI e critérios de aceite.
+  - Muse: product ops, QA documental, textos e audiovisual.
+  - Claude: código, testes, integração e publicação.
+- **Servidor oficial do BETA:** escolha **adiada pelo titular**. Nada contratado. O PoC segue local, na VM DOM-HOMOLOG e no CI.
+- **Esperas do CI:** são usadas para tarefas independentes e seguras (texto, briefings, análise), nunca para um 2º processo pesado.

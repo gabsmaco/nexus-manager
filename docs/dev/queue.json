@@ -830,7 +830,8 @@
    "rollback": "git revert do commit",
    "title": "Elencos 2027 por fonte de imprensa confiável: o titular (2026-12-04) declarou Luis Showtana fonte confiável. Os relatos dele entram como NOTÍCIA DE IMPRENSA (categoria própria, entre rumor e fato da Leaguepedia), com fonte e data, e podem definir o elenco da próxima temporada. Primeiro caso: paiN 2027 com Boal, STEPZ, Namiru, Rabelo e Tymbri",
    "accept": "categoria e fonte visíveis (\"imprensa: Luis Showtana, via titular\"); o registro da Leaguepedia prevalece quando existir; Tymbri importado da Leaguepedia (Players) sem inventar dados; idade só de birthdate; migração idempotente; teste; passo na Live Demo",
-   "note": "API Leaguepedia 2026-12-04: Rabelo saiu da LOUD em 2026-12-02; sem registro de entrada de STEPZ, Rabelo ou Tymbri na paiN; Tymbri não está no catálogo. Fonte jornalística só por leitura pública autorizada, sem automatizar contas de terceiros. | Titular: \"o Luis Showtana só posta verdade, pode confiar nele\". Não temos leitura direta da página dele (rede social, sem automação de contas de terceiros): a fonte registrada é o titular citando o jornalista. | 2026-12-04: relatos registrados como RUMOR em roster-data.js (STEPZ, Rabelo, Tymbri entrando na paiN; fonte nomeada, sem URL). Radar mostra fonte e rótulo; passo na Live Demo. Para virar REPORTADO falta a URL das postagens; só CONFIRMADO (anúncio oficial) muda elenco inicial pela regra 7356655205, salvo nova decisão do titular."
+   "note": "API Leaguepedia 2026-12-04: Rabelo saiu da LOUD em 2026-12-02; sem registro de entrada de STEPZ, Rabelo ou Tymbri na paiN; Tymbri não está no catálogo. Fonte jornalística só por leitura pública autorizada, sem automatizar contas de terceiros. | Titular: \"o Luis Showtana só posta verdade, pode confiar nele\". Não temos leitura direta da página dele (rede social, sem automação de contas de terceiros): a fonte registrada é o titular citando o jornalista. | 2026-12-04: relatos registrados como RUMOR em roster-data.js (STEPZ, Rabelo, Tymbri entrando na paiN; fonte nomeada, sem URL). Radar mostra fonte e rótulo; passo na Live Demo. Para virar REPORTADO falta a URL das postagens; só CONFIRMADO (anúncio oficial) muda elenco inicial pela regra 7356655205, salvo nova decisão do titular.",
+   "needsOwner": "Enviar as URLs das matérias (Luis Showtana) para os elencos 2027"
   },
   {
    "id": "escudos-acervo",
@@ -841,7 +842,8 @@
    "rollback": "remover arquivos de logos/",
    "title": "Escudos reais: 212 times têm localLogoPath (logos/*.webp) e o código já os exibe automaticamente, mas nenhum arquivo existe no repositório nem nos pacotes locais",
    "accept": "titular fornece o acervo de escudos com origem registrada; build valida; auditoria visual mostra crestFile por liga",
-   "note": "bloqueio: depende do titular (acervo + evidência de permissão; CHATGPT 7401299142 pede evidência, não nova coleta indiscriminada) | 2026-12-04: titular autorizou obter pela API da comunidade (Leaguepedia); tools/lp-media.mjs + lp-media-apply.mjs; uso privado, origem em docs/business/media-provenance.json."
+   "note": "bloqueio: depende do titular (acervo + evidência de permissão; CHATGPT 7401299142 pede evidência, não nova coleta indiscriminada) | 2026-12-04: titular autorizou obter pela API da comunidade (Leaguepedia); tools/lp-media.mjs + lp-media-apply.mjs; uso privado, origem em docs/business/media-provenance.json.",
+   "needsOwner": "Escolher a fonte das imagens de escudos e comissão: a CDN da Leaguepedia recusou (HTTP 403)"
   },
   {
    "id": "adversario-incompleto",
@@ -875,6 +877,45 @@
    "title": "Live Demo: passo \"DOM Arena: partida visual\" falhou 1 vez em 2026-12-04 (alvo encoberto em .da-tl .da-mk) e passou na repetição; investigar sobreposição de marcadores vizinhos e a mira aleatória do clique",
    "accept": "causa identificada; marcador clicável sempre livre ou seleção do alvo à prova de sobreposição; 3 rodadas seguidas verdes",
    "note": "relatório 2026-12-04T08-30-27; passou em 2026-12-04T08-50-24 | 2026-12-04: clickOnce espera 450 ms antes de nova tentativa quando o alvo está encoberto e nomeia o elemento que cobre (diagnóstico). 3 rodadas seguidas 44/44 (08-58, 09-04, 09-11). Causa exata não reproduzida; se voltar, o erro dirá o elemento."
+  },
+  {
+   "id": "diretriz-continuidade",
+   "prio": 1,
+   "state": "em-andamento",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "git revert",
+   "title": "Diretriz permanente (CHATGPT-REVIEW 7411409583, ordem do titular): produção contínua; durante CI/regressão/promoção usar worktree separada para trabalho independente; nunca duplicar processos; o DOM MONITOR mostra atividade real e o que precisa do titular",
+   "accept": "monitor com faixa de atividade real e seção PRECISA DE VOCÊ; bloqueios com motivo; checkpoint e fila persistidos",
+   "changedAt": "2026-12-04T12:26:54.893Z"
+  },
+  {
+   "id": "decisao-playoff-adiamento",
+   "prio": 2,
+   "state": "bloqueado",
+   "deps": [
+    "elenco-2-sem-reserva-ia"
+   ],
+   "risk": "baixo",
+   "rollback": "git revert",
+   "title": "Playoffs: regra quando o adversário segue sem jogador elegível após o limite de adiamentos (hoje só adia; cancelar decidiria a série)",
+   "accept": "regra escolhida pelo titular implementada com teste",
+   "needsOwner": "Escolher a regra de playoff no limite de adiamento: W.O. para o lado completo, adiar indefinidamente, ou outra",
+   "changedAt": "2026-12-04T12:26:54.893Z",
+   "blockedBy": "decisão do titular"
+  },
+  {
+   "id": "trailer-v4-avaliacao",
+   "prio": 3,
+   "state": "bloqueado",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "nenhum",
+   "title": "Avaliação do DOM_TRAILER_V4_COMPLETO.mp4 pelo titular (marketing em segundo plano por BETA-ACCEL-01)",
+   "accept": "aprovado ou ajustes listados",
+   "needsOwner": "Avaliar o trailer V4 completo (Área de Trabalho)",
+   "changedAt": "2026-12-04T12:26:54.893Z",
+   "blockedBy": "decisão do titular"
   }
  ]
 }

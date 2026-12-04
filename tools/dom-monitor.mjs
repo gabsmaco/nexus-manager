@@ -98,6 +98,10 @@ export function render(d,color=true){
  L.push(band(`   ${clean(pu.line,W-6)}`));
  L.push(band(`   último sinal há ${fmtAge(pu.ago)}${d.hb?.next?.length?'   ·   depois: '+clean(d.hb.next[0],34):''}`));
  L.push(band(''));
+ // what only the owner can unblock (queue field needsOwner, open tasks only): shown right under the band
+ const need=(d.q||[]).filter(t=>t.needsOwner&&!['feito','substituido'].includes(t.state));
+ if(need.length){L.push(b(c('yellow',` ⚠ PRECISA DE VOCÊ (${need.length}) — o resto continua andando sem você`)));for(const t of need.slice(0,5))L.push(c('yellow','   • ')+clean(t.needsOwner,100)+c('gray',' ['+t.id+']'))}
+ else L.push(c('green',' ✓ Nada depende de você agora.'));
  if(d.edits?.length)L.push(c('gray',' arquivos mexidos agora: ')+d.edits.map(e=>c('white',e.f)+c('gray',' ('+fmtAge((now-e.t)/1000)+')')).join(c('gray',' · ')));
  L.push('');
  L.push(b(c('white',' DOM MONITOR '))+c('gray',` ${spin} monitor vivo · atualiza a cada 3 s · `+new Date(now).toLocaleString('pt-BR')));
@@ -132,7 +136,8 @@ export function render(d,color=true){
  for(const e of d.events)L.push('  '+c('gray',hm(e.at))+' '+c({ok:'green',warn:'yellow',erro:'red',info:'white'}[e.level]||'white',(e.level||'').padEnd(4))+' '+clean(e.msg,120));
  L.push('');L.push(b(' FILA'));
  const blocked=d.q.filter(t=>t.state==='bloqueado'),next=(d.hb?.next||[]);
- L.push('  bloqueios: '+(blocked.length?c('red',blocked.length)+c('gray',' · '+blocked.slice(0,4).map(t=>t.id).join(', ')):c('green','nenhum')));
+ L.push('  bloqueios: '+(blocked.length?c('red',blocked.length):c('green','nenhum')));
+ for(const t of blocked.slice(0,5))L.push(c('gray','   - ')+t.id+c('gray',' · motivo: '+clean(t.blockedBy||'não informado',70)));
  L.push('  próximas:  '+(next.length?next.join(' · '):c('gray','não declaradas no heartbeat')));
  const beta=d.q.filter(t=>t.prio<=2&&!['substituido'].includes(t.state)),done=beta.filter(t=>t.state==='feito').length;
  L.push('  BETA (estimativa: tarefas prio 1–2 da fila concluídas): '+bar(done,beta.length,20));

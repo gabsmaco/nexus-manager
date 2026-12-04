@@ -38,5 +38,11 @@ assert.match(frame,/CLAUDE: PARADO/);assert.match(frame,/nenhum sinal registrado
  const e=pulse({now,session:ago(900),edits:[{f:'engine.js',t:ago(30)}]});assert.equal(e.level,'live');assert.match(e.line,/editou engine.js/,'freshest signal wins');
  assert.equal(pulse({now}).level,'stopped');assert.match(pulse({now}).line,/nenhum sinal/);
  const txt=render({now,hb:null,goal:null,reviews:null,progress:[],events:[],reg:null,q:[],media:{crest:[],staff:[]},report:null,research:null,procs:[],git:{},cpu:1,free:4*2**30,total:12*2**30,session:ago(10),edits:[{f:'x.js',t:ago(5)}]},false);
- assert.match(txt.split('\n')[1],/CLAUDE: TRABALHANDO AGORA/,'banner at the top');assert.match(txt,/arquivos mexidos agora: x\.js/)}
+ assert.match(txt.split('\n')[1],/CLAUDE: TRABALHANDO AGORA/,'banner at the top');assert.match(txt,/arquivos mexidos agora: x\.js/);
+ assert.match(txt,/Nada depende de você agora/);
+ // owner needs: open tasks with needsOwner listed under the band; done ones hidden; blocked reasons shown
+ const q=[{id:'a',state:'bloqueado',blockedBy:'decisão do titular',needsOwner:'Escolher a regra X'},{id:'b',state:'feito',needsOwner:'antiga'},{id:'c',state:'pendente'}];
+ const t2=render({now,hb:null,goal:null,reviews:null,progress:[],events:[],reg:null,q,media:{crest:[],staff:[]},report:null,research:null,procs:[],git:{},cpu:1,free:4*2**30,total:12*2**30,session:ago(10),edits:[]},false);
+ const lines=t2.split('\n'),i=lines.findIndex(l=>/PRECISA DE VOCÊ \(1\)/.test(l));assert.ok(i>0&&i<8,'owner box right under the band');
+ assert.match(t2,/Escolher a regra X \[a\]/);assert.ok(!/antiga/.test(t2),'done tasks hidden');assert.match(t2,/a · motivo: decisão do titular/)}
 console.log('dom-monitor ok');

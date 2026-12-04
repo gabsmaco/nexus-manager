@@ -36,7 +36,7 @@
   const U=window.DomUtCup;if(!U)return '';
   const ch=U.chem(s),c=U.migrate(s),st=U.stages(),last=c.results[0];
   const chem=`<section class="panel ut-chem"><h3>Química do squad <small>teto +3 de overall na partida</small></h3>
-   <div class="ut-chem-bar"><i style="width:${ch.score}%"></i></div><p><b>${ch.score}</b>/100 · bônus <b>+${ch.bonus}</b>${ch.complete?'':' · complete as cinco posições'}</p>
+   <div class="ut-chem-bar"><i style="width:${ch.score}%"></i></div><p><b>${ch.score}</b>/100 (${ch.points??0} de ${ch.max??80} pontos possíveis) · bônus <b>+${ch.bonus}</b>${ch.complete?'':' · complete as cinco posições'}</p>
    <ul class="ut-chem-list">${ch.parts.length?ch.parts.map(x=>`<li><span>${h(x.label)}</span><b>+${x.pts}</b></li>`).join(''):'<li class="muted">Sem ligações: jogadores na posição de origem, do mesmo time, com passado em comum ou da mesma região somam química.</li>'}</ul></section>`;
   const steps=st.map((x,i)=>{const r=c.results.find(y=>y.cup===c.cup&&y.stage===i);return `<li class="${r?(r.win?'won':'lost'):i===c.stage&&!c.done?'next':''}"><b>${h(x.name)}</b><small>IA overall ${x.ovr} · vitória +${x.win}</small>${r?`<em>${r.win?'Vitória':'Derrota'} ${r.kills}×${r.enemy}</em>`:''}</li>`}).join('');
   const cup=`<section class="panel ut-cup"><h3>Copa offline nº ${c.cup} <small>contra a IA · motor da carreira · recompensa única por etapa</small></h3><ol class="ut-cup-steps">${steps}</ol>

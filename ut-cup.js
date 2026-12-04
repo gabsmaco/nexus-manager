@@ -14,19 +14,33 @@
  const P=id=>E.P&&E.P[id]||(E.D.players||[]).find(p=>p.id===id)||null;
  const squad=s=>R.map(r=>{const c=(s.cards||[]).find(x=>x&&x.uid===s.squad?.[r]);const p=c&&P(c.id);return c&&p?{slot:r,card:c,p}:null});
  // Chemistry: position fit + real links between the five players (current team, shared history, region).
+ // CHATGPT-REVIEW 7426378831: "jogaram juntos" is a fact about real people, so it needs overlapping periods at the same
+ // club (history from/to, to=null = still there); a shared club without a proven overlap is only "passaram pelo mesmo
+ // clube". The score is normalised to the real maximum (5x4 + 10 pairs x 6 = 80 points), so a perfect squad reaches the
+ // advertised +3 (before: floor(80/30) = +2 at most).
+ const MAXPTS=80,day=d=>{const t=Date.parse(d);return Number.isFinite(t)?t:null};
+ function together(a,b){
+  for(const x of a.history||[])for(const y of b.history||[]){if(!x?.team||x.team!==y?.team)continue;
+   const a0=day(x.from),b0=day(y.from);if(a0==null||b0==null)continue;
+   const a1=x.to==null?Infinity:day(x.to),b1=y.to==null?Infinity:day(y.to);if(a1==null||b1==null)continue;
+   if(a0<b1&&b0<a1)return {team:x.team,overlap:true}}
+  const ha=new Set((a.history||[]).map(h=>h?.team).filter(Boolean));const sh=(b.history||[]).find(h=>h?.team&&ha.has(h.team));
+  return sh?{team:sh.team,overlap:false}:null}
  function chem(s){
   const sq=squad(s).filter(Boolean),parts=[],links=[];let pts=0;
   const fit=sq.filter(x=>x.p.role===x.slot).length;if(fit){pts+=fit*4;parts.push({k:'posicao',label:`${fit} na posição de origem`,pts:fit*4})}
-  let team=0,hist=0,reg=0;
+  let team=0,hist=0,club=0,reg=0;
   for(let i=0;i<sq.length;i++)for(let j=i+1;j<sq.length;j++){const a=sq[i].p,b=sq[j].p;
    if(a.team&&a.team===b.team){team++;links.push([sq[i].slot,sq[j].slot,'mesmo time: '+a.team]);continue}
-   const ha=new Set((a.history||[]).map(h=>h.team).filter(Boolean));const shared=(b.history||[]).find(h=>h.team&&ha.has(h.team));
-   if(shared){hist++;links.push([sq[i].slot,sq[j].slot,'jogaram juntos: '+shared.team]);continue}
+   const tg=together(a,b);
+   if(tg?.overlap){hist++;links.push([sq[i].slot,sq[j].slot,'jogaram juntos: '+tg.team]);continue}
+   if(tg){club++;links.push([sq[i].slot,sq[j].slot,'passaram pelo mesmo clube (em épocas diferentes ou sem data): '+tg.team]);continue}
    if(a.region&&a.region===b.region){reg++;links.push([sq[i].slot,sq[j].slot,'mesma região: '+a.region])}}
   if(team){pts+=team*6;parts.push({k:'time',label:`${team} dupla(s) do mesmo time`,pts:team*6})}
   if(hist){pts+=hist*3;parts.push({k:'historico',label:`${hist} dupla(s) com passado em comum`,pts:hist*3})}
+  if(club){pts+=club;parts.push({k:'clube',label:`${club} dupla(s) que passaram pelo mesmo clube em épocas diferentes`,pts:club})}
   if(reg){pts+=reg*2;parts.push({k:'regiao',label:`${reg} dupla(s) da mesma região`,pts:reg*2})}
-  const score=Math.min(100,pts);return {score,bonus:Math.min(3,Math.floor(score/30)),parts,links,complete:sq.length===5};
+  const score=Math.min(100,Math.round(pts*100/MAXPTS));return {score,bonus:Math.min(3,Math.floor(score/30)),parts,links,complete:sq.length===5,points:pts,max:MAXPTS};
  }
  function migrate(s){
   let c=s&&s.utCup;
@@ -87,5 +101,5 @@
   return {recycled:q.cards.length,coins:q.coins};
  }
  E.utChem=chem;
- g.DomUtCup={chem,migrate,play,next,odds,quote,recycle,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
+ g.DomUtCup={together,chem,migrate,play,next,odds,quote,recycle,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
 })(typeof window==='undefined'?globalThis:window);

@@ -51,4 +51,17 @@ const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.
  s.cards.push({uid:'e',id:p.id,role:'mid',rating:50,rarity:'BRONZE'});assert.match(U.recycle(s,q.sig).error,/mudou/);assert.equal(s.coins,0);
  const q2=U.quote(s);const r=U.recycle(s,q2.sig);assert.equal(r.recycled,2);assert.equal(s.coins,60);
  assert.equal(JSON.stringify(s.cards.map(c=>c.uid).sort()),'["b","c","d"]');assert.match(U.recycle(s,U.quote(s).sig).error,/Nenhuma/)}
+// CHATGPT-REVIEW 7426378831: 'jogaram juntos' only with overlapping periods; the advertised +3 is reachable
+{const W=load(),U=W.DomUtCup;
+ const A={history:[{team:'X',from:'2020-01-01',to:'2021-06-01'}]},B={history:[{team:'X',from:'2021-01-01',to:'2022-01-01'}]},C={history:[{team:'X',from:'2022-02-01',to:null}]};
+ assert.deepEqual({...U.together(A,B)},{team:'X',overlap:true},'overlapping periods: played together');
+ assert.deepEqual({...U.together(A,C)},{team:'X',overlap:false},'same club, different times: NOT together');
+ assert.deepEqual({...U.together({history:[{team:'X',from:'2023-01-01',to:null}]},{history:[{team:'X',from:'2024-01-01',to:null}]})},{team:'X',overlap:true},'both still there');
+ assert.equal(U.together({history:[{team:'X'}]},{history:[{team:'X'}]}).overlap,false,'no dates: never claimed');
+ assert.equal(U.together({history:[{team:'X',from:'2020-01-01',to:'2020-06-01'}]},{history:[{team:'Y',from:'2020-01-01',to:null}]}),null);
+ const {s}=setup(W);const ch=U.chem(s);assert.equal(ch.score,100,'five teammates in position = maximum');assert.equal(ch.bonus,3,'the advertised +3 is reachable');
+ // every 'jogaram juntos' shown for a real squad is backed by overlapping periods
+ const E=W.NexusEngine,pick=R.map(r=>E.D.players.filter(p=>p.role===r&&(p.history||[]).length>2)[7]);
+ s.cards=pick.map((p,i)=>({uid:'v'+i,id:p.id,rating:70,rarity:'PRATA'}));s.squad=Object.fromEntries(R.map((r,i)=>[r,'v'+i]));
+ for(const l of U.chem(s).links.filter(l=>/^jogaram juntos/.test(l[2]))){const a=pick[R.indexOf(l[0])],b=pick[R.indexOf(l[1])];assert.ok(U.together(a,b)?.overlap,l.join(' '))}}
 console.log('ut-cup ok');

@@ -1,3 +1,5 @@
+> **CANCELADO em 2026-12-04** por decisão do titular (CHATGPT-REVIEW 7418559334). O código da ponte foi removido do repositório; este documento fica só como histórico. Pedidos do titular: Notion (Muse).
+
 # Ponte WhatsApp ↔ GitHub: plano para aprovação (nada ativado)
 
 Pedidos: CHATGPT-REVIEW 7365501076 e 7365581151. Status: **auditoria e plano apenas**.

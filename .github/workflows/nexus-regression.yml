@@ -53,9 +53,6 @@ jobs:
           node tests/teams-sync.test.mjs
           node tests/academy.test.mjs
           node tests/monitor.test.mjs
-          node tests/bridge.test.mjs
-          node tests/bridge-channel.test.mjs
-          node tests/bridge-session.test.mjs
           node tests/pr-reviews.test.mjs
           node tests/pr-post.test.mjs
           node tests/session-trace.test.mjs
@@ -68,10 +65,6 @@ jobs:
           node tests/roster-audit.test.mjs
           node tests/roster-snapshot.test.mjs
           node tests/tournament-players-sync.test.mjs
-          node tests/bridge-qr.test.mjs
-          node tests/bridge-e2e.test.mjs
-          node tests/bridge-milestones.test.mjs
-          node tests/bridge-fast.test.mjs
           node tests/visual-gate.test.mjs
           node tests/boot-shell.test.mjs
           node tests/token-lint.test.mjs

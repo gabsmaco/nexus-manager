@@ -1,3 +1,5 @@
+> **CANCELADO em 2026-12-04** por decisão do titular (CHATGPT-REVIEW 7418559334). O código da ponte foi removido do repositório; este documento fica só como histórico. Pedidos do titular: Notion (Muse).
+
 # Piloto WhatsApp (opção A, não oficial): instruções locais
 
 ## Diagnóstico das reconexões sem QR (ciclo 61)

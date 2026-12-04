@@ -337,12 +337,15 @@
    "deps": [
     "wpp-canal-e2e"
    ],
-   "state": "bloqueado",
+   "state": "substituido",
    "risk": "médio",
    "accept": "benchmark antes/depois com dados fictícios; teste de dois processos",
    "rollback": "reverter",
    "blockedBy": "WhatsApp suspenso pelo titular (7384690065) até nova autorização explícita; sessão exposta não deve ser reutilizada",
-   "changedAt": "2026-12-03T16:32:44.805Z"
+   "changedAt": "2026-12-04T17:26:58.631Z",
+   "needsOwner": null,
+   "aiWorking": null,
+   "note": "2026-12-04: WhatsApp cancelado em definitivo pelo titular (CHATGPT-REVIEW 7418559334); pedidos passam ao Notion com o Muse. Código da ponte removido do repositório (recuperável pelo histórico)"
   },
   {
    "id": "wpp-escopo-ttl",
@@ -364,12 +367,15 @@
    "deps": [
     "wpp-canal-e2e"
    ],
-   "state": "bloqueado",
+   "state": "substituido",
    "risk": "médio",
    "accept": "testes offline de tipo/tamanho/assinatura; nada enviado a terceiros",
    "rollback": "reverter",
    "blockedBy": "WhatsApp suspenso pelo titular (7384690065) até nova autorização explícita; sessão exposta não deve ser reutilizada",
-   "changedAt": "2026-12-03T16:32:44.917Z"
+   "changedAt": "2026-12-04T17:26:58.631Z",
+   "needsOwner": null,
+   "aiWorking": null,
+   "note": "2026-12-04: WhatsApp cancelado em definitivo pelo titular (CHATGPT-REVIEW 7418559334); pedidos passam ao Notion com o Muse. Código da ponte removido do repositório (recuperável pelo histórico)"
   },
   {
    "id": "server-lite",
@@ -420,12 +426,15 @@
    "title": "P0 (7384649453): material de sessão Signal impresso no terminal da ponte; sanitizar stdout/stderr do filho por allowlist, testes com segredos fictícios. Titular encerrou a ponte e desvinculou o aparelho",
    "prio": 1,
    "deps": [],
-   "state": "bloqueado",
+   "state": "substituido",
    "risk": "alto",
    "accept": "zero exposição em testes offline com segredos fictícios (console, stdio, multiline, exceções); diagnóstico por códigos fechados",
    "rollback": "reverter",
    "blockedBy": "WhatsApp suspenso pelo titular (7384690065) até nova autorização explícita; sessão exposta não deve ser reutilizada",
-   "changedAt": "2026-12-03T16:32:44.691Z"
+   "changedAt": "2026-12-04T17:26:58.631Z",
+   "needsOwner": null,
+   "aiWorking": null,
+   "note": "2026-12-04: WhatsApp cancelado em definitivo pelo titular (CHATGPT-REVIEW 7418559334); pedidos passam ao Notion com o Muse. Código da ponte removido do repositório (recuperável pelo histórico)"
   },
   {
    "id": "design-tokens",

@@ -415,7 +415,7 @@ async function ultimateTeam(){
   await click('[data-a="utab"][data-id="lobby"]');
   return ok&&await page.locator('.ut-hero').count()===1;
  });
- await feature('Ultimate Team: química explicada e copa offline com recompensa única por etapa',async()=>{
+ await feature('Ultimate Team: química explicada e copa offline na DOM Arena com recompensa única por etapa',async()=>{
   await nav('cards');await page.evaluate(()=>{const b=document.querySelector('[data-a="utab"][data-id="lobby"]');if(b)b.click()});await pace(300);
   const panel=await page.evaluate(()=>({chem:!!document.querySelector('.ut-chem .ut-chem-bar'),steps:document.querySelectorAll('.ut-cup-steps li').length,play:!!document.querySelector('[data-a="dcup"],[data-a="dcupnew"]')}));
   if(!panel.chem||panel.steps!==3||!panel.play){console.log('  copa: '+JSON.stringify(panel));return false}
@@ -429,8 +429,21 @@ async function ultimateTeam(){
   if(!await game(()=>DomUtCup.chem(s).complete)){console.log('  copa: squad incompleto após abrir pacotes');return false}
   if(await page.locator('[data-a="dcupnew"]').count())await click('[data-a="dcupnew"]');
   const before=await game(()=>({coins:s.coins,paid:DomUtCup.migrate(s).paid.length}));
-  await click('[data-a="dcup"]');await pace(500);
-  const after=await game(()=>({coins:s.coins,paid:DomUtCup.migrate(s).paid.length,last:DomUtCup.migrate(s).results[0]}));
+  // ut-arena-copa: the stage opens in the DOM Arena with the real engine report; nothing is revealed or paid before the end
+  await click('[data-a="dcup"]');await page.waitForSelector('.da-shell .da-mode.ext',{timeout:8000}).catch(()=>{});
+  const inArena=await page.evaluate(()=>({label:document.querySelector('.da-mode.ext')?.textContent||'',canvas:!!document.querySelector('.da-shell canvas')}));
+  const mid=await game(()=>({coins:s.coins,pending:!!DomUtCup.migrate(s).pending,results:DomUtCup.migrate(s).results.length}));
+  if(!/COPA UT/.test(inArena.label)||!inArena.canvas||!mid.pending||mid.coins!==before.coins){console.log('  copa: arena '+JSON.stringify({inArena,mid,before}));return false}
+  // reload in the middle of the match: still pending, no re-roll, nothing paid
+  await page.evaluate(()=>save());await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button[data-id]');
+  const mid2=await game(()=>({coins:s.coins,pending:DomUtCup.migrate(s).pending?.id}));
+  await nav('cards');await click('[data-a="utab"][data-id="lobby"]');
+  if(!mid2.pending||mid2.coins!==before.coins||!await page.locator('[data-a="dcupwatch"]').count()){console.log('  copa: recarga '+JSON.stringify(mid2));return false}
+  // watch again and jump to the end like 'pular': the end of the replay reveals and pays once
+  await click('[data-a="dcupwatch"]');await page.waitForSelector('.da-shell .da-mode.ext',{timeout:8000});
+  await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});await pace(600);
+  const after=await game(()=>({coins:s.coins,paid:DomUtCup.migrate(s).paid.length,last:DomUtCup.migrate(s).results[0],pending:DomUtCup.migrate(s).pending}));
+  if(after.pending){console.log('  copa: o fim da partida não revelou');return false}
   // reload: the stage is not paid again
   await page.evaluate(()=>save());await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button[data-id]');
   const re=await game(()=>({coins:s.coins,paid:DomUtCup.migrate(s).paid.length}));

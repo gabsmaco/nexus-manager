@@ -64,4 +64,21 @@ const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.
  const E=W.NexusEngine,pick=R.map(r=>E.D.players.filter(p=>p.role===r&&(p.history||[]).length>2)[7]);
  s.cards=pick.map((p,i)=>({uid:'v'+i,id:p.id,rating:70,rarity:'PRATA'}));s.squad=Object.fromEntries(R.map((r,i)=>[r,'v'+i]));
  for(const l of U.chem(s).links.filter(l=>/^jogaram juntos/.test(l[2]))){const a=pick[R.indexOf(l[0])],b=pick[R.indexOf(l[1])];assert.ok(U.together(a,b)?.overlap,l.join(' '))}}
+// ut-arena-copa: start -> arena -> reveal; the outcome stays hidden, pays once, survives a reload without re-roll
+{const W=load(),U=W.DomUtCup,{s}=setup(W);
+ const a=U.start(s);assert.ok(!a.error,a.error);assert.ok(a.game.report.snapshots.length&&a.game.report.feed.length,'full engine report for the DOM Arena');
+ assert.equal(s.coins,0,'no coins before the reveal');assert.equal(s.utCup.stage,0,'stage not advanced before the reveal');assert.equal(s.utCup.results.length,0,'result not listed before the reveal');
+ assert.match(U.start(s).error,/esperando/,'a second start while pending is refused');
+ assert.ok(JSON.stringify(s.utCup.pending).length<1500,'the save keeps inputs, not the report');
+ // reload before the reveal: same match rebuilt, no re-roll
+ const re=JSON.parse(JSON.stringify(s));const rp=U.replay(re);assert.ok(!rp.error,rp.error);assert.equal(JSON.stringify([rp.game.win,rp.game.kills,rp.game.enemy]),JSON.stringify([a.game.win,a.game.kills,a.game.enemy]),'replay = same match');
+ const v=U.reveal(re);assert.equal(re.coins,v.reward,'paid at the reveal');assert.equal(JSON.stringify(U.reveal(re).error!==undefined),'true','nothing left to reveal');assert.equal(re.coins,v.reward,'never twice');
+ assert.equal(re.utCup.stage,v.win?1:0);assert.equal(re.utCup.done,!v.win);
+ // a corrupted pending is dropped; an old save (no credited) counts paid stages as already credited
+ const old={...JSON.parse(JSON.stringify(re)),utCup:{version:1,cup:1,stage:1,done:false,results:[],paid:['cup1-s0']}};const m=U.migrate(old);
+ assert.equal(JSON.stringify(m.credited),JSON.stringify(['cup1-s0']));assert.equal(m.pending,null);
+ const bad=JSON.parse(JSON.stringify(s));bad.utCup.pending={id:'x'};assert.equal(U.migrate(bad).pending,null,'corrupted pending dropped');
+ // recorded replay later, and an engine/catalogue change is reported instead of showing another match
+ assert.ok(!U.replay(re,v.id).error,'recorded match can be replayed');
+ const t=JSON.parse(JSON.stringify(re));t.utCup.results[0].kills+=7;assert.match(U.replay(t,v.id).error,/mudou/)}
 console.log('ut-cup ok');

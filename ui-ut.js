@@ -38,10 +38,10 @@
   const chem=`<section class="panel ut-chem"><h3>Química do squad <small>teto +3 de overall na partida</small></h3>
    <div class="ut-chem-bar"><i style="width:${ch.score}%"></i></div><p><b>${ch.score}</b>/100 (${ch.points??0} de ${ch.max??80} pontos possíveis) · bônus <b>+${ch.bonus}</b>${ch.complete?'':' · complete as cinco posições'}</p>
    <ul class="ut-chem-list">${ch.parts.length?ch.parts.map(x=>`<li><span>${h(x.label)}</span><b>+${x.pts}</b></li>`).join(''):'<li class="muted">Sem ligações: jogadores na posição de origem, do mesmo time, com passado em comum ou da mesma região somam química.</li>'}</ul></section>`;
-  const steps=st.map((x,i)=>{const r=c.results.find(y=>y.cup===c.cup&&y.stage===i);return `<li class="${r?(r.win?'won':'lost'):i===c.stage&&!c.done?'next':''}"><b>${h(x.name)}</b><small>IA overall ${x.ovr} · vitória +${x.win}</small>${r?`<em>${r.win?'Vitória':'Derrota'} ${r.kills}×${r.enemy}</em>`:''}</li>`}).join('');
+  const steps=st.map((x,i)=>{const r=c.results.find(y=>y.cup===c.cup&&y.stage===i);return `<li class="${r?(r.win?'won':'lost'):i===c.stage&&!c.done?'next':''}"><b>${h(x.name)}</b><small>IA de dificuldade sintética ${x.ovr} · vitória +${x.win}</small>${r?`<em>${r.win?'Vitória':'Derrota'} ${r.kills}×${r.enemy}</em>`:''}</li>`}).join('');
   const cup=`<section class="panel ut-cup"><h3>Copa offline nº ${c.cup} <small>contra a IA · motor da carreira · recompensa única por etapa</small></h3><ol class="ut-cup-steps">${steps}</ol>
-   <div class="ut-actions">${c.done?btn('Nova copa','dcupnew','','primary'):btn('Jogar '+st[c.stage].name,'dcup','',ch.complete?'primary':'ghost')}</div>
-   ${last&&last.cup===c.cup?`<p class="muted">Última: ${h(last.name)} · ${last.win?'vitória':'derrota'} ${last.kills}×${last.enemy} · +${last.reward} moedas</p>`:''}</section>`;
+   <div class="ut-actions">${c.pending?`<p class="ut-pending"><b>${h(c.pending.res.name)}</b> já disputada: o resultado aparece no fim da partida na DOM Arena.</p>${btn('▶ Assistir na DOM Arena','dcupwatch','','primary')}${btn('Pular e revelar o resultado','dcupreveal','','')}`:c.done?btn('Nova copa','dcupnew','','primary'):btn('Jogar '+st[c.stage].name+' na DOM Arena','dcup','',ch.complete?'primary':'ghost')}</div>
+   ${last&&last.cup===c.cup?`<p class="muted">Última: ${h(last.name)} · ${last.win?'vitória':'derrota'} ${last.kills}×${last.enemy} · +${last.reward} moedas ${last.inp?btn('Rever','dcupreplay',last.id,''):''}</p>`:''}</section>`;
   const o=U.odds(),q=U.quote(s),pct=x=>x>=1?x.toFixed(1).replace('.',','):x.toFixed(2).replace('.',',');
   const odds=`<section class="panel ut-odds"><h3>Probabilidades do pacote <small>por carta · calculadas do sorteio real (${o.pool} jogadores)</small></h3>
    <table><tbody>${['FLASH','ELITE','OURO','PRATA','BRONZE'].map(k=>`<tr><td><span class="ut-chip ut-${k}">${RLABEL[k]}</span></td><td>${pct(o.perCard[k])}%</td></tr>`).join('')}</tbody></table></section>`;
@@ -106,11 +106,23 @@
 })();
 
 // offline cup actions (capture phase, own handler)
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dcup"],[data-a="dcupnew"],[data-a="drecprep"],[data-a="drecgo"],[data-a="drecno"]');if(!b||!window.DomUtCup)return;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dcup"],[data-a="dcupwatch"],[data-a="dcupreveal"],[data-a="dcupreplay"],[data-a="dcupnew"],[data-a="drecprep"],[data-a="drecgo"],[data-a="drecno"]');if(!b||!window.DomUtCup)return;
  e.preventDefault();e.stopImmediatePropagation();
  const a=b.dataset.a;
  if(a==='drecprep'||a==='drecno'){window.__dRecPrep=a==='drecprep'?b.dataset.id:null;if(typeof render==='function')render();return}
  if(a==='drecgo'){const x=DomUtCup.recycle(s,b.dataset.id);window.__dRecPrep=null;toast(x.error||`${x.recycled} carta(s) reciclada(s) · +${x.coins} moedas`);if(typeof save==='function')save();if(typeof render==='function')render();return}
- const r=a==='dcup'?DomUtCup.play(s):DomUtCup.next(s);
- if(r.error)toast(r.error);else if(b.dataset.a==='dcup')toast(`${r.name}: ${r.win?'vitória':'derrota'} ${r.kills}×${r.enemy} · +${r.reward} moedas${r.champion?' · CAMPEÃO!':''}`);
+ const done=()=>{if(typeof save==='function')save();if(typeof render==='function')render()};
+ const shown=r=>toast(`${r.name}: ${r.win?'vitória':'derrota'} ${r.kills}×${r.enemy} · +${r.reward} moedas${r.champion?' · CAMPEÃO!':''}`);
+ const reveal=()=>{const r=DomUtCup.reveal(s);if(!r.error&&!r.already)shown(r);done();return r};
+ // the DOM Arena plays the real engine report; its end (or 'pular') reveals and pays once
+ const watch=x=>{if(x.error){toast(x.error);done();return}
+  const g=x.game,ok=window.NexusArena?.openExternal({day:'copa',opponent:'IA',label:`COPA UT · ${x.name} · contra IA de dificuldade sintética ${x.rivalOvr}`,backLabel:'Voltar ao Ultimate Team',backPage:'cards',
+   win:g.win,kills:g.kills,enemy:g.enemy,minutes:g.minutes,report:g.report,draft:g.draft,onEnd:x.pending===false?null:()=>{const r=DomUtCup.reveal(s);if(!r.error&&!r.already)shown(r);if(typeof save==='function')save()}});
+  if(!ok){toast('DOM Arena indisponível: resultado revelado aqui.');if(x.pending!==false)reveal();else done();return}
+  if(typeof save==='function')save();page='arena';if(typeof render==='function')render()};
+ if(a==='dcup'){const x=DomUtCup.start(s);if(!x.error&&typeof save==='function')save();watch(x);return}
+ if(a==='dcupwatch'){watch(DomUtCup.replay(s));return}
+ if(a==='dcupreplay'){watch({...DomUtCup.replay(s,b.dataset.id),pending:false});return}
+ if(a==='dcupreveal'){reveal();return}
+ const r=DomUtCup.next(s);if(r.error)toast(r.error);
  if(typeof save==='function')save();if(typeof render==='function')render()},true);

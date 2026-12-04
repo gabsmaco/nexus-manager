@@ -50,6 +50,11 @@
   if(typeof c.done!=='boolean')c.done=c.stage>=STAGES.length;
   if(!Array.isArray(c.results))c.results=[];c.results=c.results.filter(x=>x&&typeof x==='object').slice(0,30);
   if(!Array.isArray(c.paid))c.paid=[];c.paid=[...new Set(c.paid.filter(x=>typeof x==='string'))].slice(-200);
+  // ut-arena-copa: a started stage waits in 'pending' until it is watched or revealed; 'credited' makes the reveal pay once.
+  // Saves from before this field: every paid stage was already credited (the old flow paid at once).
+  if(!Array.isArray(c.credited))c.credited=[...c.paid];c.credited=[...new Set(c.credited.filter(x=>typeof x==='string'))].slice(-200);
+  const p=c.pending;if(p!=null&&!(p&&typeof p==='object'&&typeof p.id==='string'&&p.inp&&typeof p.inp==='object'&&p.res&&typeof p.res==='object'&&c.paid.includes(p.id)&&!c.credited.includes(p.id)))c.pending=null;
+  if(c.pending===undefined)c.pending=null;
   s.utCup=c;return c;
  }
  // AI squad of real players for a stage: deterministic pick per role, overall fixed by the stage.
@@ -57,21 +62,46 @@
   return Object.fromEntries(R.map(r=>{const pool=(E.D.players||[]).filter(p=>p.role===r&&!exclude.has(p.id)).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
    const p=pool[fnv(`utcup|${cupNo}|${stage}|${r}`)%pool.length];return [r,{...p,role:r,overall:STAGES[stage].ovr}]}));
  }
- function play(s){
-  const c=migrate(s);if(c.done)return {error:'Copa encerrada: comece uma nova copa.'};
+ function compute(inp){
+  const own=Object.fromEntries(R.map(r=>{const x=inp.own?.[r],p=x&&P(x.id);return [r,p?{...p,role:r,overall:x.overall}:null]}));
+  if(R.some(r=>!own[r]))return {error:'Jogador do squad ausente do catálogo atual.'};
+  return E.squadMatch({blue:own,red:rival(inp.cup,inp.stage,new Set(R.map(r=>inp.own[r].id))),blueTactic:inp.tactic||'balanced'},rngOf(inp.seed));
+ }
+ // start: decides the stage once (no re-roll: the id goes to 'paid'), keeps it pending and returns the full engine game
+ // for the DOM Arena; nothing about the outcome (coins, stage) changes until reveal().
+ function start(s){
+  const c=migrate(s);if(c.pending)return {error:'Há uma partida da copa esperando: assista ou revele o resultado.',pending:c.pending.id};
+  if(c.done)return {error:'Copa encerrada: comece uma nova copa.'};
   const sq=squad(s);if(sq.some(x=>!x))return {error:'Complete as cinco posições antes de jogar.'};
   const id=`cup${c.cup}-s${c.stage}`;if(c.paid.includes(id))return {error:'Etapa já disputada.'};
-  const ch=chem(s),own=Object.fromEntries(sq.map(x=>[x.slot,{...x.p,role:x.slot,overall:x.card.rating+ch.bonus}]));
-  const seed=fnv(`utcup|${s.team}|${c.cup}|${c.stage}|${sq.map(x=>x.card.uid).join(',')}`);
-  const game=E.squadMatch({blue:own,red:rival(c.cup,c.stage,new Set(sq.map(x=>x.p.id))),blueTactic:s.tactic||'balanced'},rngOf(seed));
-  if(game.error)return game;
-  const st=STAGES[c.stage],reward=game.win?st.win:LOSS;
-  c.paid.push(id);if(!s.sandbox)s.coins=(s.coins||0)+reward;
-  const res={id,cup:c.cup,stage:c.stage,name:st.name,win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,reward,chem:ch.score,seed};
-  c.results.unshift(res);c.results=c.results.slice(0,30);
-  if(game.win&&c.stage<STAGES.length-1)c.stage++;else{c.stage=game.win?STAGES.length:c.stage;c.done=true}
-  return {...res,champion:game.win&&c.done};
+  const ch=chem(s),inp={cup:c.cup,stage:c.stage,tactic:s.tactic||'balanced',seed:fnv(`utcup|${s.team}|${c.cup}|${c.stage}|${sq.map(x=>x.card.uid).join(',')}`),
+   own:Object.fromEntries(sq.map(x=>[x.slot,{id:x.p.id,overall:x.card.rating+ch.bonus}]))};
+  const game=compute(inp);if(game.error)return game;
+  const st=STAGES[c.stage],res={id,cup:c.cup,stage:c.stage,name:st.name,win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,reward:game.win?st.win:LOSS,chem:ch.score,seed:inp.seed,rivalOvr:st.ovr};
+  c.paid.push(id);c.pending={id,inp,res};
+  return {id,name:st.name,rivalOvr:st.ovr,game};
  }
+ // reveal: credits once (credited), records the result and advances the cup; repeating it changes nothing
+ function reveal(s){
+  const c=migrate(s),p=c.pending;if(!p)return {error:'Nenhuma partida da copa para revelar.'};
+  const res=p.res;c.pending=null;
+  if(c.credited.includes(res.id))return {...res,already:true};
+  c.credited.push(res.id);if(!s.sandbox)s.coins=(s.coins||0)+res.reward;
+  c.results.unshift({...res,inp:p.inp});c.results=c.results.slice(0,30);
+  if(res.win&&res.stage<STAGES.length-1)c.stage=res.stage+1;else{c.stage=res.win?STAGES.length:res.stage;c.done=true}
+  return {...res,champion:res.win&&c.done};
+ }
+ // replay of the pending match or of a recorded one: rebuilt and checked against the stored result (an engine or
+ // catalogue change since then is reported, never shown as if it were the same match)
+ function replay(s,id){
+  const c=migrate(s),src=c.pending&&(!id||c.pending.id===id)?c.pending:c.results.find(x=>x.id===id&&x.inp)&&{inp:c.results.find(x=>x.id===id).inp,res:c.results.find(x=>x.id===id)};
+  if(!src)return {error:'Replay indisponível para esta partida.'};
+  const g=compute(src.inp);if(g.error)return g;
+  if(g.win!==src.res.win||g.kills!==src.res.kills||g.enemy!==src.res.enemy)return {error:'O motor ou o catálogo mudou desde esta partida: o replay não seria a mesma partida.'};
+  return {id:src.res.id,name:src.res.name,rivalOvr:src.res.rivalOvr??STAGES[src.res.stage]?.ovr,game:g,pending:!!(c.pending&&c.pending.id===src.res.id)};
+ }
+ // play = start + reveal at once (programmatic use and older callers)
+ function play(s){const a=start(s);if(a.error)return a;return reveal(s)}
  function next(s){const c=migrate(s);if(!c.done)return {error:'A copa atual ainda está em andamento.'};c.cup++;c.stage=0;c.done=false;return {cup:c.cup}}
  // Pack odds computed from the real draw (E.pack): a uniform pick among catalogue players with a position, 3.5% Flash
  // (+8), otherwise the rarity follows the rating bands. Per card, in percent; recomputed from the live catalogue.
@@ -101,5 +131,5 @@
   return {recycled:q.cards.length,coins:q.coins};
  }
  E.utChem=chem;
- g.DomUtCup={together,chem,migrate,play,next,odds,quote,recycle,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
+ g.DomUtCup={together,chem,migrate,start,reveal,replay,play,next,odds,quote,recycle,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
 })(typeof window==='undefined'?globalThis:window);

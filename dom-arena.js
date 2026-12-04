@@ -254,7 +254,7 @@
   while(M.ev<M.events.length&&M.events[M.ev].t<=clock){const e=M.events[M.ev++];if(e.type==='kill')shown++;onEvent(e)}
   while(M.fallIdx<M.falls.length&&M.falls[M.fallIdx].t<=clock)onFall(M.falls[M.fallIdx++]);
  }
- function finish(){if(!M.finished){M.finished=true;say(M.duration,`FIM DE JOGO! ${M.r.win?team(s.team)+' vence':'Vitória do adversário'} em ${M.r.minutes} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
+ function finish(){if(!M.finished){M.finished=true;if(external&&typeof external.onEnd==='function'&&!external.ended){external.ended=true;try{external.onEnd()}catch(e){}}say(M.duration,`FIM DE JOGO! ${M.r.win?team(s.team)+' vence':'Vitória do adversário'} em ${M.r.minutes} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
  function seek(t){
   // Replay: rebuild derived state up to t without skipping any real event.
   clock=Math.max(0,Math.min(M.duration,t));M.ev=0;M.fallIdx=0;M.lastKill=[];M.focus=null;M.finished=false;shown=0;fx.length=0;banners.length=0;narration.length=0;
@@ -318,7 +318,7 @@
  function arenaView(mode){
   askVersion();
   const m=ensure(),r=m?.r;
-  const tag=m&&r.external?`<span class="da-mode ext">REPLAY · amistoso de sala · ${h(r.opponent)} · sem efeito na carreira</span> ${btn('Voltar às salas','daextclose','')}`:mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span>':m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
+  const tag=m&&r.external?`<span class="da-mode ext">${h(r.label||'REPLAY · amistoso de sala · '+r.opponent)} · sem efeito na carreira</span> ${btn(r.backLabel||'Voltar às salas','daextclose','')}`:mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span>':m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
   const head=`<div class="da-head"><div><div class="da-word">DOM <span>ARENA</span></div><div class="da-ded">✦ Dedicada ao DOM</div></div>${tag}<span class="spacer"></span><small class="muted">Visualização 2D dos eventos reais do motor · notas e efeitos simulados</small></div>`;
   if(!m)return `<section class="da-shell">${head}<div class="da-empty"><h2>Nenhuma partida para assistir ainda</h2><p>Faça o draft e jogue: a partida aparece aqui com os 10 campeões em campo.</p>${btn('Ir para o draft alternado','go','pickban','primary')}</div></section>`;
   setTimeout(()=>{const cv=document.getElementById('domArenaCanvas');if(!cv)return;const w=Math.max(320,Math.min(cv.parentElement.clientWidth,820,window.innerHeight-250)),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);cv.style.width=cv.style.height=w+'px';terrain=null;if(!loopOn){loopOn=true;lastFrame=0;requestAnimationFrame(frame)}hud()},0);
@@ -332,7 +332,7 @@
  }
  views.arena=()=>arenaView('replay');
  document.addEventListener('click',e=>{if(!external)return;const b=e.target.closest&&e.target.closest('[data-a="daextclose"],#nav button,[data-a="go"]');if(!b)return;
-  const close=b.dataset.a==='daextclose';closeExternal();if(close){e.stopImmediatePropagation();page='rooms';if(typeof render==='function')render()}},true);
+  const close=b.dataset.a==='daextclose',back=external.backPage||'rooms';closeExternal();if(close){e.stopImmediatePropagation();page=back;if(typeof render==='function')render()}},true);
  document.addEventListener('click',e=>{
   let b=e.target.closest('[data-a]');
   // markers are 6-9 px dots: a click on the timeline strip just beside one (<= 8 px) selects the nearest marker

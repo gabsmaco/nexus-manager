@@ -74,6 +74,9 @@
   const c=$('dmContext');if(c)c.innerHTML=context();
   const t=$('pageTitle');if(t)t.textContent=label(page);
   const eb=document.querySelector('header .eyebrow');if(eb)eb.textContent=(order().find(([,items])=>items.includes(page))?.[0]||'Carreira')+' · temporada simulada';
+  // One title per screen (Gemini redesign-03, accepted): when the view renders its own H1, the shell's eyebrow + H2
+  // repeating the menu label are hidden, so 'Complexo' is not read three times; the menu keeps the active item.
+  const hd=document.querySelector('main>header');if(hd)hd.classList.toggle('dm-own-h1',!!document.querySelector('#view h1'));
  }
 
  // Horizontal nav strip (responsiveness, 7368164796): the active item is brought into view, and edge fades show that the

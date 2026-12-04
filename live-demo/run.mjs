@@ -483,13 +483,16 @@ async function ultimateTeam(){
    const r=await page.evaluate(()=>{const v=document.getElementById('view');const vis=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&getComputedStyle(e).visibility!=='hidden'};
     const acts=[...v.querySelectorAll('button:not([disabled]),[data-a],select:not([disabled]),input:not([disabled]),a[href],summary')].filter(vis).length;
     const empties=[...v.querySelectorAll('[class*="empty"]')].filter(vis).map(e=>e.textContent.replace(/\s+/g,' ').trim()).filter(t=>t.length<12);
-    return {acts,empties,title:document.getElementById('pageTitle')?.textContent||''}});
+    // one title per screen (redesign-03): the view's own H1 or the shell title, never both
+    const titles=[...document.querySelectorAll('main h1,#pageTitle')].filter(vis).length;
+    return {acts,empties,titles,title:document.getElementById('pageTitle')?.textContent||''}});
+   if(r.titles!==1)bad.push(id+': '+r.titles+' títulos principais visíveis (esperado 1)');
    if(!r.acts)bad.push(id+': nenhuma próxima ação');
    if(r.empties.length)bad.push(id+': estado vazio sem explicação '+JSON.stringify(r.empties));
   }
   await nav('home');
   if(ids.length<8||bad.length){console.log('  roteiro: '+JSON.stringify({telas:ids.length,bad}));return false}
-  console.log('  roteiro: '+ids.length+' telas, todas com próxima ação');
+  console.log('  roteiro: '+ids.length+' telas, todas com próxima ação e um único título');
   return true;
  });
  await feature('Salas: lobby, sala privada, convite, Pronto travado e amistoso (teste local)',async()=>{

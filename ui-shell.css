@@ -251,3 +251,6 @@ html[data-boot] #wallet{min-height:1.4em;min-width:8em}
 .dsm-link:hover{color:var(--text-strong)}
 .dm-brand{cursor:pointer}
 @media (max-width:760px){.dsm-modes{grid-template-columns:1fr}.dsm-mode{min-height:0}}
+
+/* one title per screen: the view already has its own H1 (ui-shell.js) */
+main>header.dm-own-h1{justify-content:flex-end}main>header.dm-own-h1>div:first-child{display:none}

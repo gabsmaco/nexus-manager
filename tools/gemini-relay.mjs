@@ -18,7 +18,7 @@ import {fileURLToPath} from 'node:url';
 export const API='https://generativelanguage.googleapis.com/v1beta';
 export const KEY_REL='.config/nexus/gemini-api-key';
 export const FREE_MARK_REL='.config/nexus/gemini-free-tier-confirmed';
-export const LIMITS={briefing:30000,answer:20000,outTokens:2048,timeoutMs:90000};
+export const LIMITS={briefing:30000,answer:20000,outTokens:8192,timeoutMs:180000}; // real 2026-12-04: thinking tokens count against outTokens (151 of 200 on a 3-word answer) and 3.5-flash took 42 s for it
 
 // a key is one token on one line; nothing else in the input (never guessed out of a larger file)
 export function validKey(raw){const t=String(raw??'').replace(/^﻿/,'').replace(/\r?\n$/,'');return /^[A-Za-z0-9._-]{30,200}$/.test(t)?t:null}
@@ -67,7 +67,7 @@ async function call(fetchImpl,key,url,init={}){
  try{const r=await fetchImpl(url,{...init,signal:ctl.signal,headers:{...(init.headers||{}),'x-goog-api-key':key,'content-type':'application/json'}});
   const pause=pauseOf(r.status,r.headers);if(pause)return pause;
   const j=await r.json().catch(()=>null);if(!r.ok)return {error:'HTTP '+r.status+(j?.error?.status?' '+j.error.status:'')};return {json:j}}
- catch(e){return {error:e.name==='AbortError'?'tempo esgotado':'falha de rede'}}finally{clearTimeout(t)}
+ catch(e){const c=String(e?.cause?.code||'');return {error:e.name==='AbortError'?'tempo esgotado':'falha de rede'+(/^[A-Z_]{3,30}$/.test(c)?' ('+c+')':'')}}finally{clearTimeout(t)}
 }
 // VM side: the key is read here and never printed; output is JSON on stdout
 export async function vmModels({fetchImpl=fetch,key}){const r=await call(fetchImpl,key,`${API}/models?pageSize=200`);return r.json?{ok:true,model:pickModel(r.json),count:(r.json.models||[]).length}:r}
@@ -84,11 +84,20 @@ export async function vmCheck({fetchImpl=fetch,key,max=4}){
  }
  return {ok:false,error:'nenhum candidato respondeu ao countTokens',tried};
 }
-export async function vmAsk({fetchImpl=fetch,key,prompt,model,freeConfirmed}){
+// 503 'high demand' is per model and temporary: walk to the next candidate (at most 3 models, one call each, no
+// retry of the same model). 429 is quota: stop at once and honour Retry-After, never fall through to other models.
+export async function vmAsk({fetchImpl=fetch,key,prompt,model,freeConfirmed,max=3}){
  if(!freeConfirmed)return {error:'nível gratuito não confirmado pelo titular (marcador ausente na VM): geração bloqueada por custo zero'};
- let m=model;if(!m){const l=await vmModels({fetchImpl,key});if(!l.ok)return l;m=l.model;if(!m)return {error:'nenhum modelo flash com generateContent disponível'}}
- const q=request(m,prompt),r=await call(fetchImpl,key,q.url,{method:'POST',body:JSON.stringify(q.body)});
- if(!r.json)return r;const a=parseAnswer(r.json);return a.error?a:{ok:true,model:m,...a};
+ let cands=model?[model]:null;
+ if(!cands){const l=await call(fetchImpl,key,`${API}/models?pageSize=200`);if(!l.json)return l;cands=modelCandidates(l.json);if(!cands.length)return {error:'nenhum modelo flash com generateContent disponível'}}
+ const busy=[];
+ for(const m of cands.slice(0,max)){
+  const q=request(m,prompt),r=await call(fetchImpl,key,q.url,{method:'POST',body:JSON.stringify(q.body)});
+  if((r.paused&&r.status===503)||r.error==='tempo esgotado'){busy.push(m);continue} // a model that hangs is busy too (3.8-flash: >150 s)
+  const w=o=>busy.length?{...o,busy}:o; // keep the plain shape when no model was busy
+  if(!r.json)return w(r);const a=parseAnswer(r.json);return a.error?w(a):w({ok:true,model:m,...a});
+ }
+ return {paused:true,status:503,error:'modelos ocupados (503), tente mais tarde',busy};
 }
 // host side: the PR comment, built from the answer as untrusted data; must pass the same pre-publication filter
 export async function reviewBody({id,answer,model,sha,date,mission}){
@@ -100,7 +109,7 @@ export async function reviewBody({id,answer,model,sha,date,mission}){
 
 // ---------- CLI ----------
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),LAB=process.env.NEXUS_LAB_DIR||join(homedir(),'.nexus-lab');
-function ssh(cmd,input){return spawnSync('ssh',['-i',join(LAB,'id_ed25519'),'-p','2222','-o','UserKnownHostsFile='+join(LAB,'known_hosts'),'-o','StrictHostKeyChecking=yes','-o','BatchMode=yes','-o','LogLevel=ERROR','nexus@127.0.0.1',cmd],{input,encoding:'utf8',timeout:LIMITS.timeoutMs+30000})}
+function ssh(cmd,input){return spawnSync('ssh',['-i',join(LAB,'id_ed25519'),'-p','2222','-o','UserKnownHostsFile='+join(LAB,'known_hosts'),'-o','StrictHostKeyChecking=yes','-o','BatchMode=yes','-o','LogLevel=ERROR','nexus@127.0.0.1',cmd],{input,encoding:'utf8',timeout:LIMITS.timeoutMs*4+30000})}
 function deployRelay(){const r=ssh('mkdir -p ~/nexus-relay/tools && cat > ~/nexus-relay/tools/gemini-relay.mjs',readFileSync(fileURLToPath(import.meta.url),'utf8'));
  const p=ssh('cat > ~/nexus-relay/tools/pr-post.mjs',readFileSync(join(ROOT,'tools','pr-post.mjs'),'utf8'));if(r.status||p.status)throw new Error('não foi possível enviar o relay à VM (SSH)')}
 function vmJson(sub,input){const r=ssh('~/node/bin/node ~/nexus-relay/tools/gemini-relay.mjs '+sub,input);try{return JSON.parse(r.stdout.trim().split('\n').pop())}catch{return {error:'VM: '+(r.stderr||'sem resposta').trim().slice(0,200)}}}

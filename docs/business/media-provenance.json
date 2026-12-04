@@ -14,7 +14,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-vivo-keyd-stars-academy.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/vivo-keyd-stars-academy/vivo-keyd-stars-academy-logo.png",
+    "sha256": "5e35f307572fdef36cf269a4e512b739b7c900748a814434773fc27286320c1b",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Shifters": {
    "kind": "crest",
@@ -42,7 +51,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-estral-esports.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/estral-esports/estral-esports-logo.png",
+    "sha256": "c8f3cca108df3201619d5a2c4c27036a3c35a4a69b49d93317d8e8b03b9a0552",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Team Vitality": {
    "kind": "crest",
@@ -56,7 +74,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-team-vitality.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/team-vitality/team-vitality-logo.png",
+    "sha256": "f0e3b34616fde0874819b1ca8e582f665db1b1dfbe04b650ac85306192077b21",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Team Liquid": {
    "kind": "crest",
@@ -70,7 +97,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-team-liquid.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/team-liquid/team-liquid-logo.png",
+    "sha256": "c472579239254d157cba5efaa66bc869e9a476a8bb7af309b510c5afc7f7b622",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Dplus Kia Challengers": {
    "kind": "crest",
@@ -84,7 +120,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-dplus-kia-challengers.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/dplus-kia-challengers/dplus-kia-challengers-logo.png",
+    "sha256": "1858bca3e7dbb29a51712379ed7175efca64c5df20bbf0745ddef96a89835393",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Natus Vincere": {
    "kind": "crest",
@@ -120,7 +165,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-giantx.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/giantx/giantx-logo.png",
+    "sha256": "a9bacb8b8d7efbf035f16bdb40558e39d2ce0b5762b92babcb92177b9ca77ad9",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Top Esports": {
    "kind": "crest",
@@ -134,7 +188,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-top-esports.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/top-esports/top-esports-logo.png",
+    "sha256": "64d02f3d87b67847d27b74d40e8634724c42e7d9a1ed1933594c9ff5603fed49",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Team WE": {
    "kind": "crest",
@@ -148,7 +211,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-team-we.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/team-we/team-we-logo.png",
+    "sha256": "c7e878e1685fbd07674c594f05ee0542d25b3dbbb93ec04b9a11a219031c20bc",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Sponge Gaming": {
    "kind": "crest",
@@ -176,7 +248,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-lgd-gaming.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/lgd-gaming/lgd-gaming-logo.png",
+    "sha256": "4f7d43144e12285e3b813e58608f3cdc5e2fe0d5af0d462c41d9b6dc123ea2c7",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:CTBC Flying Oyster Academy": {
    "kind": "crest",
@@ -352,7 +433,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-movistar-koi.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/movistar-koi/movistar-koi-logo.png",
+    "sha256": "b87430fd20e4069992828119c0e5b3ad50c585d8b48ee5c72b831b063e0bd5ad",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:UCAM Esports": {
    "kind": "crest",
@@ -380,7 +470,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-nongshim-redforce.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/nongshim-redforce/nongshim-redforce-logo.png",
+    "sha256": "7d32e4850c8bd13efc4abc0f660105a70417875ebb86850dc0d6fd74d1e76000",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Maryville University": {
    "kind": "crest",
@@ -394,7 +493,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-maryville-university.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/maryville-university/maryville-university-logo.png",
+    "sha256": "0cb93857e24f4ec5183c8f51d9469e695a9d0496abf14722bb68e5372795f180",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Contingent Esports": {
    "kind": "crest",
@@ -464,7 +572,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-cloud9.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/cloud9/cloud9-logo.png",
+    "sha256": "4c2abfa976905ae94765c4b10626531bbb01b2d439a32dc141e846f6109b43e0",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:TLN Pirates": {
    "kind": "crest",
@@ -492,7 +609,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-kt-rolster.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/kt-rolster/kt-rolster-logo.png",
+    "sha256": "55071b975f4329e3d2ffa7c7f2b6e4041a0e9da1f2dfd7cc2c6388ee722bd188",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Bilibili Gaming": {
    "kind": "crest",
@@ -506,7 +632,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-bilibili-gaming.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/bilibili-gaming/bilibili-gaming-logo.png",
+    "sha256": "55363a2e257690126b9b939848a2cf1b78a73028f70bc0f8c6d645e32a3509e2",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:ThunderTalk Gaming": {
    "kind": "crest",
@@ -534,7 +669,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-winthrop-university.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/winthrop-university/winthrop-university-logo.png",
+    "sha256": "307f2f51cffd0801b9f82946972fa2f505845915316cb3abf6799b963c2084bc",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Anyone's Legend": {
    "kind": "crest",
@@ -562,7 +706,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-karmine-corp-blue.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/karmine-corp-blue/karmine-corp-blue-logo.png",
+    "sha256": "f38aa88b3ef3941e83ec7f0e60f7296c247ede9e7865903363d6cd1d39cbac76",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:DN SOOPers": {
    "kind": "crest",
@@ -604,7 +757,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-edward-gaming.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/edward-gaming/edward-gaming-logo.png",
+    "sha256": "a17c705c380bc615aa45f780bbd871c3d83838d2cb10517bd9d27c07fb2b852d",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Reignfall": {
    "kind": "crest",
@@ -632,7 +794,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-karmine-corp.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/karmine-corp/karmine-corp-logo.png",
+    "sha256": "82a55aae8b16a18909080504eff7a883a687b2e3027fecbb4b77a75bf06190d8",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Hanwha Life Esports": {
    "kind": "crest",
@@ -646,7 +817,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-hanwha-life-esports.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/hanwha-life-esports/hanwha-life-esports-logo.png",
+    "sha256": "b00dcbfc25831fae9ca8500ec90b3739668a0fbc3c120fadee9b81a35f4ef9d0",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:G2 Esports": {
    "kind": "crest",
@@ -660,7 +840,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-g2-esports.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/g2-esports/g2-esports-logo.png",
+    "sha256": "ddbce45edd97539fa123e71c8a1cdd15fdf093e1171d340579539906057c32b8",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:DN SOOPers Challengers": {
    "kind": "crest",
@@ -724,7 +913,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-invictus-gaming.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/invictus-gaming/invictus-gaming-logo.png",
+    "sha256": "6e2242efe88930a444f04a2b907489c92d64358adf5cba1c5033308448929237",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Gen.G": {
    "kind": "crest",
@@ -752,7 +950,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-flyquest.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/flyquest/flyquest-logo.png",
+    "sha256": "362c91e6244938f8f5a5168c303c73e794683878b62da3480cb004a346e3dd84",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Dplus Kia": {
    "kind": "crest",
@@ -766,7 +973,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-dplus-kia.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/dplus-kia/dplus-kia-logo.png",
+    "sha256": "24003f796edd4a9830f3f279d2675339e582dc31812898e6a18a3d75b393ff75",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Solary": {
    "kind": "crest",
@@ -780,7 +996,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-solary.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/solary/solary-logo.png",
+    "sha256": "8549e134e84e982fb46fd42466688aa03f1bac715d85ce3e4a267dd4894ca18d",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Sentinels": {
    "kind": "crest",
@@ -864,7 +1089,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-t1.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/t1/t1-logo.png",
+    "sha256": "90224bae90000f6f8d7f1bc22241e2e4ea5b1111dfd85154456edfded2e3e5f3",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:BNK FEARX": {
    "kind": "crest",
@@ -878,7 +1112,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-bnk-fearx.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/bnk-fearx/bnk-fearx-logo.png",
+    "sha256": "c7fbbe52b30d97fa9bd1503354e2090fea59414a57fd456c5884da4bd22bc878",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Skillcamp": {
    "kind": "crest",
@@ -906,7 +1149,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-kt-rolster-challengers.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/kt-rolster-challengers/kt-rolster-challengers-logo.png",
+    "sha256": "76dc2039ee7127677deeeecebafbe9774a824e3bbd364893f93ed140340bdb15",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:HANJIN BRION Challengers": {
    "kind": "crest",
@@ -934,7 +1186,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-bnk-fearx-youth.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/bnk-fearx-youth/bnk-fearx-youth-logo.png",
+    "sha256": "fdb433102647691f619a06e00174bb793ccc073586f3807b8e96c5e129161cd9",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Frank Esports": {
    "kind": "crest",
@@ -976,7 +1237,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-nongshim-esports-academy.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/nongshim-esports-academy/nongshim-esports-academy-logo.png",
+    "sha256": "d795c264cb5cf6355b8ef51f1044b14e489a9c9b80f117e8b037546ec8f847aa",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:NRG": {
    "kind": "crest",
@@ -990,7 +1260,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-nrg.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/nrg/nrg-logo.png",
+    "sha256": "b94fc25e661bfc706d99e1125d3e761a9164191a725622f8a6f0140066a7cd99",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Team Heretics": {
    "kind": "crest",
@@ -1076,7 +1355,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-jd-gaming.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/jd-gaming/jd-gaming-logo.png",
+    "sha256": "94e2b7bc855f74a165ba7bef14ac08ce4dfce5b894280fe8a33596a010293812",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Miau": {
    "kind": "crest",
@@ -1104,7 +1392,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-sk-gaming.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/sk-gaming/sk-gaming-logo.png",
+    "sha256": "f3f2a4c96159aab0ee10b4ad40bbbdffb1e5dae1e29206632718e3880fbf8f2d",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:PvB (Swiss Team)": {
    "kind": "crest",
@@ -1126,7 +1423,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-lng-esports.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/lng-esports/lng-esports-logo.png",
+    "sha256": "93a6ba348cff311c3fc9e295c51ffaa0f9accc546bee57131b25d439d08647bc",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:ZYB Esport": {
    "kind": "crest",
@@ -1204,7 +1510,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-fukuoka-softbank-hawks-gaming.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/fukuoka-softbank-hawks-gaming/fukuoka-softbank-hawks-gaming-logo.png",
+    "sha256": "ed6c137d05fb2473d80856c4cba6e594f60ed8539adbff68b4b9b26d3d18924b",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:University of California Irvine": {
    "kind": "crest",
@@ -1502,7 +1817,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-fnatic.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/fnatic/fnatic-logo.png",
+    "sha256": "242bb38d25ef0b69ca5152476dc572ccb824515c54c1add7186d4ed6e430a038",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:GAM Esports": {
    "kind": "crest",
@@ -1516,7 +1840,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-gam-esports.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/gam-esports/gam-esports-logo.png",
+    "sha256": "3abeef7bdb5decedf95bad28610f37f1f16740d133a81d66a49bcaffb14e17da",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Locked In (Dutch Team)": {
    "kind": "crest",
@@ -1560,7 +1893,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-shopify-rebellion.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/shopify-rebellion/shopify-rebellion-logo.png",
+    "sha256": "3913d5a253f18532473c950f0ccbb9472f99d8dac3828c075a14c6afa025aaa3",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Crystal Rose (French Team)": {
    "kind": "crest",
@@ -1618,7 +1960,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-no-need-orga.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/no-need-orga/no-need-orga-logo.png",
+    "sha256": "4fb809fb556d189608482d30e3899937cab65aa2cd0d844beb48529780a1745f",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Neko Elite Kittens": {
    "kind": "crest",
@@ -1648,7 +1999,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-gng-amazigh.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/gng-amazigh/gng-amazigh-logo.png",
+    "sha256": "8d4507b195618c0373ea594ee1c1bf807beb9494377433850c4281caa161fcfd",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Only The Family": {
    "kind": "crest",
@@ -1676,7 +2036,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-blue-otter.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/blue-otter/blue-otter-logo.png",
+    "sha256": "21d1b0ced0436e1252d785c558a40ae967835caa7aa0dc6e7707e639dc54aaf5",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Fisher College": {
    "kind": "crest",
@@ -1718,7 +2087,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-bulldog-esports.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/bulldog-esports/bulldog-esports-logo.png",
+    "sha256": "79f841dad0dd9572880b7b46569f698bbbbe7e3759adf48855b782fd05f7541b",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:AceGaming": {
    "kind": "crest",
@@ -1890,7 +2268,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-eintracht-frankfurt.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/eintracht-frankfurt/eintracht-frankfurt-logo.png",
+    "sha256": "8ca10b64dfe277565ab4ee84db01aa4ea6c58936e1325bf429ebd41a7093f37f",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Barcząca Esports by Yumisu": {
    "kind": "crest",
@@ -1968,7 +2355,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-weibo-gaming.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/weibo-gaming/weibo-gaming-logo.png",
+    "sha256": "6fef7fe9354760674a18d69f86da28154476e140804c8dd1ba53db774a6d1c51",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:LODIS (Polish Team)": {
    "kind": "crest",
@@ -2076,7 +2472,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-oh-my-god.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/oh-my-god/oh-my-god-logo.png",
+    "sha256": "a9d3bda1b6faa4cd674c00149748952567cbbca8b6b4d76bffe821362afbd4fa",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Myth Esports": {
    "kind": "crest",
@@ -2104,7 +2509,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-ultra-prime.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/ultra-prime/ultra-prime-logo.png",
+    "sha256": "d7536679c3ad43c5c2121c5313006466f3556ec9b7d0eec6aa87dd7323300420",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Bohemian Guardians": {
    "kind": "crest",
@@ -2146,7 +2560,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-bilibili-gaming-junior.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/bilibili-gaming-junior/bilibili-gaming-junior-logo.png",
+    "sha256": "14f80d7f079b99b66d23aa36d5d8824bbc0782293a0d146c06efe0a0cdcc6aec",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Oxygen Gaming": {
    "kind": "crest",
@@ -2230,7 +2653,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-project-conquerors.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/project-conquerors/project-conquerors-logo.png",
+    "sha256": "208f7d20a32c47ac9982f6c1602446f8e80b382d2273282279454cf861b9addd",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Apex Mission Impossible": {
    "kind": "crest",
@@ -2474,7 +2906,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-verdant.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/verdant/verdant-logo.png",
+    "sha256": "5bf8bd6682b5f9461162b70daa6ea35971552c9c910aad77147a44a5b28f1b01",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Kanji Esports AKA": {
    "kind": "crest",
@@ -2640,7 +3081,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-furia.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/furia/furia-logo.png",
+    "sha256": "33b6862d9bcf37c69572d38a7d710c86128d1c6f2674d9db7994439a7297a645",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Fluxo W7M": {
    "kind": "crest",
@@ -2668,7 +3118,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-loud.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/loud/loud-logo.png",
+    "sha256": "2c2a7549b1f779c7bf8af97bcc8b084e5cc8ace6c644bdfc4cf83592086e0541",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Leviatan": {
    "kind": "crest",
@@ -2682,7 +3141,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-leviatan.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/leviatan/leviatan-logo.png",
+    "sha256": "bf0b156eb5a05ba3aca7cf1e8ee735cffc4568af936f3e5e637130ffae9e92be",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:LØS": {
    "kind": "crest",
@@ -2710,7 +3178,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-red-canids.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/red-canids/red-canids-logo.png",
+    "sha256": "e53fdba6026309d38124a6ab3020e46ea17ae36c0b72ff577f65215bf84e4362",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:Vivo Keyd Stars": {
    "kind": "crest",
@@ -2724,7 +3201,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-vivo-keyd-stars.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/vivo-keyd-stars/vivo-keyd-stars-logo.png",
+    "sha256": "7bf6542127226c79edb68aceb14561fb24267304c16e9e82dfcbf0cf98d588ea",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "team:paiN Gaming": {
    "kind": "crest",
@@ -2738,7 +3224,16 @@
    "mime": "image/png",
    "license": null,
    "author": null,
-   "credit": null
+   "credit": null,
+   "file": "loot-pain-gaming.png",
+   "source": "lootmarket",
+   "lootmarket": {
+    "repo": "lootmarket/esport-team-logos",
+    "commit": "6dcc356a2100385517101e11a07f8a5a0d5dbe9e",
+    "path": "league-of-legends/pain-gaming/pain-gaming-logo.png",
+    "sha256": "074b6f0dfe7af2e86dbcc8820bfd1fa6960c70335b6d765f63624e397851604f",
+    "licence": "não declarada pelo repositório; marca do clube; uso privado"
+   }
   },
   "staff:lp:Abaxial": {
    "kind": "staff",
@@ -3437,5 +3932,5 @@
    "none": "sem imagem na Leaguepedia"
   }
  },
- "updatedAt": "2026-12-04T09:57:42.828Z"
+ "updatedAt": "2026-12-04T17:46:26.663Z"
 }

@@ -27,6 +27,14 @@ assert.equal(calls[0].init.headers['x-goog-api-key'],KEY);assert.ok(!calls[0].ur
 // 4b. check = models.list + countTokens (no generation)
 calls.length=0;f=mock([[/\/models\?/,()=>res(200,list)],[/countTokens/,()=>res(200,{totalTokens:9})]]);
 const ck=await vmCheck({fetchImpl:f,key:KEY});assert.equal(ck.ok,true);
+// generation: 503 on one model walks to the next (bounded); 429 stops at once without trying other models
+{const seen=[];const lst={models:['gemini-3.8-flash','gemini-3.5-flash','gemini-2.5-flash','gemini-2.0-flash'].map(gm)};
+ const ans={candidates:[{content:{parts:[{text:'proposta'}]},finishReason:'STOP'}]};
+ const f4=async(u)=>{seen.push(u);if(/\/models\?/.test(u))return res(200,lst);if(/3\.8/.test(u))return res(503,{});return res(200,ans)};
+ const a4=await vmAsk({fetchImpl:f4,key:KEY,prompt:'x',freeConfirmed:true});assert.equal(a4.ok,true);assert.equal(a4.model,'gemini-3.5-flash');assert.deepEqual(a4.busy,['gemini-3.8-flash']);
+ const f5=async(u)=>/\/models\?/.test(u)?res(200,lst):res(503,{});const a5=await vmAsk({fetchImpl:f5,key:KEY,prompt:'x',freeConfirmed:true});assert.equal(a5.paused,true);assert.equal(a5.busy.length,3,'at most 3 models');
+ let gen=0;const f6=async(u)=>{if(/\/models\?/.test(u))return res(200,lst);gen++;return res(429,{})};const a6=await vmAsk({fetchImpl:f6,key:KEY,prompt:'x',freeConfirmed:true});assert.equal(a6.paused,true);assert.equal(gen,1,'429: no other model tried');
+ const f7=async()=>{const e=new TypeError('fetch failed');e.cause={code:'EAI_AGAIN'};throw e};const a7=await vmAsk({fetchImpl:f7,key:KEY,prompt:'x',freeConfirmed:true});assert.match(a7.error,/EAI_AGAIN/)}
 // a listed model that answers 404 'no longer available' is skipped; bounded attempts
 {const cl=[];const f2=async(u)=>{cl.push(u);if(/\/models\?/.test(u))return res(200,{models:['gemini-2.5-flash','gemini-3.8-flash'].map(gm)});if(/3\.8/.test(u))return res(404,{error:{status:'NOT_FOUND'}});return res(200,{totalTokens:5})};
  const r2=await vmCheck({fetchImpl:f2,key:KEY});assert.equal(r2.ok,true);assert.equal(r2.model,'gemini-2.5-flash');assert.equal(r2.tried.length,1);

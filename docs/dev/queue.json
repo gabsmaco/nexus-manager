@@ -856,10 +856,10 @@
    "rollback": "remover arquivos de logos/",
    "title": "Escudos reais: 212 times têm localLogoPath (logos/*.webp) e o código já os exibe automaticamente, mas nenhum arquivo existe no repositório nem nos pacotes locais",
    "accept": "titular fornece o acervo de escudos com origem registrada; build valida; auditoria visual mostra crestFile por liga",
-   "note": "bloqueio: depende do titular (acervo + evidência de permissão; CHATGPT 7401299142 pede evidência, não nova coleta indiscriminada) | 2026-12-04: titular autorizou obter pela API da comunidade (Leaguepedia); tools/lp-media.mjs + lp-media-apply.mjs; uso privado, origem em docs/business/media-provenance.json. | 2026-12-04: pesquisa de fontes em docs/dev/MEDIA-SOURCES.md; tools/wikidata-media.mjs (licença PD/CC0/CC BY/BY-SA, identidade por nome exato + descrição de esports, para no HTTP 429). | 2026-12-04 (7416469565): resolver proativamente; o pacote V12 já tem declaração de autorização do titular (7413303454); escudos e comissão seguem sem fonte autorizada em escala",
-   "aiWorking": "Claude coleta em lotes lentos o que o Wikimedia Commons tem livre (com autor e licença); o escudo provisório rotulado segue como fallback",
-   "changedAt": "2026-12-04T16:55:30.972Z",
-   "needsOwner": "Escudos e fotos da comissão: a pesquisa das IAs mostrou que nenhuma fonte automática lícita cobre (Leaguepedia 403; GRID/PandaScore só dados; Liquipedia uso justo; Commons 0/15 escudos e 1/28 fotos). Falta só você: autorizar o contato com clubes/Riot (kits de imprensa), detalhes em docs/dev/MEDIA-SOURCES.md"
+   "note": "bloqueio: depende do titular (acervo + evidência de permissão; CHATGPT 7401299142 pede evidência, não nova coleta indiscriminada) | 2026-12-04: titular autorizou obter pela API da comunidade (Leaguepedia); tools/lp-media.mjs + lp-media-apply.mjs; uso privado, origem em docs/business/media-provenance.json. | 2026-12-04: pesquisa de fontes em docs/dev/MEDIA-SOURCES.md; tools/wikidata-media.mjs (licença PD/CC0/CC BY/BY-SA, identidade por nome exato + descrição de esports, para no HTTP 429). | 2026-12-04 (7416469565): resolver proativamente; o pacote V12 já tem declaração de autorização do titular (7413303454); escudos e comissão seguem sem fonte autorizada em escala | 2026-12-04 (7419093367): pesquisa ativa das IAs, sem pendência do titular. Fonte 2 lootmarket/esport-team-logos (sem licença declarada; descoberta e uso privado): commit 6dcc356a21, 55 escudos por nome exato baixados e validados (assinatura de imagem, sha256), 13 aproximados para revisão, 1 ambíguo, 142 sem correspondência. Próximas: PandaScore image_url (exige conta: opção separada), Wikidata/Commons em lotes, MediaWiki imageinfo/extmetadata; comissão segue em pesquisa",
+   "aiWorking": "claude",
+   "changedAt": "2026-12-04T17:46:51.295Z",
+   "needsOwner": null
   },
   {
    "id": "adversario-incompleto",
@@ -960,13 +960,13 @@
    "state": "em-andamento",
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "changedAt": "2026-12-04T17:19:17.530Z",
+   "changedAt": "2026-12-04T17:41:49.114Z",
    "id": "gemini-relay",
    "prio": 1,
    "title": "Relay Gemini Developer API ↔ PR #1 (7417605873…7417919124): chave só na VM, token GitHub só no host, GEMINI-REVIEW declarado",
    "accept": "chamada real mínima (models.list) com a chave na VM; geração só após confirmação do nível gratuito; resposta publicada como GEMINI-REVIEW via relay; 429 pausa; nenhum segredo em Git/logs",
-   "needsOwner": "Confirmar no AI Studio que o projeto da chave Gemini está no nível gratuito (sem faturamento): a API não permite verificar isso, e só então a geração de conteúdo é liberada",
-   "note": "2026-12-04: host key da VM conferida pelo console (SHA256:mFWf80mf…egQQ = known_hosts); chave AQ. provisionada da pasta (arquivo com 1 linha) na VM 0600/0700; chamada real: models.list 67 modelos + countTokens em gemini-3.8-flash = 11 tokens (custo zero); gemini-2.5-flash responde 404 no longer available (seleção corrigida)"
+   "needsOwner": null,
+   "note": "2026-12-04: host key da VM conferida pelo console (SHA256:mFWf80mf…egQQ = known_hosts); chave AQ. provisionada da pasta (arquivo com 1 linha) na VM 0600/0700; chamada real: models.list 67 modelos + countTokens em gemini-3.8-flash = 11 tokens (custo zero); gemini-2.5-flash responde 404 no longer available (seleção corrigida) | 2026-12-04: titular confirmou diretamente o nível gratuito sem faturamento; marcador gravado na VM (0600); geração liberada. Real: 3.8-flash sem resposta >150 s, 3.5-flash 200 em 42 s (thinking consome outTokens) → limites e fallback ajustados"
   },
   {
    "deps": [],

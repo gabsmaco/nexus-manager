@@ -1,4 +1,4 @@
-// DOM MONITOR 3.1 (graphical panel + NEXUS LIVE): main status from evidence only, nothing simulated, local-only page and server.
+// DOM MONITOR 3.2 (graphical panel + NEXUS LIVE): main status from evidence only, nothing simulated, local-only page and server.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {mainStatus,state,nameOf} from '../tools/dom-panel.mjs';
@@ -32,19 +32,20 @@ assert.equal(nameOf('live-demo'),'Live Demo');assert.equal(nameOf('desconhecido'
  assert.match(h,/id="full"/);assert.match(h,/Escape/,'full screen returns with Esc');
  assert.ok(!/requestAnimationFrame|Math\.random/.test(h),'no generated animation or random activity');
  for(const w of ['PRODUZINDO','Precisa de você','PROGRESSO DO BETA','NEXUS LIVE','Folga','Ampliar'])assert.ok(h.includes(w)||readFileSync('tools/dom-panel.mjs','utf8').includes(w),w)}
-// 5. NEXUS LIVE: "ao vivo" only with a Live Demo process AND a fresh real frame; otherwise the real state, labelled
-{const {mkdtempSync,writeFileSync,utimesSync}=await import('node:fs');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+// 5. NEXUS LIVE: "ao vivo" only with a Live Demo process AND a reachable stream; otherwise the real state, labelled
+{const {mkdtempSync,writeFileSync}=await import('node:fs');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
  const {liveInfo}=await import('../tools/dom-panel.mjs');const dir=mkdtempSync(join(tmpdir(),'live-'));const t=Date.now();
  assert.equal(liveInfo({procs:[],progress:[],report:null,now:t,dir}).mode,'espera','no frame, no process: waiting');
  assert.equal(liveInfo({procs:[{kind:'regressao'}],progress:[{name:'regressao',detail:'engine.test.mjs',done:3,total:67}],report:null,now:t,dir}).feature,'engine.test.mjs');
- assert.equal(liveInfo({procs:[{kind:'live-demo'}],progress:[],report:null,now:t,dir}).mode,'iniciando','process without frame is not "ao vivo"');
- writeFileSync(join(dir,'frame.jpg'),'x');writeFileSync(join(dir,'state.json'),JSON.stringify({feature:'Draft',done:5,ok:5,fail:0}));
- const l=liveInfo({procs:[{kind:'live-demo'}],progress:[],report:null,now:Date.now(),dir});assert.equal(l.mode,'ao-vivo');assert.equal(l.feature,'Draft');assert.equal(l.progress.ok,5);
- utimesSync(join(dir,'frame.jpg'),new Date(t-60e3),new Date(t-60e3));
- assert.equal(liveInfo({procs:[{kind:'live-demo'}],progress:[],report:null,now:Date.now(),dir}).mode,'iniciando','stale frame is never shown as live');
- const u=liveInfo({procs:[],progress:[],report:{id:'2026-12-04',summary:'46/46'},now:Date.now(),dir});assert.equal(u.mode,'ultima');assert.equal(u.label,'ÚLTIMA EXECUÇÃO');assert.match(u.note,/não é ao vivo/)}
-// 6. the Live Demo captures the page it already drives (no second browser), can be turned off
-{const r=readFileSync('live-demo/run.mjs','utf8');const i=r.indexOf('NEXUS LIVE (DOM MONITOR'),blk=r.slice(i,i+2000);assert.ok(i>0);assert.match(blk,/page\.screenshot\(\{type:'jpeg'/);assert.ok(!/launch\(|newContext|newPage/.test(blk),'reuses the existing page');assert.match(blk,/NEXUS_NO_LIVE/);assert.match(blk,/\.unref\(\)/)}
-// 4. server binds to 127.0.0.1 only
-{const src=readFileSync('tools/dom-panel.mjs','utf8');assert.match(src,/listen\(PORT,'127\.0\.0\.1'/);assert.ok(!/0\.0\.0\.0/.test(src))}
+ assert.equal(liveInfo({procs:[{kind:'live-demo'}],progress:[],report:null,now:t,dir}).mode,'iniciando','process without stream is not "ao vivo"');
+ assert.equal(liveInfo({procs:[],progress:[],report:null,stream:{mode:'screencast',fps:20},now:t,dir}).mode,'espera','a stale stream without the process is never live');
+ const l=liveInfo({procs:[{kind:'live-demo'}],progress:[],report:null,stream:{mode:'screencast',feature:'Draft',done:5,ok:5,fail:0,fps:18,latencyMs:40,quality:60,width:960},now:t,dir});
+ assert.equal(l.mode,'ao-vivo');assert.equal(l.label,'AO VIVO');assert.equal(l.feature,'Draft');assert.equal(l.fps,18,'measured fps passed through');assert.equal(l.progress.ok,5);
+ assert.match(liveInfo({procs:[{kind:'live-demo'}],progress:[],report:null,stream:{mode:'fallback',fps:0},now:t,dir}).label,/CAPTURAS ESPAÇADAS/,'fallback labelled');
+ assert.equal(liveInfo({procs:[{kind:'live-demo'}],progress:[],report:null,stream:{mode:'pausado',paused:'memória abaixo do piso'},now:t,dir}).mode,'pausado');
+ writeFileSync(join(dir,'last.jpg'),'x');writeFileSync(join(dir,'last.json'),JSON.stringify({feature:'Salas',done:46,ok:46,fail:0}));
+ const u=liveInfo({procs:[],progress:[],report:{id:'2026-12-04',summary:'46/46'},now:Date.now(),dir});assert.equal(u.mode,'ultima');assert.equal(u.label,'ÚLTIMA EXECUÇÃO');assert.match(u.note,/não é ao vivo/);assert.equal(u.feature,'Salas')}
+// 6. the Live Demo streams the page it already drives (no second browser, no per-frame files), can be turned off
+{const r=readFileSync('live-demo/run.mjs','utf8');const i=r.indexOf('NEXUS LIVE (DOM MONITOR'),blk=r.slice(i,i+1200);assert.ok(i>0);assert.match(blk,/createLiveStream\(\{getPage:\(\)=>page/);assert.ok(!/launch\(|newContext|newPage|frame\.jpg/.test(blk),'reuses the existing page, no frame files');
+ const ls=readFileSync('tools/live-stream.mjs','utf8');assert.match(ls,/NEXUS_NO_LIVE/);assert.match(ls,/listen\(0,'127\.0\.0\.1'/);assert.ok(!/frame\.jpg|writeFileSync\(join\(dir,'frame/.test(ls),'no per-frame disk writes')}
 console.log('dom-panel ok');

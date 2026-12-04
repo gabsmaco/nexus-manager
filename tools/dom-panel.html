@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DOM MONITOR 3.1</title>
+<title>DOM MONITOR 3.2</title>
 <style>
 :root{--bg:#060d0b;--panel:#0d1a16;--panel2:#112620;--line:#1f3d33;--ink:#eef6f1;--mute:#93ada3;--gold:#e8b54a;--teal:#4ee6d0;
  --green:#3ddc84;--yellow:#ffc845;--red:#ff5d5d;--blue:#6aa8ff;--r:14px;--gap:clamp(8px,1.1vh,14px)}
@@ -48,7 +48,7 @@ h3{margin:0 0 6px;font-size:.78em;letter-spacing:.2em;color:var(--mute);font-wei
 .screen{position:relative;background:#030806;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid;place-items:center;min-height:0;cursor:zoom-in}
 .screen img{width:100%;height:100%;object-fit:contain;display:block}
 .screen .msg{color:var(--mute);text-align:center;padding:20px;max-width:80%}
-.screen .old{position:absolute;inset:0;background:rgba(3,8,6,.35);pointer-events:none}
+.screen.dim img{opacity:.72;filter:saturate(.7)}
 .lfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:.9em}
 .lfoot b{color:var(--ink);font-weight:600}
 .btn{background:#173a30;color:var(--ink);border:1px solid #2c5a4b;border-radius:9px;padding:5px 12px;font:600 .9em "Segoe UI";cursor:pointer}.btn:hover{background:#1f4a3d}
@@ -85,21 +85,28 @@ const hm=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-d
 const dur=t=>{if(!t)return '—';const s=Math.max(0,(Date.now()-Date.parse(t))/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')} min`:`${m} min`};
 const ring=(p,c,label,sub,val)=>`<div class="gauge"><div class="ring" style="--p:${Math.max(0,Math.min(100,p??0))};--gc:${c}"><b>${val}</b></div><div class="t">${label}<small>${sub}</small></div></div>`;
 let full=false,drawer=false,last=null;
-// a frame URL only when there is a real frame; the timestamp makes the browser fetch the new file
-const frameUrl=l=>l.frameAt?`/api/live/frame.jpg?t=${Math.round(l.frameAt)}`:null;
-function liveScreen(l){const u=frameUrl(l);
- if(!u)return `<div class="msg">${esc(l.note||'sem imagem')}</div>`;
- return `<img src="${u}" alt="Imagem real capturada pela Live Demo">${l.mode==='ao-vivo'?'':'<div class="old"></div>'}`}
-function liveTag(l){const cls={'ao-vivo':'on',iniciando:'reg',regressao:'reg',ultima:'old',espera:'wait'}[l.mode]||'old';return `<span class="tag ${cls}">${esc(l.label)}</span>`}
+// ONE persistent <img> carries the stream: it is moved between the mini screen and full screen (never re-created on the
+// 3 s refresh, which would reconnect), and disconnected while the window is hidden so the screencast stops.
+const vid=new Image();vid.alt='Transmissão real da Live Demo';vid.decoding='async';let vidSrc='';
+const wantSrc=l=>document.hidden?'':l.stream?'/api/live/stream':l.mode==='ultima'?`/api/live/last.jpg?t=${Math.round(l.lastFrameAt||0)}`:'';
+function syncVid(l){const w=wantSrc(l);if(w!==vidSrc){vidSrc=w;if(w)vid.src=w;else vid.removeAttribute('src')}}
+const hasImg=l=>!!wantSrc(l)||(!!l.stream&&document.hidden);
+function placeVid(l){const host=full?$('#fimg'):$('#screen');if(!host)return;
+ if(hasImg(l)){if(vid.parentNode!==host){host.innerHTML='';host.appendChild(vid)}host.classList.toggle('dim',l.mode==='ultima')}
+ else{host.innerHTML=`<div class="msg">${esc(l.note||'sem imagem')}</div>`}}
+function liveTag(l){const cls={'ao-vivo':'on','ao-vivo-fallback':'on',pausado:'wait',iniciando:'reg',regressao:'reg',ultima:'old',espera:'wait'}[l.mode]||'old';return `<span class="tag ${cls}">${esc(l.label)}</span>`}
 function liveFoot(l){const parts=[];
  if(l.feature)parts.push(`${l.mode==='regressao'?'Teste':'Funcionalidade'}: <b>${esc(l.feature)}</b>`);
  if(l.progress){const p=l.progress;parts.push(p.total?`${p.done} de ${p.total} testes`:`${p.done} concluídas · ${p.ok} ok · ${p.fail} falhas`)}
- if(l.frameAt)parts.push(`imagem ${l.mode==='ao-vivo'?'de':'capturada'} ${hm(l.frameAt)}${l.mode==='ao-vivo'?'':' ('+ago(l.frameAt)+')'}`);
+ if(l.stream&&l.mode!=='pausado'){parts.push(`<b>${l.fps}</b> quadros/s medidos${l.fps===0?' (tela parada: o navegador só envia quadros quando algo muda)':''}`);
+  if(l.latencyMs!=null)parts.push(`atraso ${l.latencyMs} ms`);parts.push(`qualidade ${l.quality} · ${l.width}px`)}
+ if(l.mode==='ultima'&&l.lastFrameAt)parts.push(`imagem de ${hm(l.lastFrameAt)} (${ago(l.lastFrameAt)})`);
  if(l.mode==='ultima'&&l.summary)parts.push(`resultado: ${esc(l.summary)} aprovadas`);
- if(l.note&&l.frameAt)parts.push(esc(l.note));
+ if(l.note&&hasImg(l))parts.push(esc(l.note));
  return parts.map(p=>`<span>${p}</span>`).join('')||'<span>—</span>'}
-function renderFull(){if(!last)return;const l=last.live;$('#fsub').innerHTML=` · ${esc(l.label)}${l.feature?' · '+esc(l.feature):''}`;
- const u=frameUrl(l);$('#fimg').innerHTML=u?`<img src="${u}" alt="Simulação em tela cheia">`:`<div class="msg" style="color:#93ada3">${esc(l.note||'sem imagem')}</div>`}
+function renderFull(){if(!last)return;const l=last.live;$('#fsub').innerHTML=` · ${esc(l.label)}${l.feature?' · '+esc(l.feature):''}${l.stream&&l.mode!=='pausado'?' · '+l.fps+' quadros/s':''}`;placeVid(l)}
+const openFull=()=>{if(!last||!hasImg(last.live))return;full=true;$('#full').classList.add('open');renderFull()};
+document.addEventListener('visibilitychange',()=>{if(last){syncVid(last.live);placeVid(last.live)}});
 function renderDrawer(x){$('#drawer').innerHTML=`<div class="top"><b>Detalhes técnicos</b><button class="btn" id="dclose">Fechar</button></div>
  <h3 style="margin-top:14px">BLOQUEIOS TÉCNICOS (não dependem de você)</h3>${x.blocked.map(b=>`<div class="v" style="margin:6px 0">${esc(b.id)}<small>motivo: ${esc(b.why)}</small></div>`).join('')||'<div class="sub">nenhum</div>'}
  <h3 style="margin-top:14px">TESTES</h3><div class="v">${x.tests.regression?`Regressão: ${x.tests.regression.passed}/${x.tests.regression.total} ${x.tests.regression.ok?'aprovados':'com falha'} (${ago(x.tests.regression.at)})`:'Regressão: sem registro'}</div>
@@ -115,7 +122,7 @@ function render(x){
  const agents=x.agents.map(a=>{const fresh=a.at&&(Date.now()-Date.parse(a.at))<15*60e3;return `<div class="card agent ${fresh?'fresh':''}" title="fonte: ${esc(a.src)}"><div class="nm">${esc(a.name)}<small>${esc(a.role)}</small></div>
   <div class="sig">${a.title?esc(a.title):'<span class="sub">nenhum sinal registrado</span>'}</div><div class="ago">${a.at?`último sinal ${ago(a.at)} · ${hm(a.at)}`:'—'}</div></div>`}).join('');
  $('#app').innerHTML=`
- <div class="top"><div class="brand">DOM MONITOR 3.1<small>somente leitura · dados reais desta máquina</small></div><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
+ <div class="top"><div class="brand">DOM MONITOR 3.2<small>somente leitura · dados reais desta máquina</small></div><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
  <div class="cols">
   <div class="col left">
    <section class="card hero s-${st.key}"><div class="dot ${x.proven?'live':''}"></div><div><div class="state">${st.label}</div><div class="why">${esc(st.why)}</div>
@@ -129,8 +136,8 @@ function render(x){
    </section>
   </div>
   <div class="col right">
-   <section class="card live"><div class="lhead"><span class="lname">NEXUS LIVE<small>simulação em tempo real dos testes</small></span><span>${liveTag(l)} <button class="btn" id="expand" ${frameUrl(l)?'':'disabled'}>⤢ Ampliar</button></span></div>
-    <div class="screen" id="screen">${liveScreen(l)}</div><div class="lfoot">${liveFoot(l)}</div></section>
+   <section class="card live"><div class="lhead"><span class="lname">NEXUS LIVE<small>transmissão real dos testes</small></span><span>${liveTag(l)} <button class="btn" id="expand" ${hasImg(l)?'':'disabled'}>⤢ Ampliar</button></span></div>
+    <div class="screen" id="screen"></div><div class="lfoot">${liveFoot(l)}</div></section>
    <section class="gauges">
     <div class="card">${ring(m.cpu,cpuC,'Processador','uso da máquina',m.cpu==null?'?':m.cpu+'%')}</div>
     <div class="card">${ring(used,ramC,'Memória',`${m.freeGB.toFixed(1)} de ${m.totalGB.toFixed(1)} GB livres`,Math.round(used)+'%')}</div>
@@ -141,12 +148,13 @@ function render(x){
  </div>
  <section class="agents">${agents}</section>
  <div class="foot"><span>Atualiza a cada 3 s · fechar esta janela não interrompe nenhum trabalho · nada aqui é simulado</span><button class="btn" id="dopen">Detalhes técnicos (${x.blocked.length} bloqueios técnicos)</button></div>`;
- $('#expand')?.addEventListener('click',()=>{full=true;$('#full').classList.add('open');renderFull()});
- $('#screen').addEventListener('click',()=>{if(frameUrl(l)){full=true;$('#full').classList.add('open');renderFull()}});
+ syncVid(l);if(!full)placeVid(l);
+ $('#expand')?.addEventListener('click',openFull);
+ $('#screen').addEventListener('click',openFull);
  $('#dopen').addEventListener('click',()=>{drawer=true;$('#drawer').classList.add('open')});
  renderDrawer(x);if(full)renderFull();
 }
-const closeFull=()=>{full=false;$('#full').classList.remove('open')};
+const closeFull=()=>{if(!full)return;full=false;$('#full').classList.remove('open');if(last)placeVid(last.live)};
 $('#fclose').onclick=closeFull;addEventListener('keydown',e=>{if(e.key==='Escape'){closeFull();drawer=false;$('#drawer').classList.remove('open')}});
 async function tick(){try{render(await (await fetch('/api/state',{cache:'no-store'})).json())}catch(e){$('#app').innerHTML='<div class="card err">Painel sem conexão com o servidor local (node tools/dom-panel.mjs). Nova tentativa em 3 s.</div>'}}
 tick();setInterval(tick,3000);

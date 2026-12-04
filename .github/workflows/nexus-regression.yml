@@ -81,6 +81,7 @@ jobs:
           node tests/ut-cup.test.mjs
           node tests/dom-monitor.test.mjs
           node tests/dom-panel.test.mjs
+          node tests/live-stream.test.mjs
           node tests/roster-gaps.test.mjs
           node tests/ai-window.test.mjs
           node tests/sem-reserva.test.mjs

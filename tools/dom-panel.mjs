@@ -48,17 +48,26 @@ function agents(d,now){
 }
 // NEXUS LIVE: what the mini screen may show, from evidence only (no animation is ever generated here)
 const DATA=process.env.DOM_DATA_ROOT||ROOT,LIVE=join(DATA,'.cache','live');
-export function liveInfo({procs,progress,report,now=Date.now(),dir=LIVE}){
- const st=(()=>{try{return JSON.parse(readFileSync(join(dir,'state.json'),'utf8'))}catch{return null}})();
- let frameAt=null;try{frameAt=statSync(join(dir,'frame.jpg')).mtimeMs}catch{}
- const ld=procs.some(p=>p.kind==='live-demo'),reg=procs.some(p=>p.kind==='regressao'),age=frameAt?(now-frameAt)/1000:null;
- const rp=progress.find(p=>p.name==='regressao');
- if(ld&&age!=null&&age<10)return {mode:'ao-vivo',label:'AO VIVO',feature:st?.feature||null,frameAt,progress:st&&Number.isFinite(st.done)?{done:st.done,ok:st.ok,fail:st.fail}:null};
- if(ld)return {mode:'iniciando',label:'LIVE DEMO INICIANDO',feature:st?.feature||null,frameAt,note:'a Live Demo está rodando, mas ainda não enviou imagem (execuções iniciadas antes do NEXUS LIVE não enviam)'};
- if(reg)return {mode:'regressao',label:'REGRESSÃO EM EXECUÇÃO',feature:rp?.detail||null,frameAt,progress:rp?{done:rp.done,total:rp.total}:null,note:'testes de lógica, sem tela: não há imagem ao vivo nesta etapa'};
- if(frameAt)return {mode:'ultima',label:'ÚLTIMA EXECUÇÃO',feature:st?.feature||null,frameAt,report:report?.id||null,summary:report?.summary||null,note:'imagem final da última Live Demo, não é ao vivo'};
- return {mode:'espera',label:'AGUARDANDO',feature:null,frameAt:null,note:'nenhuma simulação visual registrada ainda'};
+// stream: the Live Demo's live stream state as last polled (null when unreachable); only it can mean "AO VIVO"
+export function liveInfo({procs,progress,report,stream=null,now=Date.now(),dir=LIVE}){
+ const ld=procs.some(p=>p.kind==='live-demo'),reg=procs.some(p=>p.kind==='regressao'),rp=progress.find(p=>p.name==='regressao');
+ const prog=x=>x&&Number.isFinite(x.done)?{done:x.done,ok:x.ok,fail:x.fail}:null;
+ if(stream&&ld){const fb=stream.mode==='fallback',pz=stream.mode==='pausado';
+  return {mode:pz?'pausado':fb?'ao-vivo-fallback':'ao-vivo',label:pz?'TRANSMISSÃO PAUSADA':fb?'AO VIVO · CAPTURAS ESPAÇADAS':'AO VIVO',stream:true,feature:stream.feature||null,progress:prog(stream),
+   fps:stream.fps,latencyMs:stream.latencyMs,quality:stream.quality,width:stream.width,lastFrameAt:stream.lastFrameAt,
+   note:pz?'transmissão pausada: '+(stream.paused||'pressão de recursos')+'; os testes continuam':fb?'screencast indisponível neste navegador: imagens a cada 2 s':null}}
+ if(ld)return {mode:'iniciando',label:'LIVE DEMO SEM TRANSMISSÃO',stream:false,feature:null,note:'a Live Demo está rodando, mas não abriu transmissão (execução iniciada antes do NEXUS LIVE, ou recurso desligado)'};
+ if(reg)return {mode:'regressao',label:'REGRESSÃO EM EXECUÇÃO',stream:false,feature:rp?.detail||null,progress:rp?{done:rp.done,total:rp.total}:null,note:'testes de lógica, sem tela: não há imagem ao vivo nesta etapa'};
+ let lastAt=null,lst=null;try{lastAt=statSync(join(dir,'last.jpg')).mtimeMs;lst=JSON.parse(readFileSync(join(dir,'last.json'),'utf8'))}catch{}
+ if(lastAt)return {mode:'ultima',label:'ÚLTIMA EXECUÇÃO',stream:false,feature:lst?.feature||null,progress:prog(lst),lastFrameAt:lastAt,report:report?.id||null,summary:report?.summary||null,note:'imagem final da última Live Demo, não é ao vivo'};
+ return {mode:'espera',label:'AGUARDANDO',stream:false,feature:null,note:'nenhuma simulação visual registrada ainda'};
 }
+// polls the Live Demo stream state once a second (local file with port/token + GET /state); never touches the frames
+let streamCache=null;
+export function streamTarget(dir=LIVE){try{const j=JSON.parse(readFileSync(join(dir,'stream.json'),'utf8'));process.kill(j.pid,0);return j}catch{return null}}
+async function pollStream(){const t=streamTarget();if(!t){streamCache=null;return}
+ try{const r=await fetch(`http://127.0.0.1:${t.port}/state`,{headers:{'x-nexus-token':t.token},signal:AbortSignal.timeout(800)});streamCache=r.ok?await r.json():null}catch{streamCache=null}}
+export const hostOk=(req,port)=>{const h=String(req.headers.host||'');return h===`127.0.0.1:${port}`||h===`localhost:${port}`};
 export function state(now=Date.now()){
  const d=gather(now),pu=pulse({now,session:d.session,edits:d.edits||[],hb:d.hb,progress:d.progress,events:d.events,procs:d.procs}),st=classify({hb:d.hb,procs:d.procs,progress:d.progress,now});
  const status=mainStatus({pu,st,hb:d.hb,goal:d.goal,procs:d.procs,now});
@@ -77,15 +86,22 @@ export function state(now=Date.now()){
   running:d.procs.filter(p=>p.kind!=='monitor').map(p=>({kind:nameOf(p.kind),pid:p.pid,since:p.at})),
   tests:{regression:d.reg?{ok:!!d.reg.ok,passed:d.reg.passed??d.reg.tests,total:d.reg.tests,at:d.reg.at}:null,
    liveDemo:d.report?{done:d.report.done,summary:d.report.summary,id:d.report.id}:null},
-  live:liveInfo({procs:d.procs,progress:d.progress,report:d.report,now}),
+  live:liveInfo({procs:d.procs,progress:d.progress,report:d.report,stream:streamCache,now}),
   owner,blocked,agents:agents(d,now),reviewsPending:d.reviews?.pending??null,
   log:d.events.slice(-12).reverse().map(e=>({at:e.at,level:e.level,msg:clean(e.msg,200)})),edits:(d.edits||[]).map(e=>({f:e.f,at:new Date(e.t).toISOString()}))};
 }
 function serve(){
  const html=()=>readFileSync(join(ROOT,'tools','dom-panel.html'));
+ setInterval(pollStream,1000).unref();pollStream();
  return http.createServer((req,res)=>{const u=new URL(req.url,'http://x');
+  if(!hostOk(req,PORT)){res.writeHead(403);res.end();return}
+  res.setHeader('x-content-type-options','nosniff');res.setHeader('x-frame-options','DENY');
   if(u.pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(html());return}
-  if(u.pathname==='/api/live/frame.jpg'){try{const b=readFileSync(join(LIVE,'frame.jpg'));res.writeHead(200,{'content-type':'image/jpeg','cache-control':'no-store'});res.end(b)}catch{res.writeHead(404);res.end()}return}
+  if(u.pathname==='/api/live/stream'){const t=streamTarget();if(!t){res.writeHead(204);res.end();return}
+   // relays the Live Demo MJPEG; closing the panel/image closes the upstream, which stops the screencast
+   const up=http.get({host:'127.0.0.1',port:t.port,path:'/stream.mjpg',headers:{'x-nexus-token':t.token,host:`127.0.0.1:${t.port}`}},r=>{res.writeHead(r.statusCode,{'content-type':r.headers['content-type']||'application/octet-stream','cache-control':'no-store'});res.flushHeaders();r.pipe(res)});
+   up.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end()});req.on('close',()=>up.destroy());return}
+  if(u.pathname==='/api/live/last.jpg'){try{const b=readFileSync(join(LIVE,'last.jpg'));res.writeHead(200,{'content-type':'image/jpeg','cache-control':'no-store'});res.end(b)}catch{res.writeHead(404);res.end()}return}
   if(u.pathname==='/api/state'){let body;try{body=JSON.stringify(state())}catch(e){body=JSON.stringify({error:clean(e.message,120)})}res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(body);return}
   res.writeHead(404);res.end()});
 }
@@ -96,5 +112,5 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const alive=await fetch(`http://127.0.0.1:${PORT}/api/state`).then(r=>r.ok,()=>false);
  if(alive){console.log('DOM MONITOR 3.0 já está rodando; abrindo a janela.');if(!process.argv.includes('--no-open'))openWindow();process.exit(0)}
  let n=0;const tick=()=>{if(n%3===0)scanProcs();if(n%5===0){scanGit();scanVm()}scanEdits();n++};tick();setInterval(tick,3000);
- serve().listen(PORT,'127.0.0.1',()=>{console.log(`DOM MONITOR 3.0 em http://127.0.0.1:${PORT}/ (somente leitura; fechar esta janela encerra o painel, não o trabalho)`);if(!process.argv.includes('--no-open'))setTimeout(openWindow,600)});
+ serve().listen(PORT,'127.0.0.1',()=>{console.log(`DOM MONITOR 3.2 em http://127.0.0.1:${PORT}/ (somente leitura; fechar esta janela encerra o painel, não o trabalho)`);if(!process.argv.includes('--no-open'))setTimeout(openWindow,600)});
 }

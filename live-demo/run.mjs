@@ -95,7 +95,8 @@ const OVERLAY=`(()=>{const boot=()=>{if(window.__nxDemo)return;window.__nxDemo=1
 {const {memStatus}=await import('../tools/mem-guard.mjs');const m=memStatus();console.log('memória livre',m.free,'GB de',m.total,'GB');if(!m.ok&&!process.env.NEXUS_IGNORE_MEM){console.error('Memória insuficiente (mínimo '+m.min+' GB). Live Demo adiada; nada foi encerrado.');process.exit(3)}}
 const browser=await chromium.launch({executablePath:browserPath(),headless:HEADLESS,args:HEADLESS?[]:['--start-maximized','--new-window']});
 report.browser=browser.version();
-let ctx,page,stepName='boot';
+let ctx,page,stepName='boot',liveStream=null;
+const liveFinal=async()=>{try{if(liveStream&&page&&!page.isClosed())liveStream.push(await page.screenshot({type:'jpeg',quality:60,scale:'css',timeout:3000}))}catch{}await liveStream?.close().catch(()=>{});liveStream=null};
 async function openSession(){
  if(ctx)await ctx.close().catch(()=>{});
  // --video: records the real run (webm per page, in the report folder) as raw gameplay footage for the trailer (COORDENACAO.md)
@@ -118,16 +119,11 @@ async function openSession(){
  page.on('dialog',d=>d.accept().catch(()=>{}));
  const t=Date.now();await page.goto(URL_,{waitUntil:'load'});report.perf.firstLoadMs=Date.now()-t;
  await page.bringToFront();
- // NEXUS LIVE (DOM MONITOR 3.1): a small JPEG of the page these tests are ALREADY driving, every 2 s, plus the feature
- // under test. No second browser or instance; a frame is skipped while the previous one is still being written.
- // Off with NEXUS_NO_LIVE=1. Files in .cache/live (git-ignored), replaced atomically.
- if(!process.env.NEXUS_NO_LIVE){const {rename}=await import('node:fs/promises');const LIVE=join(root,'.cache','live');await mkdir(LIVE,{recursive:true}).catch(()=>{});let busy=false;
-  const shot=async()=>{if(busy||!page||page.isClosed())return;busy=true;try{
-   const buf=await page.screenshot({type:'jpeg',quality:45,scale:'css',timeout:3000});await writeFile(join(LIVE,'frame.jpg.tmp'),buf);await rename(join(LIVE,'frame.jpg.tmp'),join(LIVE,'frame.jpg'));
-   let prog={};try{prog={done:LDP.n,ok:LDP.ok,fail:LDP.fail}}catch{}
-   await writeFile(join(LIVE,'state.json.tmp'),JSON.stringify({at:new Date().toISOString(),pid:process.pid,feature:stepName,...prog,ci:CI}));await rename(join(LIVE,'state.json.tmp'),join(LIVE,'state.json'))}
-   catch{}finally{busy=false}};
-  setInterval(shot,2000).unref();shot()}
+ // NEXUS LIVE (DOM MONITOR 3.2): CDP screencast of the page these tests are ALREADY driving, relayed as MJPEG on
+ // 127.0.0.1 (tools/live-stream.mjs). No second browser, no per-frame disk writes; runs only while the monitor watches.
+ if(!liveStream){const LS=await import('../tools/live-stream.mjs').catch(()=>null);
+  liveStream=LS&&await LS.createLiveStream({getPage:()=>page,dir:join(root,'.cache','live'),memOk:()=>process.env.NEXUS_IGNORE_MEM?true:memGuard.memStatus().ok,
+   getState:()=>({feature:stepName,done:LDP.n,ok:LDP.ok,fail:LDP.fail,ci:CI}),log:m=>console.log(m)}).catch(e=>{console.log('NEXUS LIVE indisponível: '+e.message);return null})}
  await page.waitForSelector('#nav button[data-id]');
 }
 function logError(kind,text){report.errors.push({at:new Date().toISOString(),step:stepName,kind,text});if(curFeature)curFeature.errors.push(text)}
@@ -968,7 +964,7 @@ async function applyReload(){
 if(WATCH){lastBuild=await buildTime();setInterval(async()=>{try{const t=await buildTime();if(t>lastBuild+500){lastBuild=t;await sleep(1500);reloadPending=true}}catch{}},3000)}
 
 /* ---------- Main loop ---------- */
-process.on('SIGINT',async()=>{await saveReport();await browser.close().catch(()=>{});process.exit(0)});
+process.on('SIGINT',async()=>{await saveReport();await liveFinal();await browser.close().catch(()=>{});process.exit(0)});
 await openSession();
 console.log(`NEXUS Live Demo em ${URL_} · relatório: ${out}`);
 if(!CI&&!flag('autostart'))await status();else ctl.state='running';
@@ -988,5 +984,5 @@ try{
   DS?.progress("live-demo",{phase:f.passing===f.features?"concluída":"com falhas",done:f.features,total:f.features,detail:f.passing+"/"+f.features+" aprovadas, "+f.errors+" erros de página"});DS?.event(f.passing===f.features?"ok":"erro","Live Demo "+f.passing+"/"+f.features+" aprovadas");
  console.log(`Resumo: ${f.passing}/${f.features} funcionalidades aprovadas, ${f.errors} erros de página. ${join(out,'report.md')}`);
  if(VP){const seen=new Map();for(const o of report.overflow)if(!seen.has(o.name))seen.set(o.name,o);console.log(`Overflow horizontal em ${VP.w}x${VP.h}${VP.z!==1?'@'+VP.z:''}: ${seen.size} passo(s)`);for(const o of seen.values())console.log(`  ${o.name}: +${o.doc}px ${o.offenders.map(x=>x.sel+' +'+x.over).join(', ')}`)}
- if(MAX_CYCLES!==Infinity){await browser.close().catch(()=>{});server.close();process.exit(CI?exit:0)}
+ if(MAX_CYCLES!==Infinity){await liveFinal();await browser.close().catch(()=>{});server.close();process.exit(CI?exit:0)}
 }

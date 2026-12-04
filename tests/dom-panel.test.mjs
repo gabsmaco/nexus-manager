@@ -60,3 +60,21 @@ assert.equal(nameOf('live-demo'),'Live Demo');assert.equal(nameOf('desconhecido'
 {const r=readFileSync('live-demo/run.mjs','utf8');const i=r.indexOf('NEXUS LIVE (DOM MONITOR'),blk=r.slice(i,i+1200);assert.ok(i>0);assert.match(blk,/createLiveStream\(\{getPage:\(\)=>page/);assert.ok(!/launch\(|newContext|newPage|frame\.jpg/.test(blk),'reuses the existing page, no frame files');
  const ls=readFileSync('tools/live-stream.mjs','utf8');assert.match(ls,/NEXUS_NO_LIVE/);assert.match(ls,/listen\(0,'127\.0\.0\.1'/);assert.ok(!/frame\.jpg|writeFileSync\(join\(dir,'frame/.test(ls),'no per-frame disk writes')}
 console.log('dom-panel ok');
+// 3.4: Claude's line comes from the newest real evidence; a running job wins; an old heartbeat never overrides newer results
+{const {claudeSignal}=await import('../tools/dom-panel.mjs');
+ const hb={at:'2026-12-04T19:00:00Z',task:'8be98b5 integrado; validação em andamento'};
+ assert.equal(claudeSignal({hb}).title,hb.task,'only the heartbeat: it is used');
+ const recent=[{what:'Validação de 259ced4',result:'aprovada',endedAt:'2026-12-04T21:54:55Z'}];
+ assert.match(claudeSignal({hb,recent}).title,/^último resultado: Validação de 259ced4 · aprovada/,'a newer result replaces the stale heartbeat');
+ assert.match(claudeSignal({hb,recent,git:{hash:'2aa88cc',subject:'docs',at:'2026-12-04T21:55:36Z'}}).title,/^último commit 2aa88cc/,'a newer commit wins');
+ const jobs=[{what:'Regressão completa',startedAt:'2026-12-04T21:00:00Z',alive:true}];
+ assert.equal(claudeSignal({hb,recent,jobs}).title,'agora: Regressão completa','a running job is the current activity');
+ assert.equal(claudeSignal({hb,recent,jobs:[{...jobs[0],alive:false}]}).kind,'resultado','a dead declared job is not current');
+ assert.equal(claudeSignal({}),null,'no evidence: nothing invented')}
+// 3.4: the page reconciles in place (no full rebuild), polls single-flight with a timeout, keeps the last good reading
+{const h=readFileSync('tools/dom-panel.html','utf8');
+ assert.match(h,/function morph\(a,b\)/);assert.ok(!/\$\('#app'\)\.innerHTML=/.test(h),'#app is never rebuilt with innerHTML');
+ assert.match(h,/if\(inflight\)return/,'single-flight');assert.match(h,/AbortController/,'request timeout');
+ assert.match(h,/id="pause"/,'visual pause');assert.match(h,/data-keep/,'stream host is not reconciled');
+ assert.match(h,/at\.name==='open'&&a\.nodeName==='DETAILS'/,'an open <details> is never closed by the refresh')}
+console.log('dom-panel 3.4 ok');

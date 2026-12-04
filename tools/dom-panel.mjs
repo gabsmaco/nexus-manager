@@ -65,12 +65,23 @@ export function scanHub(dir=process.env.DOM_HUB||'G:\\Meu Drive\\NEXUS — CREAT
  catch{hub={at:Date.now(),drive:existsSync('G:\\'),files:null}}
  return hub;
 }
-function agents(d,now,fo){
+// 3.4 (7423215550): Claude's card and "Claude:" line come from the NEWEST real evidence (a running declared job, a job
+// result, a commit, the heartbeat), so an old heartbeat never keeps showing a finished validation as current
+export function claudeSignal({hb=null,jobs=[],recent=[],git=null}){
+ const ts=t=>t?Date.parse(t)||0:0,c=[];
+ for(const j of jobs)if(j.alive!==false&&j.startedAt)c.push({at:j.startedAt,title:'agora: '+j.what,kind:'job'});
+ for(const j of recent)if(j.endedAt)c.push({at:j.endedAt,title:'último resultado: '+j.what+(j.result?' · '+j.result:''),kind:'resultado'});
+ if(git?.at&&git.hash)c.push({at:git.at,title:'último commit '+git.hash+(git.subject?': '+git.subject:''),kind:'commit'});
+ if(hb?.at&&hb.task)c.push({at:hb.at,title:hb.task,kind:'heartbeat'});
+ // a running job is the current activity even if a result or commit is newer than its start
+ const live=c.filter(x=>x.kind==='job').sort((a,b)=>ts(b.at)-ts(a.at))[0];
+ return live||c.sort((a,b)=>ts(b.at)-ts(a.at))[0]||null}
+function agents(d,now,fo,cs=null){
  const by=d.reviews?.byAgent||{},card=(name,role,src,sig,extra={})=>({name,role,src,at:sig?.at||null,title:sig?.title?clean(sig.title,140):null,...extra});
  const claudeAt=Math.max(d.session||0,...(d.edits||[]).map(e=>e.t),ts(d.hb?.at)||0)||null;
  const gemSig=[by.GEMINI&&{at:by.GEMINI.at,title:by.GEMINI.title},fo?.lastSuccess&&{at:fo.lastSuccess.at,title:'resposta real da API ('+(fo.lastSuccess.model||'modelo ?')+')'}].filter(Boolean).sort((a,b)=>ts(b.at)-ts(a.at))[0];
  const gemState=!fo?null:fo.owner==='claude'?'contingência: o Claude assumiu '+(fo.task?.id||''):fo.state==='operacional'||fo.state==='recuperado'?(fo.lastSuccess?'API ativa (geração comprovada)':'API autenticada, sem geração registrada'):fo.state==='degradado'?`instável: ${fo.attempts}/${fo.max} tentativas na rodada`:fo.state==='pausado'?(fo.reason==='quota'?'pausado por cota (429) até '+hm2(fo.pausedUntil):fo.reason==='permanent'?'parado: erro permanente (chave/permissão)':'pausado: teto de '+fo.max+' tentativas'):fo.state==='sondagem'?'testando a volta (sondagem única)':fo.state;
- return [card('Claude','desenvolvedor e integrador','sessão local, arquivos e heartbeat',claudeAt?{at:new Date(claudeAt).toISOString(),title:d.hb?.task||'atividade na sessão'}:null),
+ return [card('Claude','desenvolvedor e integrador','jobs declarados, commits, sessão local e heartbeat',claudeAt?{at:new Date(claudeAt).toISOString(),title:cs?.title||d.hb?.task||'atividade na sessão'}:null),
   card('Gemini','direção de arte, pesquisa e revisão','API (failover) e PR #1',gemSig,{status:gemState,attempts:fo?`${fo.attempts}/${fo.max}`:null,error:fo?.lastError?.msg||null}),
   card('ChatGPT','arquiteto e auditor','última CHATGPT-REVIEW no PR #1',by.CHATGPT),
   card('Muse','Drive, Notion e documentação','último MUSE-REVIEW no PR #1',by.MUSE,{status:by.MUSE?null:'nenhum sinal real registrado no PR'})];
@@ -102,13 +113,14 @@ export function state(now=Date.now()){
  const d=gather(now),pu=pulse({now,session:d.session,edits:d.edits||[],hb:d.hb,progress:d.progress,events:d.events,procs:d.procs}),st=classify({hb:d.hb,procs:d.procs,progress:d.progress,now});
  const fo=FO.summary(FO.load(),now),J=readJobs(),jobs=jobsView({jobs:J.jobs,procs:d.procs,progress:d.progress,now});
  const status=mainStatus({pu,st,hb:d.hb,goal:d.goal,procs:d.procs,now,jobs,fo});
+ const cs=claudeSignal({hb:d.hb,jobs,recent:J.recent,git:d.git});
  const beta=d.q.filter(t=>t.prio<=2&&t.state!=='substituido'),done=beta.filter(t=>t.state==='feito').length;
  const owner=d.q.filter(t=>t.needsOwner&&!['feito','substituido'].includes(t.state)).map(t=>({id:t.id,ask:t.needsOwner}));
  const aiWork=d.q.filter(t=>t.aiWorking&&!t.needsOwner&&!['feito','substituido'].includes(t.state)).map(t=>({id:t.id,what:t.aiWorking}));
  const blocked=d.q.filter(t=>t.state==='bloqueado'&&!t.needsOwner&&!t.aiWorking).map(t=>({id:t.id,why:t.blockedBy||'não informado',title:t.title}));
  const freeGB=d.free/2**30,totalGB=d.total/2**30,vmGB=vm.state==='running'&&vm.memMB?vm.memMB/1024:0;
  return {now,status,proven:pu.level==='run'||pu.level==='live',pulse:{level:pu.level,line:pu.line,ago:pu.ago},
-  task:d.hb?.task||null,taskState:d.hb?.state||null,next:(d.hb?.next||[])[0]||null,
+  task:cs?.title||d.hb?.task||null,taskState:d.hb?.state||null,next:(d.hb?.next||[])[0]||null,
   delivery:d.git?.hash?{hash:d.git.hash,subject:d.git.subject,at:d.git.at,pushed:d.git.pushed}:null,
   progress:{done,total:beta.length,basis:'tarefas prioridade 1–2 da fila concluídas (contagem, não esforço)'},
   goal:d.goal?{state:d.goal.state,since:d.goal.at}:null,
@@ -119,7 +131,7 @@ export function state(now=Date.now()){
   tests:{regression:d.reg?{ok:!!d.reg.ok,passed:d.reg.passed??d.reg.tests,total:d.reg.tests,at:d.reg.at}:null,
    liveDemo:d.report?{done:d.report.done,summary:d.report.summary,id:d.report.id}:null},
   live:liveInfo({procs:d.procs,progress:d.progress,report:d.report,stream:streamCache,now}),
-  owner,aiWork,blocked,agents:agents(d,now,fo),reviewsPending:d.reviews?.pending??null,
+  owner,aiWork,blocked,agents:agents(d,now,fo,cs),reviewsPending:d.reviews?.pending??null,
   you:owner.length?{need:true,line:'Há '+owner.length+' decisão(ões) que só você pode tomar (abaixo).'}:{need:false,line:'Você não precisa fazer nada: pode só acompanhar.'},
   jobs,recentJobs:J.recent.slice(0,4),processes:processesView({procs:d.procs,jobs:J.jobs}),failover:fo,
   audits:AUD.all(),

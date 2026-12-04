@@ -89,12 +89,20 @@ details{margin-top:2px}details summary{cursor:pointer;color:var(--mute);font-siz
 /* technical details: a drawer, hidden by default */
 #drawer{position:fixed;right:0;top:0;bottom:0;width:min(560px,92vw);background:#08130f;border-left:1px solid var(--line);padding:16px 18px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:9}
 #drawer.open{transform:none}.log{font:13px/1.5 Consolas,monospace;display:grid;gap:3px}.log span{color:var(--mute)}
+/* 3.4: expandable agent cards and connection state */
+.agent{cursor:pointer;position:relative}.agent:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.agent .more{display:none}.agent.open{overflow:visible;border-color:var(--teal)}
+.agent.open .more{display:block;position:absolute;left:-1px;right:-1px;bottom:calc(100% + 6px);max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--teal);border-radius:10px;padding:10px 12px;z-index:6;font-size:.88em;overflow-wrap:anywhere}
+.agent .more dt{color:var(--mute);font-size:.82em;margin-top:6px}.agent .more dd{margin:1px 0 0}
+#conn{max-width:46vw;position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:8;display:flex;gap:8px;align-items:center;font-size:.8em;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 12px}
+#conn.bad{color:var(--yellow);border-color:var(--yellow)}#conn.paused{color:var(--teal);border-color:var(--teal)}#conn .btn{padding:1px 10px;font-size:.95em}
 .lv-ok{color:var(--green)}.lv-warn{color:var(--yellow)}.lv-erro{color:var(--red)}
 </style></head>
 <body>
 <main id="app"><div class="card">Carregando dados locais…</div></main>
 <div id="full"><header><div><span class="lname">NEXUS LIVE<small id="fsub"></small></span></div><button class="btn" id="fclose">Voltar ao painel (Esc)</button></header><div class="fimg" id="fimg"></div></div>
 <aside id="drawer"></aside>
+<div id="conn" role="status" aria-live="polite"><span id="conntext">conectando…</span><button class="btn" id="pause" aria-pressed="false">Pausar atualização visual</button></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ago=t=>{if(!t)return 'sem sinal registrado';const s=Math.max(0,(Date.now()-(typeof t==='number'?t:Date.parse(t)))/1000);return s<60?`há ${Math.round(s)} s`:s<3600?`há ${Math.round(s/60)} min`:s<86400?`há ${(s/3600).toFixed(1)} h`:`há ${Math.round(s/86400)} dias`};
@@ -102,6 +110,22 @@ const hm=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-d
 const dur=t=>{if(!t)return '—';const s=Math.max(0,(Date.now()-Date.parse(t))/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')} min`:`${m} min`};
 const ring=(p,c,label,sub,val)=>`<div class="gauge"><div class="ring" style="--p:${Math.max(0,Math.min(100,p??0))};--gc:${c}"><b>${val}</b></div><div class="t">${label}<small>${sub}</small></div></div>`;
 let full=false,drawer=false,last=null;
+// 3.4 (CHATGPT-REVIEW 7423215550): the page is no longer rebuilt every 3 s. paint() reconciles the new markup into the
+// live DOM in place: nodes keep their identity, so <details> stay open, scroll, focus and the drawer survive the refresh.
+// Children with data-k are matched by key; data-keep marks nodes whose children the script owns (the live stream).
+function morph(a,b){
+ if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
+ if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+ for(const at of [...a.attributes])if(!b.hasAttribute(at.name)&&!(at.name==='open'&&a.nodeName==='DETAILS'))a.removeAttribute(at.name);
+ for(const at of [...b.attributes])if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
+ if(!a.hasAttribute('data-keep'))morphChildren(a,b)}
+function morphChildren(a,b){const bc=[...b.childNodes];
+ for(let i=0;i<bc.length;i++){const nb=bc[i],k=nb.nodeType===1?nb.getAttribute('data-k'):null,cur=a.childNodes[i]||null;
+  if(k){const found=[...a.children].find(c=>c.getAttribute('data-k')===k);if(found){if(found!==cur)a.insertBefore(found,cur);morph(found,nb)}else a.insertBefore(nb,cur);continue}
+  if(!cur)a.appendChild(nb);else if(cur.nodeType===1&&cur.hasAttribute('data-k'))a.insertBefore(nb,cur);else morph(cur,nb)}
+ while(a.childNodes.length>bc.length)a.lastChild.remove()}
+function paint(el,html){const t=document.createElement(el.tagName);t.innerHTML=html;morphChildren(el,t)}
+const openAgents=new Set();let paused=false,inflight=false,seq=0,lastOkAt=0,failSince=0,failMsg='',pending=null;
 // ONE persistent <img> carries the stream: it is moved between the mini screen and full screen (never re-created on the
 // 3 s refresh, which would reconnect), and disconnected while the window is hidden so the screencast stops.
 const vid=new Image();vid.alt='Transmissão real da Live Demo';vid.decoding='async';let vidSrc='';
@@ -124,32 +148,32 @@ function liveFoot(l){const parts=[];
 function renderFull(){if(!last)return;const l=last.live;$('#fsub').innerHTML=` · ${esc(l.label)}${l.feature?' · '+esc(l.feature):''}${l.stream&&l.mode!=='pausado'?' · '+l.fps+' quadros/s':''}`;placeVid(l)}
 const openFull=()=>{if(!last||!hasImg(last.live))return;full=true;$('#full').classList.add('open');renderFull()};
 document.addEventListener('visibilitychange',()=>{if(last){syncVid(last.live);placeVid(last.live)}});
-function renderDrawer(x){$('#drawer').innerHTML=`<div class="top"><b>Detalhes técnicos</b><button class="btn" id="dclose">Fechar</button></div>
+function renderDrawer(x){paint($('#drawer'),`<div class="top"><b>Detalhes técnicos</b><button class="btn" id="dclose">Fechar</button></div>
  <h3 style="margin-top:14px">BLOQUEIOS TÉCNICOS (não dependem de você)</h3>${x.blocked.map(b=>`<div class="v" style="margin:6px 0">${esc(b.id)}<small>motivo: ${esc(b.why)}</small></div>`).join('')||'<div class="sub">nenhum</div>'}
  <h3 style="margin-top:14px">TESTES</h3><div class="v">${x.tests.regression?`Regressão: ${x.tests.regression.passed}/${x.tests.regression.total} ${x.tests.regression.ok?'aprovados':'com falha'} (${ago(x.tests.regression.at)})`:'Regressão: sem registro'}</div>
  <div class="v">${x.tests.liveDemo?`Live Demo: ${x.tests.liveDemo.done?esc(x.tests.liveDemo.summary||'?')+' aprovadas':'em andamento'} · ${esc(x.tests.liveDemo.id)}`:'Live Demo: sem registro'}</div>
  <h3 style="margin-top:14px">EVENTOS</h3><div class="log">${x.log.map(e=>`<div><span>${hm(e.at)}</span> <b class="lv-${esc(e.level)}">${esc(e.level)}</b> ${esc(e.msg)}</div>`).join('')||'<div>nenhum evento</div>'}</div>
- <h3 style="margin-top:14px">ARQUIVOS ALTERADOS</h3><div class="log">${x.edits.map(e=>`<div>${esc(e.f)} <span>${ago(e.at)}</span></div>`).join('')}</div>`;
- $('#dclose').onclick=()=>{drawer=false;$('#drawer').classList.remove('open')}}
+ <h3 style="margin-top:14px">ARQUIVOS ALTERADOS</h3><div class="log">${x.edits.map(e=>`<div>${esc(e.f)} <span>${ago(e.at)}</span></div>`).join('')}</div>`)}
 function render(x){
- if(x.error){$('#app').innerHTML=`<div class="card err">Erro ao ler os dados locais: ${esc(x.error)}. Nova tentativa em 3 s.</div>`;return}
+ if(x.error){if(!last)paint($('#app'),`<div class="card err">Erro ao ler os dados locais: ${esc(x.error)}. Nova tentativa em 3 s.</div>`);return}
  last=x;const st=x.status,pct=x.progress.total?Math.round(100*x.progress.done/x.progress.total):0,m=x.machine,l=x.live;
  const used=100*(1-m.freeGB/m.totalGB),ramC=m.freeGB<m.floorGB?'var(--red)':m.freeGB<m.floorGB+m.marginGB?'var(--yellow)':'var(--green)',cpuC=m.cpu>85?'var(--red)':m.cpu>60?'var(--yellow)':'var(--teal)';
  const vmRun=m.vm.state==='running',vmLabel={running:'ligada',saved:'salva (pausada)',poweroff:'desligada',aborted:'interrompida'}[m.vm.state]||m.vm.state;
  const stChip=k=>({produzindo:'s-produzindo',testando:'s-testando',aguardando:'s-aguardando'}[k]||'s-ocioso');
  const stName=k=>({produzindo:'PRODUZINDO',testando:'TESTANDO',aguardando:'AGUARDANDO PROCESSO'}[k]||k.toUpperCase());
- const agents=x.agents.map(a=>{const fresh=a.at&&(Date.now()-Date.parse(a.at))<15*60e3;return `<div class="card agent ${fresh?'fresh':''}" title="fonte: ${esc(a.src)}"><div class="nm">${esc(a.name)}<small>${esc(a.role)}</small></div>
-  ${a.status?`<div class="st" title="${esc(a.status)}">${esc(a.status)}</div>`:''}<div class="sig">${a.title?esc(a.title):'<span class="sub">nenhum sinal registrado</span>'}</div><div class="ago">${a.at?`último sinal ${ago(a.at)} · ${hm(a.at)}`:'—'}${a.error?` · último erro: ${esc(a.error)}`:''}</div></div>`}).join('');
- const hb=x.hub||{},hubCard=`<div class="card agent" title="Google Drive: ${esc(hb.sync||'')}"><div class="nm">Creative Hub<small>Drive · Notion</small></div>
+ const agents=x.agents.map(a=>{const fresh=a.at&&(Date.now()-Date.parse(a.at))<15*60e3;const op=openAgents.has(a.name);return `<div class="card agent ${fresh?'fresh':''} ${op?'open':''}" data-k="agent:${esc(a.name)}" role="button" tabindex="0" aria-expanded="${op}" title="fonte: ${esc(a.src)} · clique para detalhes"><div class="nm">${esc(a.name)}<small>${esc(a.role)}</small></div>
+  ${a.status?`<div class="st" title="${esc(a.status)}">${esc(a.status)}</div>`:''}<div class="sig">${a.title?esc(a.title):'<span class="sub">nenhum sinal registrado</span>'}</div><div class="ago">${a.at?`último sinal ${ago(a.at)} · ${hm(a.at)}`:'—'}${a.error?` · último erro: ${esc(a.error)}`:''}</div>
+  <dl class="more"><dt>Papel</dt><dd>${esc(a.role)}</dd>${a.status?`<dt>Estado</dt><dd>${esc(a.status)}</dd>`:''}<dt>Último sinal observado</dt><dd>${a.at?`${hm(a.at)} (${ago(a.at)})`:'nenhum'}${a.title?' · '+esc(a.title):''}</dd>${a.attempts?`<dt>Tentativas na rodada</dt><dd>${esc(a.attempts)}</dd>`:''}${a.error?`<dt>Último erro</dt><dd>${esc(a.error)}</dd>`:''}<dt>Fonte</dt><dd>${esc(a.src)}</dd><dt>Atenção</dt><dd>sinal recente não prova trabalho atual, e sinal antigo não prova inatividade</dd></dl></div>`}).join('');
+ const hb=x.hub||{},hubCard=`<div class="card agent" data-k="agent:hub" title="Google Drive: ${esc(hb.sync||'')}"><div class="nm">Creative Hub<small>Drive · Notion</small></div>
   <div class="st">${hb.files!=null?`Drive: ${hb.files} arquivos · ${hb.mb} MB · ${hb.zips} ZIPs`:hb.drive?'Drive montado; pasta do Hub não encontrada':'Google Drive não montado'}</div>
   <div class="sig">${hb.manifest?'manifesto presente · ':''}envio à nuvem: feito pelo app do Drive (não verificável daqui)</div><div class="ago">Notion: ${esc(hb.notion||'—')}</div></div>`;
  const jobs=x.jobs||[],procs=(x.processes||[]).filter(p=>!p.job);
- const jobRow=j=>`<div class="job"><div class="l1"><span class="w">${esc(j.what)}</span><span class="chip ${j.alive===false?'s-bloqueado':stChip(j.state)}">${j.alive===false?'SEM PROCESSO':stName(j.state)}</span></div>
+ const jobRow=j=>`<div class="job" data-k="job:${esc(j.id||j.what)}"><div class="l1"><span class="w">${esc(j.what)}</span><span class="chip ${j.alive===false?'s-bloqueado':stChip(j.state)}">${j.alive===false?'SEM PROCESSO':stName(j.state)}</span></div>
   <div class="l2">${esc(j.owner)} · há ${dur(j.startedAt)}${j.waits?` · <b class="warnc">aguardando:</b> ${esc(j.waits)}`:''}${j.next?` · depois: ${esc(j.next)}`:''}${j.alive===false?' · o processo declarado não está mais rodando (registro antigo)':''}</div>
   ${j.pct!=null?`<div class="mini"><i style="width:${j.pct}%"></i></div><div class="l2">${j.pct}% · ${esc(j.progressText)}</div>`:j.progressText?`<div class="l2">${esc(j.progressText)}</div>`:''}</div>`;
  const g=x.git;
- $('#app').innerHTML=`
- <div class="top"><div class="brand">DOM MONITOR 3.3<small>somente leitura · dados reais desta máquina</small></div><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
+ paint($('#app'),`
+ <div class="top"><div class="brand">DOM MONITOR 3.4<small>somente leitura · dados reais desta máquina</small></div><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
  <div class="cols">
   <div class="col left">
    <section class="card hero s-${st.key}"><div class="dot ${x.proven?'live':''}"></div><div><div class="state">${st.label}</div><div class="why">${esc(st.why)}</div>
@@ -157,18 +181,18 @@ function render(x){
    <section class="card you ${x.you.need?'need':'free'}">${x.you.need?`<div><b>⚠ ${esc(x.you.line)}</b><ul>${x.owner.map(o=>`<li>${esc(o.ask)} <span class="sub">${esc(o.id)}</span></li>`).join('')}</ul></div>`:`✓ ${esc(x.you.line)}`}</section>
    <section class="card"><div class="prow"><div><h3>PROGRESSO DO BETA</h3><span class="big">${pct}%</span> <span class="sub">${x.progress.done} de ${x.progress.total} tarefas</span></div><div class="sub">${esc(x.progress.basis)}</div></div><div class="bar"><i style="width:${pct}%"></i></div></section>
    <section class="card acts"><h3>ATIVIDADES AGORA</h3><div class="list">
-    <div class="job"><div class="l1"><span class="w">Claude: ${x.task?esc(x.task):'nenhuma tarefa declarada'}</span><span class="chip s-${st.key==='aguardando'?'aguardando':st.key==='testando'?'testando':st.key==='ocioso'?'ocioso':'produzindo'}">${st.label}</span></div>${x.next?`<div class="l2">próxima: ${esc(x.next)}</div>`:''}</div>
+    <div class="job" data-k="claude"><div class="l1"><span class="w">Claude: ${x.task?esc(x.task):'nenhuma tarefa declarada'}</span><span class="chip s-${st.key==='aguardando'?'aguardando':st.key==='testando'?'testando':st.key==='ocioso'?'ocioso':'produzindo'}">${st.label}</span></div>${x.next?`<div class="l2">próxima: ${esc(x.next)}</div>`:''}</div>
     ${jobs.map(jobRow).join('')}
-    ${(x.audits||[]).map(a=>`<div class="job"><div class="l1"><span class="w">${esc(a.title)}</span><span class="chip" style="--c:var(--teal)">${a.stagesDone}/${a.stages} etapas</span></div><div class="mini"><i style="width:${a.pct}%"></i></div><div class="l2">${a.pct}% real · ${a.current?"agora: "+esc(a.current)+" · ":""}${a.files} arquivos analisados · ${a.found.length} melhorias identificadas · ${a.done.length} implementadas · ${a.tests.length} testes</div>${a.blocked.length||a.blocks.length?`<div class="l2 warnc">bloqueios: ${esc([...a.blocked,...a.blocks].join(" · "))}</div>`:""}<details><summary>Etapas e detalhes</summary><ul>${a.list.map(s=>`<li>${s.state==="done"?"✓":s.state==="running"?"▶":s.state==="blocked"?"⛔":"·"} ${esc(s.name)}${s.note?" — "+esc(s.note):""}</li>`).join("")}${a.found.map(t=>`<li>💡 ${esc(t)}</li>`).join("")}${a.done.map(t=>`<li>✅ ${esc(t)}</li>`).join("")}${a.tests.map(t=>`<li>🧪 ${esc(t)}</li>`).join("")}</ul></details></div>`).join("")}
-    ${x.crests?`<div class="job"><div class="l1"><span class="w">Escudos dos clubes: ${x.crests.integrados} de ${x.crests.alvosEscudo} no jogo</span><span class="chip" style="--c:var(--teal)">${x.crests.pct}%</span></div><div class="mini"><i style="width:${x.crests.pct}%"></i></div><div class="l2">Leaguepedia: ${x.crests.descobertos} escudos catalogados${x.crests.completo?"":" (catálogo em andamento)"} · ${x.crests.comUrl} com endereço original · ${x.crests.timesComEscudoAtual} times do NEXUS com escudo atual · ${x.crests.timesComVersaoAntiga} com versão antiga</div><div class="l2">baixados ${x.crests.baixados} · integrados ${x.crests.integrados} · pendentes ${x.crests.pendentes} · fase: ${esc(x.crests.fase||"")}</div><details><summary>Por que faltam escudos</summary><ul><li>${esc(x.crests.bloqueio)}</li><li>Os baixados vêm de fonte que permite download automático; uso privado, fora da produção.</li></ul></details></div>`:""}
-    ${procs.length?`<div class="job"><div class="l1"><span class="w">Outros processos nesta máquina (${procs.length})</span></div><div class="l2">${procs.map(p=>`${esc(p.kind)}: ${esc(p.does)} · há ${dur(p.since)}`).join('<br>')}</div></div>`:''}
-    ${(x.aiWork||[]).length?`<details><summary>🤖 IAs resolvendo por você (${x.aiWork.length})</summary><ul>${x.aiWork.map(o=>`<li><b>${esc(o.id)}</b>: ${esc(o.what)}</li>`).join('')}</ul></details>`:''}
-    ${(x.recentJobs||[]).length?`<details><summary>Concluídos recentemente (${x.recentJobs.length})</summary><ul>${x.recentJobs.map(j=>`<li>${esc(j.what)}${j.result?' · '+esc(j.result):''} <span class="sub">${ago(j.endedAt)}</span></li>`).join('')}</ul></details>`:''}
+    ${(x.audits||[]).map(a=>`<div class="job" data-k="audit:${esc(a.id||a.title)}"><div class="l1"><span class="w">${esc(a.title)}</span><span class="chip" style="--c:var(--teal)">${a.stagesDone}/${a.stages} etapas</span></div><div class="mini"><i style="width:${a.pct}%"></i></div><div class="l2">${a.pct}% real · ${a.current?"agora: "+esc(a.current)+" · ":""}${a.files} arquivos analisados · ${a.found.length} melhorias identificadas · ${a.done.length} implementadas · ${a.tests.length} testes</div>${a.blocked.length||a.blocks.length?`<div class="l2 warnc">bloqueios: ${esc([...a.blocked,...a.blocks].join(" · "))}</div>`:""}<details><summary>Etapas e detalhes</summary><ul>${a.list.map(s=>`<li>${s.state==="done"?"✓":s.state==="running"?"▶":s.state==="blocked"?"⛔":"·"} ${esc(s.name)}${s.note?" — "+esc(s.note):""}</li>`).join("")}${a.found.map(t=>`<li>💡 ${esc(t)}</li>`).join("")}${a.done.map(t=>`<li>✅ ${esc(t)}</li>`).join("")}${a.tests.map(t=>`<li>🧪 ${esc(t)}</li>`).join("")}</ul></details></div>`).join("")}
+    ${x.crests?`<div class="job" data-k="crests"><div class="l1"><span class="w">Escudos dos clubes: ${x.crests.integrados} de ${x.crests.alvosEscudo} no jogo</span><span class="chip" style="--c:var(--teal)">${x.crests.pct}%</span></div><div class="mini"><i style="width:${x.crests.pct}%"></i></div><div class="l2">Leaguepedia: ${x.crests.descobertos} escudos catalogados${x.crests.completo?"":" (catálogo em andamento)"} · ${x.crests.comUrl} com endereço original · ${x.crests.timesComEscudoAtual} times do NEXUS com escudo atual · ${x.crests.timesComVersaoAntiga} com versão antiga</div><div class="l2">baixados ${x.crests.baixados} · integrados ${x.crests.integrados} · pendentes ${x.crests.pendentes} · fase: ${esc(x.crests.fase||"")}</div><details><summary>Por que faltam escudos</summary><ul><li>${esc(x.crests.bloqueio)}</li><li>Os baixados vêm de fonte que permite download automático; uso privado, fora da produção.</li></ul></details></div>`:""}
+    ${procs.length?`<div class="job" data-k="procs"><div class="l1"><span class="w">Outros processos nesta máquina (${procs.length})</span></div><div class="l2">${procs.map(p=>`${esc(p.kind)}: ${esc(p.does)} · há ${dur(p.since)}`).join('<br>')}</div></div>`:''}
+    ${(x.aiWork||[]).length?`<details data-k="aiwork"><summary>🤖 IAs resolvendo por você (${x.aiWork.length})</summary><ul>${x.aiWork.map(o=>`<li><b>${esc(o.id)}</b>: ${esc(o.what)}</li>`).join('')}</ul></details>`:''}
+    ${(x.recentJobs||[]).length?`<details data-k="recent"><summary>Concluídos recentemente (${x.recentJobs.length})</summary><ul>${x.recentJobs.map(j=>`<li>${esc(j.what)}${j.result?' · '+esc(j.result):''} <span class="sub">${ago(j.endedAt)}</span></li>`).join('')}</ul></details>`:''}
    </div></section>
   </div>
   <div class="col right">
    <section class="card live"><div class="lhead"><span class="lname">NEXUS LIVE<small>transmissão real dos testes</small></span><span>${liveTag(l)} <button class="btn" id="expand" ${hasImg(l)?'':'disabled'}>⤢ Ampliar</button></span></div>
-    <div class="screen" id="screen"></div><div class="lfoot">${liveFoot(l)}</div></section>
+    <div class="screen" id="screen" data-keep></div><div class="lfoot">${liveFoot(l)}</div></section>
    <section class="gauges">
     <div class="card">${ring(m.cpu,cpuC,'Processador','uso da máquina',m.cpu==null?'?':m.cpu+'%')}</div>
     <div class="card">${ring(used,ramC,'Memória',`${m.freeGB.toFixed(1)} de ${m.totalGB.toFixed(1)} GB livres`,Math.round(used)+'%')}</div>
@@ -178,14 +202,30 @@ function render(x){
   </div>
  </div>
  <section class="agents">${agents}${hubCard}</section>
- <div class="foot"><span class="gitline">${g?`Código: <b>${esc(g.hash)}</b> (${esc(g.branch||'')}) · ${g.dirty?`<span class="warnc">${g.dirty} alteração(ões) local(is) ainda não salvas em commit</span>`:'sem alterações locais'} · ${g.ahead>0?`<span class="warnc">${g.ahead} commit(s) ainda não enviados ao GitHub</span>`:g.pushed?'tudo publicado no GitHub':'estado do GitHub desconhecido'}`:'Git: sem leitura'} · atualiza a cada 3 s · nada aqui é simulado</span><button class="btn" id="dopen">Detalhes técnicos (${x.blocked.length} bloqueios técnicos)</button></div>`; syncVid(l);if(!full)placeVid(l);
- $('#expand')?.addEventListener('click',openFull);
- $('#screen').addEventListener('click',openFull);
- $('#dopen').addEventListener('click',()=>{drawer=true;$('#drawer').classList.add('open')});
+ <div class="foot"><span class="gitline">${g?`Código: <b>${esc(g.hash)}</b> (${esc(g.branch||'')}) · ${g.dirty?`<span class="warnc">${g.dirty} alteração(ões) local(is) ainda não salvas em commit</span>`:'sem alterações locais'} · ${g.ahead>0?`<span class="warnc">${g.ahead} commit(s) ainda não enviados ao GitHub</span>`:g.pushed?'tudo publicado no GitHub':'estado do GitHub desconhecido'}`:'Git: sem leitura'} · atualiza a cada 3 s · nada aqui é simulado</span><button class="btn" id="dopen">Detalhes técnicos (${x.blocked.length} bloqueios técnicos)</button></div>`); syncVid(l);if(!full)placeVid(l);
  renderDrawer(x);if(full)renderFull();
 }
 const closeFull=()=>{if(!full)return;full=false;$('#full').classList.remove('open');if(last)placeVid(last.live)};
 $('#fclose').onclick=closeFull;addEventListener('keydown',e=>{if(e.key==='Escape'){closeFull();drawer=false;$('#drawer').classList.remove('open')}});
-async function tick(){try{render(await (await fetch('/api/state',{cache:'no-store'})).json())}catch(e){$('#app').innerHTML='<div class="card err">Painel sem conexão com o servidor local (node tools/dom-panel.mjs). Nova tentativa em 3 s.</div>'}}
+function connLine(){const c=$('#conn'),t=$('#conntext');c.classList.toggle('bad',!!failSince);c.classList.toggle('paused',paused);
+ const okTxt=lastOkAt?`última leitura boa ${hm(lastOkAt)}`:'nenhuma leitura ainda';
+ t.textContent=paused?`⏸ atualização visual pausada (o Claude e os testes continuam) · ${okTxt}`:failSince?`⚠ sem conexão desde ${hm(failSince)} (${failMsg}) · tela da ${okTxt}`:`● ao vivo · ${okTxt}`;
+ const b=$('#pause');b.textContent=paused?'Retomar':'Pausar atualização visual';b.setAttribute('aria-pressed',String(paused))}
+async function tick(){if(inflight)return;inflight=true;const my=++seq,ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+ try{const r=await fetch('/api/state',{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);const x=await r.json();
+  if(my!==seq)return;// an older response never overwrites a newer one
+  if(x.error){failSince=failSince||Date.now();failMsg='erro ao ler os dados locais';if(!paused)render(x)}
+  else{failSince=0;lastOkAt=Date.now();if(paused)pending=x;else render(x)}}
+ catch(e){failSince=failSince||Date.now();failMsg=e.name==='AbortError'?'resposta acima de 8 s':'servidor indisponível';
+  if(!last)paint($('#app'),'<div class="card err">Painel sem conexão com o servidor local (node tools/dom-panel.mjs). Nova tentativa em 3 s.</div>')}
+ finally{clearTimeout(to);inflight=false;connLine()}}
+// one delegated listener for everything inside the repainted areas (nodes are kept, so per-render listeners would pile up)
+document.addEventListener('click',e=>{const t=e.target.closest('#expand,#screen,#dopen,#dclose,#pause,.agent[data-k]');if(!t)return;
+ if(t.id==='expand'||t.id==='screen')openFull();
+ else if(t.id==='dopen'){drawer=true;$('#drawer').classList.add('open')}
+ else if(t.id==='dclose'){drawer=false;$('#drawer').classList.remove('open')}
+ else if(t.id==='pause'){paused=!paused;if(!paused&&pending){render(pending);pending=null}connLine()}
+ else if(t.dataset.k!=='agent:hub'){const k=t.dataset.k.slice(6);openAgents.has(k)?openAgents.delete(k):openAgents.add(k);if(last)render(last)}});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('.agent[data-k]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
 tick();setInterval(tick,3000);
 </script></body></html>

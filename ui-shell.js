@@ -77,6 +77,9 @@
   // One title per screen (Gemini redesign-03, accepted): when the view renders its own H1, the shell's eyebrow + H2
   // repeating the menu label are hidden, so 'Complexo' is not read three times; the menu keeps the active item.
   const hd=document.querySelector('main>header');if(hd)hd.classList.toggle('dm-own-h1',!!document.querySelector('#view h1'));
+  // One balance on screen (redesign-03 audit, confirmed in Live Demo shot 0009): the top bar already shows Caixa, so the
+  // header wallet keeps the money as text (read by tests/browser/smoke.mjs) but shows only the DOM coins.
+  const w=$('wallet');if(w&&c&&c.querySelector('.dm-cash')&&!w.querySelector('.dm-w-money')){const t=w.textContent,i=t.lastIndexOf('◈');if(i>0)w.innerHTML='<span class="dm-w-money">'+t.slice(0,i).replace(/[&<>]/g,'')+'</span><span class="dm-w-coins" title="Moedas DOM (simuladas)">'+t.slice(i).replace(/[&<>]/g,'')+'</span>'}
  }
 
  // Horizontal nav strip (responsiveness, 7368164796): the active item is brought into view, and edge fades show that the

@@ -254,3 +254,5 @@ html[data-boot] #wallet{min-height:1.4em;min-width:8em}
 
 /* one title per screen: the view already has its own H1 (ui-shell.js) */
 main>header.dm-own-h1{justify-content:flex-end}main>header.dm-own-h1>div:first-child{display:none}
+/* one balance on screen: money is in the top bar (ui-shell.js) */
+#wallet .dm-w-money{display:none}

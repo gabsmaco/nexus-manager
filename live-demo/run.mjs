@@ -485,7 +485,10 @@ async function ultimateTeam(){
     const empties=[...v.querySelectorAll('[class*="empty"]')].filter(vis).map(e=>e.textContent.replace(/\s+/g,' ').trim()).filter(t=>t.length<12);
     // one title per screen (redesign-03): the view's own H1 or the shell title, never both
     const titles=[...document.querySelectorAll('main h1,#pageTitle')].filter(vis).length;
-    return {acts,empties,titles,title:document.getElementById('pageTitle')?.textContent||''}});
+    // one balance on screen: top-bar Caixa or the header money, never both
+    const money=[...document.querySelectorAll('.dm-cash,#wallet .dm-w-money')].filter(vis).length;
+    return {acts,empties,titles,money,title:document.getElementById('pageTitle')?.textContent||''}});
+   if(r.money>1)bad.push(id+': saldo exibido '+r.money+' vezes');
    if(r.titles!==1)bad.push(id+': '+r.titles+' títulos principais visíveis (esperado 1)');
    if(!r.acts)bad.push(id+': nenhuma próxima ação');
    if(r.empties.length)bad.push(id+': estado vazio sem explicação '+JSON.stringify(r.empties));

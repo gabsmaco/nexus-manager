@@ -123,8 +123,11 @@ console.log('store DBA audit ok');
  const p2=memPrimary();p2.set('k',JSON.stringify(game(5)));p2.set('k:meta',JSON.stringify({seq:7,at:1}));
  const st2=createStore({primary:p2,now,valid});const r2=await st2.recover('k');assert.equal(r2.torn,false);assert.equal(r2.state.day,5);
  assert.equal(st2.save('k',game(6)),true);assert.equal(JSON.parse(p2.get('k:meta')).seq,8);
- // an instance that never read the key does not raise a conflict on its first save (new career in a fresh tab)
- const st3=createStore({primary:p2,now,valid});assert.equal(st3.save('k',game(7)),true);
+ // a blind write over an existing save is refused (7396389683); after adopting the revision it read, it saves
+ const st3=createStore({primary:p2,now,valid});assert.equal(st3.save('k',game(7)),false);assert.equal(st3.status().where,'conflict');
+ st3.adopt('k');assert.equal(st3.save('k',game(7)),true);
+ // a brand-new key (first career on this browser) needs no adoption
+ assert.equal(createStore({primary:memPrimary(),now,valid}).save('novo',game(1)),true);
  // the game state stays byte-for-byte the plain JSON (no envelope fields added)
  assert.equal(p2.get('k'),JSON.stringify(game(7)));
 }
@@ -152,3 +155,37 @@ console.log('store abas ok');
  mi.fail=false;C.adopt('k');assert.equal(C.save('k',game(6)),true);assert.equal(C.status().backupError,undefined);
 }
 console.log('store conflito sem inundação ok');
+
+// Interleaving between tabs (7396389683), at three points of tab A's save. Each case: one write wins, the other tab
+// is refused as a conflict (now or on its next save) and its progress is kept as a backup; nothing is lost silently.
+for(const point of ['between text and meta','after meta','inside A read']){
+ const p=memPrimary(),mi=memMirror();mi.setIfNewer=async(k,v)=>{const c=mi.m.get(k);if(c&&c.meta&&c.meta.seq>=v.meta.seq)return false;mi.m.set(k,structuredClone(v));return true};
+ const A=createStore({primary:p,mirror:mi,now,valid,writer:'A'}),B=createStore({primary:p,mirror:mi,now,valid,writer:'B'});
+ A.save('k',game(1));await A.pending;await A.recover('k');await B.recover('k');
+ let fired=false,bOk=null,seenA=false;const rawSet=p.set.bind(p),rawGet=p.get;
+ const fire=()=>{fired=true;bOk=B.save('k',game(3))};
+ if(point==='inside A read'){let armed=true;p.get=k=>{const v=rawGet(k);if(armed&&k==='k:meta'){armed=false;fire()}return v}}
+ else p.set=function(k,v){rawSet(k,v);if(k==='k'&&v.includes('"day":2'))seenA=true;const hit=point==='between text and meta'?k==='k':k==='k:meta';if(hit&&seenA&&!fired)fire()};
+ const aOk=A.save('k',game(2));p.set=rawSet;p.get=rawGet;await A.pending;await B.pending;
+ assert.equal(fired,true,point);
+ // who won now
+ const winner=JSON.parse(p.get('k')).day===3?'B':'A',loser=winner==='A'?B:A,loserDay=winner==='A'?3:2;
+ if(point==='between text and meta'){assert.equal([aOk,bOk,winner].join(),'false,true,B')}
+ if(point==='after meta'){assert.equal([aOk,bOk,winner].join(),'true,false,A')}
+ if(point==='inside A read'){assert.equal([aOk,bOk,winner].join(),'true,true,A','B verified before A overwrote it');
+  // B finds out on its next save (same seq, other writer): refused, progress kept
+  assert.equal(B.save('k',game(3)),false);await B.pending;assert.equal(B.status().where,'conflict')}
+ assert.equal(loser.status().where,'conflict',point+': loser in conflict');
+ const bk=(await loser.backups('k')).find(x=>/Conflito/.test(x.label));assert.ok(bk,point+': loser backup exists');
+ assert.equal((await loser.readBackup('k',bk.id)).day,loserDay,point+': loser progress kept');
+ // and the loser keeps being refused until it adopts the newer save
+ assert.equal(loser.save('k',game(99)),false,point+': refused until adoption');await loser.pending;
+ loser.adopt('k');assert.equal(loser.save('k',game(5)),true,point+': saves after adoption');
+}
+// setIfNewer reports a refused (stale) mirror write: never announced as kept in the mirror
+{
+ const p=memPrimary(400),mi=memMirror();mi.setIfNewer=async()=>false;const st=createStore({primary:p,mirror:mi,now,valid});
+ st.save('k',game(2));await st.pending;assert.equal(st.save('k',game(40)),false);await st.pending;
+ assert.notEqual(st.status().where,'mirror','a refused mirror write is not reported as kept');
+}
+console.log('store intercalação ok');

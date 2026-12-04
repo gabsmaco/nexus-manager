@@ -3,21 +3,13 @@
 // decision. Reported per decision: wins A, wins B, the mean paired difference (A−B, in wins per match) with a 95%
 // interval, and the mean forecast. No pass/fail threshold is invented here: the numbers are the result.
 //   node tools/decision-effects.mjs [--n 200] [--write]   (--write updates docs/dev/DECISION-EFFECTS.md)
-import vm from 'node:vm';
-import {readFileSync, writeFileSync} from 'node:fs';
+import {writeFileSync} from 'node:fs';
 import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-export function seed(n) { return () => { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296 } }
-export function load() {
-  const ctx = vm.createContext({window: {}, console});
-  const run = f => vm.runInContext(readFileSync(join(ROOT, f), 'utf8'), ctx, {filename: f});
-  run('data.js'); run('real-base.js'); for (let i = 0; i < 7; i++) run('real-players-' + i + '.js'); ctx.window.NEXUS_DATA = ctx.window.NEXUS_REAL;
-  for (const f of ['leaguepedia-data.js', 'leaguepedia-adapter.js', 'ratings.js', 'draft-planner.js', 'engine.js', 'career-growth.js']) run(f);
-  return ctx.window.NexusEngine;
-}
-const clone = o => JSON.parse(JSON.stringify(o));
+import {seed, load, clone, baseSave} from './engine-harness.mjs';
+export {seed, load};
 
 // paired differences d_i ∈ {−1, 0, 1}: mean and a normal 95% interval (n ≥ 30 here; exact enough for a report)
 export function paired(a, b) {
@@ -30,7 +22,7 @@ export function paired(a, b) {
 // The decisions. Each returns the two saves (A = the considered choice, B = the alternative) from one base save.
 export function decisions(E) {
   const {R, D} = E;
-  const base = (() => { const s = E.initial('paiN Gaming'); E.autoLine(s); for (const k of ['choices', 'sponsor', 'playoffs', 'seasonEnd']) E.setStop?.(s, k, false); return s })();
+  const base = baseSave(E);
   const C = new Map(D.champions.map(c => [c.key, c]));
   return {
     base,

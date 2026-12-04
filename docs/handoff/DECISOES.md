@@ -2,6 +2,9 @@
 
 Fonte: revisões CHATGPT-REVIEW no PR #1 e `CLAUDE.md`. Resume decisões **do projeto**. Não reproduz conversas privadas.
 
+## Versão canônica das instruções (7396635111)
+Instruções vigentes: `docs/handoff/AGENTES.md` **v2.2**, atualizada em 2026-12-04 no commit que a introduziu (consulte `git log -1 -- docs/handoff/AGENTES.md`). Quem prepara um briefing confere esta linha e o hash do arquivo no HEAD na hora, sem copiar o cabeçalho de um briefing antigo.
+
 ## Papéis (protocolo de quatro agentes, 2026-12-03; 7391510331, 7392229487, 7392291455, 7392338999)
 - **Claude Code:** único desenvolvedor, integrador e autor dos commits. Assina como "Claude Code".
 - **ChatGPT:** arquiteto, auditor técnico e DBA. Publica `## CHATGPT-REVIEW`.

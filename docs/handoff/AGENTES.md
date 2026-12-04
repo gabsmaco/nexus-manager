@@ -1,4 +1,4 @@
-# Instruções dos agentes — base comum v2.1 (2026-12-03)
+# Instruções dos agentes — base comum v2.2 (2026-12-03)
 
 Pedido em CHATGPT-REVIEW 7392462404 e 7392911262. Os papéis estão em `DECISOES.md`. Este arquivo tem o texto que cada agente deve seguir.
 
@@ -36,7 +36,7 @@ Pedido em CHATGPT-REVIEW 7392462404 e 7392911262. Os papéis estão em `DECISOES
    - **P1:** violação de regra do projeto, de acessibilidade ou de integridade sem perda imediata.
    - **P2:** clareza, consistência e melhoria.
    - Em dúvida entre dois níveis, justifique a escolha numa linha.
-10. **Id de missão (v2.1):** quem prepara o briefing atribui o id. O agente usa esse id e não reaproveita nem inventa outro.
+10. **Id de missão (v2.1):** quem prepara o briefing atribui o id. O agente usa esse id e não reaproveita nem inventa outro. Briefing sem id (v2.2, 7396635111): o agente responde mesmo assim, declara "id não atribuído" no cabeçalho e pede o id no próprio parecer; não inventa nem bloqueia em silêncio.
 11. **Roteamento mínimo (v2):**
    - **Tarefa trivial:** cópia, estilo ou ajuste local sem mudança de lógica, schema, save ou regra. Basta o teste do Claude.
    - **Mudança de lógica de jogo ou de UX:** um revisor.

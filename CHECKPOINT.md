@@ -2,6 +2,22 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 22:10 UTC (ciclo 114, parte 2)
+- **HEAD 259ced4, validado:** regressão 79/79, CI verde, Live Demo 49/49, demo privada promovida.
+- **Feito:**
+  - catálogo Leaguepedia: 557 escudos com URL original; 69 times com escudo atual e 18 com versão antiga. O download está bloqueado pela verificação Cloudflare do CDN, sem contorno.
+  - escudos no jogo: 65 (64 lootmarket + Gen.G do Commons).
+  - DOM MAP LAB.
+  - v1-decisoes e v1-roteiro-30min concluídos.
+  - estudo LOLValue: `docs/dev/ARCH-STUDY-LOLVALUE.md`.
+  - defer medido.
+  - VM homologada no código atual.
+  - identidade de mídia endurecida, com BvP e GodV recusados.
+- **Decisão do titular pendente:** provedor e conta do servidor oficial do BETA. O PoC técnico está provado localmente, no CI e na VM.
+- **Próximo:**
+  1. rodada de propostas do Gemini para os próximos itens P2 (clube-ficha, ux-dedup-nav);
+  2. moldura do resultado da Arena;
+  3. auditoria dos pedidos antigos do titular no PR.
 ### Atualização 2026-12-04 18:40 UTC (ciclo 114: DOM PROTECTION, Creative Hub, Gemini ativo, DOM MONITOR 3.3, escudos)
 - **Commits publicados:**
   - 2d04ecf..ffc8459: DOM PROTECTION P0. Inclui varredura de segredos (árvore e histórico, no CI e no build), anti-tamper, push protection e o tratamento do beco das Salas.

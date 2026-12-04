@@ -2,6 +2,28 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-04 22:10 UTC (ciclo 114)
+- **259ced4:** regressão 79/79 (1015 s), CI verde, Live Demo 49/49 com 0 erros de página, demo privada promovida.
+- **b7d8905** (DOM MAP LAB + defer): regressão 79/79 (1072 s), CI verde, Live Demo 49/49, demo promovida.
+- **0131528:** regressão 77/77, CI verde, Live Demo 49/49 (passo novo: título único e saldo único por tela), demo promovida.
+- **8be98b5:** CI **falhou**. O token-lint acusou 2 cores soltas a mais. O push foi feito só com testes rápidos; corrigido em c52cec6. Regra nova: a regressão completa roda antes de todo push.
+- **VM DOM-HOMOLOG (7e8cb95):**
+  - rooms-server: 2 usuários + terceiro, concorrência, replay, reinício, entrada hostil;
+  - migração v1→v2 idempotente;
+  - rooms-pool: 6/6 pares, 309 MB;
+  - anti-tamper verde dentro do Linux.
+- **Testes novos:**
+  - ai-failover;
+  - lp-logo-catalog;
+  - audit-status;
+  - decision-effects (estatística em dados conhecidos e reprodutibilidade);
+  - map-lab (partida real sem incoerência; 7 quebras propositais detectadas; regressão entre versões apontada).
+  - wikidata-media ganhou os casos BvP e GodV: identidade errada recusada.
+- **Medições:**
+  - **carga com defer** (Edge headless, 7 rodadas alternadas, medianas): jogo utilizável 764 → 637 ms, carga 963 → 872 ms, 0 erros;
+  - **efeito das decisões** (200 pares cada, mesmas seeds): escalação +20,5 p.p., contratação +17,5, draft +51; treino não demonstrado (+2,5, IC −2,2 a 7,2);
+  - **DOM MAP LAB:** 0 incoerências em 12 seeds, com snapshot alinhado ao segundo 55 do minuto.
+
 ## Atualização 2026-12-04 16:05 UTC (ciclo 113)
 - **e9f3f4f:** regressão 75/75 (901 s), Live Demo 48/48 com 0 erros, CI verde, demo privada promovida.
 - **bc0a63c:** regressão 74/74, Live Demo 47/47, CI verde.

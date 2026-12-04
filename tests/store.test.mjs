@@ -219,3 +219,14 @@ console.log('store intercalação ok');
  X.save('k',game(1));await X.recover('k');await Y.recover('k');X.save('k',game(2));Y.adopt('k');Y.save('k',game(3));assert.equal(X.lostRace('k'),false);
  console.log('store corrida residual ok');
 }
+// Ping-pong (Live Demo 2026-12-04): a clean tab that adopts and saves the same state writes nothing, so the other
+// tab gets no storage event and the two never keep re-saving each other's identical save.
+{
+ const p=memPrimary();const A=createStore({primary:p,now,valid,writer:'A'}),B=createStore({primary:p,now,valid,writer:'B'});
+ A.save('k',game(1));await B.recover('k');const seq=JSON.parse(p.get('k:meta')).seq;let writes=0;const raw=p.set.bind(p);p.set=(k,v)=>{writes++;raw(k,v)};
+ assert.equal(B.save('k',game(1)),true);assert.equal(B.status().unchanged,true);assert.equal(writes,0,'nothing written');
+ assert.equal(JSON.parse(p.get('k:meta')).seq,seq);p.set=raw;
+ assert.equal(B.save('k',game(2)),true,'a real change still saves');assert.equal(JSON.parse(p.get('k:meta')).writer,'B');
+ assert.equal(A.save('k',game(5)),false,'A is behind B now');
+ console.log('store sem pingue-pongue ok');
+}

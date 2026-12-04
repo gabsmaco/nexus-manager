@@ -41,6 +41,9 @@
     // refused: another tab saved since this one read, or a blind write over an existing save (never read/adopted)
     const b=base.get(k),stale=b?(cur.seq>b.seq&&cur.writer!==writer)||(cur.seq===b.seq&&(cur.writer||null)!==b.writer):cur.seq>0&&primary.get(k)!==null;
     if(stale)return refuse(k,text,cur,b?'outra aba salvou este save':'save existente não foi lido por esta aba');
+    // identical to what is stored (e.g. a tab saving right after adopting the other tab's save): nothing to write.
+    // Writing it again under a new seq made two clean tabs adopt each other's identical saves forever (ping-pong).
+    if(cur.seq>0&&primary.get(k)===text){base.set(k,rev(cur));last={ok:true,where:'primary',error:null,unchanged:true};return true}
     backupErr=null;
     const meta={seq:(top=Math.max(top,cur.seq)+1),at:now(),size:text.length,hash:hash(text),writer},my=++gen;base.set(k,rev(meta));
     let ok=true,error=null;

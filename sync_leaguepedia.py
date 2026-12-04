@@ -72,12 +72,20 @@ def refresh(args):
     previous = {p["OverviewPage"]:p for p in old["profiles"]}
     history = old.get("history", {})
     attempted = set(old.get("attempted", [])) | set(previous)
-    requested = args.player or [k for k in by_id if k not in attempted][:args.limit]
+    new_pages = list(dict.fromkeys(args.new_player or []))
+    if new_pages:
+        # elenco-0-dados: registered players missing from the catalogue (docs/dev/ROSTER-GAPS.md). Exact Leaguepedia
+        # overview pages only; a page already in the catalogue is refused (use --player); the adapter adds the profile.
+        if any(k in by_id for k in new_pages):
+            raise ValueError("Already in the catalogue; use --player for a refresh")
+        requested = new_pages
+    else:
+        requested = args.player or [k for k in by_id if k not in attempted][:args.limit]
     requested = list(dict.fromkeys(requested))
     if len(requested)>5 or not requested:
         print("No eligible players or batch exceeds 5")
         return
-    if any(k not in by_id for k in requested):
+    if not new_pages and any(k not in by_id for k in requested):
         raise ValueError("Only existing exact player IDs are accepted")
     safe = []
     for k in requested:
@@ -121,5 +129,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit",type=int,choices=range(1,6),default=5)
     parser.add_argument("--player",action="append",help="Exact existing player ID; repeat up to 5 times")
+    parser.add_argument("--new-player",action="append",help="Exact Leaguepedia page of a registered player missing from the catalogue; up to 5")
+    parser.add_argument("--request",help="JSON file {\"pages\":[...]} with up to 5 exact pages (new players)")
     parser.add_argument("--write",action="store_true",help="Replace snapshot atomically after successful collection")
-    refresh(parser.parse_args())
+    a = parser.parse_args()
+    if a.request:
+        pages = json.loads(pathlib.Path(a.request).read_text(encoding="utf-8")).get("pages", [])
+        if not isinstance(pages, list) or not pages or len(pages) > 5 or not all(isinstance(p, str) and 0 < len(p) <= 80 for p in pages):
+            raise ValueError("Request must list 1-5 exact page titles")
+        a.new_player = (a.new_player or []) + pages
+    refresh(a)

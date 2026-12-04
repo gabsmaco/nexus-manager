@@ -31,6 +31,8 @@
  function fromRegistrations(players,data,page){
   const e=data?.pages?.[page];if(!e)return {error:'evento não coletado: '+page};
   const ids=new Map((players||[]).filter(p=>p&&p.id&&!p.inactive).map(p=>[String(p.id).toLowerCase(),p]));
+  // players added from Leaguepedia profiles carry id "lp:<page>"; the registration names the exact page
+  for(const p of players||[])if(p&&p.id&&!p.inactive&&p.leaguepedia?.page){const k=String(p.leaguepedia.page).toLowerCase();if(!ids.has(k))ids.set(k,p)}
   const teams={};let complete=0;const missing=[];
   for(const [team,list] of Object.entries(e.teams||{})){
    const lineup={},extra=[];

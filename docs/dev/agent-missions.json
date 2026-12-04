@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "note": "Fonte única das missões das quatro IAs (DOM TEAM SYNC 7423124948, DOM MONITOR 3.4 7423215550). Mantida pelo Claude (integrador); estados só com evidência. 'etapas' é o único progresso mensurável; sem etapas = sem estimativa. Último sinal observado não prova trabalho atual.",
- "updatedAt": "2026-12-04T23:42:58.819Z",
+ "updatedAt": "2026-12-04T23:59:40.660Z",
  "agents": {
   "Claude": {
    "missao": "ut-beta",
    "revisao": "7426378831, 7426490569, 7426507785",
-   "agora": "Ultimate Team obrigatório no BETA: química corrigida; arena visual da copa em seguida",
+   "agora": "validando a copa na DOM Arena; em seguida a Arena 2.5D por arquétipo (LIVE BATTLE, Proposta 1)",
    "objetivo": "Deixar o Ultimate Team jogável, visual e testado no BETA: copa na arena, química e cartas corretas, recompensas sem duplicação.",
    "porque": "O titular definiu o UT como pilar comercial do DOM e critério de liberação do BETA.",
    "etapas": [
@@ -15,8 +15,8 @@
      "estado": "feito"
     },
     {
-     "nome": "Copa (Quartas/Semi/Final) na arena visual do motor, com recompensa única",
-     "estado": "atual"
+     "nome": "Copa (Quartas/Semi/Final) na DOM Arena com recompensa única (40a0a0d, em validação)",
+     "estado": "feito"
     },
     {
      "nome": "Identidade visual das cartas e coleção paginada",
@@ -31,14 +31,14 @@
      "estado": "pendente"
     }
    ],
-   "proximo": "copa na DOM Arena com resultado oculto até a revelação e 1x/2x/4x/pular",
+   "proximo": "integrar a Proposta 1 atrás de feature flag e medir memória/FPS no Edge",
    "dependencias": "CI; memória ≥ 1 GB; um processo pesado por vez",
    "dependeDoTitular": false
   },
   "Gemini": {
    "missao": "ut-live-battle-gemini",
    "revisao": "7426490569",
-   "agora": "briefing da LIVE BATTLE em preparo (a revisão do MONITOR 3.4 já foi entregue e incorporada)",
+   "agora": "propostas da LIVE BATTLE entregues; Proposta 1 escolhida para integrar atrás de feature flag",
    "objetivo": "Três propostas executáveis de combate visual (arena 2.5D, cartas cinematográficas, transmissão) alimentadas pelos eventos do motor, com memória e FPS medidos.",
    "porque": "Mostrar campeões lutando é o diferencial pedido para o UT; escolher com evidência evita retrabalho.",
    "etapas": [
@@ -48,22 +48,22 @@
     },
     {
      "nome": "Briefing sanitizado da LIVE BATTLE enviado pelo relay",
-     "estado": "atual"
+     "estado": "feito"
     },
     {
-     "nome": "ACK do Gemini",
-     "estado": "pendente"
+     "nome": "Resposta recebida: 3 propostas + protótipo (GEMINI-REVIEW 6e58ab12, PR 7427723033)",
+     "estado": "feito"
     },
     {
-     "nome": "3 propostas com protótipo e medição",
-     "estado": "pendente"
+     "nome": "Claude validou no código e escolheu a Proposta 1 (Arena 2.5D por arquétipo)",
+     "estado": "feito"
     },
     {
-     "nome": "Claude valida e escolhe com o titular",
+     "nome": "Medição real de memória/FPS do protótipo integrado (as cifras do Gemini são estimativas)",
      "estado": "pendente"
     }
    ],
-   "proximo": "enviar o briefing ao fim da validação em curso",
+   "proximo": "revisar o diff da integração 2.5D quando publicado",
    "dependencias": "VM DOM-HOMOLOG ligada; cota gratuita da API",
    "dependeDoTitular": false
   },

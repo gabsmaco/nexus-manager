@@ -676,6 +676,63 @@
    "rollback": "reverter o commit",
    "accept": "leitor com GEMINI/MUSE (feito, 7105ec3); protocolo em DECISOES.md; ack do MUSE-REVIEW; parecer real do Gemini no PR (bloqueado: gemini-piloto); relatório único de homologação; status PARCIAL até troca real das quatro partes",
    "note": "7391510331, 7392229487, 7392291455, 7392338999, 7392409634; Gemini 7392904430; revisão recíproca do Claude; falta auditoria ChatGPT e confirmação Muse"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "id": "beta-menu-lobby",
+   "prio": 1,
+   "title": "BETA: menu inicial unificado (Carreira / Modo de Cartas / Salas) e lobby em tela única sobre ut-contracts (público, privado por código, convite, Pronto, cancelar, estados)",
+   "accept": "fluxo navegável; passo na Live Demo; nome do modo configurável (neutro até decisão do titular)",
+   "note": "7397457042, 7396740069"
+  },
+  {
+   "deps": [
+    "beta-menu-lobby"
+   ],
+   "risk": "alto",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "id": "beta-servidor-poc",
+   "prio": 1,
+   "title": "BETA: prova de conceito do servidor autoritativo no provedor escolhido pelo titular (contas, salas, partida única, replay)",
+   "accept": "dois clientes independentes; terceiro sem acesso; resultado forjado rejeitado; idempotência; capacidade medida",
+   "note": "bloqueado até decisão do titular: provedor/conta/identidade"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "id": "pi-neutro",
+   "prio": 1,
+   "title": "BETA: build neutra a PI (monogramas e paletas geradas em código, sem retratos/escudos de terceiros quando ativada)",
+   "accept": "opção de build/flag; zero ativo de terceiros na UI com a opção ativa; nada removido do modo atual",
+   "note": "consenso BETA-2012 7397457042; mitigação, não aprovação do gate"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "id": "video-montador",
+   "prio": 3,
+   "title": "Marketing: montador de vídeo no navegador (canvas + MediaRecorder via Playwright) a partir de lista de cortes do Muse; 16:9 e 9:16, legendas",
+   "accept": "webm gerado de capturas reais sem instalar nada; nenhum gameplay generativo",
+   "note": "7397281989; FFmpeg ausente, instalação depende do titular"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "id": "redesign-handoff",
+   "prio": 2,
+   "title": "DOM-REDESIGN-01: briefing com capturas reais para Gemini e Muse, réplica cruzada, handoff local (tools/pr-assets.mjs), implementar só aprovados de alto impacto e baixo risco",
+   "accept": "manifesto versionado; APROVADOS.md; nada fora do fluxo do beta antes de 20/12",
+   "note": "7397204595, 7397231289"
   }
  ]
 }

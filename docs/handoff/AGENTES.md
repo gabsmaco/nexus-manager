@@ -8,6 +8,27 @@ Pedido em CHATGPT-REVIEW 7392462404 e 7392911262. Os papéis estão em `DECISOES
 
 **Origem das regras:** as regras do titular prevalecem. Nenhum agente muda uma regra sozinho; propostas vão ao PR #1 e o titular decide.
 
+## Padrão de delegação e liderança técnica (determinação do titular, 2026-12-04; permanente)
+Claude é o **líder técnico e integrador**. Este padrão vale para todo ciclo e não se perde na compactação de contexto.
+
+**Prompt-padrão de delegação** (todo briefing ao Gemini abre com ele):
+> Atue como especialista sênior na área solicitada, com análise proporcional à complexidade. Antes de propor: (1) analise contexto, requisitos e decisões anteriores; (2) identifique falhas, duplicidades e melhorias; (3) compare alternativas técnicas e concorrentes; (4) escolha a solução mais eficiente, preservando desempenho, segurança e qualidade; (5) revise criticamente a própria proposta; (6) aponte casos extremos e regressões possíveis; (7) entregue solução implementável, critérios de aceite, testes e riscos. Não entregue resposta genérica, não invente resultados, não recomende reconstruir o que já existe. Busque superar os concorrentes com soluções originais e verificáveis. O Claude valida, implementa o aprovado e registra no GitHub.
+
+**Divisão do trabalho:**
+- **Gemini:** pesquisas, análises visuais e multimodais, estudos de concorrentes, propostas de código, caça a falhas e preparação de testes.
+  - Recebe o briefing sanitizado em `~/DOM-Research` e trabalha em `--mode plan --sandbox`, só leitura, sem credenciais e sem repositório.
+  - Recursos do Google Flow entram quando disponíveis sem custo e com direitos claros.
+- **Claude:** reserva tokens para implementação, integração, correções complexas e decisões críticas. Todo achado do Gemini é confirmado no código antes de agir.
+- **Scripts:** tarefas repetitivas e determinísticas (codemods, auditorias, coletas) viram ferramenta em `tools/` com teste, não trabalho manual de agente.
+
+**Regras contínuas:**
+- **Pedidos do titular:** auditar o GitHub continuamente para recuperar todos, inclusive os antigos ainda não implementados (`tools/pr-reviews.mjs`, `tools/git-audit.mjs`, fila).
+- **Sem duplicidade:** uma tarefa tem um único agente responsável (campo `aiWorking` da fila).
+- **Autonomia antes do titular:** procurar solução por conta própria antes de pedir intervenção. `needsOwner` só para decisão de identidade, direitos, despesa ou credencial pessoal.
+- **Registro:** decisões, implementações e evidências vão para o PR #1. O DOM MONITOR mostra a atividade real dos agentes (`tools/dev-status.mjs`), nunca simulada.
+- **Gemini indisponível** (cota, erro): registrar, não presumir parecer, seguir as tarefas seguras e não contratar upgrade.
+- Preservar as boas práticas de DBA e DEV, a VM DOM-HOMOLOG como standby, a segurança e o custo adicional zero.
+
 ## Base comum (vale para os quatro)
 1. **Fonte de verdade:** o GitHub (`gabsmaco/nexus-manager`, branch `v0.4.2-match-engine`, PR #1). O Notion é só uma projeção, e conversas não contam como registro.
 2. **Avaliações no GitHub:** toda avaliação entra no PR #1, com HEAD, evidência, prioridade, limitações, escopo não verificado e encaminhamento. Se a publicação falhar, avise o titular e não declare sucesso.

@@ -70,6 +70,27 @@ Se a Live Demo estiver aberta, cada `node build.mjs` recarrega a mesma aba mante
 ## Ao terminar um ciclo
 Atualize `CHECKPOINT.md` (commit, testes executados, falhas, próximo passo), `CHANGELOG.md` e `TEST-REPORT.md`. Se uma funcionalidade da matriz mudou, atualize `FEATURE-COMPARISON.md`.
 
+## Padrão de delegação e liderança técnica (determinação do titular, 2026-12-04; permanente)
+Claude é o **líder técnico e integrador**. Este padrão vale para todo ciclo e não se perde na compactação de contexto.
+
+**Prompt-padrão de delegação** (todo briefing ao Gemini abre com ele):
+> Atue como especialista sênior na área solicitada, com análise proporcional à complexidade. Antes de propor: (1) analise contexto, requisitos e decisões anteriores; (2) identifique falhas, duplicidades e melhorias; (3) compare alternativas técnicas e concorrentes; (4) escolha a solução mais eficiente, preservando desempenho, segurança e qualidade; (5) revise criticamente a própria proposta; (6) aponte casos extremos e regressões possíveis; (7) entregue solução implementável, critérios de aceite, testes e riscos. Não entregue resposta genérica, não invente resultados, não recomende reconstruir o que já existe. Busque superar os concorrentes com soluções originais e verificáveis. O Claude valida, implementa o aprovado e registra no GitHub.
+
+**Divisão do trabalho:**
+- **Gemini:** pesquisas, análises visuais e multimodais, estudos de concorrentes, propostas de código, caça a falhas e preparação de testes.
+  - Recebe o briefing sanitizado em `~/DOM-Research` e trabalha em `--mode plan --sandbox`, só leitura, sem credenciais e sem repositório.
+  - Recursos do Google Flow entram quando disponíveis sem custo e com direitos claros.
+- **Claude:** reserva tokens para implementação, integração, correções complexas e decisões críticas. Todo achado do Gemini é confirmado no código antes de agir.
+- **Scripts:** tarefas repetitivas e determinísticas (codemods, auditorias, coletas) viram ferramenta em `tools/` com teste, não trabalho manual de agente.
+
+**Regras contínuas:**
+- **Pedidos do titular:** auditar o GitHub continuamente para recuperar todos, inclusive os antigos ainda não implementados (`tools/pr-reviews.mjs`, `tools/git-audit.mjs`, fila).
+- **Sem duplicidade:** uma tarefa tem um único agente responsável (campo `aiWorking` da fila).
+- **Autonomia antes do titular:** procurar solução por conta própria antes de pedir intervenção. `needsOwner` só para decisão de identidade, direitos, despesa ou credencial pessoal.
+- **Registro:** decisões, implementações e evidências vão para o PR #1. O DOM MONITOR mostra a atividade real dos agentes (`tools/dev-status.mjs`), nunca simulada.
+- **Gemini indisponível** (cota, erro): registrar, não presumir parecer, seguir as tarefas seguras e não contratar upgrade.
+- Preservar as boas práticas de DBA e DEV, a VM DOM-HOMOLOG como standby, a segurança e o custo adicional zero.
+
 ## Colaboração com os agentes (PR #1)
 - Claude Code é o único desenvolvedor e autor dos commits. ChatGPT (arquiteto/auditor), Gemini (design consultivo, protótipos isolados) e Muse (pesquisa, requisitos, Notion) comentam no PR #1 com `## CHATGPT-REVIEW`, `## GEMINI-REVIEW` e `## MUSE-REVIEW`; nenhum altera código, branches nem deploys. Papéis e estado em `docs/handoff/DECISOES.md`. Prefixo é autor declarado, não autenticação.
 - Antes de cada ciclo, leia as revisões pendentes com `GH_TOKEN=… node tools/pr-reviews.mjs` (todas as páginas pelo `Link rel="next"`, cursor em `.cache/reviews-cursor.json`); depois de atender, `node tools/pr-reviews.mjs --ack <ids>`. Nunca use `since=` escolhido à mão: foi a causa das 8 revisões perdidas nos ciclos 62–64. Token pelo `git credential fill`, sem imprimir.

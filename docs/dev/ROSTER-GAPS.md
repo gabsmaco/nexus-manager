@@ -15,20 +15,20 @@ Gerado por `node tools/roster-gaps.mjs --write` em 2026-12-04. Fonte: Leaguepedi
 
 ## CBLOL/2026 Season/Split 2
 - **paiN Gaming**: posições vazias adc
-- Inscritos ausentes do catálogo: Hena (paiN Gaming, adc)
+- Inscritos ausentes do catálogo: Hena (paiN Gaming, adc; aposentado na Leaguepedia hoje (fica fora do catálogo ativo))
 
 ## LCP/2026 Season/Split 3
 - **Fukuoka SoftBank HAWKS gaming**: posições vazias top
 - **Team Secret Whales**: posições vazias sup
-- Inscritos ausentes do catálogo: Evi (Fukuoka SoftBank HAWKS gaming, top); Bie (Team Secret Whales, sup)
+- Inscritos ausentes do catálogo: Evi (Fukuoka SoftBank HAWKS gaming, top; aposentado na Leaguepedia hoje (fica fora do catálogo ativo)); Bie (Team Secret Whales, sup; aposentado na Leaguepedia hoje (fica fora do catálogo ativo))
 
 ## LCS/2026 Season/Summer Season
 - **Shopify Rebellion**: posições vazias adc
-- Inscritos ausentes do catálogo: eXyu (Dignitas, jungle); Bvoy (Shopify Rebellion, adc)
+- Inscritos ausentes do catálogo: eXyu (Dignitas, jungle; sem página com esse título exato); Bvoy (Shopify Rebellion, adc; aposentado na Leaguepedia hoje (fica fora do catálogo ativo))
 
 ## LEC/2026 Season/Summer Season
 - **Shifters**: posições vazias sup
-- Inscritos ausentes do catálogo: Stend (Shifters, sup)
+- Inscritos ausentes do catálogo: Stend (Shifters, sup; ainda não coletado)
 
 ## Próximo passo
 Coletar os jogadores ausentes pela página de cada um na Leaguepedia (lote ≤ 5, 12 s), com idade só de `birthdate`; nenhum dado estimado. Times inscritos que não existem no catálogo ficam fora do snapshot até serem importados.

@@ -22,4 +22,7 @@ import {gaps,report,loadAll} from '../tools/roster-gaps.mjs';
  const r=c.window.NexusRosterSnapshot.fromRegistrations(base.players,data,'L/2026/S2');
  assert.equal(r.complete,1);assert.equal(r.teams['Team X'].lineup.adc,'lp:Newbie (Test Person)');
  assert.equal(JSON.stringify(r.missing),JSON.stringify([{team:'Team X',player:'Ghost',role:'sup'}]),'quem não está no catálogo continua listado, nunca substituído')}
+// 3. collection status comes only from the snapshot
+{const {status}=await import('../tools/roster-gaps.mjs');const lp={profiles:[{OverviewPage:'R',IsRetired:'1'},{OverviewPage:'A',IsRetired:'0'}],attempted:['R','A','X']};
+ assert.match(status(lp,'R'),/aposentado/);assert.equal(status(lp,'A'),'perfil coletado');assert.match(status(lp,'X'),/título exato/);assert.equal(status(lp,'Y'),'ainda não coletado')}
 console.log('roster-gaps ok');

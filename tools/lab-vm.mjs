@@ -26,7 +26,8 @@ export const SPEC={cpus:1,memoryMB:2048,diskMB:30*1024,ostype:'Ubuntu_64',user:'
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const LAB=process.env.NEXUS_LAB_DIR||join(homedir(),'.nexus-lab');
 const VBOX=process.env.VBOXMANAGE||'C:\\Program Files\\Oracle\\VirtualBox\\VBoxManage.exe';
-const SERVER_FILES=['server/rooms-server.mjs','tests/rooms-server.test.mjs','data.js','real-base.js',...Array.from({length:7},(_,i)=>'real-players-'+i+'.js'),'leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','ut-contracts.js'];
+export const LAB_TESTS=['tests/rooms-server.test.mjs','tests/rooms-pool.test.mjs'];
+export const SERVER_FILES=['server/rooms-server.mjs','server/match-pool.mjs','tools/rooms-capacity.mjs',...LAB_TESTS,'data.js','real-base.js',...Array.from({length:7},(_,i)=>'real-players-'+i+'.js'),'leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','ut-contracts.js'];
 
 // pure: the post-install command (runs as root inside the target); key validated, script base64-encoded
 export function postInstallScript(pub){
@@ -114,9 +115,11 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   else if(cmd==='destroy'){if(!exists()){console.log('não existe');process.exit(0)}if(running())vbox(['controlvm',VM,'poweroff']);vbox(['unregistervm',VM,'--delete']);console.log(VM+' removida (só ela)')}
   else if(cmd==='deploy'){const key=join(LAB,'id_ed25519');if(!running())throw new Error('VM parada');
    const ok=ssh(key,'test -x ~/node/bin/node && ~/node/bin/node -e "require(\'node:sqlite\')" && echo ok');if(ok.stdout.trim()!=='ok')throw new Error('Node 24 com node:sqlite ausente na VM; rode: node tools/lab-vm.mjs node');
-   ssh(key,'rm -rf ~/nexus && mkdir -p ~/nexus/server ~/nexus/tests');
-   const r=spawnSync('scp',['-i',key,'-P','2222','-o','UserKnownHostsFile='+join(LAB,'known_hosts'),'-o','BatchMode=yes',...SERVER_FILES.map(f=>join(ROOT,f))].concat([SPEC.user+'@127.0.0.1:nexus/']),{encoding:'utf8'});if(r.status!==0)throw new Error('scp: '+r.stderr);
-   const t=ssh(key,'cd ~/nexus && mv rooms-server.mjs server/ && mv rooms-server.test.mjs tests/ && ~/node/bin/node tests/rooms-server.test.mjs 2>&1 | grep -v ExperimentalWarning; echo exit=${PIPESTATUS[0]}',{stdio:['ignore','pipe','pipe']});console.log(t.stdout.trim());if(!/exit=0$/.test(t.stdout.trim()))process.exit(1)}
+   ssh(key,'rm -rf ~/nexus && mkdir -p ~/nexus');
+   // keep relative paths (server/, tests/, tools/): tar over SSH, no per-file moves
+   const sshCmd=['ssh','-i',key,'-p','2222','-o','UserKnownHostsFile='+join(LAB,'known_hosts'),'-o','BatchMode=yes',SPEC.user+'@127.0.0.1','tar -C ~/nexus -xf -'].map(x=>"'"+x.replace(/'/g,"'\\''")+"'").join(' ');
+   const r=spawnSync('bash',['-c','tar -C "$0" -cf - '+SERVER_FILES.map(x=>"'"+x+"'").join(' ')+' | '+sshCmd,ROOT.replace(/\\/g,'/')],{encoding:'utf8'});if(r.status!==0)throw new Error('envio: '+r.stderr);
+   const t=ssh(key,'cd ~/nexus && rc=0; for t in '+LAB_TESTS.join(' ')+'; do ~/node/bin/node $t 2>&1 | grep -v ExperimentalWarning; [ ${PIPESTATUS[0]} -eq 0 ] || rc=1; done; echo exit=$rc',{stdio:['ignore','pipe','pipe']});console.log(t.stdout.trim());if(!/exit=0$/.test(t.stdout.trim()))process.exit(1)}
   else if(cmd==='node'){const key=join(LAB,'id_ed25519');
    // official Node 24 tarball, verified against nodejs.org SHASUMS256 inside the VM; installed under the user's home (no sudo)
    const script='set -e; cd /tmp; V=$(curl -fsSL https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt | grep -o "node-v24[0-9.]*-linux-x64.tar.xz" | head -1); curl -fsSLO https://nodejs.org/dist/latest-v24.x/$V; curl -fsSL https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt | grep " $V$" | sha256sum -c -; mkdir -p ~/node && tar -xJf $V -C ~/node --strip-components=1; grep -q "node/bin" ~/.profile || echo \'PATH="$HOME/node/bin:$PATH"\' >> ~/.profile; ~/node/bin/node --version';

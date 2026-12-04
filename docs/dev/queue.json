@@ -499,9 +499,11 @@
    "id": "v1-decisoes",
    "title": "Primeira versão privada: decisões com efeito verificável (comparações pareadas por seed)",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "accept": "escalação, draft, treino e contratação comparados em pares com as mesmas seeds; efeito e intervalo registrados, sem limiar arbitrário",
-   "note": "7387754304"
+   "note": "7387754304",
+   "changedAt": "2026-12-04T21:11:41.332Z",
+   "evidence": "docs/dev/DECISION-EFFECTS.md (200 pares por decisão, mesmas seeds): escalação +20,5 p.p. [12; 29], contratação +17,5 [10; 25], draft +51 [42; 60], treino +2,5 [-2,2; 7,2] não demonstrado; tools/decision-effects.mjs + tests/decision-effects.test.mjs; integrado ao DOM MAP LAB (evidence --decisions)."
   },
   {
    "deps": [],

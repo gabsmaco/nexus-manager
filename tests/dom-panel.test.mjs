@@ -90,3 +90,5 @@ console.log('dom-panel 3.4 ok');
  const real=missionsView(JSON.parse(readFileSync('docs/dev/agent-missions.json','utf8')));
  for(const n of ['Claude','Gemini','ChatGPT','Muse'])assert.ok(real.agents[n]?.objetivo&&real.agents[n]?.porque&&real.agents[n]?.proximo,'mission of '+n+' complete')}
 console.log('dom-panel missões ok');
+// the window title (taskbar) and the brand show the same version
+{const h=readFileSync('tools/dom-panel.html','utf8');const t=/<title>DOM MONITOR ([\d.]+)<\/title>/.exec(h)?.[1],b=/class="brand">DOM MONITOR ([\d.]+)</.exec(h)?.[1];assert.ok(t&&t===b,'title '+t+' = brand '+b)}

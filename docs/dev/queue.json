@@ -510,9 +510,11 @@
    "id": "v1-roteiro-30min",
    "title": "Primeira versão privada: roteiro de 30 min sem beco sem saída (Live Demo)",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "accept": "roteiro na Live Demo sem tela sem próxima ação, estado vazio explicado, nenhum botão sem efeito; não equivale a retenção comprovada",
-   "note": "7387754304"
+   "note": "7387754304",
+   "changedAt": "2026-12-04T19:09:29.744Z",
+   "evidence": "762a5ff (passo da Live Demo + tests/action-audit.test.mjs); aprovado na Live Demo 2026-12-04T18-56-36 (7b22234); 9326a0f/710deb7 acrescentam título único e saldo único ao mesmo passo. Não equivale a retenção comprovada."
   },
   {
    "deps": [

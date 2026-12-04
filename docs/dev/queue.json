@@ -784,7 +784,7 @@
    "changedAt": "2026-12-04T11:31:07.211Z"
   },
   {
-   "state": "em-andamento",
+   "state": "feito",
    "risk": "médio",
    "rollback": "reverter o commit",
    "id": "elenco-2-sem-reserva-ia",
@@ -795,7 +795,7 @@
    "title": "Remover Reserva IA do motor; partida sem elenco é adiada (janela finita), sem resultado/pontos; avanço dependente pausado com ação",
    "accept": "nenhum id ai- no motor; tabela e playoffs íntegros; adiamento repetido com limite; v1-season sem Reserva IA",
    "note": " | 2026-12-04 (3ad55f0): vaga de adversário já é coberta por agente livre real (E.coverVacancies); Reserva IA só sobraria sem nenhum livre ativo da posição. Falta: adiamento quando nem isso existir e remoção do id sintético.",
-   "changedAt": "2026-12-04T11:31:07.377Z"
+   "changedAt": "2026-12-04T12:11:07.608Z"
   },
   {
    "id": "capturas-limpas",

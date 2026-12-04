@@ -107,7 +107,10 @@ g.NexusEngine={D,R,P,T,clubOf,rating,initial,player,lineup,assign,swap,price,sig
   const familiarity=(p,c)=>{const row=(p?.pool||[]).find(x=>x[0]===c.name||x[0]===c.key);return Math.min(5,Math.log1p(Math.max(0,Number(row?.[1])||0))*1.1)};
   const enemyTeam=s=>E.next(s);
   function enemyPlayers(s){const op=enemyTeam(s);if(op&&E.coverVacancies)E.coverVacancies(s,op.id);// real free agent before any synthetic filler (7398812487)
- return Object.fromEntries(R.map(r=>{const p=D.players.filter(x=>E.clubOf(s,x)===op?.id&&x.role===r).sort((a,b)=>E.rating(b)-E.rating(a))[0];return [r,p?{...p,overall:E.rating(p)}:{id:`ai-${r}`,name:"Reserva IA",role:r,overall:65,pool:[]}]}))}
+ // no synthetic filler (elenco-2-sem-reserva-ia): an empty position is simply absent; the season layer postpones the match
+ return Object.fromEntries(R.map(r=>{const p=D.players.filter(x=>E.clubOf(s,x)===op?.id&&x.role===r).sort((a,b)=>E.rating(b)-E.rating(a))[0];return [r,p?{...p,overall:E.rating(p)}:null]}).filter(([,p])=>p))}
+  // positions the next opponent still cannot field after trying a real free agent (E.coverVacancies)
+  E.opponentGaps=function(s){const op=enemyTeam(s);if(!op)return [];const have=enemyPlayers(s);return R.filter(r=>!have[r])};
   function synergy(c,other){return (trait(c,"engage")*trait(other,"burst")+trait(c,"peel")*trait(other,"dps")+trait(c,"cc")*trait(other,"poke"))/120}
   function laneEdge(a,b,r){if(!a||!b)return 0;return cap(historicalEdge(a,b,r)*12+(trait(a,"poke")+trait(a,"sustain")+trait(a,"burst")+trait(a,"waveclear")-trait(b,"poke")-trait(b,"sustain")-trait(b,"burst")-trait(b,"waveclear"))/8,-3,3)}
   function choose(players,excluded,against={},fixed={}){
@@ -534,7 +537,24 @@ function match(s,x,rng){
  }
  function ensure(s){migrate(s);if(!s.season||s.season.version!==1||!Array.isArray(s.season.teams)||!s.season.teams.includes(s.team)||!Array.isArray(s.season.rounds)||!s.season.table)s.season=make(s,1);return s.season}
  function record(q,a,b,winner){const loser=winner===a?b:a;q.table[winner].wins++;q.table[loser].losses++;q.results.push({round:q.round+1,a,b,winner})}
- function ai(s,q,a,b,rng){const p=1/(1+Math.exp(-(rosterPower(s,a)-rosterPower(s,b))/8));record(q,a,b,rng()<p?a:b)}
+ // AI vs AI: each side first tries a real free agent for an empty position; a side still incomplete does not play:
+ // the fixture is cancelled with no result and no points (elenco-2-sem-reserva-ia), never filled with a synthetic player.
+ function gapsOf(s,id){const c=s.career||{},own=c.ownership&&typeof c.ownership==='object'?c.ownership:{},club=p=>Object.prototype.hasOwnProperty.call(own,p.id)?own[p.id]:p.team;
+  return R.filter(r=>!D.players.some(p=>p.role===r&&club(p)===id))}
+ function cancel(s,q,a,b,why){if(!Array.isArray(q.cancelled))q.cancelled=[];q.cancelled.push({round:q.round+1,a,b,reason:why});q.cancelled=q.cancelled.slice(-60);
+  if(Array.isArray(s.log))s.log.unshift('Partida cancelada sem resultado nem pontos (rodada '+(q.round+1)+'): '+(T[a]?.name||a)+' × '+(T[b]?.name||b)+' · '+why)}
+ function ai(s,q,a,b,rng){
+  for(const id of [a,b])if(gapsOf(s,id).length&&E.coverVacancies)E.coverVacancies(s,id);
+  const short=[a,b].map(id=>[id,gapsOf(s,id)]).filter(([,g])=>g.length);
+  if(short.length){cancel(s,q,a,b,short.map(([id,g])=>(T[id]?.name||id)+' sem '+g.join('/')).join('; '));return}
+  const p=1/(1+Math.exp(-(rosterPower(s,a)-rosterPower(s,b))/8));record(q,a,b,rng()<p?a:b)}
+ // user fixture: an opponent with an empty position postpones the match (no result, no points, no advance), up to
+ // POSTPONE_LIMIT attempts per fixture; at the limit a regular-season fixture is cancelled and the round advances.
+ const POSTPONE_LIMIT=3,ROLE_PT={top:'topo',jungle:'selva',mid:'meio',adc:'atirador',sup:'suporte'};
+ function postpone(s,q,op,key){const gaps=E.opponentGaps?E.opponentGaps(s):[];if(!gaps.length)return null;
+  if(!q.postponed||typeof q.postponed!=='object'||Array.isArray(q.postponed))q.postponed={};
+  const n=(Number.isSafeInteger(q.postponed[key])&&q.postponed[key]>0?q.postponed[key]:0)+1;q.postponed[key]=n;
+  return {gaps,n,name:T[op]?.name||op,roles:gaps.map(r=>ROLE_PT[r]||r).join(', ')}}
  function advanceBye(s,q,rng){while(q.round<q.rounds.length&&!q.rounds[q.round].some(pair=>pair.includes(s.team))){for(const [a,b] of q.rounds[q.round])ai(s,q,a,b,rng);q.round++}if(q.round>=q.rounds.length)startPlayoffs(s,q,rng)}
  function standings(q){return q.teams.map(id=>({id,...q.table[id]})).sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.id.localeCompare(b.id))}
  function series(a,b,stage){return {a,b,stage,bestOf:stage==="final"?5:3,scoreA:0,scoreB:0,winner:null}}
@@ -568,6 +588,9 @@ function match(s,x,rng){
   if(q.phase==="playoffs"){
    const m=activeSeries(s,q);if(!m)return {error:"Não há série pendente."};
    const op=m.a===s.team?m.b:m.a,priorUsed=[...(s.used||[])],picks=Object.values(s.draft||{});
+   // playoffs: postponement only (cancelling a series would decide it); rule at the limit pending the owner's decision
+   const pp=postpone(s,q,op,'p'+m.stage+':'+op);
+   if(pp)return {error:`Partida de playoff adiada: ${pp.name} não tem jogador elegível em ${pp.roles}. Sem resultado. Tentativa ${pp.n}: avance o treino para o mercado preencher a vaga.`,postponed:true,attempt:pp.n,limit:null,missing:pp.gaps};
    const result=simulate(s,false,rng);if(result.error)return result;
    if(s.fearless)s.used=[...new Set([...priorUsed,...picks,...Object.values(result.report?.enemyDraft||{})])];
    winGame(m,result.win?s.team:op);result.season=q.number;result.stage=m.stage;result.seriesScore=[m.scoreA,m.scoreB];
@@ -576,6 +599,11 @@ function match(s,x,rng){
   const pair=q.rounds.slice(q.round).flatMap(row=>row.filter(p=>p.includes(s.team)))[0];
   if(!pair)return {error:"Calendário sem partida válida."};
   const [a,b]=pair,op=pair.find(id=>id!==s.team);
+  const pp=postpone(s,q,op,'r'+q.round+':'+op);
+  if(pp&&pp.n<POSTPONE_LIMIT)return {error:`Partida adiada: ${pp.name} não tem jogador elegível em ${pp.roles}. Sem resultado nem pontos. Tentativa ${pp.n} de ${POSTPONE_LIMIT}: avance o treino (o mercado pode preencher a vaga) e tente de novo.`,postponed:true,attempt:pp.n,limit:POSTPONE_LIMIT,missing:pp.gaps};
+  if(pp){cancel(s,q,a,b,pp.name+' sem '+pp.gaps.join('/')+' após '+POSTPONE_LIMIT+' tentativas');
+   for(const [x,y] of q.rounds[q.round])if(x!==s.team&&y!==s.team)ai(s,q,x,y,rng);q.round++;advanceBye(s,q,rng);
+   return {error:`Partida cancelada sem resultado nem pontos: ${pp.name} seguiu sem jogador elegível em ${pp.roles} após ${POSTPONE_LIMIT} tentativas. A rodada avançou.`,cancelled:true,missing:pp.gaps}}
   const result=simulate(s,false,rng);if(result.error)return result;
   advanceBye(s,q,rng);
   record(q,a,b,result.win?s.team:op);

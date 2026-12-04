@@ -439,6 +439,14 @@ async function ultimateTeam(){
    return {ok,n:m.length,src:m.map(x=>x.source),untouched:!s.career.aiWindow||s.career.aiWindow.lastSeason<c.season.number}});
   console.log('  janela IA: '+JSON.stringify(r));return !!(r.ok&&r.untouched);
  });
+ await feature('Sem Reserva IA: adversário sem jogador elegível adia a partida, sem resultado nem pontos (cópia do save)',async()=>{
+  const r=await page.evaluate(()=>{const c=JSON.parse(JSON.stringify(s));const op=E.next(c)?.id;if(!op||!E.opponentGaps)return {err:'sem adversário ou API'};
+   for(const p of E.D.players){if(p.role!=='sup')continue;if(E.clubOf(c,p.id)===op)c.career.ownership[p.id]=null;if(E.clubOf(c,p.id)==null&&!c.roster.includes(p.id))c.career.ownership[p.id]='__fora__'}
+   const before=JSON.stringify({r:c.season.round,res:c.season.results.length,h:c.history.length}),x=E.simulate(c);
+   return {postponed:x.postponed===true,msg:String(x.error||''),same:before===JSON.stringify({r:c.season.round,res:c.season.results.length,h:c.history.length}),
+    synthetic:Object.values(E.draftTools.enemyPlayers(c)).some(p=>String(p.id).startsWith('ai-')),untouched:!s.season.postponed}});
+  console.log('  sem reserva: '+JSON.stringify({...r,msg:r.msg.slice(0,70)}));return !!(r.postponed&&r.same&&!r.synthetic&&/Sem resultado nem pontos/.test(r.msg)&&r.untouched);
+ });
  await feature('Salas: lobby, sala privada, convite, Pronto travado e amistoso (teste local)',async()=>{
   // explicit LOCAL TEST transport (both sides in this browser); the screen must say it is not multiplayer
   await page.evaluate(()=>{window.NEXUS_SALAS_LOCAL=true});

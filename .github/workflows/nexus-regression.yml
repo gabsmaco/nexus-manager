@@ -82,6 +82,7 @@ jobs:
           node tests/dom-monitor.test.mjs
           node tests/roster-gaps.test.mjs
           node tests/ai-window.test.mjs
+          node tests/sem-reserva.test.mjs
           node tools/audit-catalog.mjs
           node --check tools/sync-staff.mjs
           node --check tools/sync-rosters.mjs

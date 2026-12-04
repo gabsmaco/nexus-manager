@@ -86,7 +86,7 @@
  views.rooms=function(){
   const banner=`<div class="rm-banner">${tp()?tp().kind==='local'?'<b>Teste local</b> · os dois lados neste navegador · <b>não é multiplayer</b> · amistoso sem recompensa':`<b>${tp().lab?'Laboratório de salas':'Salas online'}</b> · servidor autoritativo${tp().lab?' local de teste (não publicado)':''} · amistoso sem recompensa${tp().user?` · conectado como <b>${h(tp().user)}</b> ${btn('Sair','rmlogout')}`:''}`:'<b>Servidor de salas ainda não configurado.</b> O multiplayer real (salas públicas e privadas, convites) depende do servidor autoritativo do beta. Nada aqui é simulado como online.'}</div>`;
   const r=room();
-  return `<section class="hero rm-hero"><div class="eyebrow">Modo de cartas · salas</div><h1>Salas</h1><p>Crie uma sala, convide um amigo e joguem um amistoso com os elencos travados.</p></section>${banner}${msg?`<p class="rm-msg" role="status">${h(msg)}</p>`:''}${tp()?(online()&&!tp().user?login():r?roomView(r):lobby()):''}`;
+  return `<section class="hero rm-hero"><div class="eyebrow">Modo de cartas · salas</div><h1>Salas</h1><p>Crie uma sala, convide um amigo e joguem um amistoso com os elencos travados.</p></section>${banner}${msg?`<p class="rm-msg" role="status">${h(msg)}</p>`:''}${tp()?(online()&&!tp().user?login():r?roomView(r):lobby()):`<div class="rm-box rm-next"><h3>O que fazer agora</h3><p>Enquanto o servidor oficial não existe, você pode testar o fluxo completo de salas neste navegador (os dois lados aqui, <b>não é multiplayer</b>, sem recompensa) ou montar seu elenco no Ultimate Team.</p>${btn('Abrir teste local de salas','rmlocalon','','primary')} ${btn('Ir para o Ultimate Team','go','cards')}</div>`}`;
  };
  if(typeof nav!=='undefined'&&Array.isArray(nav)&&!nav.some(x=>x[0]==='rooms'))nav.push(['rooms','⌂  Salas']);
  // actions: the local test answers synchronously, the server asynchronously; both go through the same code
@@ -94,6 +94,7 @@
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||!/^rm/.test(b.dataset.a))return;e.stopImmediatePropagation();
   const a=b.dataset.a,id=b.dataset.id;msg='';if(busy)return;
   const out=async x=>{x=await x;if(x&&x.error)msg=x.error;return x||{}};
+  if(a==='rmlocalon'){if(!tp())_t={kind:'local',...K.memoryRooms()};render();return}
   if(!tp()){render();return}
   if(a==='rmreplay'){const r=room(),x=r&&r.result;// friendly replay: nothing is written to the career save
    if(x&&window.NexusArena.openExternal({day:'amistoso',opponent:`${r.host} × ${r.guest}`,win:x.winner===r.host,kills:x.kills[0],enemy:x.kills[1],minutes:x.minutes,report:x.report,draft:x.draft})){page='arena'}else msg='Replay indisponível para esta sala.';render();return}

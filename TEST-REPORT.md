@@ -2,6 +2,14 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-04 13:20 UTC (ciclo 110)
+- **Regressão:** `node tools/regress.mjs` em a0e36d8, 68/68 em 909 s.
+- **Worktree wt-monitor3:**
+  - `tests/dom-panel.test.mjs` (novo, no CI) ok;
+  - `tests/dom-monitor.test.mjs` ok;
+  - captura do painel pelo Edge headless a 1600×900: tudo visível, sem rolagem.
+- **Pendente:** a primeira Live Demo com captura de quadros, depois da integração.
+
 ## Atualização 2026-12-04 12:30 UTC (ciclos 108–109)
 - **Regressão:** 65/65 (061ac92), 66/66 (71ef375, com `tests/ai-window.test.mjs`) e 67/67 (8ef6040, com `tests/sem-reserva.test.mjs`).
 - **Live Demo `--ci`:** 44/44, depois 45/45 (passo da janela da IA) e 46/46 (passo sem Reserva IA), sempre com 0 erros de página.

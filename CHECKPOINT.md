@@ -2,6 +2,23 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 13:20 UTC (ciclo 110: DOM MONITOR 3.0/3.1 e NEXUS LIVE)
+- **Commits:**
+  - a0e36d8: servidor de salas com capacidade medida (50 pares, cerca de 170 partidas/min), correção de keep-alive e logs sanitizados.
+  - 83f1830, c56bd9c (worktree `wt-monitor3`, integração ff-only depois da promoção de a0e36d8): DOM MONITOR 3.0/3.1, um painel gráfico local em `tools/dom-panel.mjs` e `tools/dom-panel.html`, servido em 127.0.0.1:47620 e aberto numa janela Edge dedicada e maximizada.
+- **O que o painel mostra:**
+  - status por evidência;
+  - **Precisa de você** só com `needsOwner`;
+  - progresso por contagem real de tarefas;
+  - cards dos 4 agentes com fonte;
+  - medidores de CPU, RAM, VM e folga;
+  - **NEXUS LIVE**: quadros reais da Live Demo, capturados da página já em uso, sem segunda instância. Só aparece AO VIVO com processo ativo e quadro com menos de 10 s; fora disso mostra regressão, última execução ou espera, rotulados. Amplia para tela cheia e volta com Esc.
+- **Fallback:** o console continua disponível como `DOM_MONITOR_CONSOLE.cmd`.
+- **Testes:**
+  - regressão 68/68 em a0e36d8;
+  - `dom-panel` e `dom-monitor` verdes na worktree;
+  - captura visual do layout a 1600×900, sem rolagem.
+  - A captura de quadros da Live Demo será exercitada na primeira Live Demo depois da integração; a execução em andamento é anterior ao recurso.
 ### Atualização 2026-12-04 12:30 UTC (ciclos 108–109)
 - **Commits:**
   - 061ac92, 836c22a (CI), 4cd021c: elenco-0-dados, com relatório de vagas (51/56 times Tier 1 completos) e coleta de inscritos ausentes sob pedido. Hena, Evi, Bie e Bvoy estão aposentados na Leaguepedia; eXyu não tem página com esse título exato.

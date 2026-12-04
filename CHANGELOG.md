@@ -3,6 +3,9 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado (2026-12-04, ciclo 110)
+- **DOM MONITOR 3.0/3.1:** painel gráfico local e somente leitura, que cabe na janela sem rolagem. Mostra status por evidência, pendências do titular, progresso do BETA, agentes, medidores e detalhes técnicos numa gaveta.
+- **NEXUS LIVE:** a Live Demo grava a cada 2 s um JPEG da página que já está testando, e o painel o mostra ao vivo ou como última execução, rotulado. Tem modo tela cheia. Desliga com `NEXUS_NO_LIVE=1`.
 ### Adicionado e alterado (2026-12-04, ciclos 108–109)
 - **Elencos:** relatório de vagas por liga (`docs/dev/ROSTER-GAPS.md`), com status de coleta por inscrito ausente.
 - **Mercado da IA:** janela da pré-temporada. A IA busca primeiro a Academy documentada e depois agentes livres com saída documentada, com as mesmas regras de contrato do usuário; disputas são determinísticas.

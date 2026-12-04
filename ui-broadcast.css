@@ -5,7 +5,7 @@
 .bd-tname{font:900 24px/1 "Barlow Condensed",system-ui;letter-spacing:1px;text-transform:uppercase}
 .bd-tname.blue{color:#7cc0ff}.bd-tname.red{color:#ff8a96;text-align:right}
 .bd-center-top{text-align:center;display:grid;justify-items:center;gap:4px}
-.bd-series{font-size:11px;letter-spacing:2px;color:#9fb3c8;text-transform:uppercase}
+.bd-series{font-size:var(--fs-xs);letter-spacing:2px;color:#9fb3c8;text-transform:uppercase}
 .bd-shell .blue{color:var(--blue)}.bd-shell .red{color:var(--red)}
 .bd-sscore{font:900 34px/1 system-ui}
 .bd-vs{font:900 26px/1 "Barlow Condensed",system-ui;color:var(--aqua);letter-spacing:3px}
@@ -43,7 +43,7 @@
 .bd-nophoto{display:grid;place-items:center;font:800 18px system-ui;color:#6f8597}
 .bd-sinfo{display:grid;min-width:0}
 .bd-sinfo small{font-size:10px;letter-spacing:2px;color:#9fb3c8;text-transform:uppercase}
-.bd-sinfo b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-sinfo b{font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bd-sinfo em{font-style:normal;font:800 18px "Barlow Condensed",system-ui;color:#ffd166;letter-spacing:.5px}
 .bd-center{min-width:0}
 .bd-tools{display:flex;gap:10px;align-items:center;margin-bottom:10px}
@@ -56,11 +56,11 @@
 .bd-tile.sug{border-color:var(--aqua)!important;box-shadow:0 0 14px rgba(83,225,195,.4)}
 .bd-por{position:relative;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#13261f;display:grid;place-items:center;flex:none}
 .bd-por img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.bd-por b{font-size:13px;color:#6f8597}.bd-por.lg{width:64px;height:64px}
+.bd-por b{font-size:var(--fs-sm);color:#6f8597}.bd-por.lg{width:64px;height:64px}
 .bd-bottom{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-top:14px}
 .bd-box{background:#06100c;border:1px solid #1f3a30;border-radius:12px;padding:12px;min-height:150px}
 .bd-rec{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #12241d}
-.bd-rec small{display:block;color:#9fb3c8;font-size:11px}.bd-rec .bd-por{width:40px;height:40px}
+.bd-rec small{display:block;color:#9fb3c8;font-size:var(--fs-xs)}.bd-rec .bd-por{width:40px;height:40px}
 .bd-an-head{display:flex;gap:10px;align-items:center;margin-bottom:8px}.bd-an-head small{display:block;color:#9fb3c8}
 .bd-an-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bd-an-cols p{margin:3px 0;font-size:12px;display:flex;justify-content:space-between}
@@ -88,7 +88,7 @@
 .mf-steps li{padding:5px 12px;border-radius:16px;font-size:12px;background:#0b1a13;border:1px solid #1f3a2c;color:#8fa79a;letter-spacing:.4px}
 .mf-steps li.done{color:#bff36a;border-color:#2f5a46}
 .mf-steps li.on{background:var(--mint);color:#0b1606;font-weight:800;border-color:var(--mint)}
-.da-mode{margin-left:14px;font-size:11px;letter-spacing:1px;padding:4px 10px;border-radius:12px;background:#0b1a13;border:1px solid #2f5a46;color:#b9cbc1;align-self:center}
+.da-mode{margin-left:14px;font-size:var(--fs-xs);letter-spacing:1px;padding:4px 10px;border-radius:12px;background:#0b1a13;border:1px solid #2f5a46;color:#b9cbc1;align-self:center}
 .da-mode.live{color:#ff8a8a;border-color:#ff8a8a66}
 .mf-post h2{margin:4px 0}
 
@@ -100,7 +100,7 @@
 .bd-start .actions button{height:50px;border:0;border-radius:3px;font:800 15px var(--dm-cond,system-ui);letter-spacing:2.5px;text-transform:uppercase;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
 .bd-start [data-a=pbstart][data-id=blue]{background:linear-gradient(180deg,#5fb0ff,#2f7fd6);color:#04111f}
 .bd-start [data-a=pbstart][data-id=red]{background:linear-gradient(180deg,#ff7d89,#d8505c);color:#1f0407}
-.bd-start [data-a=pbquick]{grid-column:1/-1;height:42px!important;background:#13261c;color:#d9e6de;font-size:13px!important}
+.bd-start [data-a=pbquick]{grid-column:1/-1;height:42px!important;background:#13261c;color:#d9e6de;font-size:var(--fs-sm) !important}
 .bd-tname{font-family:var(--dm-cond,system-ui);letter-spacing:2px}
 
 /* Pre-game lobby in the V4 language (approved direction): night stage with side glows and diagonal stripes,
@@ -111,7 +111,7 @@
 .bd-lobby .bd-tname{font:900 30px var(--dm-cond,system-ui);letter-spacing:2px;text-transform:uppercase}
 .bd-lobby .bd-vs{font:italic 900 34px var(--dm-cond,system-ui);background:linear-gradient(180deg,var(--white),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .bd-lobby .bd-lcard{border-color:#ffffff14;background:#0d1426d9;border-radius:4px;clip-path:polygon(0 0,96% 0,100% 18%,100% 100%,0 100%)}
-.bd-lobby .bd-lcard small{color:#19d3c5;font-family:var(--dm-cond,system-ui);letter-spacing:2px}
+.bd-lobby .bd-lcard small{color:var(--teal);font-family:var(--dm-cond,system-ui);letter-spacing:2px}
 .bd-lobby .bd-lcard b{font:800 16px var(--dm-cond,system-ui);letter-spacing:.5px;text-transform:uppercase}
 .bd-duel{display:flex;align-items:center;justify-content:center;gap:22px;margin:0 0 14px}
 .bd-duel .bd-crest{width:92px;height:92px;font-size:28px;border-radius:50%;box-shadow:0 0 0 3px #ffffff14,0 18px 36px #000a}

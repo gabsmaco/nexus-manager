@@ -1,99 +1,153 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DOM MONITOR 3.0</title>
+<title>DOM MONITOR 3.1</title>
 <style>
 :root{--bg:#060d0b;--panel:#0d1a16;--panel2:#112620;--line:#1f3d33;--ink:#eef6f1;--mute:#93ada3;--gold:#e8b54a;--teal:#4ee6d0;
- --green:#3ddc84;--yellow:#ffc845;--red:#ff5d5d;--blue:#6aa8ff;--r:18px}
-*{box-sizing:border-box}html,body{margin:0;background:radial-gradient(1200px 700px at 20% -10%,#123a2e 0,transparent 60%),var(--bg);color:var(--ink);
- font:18px/1.45 "Segoe UI",system-ui,sans-serif;min-height:100%}
-main{max-width:1240px;margin:0 auto;padding:22px 26px 40px;display:grid;gap:18px}
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.brand{font:800 15px/1 "Segoe UI";letter-spacing:.32em;color:var(--gold)}.brand small{color:var(--mute);letter-spacing:.08em;font-weight:500;margin-left:10px}
-.clock{color:var(--mute);font-size:16px}
-/* hero status */
-.hero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;border-width:2px}
-.dot{width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:0 0 0 0 var(--c)}
+ --green:#3ddc84;--yellow:#ffc845;--red:#ff5d5d;--blue:#6aa8ff;--r:14px;--gap:clamp(8px,1.1vh,14px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1200px 700px at 15% -10%,#123a2e 0,transparent 60%),var(--bg);color:var(--ink);
+ font:clamp(13px,1.55vh,17px)/1.38 "Segoe UI",system-ui,sans-serif}
+/* the whole dashboard fits the window: header, two columns, agents row, footer */
+main{height:100vh;padding:var(--gap) calc(var(--gap)*1.6);display:grid;gap:var(--gap);grid-template-rows:auto minmax(0,1fr) auto auto}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:clamp(9px,1.3vh,16px) clamp(12px,1.2vw,18px);min-height:0;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 clamp(12px,1.4vh,15px)/1 "Segoe UI";letter-spacing:.3em;color:var(--gold)}.brand small{color:var(--mute);letter-spacing:.06em;font-weight:500;margin-left:10px}
+.clock{color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:var(--gap);min-height:0}
+.col{display:grid;gap:var(--gap);min-height:0}
+.left{grid-template-rows:auto auto auto minmax(0,1fr)}.right{grid-template-rows:minmax(0,1fr) auto}
+h3{margin:0 0 6px;font-size:.78em;letter-spacing:.2em;color:var(--mute);font-weight:700}
+/* hero */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;border-width:2px}
+.dot{width:clamp(22px,3vh,32px);height:clamp(22px,3vh,32px);border-radius:50%;background:var(--c)}
 .dot.live{animation:pulse 2.2s ease-out infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}100%{box-shadow:0 0 0 22px transparent}}
-.state{font:900 56px/1 "Segoe UI";letter-spacing:.04em;color:var(--c)}
-.why{font-size:21px;margin-top:8px;overflow-wrap:anywhere}
-.meta{color:var(--mute);font-size:16px;margin-top:6px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+.state{font:900 clamp(30px,5.4vh,54px)/1 "Segoe UI";letter-spacing:.04em;color:var(--c)}
+.why{font-size:1.15em;margin-top:4px;overflow-wrap:anywhere}.meta{color:var(--mute);margin-top:3px}
 .s-produzindo{--c:var(--green)}.s-testando{--c:var(--teal)}.s-aguardando{--c:var(--yellow)}.s-travado{--c:var(--red)}.s-concluido{--c:var(--blue)}
 .hero.s-produzindo,.hero.s-testando{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
 /* alerts */
 .alert{border:2px solid var(--yellow);background:linear-gradient(180deg,#2b2410,#1c180b)}
-.alert h2{margin:0 0 10px;color:var(--yellow);font-size:22px}.alert li{margin:8px 0;font-size:19px;overflow-wrap:anywhere}.alert .id{color:var(--mute);font-size:14px;margin-left:6px}
-.ok{color:var(--green);font-size:18px}
+.alert b.h{color:var(--yellow);font-size:1.08em}.alert ul{margin:4px 0 0;padding-left:20px}.alert li{margin:2px 0;overflow-wrap:anywhere}.alert .id{color:var(--mute);font-size:.8em;margin-left:6px}
+.ok{color:var(--green)}
 /* progress */
-.bar{height:30px;border-radius:15px;background:#0a1512;border:1px solid var(--line);overflow:hidden}
+.prow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.big{font:800 clamp(22px,3.4vh,32px)/1 "Segoe UI"}.sub{color:var(--mute);font-size:.88em}
+.bar{height:clamp(14px,2.4vh,24px);border-radius:12px;background:#0a1512;border:1px solid var(--line);overflow:hidden}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,#1f9e6e,var(--green),var(--teal));transition:width .8s ease}
-.prow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}
-.big{font:800 34px/1 "Segoe UI"}.sub{color:var(--mute);font-size:15px}
-h3{margin:0 0 12px;font-size:14px;letter-spacing:.2em;color:var(--mute);font-weight:700}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-@media(max-width:1000px){.grid3,.grid4{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.grid3,.grid4,.hero{grid-template-columns:1fr}}
-.v{font-size:20px;overflow-wrap:anywhere}.v small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
-/* agents */
-.agent .nm{font:800 22px/1.1 "Segoe UI"}.agent .rl{color:var(--mute);font-size:14px;margin:2px 0 10px}
-.agent .sig{font-size:16px;overflow-wrap:anywhere}.agent .ago{font-size:15px;margin-top:8px}
-.agent.fresh{border-color:color-mix(in srgb,var(--green) 50%,var(--line))}.agent .src{color:var(--mute);font-size:12.5px;margin-top:8px}
+/* tasks */
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);min-height:0}
+.v{overflow-wrap:anywhere}.v small{display:block;color:var(--mute);font-size:.82em;margin-top:3px}
+/* NEXUS LIVE */
+.live{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lname{font:800 1.05em "Segoe UI";letter-spacing:.14em;color:var(--teal)}.lname small{color:var(--mute);letter-spacing:.04em;font-weight:500;margin-left:8px}
+.tag{font:800 .78em "Segoe UI";letter-spacing:.12em;padding:4px 10px;border-radius:99px;border:1px solid currentColor}
+.tag.on{color:#ff6b6b;background:rgba(255,80,80,.1)}.tag.on::before{content:"● ";animation:blink 1.6s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
+.tag.reg{color:var(--teal)}.tag.old{color:var(--mute)}.tag.wait{color:var(--yellow)}
+.screen{position:relative;background:#030806;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid;place-items:center;min-height:0;cursor:zoom-in}
+.screen img{width:100%;height:100%;object-fit:contain;display:block}
+.screen .msg{color:var(--mute);text-align:center;padding:20px;max-width:80%}
+.screen .old{position:absolute;inset:0;background:rgba(3,8,6,.35);pointer-events:none}
+.lfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:.9em}
+.lfoot b{color:var(--ink);font-weight:600}
+.btn{background:#173a30;color:var(--ink);border:1px solid #2c5a4b;border-radius:9px;padding:5px 12px;font:600 .9em "Segoe UI";cursor:pointer}.btn:hover{background:#1f4a3d}
 /* gauges */
-.gauge{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
-.ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--gc) calc(var(--p)*1%),#14271f 0);display:grid;place-items:center}
-.ring>b{width:74px;height:74px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font:800 20px "Segoe UI"}
-.gauge .t{font-size:17px}.gauge .t small{display:block;color:var(--mute);font-size:13.5px}
-details{color:var(--mute)}summary{cursor:pointer;font-size:16px;color:var(--ink)}
-.log{font:14px/1.5 Consolas,monospace;margin-top:12px;display:grid;gap:4px}.log span{color:var(--mute)}
-.lv-ok{color:var(--green)}.lv-warn{color:var(--yellow)}.lv-erro{color:var(--red)}
-.foot{color:var(--mute);font-size:13.5px;text-align:center}
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.gauge{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.ring{--s:clamp(54px,8vh,78px);width:var(--s);height:var(--s);border-radius:50%;background:conic-gradient(var(--gc) calc(var(--p)*1%),#14271f 0);display:grid;place-items:center}
+.ring>b{width:calc(var(--s) - 16px);height:calc(var(--s) - 16px);border-radius:50%;background:var(--panel);display:grid;place-items:center;font:800 .95em "Segoe UI"}
+.gauge .t{font-size:.95em;overflow-wrap:anywhere}.gauge .t small{display:block;color:var(--mute);font-size:.8em}
+/* agents */
+.agents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.agent .nm{font:800 1.12em/1.1 "Segoe UI"}.agent .nm small{color:var(--mute);font:500 .72em "Segoe UI";margin-left:6px}
+.agent .sig{margin-top:4px;overflow-wrap:anywhere}
+.agent .ago{font-size:.85em;color:var(--mute);margin-top:3px}.agent.fresh{border-color:color-mix(in srgb,var(--green) 50%,var(--line))}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:.85em}
 .err{color:var(--red)}
+/* full screen simulation */
+#full{position:fixed;inset:0;background:#000;display:none;grid-template-rows:auto minmax(0,1fr);z-index:10}
+#full.open{display:grid}#full header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;background:#071310;border-bottom:1px solid var(--line)}
+#full .fimg{display:grid;place-items:center;min-height:0}#full img{max-width:100%;max-height:100%;object-fit:contain}
+/* technical details: a drawer, hidden by default */
+#drawer{position:fixed;right:0;top:0;bottom:0;width:min(560px,92vw);background:#08130f;border-left:1px solid var(--line);padding:16px 18px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:9}
+#drawer.open{transform:none}.log{font:13px/1.5 Consolas,monospace;display:grid;gap:3px}.log span{color:var(--mute)}
+.lv-ok{color:var(--green)}.lv-warn{color:var(--yellow)}.lv-erro{color:var(--red)}
 </style></head>
-<body><main id="app"><div class="card">Carregando dados locais…</div></main>
+<body>
+<main id="app"><div class="card">Carregando dados locais…</div></main>
+<div id="full"><header><div><span class="lname">NEXUS LIVE<small id="fsub"></small></span></div><button class="btn" id="fclose">Voltar ao painel (Esc)</button></header><div class="fimg" id="fimg"></div></div>
+<aside id="drawer"></aside>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ago=t=>{if(!t)return 'sem sinal registrado';const s=Math.max(0,(Date.now()-(typeof t==='number'?t:Date.parse(t)))/1000);return s<60?`há ${Math.round(s)} s`:s<3600?`há ${Math.round(s/60)} min`:s<86400?`há ${(s/3600).toFixed(1)} h`:`há ${Math.round(s/86400)} dias`};
 const hm=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
 const dur=t=>{if(!t)return '—';const s=Math.max(0,(Date.now()-Date.parse(t))/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')} min`:`${m} min`};
 const ring=(p,c,label,sub,val)=>`<div class="gauge"><div class="ring" style="--p:${Math.max(0,Math.min(100,p??0))};--gc:${c}"><b>${val}</b></div><div class="t">${label}<small>${sub}</small></div></div>`;
-let openLog=false;
+let full=false,drawer=false,last=null;
+// a frame URL only when there is a real frame; the timestamp makes the browser fetch the new file
+const frameUrl=l=>l.frameAt?`/api/live/frame.jpg?t=${Math.round(l.frameAt)}`:null;
+function liveScreen(l){const u=frameUrl(l);
+ if(!u)return `<div class="msg">${esc(l.note||'sem imagem')}</div>`;
+ return `<img src="${u}" alt="Imagem real capturada pela Live Demo">${l.mode==='ao-vivo'?'':'<div class="old"></div>'}`}
+function liveTag(l){const cls={'ao-vivo':'on',iniciando:'reg',regressao:'reg',ultima:'old',espera:'wait'}[l.mode]||'old';return `<span class="tag ${cls}">${esc(l.label)}</span>`}
+function liveFoot(l){const parts=[];
+ if(l.feature)parts.push(`${l.mode==='regressao'?'Teste':'Funcionalidade'}: <b>${esc(l.feature)}</b>`);
+ if(l.progress){const p=l.progress;parts.push(p.total?`${p.done} de ${p.total} testes`:`${p.done} concluídas · ${p.ok} ok · ${p.fail} falhas`)}
+ if(l.frameAt)parts.push(`imagem ${l.mode==='ao-vivo'?'de':'capturada'} ${hm(l.frameAt)}${l.mode==='ao-vivo'?'':' ('+ago(l.frameAt)+')'}`);
+ if(l.mode==='ultima'&&l.summary)parts.push(`resultado: ${esc(l.summary)} aprovadas`);
+ if(l.note&&l.frameAt)parts.push(esc(l.note));
+ return parts.map(p=>`<span>${p}</span>`).join('')||'<span>—</span>'}
+function renderFull(){if(!last)return;const l=last.live;$('#fsub').innerHTML=` · ${esc(l.label)}${l.feature?' · '+esc(l.feature):''}`;
+ const u=frameUrl(l);$('#fimg').innerHTML=u?`<img src="${u}" alt="Simulação em tela cheia">`:`<div class="msg" style="color:#93ada3">${esc(l.note||'sem imagem')}</div>`}
+function renderDrawer(x){$('#drawer').innerHTML=`<div class="top"><b>Detalhes técnicos</b><button class="btn" id="dclose">Fechar</button></div>
+ <h3 style="margin-top:14px">BLOQUEIOS TÉCNICOS (não dependem de você)</h3>${x.blocked.map(b=>`<div class="v" style="margin:6px 0">${esc(b.id)}<small>motivo: ${esc(b.why)}</small></div>`).join('')||'<div class="sub">nenhum</div>'}
+ <h3 style="margin-top:14px">TESTES</h3><div class="v">${x.tests.regression?`Regressão: ${x.tests.regression.passed}/${x.tests.regression.total} ${x.tests.regression.ok?'aprovados':'com falha'} (${ago(x.tests.regression.at)})`:'Regressão: sem registro'}</div>
+ <div class="v">${x.tests.liveDemo?`Live Demo: ${x.tests.liveDemo.done?esc(x.tests.liveDemo.summary||'?')+' aprovadas':'em andamento'} · ${esc(x.tests.liveDemo.id)}`:'Live Demo: sem registro'}</div>
+ <h3 style="margin-top:14px">EVENTOS</h3><div class="log">${x.log.map(e=>`<div><span>${hm(e.at)}</span> <b class="lv-${esc(e.level)}">${esc(e.level)}</b> ${esc(e.msg)}</div>`).join('')||'<div>nenhum evento</div>'}</div>
+ <h3 style="margin-top:14px">ARQUIVOS ALTERADOS</h3><div class="log">${x.edits.map(e=>`<div>${esc(e.f)} <span>${ago(e.at)}</span></div>`).join('')}</div>`;
+ $('#dclose').onclick=()=>{drawer=false;$('#drawer').classList.remove('open')}}
 function render(x){
  if(x.error){$('#app').innerHTML=`<div class="card err">Erro ao ler os dados locais: ${esc(x.error)}. Nova tentativa em 3 s.</div>`;return}
- const st=x.status,pct=x.progress.total?Math.round(100*x.progress.done/x.progress.total):0,m=x.machine;
- const used=100*(1-m.freeGB/m.totalGB),ramC=m.freeGB<m.floorGB?'var(--red)':m.freeGB<m.floorGB+m.marginGB?'var(--yellow)':'var(--green)';
- const cpuC=m.cpu>85?'var(--red)':m.cpu>60?'var(--yellow)':'var(--teal)';
+ last=x;const st=x.status,pct=x.progress.total?Math.round(100*x.progress.done/x.progress.total):0,m=x.machine,l=x.live;
+ const used=100*(1-m.freeGB/m.totalGB),ramC=m.freeGB<m.floorGB?'var(--red)':m.freeGB<m.floorGB+m.marginGB?'var(--yellow)':'var(--green)',cpuC=m.cpu>85?'var(--red)':m.cpu>60?'var(--yellow)':'var(--teal)';
  const vmRun=m.vm.state==='running',vmLabel={running:'ligada',saved:'salva (pausada)',poweroff:'desligada',aborted:'interrompida'}[m.vm.state]||m.vm.state;
- const agents=x.agents.map(a=>{const fresh=a.at&&(Date.now()-Date.parse(a.at))<15*60e3;return `<div class="card agent ${fresh?'fresh':''}"><div class="nm">${esc(a.name)}</div><div class="rl">${esc(a.role)}</div>
-  <div class="sig">${a.title?esc(a.title):'<span class="sub">nenhum sinal registrado</span>'}</div><div class="ago">${a.at?`último sinal ${ago(a.at)} · ${hm(a.at)}`:''}</div><div class="src">fonte: ${esc(a.src)}</div></div>`}).join('');
- const tests=[x.tests.regression?`Regressão: <b class="${x.tests.regression.ok?'lv-ok':'lv-erro'}">${x.tests.regression.passed}/${x.tests.regression.total} ${x.tests.regression.ok?'aprovados':'com falha'}</b> <small>${ago(x.tests.regression.at)}</small>`:'Regressão: sem registro',
-  x.tests.liveDemo?`Live Demo: <b>${x.tests.liveDemo.done?esc(x.tests.liveDemo.summary||'?')+' aprovadas':'em andamento'}</b> <small>${esc(x.tests.liveDemo.id)}</small>`:'Live Demo: sem registro'].map(t=>`<div class="v">${t}</div>`).join('');
+ const agents=x.agents.map(a=>{const fresh=a.at&&(Date.now()-Date.parse(a.at))<15*60e3;return `<div class="card agent ${fresh?'fresh':''}" title="fonte: ${esc(a.src)}"><div class="nm">${esc(a.name)}<small>${esc(a.role)}</small></div>
+  <div class="sig">${a.title?esc(a.title):'<span class="sub">nenhum sinal registrado</span>'}</div><div class="ago">${a.at?`último sinal ${ago(a.at)} · ${hm(a.at)}`:'—'}</div></div>`}).join('');
  $('#app').innerHTML=`
- <div class="top"><div class="brand">DOM MONITOR 3.0<small>somente leitura · dados reais desta máquina</small></div><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
- <section class="card hero s-${st.key}"><div class="dot ${x.proven?'live':''}"></div><div><div class="state">${st.label}</div><div class="why">${esc(st.why)}</div>
-  <div class="meta">Última atividade ${ago(x.pulse.ago!=null?Date.now()-x.pulse.ago*1000:null)} · ${x.goal?`em produção há ${dur(x.goal.since)}`:'produção sem /goal registrado'}${x.running.length?` · rodando agora: ${x.running.map(r=>esc(r.kind)).join(', ')}`:''}</div></div></section>
- ${x.owner.length?`<section class="card alert"><h2>⚠ Precisa de você (${x.owner.length})</h2><ul>${x.owner.map(o=>`<li>${esc(o.ask)}<span class="id">${esc(o.id)}</span></li>`).join('')}</ul><div class="sub">O resto continua andando sem você.</div></section>`:`<section class="card ok">✓ Nada depende de você agora.</section>`}
- <section class="card"><div class="prow"><div><h3>PROGRESSO DO BETA</h3><span class="big">${pct}%</span> <span class="sub">${x.progress.done} de ${x.progress.total} tarefas</span></div><div class="sub">${esc(x.progress.basis)}</div></div><div class="bar"><i style="width:${pct}%"></i></div></section>
- <section class="grid3">
-  <div class="card"><h3>FAZENDO AGORA</h3><div class="v">${x.task?esc(x.task):'<span class="sub">nenhuma tarefa declarada</span>'}<small>${x.taskState?'estado declarado: '+esc(x.taskState):''}</small></div></div>
-  <div class="card"><h3>PRÓXIMA</h3><div class="v">${x.next?esc(x.next):'<span class="sub">não declarada</span>'}</div></div>
-  <div class="card"><h3>ÚLTIMA ENTREGA</h3><div class="v">${x.delivery?esc(x.delivery.subject):'—'}<small>${x.delivery?`${esc(x.delivery.hash)} · ${hm(x.delivery.at)} · ${x.delivery.pushed?'enviado ao GitHub':x.delivery.pushed===false?'ainda não enviado':''}`:''}</small></div></div>
- </section>
- <section><h3 style="margin-left:6px">AGENTES</h3><div class="grid4">${agents}</div>${x.reviewsPending?`<div class="sub" style="margin:8px 6px">${x.reviewsPending} revisão(ões) aguardando leitura do Claude</div>`:''}</section>
- <section class="grid4">
-  <div class="card">${ring(m.cpu,cpuC,'Processador',`uso total da máquina`,m.cpu==null?'?':m.cpu+'%')}</div>
-  <div class="card">${ring(used,ramC,'Memória',`${m.freeGB.toFixed(1)} GB livres de ${m.totalGB.toFixed(1)} GB · piso ${m.floorGB} GB`,Math.round(used)+'%')}</div>
-  <div class="card">${ring(vmRun?100:0,vmRun?'var(--teal)':'#2a3f37','VM de laboratório',`DOM-HOMOLOG: ${esc(vmLabel)}${m.vm.memGB?` · ${m.vm.memGB.toFixed(0)} GB reservados`:''}`,vmRun?'ON':'OFF')}</div>
-  <div class="card">${ring(Math.min(100,100*m.headroomGB/Math.max(1,m.totalGB-m.floorGB-m.marginGB)),m.headroomGB>=2?'var(--green)':m.headroomGB>0?'var(--yellow)':'var(--red)','Folga para tarefas pesadas',`livre − piso ${m.floorGB} GB − margem ${m.marginGB} GB${m.vmCountedInUsed?' (VM já contada no uso)':''}`,m.headroomGB.toFixed(1)+' GB')}</div>
- </section>
- <section class="card"><h3>TESTES</h3>${tests}</section>
- <section class="card"><details ${openLog?'open':''} id="det"><summary>Detalhes técnicos: registro de eventos, bloqueios técnicos (${x.blocked.length}) e arquivos alterados</summary>
-  ${x.blocked.length?`<h3 style="margin-top:16px">BLOQUEIOS TÉCNICOS (não dependem de você)</h3>${x.blocked.map(b=>`<div class="v" style="font-size:16px;margin:6px 0">${esc(b.id)} <small>motivo: ${esc(b.why)}</small></div>`).join('')}`:''}
-  <h3 style="margin-top:16px">EVENTOS</h3><div class="log">${x.log.map(e=>`<div><span>${hm(e.at)}</span> <b class="lv-${esc(e.level)}">${esc(e.level)}</b> ${esc(e.msg)}</div>`).join('')||'<div>nenhum evento</div>'}</div>
-  <h3 style="margin-top:16px">ARQUIVOS ALTERADOS</h3><div class="log">${x.edits.map(e=>`<div>${esc(e.f)} <span>${ago(e.at)}</span></div>`).join('')}</div></details></section>
- <div class="foot">Atualiza a cada 3 s. Fechar esta janela não interrompe nenhum trabalho. Nada aqui é simulado: sem dado, o painel diz que não há.</div>`;
- $('#det').addEventListener('toggle',e=>{openLog=e.target.open});
+ <div class="top"><div class="brand">DOM MONITOR 3.1<small>somente leitura · dados reais desta máquina</small></div><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
+ <div class="cols">
+  <div class="col left">
+   <section class="card hero s-${st.key}"><div class="dot ${x.proven?'live':''}"></div><div><div class="state">${st.label}</div><div class="why">${esc(st.why)}</div>
+    <div class="meta">Última atividade ${ago(x.pulse.ago!=null?Date.now()-x.pulse.ago*1000:null)} · ${x.goal?`em produção há ${dur(x.goal.since)}`:'sem /goal registrado'}</div></div></section>
+   ${x.owner.length?`<section class="card alert"><b class="h">⚠ Precisa de você (${x.owner.length})</b> <span class="sub">— o resto continua sem você</span><ul>${x.owner.map(o=>`<li>${esc(o.ask)}<span class="id">${esc(o.id)}</span></li>`).join('')}</ul></section>`:`<section class="card ok">✓ Nada depende de você agora.</section>`}
+   <section class="card"><div class="prow"><div><h3>PROGRESSO DO BETA</h3><span class="big">${pct}%</span> <span class="sub">${x.progress.done} de ${x.progress.total} tarefas</span></div><div class="sub">${esc(x.progress.basis)}</div></div><div class="bar"><i style="width:${pct}%"></i></div></section>
+   <section class="tasks">
+    <div class="card"><h3>FAZENDO AGORA</h3><div class="v">${x.task?esc(x.task):'<span class="sub">nenhuma tarefa declarada</span>'}</div></div>
+    <div class="card"><h3>PRÓXIMA</h3><div class="v">${x.next?esc(x.next):'<span class="sub">não declarada</span>'}</div></div>
+    <div class="card"><h3>ÚLTIMA ENTREGA</h3><div class="v">${x.delivery?esc(x.delivery.subject):'—'}<small>${x.delivery?`${esc(x.delivery.hash)} · ${hm(x.delivery.at)} · ${x.delivery.pushed?'no GitHub':x.delivery.pushed===false?'não enviado':''}`:''}</small></div></div>
+   </section>
+  </div>
+  <div class="col right">
+   <section class="card live"><div class="lhead"><span class="lname">NEXUS LIVE<small>simulação em tempo real dos testes</small></span><span>${liveTag(l)} <button class="btn" id="expand" ${frameUrl(l)?'':'disabled'}>⤢ Ampliar</button></span></div>
+    <div class="screen" id="screen">${liveScreen(l)}</div><div class="lfoot">${liveFoot(l)}</div></section>
+   <section class="gauges">
+    <div class="card">${ring(m.cpu,cpuC,'Processador','uso da máquina',m.cpu==null?'?':m.cpu+'%')}</div>
+    <div class="card">${ring(used,ramC,'Memória',`${m.freeGB.toFixed(1)} de ${m.totalGB.toFixed(1)} GB livres`,Math.round(used)+'%')}</div>
+    <div class="card">${ring(vmRun?100:0,vmRun?'var(--teal)':'#2a3f37','VM',`${esc(vmLabel)}${m.vm.memGB?' · '+m.vm.memGB.toFixed(0)+' GB':''}`,vmRun?'ON':'OFF')}</div>
+    <div class="card">${ring(Math.min(100,100*m.headroomGB/Math.max(1,m.totalGB-m.floorGB-m.marginGB)),m.headroomGB>=2?'var(--green)':m.headroomGB>0?'var(--yellow)':'var(--red)','Folga',`livre − piso ${m.floorGB} − margem ${m.marginGB} GB`,m.headroomGB.toFixed(1)+' GB')}</div>
+   </section>
+  </div>
+ </div>
+ <section class="agents">${agents}</section>
+ <div class="foot"><span>Atualiza a cada 3 s · fechar esta janela não interrompe nenhum trabalho · nada aqui é simulado</span><button class="btn" id="dopen">Detalhes técnicos (${x.blocked.length} bloqueios técnicos)</button></div>`;
+ $('#expand')?.addEventListener('click',()=>{full=true;$('#full').classList.add('open');renderFull()});
+ $('#screen').addEventListener('click',()=>{if(frameUrl(l)){full=true;$('#full').classList.add('open');renderFull()}});
+ $('#dopen').addEventListener('click',()=>{drawer=true;$('#drawer').classList.add('open')});
+ renderDrawer(x);if(full)renderFull();
 }
+const closeFull=()=>{full=false;$('#full').classList.remove('open')};
+$('#fclose').onclick=closeFull;addEventListener('keydown',e=>{if(e.key==='Escape'){closeFull();drawer=false;$('#drawer').classList.remove('open')}});
 async function tick(){try{render(await (await fetch('/api/state',{cache:'no-store'})).json())}catch(e){$('#app').innerHTML='<div class="card err">Painel sem conexão com o servidor local (node tools/dom-panel.mjs). Nova tentativa em 3 s.</div>'}}
 tick();setInterval(tick,3000);
 </script></body></html>

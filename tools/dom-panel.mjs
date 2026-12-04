@@ -6,7 +6,7 @@
 //   node tools/dom-panel.mjs            start (or reuse) the panel server and open the window
 //   node tools/dom-panel.mjs --no-open  server only     ·   node tools/dom-panel.mjs --state   print one state (tests)
 import http from 'node:http';
-import {readFileSync,existsSync,writeFileSync,mkdirSync,unlinkSync} from 'node:fs';
+import {readFileSync,existsSync,writeFileSync,mkdirSync,unlinkSync,statSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFile,spawn} from 'node:child_process';
@@ -46,6 +46,19 @@ function agents(d,now){
  return [card('Claude','desenvolvedor e integrador','sessão local, arquivos e heartbeat',claudeAt?{at:new Date(claudeAt).toISOString(),title:d.hb?.task||'atividade na sessão'}:null),
   card('ChatGPT','arquiteto e auditor','última CHATGPT-REVIEW no PR #1',by.CHATGPT),card('Gemini','design e revisão consultiva','PR #1 e ~/DOM-Research',gem),card('Muse','pesquisa, requisitos e Notion','último MUSE-REVIEW no PR #1',by.MUSE)];
 }
+// NEXUS LIVE: what the mini screen may show, from evidence only (no animation is ever generated here)
+const DATA=process.env.DOM_DATA_ROOT||ROOT,LIVE=join(DATA,'.cache','live');
+export function liveInfo({procs,progress,report,now=Date.now(),dir=LIVE}){
+ const st=(()=>{try{return JSON.parse(readFileSync(join(dir,'state.json'),'utf8'))}catch{return null}})();
+ let frameAt=null;try{frameAt=statSync(join(dir,'frame.jpg')).mtimeMs}catch{}
+ const ld=procs.some(p=>p.kind==='live-demo'),reg=procs.some(p=>p.kind==='regressao'),age=frameAt?(now-frameAt)/1000:null;
+ const rp=progress.find(p=>p.name==='regressao');
+ if(ld&&age!=null&&age<10)return {mode:'ao-vivo',label:'AO VIVO',feature:st?.feature||null,frameAt,progress:st&&Number.isFinite(st.done)?{done:st.done,ok:st.ok,fail:st.fail}:null};
+ if(ld)return {mode:'iniciando',label:'LIVE DEMO INICIANDO',feature:st?.feature||null,frameAt,note:'a Live Demo está rodando, mas ainda não enviou imagem (execuções iniciadas antes do NEXUS LIVE não enviam)'};
+ if(reg)return {mode:'regressao',label:'REGRESSÃO EM EXECUÇÃO',feature:rp?.detail||null,frameAt,progress:rp?{done:rp.done,total:rp.total}:null,note:'testes de lógica, sem tela: não há imagem ao vivo nesta etapa'};
+ if(frameAt)return {mode:'ultima',label:'ÚLTIMA EXECUÇÃO',feature:st?.feature||null,frameAt,report:report?.id||null,summary:report?.summary||null,note:'imagem final da última Live Demo, não é ao vivo'};
+ return {mode:'espera',label:'AGUARDANDO',feature:null,frameAt:null,note:'nenhuma simulação visual registrada ainda'};
+}
 export function state(now=Date.now()){
  const d=gather(now),pu=pulse({now,session:d.session,edits:d.edits||[],hb:d.hb,progress:d.progress,events:d.events,procs:d.procs}),st=classify({hb:d.hb,procs:d.procs,progress:d.progress,now});
  const status=mainStatus({pu,st,hb:d.hb,goal:d.goal,procs:d.procs,now});
@@ -64,6 +77,7 @@ export function state(now=Date.now()){
   running:d.procs.filter(p=>p.kind!=='monitor').map(p=>({kind:nameOf(p.kind),pid:p.pid,since:p.at})),
   tests:{regression:d.reg?{ok:!!d.reg.ok,passed:d.reg.passed??d.reg.tests,total:d.reg.tests,at:d.reg.at}:null,
    liveDemo:d.report?{done:d.report.done,summary:d.report.summary,id:d.report.id}:null},
+  live:liveInfo({procs:d.procs,progress:d.progress,report:d.report,now}),
   owner,blocked,agents:agents(d,now),reviewsPending:d.reviews?.pending??null,
   log:d.events.slice(-12).reverse().map(e=>({at:e.at,level:e.level,msg:clean(e.msg,200)})),edits:(d.edits||[]).map(e=>({f:e.f,at:new Date(e.t).toISOString()}))};
 }
@@ -71,11 +85,12 @@ function serve(){
  const html=()=>readFileSync(join(ROOT,'tools','dom-panel.html'));
  return http.createServer((req,res)=>{const u=new URL(req.url,'http://x');
   if(u.pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(html());return}
+  if(u.pathname==='/api/live/frame.jpg'){try{const b=readFileSync(join(LIVE,'frame.jpg'));res.writeHead(200,{'content-type':'image/jpeg','cache-control':'no-store'});res.end(b)}catch{res.writeHead(404);res.end()}return}
   if(u.pathname==='/api/state'){let body;try{body=JSON.stringify(state())}catch(e){body=JSON.stringify({error:clean(e.message,120)})}res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(body);return}
   res.writeHead(404);res.end()});
 }
 function openWindow(){const prof=join(C,'dom-panel-edge');mkdirSync(prof,{recursive:true});
- spawn(EDGE,[`--app=http://127.0.0.1:${PORT}/`,`--user-data-dir=${prof}`,'--window-size=1280,900','--no-first-run','--disable-features=Translate'],{detached:true,stdio:'ignore',windowsHide:false}).unref()}
+ spawn(EDGE,[`--app=http://127.0.0.1:${PORT}/`,`--user-data-dir=${prof}`,'--window-size=1600,960','--no-first-run','--disable-features=Translate'],{detached:true,stdio:'ignore',windowsHide:false}).unref()}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  if(process.argv.includes('--state')){scanProcs();scanGit();scanEdits();scanVm();await new Promise(r=>setTimeout(r,2500));console.log(JSON.stringify(state(),null,1));process.exit(0)}
  const alive=await fetch(`http://127.0.0.1:${PORT}/api/state`).then(r=>r.ok,()=>false);

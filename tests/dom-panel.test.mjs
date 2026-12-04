@@ -1,4 +1,4 @@
-// DOM MONITOR 3.0 (graphical panel): main status from evidence only, nothing simulated, local-only page and server.
+// DOM MONITOR 3.1 (graphical panel + NEXUS LIVE): main status from evidence only, nothing simulated, local-only page and server.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {mainStatus,state,nameOf} from '../tools/dom-panel.mjs';
@@ -27,8 +27,24 @@ assert.equal(nameOf('live-demo'),'Live Demo');assert.equal(nameOf('desconhecido'
  for(const o of x.owner)assert.ok(o.ask&&o.id)}
 // 3. page: no external resources (works offline, sends nothing out); Portuguese; logs collapsed by default
 {const h=readFileSync('tools/dom-panel.html','utf8');assert.ok(!/(src|href)=["']https?:/i.test(h)&&!/@import|fonts\.googleapis/i.test(h),'no external resources');
- assert.match(h,/lang="pt-BR"/);assert.match(h,/<details \$\{openLog\?'open':''\}/,'technical details collapsed unless opened');
- for(const w of ['PRODUZINDO','Precisa de você','PROGRESSO DO BETA','AGENTES','Folga para tarefas pesadas'])assert.ok(h.includes(w)||readFileSync('tools/dom-panel.mjs','utf8').includes(w),w)}
+ assert.match(h,/lang="pt-BR"/);assert.match(h,/<aside id="drawer">/,'technical details in a closed drawer');assert.match(h,/#drawer\{[^}]*translateX\(100%\)/,'drawer hidden by default');
+ assert.match(h,/html,body\{[^}]*overflow:hidden/,'dashboard fits the window, no scrolling');assert.match(h,/main\{height:100vh/);
+ assert.match(h,/id="full"/);assert.match(h,/Escape/,'full screen returns with Esc');
+ assert.ok(!/requestAnimationFrame|Math\.random/.test(h),'no generated animation or random activity');
+ for(const w of ['PRODUZINDO','Precisa de você','PROGRESSO DO BETA','NEXUS LIVE','Folga','Ampliar'])assert.ok(h.includes(w)||readFileSync('tools/dom-panel.mjs','utf8').includes(w),w)}
+// 5. NEXUS LIVE: "ao vivo" only with a Live Demo process AND a fresh real frame; otherwise the real state, labelled
+{const {mkdtempSync,writeFileSync,utimesSync}=await import('node:fs');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const {liveInfo}=await import('../tools/dom-panel.mjs');const dir=mkdtempSync(join(tmpdir(),'live-'));const t=Date.now();
+ assert.equal(liveInfo({procs:[],progress:[],report:null,now:t,dir}).mode,'espera','no frame, no process: waiting');
+ assert.equal(liveInfo({procs:[{kind:'regressao'}],progress:[{name:'regressao',detail:'engine.test.mjs',done:3,total:67}],report:null,now:t,dir}).feature,'engine.test.mjs');
+ assert.equal(liveInfo({procs:[{kind:'live-demo'}],progress:[],report:null,now:t,dir}).mode,'iniciando','process without frame is not "ao vivo"');
+ writeFileSync(join(dir,'frame.jpg'),'x');writeFileSync(join(dir,'state.json'),JSON.stringify({feature:'Draft',done:5,ok:5,fail:0}));
+ const l=liveInfo({procs:[{kind:'live-demo'}],progress:[],report:null,now:Date.now(),dir});assert.equal(l.mode,'ao-vivo');assert.equal(l.feature,'Draft');assert.equal(l.progress.ok,5);
+ utimesSync(join(dir,'frame.jpg'),new Date(t-60e3),new Date(t-60e3));
+ assert.equal(liveInfo({procs:[{kind:'live-demo'}],progress:[],report:null,now:Date.now(),dir}).mode,'iniciando','stale frame is never shown as live');
+ const u=liveInfo({procs:[],progress:[],report:{id:'2026-12-04',summary:'46/46'},now:Date.now(),dir});assert.equal(u.mode,'ultima');assert.equal(u.label,'ÚLTIMA EXECUÇÃO');assert.match(u.note,/não é ao vivo/)}
+// 6. the Live Demo captures the page it already drives (no second browser), can be turned off
+{const r=readFileSync('live-demo/run.mjs','utf8');const i=r.indexOf('NEXUS LIVE (DOM MONITOR'),blk=r.slice(i,i+2000);assert.ok(i>0);assert.match(blk,/page\.screenshot\(\{type:'jpeg'/);assert.ok(!/launch\(|newContext|newPage/.test(blk),'reuses the existing page');assert.match(blk,/NEXUS_NO_LIVE/);assert.match(blk,/\.unref\(\)/)}
 // 4. server binds to 127.0.0.1 only
 {const src=readFileSync('tools/dom-panel.mjs','utf8');assert.match(src,/listen\(PORT,'127\.0\.0\.1'/);assert.ok(!/0\.0\.0\.0/.test(src))}
 console.log('dom-panel ok');

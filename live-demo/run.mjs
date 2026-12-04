@@ -118,6 +118,16 @@ async function openSession(){
  page.on('dialog',d=>d.accept().catch(()=>{}));
  const t=Date.now();await page.goto(URL_,{waitUntil:'load'});report.perf.firstLoadMs=Date.now()-t;
  await page.bringToFront();
+ // NEXUS LIVE (DOM MONITOR 3.1): a small JPEG of the page these tests are ALREADY driving, every 2 s, plus the feature
+ // under test. No second browser or instance; a frame is skipped while the previous one is still being written.
+ // Off with NEXUS_NO_LIVE=1. Files in .cache/live (git-ignored), replaced atomically.
+ if(!process.env.NEXUS_NO_LIVE){const {rename}=await import('node:fs/promises');const LIVE=join(root,'.cache','live');await mkdir(LIVE,{recursive:true}).catch(()=>{});let busy=false;
+  const shot=async()=>{if(busy||!page||page.isClosed())return;busy=true;try{
+   const buf=await page.screenshot({type:'jpeg',quality:45,scale:'css',timeout:3000});await writeFile(join(LIVE,'frame.jpg.tmp'),buf);await rename(join(LIVE,'frame.jpg.tmp'),join(LIVE,'frame.jpg'));
+   let prog={};try{prog={done:LDP.n,ok:LDP.ok,fail:LDP.fail}}catch{}
+   await writeFile(join(LIVE,'state.json.tmp'),JSON.stringify({at:new Date().toISOString(),pid:process.pid,feature:stepName,...prog,ci:CI}));await rename(join(LIVE,'state.json.tmp'),join(LIVE,'state.json'))}
+   catch{}finally{busy=false}};
+  setInterval(shot,2000).unref();shot()}
  await page.waitForSelector('#nav button[data-id]');
 }
 function logError(kind,text){report.errors.push({at:new Date().toISOString(),step:stepName,kind,text});if(curFeature)curFeature.errors.push(text)}

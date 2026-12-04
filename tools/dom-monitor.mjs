@@ -62,7 +62,7 @@ let procs=[],procAt=0,cpuPrev=os.cpus();
 export function scanProcs(){
  const ps="Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { $_.ProcessId.ToString() + '|' + $_.CreationDate.ToString('o') + '|' + $_.CommandLine }";
  execFile('powershell',['-NoProfile','-NonInteractive','-Command',ps],{timeout:8000,windowsHide:true},(e,out)=>{if(e)return;
-  procs=String(out).split(/\r?\n/).filter(Boolean).map(l=>{const [pid,at,...cmd]=l.split('|');const c=cmd.join('|');return {pid:+pid,at,kind:kindOf(c)||'outro',cmd:clean(c.replace(/"/g,'').replace(/^\S*node(\.exe)?\s+/i,''),140)}}).filter(p=>p.pid!==process.pid);procAt=Date.now()});
+  procs=String(out).split(/\r?\n/).filter(Boolean).map(l=>{const [pid,at,...cmd]=l.split('|');const c=cmd.join('|');return {pid:+pid,at,kind:kindOf(c)||'outro',cmd:clean(c.replace(/"/g,'').replace(/^(.*?[\\/])?node(\.exe)?\s+/i,'').replace(/[A-Za-z]:[\\/]\S*[\\/]/g,''),140)}}).filter(p=>p.pid!==process.pid);procAt=Date.now()});
 }
 function cpuPct(){const now=os.cpus();let idle=0,tot=0;now.forEach((c,i)=>{const p=cpuPrev[i]?.times||c.times;for(const k in c.times){const d=c.times[k]-p[k];tot+=d;if(k==='idle')idle+=d}});cpuPrev=now;return tot?Math.round(100*(1-idle/tot)):null}
 let git={},gitAt=0;

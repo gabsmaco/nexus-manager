@@ -686,7 +686,7 @@
    "prio": 1,
    "title": "BETA: menu inicial unificado (Carreira / Modo de Cartas / Salas) e lobby em tela única sobre ut-contracts (público, privado por código, convite, Pronto, cancelar, estados)",
    "accept": "fluxo navegável; passo na Live Demo; nome do modo configurável (neutro até decisão do titular)",
-   "note": "7397457042, 7396740069"
+   "note": "7397457042, 7396740069 | lobby e 7 estados da sala feitos (ui-rooms.js, rooms-ui.test, Live Demo); falta o menu unificado de 3 modos com navegação sem corte em 1280x720 (Gemini 7397934619, Muse 7398544931)"
   },
   {
    "deps": [
@@ -744,6 +744,18 @@
    "title": "STORE-V2: IndexedDB primário transacional (CAS por revisão), namespace novo, localStorage só para preferências e aviso entre abas",
    "accept": "duas páginas concorrentes, fechamento durante gravação, cota, falha de cópia, recuperação; sem apagar dados de terceiros",
    "note": "gatilho: nova falha de save sem causa corrigida, perda reproduzida ou carreira offline como save oficial (7397858247, 7397892141)"
+  },
+  {
+   "id": "arena-replay-amistoso",
+   "prio": 2,
+   "state": "pendente",
+   "deps": [
+    "beta-menu-lobby"
+   ],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "title": "DOM Arena aceita relatório externo: replay do amistoso de sala sem gravar no histórico da carreira",
+   "accept": "botão Ver replay na sala concluída; replay idêntico ao resultado; save da carreira intacto"
   }
  ]
 }

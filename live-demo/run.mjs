@@ -383,6 +383,32 @@ async function ultimateTeam(){
   await click('[data-a="utab"][data-id="lobby"]');
   return ok&&await page.locator('.ut-hero').count()===1;
  });
+ await feature('Salas: lobby, sala privada, convite, Pronto travado e amistoso (teste local)',async()=>{
+  // explicit LOCAL TEST transport (both sides in this browser); the screen must say it is not multiplayer
+  await page.evaluate(()=>{window.NEXUS_SALAS_LOCAL=true});
+  await nav('rooms');
+  if(!await page.locator('.rm-banner').filter({hasText:'não é multiplayer'}).count())return false;
+  await page.check('input[name="rmvis"][value="private"]');await click('[data-a="rmcreate"]');
+  const code=await page.evaluate(()=>DomRooms.room()?.code);if(!/^[A-Z0-9]{6}$/.test(code||''))return false;
+  await click('[data-a="rmguestjoin"]');
+  if(await page.evaluate(()=>DomRooms.room()?.state)!=='full')return false;
+  const squadErr=await page.locator('.rm-err').count();
+  if(squadErr){
+   // incomplete squad: Pronto stays blocked; the labelled local test lineup is used instead
+   if(await page.locator('[data-a="rmconfirm"]').count())return false;
+   console.log('  squad incompleto: Pronto bloqueado; elenco de teste rotulado');await click('[data-a="rmtestsquad"]');
+  }else{
+   await click('[data-a="rmconfirm"]');
+   if(!await page.locator('.rm-warn').filter({hasText:'não pode ser alterado'}).count())return false;
+   await click('[data-a="rmready"]');
+  }await click('[data-a="rmguestready"]');
+  if(await page.evaluate(()=>DomRooms.room()?.state)!=='ready')return false;
+  const before=await page.evaluate(()=>JSON.stringify({m:s.money,c:s.coins,h:(s.history||[]).length}));
+  await click('[data-a="rmplay"]');
+  const r=await page.evaluate(()=>({st:DomRooms.room()?.state,res:DomRooms.room()?.result,txt:document.querySelector('.rm-result')?.textContent,after:JSON.stringify({m:s.money,c:s.coins,h:(s.history||[]).length})}));
+  await click('[data-a="rmback"]');
+  return r.st==='done'&&!!r.txt&&r.res.kills.length===2&&r.after===before;
+ });
 }
 async function careerHome(){
  await feature('Central: próxima partida, titulares, agenda, classificação e perfil',async()=>{

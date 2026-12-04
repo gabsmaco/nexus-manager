@@ -694,12 +694,12 @@
    ],
    "risk": "alto",
    "rollback": "reverter o commit",
-   "state": "pendente",
+   "state": "em andamento",
    "id": "beta-servidor-poc",
    "prio": 1,
    "title": "BETA: prova de conceito do servidor autoritativo no provedor escolhido pelo titular (contas, salas, partida única, replay)",
    "accept": "dois clientes independentes; terceiro sem acesso; resultado forjado rejeitado; idempotência; capacidade medida",
-   "note": "bloqueado até decisão do titular: provedor/conta/identidade"
+   "note": "bloqueado até decisão do titular: provedor/conta/identidade | PoC localhost (node:sqlite, sem instalação) + laboratório Linux no CI (7399997911); provedor/identidade oficiais seguem com o titular"
   },
   {
    "deps": [],
@@ -802,6 +802,19 @@
    "title": "Pacote de capturas PI-neutro com HUD limpo: Live Demo --capture oculta o painel da demo; build --pi-neutro; manifesto com commit e tela visível",
    "accept": "nenhum painel NEXUS LIVE DEMO nas imagens; zero retratos/escudos; manifesto válido",
    "note": "pedido Muse 7399413594 / ChatGPT 7399085826"
+  },
+  {
+   "id": "lab-vm-homolog",
+   "prio": 2,
+   "state": "pendente",
+   "deps": [
+    "beta-servidor-poc"
+   ],
+   "risk": "médio",
+   "rollback": "VBoxManage unregistervm --delete da VM DOM-HOMOLOG (só ela)",
+   "title": "VM DOM-HOMOLOG (VirtualBox 7.2 existente): Ubuntu Server 24.04 LTS, 2 vCPU, 2 GB, NAT + encaminhamento só em 127.0.0.1; provisionamento idempotente com ISO oficial e hash",
+   "accept": "mem-guard >= 1 GB durante a execução; VM desligada quando ociosa; nenhuma porta pública; nada instalado no Windows",
+   "note": "inventário 2026-12-04: VBox 7.2.22, nenhuma VM, Hyper-V ativo, 4,6 GB livres"
   }
  ]
 }

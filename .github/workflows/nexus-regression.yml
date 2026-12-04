@@ -95,3 +95,15 @@ jobs:
           name: live-demo-report
           path: live-demo/reports/
           retention-days: 7
+  rooms-lab:
+    # Linux lab for the authoritative rooms server (PoC, CHATGPT-REVIEW 7399997911): real HTTP on 127.0.0.1 and SQLite on
+    # disk inside the runner; nothing is exposed or deployed. Node pinned for the built-in node:sqlite.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --version && uname -a
+      - run: node tests/rooms-server.test.mjs

@@ -96,6 +96,7 @@ details{margin-top:2px}details summary{cursor:pointer;color:var(--mute);font-siz
 .agent .more .steps{margin:2px 0 0;padding-left:2px;list-style:none}.agent .more .steps li{margin:2px 0}.e-feito{color:var(--green)}.e-atual{color:var(--teal);font-weight:700}.e-pendente{color:var(--mute)}.e-bloqueado{color:var(--red)}
 .agent .more dt{color:var(--mute);font-size:.82em;margin-top:6px}.agent .more dd{margin:1px 0 0}
 #conn{max-width:46vw;position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:8;display:flex;gap:8px;align-items:center;font-size:.8em;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 12px}
+#conn .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #conn.bad{color:var(--yellow);border-color:var(--yellow)}#conn.paused{color:var(--teal);border-color:var(--teal)}#conn .btn{padding:1px 10px;font-size:.95em}
 .lv-ok{color:var(--green)}.lv-warn{color:var(--yellow)}.lv-erro{color:var(--red)}
 </style></head>
@@ -103,7 +104,7 @@ details{margin-top:2px}details summary{cursor:pointer;color:var(--mute);font-siz
 <main id="app"><div class="card">Carregando dados locais…</div></main>
 <div id="full"><header><div><span class="lname">NEXUS LIVE<small id="fsub"></small></span></div><button class="btn" id="fclose">Voltar ao painel (Esc)</button></header><div class="fimg" id="fimg"></div></div>
 <aside id="drawer"></aside>
-<div id="conn" role="status" aria-live="polite"><span id="conntext">conectando…</span><button class="btn" id="pause" aria-pressed="false">Pausar atualização visual</button></div>
+<div id="conn"><span id="conntext">conectando…</span><span id="connalert" class="sr" role="status" aria-live="polite"></span><button class="btn" id="pause" aria-pressed="false">Pausar atualização visual</button></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ago=t=>{if(!t)return 'sem sinal registrado';const s=Math.max(0,(Date.now()-(typeof t==='number'?t:Date.parse(t)))/1000);return s<60?`há ${Math.round(s)} s`:s<3600?`há ${Math.round(s/60)} min`:s<86400?`há ${(s/3600).toFixed(1)} h`:`há ${Math.round(s/86400)} dias`};
@@ -120,9 +121,10 @@ function morph(a,b){
  for(const at of [...a.attributes])if(!b.hasAttribute(at.name)&&!(at.name==='open'&&a.nodeName==='DETAILS'))a.removeAttribute(at.name);
  for(const at of [...b.attributes])if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
  if(!a.hasAttribute('data-keep'))morphChildren(a,b)}
-function morphChildren(a,b){const bc=[...b.childNodes];
+function morphChildren(a,b){const bc=[...b.childNodes],keep=new Set([...b.children].map(c=>c.getAttribute('data-k')).filter(Boolean)),used=new Set();
+ for(const c of [...a.children]){const k=c.getAttribute('data-k');if(k&&!keep.has(k))c.remove()}// GEMINI-REVIEW 7684b5e6: stale keyed nodes go first
  for(let i=0;i<bc.length;i++){const nb=bc[i],k=nb.nodeType===1?nb.getAttribute('data-k'):null,cur=a.childNodes[i]||null;
-  if(k){const found=[...a.children].find(c=>c.getAttribute('data-k')===k);if(found){if(found!==cur)a.insertBefore(found,cur);morph(found,nb)}else a.insertBefore(nb,cur);continue}
+  if(k){const found=[...a.children].find(c=>c.getAttribute('data-k')===k&&!used.has(c));if(found)used.add(found);if(found){if(found!==cur)a.insertBefore(found,cur);morph(found,nb)}else{a.insertBefore(nb,cur);used.add(nb)}continue}
   if(!cur)a.appendChild(nb);else if(cur.nodeType===1&&cur.hasAttribute('data-k'))a.insertBefore(nb,cur);else morph(cur,nb)}
  while(a.childNodes.length>bc.length)a.lastChild.remove()}
 function paint(el,html){const t=document.createElement(el.tagName);t.innerHTML=html;morphChildren(el,t)}
@@ -169,7 +171,7 @@ function render(x){
   <div class="st">${hb.files!=null?`Drive: ${hb.files} arquivos · ${hb.mb} MB · ${hb.zips} ZIPs`:hb.drive?'Drive montado; pasta do Hub não encontrada':'Google Drive não montado'}</div>
   <div class="sig">${hb.manifest?'manifesto presente · ':''}envio à nuvem: feito pelo app do Drive (não verificável daqui)</div><div class="ago">Notion: ${esc(hb.notion||'—')}</div></div>`;
  const jobs=x.jobs||[],procs=(x.processes||[]).filter(p=>!p.job);
- const jobRow=j=>`<div class="job" data-k="job:${esc(j.id||j.what)}"><div class="l1"><span class="w">${esc(j.what)}</span><span class="chip ${j.alive===false?'s-bloqueado':stChip(j.state)}">${j.alive===false?'SEM PROCESSO':stName(j.state)}</span></div>
+ const jobRow=j=>`<div class="job" data-k="job:${esc(j.id||(j.what+"@"+(j.startedAt||"")))}"><div class="l1"><span class="w">${esc(j.what)}</span><span class="chip ${j.alive===false?'s-bloqueado':stChip(j.state)}">${j.alive===false?'SEM PROCESSO':stName(j.state)}</span></div>
   <div class="l2">${esc(j.owner)} · há ${dur(j.startedAt)}${j.waits?` · <b class="warnc">aguardando:</b> ${esc(j.waits)}`:''}${j.next?` · depois: ${esc(j.next)}`:''}${j.alive===false?' · o processo declarado não está mais rodando (registro antigo)':''}</div>
   ${j.pct!=null?`<div class="mini"><i style="width:${j.pct}%"></i></div><div class="l2">${j.pct}% · ${esc(j.progressText)}</div>`:j.progressText?`<div class="l2">${esc(j.progressText)}</div>`:''}</div>`;
  const g=x.git;
@@ -208,7 +210,8 @@ function render(x){
 }
 const closeFull=()=>{if(!full)return;full=false;$('#full').classList.remove('open');if(last)placeVid(last.live)};
 $('#fclose').onclick=closeFull;addEventListener('keydown',e=>{if(e.key==='Escape'){closeFull();drawer=false;$('#drawer').classList.remove('open')}});
-function connLine(){const c=$('#conn'),t=$('#conntext');c.classList.toggle('bad',!!failSince);c.classList.toggle('paused',paused);
+let connState='';function connLine(){const c=$('#conn'),t=$('#conntext'),st=paused?'pausado':failSince?'falha':'ok';
+ if(st!==connState){if(connState||st!=='ok')$('#connalert').textContent=st==='pausado'?'Atualização visual pausada':st==='falha'?'Sem conexão com o servidor local':'Conexão restabelecida';connState=st}c.classList.toggle('bad',!!failSince);c.classList.toggle('paused',paused);
  const okTxt=lastOkAt?`última leitura boa ${hm(lastOkAt)}`:'nenhuma leitura ainda';
  t.textContent=paused?`⏸ atualização visual pausada (o Claude e os testes continuam) · ${okTxt}`:failSince?`⚠ sem conexão desde ${hm(failSince)} (${failMsg}) · tela da ${okTxt}`:`● ao vivo · ${okTxt}`;
  const b=$('#pause');b.textContent=paused?'Retomar':'Pausar atualização visual';b.setAttribute('aria-pressed',String(paused))}
@@ -221,12 +224,12 @@ async function tick(){if(inflight)return;inflight=true;const my=++seq,ctl=new Ab
   if(!last)paint($('#app'),'<div class="card err">Painel sem conexão com o servidor local (node tools/dom-panel.mjs). Nova tentativa em 3 s.</div>')}
  finally{clearTimeout(to);inflight=false;connLine()}}
 // one delegated listener for everything inside the repainted areas (nodes are kept, so per-render listeners would pile up)
-document.addEventListener('click',e=>{const t=e.target.closest('#expand,#screen,#dopen,#dclose,#pause,.agent[data-k]');if(!t)return;
+document.addEventListener('click',e=>{if(e.target.closest('.agent .more'))return;const t=e.target.closest('#expand,#screen,#dopen,#dclose,#pause,.agent[data-k]');if(!t)return;
  if(t.id==='expand'||t.id==='screen')openFull();
  else if(t.id==='dopen'){drawer=true;$('#drawer').classList.add('open')}
  else if(t.id==='dclose'){drawer=false;$('#drawer').classList.remove('open')}
  else if(t.id==='pause'){paused=!paused;if(!paused&&pending){render(pending);pending=null}connLine()}
  else if(t.dataset.k!=='agent:hub'){const k=t.dataset.k.slice(6);openAgents.has(k)?openAgents.delete(k):openAgents.add(k);if(last)render(last)}});
-document.addEventListener('keydown',e=>{const t=e.target.closest?.('.agent[data-k]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.matches?.('.agent[data-k]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
 tick();setInterval(tick,3000);
 </script></body></html>

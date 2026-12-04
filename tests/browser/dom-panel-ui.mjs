@@ -12,13 +12,13 @@ import {state} from '../../tools/dom-panel.mjs';
 const {chromium}=await import(pathToFileURL(process.env.NEXUS_PLAYWRIGHT||resolve('live-demo/node_modules/playwright-core/index.mjs')).href);
 const shots=process.argv[2]||null;if(shots)mkdirSync(shots,{recursive:true});
 
-const base=state();let version='v1',n=0,mode='ok',delay=0,active=0,maxActive=0,served=0;
+const base=state();let jobsSet=null,version='v1',n=0,mode='ok',delay=0,active=0,maxActive=0,served=0;
 function fixture(){const x=structuredClone(base);n++;
  x.task=`tarefa de teste ${n}`;x.now=Date.now();x.panelVersion=version;
  x.aiWork=Array.from({length:6},(_,i)=>({id:'ia-'+i,what:'item de teste '+i}));
  x.recentJobs=Array.from({length:30},(_,i)=>({what:'job concluído '+i,result:'ok',endedAt:new Date(Date.now()-i*6e4).toISOString()}));
  // a job appears above the lists from the 2nd response on: positional matching would destroy the open <details>
- x.jobs=n>1?[{id:'novo',what:'job novo '+n,owner:'claude',state:'testando',startedAt:new Date().toISOString(),alive:true}]:[];
+ x.jobs=jobsSet?jobsSet.map(j=>({owner:'claude',state:'testando',startedAt:'2026-12-04T20:00:00Z',alive:true,...j})):n>1?[{id:'novo',what:'job novo '+n,owner:'claude',state:'testando',startedAt:new Date().toISOString(),alive:true}]:[];
  x.log=Array.from({length:80},(_,i)=>({at:new Date(Date.now()-i*1000).toISOString(),level:'ok',msg:`evento ${n}.${i}`}));
  return x}
 const html=readFileSync('tools/dom-panel.html');
@@ -86,6 +86,20 @@ try{
  await page.focus('[data-k="agent:ChatGPT"]');await page.keyboard.press('Enter');
  assert.equal(await page.getAttribute('[data-k="agent:ChatGPT"]','aria-expanded'),'true','keyboard opens the card');
  await page.keyboard.press('Escape');assert.ok(!(await page.evaluate(()=>document.querySelector('#drawer').classList.contains('open'))),'Esc closes the drawer');
+ // GEMINI-REVIEW 7684b5e6 case: J1,J2,J3 then J1,J3 -> J2 removed, J1/J3 and the open list kept as the same nodes
+ jobsSet=[{id:'J1',what:'J1'},{id:'J2',what:'J2'},{id:'J3',what:'J3'}];await page.waitForSelector('[data-k="job:J2"]',{timeout:8000});
+ await page.evaluate(()=>{window.__j=[...document.querySelectorAll('[data-k="job:J1"],[data-k="job:J3"],[data-k="recent"]')]});
+ jobsSet=[{id:'J1',what:'J1'},{id:'J3',what:'J3'}];await page.waitForFunction(()=>!document.querySelector('[data-k="job:J2"]'),null,{timeout:8000});
+ const jr=await page.evaluate(()=>({same:window.__j.every(n=>n.isConnected),order:[...document.querySelectorAll('.acts .list>[data-k]')].map(n=>n.dataset.k).filter(k=>/^job:|^recent/.test(k)),open:document.querySelector('[data-k="recent"]').open}));
+ assert.ok(jr.same,'kept nodes are the same');assert.deepEqual(jr.order,['job:J1','job:J3','recent'],'order follows the data');assert.ok(jr.open,'list still open');
+ // duplicate key (same job twice, no id): both rows exist
+ jobsSet=[{what:'igual'},{what:'igual'}];await wait(3500);
+ assert.equal(await page.evaluate(()=>document.querySelectorAll('.acts .list>.job[data-k^="job:igual"]').length),2,'duplicate keys never share a node');jobsSet=null;
+ // screen readers: the live region speaks only on transitions, not every 3 s
+ assert.match(await page.textContent('#connalert'),/Conexão restabelecida|^$/,'no announcement per cycle');const a0=await page.textContent('#connalert');await wait(3500);assert.equal(await page.textContent('#connalert'),a0,'same state: nothing new announced');
+ assert.equal(await page.getAttribute('#conn','aria-live'),null,'the ticking line is not a live region');
+ // a click inside the open detail (reading) does not close the card
+ await page.click('[data-k="agent:ChatGPT"] .more dd');assert.equal(await page.getAttribute('[data-k="agent:ChatGPT"]','aria-expanded'),'true','click inside the detail keeps it open');
  // mission detail (objective, stages, next step, owner dependency) inside the expanded card
  const det=await page.textContent('[data-k="agent:ChatGPT"] .more');
  for(const w of ['Missão','Objetivo','Por que importa','Próximo passo','Depende de você?'])assert.ok(det.includes(w),'mission detail: '+w);

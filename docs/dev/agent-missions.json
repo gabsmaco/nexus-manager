@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "note": "Fonte única das missões das quatro IAs (DOM TEAM SYNC 7423124948, DOM MONITOR 3.4 7423215550). Mantida pelo Claude (integrador); estados só com evidência. 'etapas' é o único progresso mensurável; sem etapas = sem estimativa. Último sinal observado não prova trabalho atual.",
- "updatedAt": "2026-12-04T22:38:00.153Z",
+ "updatedAt": "2026-12-04T23:19:28.334Z",
  "agents": {
   "Claude": {
    "missao": "ciclo-115",
    "revisao": "ordem do titular 2026-12-04 + 7423215550, 7423257529, 7423149408",
-   "agora": "publicando as missões detalhadas e a correção da Live Demo; depois a revisão do Gemini",
+   "agora": "validando as correções vindas da revisão do Gemini",
    "objetivo": "Integrar, testar e publicar as entregas do BETA com evidência real.",
    "porque": "É o único que altera código: sem integração validada nada chega ao jogo.",
    "etapas": [
@@ -28,7 +28,7 @@
     },
     {
      "nome": "Missões 3.4 validadas no navegador e publicadas",
-     "estado": "atual"
+     "estado": "feito"
     },
     {
      "nome": "Auditoria das 34 skills e PROMPT MESTRE MUSE V2 entregue",
@@ -36,38 +36,42 @@
     },
     {
      "nome": "Revisão do Gemini incorporada",
-     "estado": "pendente"
+     "estado": "feito"
+    },
+    {
+     "nome": "Validação das correções do Gemini (regressão, CI, Live Demo)",
+     "estado": "atual"
     }
    ],
-   "proximo": "validar e publicar; ligar a VM e enviar o diff ao Gemini",
+   "proximo": "publicar; depois MUSE-V2-ACK e próxima tarefa da fila",
    "dependencias": "CI do GitHub; memória ≥ 1 GB; um processo pesado por vez",
    "dependeDoTitular": false
   },
   "Gemini": {
    "missao": "monitor-34-revisao",
    "revisao": "7423257529",
-   "agora": "briefing pronto; envio após a validação em curso (um processo pesado por vez)",
+   "agora": "parecer do MONITOR 3.4 entregue e incorporado; aguardando a próxima missão",
    "objetivo": "Revisão independente do código do DOM MONITOR 3.4: até 3 recomendações com teste.",
    "porque": "Segunda opinião técnica antes de fechar a entrega; o Claude valida no código.",
    "etapas": [
     {
-     "nome": "Briefing sanitizado com o diff (sem caminhos, segredos ou dados pessoais)",
+     "nome": "Briefing sanitizado com o diff (escopo público: repositório público)",
      "estado": "feito"
     },
     {
      "nome": "Envio pelo relay da VM (nível gratuito)",
-     "estado": "pendente"
+     "estado": "feito"
     },
     {
-     "nome": "Parecer recebido",
-     "estado": "pendente"
+     "nome": "Parecer recebido (GEMINI-REVIEW 7684b5e6, 3 recomendações)",
+     "estado": "feito"
     },
     {
-     "nome": "Recomendações validadas e aplicadas pelo Claude",
-     "estado": "pendente"
+     "nome": "Validado no código: 4 pontos confirmados e aplicados, 2 rejeitados com motivo, 1 não reproduzido",
+     "estado": "feito"
     }
    ],
-   "proximo": "ligar a VM ao fim da validação e enviar o briefing",
+   "proximo": "próxima missão: rumores-elenco-2027 ou design (ux-dedup-nav), um lote por vez",
    "dependencias": "VM DOM-HOMOLOG ligada; cota gratuita da API",
    "dependeDoTitular": false
   },
@@ -85,7 +89,7 @@
   "Muse": {
    "missao": "muse-v2",
    "revisao": "7423124948, 7423149408, 7423172937",
-   "agora": "prompt V2 pronto (docs/handoff/MUSE-PROMPT-V2.md e Creative Hub); aviso no PR #1 em seguida",
+   "agora": "aguardando o ACK do Muse no PR #1 (MUSE-V2-ACK com teste de recuperação)",
    "objetivo": "Assumir product ops, QA por evidência, textos da interface, roteiros do BETA fechado e continuidade no Notion/Drive.",
    "porque": "Tira do Claude trabalho de texto, organização e QA documental, sem sobrepor Gemini e ChatGPT.",
    "etapas": [
@@ -98,19 +102,19 @@
      "estado": "feito"
     },
     {
-     "nome": "Prompt V2 entregue no Creative Hub e no PR #1",
-     "estado": "atual"
+     "nome": "Prompt V2 entregue no Creative Hub e no PR #1 (comentário 7426253026)",
+     "estado": "feito"
     },
     {
      "nome": "ACK do Muse com teste de recuperação",
-     "estado": "pendente"
+     "estado": "atual"
     },
     {
      "nome": "Primeiras missões delegadas",
      "estado": "pendente"
     }
    ],
-   "proximo": "receber o prompt V2 e responder o ACK no PR #1",
+   "proximo": "responder MUSE-V2-ACK; depois MUSE-OPS-01 (pedidos do titular)",
    "dependencias": "entrega do prompt V2; resposta do Muse no PR #1",
    "dependeDoTitular": false
   }

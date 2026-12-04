@@ -1,6 +1,6 @@
 // DOM MONITOR: read-only console dashboard of the development work (CHATGPT-REVIEW 7407917237 / 7407963996). It is the
 // observation core of the proposed DOM Supervisor: it never starts, stops or retries anything, never calls an LLM or a web
-// API, never reads transcripts or credentials. It reads only small local files (.cache/, docs/dev/queue.json, the media
+// API, never reads transcripts (only the session file's modification time) or credentials. It reads only small local files (.cache/, docs/dev/queue.json, the media
 // provenance, Live Demo reports, Git refs) and, every 9 s, the list of this project's own Node/Edge processes.
 //   node tools/dom-monitor.mjs          (opened by DOM_MONITOR.cmd on the Desktop; closing it changes nothing)
 //   node tools/dom-monitor.mjs --once   (one frame, no colours: for tests and logs)
@@ -28,6 +28,32 @@ export function classify({hb,procs=[],progress=[],now=Date.now()}){
   return {state:'sem evidência recente',color:'yellow',why:`heartbeat "${hb.state}" há ${fmtAge(hbAge)} sem processo ativo (possível travamento ou sessão encerrada; não confirmado)`}}
  return {state:'ocioso',color:'blue',why:hb?`último heartbeat "${hb.state}" há ${fmtAge(hbAge)}`:'sem heartbeat'};
 }
+// PULSE (owner request 2026-12-04: "saber realmente que você está trabalhando"): one big at-a-glance answer, from the
+// freshest real signal. Signals: the Claude session file's MODIFICATION TIME only (every tool call appends to it; the
+// content is never opened), files edited in the project, heartbeat/progress/events, and running project processes.
+export function pulse({now=Date.now(),session=null,edits=[],hb=null,progress=[],events=[],procs=[]}){
+ const sig=[];const add=(t,what)=>{if(Number.isFinite(t))sig.push({t,what})};
+ if(session)add(session,'Claude registrou uma ação na sessão');
+ for(const e of edits)add(e.t,'editou '+e.f);
+ if(hb)add(Date.parse(hb.at),'heartbeat: '+(hb.task||hb.state||''));
+ for(const p of progress)add(Date.parse(p.at),p.name+(p.phase?' · '+p.phase:''));
+ for(const e of events)add(Date.parse(e.at),e.msg||'evento');
+ const last=sig.sort((a,b)=>b.t-a.t)[0]||null,ago=last?Math.max(0,(now-last.t)/1000):null;
+ const run=procs.filter(p=>p.kind!=='monitor');
+ if(run.length){const p=run[0];return {level:'run',color:'green',title:'TRABALHANDO AGORA',line:'rodando '+run.map(x=>x.kind).join(' + ')+' (processo real, pid '+p.pid+')',ago,last}}
+ if(ago!=null&&ago<120)return {level:'live',color:'green',title:'TRABALHANDO AGORA',line:last.what,ago,last};
+ if(ago!=null&&ago<600)return {level:'think',color:'yellow',title:'PENSANDO / ESCREVENDO',line:'último sinal: '+last.what,ago,last};
+ if(ago!=null&&ago<1800)return {level:'quiet',color:'yellow',title:'SEM SINAL HÁ ALGUNS MINUTOS',line:'último sinal: '+last.what+' (pode estar aguardando você ou o CI)',ago,last};
+ return {level:'stopped',color:'red',title:'PARADO',line:last?'último sinal: '+last.what:'nenhum sinal registrado',ago,last};
+}
+// newest Claude session file for this project: modification time only (statSync), never its content
+function sessionMtime(){const d=join(os.homedir(),'.claude','projects','C--Users-alice-nexus-manager');if(!existsSync(d))return null;let t=null;
+ for(const f of readdirSync(d)){if(!f.endsWith('.jsonl'))continue;try{const m=statSync(join(d,f)).mtimeMs;if(t==null||m>t)t=m}catch{}}return t}
+// project files edited recently (top-level and main folders; bounded scan, names only)
+let edits=[],editsAt=0;
+function scanEdits(){const out=[];for(const dir of ['','tools','tests','docs/dev','live-demo','.github/workflows']){const p=join(ROOT,dir);if(!existsSync(p))continue;
+ for(const f of readdirSync(p)){if(!/\.(m?js|css|html|md|json|ya?ml|py)$/.test(f))continue;try{const s=statSync(join(p,f));if(s.isFile())out.push({f:(dir?dir+'/':'')+f,t:s.mtimeMs})}catch{}}}
+ edits=out.sort((a,b)=>b.t-a.t).slice(0,3);editsAt=Date.now()}
 // own processes only, identified by command line; no other program is listed
 export const KINDS=[[/tools[\\/]lp-media(-apply)?\.mjs/,'coleta'],[/tools[\\/]regress\.mjs/,'regressao'],[/tests[\\/][^ ]+\.test\.mjs/,'teste'],[/live-demo[\\/]run\.mjs/,'live-demo'],[/tools[\\/]teaser\.mjs/,'teaser'],[/build\.mjs/,'build'],[/tools[\\/]dom-monitor\.mjs/,'monitor'],[/tools[\\/]lab-vm\.mjs/,'lab-vm']];
 export const kindOf=cmd=>{for(const [re,k] of KINDS)if(re.test(cmd||''))return k;return null};
@@ -55,7 +81,7 @@ export function gather(now=Date.now()){
  const q=read(join(ROOT,'docs','dev','queue.json'),{tasks:[]}).tasks||[];
  const prov=read(join(ROOT,'docs','business','media-provenance.json'),{items:{}}).items||{};
  const pv=Object.values(prov),media={crest:pv.filter(x=>x.kind==='crest'),staff:pv.filter(x=>x.kind==='staff')};
- return {now,hb,goal,reviews,progress,events,reg,q,media,report:latestReport(),research:research(),procs,git,cpu:cpuPct(),free:os.freemem(),total:os.totalmem()};
+ return {now,hb,goal,reviews,progress,events,reg,q,media,report:latestReport(),research:research(),procs,git,cpu:cpuPct(),free:os.freemem(),total:os.totalmem(),session:sessionMtime(),edits};
 }
 const read0=l=>{try{return JSON.parse(l)}catch{return null}};
 const COL={green:32,cyan:36,yellow:33,red:31,blue:34,gray:90,white:97,mag:35};
@@ -63,8 +89,19 @@ export function render(d,color=true){
  const c=(k,s)=>color?`\x1b[${COL[k]}m${s}\x1b[0m`:String(s),b=s=>color?`\x1b[1m${s}\x1b[22m`:s,L=[],now=d.now;
  const st=classify({hb:d.hb,procs:d.procs,progress:d.progress,now});const hm=t=>new Date(t).toLocaleTimeString('pt-BR');
  const bar=(done,total,w=28)=>{if(done==null||!total)return c('gray','progresso não instrumentado');const p=Math.min(1,done/total);return '['+'█'.repeat(Math.round(p*w))+'░'.repeat(w-Math.round(p*w))+'] '+Math.round(p*100)+'% ('+done+'/'+total+')'};
- L.push(b(c('white',' DOM MONITOR '))+c('gray',' · somente leitura · atualiza a cada 3 s · '+new Date(now).toLocaleString('pt-BR')));
- L.push(' Status: '+b(c(st.color,st.state.toUpperCase()))+c('gray','  ('+st.why+')'));
+ // big banner first: the one thing to look at
+ const pu=pulse({now,session:d.session,edits:d.edits||[],hb:d.hb,progress:d.progress,events:d.events,procs:d.procs});
+ const BG={green:42,yellow:43,red:41},spin='◐◓◑◒'[Math.floor(now/3000)%4],W=78;
+ const band=s=>color?`\x1b[${BG[pu.color]};30;1m${(' '+s).padEnd(W).slice(0,W)}\x1b[0m`:'| '+s;
+ L.push(band(''));
+ L.push(band(`${pu.level==='stopped'?'○':'●'}  CLAUDE: ${pu.title}`));
+ L.push(band(`   ${clean(pu.line,W-6)}`));
+ L.push(band(`   último sinal há ${fmtAge(pu.ago)}${d.hb?.next?.length?'   ·   depois: '+clean(d.hb.next[0],34):''}`));
+ L.push(band(''));
+ if(d.edits?.length)L.push(c('gray',' arquivos mexidos agora: ')+d.edits.map(e=>c('white',e.f)+c('gray',' ('+fmtAge((now-e.t)/1000)+')')).join(c('gray',' · ')));
+ L.push('');
+ L.push(b(c('white',' DOM MONITOR '))+c('gray',` ${spin} monitor vivo · atualiza a cada 3 s · `+new Date(now).toLocaleString('pt-BR')));
+ if(st.state==='bloqueado')L.push(' '+b(c('red','BLOQUEIO: '))+c('red',st.why));
  const hbAge=d.hb?age(d.hb.at,now):null;
  L.push(' Tarefa: '+(d.hb?clean(d.hb.task,110):c('gray','sem heartbeat'))+c('gray',d.hb?`  [${d.hb.state}] · última atividade há ${fmtAge(hbAge)}`:''));
  L.push(' /goal:  '+(d.goal?(d.goal.state==='ativo'?c('green','ATIVO'):c('gray','ENCERRADO'))+c('gray',' (declarado pelo Claude há '+fmtAge(age(d.goal.at,now))+') ')+clean(d.goal.text,90):c('gray','não registrado no monitor')));
@@ -103,13 +140,13 @@ export function render(d,color=true){
  return L.join('\n');
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
- if(process.argv.includes('--once')){scanProcs();scanGit();await new Promise(r=>setTimeout(r,2500));cpuPct();console.log(render(gather(),false));process.exit(0)}
+ if(process.argv.includes('--once')){scanProcs();scanGit();scanEdits();await new Promise(r=>setTimeout(r,2500));cpuPct();console.log(render(gather(),false));process.exit(0)}
  // single instance: a second window says so and exits (never two monitors)
  const LOCK=join(C,'dom-monitor.lock');mkdirSync(C,{recursive:true});
  const other=read(LOCK);if(other?.pid&&other.pid!==process.pid){let alive=false;try{process.kill(other.pid,0);alive=true}catch{}if(alive){console.log('O DOM MONITOR já está aberto em outra janela (pid '+other.pid+'). Feche-a ou use aquela.');process.exit(0)}}
  writeFileSync(LOCK,JSON.stringify({pid:process.pid,at:new Date().toISOString()}));const bye=()=>{try{if(read(LOCK)?.pid===process.pid)unlinkSync(LOCK)}catch{}process.exit(0)};process.on('SIGINT',bye);process.on('SIGTERM',bye);process.on('SIGHUP',bye);
  process.stdout.write('\x1b[?25l');let n=0;
- const tick=()=>{if(n%3===0)scanProcs();if(n%5===0)scanGit();n++;let out;try{out=render(gather())}catch(e){out='DOM MONITOR: erro ao ler os dados locais ('+clean(e.message,80)+'); nova tentativa em 3 s.'}
+ const tick=()=>{if(n%3===0)scanProcs();if(n%5===0)scanGit();scanEdits();n++;let out;try{out=render(gather())}catch(e){out='DOM MONITOR: erro ao ler os dados locais ('+clean(e.message,80)+'); nova tentativa em 3 s.'}
   process.stdout.write('\x1b[H\x1b[2J'+out+'\n')};
  tick();setInterval(tick,3000);
 }

@@ -1,7 +1,7 @@
 // DOM MONITOR (CHATGPT-REVIEW 7407917237 / 7407963996): status only from evidence, silence is never called a hang,
 // credentials and personal data never shown, only this project's processes recognised, a frame renders without data.
 import assert from 'node:assert/strict';
-import {classify,kindOf,fmtAge,render} from '../tools/dom-monitor.mjs';
+import {classify,kindOf,fmtAge,render,pulse} from '../tools/dom-monitor.mjs';
 import {clean} from '../tools/dev-status.mjs';
 const now=Date.parse('2026-12-04T12:00:00Z'),ago=s=>new Date(now-s*1000).toISOString();
 // no telemetry at all
@@ -28,5 +28,15 @@ const ok=clean(dirty);for(const bad of ['ghp_abc','abc.def','xyz','1234 ','a.b@c
 assert.equal(fmtAge(null),'desconhecido');assert.equal(fmtAge(90),'2 min');
 // a frame renders with empty data and states unknowns plainly
 const frame=render({now,hb:null,goal:null,reviews:null,progress:[],events:[],reg:null,q:[],media:{crest:[],staff:[]},report:null,research:null,procs:[],git:{},cpu:null,free:2**31,total:2**34},false);
-assert.match(frame,/SEM TELEMETRIA/);assert.match(frame,/não instrumentado|nenhuma etapa/);assert.ok(!/\x1b\[/.test(frame),'sem cores no modo texto');
+assert.match(frame,/CLAUDE: PARADO/);assert.match(frame,/nenhum sinal registrado/);assert.match(frame,/não instrumentado|nenhuma etapa/);assert.ok(!/\x1b\[/.test(frame),'sem cores no modo texto');
+// pulse: the big banner answers from the freshest real signal only
+{const now=Date.parse('2026-12-04T12:00:00Z'),ago=s=>now-s*1000;
+ assert.equal(pulse({now,procs:[{kind:'live-demo',pid:7}]}).level,'run','a running project process is proof of work');
+ assert.equal(pulse({now,procs:[{kind:'monitor',pid:1}]}).level,'stopped','the monitor itself is not work');
+ const live=pulse({now,session:ago(20)});assert.equal(live.level,'live');assert.match(live.line,/sessão/);assert.equal(Math.round(live.ago),20);
+ assert.equal(pulse({now,session:ago(300)}).level,'think');assert.equal(pulse({now,session:ago(1200)}).level,'quiet');assert.equal(pulse({now,session:ago(4000)}).level,'stopped');
+ const e=pulse({now,session:ago(900),edits:[{f:'engine.js',t:ago(30)}]});assert.equal(e.level,'live');assert.match(e.line,/editou engine.js/,'freshest signal wins');
+ assert.equal(pulse({now}).level,'stopped');assert.match(pulse({now}).line,/nenhum sinal/);
+ const txt=render({now,hb:null,goal:null,reviews:null,progress:[],events:[],reg:null,q:[],media:{crest:[],staff:[]},report:null,research:null,procs:[],git:{},cpu:1,free:4*2**30,total:12*2**30,session:ago(10),edits:[{f:'x.js',t:ago(5)}]},false);
+ assert.match(txt.split('\n')[1],/CLAUDE: TRABALHANDO AGORA/,'banner at the top');assert.match(txt,/arquivos mexidos agora: x\.js/)}
 console.log('dom-monitor ok');

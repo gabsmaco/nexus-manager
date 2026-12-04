@@ -8,13 +8,15 @@
 // Private evaluation build: when the build has real portraits the video carries an "avaliação privada" mark.
 import http from 'node:http';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
-import {join,normalize,extname,resolve,dirname} from 'node:path';
+import {join,normalize,extname,resolve,dirname,basename} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {homedir} from 'node:os';
+import {progress,event} from './dev-status.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),dist=join(root,'dist');
 const arg=(k,d)=>{const i=process.argv.indexOf(k);return i>0?process.argv[i+1]:d};
-const outBase=resolve(arg('--out',join(homedir(),'Desktop','DOM_TEASER_BETA'))),team=arg('--team','Fluxo W7M'),matchTeam=arg('--match-team','T1'),framesDir=arg('--frames',null);
+const style=arg('--style','classic'),voiceDir=arg('--voice',null);// --style cine: narrated cinematic cut (tools/teaser-cine.js), needs --voice from tools/teaser-voice.ps1
+const outBase=resolve(arg('--out',join(homedir(),'Desktop',style==='show'?'DOM_TEASER_BETA_V3':style==='cine'?'DOM_TEASER_BETA_V2':'DOM_TEASER_BETA'))),team=arg('--team','Fluxo W7M'),matchTeam=arg('--match-team','T1'),framesDir=arg('--frames',null);
 const W=1920,H=1080;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json'};
 const srv=http.createServer(async(q,r)=>{try{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/')p='/index.html';
@@ -26,6 +28,7 @@ const browser=await chromium.launch({executablePath:process.env.NEXUS_BROWSER,he
 const sleep=ms=>new Promise(o=>setTimeout(o,ms));
 const manifest={generated:new Date().toISOString(),team,matchTeam,size:`${W}x${H}`,scenes:[],limits:[]};
 try{
+ progress('teaser',{phase:'capturando telas',done:0,total:3,detail:style});
  // ---------- 1. capture real frames ----------
  let ctx=await browser.newContext({viewport:{width:W,height:H}}),page=await ctx.newPage();
  const fresh=async t=>{await ctx.close();ctx=await browser.newContext({viewport:{width:W,height:H}});page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));await page.goto(`${base}/?start=${encodeURIComponent(t)}`);await page.waitForFunction(()=>typeof s!=='undefined'&&s.team,null,{timeout:30000})};
@@ -36,23 +39,26 @@ try{
  const shot=async()=>(await page.screenshot({type:'jpeg',quality:84})).toString('base64');
  const nav=async v=>{await page.locator(`#nav button[data-id="${v}"]`).click();await sleep(900);await page.evaluate(()=>window.scrollTo(0,0))};
  const forbidden=async()=>page.evaluate(()=>{const t=document.body.innerText;return [/Reserva IA/,/VAGA/].filter(w=>w.test(t)).map(String)});
+ // where each module's differentiator is on screen (for the showcase spotlight); union of the first matches, viewport px
+ const B={};const box=async(k,sel,n=1)=>{B[k]=await page.evaluate(([sel,n])=>{const els=[...document.querySelectorAll(sel)].filter(e=>{const r=e.getBoundingClientRect();return r.width>8&&r.height>8&&r.bottom>0&&r.top<innerHeight}).slice(0,n);if(!els.length)return null;
+  const rs=els.map(e=>e.getBoundingClientRect());const x=Math.min(...rs.map(r=>r.left)),y=Math.min(...rs.map(r=>r.top)),X=Math.max(...rs.map(r=>r.right)),Y=Math.max(...rs.map(r=>r.bottom));return {x:Math.max(0,x),y:Math.max(0,y),w:Math.min(innerWidth,X)-Math.max(0,x),h:Math.min(innerHeight,Y)-Math.max(0,y)}},[sel,n])};
  const F={};const check=async k=>{const bad=await forbidden();if(bad.length)manifest.limits.push(`cena ${k}: texto a evitar visível (${bad.join(', ')})`)};
- await nav('home');await check('central');F.home=await shot();
+ await nav('home');await check('central');await box('home','.v4-stage');F.home=await shot();
  await nav('complex');await sleep(600);await check('complexo');F.complex=await shot();
- await nav('market');await check('mercado');F.market=await shot();
- await nav('roster');if(await page.evaluate(()=>E.lineup(s).length)<5)await page.click('[data-a="autoline"]');await sleep(500);await check('elenco');F.roster=await shot();
+ await nav('market');await check('mercado');await box('market','.mk-row',4);F.market=await shot();
+ await nav('roster');if(await page.evaluate(()=>E.lineup(s).length)<5)await page.click('[data-a="autoline"]');await sleep(500);await check('elenco');await box('roster','.er-stage');if(!B.roster)await box('roster','.lineup');F.roster=await shot();
  await fresh(matchTeam);
  const opp=await page.evaluate(()=>{const R=['top','jungle','mid','adc','sup'],o=E.next(s);return {id:o&&o.id,roles:o?new Set(E.D.players.filter(x=>E.clubOf(s,x)===o.id&&R.includes(x.role)).map(x=>x.role)).size:0,mine:E.lineup(s).length}});
  if(opp.roles<5||opp.mine<5)throw new Error('confronto incompleto para filmar: '+JSON.stringify(opp));manifest.matchup=matchTeam+' x '+opp.id;
  await nav('pickban');if(await page.locator('[data-a="pbcancel"]').count())await page.click('[data-a="pbcancel"]');
  await page.click('[data-a="pbstart"][data-id="blue"]');let n=0;
  for(let g=0;g<40;g++){const st=await page.evaluate(()=>{const i=E.phaseInfo(s);return i&&{done:i.done,you:i.yourTurn}});if(!st||st.done)break;if(!st.you){await sleep(250);continue}
-  await page.click('.nx-tile.sug');n++;if(n===7){await sleep(400);F.draft1=await shot()}}
+  await page.click('.nx-tile.sug');n++;if(n===7){await sleep(400);await box('draft1','.nx-tile.sug',3);if(!B.draft1)await box('draft1','.nx-tiles');F.draft1=await shot()}}
  await sleep(500);await check('draft');F.draft2=await shot();
  await page.click('[data-a="pbarena"]');await page.waitForSelector('#domArenaCanvas',{timeout:15000});
  const r=await page.evaluate(()=>{const x=s.history[0];return {opponent:x.opponent,kills:x.kills,enemy:x.enemy,win:x.win}});
  await page.click('[data-a="daspeed"][data-id="8"]').catch(()=>{});
- F.arena=[];const t0=Date.now();
+ await box('arena','.da-map');F.arena=[];const t0=Date.now();
  for(;;){const st=await page.evaluate(()=>window.__domArena&&{t:window.__domArena.t,d:window.__domArena.duration,done:window.__domArena.done});
   F.arena.push(await shot());if(!st||st.done||F.arena.length>=150||Date.now()-t0>180000)break}
  await check('arena');
@@ -60,15 +66,27 @@ try{
  await nav('cards');await page.evaluate(()=>{s.coins=Math.max(s.coins||0,1000);render()});
  if(await page.locator('[data-a="pack"]').count()){await page.click('[data-a="pack"]');await page.waitForSelector('.ut-pack .ut-flip',{timeout:6000}).catch(()=>{});
   for(let i=0;i<5;i++){const c=page.locator('.ut-pack .ut-flip:not(.on):not(.open)').first();if(!await c.count())break;await c.click().catch(()=>{});await sleep(350)}}
- await sleep(900);await check('cartas');F.cards=await shot();
+ await sleep(900);await check('cartas');await box('cards','.ut-pack');if(!B.cards)await box('cards','.ut-hero');F.cards=await shot();
  if(errors.length)manifest.limits.push('erros de página durante a captura: '+errors.slice(0,3).join(' | '));
  r.matchup=manifest.matchup;manifest.match=r;manifest.realMedia=realMedia;manifest.arenaFrames=F.arena.length;
  if(framesDir){await mkdir(framesDir,{recursive:true});for(const [k,v] of Object.entries(F))for(const [i,b] of (Array.isArray(v)?v:[v]).entries())if(!Array.isArray(v)||i%15===0)await writeFile(join(framesDir,`${k}${Array.isArray(v)?'-'+i:''}.jpg`),Buffer.from(b,'base64'))}
  await ctx.close();
 
+ progress('teaser',{phase:'gravando vídeo',done:1,total:3,detail:F.arena.length+' quadros da Arena'});
  // ---------- 2. compose + record ----------
  const rp=await browser.newPage({viewport:{width:W,height:H}});await rp.goto(`${base}/__teaser.html`);
- const res=await rp.evaluate(async({F,W,H,priv,match})=>{
+ let res;
+ if(style==='cine'){
+  if(!voiceDir)throw new Error('--style cine precisa de --voice <pasta> (tools/teaser-voice.ps1)');
+  const vj=JSON.parse((await readFile(join(voiceDir,'voice.json'),'utf8')).replace(/^﻿/,''));
+  const voice={name:vj.voice,lines:[]};for(const l of vj.lines)voice.lines.push({text:l.text,data:(await readFile(join(voiceDir,l.file))).toString('base64')});
+  await rp.addScriptTag({content:await readFile(join(root,'tools','teaser-cine.js'),'utf8')});
+  res=await rp.evaluate(a=>window.__cine(a),{F,W,H,priv:realMedia,match:r,voice});
+  manifest.voice=voice.name+' (voz pt-BR instalada no Windows, sintetizada localmente)';manifest.timeline=res.timeline;
+ }else if(style==='show'){// showcase (owner 2026-12-04): captions only, soft music, one slow module at a time with a spotlight on its differentiator
+  await rp.addScriptTag({content:await readFile(join(root,'tools','teaser-show.js'),'utf8')});
+  res=await rp.evaluate(a=>window.__show(a),{F,B,W,H,priv:realMedia,match:r});manifest.timeline=res.timeline;manifest.boxes=B;
+ }else res=await rp.evaluate(async({F,W,H,priv,match})=>{
   const load=b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/jpeg;base64,'+b});
   const I={};for(const [k,v] of Object.entries(F))I[k]=Array.isArray(v)?await Promise.all(v.map(load)):await load(v);
   const c=document.createElement('canvas');c.width=W;c.height=H;document.body.append(c);const g=c.getContext('2d');
@@ -143,10 +161,11 @@ try{
  const ext=res.mime.startsWith('video/mp4')?'.mp4':'.webm',file=outBase+ext;await writeFile(file,Buffer.concat(parts));
  if(framesDir)for(const [i,b] of res.stills.entries())await writeFile(join(framesDir,`video-still-${i}.jpg`),Buffer.from(b,'base64'));
  manifest.file=file;manifest.mime=res.mime;manifest.bytes=res.size;manifest.duration=Math.round(res.dur*100)/100;
- manifest.scenes=[['0-3','abertura original: escudo DOM desenhado em código, coroa dourada e pulso turquesa'],['3-7','Central e Complexo (capturas reais)'],['7-11','Mercado, Elenco e draft alternado (capturas reais)'],['11-17','partida simulada pelo motor e reproduzida na DOM Arena (frames reais)'],['17-21','Ultimate Team (protótipo)'],['21-24.5','marca DOM, slogan e EM BREVE']].map(([t,d])=>({t,d}));
- manifest.soundtrack='trilha original sintetizada em WebAudio (osciladores e ruído gerados no código, sem amostras de terceiros)';
+if(style==='show'){manifest.style='vitrine legendada sem narração: um módulo por vez, holofote no diferencial de cada tela, trilha suave';manifest.scenes=res.timeline}else if(style==='cine'){manifest.style='cinematográfico narrado em pt-BR; formato inspirado em teaser de referência indicado pelo titular, sem nenhum material dele';manifest.scenes=res.timeline}else manifest.scenes=[['0-3','abertura original: escudo DOM desenhado em código, coroa dourada e pulso turquesa'],['3-7','Central e Complexo (capturas reais)'],['7-11','Mercado, Elenco e draft alternado (capturas reais)'],['11-17','partida simulada pelo motor e reproduzida na DOM Arena (frames reais)'],['17-21','Ultimate Team (protótipo)'],['21-24.5','marca DOM, slogan e EM BREVE']].map(([t,d])=>({t,d}));
+ manifest.soundtrack=(style==='cine'?'trilha cinematográfica ':'')+'trilha original sintetizada em WebAudio (osciladores e ruído gerados no código, sem amostras de terceiros)';
  manifest.licenses=realMedia?'contém retratos do acervo local com direitos pendentes: uso privado do titular, não publicar':'build neutra: sem retratos nem escudos de terceiros';
  manifest.limits.push('moedas do Ultimate Team ajustadas só na sessão de captura para abrir um pacote','fonte do texto: Segoe UI do sistema');
+ progress('teaser',{phase:'concluído',done:3,total:3,detail:basename(file)+' · '+manifest.duration+' s'});event('ok','teaser gravado: '+manifest.duration+' s');
  await writeFile(outBase+'.manifest.json',JSON.stringify(manifest,null,1));
  console.log(JSON.stringify({file,mime:res.mime,bytes:res.size,duration:manifest.duration,arenaFrames:manifest.arenaFrames,limits:manifest.limits}));
 }finally{await browser.close();srv.close()}

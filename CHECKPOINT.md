@@ -2,6 +2,29 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 02:30 UTC (ciclos 98–99, DOM-REDESIGN-01 e Salas)
+- **8edceff:** correções rápidas do Gemini (7397934619), cada uma conferida no navegador antes:
+  - a nav horizontal não cobre mais o topbar ao rolar;
+  - "Selva" no draft;
+  - monograma de 3 letras maiúsculas na Arena;
+  - `--text-dim` AA.
+  - Rejeitado após medir: contraste do rodapé (8,28:1).
+- **2ce9fd5:** tela **Salas** (lobby + 7 estados) sobre ut-contracts v1.
+  - Sem servidor, diz que o servidor não está configurado.
+  - `?salas=local` é um teste local rotulado "não é multiplayer".
+  - Os botões de teste só existem no transporte local.
+  - Teste `rooms-ui.test.mjs` cobre o pedido 7398756199.
+  - **Replay do amistoso na Arena ainda não ligado** (`arena-replay-amistoso`).
+- **STORE-V2 (7398010695):** não reescrever agora, com gatilho objetivo na fila (`store-v2`). O Muse concorda, com ressalva: o gatilho depende do executor de replay de traces.
+- **Pareceres DOM-REDESIGN-01:** Gemini 7397934619, Muse 7398544931.
+  - Os dois apontam a nav cortada em 1280×720. O próximo passo é o menu unificado de 3 modos sem corte (resto de `beta-menu-lobby`).
+  - Réplica cruzada e veredito do ChatGPT pendentes.
+- **Regra (7398768339):** só o Muse deixou de ser dependência bloqueante. ChatGPT e Gemini continuam com consulta obrigatória nas decisões relevantes.
+- **Testes:** regressão 54/54, Live Demo 38/38 (2026-12-04T02-15-04), `rooms-ui` ok.
+- **Achados do Muse a tratar:**
+  - rótulo do manifesto da captura 06;
+  - pacote de capturas versionado contra o pedido 7392905479;
+  - "responsividade feita" contra o corte do menu.
 ### Atualização 2026-12-04 00:45 UTC (ciclos 95–97, BETA-DECISION-01 e BETA-2012)
 - **BETA-DECISION-01 concluído.**
   - **Pareceres reais dos quatro agentes:**

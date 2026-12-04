@@ -2,6 +2,24 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-04 02:30 UTC (HEAD 2ce9fd5)
+- **Regressão:** `for t in tests/*.test.mjs` 54/54 (exit 0).
+- **Live Demo:** `node live-demo/run.mjs --ci` 38/38, 0 erros de página (relatório 2026-12-04T02-15-04).
+  - O passo Salas cria uma sala privada e confirma que "Pronto" fica bloqueado com squad incompleto.
+  - Depois trava com o elenco de teste rotulado e vai até o resultado.
+  - Verifica que o save da carreira não mudou.
+- **Falhas reais nesta rodada, corrigidas antes do commit:**
+  - `token-lint` (px e cores fora dos tokens);
+  - passo inserido fora da função da demo;
+  - item de menu não registrado, porque `nav` não é `window.nav`.
+- **`rooms-ui.test.mjs` (novo):**
+  - sem servidor;
+  - squad inválido bloqueado;
+  - squad válido até resultado imutável (repetir devolve o mesmo resultado);
+  - save intacto;
+  - botões de teste ausentes e inertes num transporte não local.
+- **`token-contrast`:** novo par `--text-dim` sobre `--surface-3` (5,28:1).
+
 ## Atualização 2026-12-03 22:45 UTC (HEAD 78b3022)
 - **Regressão:** `node tools/regress.mjs` 48/48 em 235 s (exit 0).
 - **Live Demo:** `node live-demo/run.mjs --ci` 35/35 (exit 0). O passo novo usa duas abas reais no mesmo save.

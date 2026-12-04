@@ -3,6 +3,17 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado (2026-12-04)
+- **Salas (protótipo):** lobby com sala pública ou privada, entrada por código, convite e confirmação antes de travar o elenco, mais amistoso com resultado imutável.
+  - Ainda **sem servidor online**: a tela diz isso.
+  - O modo de teste local é rotulado como "não é multiplayer".
+  - Amistosos não dão recompensa nem mexem na carreira.
+### Corrigido (2026-12-04)
+- A barra de abas não cobre mais o topo ao rolar.
+- "Selva" em todo o jogo.
+- Escudos da DOM Arena com 3 letras maiúsculas.
+- Texto apagado com contraste AA.
+- Sem caixa vazia na Arena antes da primeira narração.
 ### Corrigido (2026-12-03)
 - **Duas abas no mesmo save:** a aba desatualizada não sobrescreve mais o progresso da outra.
   - O jogador recebe um aviso, o progresso dessa aba fica numa cópia de segurança e, ao recarregar, o jogo continua do save mais recente.

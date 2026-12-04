@@ -70,7 +70,7 @@
   const n=E.lineup(s).length,ready=n===5;
   const played=(s.wins||0)+(s.losses||0);
   const head=!info?'Central':info.finished?['Temporada','encerrada']:info.phase==='playoffs'?['Noite de','playoffs']:played===0?['Dia de','estreia']:['Rodada',String(info.round)];
-  const eyebrow=info?`${h(info.region||'Liga')} · ${info.phase==='playoffs'?'Playoffs':`Rodada ${info.round} de ${info.total}`} · MD1`:'';
+  const eyebrow=info?`${h(info.region||'Liga')} · ${info.phase==='playoffs'?'Playoffs':`Rodada ${info.round} de ${info.total}`} · MD${info.phase==='playoffs'?((info.playoffs?.series||[]).find(m=>!m.winner&&[m.a,m.b].includes(s.team))?.bestOf||3):1}`:'';
   // Editorial column: a data story about the squad (simulated ratings, labelled) and real inbox items.
   // 7389284267: growth room = potential - intrinsic rating (not overall, which also discounts role proficiency),
   // over the whole roster; the margin, ties and the reason are shown; a squad near its ceiling says so.
@@ -82,7 +82,11 @@
   const news=mails.slice(0,2).map(m=>`<button class="v4-story" data-a="ibjump" data-id="${h(m.id)}"><div class="v4-k"><span class="t3">${h(m.from||'Mensagem')}</span><small>caixa de entrada</small></div><h3>${h(m.subject)}</h3></button>`).join('');
   const ticker=(mails.length?mails.map(m=>`<span><i>${h(m.from||'Mensagem')}</i>${h(m.subject)}</span>`):[`<span><i>Clube</i>Nada novo na caixa de entrada</span>`]).join('');
   const table=st.slice(0,8).map((x,i)=>`<li class="${x.id===s.team?'me':''}"><span>${i+1}</span>${lg(x.id)}<b>${h(team(x.id))}</b><em>${x.wins}</em><em>${x.losses}</em></li>`).join('');
-  const rounds=(info?.remaining||[]).slice(0,6).map((x,i)=>`<li class="${i===0?'next':''}"><small>Rodada ${x.round}</small>${lg(x.opponent,'md')}<b>${h(team(x.opponent))}</b>${i===0?'<em>Próxima</em>':''}</li>`).join('');
+  // In the playoffs the regular rounds are over: the agenda shows the club's open series (same source as the header)
+  const po=info?.phase==='playoffs'&&(info.playoffs?.series||[]).find(m=>!m.winner&&[m.a,m.b].includes(s.team));
+  const poRow=po?(()=>{const opp=po.a===s.team?po.b:po.a,me=po.a===s.team?po.scoreA:po.scoreB,them=po.a===s.team?po.scoreB:po.scoreA;
+   return `<li class="next"><small>Playoffs · ${po.stage==='final'?'Final':'Semifinal'} · MD${po.bestOf} · ${me}–${them}</small>${lg(opp,'md')}<b>${h(team(opp))}</b><em>Próxima</em></li>`})():'';
+  const rounds=poRow||(info?.remaining||[]).slice(0,6).map((x,i)=>`<li class="${i===0?'next':''}"><small>Rodada ${x.round}</small>${lg(x.opponent,'md')}<b>${h(team(x.opponent))}</b>${i===0?'<em>Próxima</em>':''}</li>`).join('');
   const hero=op?`<span class="v4-eyebrow">${eyebrow}</span><h1 class="v4-h1">${Array.isArray(head)?`${h(head[0])}<span>${h(head[1])}</span>`:h(head)}</h1>
     <div class="v4-bug"><div class="us"><em>${ini(s.team)}</em><span>${team(s.team)}</span></div><div class="mid"><span>Próxima</span><b>VS</b></div><div class="them"><span>${team(op.id)}</span><em>${ini(op.id)}</em></div></div>
     <p class="v4-meta"><b>${pos?pos+'º':'—'}</b> ${meRow?meRow.wins+'V '+meRow.losses+'D':''} · adversário <b>${opPos?opPos+'º':'—'}</b> ${opRow?opRow.wins+'V '+opRow.losses+'D':''} · ${tired?tired+' jogador(es) cansado(s)':'elenco descansado'}</p>

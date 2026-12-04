@@ -42,7 +42,9 @@
    const info=E.seasonInfo(s),op=info.finished?null:E.next(s),f=op?E.forecast(s):null,pct=f&&f.prob!==null?Math.round(f.prob*100):null;
    const next=op?`<div class="db-match">${logo(s.team)}<b>${team(s.team)}</b><em>vs</em><b>${team(op.id)}</b>${logo(op.id)}</div><p class="muted">${info.phase==='playoffs'?'Playoffs':'Rodada '+info.round+' de '+info.total} · ${h(dayLabel(s.day))}${pct!==null?` · chance simulada ${pct}%`:''}</p>${btn('Preparar partida','go','draft','primary')}${btn('Simular','go','staff','ghost')}`
     :`<p>${info.finished?'Temporada encerrada.':'Sem partida marcada.'}</p>${btn('Ver temporada','go','league')}`;
-   const cal=(info.remaining||[]).slice(0,4).map(x=>`<li><span>R${x.round}</span>${logo(x.opponent)}<b>${team(x.opponent)}</b></li>`).join('')||'<li class="muted">Nada agendado.</li>';
+   // playoffs: the open series of the club (regular rounds are over), same source as the Central agenda
+   const po=info.phase==='playoffs'&&(info.playoffs?.series||[]).find(m=>!m.winner&&[m.a,m.b].includes(s.team)),poOpp=po&&(po.a===s.team?po.b:po.a);
+   const cal=(po?`<li><span>${po.stage==='final'?'F':'SF'}</span>${logo(poOpp)}<b>${team(poOpp)}</b></li>`:'')||(info.remaining||[]).slice(0,4).map(x=>`<li><span>R${x.round}</span>${logo(x.opponent)}<b>${team(x.opponent)}</b></li>`).join('')||'<li class="muted">Nada agendado.</li>';
    const msgs=E.inbox(s,{view:'unread'}).slice(0,3);
    const mail=msgs.length?msgs.map(m=>`<button class="db-mail" data-a="ibjump" data-id="${h(m.id)}"><i class="c-${h(m.cat)}">${icon[m.cat]||'•'}</i><span>${h(m.subject)}</span></button>`).join(''):'<p class="muted">Nenhuma mensagem nova.</p>';
    const res=(info.results||[]).slice(-4).reverse().map(x=>`<li><b class="${x.winner===x.a?'w':''}">${team(x.a)}</b><em>×</em><b class="${x.winner===x.b?'w':''}">${team(x.b)}</b></li>`).join('')||'<li class="muted">Nenhum resultado ainda.</li>';

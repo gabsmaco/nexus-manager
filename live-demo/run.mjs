@@ -384,8 +384,10 @@ async function careerHome(){
  await feature('Central: próxima partida, titulares, agenda, classificação e perfil',async()=>{
   await nav('home');
   await page.evaluate(()=>{E.autoLine(s);render()});
-  if(await page.locator('.v4-squad .v4-p[data-a="profile"]').count()!==5)return false;
-  if(!await page.locator('.v4-left .v4-play').count()||!await page.locator('.v4-chem').count()||await page.locator('.v4-mode').count()!==6||!await page.locator('.hm-tab li.me').count()||!await page.locator('.hm-rounds li.next').count())return false;
+  // each requirement is named, so a failure says which one (a playoffs agenda once failed silently here)
+  const need={titulares:['.v4-squad .v4-p[data-a="profile"]',5],jogar:['.v4-left .v4-play'],entrosamento:['.v4-chem'],atalhos:['.v4-mode',6],classificacao:['.hm-tab li.me'],agenda:['.hm-rounds li.next']};
+  const miss=[];for(const [k,[sel,n]] of Object.entries(need)){const c=await page.locator(sel).count();if(n?c!==n:!c)miss.push(k+'='+c)}
+  if(miss.length){console.log('  central: faltando '+miss.join(', ')+' (fase '+await game(()=>s.season?.phase||'-')+')');return false}
   // Real hit-test: the centre and the corners of Jogar/Simular and of each story must not be covered by a portrait.
   const covered=await page.evaluate(()=>{const bad=[];const toast=document.getElementById('toast');if(toast)toast.style.visibility='hidden';for(const el of document.querySelectorAll('.v4-play,.v4-sim,.v4-story,.v4-more')){el.scrollIntoView({block:'center'});const b=el.getBoundingClientRect();if(!b.width)continue;for(const [x,y] of [[b.left+b.width/2,b.top+b.height/2],[b.left+b.width*.15,b.top+b.height*.3],[b.right-b.width*.15,b.top+b.height*.3],[b.left+b.width*.15,b.bottom-b.height*.3],[b.right-b.width*.15,b.bottom-b.height*.3]]){const hit=document.elementFromPoint(x,y);if(hit&&!el.contains(hit))bad.push(el.className+' <- '+(hit.closest('.v4-p')?.className||hit.tagName))}}if(toast)toast.style.visibility='';scrollTo(0,0);return bad});
   if(covered.length){console.log('  sobreposição:',covered.slice(0,4).join('; '));return false}
@@ -393,6 +395,21 @@ async function careerHome(){
   const ok=await page.locator('dialog#modal[open]').count()===1;
   if(ok)await click('dialog#modal [data-a="close"]');
   return ok;
+ });
+ // Playoffs: the agenda and the subtitle follow the club's open series (once "Nada agendado" and "MD1" here).
+ // Separate browser context: isolated storage, the demo save is never touched.
+ await feature('Central nos playoffs: agenda mostra a série e o formato MD3',async()=>{
+  const c2=await browser.newContext({viewport:{width:1440,height:900}});
+  try{
+   const p=await c2.newPage();const u=new URL(page.url());u.searchParams.set('start','paiN Gaming');u.searchParams.delete('trace');
+   await p.goto(u.toString());await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&typeof E!=='undefined',null,{timeout:30000});
+   const r=await p.evaluate(()=>{const q=E.seasonInfo(s),opp=(q.standings||[]).map(x=>x.id||x.team).find(id=>id&&id!==s.team);
+    s.season.phase='playoffs';s.season.playoffs={stage:'semifinal',qualified:[s.team,opp],series:[{a:s.team,b:opp,stage:'semifinal',bestOf:3,scoreA:1,scoreB:0,winner:null}]};
+    page='home';render();const row=document.querySelector('.hm-rounds li.next');return {opp,row:row?.textContent||'',sub:document.body.textContent.includes('Playoffs · MD3')}});
+   const ok=/Playoffs/.test(r.row)&&/Semifinal/.test(r.row)&&/1–0/.test(r.row)&&r.sub;
+   if(!ok)console.log('  playoffs: '+JSON.stringify(r).slice(0,300));
+   return ok;
+  }finally{await c2.close()}
  });
 }
 async function matchEntries(){
@@ -440,7 +457,7 @@ async function storage(){
    const dayA=await p2.evaluate(()=>{s.day+=2;return save()&&s.day});
    const adopted=await page.waitForFunction(d=>s.day===d,dayA,{timeout:6000}).then(()=>true,()=>false);
    const savesAfter=await page.evaluate(()=>save()&&NexusStore.status().ok);
-   if(!adopted||!savesAfter){console.log('  abas: aba sem progresso pendente não adotou o save novo '+JSON.stringify({adopted,savesAfter,day:await game(()=>s.day),dayA}));return false}
+   if(!adopted||!savesAfter){console.log('  abas: aba sem progresso pendente não adotou o save novo '+JSON.stringify({adopted,savesAfter,day:await game(()=>s.day),dayA,dirty:await game(()=>window.NexusStoreUI?.dirtyKeys()),ev:await game(()=>window.NexusStoreUI?.lastEvent)}));return false}
    await p2.reload();await p2.waitForFunction(()=>window.NexusStore&&typeof s!=='undefined'&&s.team,null,{timeout:20000});
    // 2) this tab has unsaved progress when the other one saves: refuse, keep a backup, warn
    await page.waitForTimeout(600);// let the reload's own startup save reach this tab first
@@ -658,7 +675,7 @@ async function playMatch(){
     // V5 timeline: markers exist, all inside the bar, and a click on one jumps the replay to just before that moment
     const mk=await page.$$eval('.da-tl .da-mk',b=>b.map(x=>({t:+x.dataset.id,l:parseFloat(x.style.left)})));if(!mk.length||mk.some(x=>!(x.l>=0&&x.l<=100))){console.log('  arena: marcadores ausentes ou fora da barra ('+mk.length+')');return false}
     await page.evaluate(()=>document.querySelector('.da-tl')?.scrollIntoView({block:'center'}));// elementFromPoint is null off-screen
-    const free=await page.evaluate(()=>[...document.querySelectorAll('.da-tl .da-mk')].filter(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b}).map(b=>+b.dataset.id));if(!free.length){console.log('  arena: nenhum marcador livre de '+mk.length);return false}
+    const free=await page.evaluate(()=>[...document.querySelectorAll('.da-tl .da-mk')].filter(b=>{const r=b.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2,dx=Math.min(2,r.width/4),dy=Math.min(1,r.height/4);/* centre and the click helper's jitter extremes: markers can overlap on narrow viewports */return [[0,0],[dx,0],[-dx,0],[0,dy],[0,-dy]].every(([x,y])=>document.elementFromPoint(cx+x,cy+y)===b)}).map(b=>+b.dataset.id));if(!free.length){console.log('  arena: nenhum marcador livre de '+mk.length);return false}
     const tgt=free[Math.floor(free.length/2)];await page.evaluate(()=>{window.__nxClicks=[];if(!window.__nxRec){window.__nxRec=1;for(const t of ['pointerdown','click'])document.addEventListener(t,e=>{const h=e.target,b=h.closest?.('[data-a]');(window.__nxClicks||[]).push({t,x:Math.round(e.clientX),y:Math.round(e.clientY),tag:h.tagName,cls:String(h.className||'').slice(0,40),a:b?.dataset.a||null,id:b?.dataset.id||null,clock:window.__domArena?.t})},true)}});await click('.da-tl .da-mk[data-id="'+tgt+'"]');let st2=await game(()=>({...window.__domArena}));const clicks=await page.evaluate(()=>window.__nxClicks||[]);if(st2.t!==Math.max(0,tgt-4))console.log('  arena: evidência do clique '+JSON.stringify({tgt,clicks,dup:mk.filter(x=>x.t===tgt).length}));await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});const ok=Number.isFinite(tgt)&&st2.t===Math.max(0,tgt-4)&&st2.playing===false&&st2.done===false;if(ok){// a click 2 px beside a dot (on the strip, not on another marker) also jumps to that marker
      const near=await page.evaluate(()=>{for(const b of document.querySelectorAll('.da-tl .da-mk')){const r=b.getBoundingClientRect(),x=r.x+r.width+2,y=r.y+r.height/2,h=document.elementFromPoint(x,y);if(h&&!h.closest('.da-mk')&&h.closest('.da-tlw')&&h.id!=='domArenaSeek'){let best=null,bd=1e9;for(const m of document.querySelectorAll('.da-tl .da-mk')){const q=m.getBoundingClientRect(),d=Math.hypot(x-(q.x+q.width/2),y-(q.y+q.height/2));if(d<bd){bd=d;best=m}}if(best===b)return {x,y,t:+b.dataset.id}}}return null});
      if(near){await page.mouse.click(near.x,near.y);const st3=await game(()=>({...window.__domArena}));if(st3.t!==Math.max(0,near.t-4)){console.log('  arena: clique ao lado do marcador sem efeito '+JSON.stringify({near,st3}));await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});return false}await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)})}}if(!ok)console.log('  arena: salto esperado '+(tgt-4)+', obtido '+JSON.stringify({t:st2.t,playing:st2.playing,done:st2.done}));return ok}// finished replay: paused exactly 4 s before the moment

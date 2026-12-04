@@ -30,6 +30,11 @@
    writer,metaKey,
    // after the player chose to continue from the other tab's save (reload), this instance follows that revision
    adopt(k){base.set(k,rev(readMeta(k)))},
+   // 7396892134: another tab read the old revision before this tab's write and wrote the same seq after this tab had
+   // already confirmed. This tab's last confirmed write was replaced: true here means it must not adopt silently.
+   lostRace(k){const b=base.get(k),cur=readMeta(k);return !!(b&&b.writer===writer&&cur.writer&&cur.writer!==writer&&cur.seq<=b.seq)},
+   // keeps this tab's progress in the conflict slot (same path as a refused save); later saves stay refused until adopt
+   keepLost(k,state){const cur=readMeta(k);base.set(k,{seq:cur.seq,writer:'(corrida perdida)'});return refuse(k,JSON.stringify(state),cur,'outra aba gravou ao mesmo tempo')},
    // Synchronous save: returns true when the primary slot holds this exact state.
    save(k,state){
     const text=JSON.stringify(state),cur=readMeta(k);

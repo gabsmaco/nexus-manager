@@ -50,6 +50,11 @@
   let clean=false;try{clean=lastText!==null&&JSON.stringify(s)===lastText}catch(x){}
   const next=(()=>{try{const x=JSON.parse(localStorage.getItem(store)||'');return valid(x)?x:null}catch(x){return null}})();
   try{window.NexusStoreUI.lastEvent={clean,valid:!!next,ref:lastText!==null,dirty:clean?[]:window.NexusStoreUI.dirtyKeys()}}catch(x){}
+  // concurrent write replaced this tab's last confirmed save: keep this tab's progress first; adopt only once kept
+  if(st.lostRace(store)){st.keepLost(store,s);Promise.resolve(st.pending).then(()=>{const err=st.status().backupError;
+    if(err){toast('Duas abas gravaram este save ao mesmo tempo e NÃO foi possível guardar o progresso desta aba ('+err+'). Não recarregue: exporte o save em Configurações.');return}
+    if(next){try{if(typeof stop==='function')stop()}catch(x){}s=next;st.adopt(store);warned=false;render();try{lastText=JSON.stringify(s)}catch(x){lastText=null}}
+    toast('Duas abas gravaram este save ao mesmo tempo. O progresso desta aba foi guardado nas cópias de segurança (Configurações) e esta aba passou a seguir o save mais recente.')});return}
   if(clean&&next){try{if(typeof stop==='function')stop()}catch(x){}
    s=next;st.adopt(store);warned=false;render();try{lastText=JSON.stringify(s)}catch(x){lastText=null}// after render-time migrations
    toast('Save atualizado com o progresso feito em outra aba.');return}

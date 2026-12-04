@@ -201,3 +201,21 @@ console.log('store intercalação ok');
  mi.fail=false;assert.equal(A.save('k',game(9)),false);await A.pending;assert.equal(A.status().backupError,undefined);
  console.log('store conflito com falha de cópia ok');
 }
+// Residual race (7396892134): B reads the old revision inside its save, A writes and confirms, B writes the same seq.
+// A's confirmation was wrong; lostRace detects it and keepLost preserves A's progress before any adoption.
+{
+ const p=memPrimary(),mi=memMirror();const A=createStore({primary:p,mirror:mi,now,valid,writer:'A'}),B=createStore({primary:p,mirror:mi,now,valid,writer:'B'});
+ A.save('k',game(1));await A.pending;await A.recover('k');await B.recover('k');
+ const rawGet=p.get;let armed=true;
+ // B's save: right after B reads the meta, A saves completely (and confirms)
+ p.get=k=>{const v=rawGet(k);if(armed&&k==='k:meta'){armed=false;assert.equal(A.save('k',game(2)),true,'A confirms')}return v};
+ assert.equal(B.save('k',game(3)),true,'B confirms too');p.get=rawGet;await A.pending;await B.pending;
+ assert.equal(JSON.parse(p.get('k')).day,3);assert.equal(A.lostRace('k'),true,'A detects its write was replaced');assert.equal(B.lostRace('k'),false);
+ assert.equal(A.keepLost('k',game(2)),false);await A.pending;
+ const bk=(await A.backups('k')).find(x=>/Conflito/.test(x.label));assert.equal((await A.readBackup('k',bk.id)).day,2,'A progress kept');
+ assert.equal(A.save('k',game(4)),false,'refused until adoption');await A.pending;A.adopt('k');assert.equal(A.lostRace('k'),false);
+ // a legitimately newer save from B (after reading A) is not a lost race
+ const p2=memPrimary(),X=createStore({primary:p2,now,valid,writer:'X'}),Y=createStore({primary:p2,now,valid,writer:'Y'});
+ X.save('k',game(1));await X.recover('k');await Y.recover('k');X.save('k',game(2));Y.adopt('k');Y.save('k',game(3));assert.equal(X.lostRace('k'),false);
+ console.log('store corrida residual ok');
+}

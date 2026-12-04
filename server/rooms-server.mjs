@@ -24,6 +24,11 @@ import {dirname,join,normalize,extname,sep} from 'node:path';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const ENGINE_FILES=['data.js','real-base.js',...Array.from({length:7},(_,i)=>'real-players-'+i+'.js'),'leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','ut-contracts.js'];
 export const SCHEMA=2;
+// log lines never carry secrets (BETA-ACCEL-01: logs sanitizados): session tokens and other long hex strings, Bearer
+// headers, pin/token/secret/password/key values, e-mail addresses; bounded length, no control characters
+export function sanitize(s){return String(s??'').replace(/[\u0000-\u001f\u007f]+/g,' ')
+ .replace(/Bearer\s+[^\s"',;]+/gi,'Bearer [oculto]').replace(/\b(pin|token|secret|senha|password|passwd|key|chave)(["']?\s*[:=]\s*["']?)[^\s"',;}&]+/gi,'$1$2[oculto]')
+ .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'[e-mail]').replace(/\b[0-9a-f]{24,}\b/gi,'[hex oculto]').slice(0,300)}
 const USER=/^[a-z0-9_-]{3,20}$/,PIN=/^[A-Za-z0-9]{4,32}$/,CODE=/^[A-Z0-9]{6}$/,MAX_BODY=16*1024,SESSION_MS=12*3600e3;
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const isUser=v=>typeof v==='string'&&USER.test(v);
@@ -185,7 +190,7 @@ export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={per
   ['GET',/^\/api\/rooms\/(r[0-9a-f]{16})\/replay$/,(req,b,m)=>{const u=auth(req);const room=getRoom(m[1]);if(!room||!isPart(room,u))fail(404,'sala inexistente');
    if(room.state!=='done')fail(409,'partida ainda não jogada');const x=room.result;return {winner:x.winner,kills:x.kills,minutes:x.minutes,draft:x.draft,report:x.report,events:x.events}}],
  ];
- return http.createServer((req,res)=>{
+ const server=http.createServer((req,res)=>{
   res.on('error',()=>{});
   const send=(status,obj)=>{if(res.headersSent)return;const body=JSON.stringify(obj);res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','content-length':Buffer.byteLength(body)});res.end(body)};
   const url=new URL(req.url,'http://localhost');
@@ -207,8 +212,13 @@ export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={per
    try{send(200,hit[2](req,body,hit[1].exec(url.pathname),req.socket.remoteAddress||'?',url))}
    catch(e){if(e instanceof HttpError)send(e.status,{error:e.message});
     else if(/SQLITE_BUSY|database is locked/i.test(String(e.message)))send(503,{error:'servidor ocupado; tente de novo'});
-    else{send(500,{error:'erro interno'});console.error('erro interno:',e.message)}}});
+    else{send(500,{error:'erro interno'});console.error('erro interno:',sanitize(e.message))}}});
  });
+ // measured (tools/rooms-capacity.mjs): matches run synchronously, so under load the event loop is busy for seconds and
+ // Node's default 5 s keep-alive closed sockets the client was reusing (ECONNRESET at 25 concurrent pairs). Keep idle
+ // keep-alive sockets longer than any client reuse window; headersTimeout must stay above keepAliveTimeout.
+ server.keepAliveTimeout=65000;server.headersTimeout=66000;
+ return server;
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){

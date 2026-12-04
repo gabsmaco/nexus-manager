@@ -699,7 +699,8 @@
    "prio": 1,
    "title": "BETA: prova de conceito do servidor autoritativo no provedor escolhido pelo titular (contas, salas, partida única, replay)",
    "accept": "dois clientes independentes; terceiro sem acesso; resultado forjado rejeitado; idempotência; capacidade medida",
-   "note": "bloqueado até decisão do titular: provedor/conta/identidade | PoC localhost (node:sqlite, sem instalação) + laboratório Linux no CI (7399997911); provedor/identidade oficiais seguem com o titular"
+   "note": "bloqueado até decisão do titular: provedor/conta/identidade | PoC localhost (node:sqlite, sem instalação) + laboratório Linux no CI (7399997911); provedor/identidade oficiais seguem com o titular | 2026-12-04: capacidade medida (docs/dev/ROOMS-CAPACITY.md: 50/50 pares simultâneos, ~170 partidas/min, partida síncrona serializa; próximo: pool de worker threads), ECONNRESET sob carga corrigido (keepAliveTimeout), logs sanitizados (sanitize); falta: provedor/identidade oficiais (titular) e laboratório Linux na VM",
+   "changedAt": "2026-12-04T12:33:26.841Z"
   },
   {
    "deps": [],

@@ -681,12 +681,12 @@
    "deps": [],
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "state": "pendente",
+   "state": "feito",
    "id": "beta-menu-lobby",
    "prio": 1,
    "title": "BETA: menu inicial unificado (Carreira / Modo de Cartas / Salas) e lobby em tela única sobre ut-contracts (público, privado por código, convite, Pronto, cancelar, estados)",
    "accept": "fluxo navegável; passo na Live Demo; nome do modo configurável (neutro até decisão do titular)",
-   "note": "7397457042, 7396740069 | lobby e 7 estados da sala feitos (ui-rooms.js, rooms-ui.test, Live Demo); falta o menu unificado de 3 modos com navegação sem corte em 1280x720 (Gemini 7397934619, Muse 7398544931)"
+   "note": "7397457042, 7396740069 | lobby e 7 estados da sala feitos (ui-rooms.js, rooms-ui.test, Live Demo); falta o menu unificado de 3 modos com navegação sem corte em 1280x720 (Gemini 7397934619, Muse 7398544931) | Feito 2026-12-04: ui-startmenu.js (Carreira / Modo de Cartas / Salas), uma vez por sessão com save, pela marca DOM, nunca com ?start; nome do modo de cartas configurável (NEXUS_MODE_NAMES.cards); passo na Live Demo; 1280x720 conferido."
   },
   {
    "deps": [
@@ -716,12 +716,12 @@
    "deps": [],
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "state": "pendente",
+   "state": "feito",
    "id": "video-montador",
    "prio": 3,
    "title": "Marketing: montador de vídeo no navegador (canvas + MediaRecorder via Playwright) a partir de lista de cortes do Muse; 16:9 e 9:16, legendas",
    "accept": "webm gerado de capturas reais sem instalar nada; nenhum gameplay generativo",
-   "note": "7397281989; FFmpeg ausente, instalação depende do titular"
+   "note": "7397281989; FFmpeg ausente, instalação depende do titular | Feito 2026-12-04: tools/teaser.mjs (captura real + canvas + MediaRecorder + WebAudio, manifesto), commits 263c084/c57724c."
   },
   {
    "deps": [],
@@ -790,7 +790,8 @@
     "elenco-1-janela-ia"
    ],
    "title": "Remover Reserva IA do motor; partida sem elenco é adiada (janela finita), sem resultado/pontos; avanço dependente pausado com ação",
-   "accept": "nenhum id ai- no motor; tabela e playoffs íntegros; adiamento repetido com limite; v1-season sem Reserva IA"
+   "accept": "nenhum id ai- no motor; tabela e playoffs íntegros; adiamento repetido com limite; v1-season sem Reserva IA",
+   "note": " | 2026-12-04 (3ad55f0): vaga de adversário já é coberta por agente livre real (E.coverVacancies); Reserva IA só sobraria sem nenhum livre ativo da posição. Falta: adiamento quando nem isso existir e remoção do id sintético."
   },
   {
    "id": "capturas-limpas",

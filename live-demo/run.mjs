@@ -107,10 +107,12 @@ async function openSession(){
   status();
  });
  await ctx.addInitScript(OVERLAY);
+ // start menu (ui-startmenu.js): marked as seen in every demo tab, except while its own step is testing it
+ const MENU_SEEN=()=>{try{if(!sessionStorage.getItem("dom-menu-test"))sessionStorage.setItem("dom-menu-seen","1")}catch(e){}};await ctx.addInitScript(MENU_SEEN);
  if(VP)await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#nx-demo{display:none!important}';document.head.appendChild(st)})});// harness panel would cover targets on small screens
  // --video needs Playwright's ffmpeg binary (a download the owner has not authorized): without it, warn and run without video
  try{page=await ctx.newPage()}catch(e){if(!flag('video')||!/ffmpeg/i.test(String(e.message)))throw e;console.log('aviso: --video exige o ffmpeg do Playwright (não instalado); seguindo sem vídeo');await ctx.close();
-  ctx=await browser.newContext(VP?{viewport:vsize,deviceScaleFactor:VP.z}:{viewport:HEADLESS?vsize:null});await ctx.addInitScript(OVERLAY);page=await ctx.newPage()}
+  ctx=await browser.newContext(VP?{viewport:vsize,deviceScaleFactor:VP.z}:{viewport:HEADLESS?vsize:null});await ctx.addInitScript(OVERLAY);await ctx.addInitScript(MENU_SEEN);page=await ctx.newPage()}
  page.on('pageerror',e=>logError('pageerror',e.message));
  page.on('console',m=>{if(m.type()==='error')logError('console',m.text())});
  page.on('dialog',d=>d.accept().catch(()=>{}));
@@ -646,6 +648,26 @@ async function growthStory(){
  });
 }
 async function shell(){
+ await feature('Menu inicial: três modos ao abrir, pela marca DOM, Esc fecha, sem reabrir na mesma sessão',async()=>{
+  await page.evaluate(()=>{save();sessionStorage.setItem('dom-menu-test','1');sessionStorage.removeItem('dom-menu-seen')});
+  await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button[data-id]');
+  const auto=await page.waitForSelector('.dsm-veil .dsm-mode',{timeout:5000}).then(()=>true).catch(()=>false);
+  const modes=await page.$$eval('.dsm-veil .dsm-mode b',b=>b.map(x=>x.textContent));
+  await click('.dsm-veil [data-a="dsmcards"]');await pace(400);
+  const cards=await page.evaluate(()=>!document.querySelector('.dsm-veil')&&document.querySelector('#nav button[data-id="cards"]')?.classList.contains('active'));
+  await click('.dm-brand');await page.waitForSelector('.dsm-veil',{timeout:3000});
+  await click('.dsm-veil [data-a="dsmrooms"]');await pace(400);
+  const rooms=await page.evaluate(()=>document.querySelector('#nav button[data-id="rooms"]')?.classList.contains('active'));
+  await click('.dm-brand');await page.waitForSelector('.dsm-veil',{timeout:3000});await page.keyboard.press('Escape');
+  const esc=await page.evaluate(()=>!document.querySelector('.dsm-veil'));
+  await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button[data-id]');await pace(500);
+  const again=await page.evaluate(()=>!!document.querySelector('.dsm-veil'));
+  await page.evaluate(()=>sessionStorage.removeItem('dom-menu-test'));
+  await click('.dm-brand');await page.waitForSelector('.dsm-veil',{timeout:3000});await click('.dsm-veil [data-a="dsmcareer"]');await pace(300);
+  const ok=auto&&modes.length===3&&/Carreira/i.test(modes[0])&&/Salas/i.test(modes[2])&&cards&&rooms&&esc&&!again;
+  if(!ok)console.log('  menu inicial: '+JSON.stringify({auto,modes,cards,rooms,esc,again}));
+  return ok;
+ });
  await feature('Shell DOM: marca, menu agrupado e atalhos',async()=>{
   await nav('home');
   const info=await page.evaluate(()=>({title:document.title,groups:document.querySelectorAll('.dm-group-title').length,ded:document.querySelector('.dm-dedication')?.textContent,cta:!!document.querySelector('#dmContext .dm-cta'),dup:!!document.querySelector('#topnav:not([hidden])')}));

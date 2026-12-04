@@ -25,7 +25,8 @@
 .mk-badge{padding:2px 7px;border-radius:3px;font:700 10px var(--dm-cond,system-ui);letter-spacing:1px;text-transform:uppercase}.mk-badge.nv{background:#ff3d8b22;color:#ff8fb8}.mk-badge.sim{background:#19d3c522;color:var(--mk-teal)}
 .mk-radar,.mk-moves{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
 .mk-radar li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}.mk-radar b,.mk-moves b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.mk-radar small,.mk-moves small{color:var(--mk-mute);font-size:11.5px}
-.mk-radar a{font-size:10.5px;color:#ff8fb8;text-decoration:underline dotted}
+.mk-radar a,.mk-radar .mk-st{font-size:10.5px;color:#ff8fb8;text-decoration:underline dotted}
+.mk-radar a,.mk-radar .mk-st{white-space:nowrap}.mk-radar .mk-st{color:var(--v4-gold);text-decoration:none}
 .mk-dir{padding:2px 6px;font:800 10px var(--dm-cond,system-ui);letter-spacing:1px;text-transform:uppercase}.mk-dir.out{background:#ffffff12;color:var(--mk-mute)}.mk-dir.in{background:#19d3c522;color:var(--mk-teal)}
 .mk-note{display:block;color:var(--mk-mute);font-size:11px;line-height:1.4}.mk-empty{color:var(--mk-mute);font-size:13px}
 #view:has(.mk) #talksPanel{border:1px solid #ffc94d33;background:linear-gradient(180deg,#121b36,#0b1122);border-radius:8px}

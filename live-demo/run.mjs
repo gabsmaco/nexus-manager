@@ -348,6 +348,12 @@ async function transferTalks(){
   await page.evaluate(()=>{s=JSON.parse(window.__pnBak);delete window.__pnBak;save();page='home';render()});
   return ok;
  });
+ await feature('Mercado: rumor de imprensa rotulado com fonte, sem alterar elencos',async()=>{
+  await nav('market');
+  const st=await page.evaluate(()=>{const li=[...document.querySelectorAll('.mk-radar li')].find(x=>/Tymbri/.test(x.textContent));return {li:!!li,label:li?.querySelector('.mk-st')?.textContent||'',src:/Showtana/.test(li?.textContent||''),stepz:E.clubOf(s,E.P['STEPZ (Eloy Rodríguez)'])}});
+  if(!(st.li&&/Rumor/.test(st.label)&&st.src&&st.stepz!=='paiN Gaming')){console.log('  rumor: '+JSON.stringify(st));return false}
+  return true;
+ });
  await feature('Mercado: negociação em fases (clube, atleta, registro)',async()=>{
   await nav('market');
   const id=await page.evaluate(()=>{s.money=Math.max(s.money,8e7);const mine=new Set(s.roster);return E.D.players.filter(p=>E.R.includes(p.role)&&p.team&&!mine.has(p.id)&&E.quote(s,p.id)).sort((a,b)=>E.rating(a)-E.rating(b))[0].id});

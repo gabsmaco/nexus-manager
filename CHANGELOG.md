@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Corrigido e adicionado (2026-12-04, lote visual antes do teaser)
+- **Radar de mercado com imprensa:** relatos do jornalista Luis Showtana (paiN 2027: STEPZ, Rabelo e Tymbri), informados pelo titular, aparecem como **Rumor** com a fonte nomeada. Não mudam elencos: pela regra de elencos, só anúncio oficial confirma; com a URL da matéria passam a "Reportado".
 - **Adversário sem "Reserva IA":** um clube com posição vaga contrata, antes da partida, o melhor agente livre real e ativo daquela posição (região do clube primeiro), pelas regras do mercado da IA. Fica registrado no save e aparece como notícia simulada. Nunca inventa jogador (integridade de elenco, 7398812487).
 - **Adversários pelo vínculo do save:** o montador de adversários e a força dos elencos passam a usar `clubOf`, que respeita transferências gravadas; `clubOf` aceita id ou objeto (um objeto fazia todo clube parecer vazio). Adversário com elenco realmente incompleto no catálogo ainda recebe "Reserva IA": tarefa `adversario-incompleto` (integridade de elenco, 7398812487).
 - **Comissão técnica com fotos:**

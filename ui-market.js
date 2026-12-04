@@ -31,8 +31,8 @@ function radar(){
  const list=N.entries('2027','Brazil').filter(e=>e&&e.status!=='CONFIRMADO').slice().reverse().slice(0,10);
  if(!list.length)return '';
  return `<section class="mk-side-card"><div class="mk-side-h"><b>Radar CBLOL 2027</b><span class="mk-badge nv">Dados reais · não verificados</span></div>
- <ul class="mk-radar">${list.map(e=>`<li><span class="mk-dir ${e.direction==='saida'?'out':'in'}">${e.direction==='saida'?'Saída':'Entrada'}</span><div><b>${h(e.player)}</b><small>${h(e.team)}${e.role&&ROLE[e.role]?' · '+ROLE[e.role]:''} · ${fmtDay(e.effective)}</small></div><a href="${h(e.source?.url||'#')}" target="_blank" rel="noopener" title="${h(e.source?.name||'')}">${h(ST[e.status]||e.status)}</a></li>`).join('')}</ul>
- <small class="mk-note">Fonte: Leaguepedia (CC BY-SA). Não altera sua carreira; só conta como confirmado com anúncio oficial do clube ou da liga.</small></section>`;
+ <ul class="mk-radar">${list.map(e=>`<li><span class="mk-dir ${e.direction==='saida'?'out':'in'}">${e.direction==='saida'?'Saída':'Entrada'}</span><div><b>${h(e.player)}</b><small>${h(e.team)}${e.role&&ROLE[e.role]?' · '+ROLE[e.role]:''}${e.effective?' · '+fmtDay(e.effective):''}${/^Leaguepedia/.test(e.source?.name||'')?'':' · fonte: '+h(String(e.source?.name||'não informada').split(/[,(]/)[0].trim())}</small></div>${e.source?.url?`<a href="${h(e.source.url)}" target="_blank" rel="noopener" title="${h(e.source?.name||'')}">${h(ST[e.status]||e.status)}</a>`:`<span class="mk-st" title="${h(e.source?.name||'')}">${h(ST[e.status]||e.status)}</span>`}</li>`).join('')}</ul>
+ <small class="mk-note">Fontes: Leaguepedia (CC BY-SA) e imprensa identificada (rumor, rotulado). Não altera sua carreira; só conta como confirmado com anúncio oficial do clube ou da liga.</small></section>`;
 }
 function aiMoves(){
  const news=E.marketNews(s)||[];

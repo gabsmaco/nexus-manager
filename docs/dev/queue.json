@@ -1040,7 +1040,9 @@
    "accept": "período sobreposto comprovado por from/to; sem data nunca afirma; teto +3 alcançável; testes",
    "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | d3ee5eb, validação em curso",
    "createdAt": "2026-12-04T23:42:40.731Z",
-   "changedAt": "2026-12-04T23:42:40.731Z"
+   "changedAt": "2026-12-04T23:42:40.731Z",
+   "risk": "baixo: muda o bônus de química e, portanto, resultados de partidas do UT (não da carreira)",
+   "rollback": "reverter d3ee5eb"
   },
   {
    "id": "ut-arena-copa",
@@ -1050,7 +1052,9 @@
    "accept": "3 fases visuais com o relatório real do motor; offline 1x/2x/4x/pular; resultado oculto até a revelação; recompensa exatamente uma vez (recarregar, voltar, replay não pagam nem rerrolam); derrota; migração de save testada; passo na Live Demo",
    "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA)",
    "createdAt": "2026-12-04T23:42:40.731Z",
-   "changedAt": "2026-12-04T23:42:40.731Z"
+   "changedAt": "2026-12-04T23:42:40.731Z",
+   "risk": "médio: fluxo novo de recompensa; mitigado por credited idempotente, migração e testes de recarga",
+   "rollback": "reverter o commit; atenção: uma etapa pendente no momento da reversão fica marcada como disputada sem crédito (o código antigo ignora pending) — creditar com migração pontual que paga pending.res.reward uma vez"
   },
   {
    "id": "ut-visual-cartas",
@@ -1060,7 +1064,9 @@
    "accept": "capturas antes/depois; acessível (contraste, reduced motion); paginação total; testes; Live Demo",
    "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA)",
    "createdAt": "2026-12-04T23:42:40.731Z",
-   "changedAt": "2026-12-04T23:42:40.731Z"
+   "changedAt": "2026-12-04T23:42:40.731Z",
+   "risk": "baixo: só apresentação; risco de contraste e desempenho com muitas cartas",
+   "rollback": "reverter o commit de estilo/visual"
   },
   {
    "id": "ut-live-battle",
@@ -1071,7 +1077,9 @@
    "accept": "evento visual = evento do motor; cada partida diferente; memória/FPS medidos; protótipo ≠ funcionalidade entregue",
    "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | texto integral em 7426490569",
    "createdAt": "2026-12-04T23:42:40.731Z",
-   "changedAt": "2026-12-04T23:42:40.731Z"
+   "changedAt": "2026-12-04T23:42:40.731Z",
+   "risk": "médio: desempenho e coerência evento↔animação; fica atrás de feature flag até ser aprovado",
+   "rollback": "desligar a feature flag; reverter o commit de integração"
   },
   {
    "id": "ut-online-sync",
@@ -1081,7 +1089,9 @@
    "accept": "2 clientes + terceiro, relógio autoritativo, rejoin/resync, sem aceleração unilateral; bloqueio de infraestrutura registrado enquanto o servidor oficial estiver adiado",
    "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | servidor oficial adiado pelo titular: PoC só local/VM/CI",
    "createdAt": "2026-12-04T23:42:40.731Z",
-   "changedAt": "2026-12-04T23:42:40.731Z"
+   "changedAt": "2026-12-04T23:42:40.731Z",
+   "risk": "alto: sincronização e justiça entre jogadores; só laboratório local/VM/CI enquanto o servidor oficial estiver adiado",
+   "rollback": "desligar o modo online do PoC; nada em produção"
   }
  ]
 }

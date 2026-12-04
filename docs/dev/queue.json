@@ -694,7 +694,7 @@
    ],
    "risk": "alto",
    "rollback": "reverter o commit",
-   "state": "em andamento",
+   "state": "em-andamento",
    "id": "beta-servidor-poc",
    "prio": 1,
    "title": "BETA: prova de conceito do servidor autoritativo no provedor escolhido pelo titular (contas, salas, partida única, replay)",

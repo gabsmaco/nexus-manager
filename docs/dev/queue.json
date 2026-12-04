@@ -454,9 +454,9 @@
    "id": "ut-contratos",
    "title": "UT: fronteiras de domínio e contratos versionados (conta, coleção/inventário, elenco, partida, recompensa, moedas, mercado) com fixtures; protótipo offline isolado, nunca migra para economia oficial",
    "prio": 1,
-   "state": "pendente",
+   "state": "feito",
    "accept": "esquemas versionados validados em teste; adaptador local implementa os contratos; save/economia do protótipo em namespace próprio; nenhum dado do cliente tratado como oficial",
-   "note": "7387779684, 7387814782: UT é pilar e destaque; produto final 100% online"
+   "note": "7387779684, 7387814782: UT é pilar e destaque; produto final 100% online; v1 em ut-contracts.js + E.squadMatch (motor comum), veredito 7396740069"
   },
   {
    "deps": [

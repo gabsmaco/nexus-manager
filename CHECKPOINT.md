@@ -2,6 +2,51 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 00:45 UTC (ciclos 95–97, BETA-DECISION-01 e BETA-2012)
+- **BETA-DECISION-01 concluído.**
+  - **Pareceres reais dos quatro agentes:**
+    - ChatGPT: 7396407303 e anteriores;
+    - Claude: 7396483453;
+    - Gemini: 7396500480, por relay com SHA-256;
+    - Muse: 7396681001, não foi Fase 1 pura (declarado por ele).
+  - **Síntese:** 7396711439.
+  - **VEREDITO FINAL do ChatGPT (7396740069):** plano técnico aprovado, **publicação não autorizada**.
+    - Motor comum e servidor autoritativo.
+    - Multiplayer real por salas públicas e privadas com convite.
+    - Amistosos sem economia.
+    - Gates PI e RELEASE-SECURITY também para beta fechado.
+- **Meta oficial do titular: 20/12/2026** (7396777996). Rodada BETA-2012:
+  - **Briefing:** 55fdeb9.
+  - **Claude (7396821993):** otimista 18 a 20/12, base 27/12 a 03/01, adverso janeiro; depende de decisões do titular até 05/12.
+  - **Gemini:** 7396834966.
+  - **Muse:** pendente.
+  - **Próximo passo:** síntese e veredito do ChatGPT.
+- **Decisões pendentes do titular:**
+  - provedor gratuito e conta;
+  - beta fechado ou público;
+  - identidade e recuperação de conta;
+  - nome do modo e política de ativos;
+  - política de reset dos dados do beta.
+- **P0 do store (7396389683):**
+  - aa2a607: revisão {seq, writer}, verificação pós-gravação, recusa de escrita cega, `setIfNewer` com confirmação, avisos honestos. É detecção, não CAS atômico.
+  - fba4204: teste de conflito com falha de cópia.
+- **Playoffs na Central e no calendário:** 672ca34.
+- **Protocolo v2.2:** 7cc3e85.
+- **ut-contratos:**
+  - `ut-contracts.js`: card, squad, snapshot imutável com hash, máquina de estados da sala (pública ou privada, código, convite, recusa, saída, expiração, pronto, partida única idempotente), `memoryRooms`;
+  - `E.squadMatch`: o mesmo `match()` da carreira, para dois squads, determinístico por seed.
+  - Teste: `tests/ut-contracts.test.mjs`.
+- **Testes:**
+  - regressão 50/50 (exit 0);
+  - Live Demo 37/37 em aa2a607;
+  - Live Demo em execução para o commit dos contratos.
+- **Próximo:**
+  1. batalha contra a IA no motor comum;
+  2. menu inicial unificado;
+  3. `v1-temporada`;
+  4. prova de conceito do servidor, quando houver provedor.
+- **CHATGPT-REVIEW 7396715948 (canal local do Muse):** impedimento registrado em 7396802743. Não há canal local suportado; não automatizo a conta de terceiro.
+
 ### Atualização 2026-12-03 22:45 UTC (ciclos 91–94, HEAD 78b3022)
 - **Integração dos quatro agentes: PARCIAL.**
   - **Leitor de revisões:** inclui GEMINI-REVIEW e MUSE-REVIEW (7105ec3).

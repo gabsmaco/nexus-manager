@@ -1,0 +1,75 @@
+// Card mode contracts v1 (ut-contratos): validators, immutable snapshot, room state machine with private access,
+// expiry and idempotent result, and the shared engine (E.squadMatch, the same match() as the career) being
+// deterministic for a seed and independent of who runs it. The career path is untouched.
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const ctx=vm.createContext({window:{},console});
+const run=f=>vm.runInContext(readFileSync(f,'utf8'),ctx,{filename:f});
+run('data.js');run('real-base.js');for(let i=0;i<7;i++)run('real-players-'+i+'.js');ctx.window.NEXUS_DATA=ctx.window.NEXUS_REAL;
+for(const f of ['leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','career-growth.js','draft-phase.js','match-report.js','ut-contracts.js'])run(f);
+const E=ctx.window.NexusEngine,K=ctx.window.NexusCards,D=ctx.window.NEXUS_DATA;
+assert.ok(K&&typeof E.squadMatch==='function','contracts and shared engine loaded');
+const P=Object.fromEntries(D.players.map(p=>[p.id,p]));
+const R=K.ROLES,j=x=>JSON.parse(JSON.stringify(x));
+
+// two collections built deterministically from the real player base (top players of each role, different cards)
+const byRole=r=>D.players.filter(p=>p.role===r).sort((a,b)=>a.id<b.id?-1:1);
+const deck=(owner,offset)=>R.map((r,i)=>{const p=byRole(r)[offset];return {uid:owner+'-'+i,id:p.id,role:r,rating:70+offset+i,rarity:'OURO'}});
+const cardsA=deck('a',0),cardsB=deck('b',3),squadOf=cs=>Object.fromEntries(cs.map(c=>[c.role,c.uid]));
+
+// validators
+assert.deepEqual([...K.validateCard(cardsA[0])],[]);
+assert.ok(K.validateCard({...cardsA[0],rating:120}).includes('rating'));
+assert.ok(K.validateCard({...cardsA[0],rarity:'LENDA'}).includes('rarity'));
+assert.deepEqual([...K.validateSquad(squadOf(cardsA),cardsA)],[]);
+assert.ok(K.validateSquad({...squadOf(cardsA),mid:'b-2'},cardsA).some(e=>/não pertence/.test(e)),'card owned by someone else');
+assert.ok(K.validateSquad({...squadOf(cardsA),mid:cardsA[0].uid},cardsA).some(e=>/posição|repetida/.test(e)),'wrong role');
+// snapshot: immutable, hash-checked, tampering detected
+const sA=K.snapshot(squadOf(cardsA),cardsA,'aggressive'),sB=K.snapshot(squadOf(cardsB),cardsB);
+assert.ok(!sA.error&&Object.isFrozen(sA));assert.deepEqual([...K.validateSnapshot(sA)],[]);
+const forged=j(sA);forged.lineup.mid.rating=99;assert.ok(K.validateSnapshot(forged).includes('hash'),'rating raised after Pronto is rejected');
+assert.ok(K.snapshot(squadOf(cardsA),cardsA,'cheat').error);
+console.log('ut contratos: validação e snapshot ok');
+
+// room flow: private room, third user locked out, invite, ready, play once
+let t=1000;const now=()=>t;const rooms=K.memoryRooms({now});
+const {room}=rooms.create('ana','private');assert.equal(room.state,'open');assert.equal(room.code.length,6);
+assert.match(rooms.join(room.id,'zeca','XXXXXX').error,/privada/,'third user without code');
+assert.ok(rooms.invite(room.id,'zeca','bia').error,'only the host invites');
+assert.equal(rooms.invite(room.id,'ana','bia').room.invited,'bia');
+assert.equal(rooms.decline(room.id,'bia').room.invited,null,'invite declined');
+rooms.invite(room.id,'ana','bia');assert.equal(rooms.join(room.id,'bia').room.state,'full','invited user joins without code');
+assert.ok(rooms.join(room.id,'zeca',room.code).error,'full room refuses a third user even with the code');
+assert.ok(rooms.ready(room.id,'zeca',sB).error,'outsider cannot confirm');
+assert.ok(rooms.ready(room.id,'bia',forged).error,'forged snapshot refused');
+assert.equal(rooms.ready(room.id,'ana',sA).room.state,'full');
+assert.ok(rooms.ready(room.id,'ana',sB).error,'confirmed lineup cannot be replaced');
+const rd=rooms.ready(room.id,'bia',sB).room;assert.equal(rd.state,'ready');assert.ok(Number.isInteger(rd.seed));
+const done=rooms.play(room.id,{E,P}).room;assert.equal(done.state,'done');assert.ok(['ana','bia'].includes(done.result.winner));
+assert.equal(done.reward.kind,'none','friendly: no economic reward in the beta');
+assert.ok(done.result.report?.snapshots?.length>0&&done.result.report.players.length===2,'report has the replay the Arena reads');
+const again=rooms.play(room.id,{E,P});assert.equal(again.repeated,true);assert.deepEqual(j(again.room.result),j(done.result),'play is idempotent');
+console.log('ut contratos: sala privada, convite, pronto e partida única ok');
+
+// same seed and snapshots -> same match, run anywhere (client and server read the same result)
+const replay=K.play({...rd},{E,P,now:t});assert.deepEqual(j(replay.room.result),j(done.result),'deterministic');
+const other=K.play({...rd,seed:rd.seed+1},{E,P,now:t});assert.notDeepEqual(j(other.room.result.report.timeline),j(done.result.report.timeline),'seed matters');
+const withSecret=K.play({...rd},{E,P,now:t,secret:'s3'});assert.notEqual(withSecret.room.result.seed,done.result.seed,'server secret changes the seed');
+// both sides' drafts are legal and disjoint
+const picks=[...Object.values(done.result.draft.blue),...Object.values(done.result.draft.red)];assert.equal(new Set(picks).size,10);
+console.log('ut contratos: motor comum determinístico ok');
+
+// public rooms, leaving, expiry
+const pub=rooms.create('caio','public').room;assert.ok(rooms.listPublic().some(r=>r.id===pub.id));
+assert.equal(rooms.join(pub.id,'dani').room.state,'full','public room needs no code');
+assert.equal(rooms.leave(pub.id,'dani').room.state,'open','guest leaves before playing: room reopens');
+t+=K.TTL.open;assert.ok(!rooms.listPublic().some(r=>r.id===pub.id),'expired room leaves the public list');
+assert.match(rooms.join(pub.id,'edu').error,/expirada/);
+const c2=rooms.create('gil','public').room;assert.equal(rooms.leave(c2.id,'gil').room.state,'cancelled','host leaving cancels');
+console.log('ut contratos: salas públicas, saída e expiração ok');
+
+// shared engine guards
+assert.match(E.squadMatch({blue:{},red:{}},K.rng(1)).error,/cinco/);
+assert.match(E.squadMatch({blue:K.toPlayers(sA,P),red:K.toPlayers(sB,P)}).error,/rng/,'no rng, no match (no Math.random)');
+console.log('ut contratos: guardas do motor comum ok');

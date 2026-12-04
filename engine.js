@@ -147,7 +147,7 @@ function match(s,x,rng){
  const scores=[0,1].map(()=>({kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0,vision:0,inhibitors:0,ganks:0,invasions:0,rotations:0,retreats:0,recalls:0,contests:0,structureDamage:0,minionsSpawned:0,minionsLost:0,physicalDamage:0,magicDamage:0,mitigated:0}));
  const teams=[x.own,x.opp],picks=[x.blue,x.red],events=[],timeline=[];
  const tactics={balanced:{fight:1,vision:1,objective:1,push:1},aggressive:{fight:1.22,vision:.9,objective:.95,push:1.04},objectives:{fight:.88,vision:1.18,objective:1.22,push:1},split:{fight:.83,vision:1.02,objective:.92,push:1.27},scaling:{fight:.82,vision:1.04,objective:.98,push:.92}};
- const strat=[tactics[s.tactic]||tactics.balanced,tactics.balanced];
+ const strat=[tactics[s.tactic]||tactics.balanced,tactics[s.redTactic]||tactics.balanced];// redTactic: only squadMatch sets it
  const roles=R;
  const rows=teams.map((ps,i)=>roles.map(r=>{
   const c=C.get(picks[i][r]),p=ps[r];
@@ -397,6 +397,19 @@ function match(s,x,rng){
     if(s.fearless)s.used=[...new Set([...(s.used||[]),...picks,...Object.values(x.red)])];
     if((s.wins+s.losses)%3===0)s.used=[];
     s.draft={};s.bans=[];E.train(s);s.history.unshift(result);return result;
+  };
+  // Shared engine for the card mode and, later, the authoritative server: two squads {role: player}, the same draft
+  // planner and the same match() as the career. Pure (no save touched) and deterministic for a given rng.
+  E.squadMatch=function({blue,red,blueTactic="balanced",redTactic="balanced"}={},rng){
+    if(typeof rng!=="function")return {error:"rng obrigatório (partida determinística)."};
+    if(R.some(r=>!blue?.[r]||!red?.[r]))return {error:"Complete as cinco posições antes de jogar."};
+    const cand=plan(blue,new Set(),{},blueTactic);if(!cand)return {error:"Sem draft possível para o azul."};
+    const rp=plan(red,new Set(Object.values(cand)),cand,redTactic);if(!rp)return {error:"Sem draft possível para o vermelho."};
+    const bp=plan(blue,new Set(Object.values(rp)),rp,blueTactic)||cand;
+    const a=comp(bp,blue),b=comp(rp,red);
+    const diff=(a.power-b.power)*.085+(a.comfort-b.comfort)*.14+(a.pair-b.pair)*.20+(Number(a.mix)-Number(b.mix))*.12+(E.chem(Object.values(blue))-E.chem(Object.values(red)))*.005;
+    const game=match({tactic:blueTactic,redTactic},{own:blue,opp:red,blue:bp,red:rp,a,b,diff},rng);
+    return {...game,draft:{blue:{...bp},red:{...rp}}};
   };
 })(typeof window==='undefined'?globalThis:window);
 

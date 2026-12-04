@@ -78,3 +78,15 @@ console.log('dom-panel ok');
  assert.match(h,/id="pause"/,'visual pause');assert.match(h,/data-keep/,'stream host is not reconciled');
  assert.match(h,/at\.name==='open'&&a\.nodeName==='DETAILS'/,'an open <details> is never closed by the refresh')}
 console.log('dom-panel 3.4 ok');
+// 3.4: mission detail per agent, from docs/dev/agent-missions.json: bounded, sanitized, progress only from stages
+{const {missionsView}=await import('../tools/dom-panel.mjs');
+ const v=missionsView({updatedAt:'2026-12-04T22:40:00Z',agents:{Gemini:{missao:'m',agora:'x',etapas:[{nome:'a',estado:'feito'},{nome:'b',estado:'atual'},{nome:'c',estado:'inventado'}],dependeDoTitular:'sim'},ChatGPT:{missao:'aud',etapas:[]}}});
+ assert.deepEqual(v.agents.Gemini.progresso,{feitas:1,total:3,pct:33},'progress = stages done / stages');
+ assert.equal(v.agents.Gemini.atual,'b');assert.equal(v.agents.Gemini.etapas[2].estado,'pendente','unknown state shown as pending, never as done');
+ assert.equal(v.agents.Gemini.dependeDoTitular,false,'only a literal true means the owner is needed');
+ assert.equal(v.agents.ChatGPT.progresso,null,'no stages: no estimate');
+ assert.deepEqual(missionsView(null).agents,{},'missing or broken file: no missions, no crash');
+ assert.ok(missionsView({agents:{X:{agora:'y'.repeat(999)}}}).agents.X.agora.length<=161,'text bounded');
+ const real=missionsView(JSON.parse(readFileSync('docs/dev/agent-missions.json','utf8')));
+ for(const n of ['Claude','Gemini','ChatGPT','Muse'])assert.ok(real.agents[n]?.objetivo&&real.agents[n]?.porque&&real.agents[n]?.proximo,'mission of '+n+' complete')}
+console.log('dom-panel missões ok');

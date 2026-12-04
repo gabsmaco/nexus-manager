@@ -93,6 +93,7 @@ details{margin-top:2px}details summary{cursor:pointer;color:var(--mute);font-siz
 .agent{cursor:pointer;position:relative}.agent:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .agent .more{display:none}.agent.open{overflow:visible;border-color:var(--teal)}
 .agent.open .more{display:block;position:absolute;left:-1px;right:-1px;bottom:calc(100% + 6px);max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--teal);border-radius:10px;padding:10px 12px;z-index:6;font-size:.88em;overflow-wrap:anywhere}
+.agent .more .steps{margin:2px 0 0;padding-left:2px;list-style:none}.agent .more .steps li{margin:2px 0}.e-feito{color:var(--green)}.e-atual{color:var(--teal);font-weight:700}.e-pendente{color:var(--mute)}.e-bloqueado{color:var(--red)}
 .agent .more dt{color:var(--mute);font-size:.82em;margin-top:6px}.agent .more dd{margin:1px 0 0}
 #conn{max-width:46vw;position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:8;display:flex;gap:8px;align-items:center;font-size:.8em;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 12px}
 #conn.bad{color:var(--yellow);border-color:var(--yellow)}#conn.paused{color:var(--teal);border-color:var(--teal)}#conn .btn{padding:1px 10px;font-size:.95em}
@@ -125,7 +126,7 @@ function morphChildren(a,b){const bc=[...b.childNodes];
   if(!cur)a.appendChild(nb);else if(cur.nodeType===1&&cur.hasAttribute('data-k'))a.insertBefore(nb,cur);else morph(cur,nb)}
  while(a.childNodes.length>bc.length)a.lastChild.remove()}
 function paint(el,html){const t=document.createElement(el.tagName);t.innerHTML=html;morphChildren(el,t)}
-const openAgents=new Set();let paused=false,inflight=false,seq=0,lastOkAt=0,failSince=0,failMsg='',pending=null;
+const openAgents=new Set();let panelVersion=null,paused=false,inflight=false,seq=0,lastOkAt=0,failSince=0,failMsg='',pending=null;
 // ONE persistent <img> carries the stream: it is moved between the mini screen and full screen (never re-created on the
 // 3 s refresh, which would reconnect), and disconnected while the window is hidden so the screencast stops.
 const vid=new Image();vid.alt='Transmissão real da Live Demo';vid.decoding='async';let vidSrc='';
@@ -161,9 +162,9 @@ function render(x){
  const vmRun=m.vm.state==='running',vmLabel={running:'ligada',saved:'salva (pausada)',poweroff:'desligada',aborted:'interrompida'}[m.vm.state]||m.vm.state;
  const stChip=k=>({produzindo:'s-produzindo',testando:'s-testando',aguardando:'s-aguardando'}[k]||'s-ocioso');
  const stName=k=>({produzindo:'PRODUZINDO',testando:'TESTANDO',aguardando:'AGUARDANDO PROCESSO'}[k]||k.toUpperCase());
- const agents=x.agents.map(a=>{const fresh=a.at&&(Date.now()-Date.parse(a.at))<15*60e3;const op=openAgents.has(a.name);return `<div class="card agent ${fresh?'fresh':''} ${op?'open':''}" data-k="agent:${esc(a.name)}" role="button" tabindex="0" aria-expanded="${op}" title="fonte: ${esc(a.src)} · clique para detalhes"><div class="nm">${esc(a.name)}<small>${esc(a.role)}</small></div>
-  ${a.status?`<div class="st" title="${esc(a.status)}">${esc(a.status)}</div>`:''}<div class="sig">${a.title?esc(a.title):'<span class="sub">nenhum sinal registrado</span>'}</div><div class="ago">${a.at?`último sinal ${ago(a.at)} · ${hm(a.at)}`:'—'}${a.error?` · último erro: ${esc(a.error)}`:''}</div>
-  <dl class="more"><dt>Papel</dt><dd>${esc(a.role)}</dd>${a.status?`<dt>Estado</dt><dd>${esc(a.status)}</dd>`:''}<dt>Último sinal observado</dt><dd>${a.at?`${hm(a.at)} (${ago(a.at)})`:'nenhum'}${a.title?' · '+esc(a.title):''}</dd>${a.attempts?`<dt>Tentativas na rodada</dt><dd>${esc(a.attempts)}</dd>`:''}${a.error?`<dt>Último erro</dt><dd>${esc(a.error)}</dd>`:''}<dt>Fonte</dt><dd>${esc(a.src)}</dd><dt>Atenção</dt><dd>sinal recente não prova trabalho atual, e sinal antigo não prova inatividade</dd></dl></div>`}).join('');
+ const agents=x.agents.map(a=>{const fresh=a.at&&(Date.now()-Date.parse(a.at))<15*60e3;const op=openAgents.has(a.name),M=a.mission;return `<div class="card agent ${fresh?'fresh':''} ${op?'open':''}" data-k="agent:${esc(a.name)}" role="button" tabindex="0" aria-expanded="${op}" title="fonte: ${esc(a.src)} · clique para detalhes"><div class="nm">${esc(a.name)}<small>${esc(a.role)}</small></div>
+  ${a.status?`<div class="st" title="${esc(a.status)}">${esc(a.status)}</div>`:''}<div class="sig">${M?esc(M.agora||M.objetivo):a.title?esc(a.title):'<span class="sub">nenhum sinal registrado</span>'}</div>${M?(M.progresso?`<div class="mini" title="${M.progresso.feitas} de ${M.progresso.total} etapas"><i style="width:${M.progresso.pct}%"></i></div>`:'<div class="ago">sem estimativa de progresso</div>'):''}<div class="ago">${a.at?`último sinal ${ago(a.at)} · ${hm(a.at)}`:'—'}${a.error?` · último erro: ${esc(a.error)}`:''}</div>
+  <dl class="more">${M?`<dt>Missão</dt><dd><b>${esc(M.missao)}</b>${M.revisao?' · '+esc(M.revisao):''}</dd><dt>Agora</dt><dd>${esc(M.agora)}</dd><dt>Objetivo</dt><dd>${esc(M.objetivo)}</dd><dt>Por que importa</dt><dd>${esc(M.porque)}</dd>${M.etapas.length?`<dt>Etapas (${M.progresso.feitas} de ${M.progresso.total} feitas)</dt><dd><ul class="steps">${M.etapas.map(e=>`<li class="e-${e.estado}">${{feito:'✓',atual:'▶',bloqueado:'⛔'}[e.estado]||'○'} ${esc(e.nome)}</li>`).join('')}</ul></dd>`:'<dt>Progresso</dt><dd>sem estimativa (trabalho contínuo, sem etapas mensuráveis)</dd>'}<dt>Próximo passo</dt><dd>${esc(M.proximo||'—')}</dd><dt>Depende de</dt><dd>${esc(M.dependencias||'nada registrado')}</dd><dt>Depende de você?</dt><dd>${M.dependeDoTitular?'<b class="warnc">sim</b>':'não'}</dd>`:'<dt>Missão</dt><dd>nenhuma missão registrada</dd>'}<dt>Papel</dt><dd>${esc(a.role)}</dd>${a.status?`<dt>Estado</dt><dd>${esc(a.status)}</dd>`:''}<dt>Último sinal observado</dt><dd>${a.at?`${hm(a.at)} (${ago(a.at)})`:'nenhum'}${a.title?' · '+esc(a.title):''}</dd>${a.attempts?`<dt>Tentativas na rodada</dt><dd>${esc(a.attempts)}</dd>`:''}${a.error?`<dt>Último erro</dt><dd>${esc(a.error)}</dd>`:''}<dt>Fonte</dt><dd>${esc(a.src)}</dd><dt>Atenção</dt><dd>sinal recente não prova trabalho atual, e sinal antigo não prova inatividade</dd></dl></div>`}).join('');
  const hb=x.hub||{},hubCard=`<div class="card agent" data-k="agent:hub" title="Google Drive: ${esc(hb.sync||'')}"><div class="nm">Creative Hub<small>Drive · Notion</small></div>
   <div class="st">${hb.files!=null?`Drive: ${hb.files} arquivos · ${hb.mb} MB · ${hb.zips} ZIPs`:hb.drive?'Drive montado; pasta do Hub não encontrada':'Google Drive não montado'}</div>
   <div class="sig">${hb.manifest?'manifesto presente · ':''}envio à nuvem: feito pelo app do Drive (não verificável daqui)</div><div class="ago">Notion: ${esc(hb.notion||'—')}</div></div>`;
@@ -215,7 +216,7 @@ async function tick(){if(inflight)return;inflight=true;const my=++seq,ctl=new Ab
  try{const r=await fetch('/api/state',{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);const x=await r.json();
   if(my!==seq)return;// an older response never overwrites a newer one
   if(x.error){failSince=failSince||Date.now();failMsg='erro ao ler os dados locais';if(!paused)render(x)}
-  else{failSince=0;lastOkAt=Date.now();if(paused)pending=x;else render(x)}}
+  else{failSince=0;lastOkAt=Date.now();if(x.panelVersion){if(panelVersion&&x.panelVersion!==panelVersion){location.reload();return}panelVersion=x.panelVersion}if(paused)pending=x;else render(x)}}
  catch(e){failSince=failSince||Date.now();failMsg=e.name==='AbortError'?'resposta acima de 8 s':'servidor indisponível';
   if(!last)paint($('#app'),'<div class="card err">Painel sem conexão com o servidor local (node tools/dom-panel.mjs). Nova tentativa em 3 s.</div>')}
  finally{clearTimeout(to);inflight=false;connLine()}}

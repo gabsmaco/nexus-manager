@@ -76,7 +76,21 @@ export function claudeSignal({hb=null,jobs=[],recent=[],git=null}){
  // a running job is the current activity even if a result or commit is newer than its start
  const live=c.filter(x=>x.kind==='job').sort((a,b)=>ts(b.at)-ts(a.at))[0];
  return live||c.sort((a,b)=>ts(b.at)-ts(a.at))[0]||null}
+// 3.4: per-agent mission detail from docs/dev/agent-missions.json (one source for the four AIs). Sanitized and bounded;
+// progress exists only when there are stages ("sem estimativa" otherwise); unknown states are shown as pending.
+const ST_OK=new Set(['feito','atual','pendente','bloqueado']);
+export function missionsView(raw){const out={};const A=raw&&typeof raw==='object'&&raw.agents&&typeof raw.agents==='object'?raw.agents:{};
+ const t=(v,n=240)=>v==null?null:clean(String(v),n);
+ for(const [name,m] of Object.entries(A).slice(0,8)){if(!m||typeof m!=='object')continue;
+  const etapas=(Array.isArray(m.etapas)?m.etapas:[]).slice(0,12).map(e=>({nome:t(e?.nome,200)||'?',estado:ST_OK.has(e?.estado)?e.estado:'pendente'}));
+  const done=etapas.filter(e=>e.estado==='feito').length;
+  out[clean(name,30)]={missao:t(m.missao,60),revisao:t(m.revisao,120),agora:t(m.agora,160),objetivo:t(m.objetivo),porque:t(m.porque),etapas,
+   atual:etapas.find(e=>e.estado==='atual')?.nome||null,proximo:t(m.proximo),dependencias:t(m.dependencias),dependeDoTitular:m.dependeDoTitular===true,
+   progresso:etapas.length?{feitas:done,total:etapas.length,pct:Math.round(100*done/etapas.length)}:null}}
+ return {agents:out,updatedAt:typeof raw?.updatedAt==='string'?raw.updatedAt:null}}
+const readMissions=()=>{try{return missionsView(JSON.parse(readFileSync(join(ROOT,'docs','dev','agent-missions.json'),'utf8')))}catch{return {agents:{},updatedAt:null}}};
 function agents(d,now,fo,cs=null){
+ const MS=readMissions();
  const by=d.reviews?.byAgent||{},card=(name,role,src,sig,extra={})=>({name,role,src,at:sig?.at||null,title:sig?.title?clean(sig.title,140):null,...extra});
  const claudeAt=Math.max(d.session||0,...(d.edits||[]).map(e=>e.t),ts(d.hb?.at)||0)||null;
  const gemSig=[by.GEMINI&&{at:by.GEMINI.at,title:by.GEMINI.title},fo?.lastSuccess&&{at:fo.lastSuccess.at,title:'resposta real da API ('+(fo.lastSuccess.model||'modelo ?')+')'}].filter(Boolean).sort((a,b)=>ts(b.at)-ts(a.at))[0];
@@ -84,7 +98,8 @@ function agents(d,now,fo,cs=null){
  return [card('Claude','desenvolvedor e integrador','jobs declarados, commits, sessão local e heartbeat',claudeAt?{at:new Date(claudeAt).toISOString(),title:cs?.title||d.hb?.task||'atividade na sessão'}:null),
   card('Gemini','direção de arte, pesquisa e revisão','API (failover) e PR #1',gemSig,{status:gemState,attempts:fo?`${fo.attempts}/${fo.max}`:null,error:fo?.lastError?.msg||null}),
   card('ChatGPT','arquiteto e auditor','última CHATGPT-REVIEW no PR #1',by.CHATGPT),
-  card('Muse','Drive, Notion e documentação','último MUSE-REVIEW no PR #1',by.MUSE,{status:by.MUSE?null:'nenhum sinal real registrado no PR'})];
+  card('Muse','Drive, Notion e documentação','último MUSE-REVIEW no PR #1',by.MUSE,{status:by.MUSE?null:'nenhum sinal real registrado no PR'})]
+  .map(a=>({...a,mission:MS.agents[a.name]||null,missionsAt:MS.updatedAt}));
 }
 const hm2=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'?';
 // NEXUS LIVE: what the mini screen may show, from evidence only (no animation is ever generated here)
@@ -152,7 +167,7 @@ function serve(){
    const up=http.get({host:'127.0.0.1',port:t.port,path:'/stream.mjpg',headers:{'x-nexus-token':t.token,host:`127.0.0.1:${t.port}`}},r=>{res.writeHead(r.statusCode,{'content-type':r.headers['content-type']||'application/octet-stream','cache-control':'no-store'});res.flushHeaders();r.pipe(res)});
    up.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end()});req.on('close',()=>up.destroy());return}
   if(u.pathname==='/api/live/last.jpg'){try{const b=readFileSync(join(LIVE,'last.jpg'));res.writeHead(200,{'content-type':'image/jpeg','cache-control':'no-store'});res.end(b)}catch{res.writeHead(404);res.end()}return}
-  if(u.pathname==='/api/state'){let body;try{body=JSON.stringify(state())}catch(e){body=JSON.stringify({error:clean(e.message,120)})}res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(body);return}
+  if(u.pathname==='/api/state'){let body;try{let pv=null;try{const st=statSync(join(ROOT,'tools','dom-panel.html'));pv=st.size+'-'+Math.round(st.mtimeMs)}catch{}body=JSON.stringify({...state(),panelVersion:pv})}catch(e){body=JSON.stringify({error:clean(e.message,120)})}res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(body);return}
   res.writeHead(404);res.end()});
 }
 function openWindow(){const prof=join(C,'dom-panel-edge');mkdirSync(prof,{recursive:true});

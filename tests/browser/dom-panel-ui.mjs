@@ -9,12 +9,12 @@ import {readFileSync,mkdirSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {state} from '../../tools/dom-panel.mjs';
-const {chromium}=await import(pathToFileURL(resolve('live-demo/node_modules/playwright-core/index.mjs')).href);
+const {chromium}=await import(pathToFileURL(process.env.NEXUS_PLAYWRIGHT||resolve('live-demo/node_modules/playwright-core/index.mjs')).href);
 const shots=process.argv[2]||null;if(shots)mkdirSync(shots,{recursive:true});
 
-const base=state();let n=0,mode='ok',delay=0,active=0,maxActive=0,served=0;
+const base=state();let version='v1',n=0,mode='ok',delay=0,active=0,maxActive=0,served=0;
 function fixture(){const x=structuredClone(base);n++;
- x.task=`tarefa de teste ${n}`;x.now=Date.now();
+ x.task=`tarefa de teste ${n}`;x.now=Date.now();x.panelVersion=version;
  x.aiWork=Array.from({length:6},(_,i)=>({id:'ia-'+i,what:'item de teste '+i}));
  x.recentJobs=Array.from({length:30},(_,i)=>({what:'job concluído '+i,result:'ok',endedAt:new Date(Date.now()-i*6e4).toISOString()}));
  // a job appears above the lists from the 2nd response on: positional matching would destroy the open <details>
@@ -86,6 +86,11 @@ try{
  await page.focus('[data-k="agent:ChatGPT"]');await page.keyboard.press('Enter');
  assert.equal(await page.getAttribute('[data-k="agent:ChatGPT"]','aria-expanded'),'true','keyboard opens the card');
  await page.keyboard.press('Escape');assert.ok(!(await page.evaluate(()=>document.querySelector('#drawer').classList.contains('open'))),'Esc closes the drawer');
+ // mission detail (objective, stages, next step, owner dependency) inside the expanded card
+ const det=await page.textContent('[data-k="agent:ChatGPT"] .more');
+ for(const w of ['Missão','Objetivo','Por que importa','Próximo passo','Depende de você?'])assert.ok(det.includes(w),'mission detail: '+w);
+ // a new panel version (deploy) reloads the window by itself; data changes did not
+ await page.evaluate(()=>{window.__same=1});version='v2';await page.waitForFunction(()=>!window.__same,null,{timeout:8000});await page.waitForSelector('[data-k="recent"]');
  assert.deepEqual(fail,[],'no page errors');
  console.log(`dom-panel-ui ok: ${served} leituras; details, cartão, gaveta, rolagem e foco preservados; single-flight; falha/reconexão; pausa; teclado`);
 }finally{await browser.close();srv.close()}

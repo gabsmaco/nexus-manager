@@ -8,8 +8,10 @@ import {randomBytes} from 'node:crypto';
 import {writeFileSync,mkdirSync,renameSync,unlinkSync} from 'node:fs';
 import {join} from 'node:path';
 
-// quality ladder: [jpeg quality, max width, everyNthFrame]; index 0 is the best
-export const LEVELS=[[70,1280,1],[60,960,1],[50,800,1],[45,640,2]];
+// quality ladder: [jpeg quality, max width, max fps]; index 0 is the best. The fps cap is enforced at the source: the
+// ACK of a frame is delayed until the next slot, and Chromium encodes no new frame before the ACK (measured: an
+// uncapped screencast reached 65 fps and saturated the CPU during the Live Demo).
+export const LEVELS=[[70,1280,30],[60,960,30],[50,800,20],[45,640,15]];
 const BOUNDARY='nexusframe';
 export const disabledReason=env=>env.NEXUS_NO_LIVE?'desligado (NEXUS_NO_LIVE)':(env.GITHUB_ACTIONS||env.CI)?'desligado no CI remoto':null;
 
@@ -29,7 +31,7 @@ export function allowed(req,port,token){
 export async function createLiveStream({getPage,getState=()=>({}),dir,memOk=()=>true,env=process.env,log=()=>{},adaptMs=3000}){
  const off=disabledReason(env);if(off){log('NEXUS LIVE: '+off);return null}
  const token=randomBytes(18).toString('hex'),clients=new Set();
- let last=null,lastAt=0,level=1,session=null,sessPage=null,casting=false,mode='screencast',paused=null,fallbackTimer=null,stopping=false;
+ let lastAck=0,last=null,lastAt=0,level=1,session=null,sessPage=null,casting=false,mode='screencast',paused=null,fallbackTimer=null,stopping=false;
  const stamps=[];let latency=null,drops=0,sent=0;
  const fps=()=>{const t=Date.now();while(stamps.length&&t-stamps[0]>2000)stamps.shift();return Math.round(stamps.length/2)};
  const push=buf=>{last=buf;lastAt=Date.now();stamps.push(lastAt);
@@ -38,11 +40,12 @@ export async function createLiveStream({getPage,getState=()=>({}),dir,memOk=()=>
  async function ensureSession(){const p=getPage();if(!p||p.isClosed?.())return null;if(session&&sessPage===p)return session;
   try{session?.detach?.().catch(()=>{})}catch{}casting=false;
   try{session=await p.context().newCDPSession(p);sessPage=p;mode='screencast';
-   session.on('Page.screencastFrame',f=>{session.send('Page.screencastFrameAck',{sessionId:f.sessionId}).catch(()=>{});
+   session.on('Page.screencastFrame',f=>{const gap=1000/LEVELS[level][2],t=Date.now(),wait=Math.max(0,lastAck+gap-t);lastAck=t+wait;
+    setTimeout(()=>session.send('Page.screencastFrameAck',{sessionId:f.sessionId}).catch(()=>{}),wait);
     if(f.metadata?.timestamp)latency=Math.max(0,Math.round(Date.now()-f.metadata.timestamp*1000));push(Buffer.from(f.data,'base64'))});
    return session}catch(e){session=null;sessPage=p;mode='fallback';log('NEXUS LIVE: screencast indisponível, usando capturas espaçadas: '+e.message);return null}}
  async function start(){if(stopping||paused||!clients.size)return;const s=await ensureSession();
-  if(s){if(casting)return;const [q,w,n]=LEVELS[level];try{await s.send('Page.startScreencast',{format:'jpeg',quality:q,maxWidth:w,maxHeight:Math.round(w*9/16),everyNthFrame:n});casting=true}catch(e){log('NEXUS LIVE: startScreencast falhou: '+e.message)}}
+  if(s){if(casting)return;const [q,w]=LEVELS[level];try{await s.send('Page.startScreencast',{format:'jpeg',quality:q,maxWidth:w,maxHeight:Math.round(w*9/16),everyNthFrame:1});casting=true}catch(e){log('NEXUS LIVE: startScreencast falhou: '+e.message)}}
   else if(mode==='fallback'&&!fallbackTimer){const shot=async()=>{const p=getPage();if(!p||p.isClosed?.()||!clients.size)return;try{push(await p.screenshot({type:'jpeg',quality:LEVELS[level][0],scale:'css',timeout:3000}))}catch{}};fallbackTimer=setInterval(shot,2000);shot()}}
  async function stop(){if(fallbackTimer){clearInterval(fallbackTimer);fallbackTimer=null}if(session&&casting){casting=false;await session.send('Page.stopScreencast').catch(()=>{})}}
  // event-loop lag probe (cheap) + adaptation
@@ -54,7 +57,7 @@ export async function createLiveStream({getPage,getState=()=>({}),dir,memOk=()=>
   if(d.level!==level){level=d.level;await stop()}
   // also re-attaches when the Live Demo replaced its page
   if(getPage()!==sessPage)await stop();await start()},adaptMs);adapt.unref();
- const state=()=>({...getState(),mode:paused?'pausado':mode,paused,fps:casting||fallbackTimer?fps():0,latencyMs:latency,quality:LEVELS[level][0],width:LEVELS[level][1],viewers:clients.size,lastFrameAt:lastAt||null,sent});
+ const state=()=>({...getState(),mode:paused?'pausado':mode,paused,fps:casting||fallbackTimer?fps():0,latencyMs:latency,quality:LEVELS[level][0],width:LEVELS[level][1],maxFps:LEVELS[level][2],viewers:clients.size,lastFrameAt:lastAt||null,sent});
  const server=http.createServer((req,res)=>{
   if(!allowed(req,port,token)){res.writeHead(403);res.end();return}
   const u=new URL(req.url,'http://x');res.setHeader('cache-control','no-store');res.setHeader('x-content-type-options','nosniff');

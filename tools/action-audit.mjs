@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 export function uiFiles(root=ROOT){
  const html=readFileSync(join(root,'index.html'),'utf8');
- return [...html.matchAll(/<script src="([^"]+\.js)"/g)].map(m=>m[1]).filter(f=>!/^(data|real-|leaguepedia-data|team-org-data|roster-data)/.test(f));
+ return [...html.matchAll(/<script(?: defer)? src="([^"]+\.js)"/g)].map(m=>m[1]).filter(f=>!/^(data|real-|leaguepedia-data|team-org-data|roster-data)/.test(f));
 }
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // actions rendered: btn('label','action'...) and data-a="action" literals (template parts skipped)

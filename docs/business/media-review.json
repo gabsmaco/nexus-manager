@@ -1,0 +1,21 @@
+{
+ "schema": 1,
+ "note": "Revisão das correspondências aproximadas de escudos (tools/media-lootmarket.mjs). Só os itens 'aprovado' são baixados. Evidência registrada por item; uso privado, direitos pendentes.",
+ "source": "lootmarket/esport-team-logos @ 6dcc356a21",
+ "reviewedAt": "2026-12-04",
+ "items": {
+  "Ground Zero Gaming": {"dir": "ground-zero", "verdict": "aprovado", "evidence": "nome distintivo; pasta league-of-legends; Gemini MESMA 95% (OCE/LCO), escudos-01"},
+  "UCAM Esports": {"dir": "ucam", "verdict": "aprovado", "evidence": "nome distintivo; Gemini MESMA 95% (Espanha/Superliga)"},
+  "ThunderTalk Gaming": {"dir": "thundertalk", "verdict": "aprovado", "evidence": "nome distintivo; Gemini MESMA 95% (LPL)"},
+  "Anyone's Legend": {"dir": "anyone's-legend", "verdict": "aprovado", "evidence": "nome distintivo (só a pontuação difere); Gemini MESMA 95% (LPL)"},
+  "WLGaming Esports": {"dir": "wlgaming", "verdict": "aprovado", "evidence": "nome distintivo; Gemini MESMA 95% (Grécia)"},
+  "Deep Cross Gaming": {"dir": "deep-cross", "verdict": "aprovado", "evidence": "nome distintivo; Gemini MESMA 95% (PCS)"},
+  "Gamespace Mediterranean College Esports": {"dir": "gamespace-mediterranean-college", "verdict": "aprovado", "evidence": "nome distintivo; Gemini MESMA 95% (Grécia)"},
+  "Magaza Esports": {"dir": "magaza", "verdict": "aprovado", "evidence": "conferido visualmente pelo Claude: o escudo traz 'MAGAZA ESPORTS'"},
+  "Anubis Gaming": {"dir": "anubis", "verdict": "aprovado", "evidence": "conferido visualmente pelo Claude: o escudo traz 'ANB · ANUBIS GAMING'"},
+  "Myth Esports": {"dir": "myth", "verdict": "revisar", "evidence": "nome genérico; escudo só com monograma 'M', sem texto; Gemini PROVÁVEL 80%"},
+  "Lille Esport": {"dir": "lille", "verdict": "revisar", "evidence": "escudo sem texto (flor-de-lis estilizada); nome genérico"},
+  "One More Esports": {"dir": "one-more", "verdict": "revisar", "evidence": "escudo sem texto; não confirmável visualmente"},
+  "Frank Esports": {"dir": "frank", "verdict": "revisar", "evidence": "nome genérico; logo branco sobre transparente não conferido"}
+ }
+}

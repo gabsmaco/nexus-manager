@@ -6,7 +6,7 @@
 //   node tools/media-lootmarket.mjs fetch    -> downloads EXACT matches only, pinned to one commit, 1 file every 2 s;
 //                                               approximate matches are listed for review, never downloaded
 // Then: NEXUS_BROWSER=<edge> node tools/lp-media-apply.mjs converts them to logos/*.webp like any other source.
-import {writeFileSync,existsSync,mkdirSync} from 'node:fs';
+import {writeFileSync,existsSync,mkdirSync,readFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -43,6 +43,9 @@ async function index(){
  const files={};for(const x of sub.tree)if(x.type==='blob'&&/\.(png|jpe?g|webp)$/i.test(x.path)){const d=x.path.split('/')[0];(files[d]||=[]).push(x.path)}
  return {commit,files,dirs:new Set(Object.keys(files))};
 }
+// approximate matches are downloaded only when docs/business/media-review.json approves that exact pair (same
+// target name AND same folder), with evidence recorded per item
+export function approved(rows,review){const it=review?.items||{};return rows.filter(r=>r.m.kind==='approx'&&it[r.t.name]?.verdict==='aprovado'&&it[r.t.name].dir===r.m.dir)}
 // prefer "<dir>/<dir>-logo.png", else the only image of the folder; several candidates -> review
 export function pickFile(dir,list){const pref=list.find(p=>p===`${dir}/${dir}-logo.png`);return pref||(list.length===1?list[0]:null)}
 async function main(cmd){
@@ -52,7 +55,8 @@ async function main(cmd){
  const sum={commit:commit.slice(0,10),alvos:T.length,exatos:by('exact').length,aproximados:by('approx').length,ambiguos:by('ambiguous').length,sem:by('none').length};
  if(cmd==='plan'){console.log(JSON.stringify(sum));console.log('revisar (aproximados):',by('approx').map(r=>r.t.name+' → '+r.m.dir).join('; ').slice(0,1500));return}
  mkdirSync(RAW,{recursive:true});let got=0,skip=0;
- for(const {t,m} of by('exact')){
+ const REVIEW=(()=>{try{return JSON.parse(readFileSync(join(ROOT,'docs','business','media-review.json'),'utf8'))}catch{return null}})();
+ for(const {t,m} of [...by('exact'),...approved(rows,REVIEW)]){
   const it=P.items[t.key]||{};if(it.file&&existsSync(join(RAW,it.file))){skip++;continue}
   const file=pickFile(m.dir,files[m.dir]||[]);if(!file){it.lootmarket={review:'várias imagens na pasta'};P.items[t.key]={...it,kind:'crest',name:t.name,dest:t.dest};continue}
   await sleep(DELAY);

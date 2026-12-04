@@ -1,6 +1,6 @@
 // media-lootmarket: only exact name matches download; approximate/ambiguous go to review; only real image bytes are kept
 import assert from 'node:assert/strict';
-import {match,imageKind,pickFile,loose} from '../tools/media-lootmarket.mjs';
+import {match,imageKind,pickFile,loose,approved} from '../tools/media-lootmarket.mjs';
 
 const dirs=new Set(['team-liquid','t1','gen-g','g2-esports','fnatic','fnatic-academy','keyd-stars','vivo-keyd-stars-academy','dplus','dplus-kia']);
 assert.deepEqual(match({name:'Team Liquid'},dirs),{kind:'exact',dir:'team-liquid'});
@@ -22,4 +22,8 @@ assert.equal(imageKind(Buffer.concat([png,Buffer.alloc(3*1024*1024)])),null,'siz
 assert.equal(pickFile('t1',['t1/t1-logo.png','t1/t1-old.png']),'t1/t1-logo.png');
 assert.equal(pickFile('t1',['t1/alt.png']),'t1/alt.png');
 assert.equal(pickFile('t1',['t1/a.png','t1/b.png']),null,'several images without the canonical name: review');
+// approved approximate pairs only: same name AND same folder; 'revisar' or another folder never downloads
+{const rows=[{t:{name:'Magaza Esports'},m:{kind:'approx',dir:'magaza'}},{t:{name:'Myth Esports'},m:{kind:'approx',dir:'myth'}},{t:{name:'Anubis Gaming'},m:{kind:'approx',dir:'anubis-old'}},{t:{name:'T1'},m:{kind:'exact',dir:'t1'}}];
+ const rv={items:{'Magaza Esports':{dir:'magaza',verdict:'aprovado'},'Myth Esports':{dir:'myth',verdict:'revisar'},'Anubis Gaming':{dir:'anubis',verdict:'aprovado'},'T1':{dir:'t1',verdict:'aprovado'}}};
+ assert.deepEqual(approved(rows,rv).map(r=>r.t.name),['Magaza Esports']);assert.deepEqual(approved(rows,null),[])}
 console.log('media-lootmarket ok: só correspondência exata baixa; aproximadas e ambíguas para revisão; só bytes de imagem reais');

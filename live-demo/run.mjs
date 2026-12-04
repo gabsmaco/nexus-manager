@@ -473,6 +473,25 @@ async function ultimateTeam(){
   console.log('  elenco 2027: '+JSON.stringify(r));const L=r.lineup||{};
   return !r.err&&L.top==='Boal'&&L.jungle==='STEPZ (Eloy Rodríguez)'&&L.mid==='Namiru'&&L.adc==='Rabelo'&&L.sup==='Trymbi'&&/imprensa/.test(r.label||'')&&r.src&&!r.dup&&!r.loud&&r.unresolved===0;
  });
+ // v1-roteiro-30min: no dead end. Every screen in the navigation offers a next action, and every empty state explains
+ // itself (text, not a blank box). Buttons without a handler are covered offline by tests/action-audit.test.mjs.
+ await feature('Roteiro de 30 min: todas as telas com próxima ação e estados vazios explicados',async()=>{
+  const ids=await page.evaluate(()=>[...document.querySelectorAll('#nav button[data-id]')].map(b=>b.dataset.id));
+  const bad=[];
+  for(const id of ids){
+   await nav(id);
+   const r=await page.evaluate(()=>{const v=document.getElementById('view');const vis=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&getComputedStyle(e).visibility!=='hidden'};
+    const acts=[...v.querySelectorAll('button:not([disabled]),[data-a],select:not([disabled]),input:not([disabled]),a[href],summary')].filter(vis).length;
+    const empties=[...v.querySelectorAll('[class*="empty"]')].filter(vis).map(e=>e.textContent.replace(/\s+/g,' ').trim()).filter(t=>t.length<12);
+    return {acts,empties,title:document.getElementById('pageTitle')?.textContent||''}});
+   if(!r.acts)bad.push(id+': nenhuma próxima ação');
+   if(r.empties.length)bad.push(id+': estado vazio sem explicação '+JSON.stringify(r.empties));
+  }
+  await nav('home');
+  if(ids.length<8||bad.length){console.log('  roteiro: '+JSON.stringify({telas:ids.length,bad}));return false}
+  console.log('  roteiro: '+ids.length+' telas, todas com próxima ação');
+  return true;
+ });
  await feature('Salas: lobby, sala privada, convite, Pronto travado e amistoso (teste local)',async()=>{
   // explicit LOCAL TEST transport (both sides in this browser); the screen must say it is not multiplayer
   await page.evaluate(()=>{window.NEXUS_SALAS_LOCAL=true});

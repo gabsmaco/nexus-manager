@@ -123,7 +123,7 @@ const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),LAB=process.env.NE
 function ssh(cmd,input){return spawnSync('ssh',['-i',join(LAB,'id_ed25519'),'-p','2222','-o','UserKnownHostsFile='+join(LAB,'known_hosts'),'-o','StrictHostKeyChecking=yes','-o','BatchMode=yes','-o','LogLevel=ERROR','nexus@127.0.0.1',cmd],{input,encoding:'utf8',timeout:LIMITS.timeoutMs*4+30000})}
 function deployRelay(){const r=ssh('mkdir -p ~/nexus-relay/tools && cat > ~/nexus-relay/tools/gemini-relay.mjs',readFileSync(fileURLToPath(import.meta.url),'utf8'));
  const p=ssh('cat > ~/nexus-relay/tools/pr-post.mjs',readFileSync(join(ROOT,'tools','pr-post.mjs'),'utf8'));if(r.status||p.status)throw new Error('não foi possível enviar o relay à VM (SSH)')}
-function vmJson(sub,input){const r=ssh('~/node/bin/node ~/nexus-relay/tools/gemini-relay.mjs '+sub,input);try{return JSON.parse(r.stdout.trim().split('\n').pop())}catch{return {error:'VM: '+(r.stderr||'sem resposta').trim().slice(0,200)}}}
+function vmJson(sub,input){const r=ssh('~/node/bin/node --dns-result-order=ipv4first ~/nexus-relay/tools/gemini-relay.mjs '+sub,input) /* the lab VM's VirtualBox NAT has no IPv6 route: IPv6-first DNS made Node time out (UND_ERR_CONNECT_TIMEOUT, 2026-12-04) */;try{return JSON.parse(r.stdout.trim().split('\n').pop())}catch{return {error:'VM: '+(r.stderr||'sem resposta').trim().slice(0,200)}}}
 async function hiddenPrompt(q){
  if(!process.stdin.isTTY)return readFileSync(0,'utf8');
  process.stdout.write(q);process.stdin.setRawMode(true);process.stdin.resume();let s='';
@@ -138,7 +138,7 @@ if(isMain){
   const kp=join(homedir(),KEY_REL);if(!existsSync(kp))out({error:'chave ausente na VM ('+KEY_REL+')'});
   const key=validKey(readFileSync(kp,'utf8'));if(!key)out({error:'arquivo de chave inválido na VM'});
   if(cmd==='vm-models')out(await vmModels({key}));
-  if(cmd==='vm-check')out(await vmCheck({key}));
+  if(cmd==='vm-check'){const c=await vmCheck({key});if(c.ok)c.generation=existsSync(join(homedir(),FREE_MARK_REL))?'liberada (nível gratuito confirmado pelo titular)':'bloqueada até a confirmação do nível gratuito';out(c)}
   const raw=readFileSync(0,'utf8');let prompt=raw,images=[];if(flag('--json')){const j=JSON.parse(raw);prompt=String(j.prompt||'');images=(j.images||[]).slice(0,IMG.max).filter(i=>/^image\/(jpeg|png|webp)$/.test(i.mime)&&typeof i.data==='string')}
   out(await vmAsk({key,prompt,images,model:optv('--model'),freeConfirmed:existsSync(join(homedir(),FREE_MARK_REL))}));
  }else if(cmd==='provision'){

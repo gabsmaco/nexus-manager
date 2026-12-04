@@ -451,12 +451,23 @@ async function ultimateTeam(){
   const before=await page.evaluate(()=>JSON.stringify({m:s.money,c:s.coins,h:(s.history||[]).length}));
   await click('[data-a="rmplay"]');
   const r=await page.evaluate(()=>({st:DomRooms.room()?.state,res:DomRooms.room()?.result,txt:document.querySelector('.rm-result')?.textContent,after:JSON.stringify({m:s.money,c:s.coins,h:(s.history||[]).length})}));
+  // arena-replay-amistoso: the finished friendly opens in the DOM Arena; same kills as the result; career save untouched
+  const hist0=await page.evaluate(()=>JSON.stringify(s.history||[]));
+  await click('[data-a="rmreplay"]');await page.waitForSelector('.da-mode.ext',{timeout:5000});
+  await page.waitForFunction(()=>window.__domArena&&window.__domArena.duration>0,null,{timeout:5000});await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});
+  await page.waitForFunction(()=>window.__domArena?.done,null,{timeout:5000}).catch(()=>{});
+  const rp=await page.evaluate(()=>({st:{...window.__domArena},hist:JSON.stringify(s.history||[])}));
+  const sameKills=rp.st.totalKills===r.res.kills[0]+r.res.kills[1]&&rp.st.shownKills===rp.st.totalKills;
+  await click('[data-a="daextclose"]');
+  const back=await page.evaluate(()=>({rooms:!!document.querySelector('.rm-room'),ext:window.NexusArena.external()}));
+  if(!sameKills||rp.hist!==hist0||!back.rooms||back.ext)console.log('  replay amistoso: '+JSON.stringify({kills:r.res.kills,st:rp.st,histOk:rp.hist===hist0,back}));
   await click('[data-a="rmback"]');
-  return r.st==='done'&&!!r.txt&&r.res.kills.length===2&&r.after===before;
+  return r.st==='done'&&!!r.txt&&r.res.kills.length===2&&r.after===before&&sameKills&&rp.hist===hist0&&back.rooms&&!back.ext;
  });
  // Two real browsers (isolated contexts) against the authoritative lab server (CHATGPT-REVIEW 7399997911/7400012559):
  // in-process server on 127.0.0.1 serving dist/ with an in-memory database; test login with PIN; server-chosen lab pack;
  // invite seen by polling; cards picked by hand; one match on the server; the same result on both screens.
+ // (local rooms step above also covers: Ver replay na DOM Arena)
  await feature('Salas online (laboratório): dois navegadores, convite, Pronto e partida única no servidor',async()=>{
   let lab,db,c1,c2;
   try{

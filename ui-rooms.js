@@ -75,7 +75,7 @@
      ${confirm?`<p class="rm-warn">Após confirmar, o elenco não pode ser alterado sem sair da sala.</p>${btn('Confirmar e travar elenco','rmready','','primary')} ${btn('Voltar','rmnoconfirm')}`:btn('Travar elenco e marcar Pronto','rmconfirm','','primary')}`)})()}
     ${test&&!r.snapshots.guest?`<p class="rm-test">${btn('Teste local: convidado marca Pronto','rmguestready')}</p>`:''}`}
   if(r.state==='ready')body=`<p>Elencos travados · ${online()?'a partida roda uma única vez no servidor, com semente secreta.':'seed determinística '+(r.seed>>>0).toString(16).padStart(8,'0')+'.'}</p>${btn('▶ Iniciar partida','rmplay','','primary')}`;
-  if(r.state==='done'){const x=r.result;body=`<div class="rm-result"><b>${x.winner===me()?'Vitória':'Derrota'}</b> · ${x.kills[0]} × ${x.kills[1]} · ${x.minutes} min</div><p class="muted">Amistoso · sem recompensa econômica. Resultado imutável: repetir a partida devolve o mesmo resultado.</p>`}
+  if(r.state==='done'){const x=r.result;body=`<div class="rm-result"><b>${x.winner===me()?'Vitória':'Derrota'}</b> · ${x.kills[0]} × ${x.kills[1]} · ${x.minutes} min</div><p class="muted">Amistoso · sem recompensa econômica. Resultado imutável: repetir a partida devolve o mesmo resultado.</p>${x.report?.feed&&x.report?.snapshots?.length&&window.NexusArena?btn('▶ Ver replay na DOM Arena','rmreplay','','primary'):''}`}
   if(r.state==='cancelled')body='<p>Sala cancelada pelo anfitrião.</p>';
   if(r.state==='expired')body=`<p class="rm-warn">Sala expirada (${r.guest?'15 min sem confirmação de Pronto':'30 min sem oponente'}).</p>`;
   const canLeave=['open','full'].includes(r.state);
@@ -95,6 +95,8 @@
   const a=b.dataset.a,id=b.dataset.id;msg='';if(busy)return;
   const out=async x=>{x=await x;if(x&&x.error)msg=x.error;return x||{}};
   if(!tp()){render();return}
+  if(a==='rmreplay'){const r=room(),x=r&&r.result;// friendly replay: nothing is written to the career save
+   if(x&&window.NexusArena.openExternal({day:'amistoso',opponent:`${r.host} × ${r.guest}`,win:x.winner===r.host,kills:x.kills[0],enemy:x.kills[1],minutes:x.minutes,report:x.report,draft:x.draft})){page='arena'}else msg='Replay indisponível para esta sala.';render();return}
   busy=true;
   try{
    if(a==='rmlogin'){await out(tp().login((document.getElementById('rmUser')?.value||'').trim().toLowerCase(),document.getElementById('rmPin')?.value||''))}

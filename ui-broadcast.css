@@ -136,3 +136,4 @@
 /* Narrow screens: the ten ban slots wrap instead of pushing the page sideways. */
 @media (max-width:760px){.bd-bans{grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px}.bd-banrow{flex-wrap:wrap;justify-content:center!important}.bd-ban{width:34px;height:34px}}
 .bd-tabs .primary{background:var(--gold)!important;border-color:var(--gold)!important;color:#1b1100!important}
+.da-mode.ext{color:var(--accent);border-color:currentColor}

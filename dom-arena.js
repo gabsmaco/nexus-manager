@@ -304,7 +304,11 @@
  }
 
  /* ---------- View ---------- */
- function latest(){return s.history.find(x=>!x.card&&x.report?.feed&&x.report?.snapshots?.length)}
+ let external=null;// friendly replay from a room; never stored in s.history
+ const valid=x=>!!(x&&x.report?.feed&&x.report?.snapshots?.length&&Array.isArray(x.report.players));
+ function latest(){return external||s.history.find(x=>!x.card&&x.report?.feed&&x.report?.snapshots?.length)}
+ function openExternal(x){if(!valid(x))return false;external={...x,external:true};M=null;return true}
+ function closeExternal(){if(!external)return;external=null;M=null}
  function ensure(){
   const r=latest();if(!r){M=null;return null}
   if(!M||M.r!==r&&(M.key!==r.day+':'+r.opponent+':'+r.kills+':'+r.enemy)){M=build(r);M.key=r.day+':'+r.opponent+':'+r.kills+':'+r.enemy;clock=0;shown=0;fx.length=0;banners.length=0;narration.length=0;playing=false;cam={x:.5,y:.5,z:1}}
@@ -314,7 +318,7 @@
  function arenaView(mode){
   askVersion();
   const m=ensure(),r=m?.r;
-  const tag=mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span>':m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
+  const tag=m&&r.external?`<span class="da-mode ext">REPLAY · amistoso de sala · ${h(r.opponent)} · sem efeito na carreira</span> ${btn('Voltar às salas','daextclose','')}`:mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span>':m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
   const head=`<div class="da-head"><div><div class="da-word">DOM <span>ARENA</span></div><div class="da-ded">✦ Dedicada ao DOM</div></div>${tag}<span class="spacer"></span><small class="muted">Visualização 2D dos eventos reais do motor · notas e efeitos simulados</small></div>`;
   if(!m)return `<section class="da-shell">${head}<div class="da-empty"><h2>Nenhuma partida para assistir ainda</h2><p>Faça o draft e jogue: a partida aparece aqui com os 10 campeões em campo.</p>${btn('Ir para o draft alternado','go','pickban','primary')}</div></section>`;
   setTimeout(()=>{const cv=document.getElementById('domArenaCanvas');if(!cv)return;const w=Math.max(320,Math.min(cv.parentElement.clientWidth,820,window.innerHeight-250)),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);cv.style.width=cv.style.height=w+'px';terrain=null;if(!loopOn){loopOn=true;lastFrame=0;requestAnimationFrame(frame)}hud()},0);
@@ -322,11 +326,13 @@
    <div class="da-score" id="domArenaScore"></div>
    <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
    <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%;--row:${x.row}" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span> ${btn('Câmera de destaque','dahl')} ${btn('Som','dasound')} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):btn('Nova partida','go','pickban')}</div>
-   <ul class="da-legend" aria-label="Legenda do mapa"><li><i class="b"></i>Seu time (azul)</li><li><i class="r"></i>Adversário (vermelho)</li><li><b>▲</b>Torre</li><li><b>○</b>Inibidor</li><li><b>◆</b>Nexus</li><li><i class="baron"></i>Barão</li><li><i class="drag"></i>Dragão</li><li>Personagem = campeão com o retrato; caído = morto até renascer</li><li>Cinza = estrutura destruída</li></ul>
+   <ul class="da-legend" aria-label="Legenda do mapa"><li><i class="b"></i>${r.external?'Anfitrião':'Seu time'} (azul)</li><li><i class="r"></i>${r.external?'Convidado':'Adversário'} (vermelho)</li><li><b>▲</b>Torre</li><li><b>○</b>Inibidor</li><li><b>◆</b>Nexus</li><li><i class="baron"></i>Barão</li><li><i class="drag"></i>Dragão</li><li>Personagem = campeão com o retrato; caído = morto até renascer</li><li>Cinza = estrutura destruída</li></ul>
    <div class="da-feed" id="domArenaFeed"></div>
    <small class="da-legal">Retratos de campeões: Riot Games Data Dragon, conforme a política de conteúdo de fãs de League of Legends. DOM Esports Manager não é endossado pela Riot Games. Trajetórias entre zonas são interpoladas; posições por minuto e eventos vêm do motor. Fotos de jogadores: acervo autorizado do projeto.</small></section>`;
  }
  views.arena=()=>arenaView('replay');
+ document.addEventListener('click',e=>{if(!external)return;const b=e.target.closest&&e.target.closest('[data-a="daextclose"],#nav button,[data-a="go"]');if(!b)return;
+  const close=b.dataset.a==='daextclose';closeExternal();if(close){e.stopImmediatePropagation();page='rooms';if(typeof render==='function')render()}},true);
  document.addEventListener('click',e=>{
   let b=e.target.closest('[data-a]');
   // markers are 6-9 px dots: a click on the timeline strip just beside one (<= 8 px) selects the nearest marker
@@ -342,6 +348,6 @@
   hud();
  },true);
  document.addEventListener('input',e=>{if(e.target.id==='domArenaSeek'&&M){seek(Number(e.target.value));hud()}});
- window.NexusArena={seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
+ window.NexusArena={openExternal,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
   live:()=>{const m=ensure();if(m){seek(0);playing=true;window.__domArena={t:0,duration:m.duration,playing:true,speed,shownKills:0,totalKills:m.events.filter(e=>e.type==='kill').length,narration:0,done:false}}return !!m},stop:()=>{playing=false}};
 })();

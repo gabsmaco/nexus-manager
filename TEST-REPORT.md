@@ -2,6 +2,13 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-04 13:45 UTC (ciclo 111)
+- **Live Demo com transmissão (90f0e73):** 46/46, 420 s, 0 erros de página.
+- **Transmissão sem limite de FPS:** medida pelo painel, chegou a 38–65 FPS com atraso de 55–152 ms e CPU de até 100% nos picos, por isso foi limitada a 30 FPS.
+- **Testes novos, todos verdes e no CI:** `live-stream`, `roster-projection` e `git-audit`; `dom-panel` atualizado.
+- **Painel:** captura a 1600×900, sem rolagem, com a seção "IAs resolvendo".
+- **Pendente:** regressão completa, Live Demo e CI deste estado (em execução).
+
 ## Atualização 2026-12-04 13:20 UTC (ciclo 110)
 - **Regressão:** `node tools/regress.mjs` em a0e36d8, 68/68 em 909 s.
 - **Worktree wt-monitor3:**

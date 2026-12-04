@@ -3,6 +3,10 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado e alterado (2026-12-04, ciclo 111)
+- **NEXUS LIVE:** transmissão contínua da Live Demo no DOM MONITOR, via CDP screencast e MJPEG local. Limitada a 15–30 FPS, pausa sem espectador ou sob pressão de memória, e amplia em tela cheia.
+- **Elenco inicial 2027:** relatos de imprensa de confiança declarada pelo titular (status IMPRENSA) definem o elenco inicial, rotulados como projeção. A paiN 2027 é Boal, STEPZ, Namiru, Rabelo e Trymbi.
+- **Auditoria completa do Git:** periódica, em `tools/git-audit.mjs`. O painel separa "Precisa de você" de "IAs resolvendo por você".
 ### Adicionado (2026-12-04, ciclo 110)
 - **DOM MONITOR 3.0/3.1:** painel gráfico local e somente leitura, que cabe na janela sem rolagem. Mostra status por evidência, pendências do titular, progresso do BETA, agentes, medidores e detalhes técnicos numa gaveta.
 - **NEXUS LIVE:** a Live Demo grava a cada 2 s um JPEG da página que já está testando, e o painel o mostra ao vivo ou como última execução, rotulado. Tem modo tela cheia. Desliga com `NEXUS_NO_LIVE=1`.

@@ -2,6 +2,28 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 13:45 UTC (ciclo 111: NEXUS LIVE 3.2, P0 paiN 2027, auditoria do Git)
+- **Commits:**
+  - 90f0e73, c549774: NEXUS LIVE 3.2. Transmissão contínua via CDP screencast da página que a Live Demo já controla, servida como MJPEG em 127.0.0.1 com token e checagem de Host. Só o último quadro fica em memória, nada é gravado por quadro, e a transmissão só roda com espectador.
+    - Sem limite, o screencast **mediu 65 FPS e levou a CPU a 100%**. Agora é limitado na origem a 30, 20 ou 15 FPS com ACK atrasado.
+    - Live Demo com transmissão: 46/46 em 420 s.
+  - c10a1e1: **P0 paiN 2027**. Novo status IMPRENSA (fonte de confiança declarada pelo titular, mesmo peso da Leaguepedia no elenco inicial) e `roster-projection.js`. A paiN começa com Boal, STEPZ, Namiru, Rabelo e Trymbi ("Tymbri" era o Trymbi do catálogo). Os jogadores saem de LOUD, RED e Shifters sem duplicar; os rumores não movem ninguém.
+  - 68e99b0: `tools/git-audit.mjs`, auditoria completa a cada 3 ciclos ou 4 h, com relatório em `docs/dev/GIT-AUDIT.md`.
+    - Fila reclassificada (7412540176): elencos 2027, fontes de escudos e regra de playoff passam a ser pesquisa das IAs.
+    - "Precisa de você" mantém só os direitos do pacote V12. O painel ganhou a seção "IAs resolvendo".
+- **Auditoria:**
+  - Redesign: 885 cores e 268 font-size fora dos tokens.
+  - Ícones: ok.
+  - Retratos de jogadores: 1281/1655.
+  - Comissão empregada com foto: 15/29.
+  - Escudos com arquivo: 0/262.
+  - Elencos Tier 1: 51/56.
+- **Próximo:**
+  - regressão, Live Demo, CI e promoção deste estado;
+  - pesquisa do Gemini (imprensa 2027 de todos os times, fontes de escudos e comissão, regulamentos de playoff);
+  - migração de tokens por módulo com o Gemini;
+  - pool de workers no servidor de salas;
+  - VM DOM-HOMOLOG.
 ### Atualização 2026-12-04 13:20 UTC (ciclo 110: DOM MONITOR 3.0/3.1 e NEXUS LIVE)
 - **Commits:**
   - a0e36d8: servidor de salas com capacidade medida (50 pares, cerca de 170 partidas/min), correção de keep-alive e logs sanitizados.

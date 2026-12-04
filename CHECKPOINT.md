@@ -2,6 +2,24 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 15:10 UTC (ciclo 112: pool de partidas, pesquisa de imagens, redesign 1–2, CI)
+- **Commits:**
+  - 7f8863c: pesquisa de fontes de imagem (`docs/dev/MEDIA-SOURCES.md`, `tools/wikidata-media.mjs`). Correção achada pelo piloto 01 do Gemini: datas impossíveis deixam de contar como saída documentada.
+  - 5192472: pool de workers no servidor de salas.
+  - 7454b7b e 7abed2f: redesign, passos 1 e 2. Tokens de valor exato, com renderização idêntica: font-size px de 268 para 178 e cores cruas de 885 para 674.
+  - 51b2edb: correção do CI. O git-audit passou a tolerar a falta de `.cache`; o passo de mercado da Live Demo segue a regra IMPRENSA.
+- **Validação de 51b2edb:** regressão 74/74, Live Demo 47/47, CI verde, demo privada promovida.
+- **Capacidade do servidor de salas, em linha → pool de 4 workers** (`docs/dev/ROOMS-CAPACITY.md`):
+  - 10 pares: 159 → 266 partidas/min.
+  - 25 pares: 170 → 380 partidas/min.
+  - 50 pares: 173 → 409 partidas/min, mediana da partida de 16,6 s para 3,9 s.
+  - Zero falhas.
+- **Gemini:** cota esgotada (HTTP 429, renova em cerca de 150 h). Sem upgrade pago, pela regra de custo zero. A consolidação da paleta espera o Gemini ou o titular.
+- **Próximo:**
+  - validar 7abed2f e este ciclo;
+  - VM DOM-HOMOLOG;
+  - nova varredura lenta de fotos livres;
+  - P2 desbloqueadas (mercado lote 2, roteiro de 30 min).
 ### Atualização 2026-12-04 13:45 UTC (ciclo 111: NEXUS LIVE 3.2, P0 paiN 2027, auditoria do Git)
 - **Commits:**
   - 90f0e73, c549774: NEXUS LIVE 3.2. Transmissão contínua via CDP screencast da página que a Live Demo já controla, servida como MJPEG em 127.0.0.1 com token e checagem de Host. Só o último quadro fica em memória, nada é gravado por quadro, e a transmissão só roda com espectador.

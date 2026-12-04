@@ -44,18 +44,20 @@ export async function measure(pairs,{E,K}=loadEngine(),{pool=null}={}){
 export function report(rows,host){
  const L=['# Capacidade medida do servidor de salas (PoC)','',`Gerado por \`node tools/rooms-capacity.mjs --write\` em ${host.day}. Máquina: ${host.cpu} · ${host.cores} núcleos · Node ${process.version} · ${host.platform}. Servidor no mesmo processo, 127.0.0.1, SQLite em memória, autenticação de TESTE local.`,
   '','Cada par percorre o fluxo inteiro **ao mesmo tempo que os outros pares**: login → sala privada → entrada por código → Pronto dos dois → os dois pedem a partida simultaneamente → replay. Critério: em toda sala a partida é executada **uma única vez** e os dois lados recebem o mesmo resultado e o mesmo replay.',
-  '','| pares simultâneos | concluídos | tempo total | partidas/min | partida p50 / p95 (ms) | Pronto p95 (ms) | RSS (MB) |','|---|---|---|---|---|---|---|'];
- for(const r of rows)L.push(`| ${r.pairs} | ${r.ok}/${r.pairs} | ${(r.ms/1000).toFixed(1)} s | ${r.matchesPerMin} | ${r.steps['partida']?.p50??'—'} / ${r.steps['partida']?.p95??'—'} | ${r.steps['Pronto']?.p95??'—'} | ${r.rssMB} |`);
+  '','| execução | pares simultâneos | concluídos | tempo total | partidas/min | partida p50 / p95 (ms) | Pronto p95 (ms) | RSS (MB) |','|---|---|---|---|---|---|---|---|'];
+ for(const r of rows)L.push(`| ${r.mode||'em linha'} | ${r.pairs} | ${r.ok}/${r.pairs} | ${(r.ms/1000).toFixed(1)} s | ${r.matchesPerMin} | ${r.steps['partida']?.p50??'—'} / ${r.steps['partida']?.p95??'—'} | ${r.steps['Pronto']?.p95??'—'} | ${r.rssMB} |`);
  const errs=rows.flatMap(r=>r.errors.map(e=>`- ${r.pairs} pares: ${e}`));if(errs.length)L.push('','## Falhas',...errs);
  L.push('','## Leitura','- Medição local de laboratório, não promessa de produção: o mesmo processo gera a carga e serve, e o limite por endereço foi elevado só aqui (ele é testado em `tests/rooms-server.test.mjs`).',
-  '- A partida roda o motor completo no servidor, de forma síncrona: as partidas são atendidas uma de cada vez (vazão estável perto de 3 por segundo nesta máquina) e a latência cresce com a fila. Próximo passo técnico: executar a partida num pool de worker threads, para usar os núcleos e não bloquear o servidor.',
+  '- **Em linha** (`ROOMS_WORKERS=0`): a partida roda o motor no laço do servidor, uma de cada vez, e a latência cresce com a fila.',
+  '- **Pool de workers** (`server/match-pool.mjs`): cada worker carrega o motor uma vez; o seed HMAC é calculado na thread principal e os dois jogadores compartilham uma computação por sala. A tabela compara as duas execuções na mesma máquina e na mesma carga.',
   '- Achado desta medição (2026-12-04): com o keep-alive padrão do Node (5 s), o laço ocupado por segundos fazia o servidor fechar conexões reaproveitadas pelo cliente (ECONNRESET a partir de 25 pares simultâneos). Corrigido com keepAliveTimeout de 65 s; o teste de capacidade passou a exigir zero falhas.',
   '- Escala real depende do provedor e da topologia, que seguem como decisão do titular.');
  return L.join('\n')+'\n';
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const i=process.argv.indexOf('--pairs'),list=(i>0?process.argv[i+1]:'10,25,50').split(',').map(Number).filter(n=>Number.isInteger(n)&&n>0&&n<=200);
- const eng=loadEngine(),rows=[];for(const n of list){const r=await measure(n,eng);rows.push(r);console.log(JSON.stringify({pares:n,ok:r.ok,ms:r.ms,porMin:r.matchesPerMin,partida:r.steps['partida'],erros:r.errors}))}
+ const eng=loadEngine(),rows=[];const {createPool,defaultSize}=await import('../server/match-pool.mjs');const size=defaultSize()||2;
+ for(const n of list)for(const mode of ['em linha','pool']){const pool=mode==='pool'?createPool({size}):null;const r=await measure(n,eng,{pool});await pool?.close();r.mode=mode==='pool'?`pool (${size} workers)`:'em linha';rows.push(r);console.log(JSON.stringify({modo:r.mode,pares:n,ok:r.ok,ms:r.ms,porMin:r.matchesPerMin,partida:r.steps['partida'],erros:r.errors}))}
  const md=report(rows,{day:new Date().toISOString().slice(0,10),cpu:os.cpus()[0]?.model?.trim()||'?',cores:os.cpus().length,platform:os.platform()});
  if(process.argv.includes('--write')){writeFileSync(join(ROOT,'docs','dev','ROOMS-CAPACITY.md'),md);console.log('docs/dev/ROOMS-CAPACITY.md gravado')}
  if(rows.some(r=>r.ok!==r.pairs))process.exit(1);

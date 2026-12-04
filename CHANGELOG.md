@@ -3,6 +3,10 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado e alterado (2026-12-04, ciclo 112)
+- **Servidor de salas:** as partidas rodam num pool de workers, com uma computação por sala; a vazão subiu de 173 para 409 partidas/min com 50 pares.
+- **Redesign:** tokens da identidade verde com valores exatos, sem mudança visual.
+- **Pesquisa de fontes de escudos e fotos:** documentada em `docs/dev/MEDIA-SOURCES.md`.
 ### Adicionado e alterado (2026-12-04, ciclo 111)
 - **NEXUS LIVE:** transmissão contínua da Live Demo no DOM MONITOR, via CDP screencast e MJPEG local. Limitada a 15–30 FPS, pausa sem espectador ou sob pressão de memória, e amplia em tela cheia.
 - **Elenco inicial 2027:** relatos de imprensa de confiança declarada pelo titular (status IMPRENSA) definem o elenco inicial, rotulados como projeção. A paiN 2027 é Boal, STEPZ, Namiru, Rabelo e Trymbi.

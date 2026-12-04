@@ -2,6 +2,12 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-04 15:10 UTC (ciclo 112)
+- **51b2edb:** regressão 74/74 (900 s), Live Demo 47/47 com 0 erros de página, CI NEXUS offline regression verde, demo privada promovida.
+- **0202e60 (anterior):** regressão 72/72 e Live Demo 46/47, com um passo desatualizado depois corrigido. O CI falhou (git-audit sem `.cache`) e foi corrigido em 51b2edb.
+- **Capacidade (`node tools/rooms-capacity.mjs --write`):** todas as medições 10/25/50 pares, em linha e com pool, concluídas sem falha.
+- **Testes novos:** `rooms-pool` e `wikidata-media`; `ai-window` ganhou o caso de datas inválidas. Testes de token verdes após os passos 1 e 2.
+
 ## Atualização 2026-12-04 13:45 UTC (ciclo 111)
 - **Live Demo com transmissão (90f0e73):** 46/46, 420 s, 0 erros de página.
 - **Transmissão sem limite de FPS:** medida pelo painel, chegou a 38–65 FPS com atraso de 55–152 ms e CPU de até 100% nos picos, por isso foi limitada a 30 FPS.

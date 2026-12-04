@@ -1,8 +1,7 @@
 /* Original simulation engine. No TransferLoL executable code. */
 (function(g){'use strict';const D=g.NEXUS_DATA,R=['top','jungle','mid','adc','sup'], P=Object.fromEntries(D.players.map(p=>[p.id,p])),T=Object.fromEntries(D.teams.map(t=>[t.id,t])),cl=(n,a=0,b=99)=>Math.max(a,Math.min(b,n)),avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
 // club of a player in THIS career: the career's own ownership map (transfers, Academy, dated base) wins over the catalogue
-const ROSTER_TEAM=(()=>{const m={};for(const t of D.teams||[])for(const id of t.roster||[])if(!Object.prototype.hasOwnProperty.call(m,id))m[id]=t.id;return m})();// documented roster lists: offseason players with team:null belong to their club through t.roster, the rule initial() already uses for the user's club
-const clubOf=(s,p)=>{const o=s&&s.career&&s.career.ownership;return o&&Object.prototype.hasOwnProperty.call(o,p.id)?o[p.id]:(p.team||ROSTER_TEAM[p.id]||null)};
+const clubOf=(s,p)=>{const o=s&&s.career&&s.career.ownership;return o&&Object.prototype.hasOwnProperty.call(o,p.id)?o[p.id]:p.team};
 function rating(p){if(D.mode==='real'&&g.NexusRatings)return g.NexusRatings.model.evaluate(p).rating;const s=p.stats||p.career||{}, games=s.games||0, wr=s.wr??.5, kda=s.kda??2.5;return Math.round(cl(62+Math.min(8,Math.log1p(games)*1.5)+(wr-.5)*35+Math.min(10,kda*1.3)+(p.region==='Korea'?2:0),45,94));}
 function initial(id=T['paiN Gaming']?'paiN Gaming':D.teams[0].id){const t=T[id],all=D.players.filter(p=>R.includes(p.role)), own=all.filter(p=>p.team===id||t.roster?.includes(p.id)), roster=own.map(p=>p.id), lineup={};for(const r of R){let x=own.filter(p=>p.role===r).sort((a,b)=>rating(b)-rating(a))[0];if(x)lineup[r]=x.id;}return {v:1,team:id,day:1,money:2500000,coins:1500,roster,lineup,edits:{},roles:{},wins:0,losses:0,fixtures:[],history:[],cards:[],squad:{},cardWins:0,cardLosses:0,sandbox:false, tactic:'balanced',auto:false, draft:{},bans:[],fearless:false,used:[],form:{},log:[],training:'balanced'};}
 function player(s,id){const p=P[id];if(!p)return null;const o=s.edits[id]||{},role=s.roles[id]?.role||p.role,base=o.rating??rating(p),prof=s.roles[id]?.prof??100;return {...p,role,originalRole:p.role,rating:base,prof,overall:Math.round(base*(.65+.35*prof/100)),potential:o.potential??cl(base+6,45,99),morale:o.morale??75,form:s.form[id]||0};}
@@ -436,10 +435,9 @@ function match(s,x,rng){
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const isObj=o=>o&&typeof o==="object"&&!Array.isArray(o);
  const wage=p=>Math.max(1000,round(1400+(E.rating(p)-40)**2*5));
- // documented roster lists: offseason players with team:null belong to their club through t.roster (the rule initial()
- // already used for the user's club). Accepts a player id or a player object (callers pass both).
- const ROSTER_OF=(()=>{const m={};for(const t of D.teams||[])for(const x of t.roster||[])if(!own(m,x))m[x]=t.id;return m})();
- function club(s,id){if(id&&typeof id==='object')id=id.id;return own(s.career.ownership,id)?s.career.ownership[id]:(P[id]?.team||ROSTER_OF[id]||null)}
+ // accepts a player id or a player object: callers pass both, and an object used as a key made every opponent look
+ // empty (null club), so matches were filled with "Reserva IA" (fixed 2026-12-04; no roster-list inference)
+ function club(s,id){if(id&&typeof id==='object')id=id.id;return own(s.career.ownership,id)?s.career.ownership[id]:P[id]?.team||null}
  function entry(s,label,amount){s.career.ledger.unshift({day:s.day,label,amount});if(s.career.ledger.length>150)s.career.ledger.length=150}
  function contract(p,day,days=180,salary=wage(p)){return {until:day+days,weekly:salary,signed:day}}
  function migrate(s){

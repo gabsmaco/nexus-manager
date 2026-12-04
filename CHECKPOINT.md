@@ -9,7 +9,8 @@ Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção
   - `--pi-neutro` é só alternativa de demonstração;
   - registrada em `CLAUDE.md` e `DECISOES.md`.
 - **Lote visual (este commit):**
-  - adversários completos pela lista de elenco documentada, sem "Reserva IA";
+  - adversários pelo vínculo do save (`clubOf` aceita id ou objeto); a inferência pela lista de elenco foi retirada após a revisão 7401455598, porque não muda nenhum caso (0 duplicados, 0 com `team` nulo);
+  - "Reserva IA" ainda aparece contra elencos realmente incompletos (paiN 3/5): tarefa `adversario-incompleto`;
   - fotos da comissão com evidência de identidade (31, inclusive Tockers);
   - escudo provisório rotulado só onde falta arquivo, com a sigla e cor coerente, e o mesmo escudo no card VS;
   - ação principal honesta com escalação incompleta;

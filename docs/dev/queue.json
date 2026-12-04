@@ -838,6 +838,30 @@
    "accept": "titular fornece o acervo de escudos com origem registrada; build valida; auditoria visual mostra crestFile por liga",
    "note": "bloqueio: depende do titular (acervo + evidência de permissão; CHATGPT 7401299142 pede evidência, não nova coleta indiscriminada)",
    "blockedBy": "titular: fornecer o acervo de escudos com origem/permissão registrada (7401299142)"
+  },
+  {
+   "id": "adversario-incompleto",
+   "prio": 1,
+   "state": "pendente",
+   "deps": [],
+   "risk": "médio",
+   "rollback": "git revert do commit",
+   "title": "Adversário com elenco incompleto no catálogo (ex.: paiN 3/5, FURIA 3/5 na entressafra): hoje o motor completa com \"Reserva IA\" (id sintético), o que conflita com a integridade de elenco (7398812487). Decidir e implementar regra explícita (adiamento sem resultado, W.O. rotulado ou reforço documentado), nunca jogador inventado",
+   "accept": "nenhum id ai-* em partida oficial; regra visível ao jogador; testes de elenco 0–4, adiamento, temporada e saves antigos (7401455598); migração idempotente; passo na Live Demo",
+   "note": "Diagnóstico 2026-12-04: a lista de elenco não resolve (0 jogadores de elenco com team nulo, 0 duplicados); o Reserva IA restante é de elencos realmente incompletos."
+  },
+  {
+   "id": "living-career-mvp",
+   "prio": 3,
+   "state": "pendente",
+   "deps": [
+    "adversario-incompleto"
+   ],
+   "risk": "médio",
+   "rollback": "feature flag desligada + git revert",
+   "title": "DOM-LIVING-CAREER-01 (inclusão condicional, teto 8 h): diálogos por opções, palestra pré-jogo, coletiva simples e memória limitada de relacionamento, reaproveitando Caixa de entrada (consequências), moral, reputação e Nexus Feed já existentes; regras determinísticas locais; eventos sobre pessoas reais rotulados SIMULADO",
+   "accept": "feature flag desligável; migração idempotente; sem repetição de efeitos ao recarregar; testes de persistência, regressão e rollback; passo na Live Demo; só depois do caminho crítico do BETA",
+   "note": "Decisão provisória do Claude (2026-12-04): adiar até P0 e homologação; não desloca a meta 20/12. Referências externas (PES Remake, Pro Manager Simulator) apenas como ideia de produto: nada copiado. Microfone, diálogo generativo, vozes e 3D ficam pós-BETA."
   }
  ]
 }

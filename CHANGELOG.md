@@ -4,7 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Corrigido e adicionado (2026-12-04, lote visual antes do teaser)
-- **Adversários completos:** jogadores sem clube na entressafra pertencem ao time pela lista de elenco documentada (mesma regra já usada para o clube do jogador). Adversários deixam de entrar com "Reserva IA" quando o elenco existe.
+- **Adversários pelo vínculo do save:** o montador de adversários e a força dos elencos passam a usar `clubOf`, que respeita transferências gravadas; `clubOf` aceita id ou objeto (um objeto fazia todo clube parecer vazio). Adversário com elenco realmente incompleto no catálogo ainda recebe "Reserva IA": tarefa `adversario-incompleto` (integridade de elenco, 7398812487).
 - **Comissão técnica com fotos:**
   - retratos do acervo local exibidos quando há evidência de identidade (time em comum ou mesma região), inclusive Tockers;
   - casos ambíguos ficam sem foto.

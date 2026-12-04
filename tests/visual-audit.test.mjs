@@ -20,13 +20,17 @@ import {staffPortraits,audit,loadData,packNames} from '../tools/visual-audit.mjs
  assert.deepEqual(JSON.parse(JSON.stringify(ctx.window.NEXUS_STAFF_PHOTOS)),a.staffMap,'staff-photos.js desatualizado: rode node tools/visual-audit.mjs --write');
  assert.equal(a.staffMap['lp:tockers'],'photos/tockers.webp')}
 
-// 3. opponents: an offseason player with team:null belongs to the club through its documented roster list
+// 3. opponents: clubOf accepts an id or a player object (an object once made every club look empty and filled
+//    matches with "Reserva IA"); explicit ownership (null included) wins; a complete opponent fields no synthetic id
 {const c=vm.createContext({window:{},console:{log(){},warn(){}}});
  for(const f of ['data.js','real-base.js',...Array.from({length:7},(_,i)=>'real-players-'+i+'.js')])vm.runInContext(readFileSync(f,'utf8'),c);c.window.NEXUS_DATA=c.window.NEXUS_REAL;
  for(const f of ['leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js'])vm.runInContext(readFileSync(f,'utf8'),c);
- const E=c.window.NexusEngine,s=E.initial('LOUD');
- const t=E.D.teams.find(t=>(t.roster||[]).some(id=>E.P[id]&&!E.P[id].team));
- if(t){const id=t.roster.find(id=>E.P[id]&&!E.P[id].team);assert.equal(E.clubOf(s,id),t.id);assert.equal(E.clubOf(s,E.P[id]),t.id,'aceita objeto ou id')}
- // ownership still wins over the roster list
- const any=E.D.players.find(p=>p.team);s.career.ownership[any.id]=null;assert.equal(E.clubOf(s,any.id),null)}
+ const E=c.window.NexusEngine,s=E.initial('KT Rolster'),R=['top','jungle','mid','adc','sup'];
+ const p=E.D.players.find(x=>x.team==='T1'&&R.includes(x.role));assert.equal(E.clubOf(s,p.id),'T1');assert.equal(E.clubOf(s,p),'T1','aceita objeto ou id');
+ const o=E.next(s);const ep=Object.values(E.draftTools.enemyPlayers(s));
+ assert.equal(new Set(E.D.players.filter(x=>E.clubOf(s,x)===o.id&&R.includes(x.role)).map(x=>x.role)).size,5,'adversário de teste completo no catálogo');
+ assert.equal(ep.filter(x=>String(x.id).startsWith('ai-')).length,0,'nenhum id sintético contra adversário completo');
+ assert.ok(ep.every(x=>E.clubOf(s,x)===o.id),'todos os escalados pertencem ao adversário');
+ // a transfer recorded in the save moves the player: he no longer plays for the old club
+ s.career.ownership[ep[0].id]=null;assert.equal(E.clubOf(s,ep[0]),null);assert.ok(!Object.values(E.draftTools.enemyPlayers(s)).some(x=>x.id===ep[0].id))}
 console.log('visual-audit ok');

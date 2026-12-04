@@ -1,77 +1,69 @@
 {
  "schema": 1,
  "note": "Fonte única das missões das quatro IAs (DOM TEAM SYNC 7423124948, DOM MONITOR 3.4 7423215550). Mantida pelo Claude (integrador); estados só com evidência. 'etapas' é o único progresso mensurável; sem etapas = sem estimativa. Último sinal observado não prova trabalho atual.",
- "updatedAt": "2026-12-04T23:19:28.334Z",
+ "updatedAt": "2026-12-04T23:42:58.819Z",
  "agents": {
   "Claude": {
-   "missao": "ciclo-115",
-   "revisao": "ordem do titular 2026-12-04 + 7423215550, 7423257529, 7423149408",
-   "agora": "validando as correções vindas da revisão do Gemini",
-   "objetivo": "Integrar, testar e publicar as entregas do BETA com evidência real.",
-   "porque": "É o único que altera código: sem integração validada nada chega ao jogo.",
+   "missao": "ut-beta",
+   "revisao": "7426378831, 7426490569, 7426507785",
+   "agora": "Ultimate Team obrigatório no BETA: química corrigida; arena visual da copa em seguida",
+   "objetivo": "Deixar o Ultimate Team jogável, visual e testado no BETA: copa na arena, química e cartas corretas, recompensas sem duplicação.",
+   "porque": "O titular definiu o UT como pilar comercial do DOM e critério de liberação do BETA.",
    "etapas": [
     {
-     "nome": "DOM MONITOR 3.4: atualização sem fechar detalhes (35d0b87, teste no navegador verde)",
+     "nome": "Química com fatos verificáveis e teto +3 (d3ee5eb)",
      "estado": "feito"
     },
     {
-     "nome": "Validação de 35d0b87: regressão 79/79 e CI verdes (Live Demo e demo em seguida)",
-     "estado": "feito"
-    },
-    {
-     "nome": "Falha intermitente da Live Demo (marcador da Arena) corrigida",
-     "estado": "feito"
-    },
-    {
-     "nome": "Missões detalhadas das 4 IAs no monitor",
-     "estado": "feito"
-    },
-    {
-     "nome": "Missões 3.4 validadas no navegador e publicadas",
-     "estado": "feito"
-    },
-    {
-     "nome": "Auditoria das 34 skills e PROMPT MESTRE MUSE V2 entregue",
-     "estado": "feito"
-    },
-    {
-     "nome": "Revisão do Gemini incorporada",
-     "estado": "feito"
-    },
-    {
-     "nome": "Validação das correções do Gemini (regressão, CI, Live Demo)",
+     "nome": "Copa (Quartas/Semi/Final) na arena visual do motor, com recompensa única",
      "estado": "atual"
+    },
+    {
+     "nome": "Identidade visual das cartas e coleção paginada",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Integrar o protótipo de combate escolhido (LIVE BATTLE) atrás de feature flag",
+     "estado": "pendente"
+    },
+    {
+     "nome": "PoC online sincronizado no laboratório",
+     "estado": "pendente"
     }
    ],
-   "proximo": "publicar; depois MUSE-V2-ACK e próxima tarefa da fila",
-   "dependencias": "CI do GitHub; memória ≥ 1 GB; um processo pesado por vez",
+   "proximo": "copa na DOM Arena com resultado oculto até a revelação e 1x/2x/4x/pular",
+   "dependencias": "CI; memória ≥ 1 GB; um processo pesado por vez",
    "dependeDoTitular": false
   },
   "Gemini": {
-   "missao": "monitor-34-revisao",
-   "revisao": "7423257529",
-   "agora": "parecer do MONITOR 3.4 entregue e incorporado; aguardando a próxima missão",
-   "objetivo": "Revisão independente do código do DOM MONITOR 3.4: até 3 recomendações com teste.",
-   "porque": "Segunda opinião técnica antes de fechar a entrega; o Claude valida no código.",
+   "missao": "ut-live-battle-gemini",
+   "revisao": "7426490569",
+   "agora": "briefing da LIVE BATTLE em preparo (a revisão do MONITOR 3.4 já foi entregue e incorporada)",
+   "objetivo": "Três propostas executáveis de combate visual (arena 2.5D, cartas cinematográficas, transmissão) alimentadas pelos eventos do motor, com memória e FPS medidos.",
+   "porque": "Mostrar campeões lutando é o diferencial pedido para o UT; escolher com evidência evita retrabalho.",
    "etapas": [
     {
-     "nome": "Briefing sanitizado com o diff (escopo público: repositório público)",
+     "nome": "Revisão independente do MONITOR 3.4 (7684b5e6) incorporada",
      "estado": "feito"
     },
     {
-     "nome": "Envio pelo relay da VM (nível gratuito)",
-     "estado": "feito"
+     "nome": "Briefing sanitizado da LIVE BATTLE enviado pelo relay",
+     "estado": "atual"
     },
     {
-     "nome": "Parecer recebido (GEMINI-REVIEW 7684b5e6, 3 recomendações)",
-     "estado": "feito"
+     "nome": "ACK do Gemini",
+     "estado": "pendente"
     },
     {
-     "nome": "Validado no código: 4 pontos confirmados e aplicados, 2 rejeitados com motivo, 1 não reproduzido",
-     "estado": "feito"
+     "nome": "3 propostas com protótipo e medição",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Claude valida e escolhe com o titular",
+     "estado": "pendente"
     }
    ],
-   "proximo": "próxima missão: rumores-elenco-2027 ou design (ux-dedup-nav), um lote por vez",
+   "proximo": "enviar o briefing ao fim da validação em curso",
    "dependencias": "VM DOM-HOMOLOG ligada; cota gratuita da API",
    "dependeDoTitular": false
   },
@@ -89,7 +81,7 @@
   "Muse": {
    "missao": "muse-v2",
    "revisao": "7423124948, 7423149408, 7423172937",
-   "agora": "aguardando o ACK do Muse no PR #1 (MUSE-V2-ACK com teste de recuperação)",
+   "agora": "aguardando o ACK do prompt V2; depois a direção criativa da LIVE BATTLE (vídeos conceituais rotulados)",
    "objetivo": "Assumir product ops, QA por evidência, textos da interface, roteiros do BETA fechado e continuidade no Notion/Drive.",
    "porque": "Tira do Claude trabalho de texto, organização e QA documental, sem sobrepor Gemini e ChatGPT.",
    "etapas": [
@@ -111,6 +103,10 @@
     },
     {
      "nome": "Primeiras missões delegadas",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Direção criativa da LIVE BATTLE: 3 vídeos rotulados (conceito × protótipo) no Creative Hub",
      "estado": "pendente"
     }
    ],

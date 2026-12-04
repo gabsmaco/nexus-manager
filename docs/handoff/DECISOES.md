@@ -84,3 +84,24 @@ Instruções vigentes: `docs/handoff/AGENTES.md` **v2.3**, atualizada em 2026-12
   - Claude: código, testes, integração e publicação.
 - **Servidor oficial do BETA:** escolha **adiada pelo titular**. Nada contratado. O PoC segue local, na VM DOM-HOMOLOG e no CI.
 - **Esperas do CI:** são usadas para tarefas independentes e seguras (texto, briefings, análise), nunca para um 2º processo pesado.
+
+## Ultimate Team obrigatório no BETA (titular, 2026-12-04; 7426378831, 7426490569, 7426507785)
+- **Critério de liberação do BETA:**
+  - coleção e cartas com identidade própria;
+  - squad, atributos por lane, overall e química corretos;
+  - progressão e economia virtual;
+  - pacotes;
+  - Quartas, Semifinal e Final contra a IA com **combate visual alimentado pelo motor** (não vídeo fixo, nem só placar);
+  - recompensas sem duplicação.
+- **Online:**
+  - deve ser sincronizado e justo;
+  - enquanto o servidor oficial estiver adiado, o PoC fica local/VM/CI e o bloqueio é registrado explicitamente;
+  - multiplayer nunca é simulado.
+- **Ritmo:** offline pode acelerar e pular; online, não.
+- **Tarefas na fila:** `ut-quimica-fatos`, `ut-arena-copa`, `ut-visual-cartas`, `ut-live-battle`, `ut-online-sync`.
+- **Missões das IAs** em `docs/dev/agent-missions.json`:
+  - Gemini: protótipos e medição;
+  - Muse: direção criativa, depois do ACK;
+  - Claude: integração atrás de feature flag;
+  - ChatGPT: audita.
+- **Protótipo ou vídeo não é funcionalidade entregue.** O BETA não é marcado pronto com UT pendente.

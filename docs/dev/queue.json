@@ -1031,6 +1031,57 @@
    "title": "Complexo do clube ampliado (7412936719): ideias de instalações de fontes públicas, evoluindo ui-complex.js",
    "aiWorking": "Gemini resume as fontes públicas; Claude evolui o módulo existente",
    "accept": "sem copiar ativos ou marcas da Riot; efeitos verificáveis no motor; migração de save idempotente"
+  },
+  {
+   "id": "ut-quimica-fatos",
+   "prio": 1,
+   "state": "em-andamento",
+   "title": "UT: química com fatos verificáveis (jogaram juntos só com períodos sobrepostos) e teto +3 alcançável",
+   "accept": "período sobreposto comprovado por from/to; sem data nunca afirma; teto +3 alcançável; testes",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | d3ee5eb, validação em curso",
+   "createdAt": "2026-12-04T23:42:40.731Z",
+   "changedAt": "2026-12-04T23:42:40.731Z"
+  },
+  {
+   "id": "ut-arena-copa",
+   "prio": 1,
+   "state": "em-andamento",
+   "title": "UT: Quartas, Semifinal e Final jogadas numa arena visual alimentada pelo motor (DOM Arena), não só placar",
+   "accept": "3 fases visuais com o relatório real do motor; offline 1x/2x/4x/pular; resultado oculto até a revelação; recompensa exatamente uma vez (recarregar, voltar, replay não pagam nem rerrolam); derrota; migração de save testada; passo na Live Demo",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA)",
+   "createdAt": "2026-12-04T23:42:40.731Z",
+   "changedAt": "2026-12-04T23:42:40.731Z"
+  },
+  {
+   "id": "ut-visual-cartas",
+   "prio": 1,
+   "state": "pendente",
+   "title": "UT: identidade visual das cartas (5 raridades por contorno/ícone/textura, não só cor), coleção paginada, comparação, atributos por lane com fonte da nota",
+   "accept": "capturas antes/depois; acessível (contraste, reduced motion); paginação total; testes; Live Demo",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA)",
+   "createdAt": "2026-12-04T23:42:40.731Z",
+   "changedAt": "2026-12-04T23:42:40.731Z"
+  },
+  {
+   "id": "ut-live-battle",
+   "prio": 1,
+   "state": "pendente",
+   "aiWorking": "Gemini: 3 propostas e protótipos de combate visual (arena 2.5D, cartas cinematográficas, transmissão) com medição; Muse (após ACK): direção criativa e vídeos rotulados; Claude integra o escolhido atrás de feature flag",
+   "title": "DOM UT LIVE BATTLE: campeões do catálogo combatendo conforme os eventos do motor (sem vídeo pré-gravado)",
+   "accept": "evento visual = evento do motor; cada partida diferente; memória/FPS medidos; protótipo ≠ funcionalidade entregue",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | texto integral em 7426490569",
+   "createdAt": "2026-12-04T23:42:40.731Z",
+   "changedAt": "2026-12-04T23:42:40.731Z"
+  },
+  {
+   "id": "ut-online-sync",
+   "prio": 2,
+   "state": "pendente",
+   "title": "UT online: apresentação sincronizada e justa pelo servidor (mesmo tempo e janelas de escolha para os dois), PoC no laboratório",
+   "accept": "2 clientes + terceiro, relógio autoritativo, rejoin/resync, sem aceleração unilateral; bloqueio de infraestrutura registrado enquanto o servidor oficial estiver adiado",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | servidor oficial adiado pelo titular: PoC só local/VM/CI",
+   "createdAt": "2026-12-04T23:42:40.731Z",
+   "changedAt": "2026-12-04T23:42:40.731Z"
   }
  ]
 }

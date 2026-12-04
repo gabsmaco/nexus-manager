@@ -59,4 +59,7 @@ const owner=p=>p.team||null;
  // migration: corrupted and missing fields
  for(const bad of [undefined,null,7,'x',[],{version:2},{version:1,lastSeason:-3,history:'no',refusals:{}}]){const t=E.initial('T1');t.career.aiWindow=bad;const w=E.migrateAiWindow(t);
   assert.equal(w.version,1);assert.ok(Array.isArray(w.history)&&Array.isArray(w.refusals));assert.ok(w.lastSeason>=0);assert.deepEqual(J(E.migrateAiWindow(t)),J(w),'idempotent')}}
+// invalid calendar dates are not a documented exit (Gemini pilot 01 hypothesis, verified in code)
+for(const to of ['2098-13-45','2025-02-30','2025-00-10','TBD',''])assert.equal(E.documentedExit({history:[{team:'X',from:'2024-01-01',to}]}),false,to);
+assert.equal(E.documentedExit({history:[{team:'X',from:'2024-01-01',to:'2024-02-29'}]}),true,'leap day is valid');
 console.log('ai-window ok');

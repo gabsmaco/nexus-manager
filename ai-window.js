@@ -12,7 +12,7 @@
  'use strict';
  const E=g.NexusEngine;if(!E||E.aiWindow)return;
  const R=E.R||['top','jungle','mid','adc','sup'];
- const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x),isDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d);
+ const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x),isDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&(t=>t===t&&new Date(t).toISOString().slice(0,10)===d)(Date.parse(d+'T00:00:00Z')); // a real calendar day (Gemini pilot 01 hypothesis, verified: '2098-13-45' was accepted)
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const hash=t=>{let h=2166136261;for(const ch of String(t)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
  // documented departure: the most recent stint (by start date) has an end date

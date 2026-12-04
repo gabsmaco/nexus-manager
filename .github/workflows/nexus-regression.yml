@@ -85,6 +85,7 @@ jobs:
           node tests/roster-gaps.test.mjs
           node tests/roster-projection.test.mjs
           node tests/git-audit.test.mjs
+          node tests/wikidata-media.test.mjs
           node tests/ai-window.test.mjs
           node tests/sem-reserva.test.mjs
           node tools/audit-catalog.mjs

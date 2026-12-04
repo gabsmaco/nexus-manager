@@ -14,7 +14,7 @@ import {homedir} from 'node:os';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),dist=join(root,'dist');
 const arg=(k,d)=>{const i=process.argv.indexOf(k);return i>0?process.argv[i+1]:d};
-const outBase=resolve(arg('--out',join(homedir(),'Desktop','DOM_TEASER_BETA'))),team=arg('--team','Fluxo W7M'),framesDir=arg('--frames',null);
+const outBase=resolve(arg('--out',join(homedir(),'Desktop','DOM_TEASER_BETA'))),team=arg('--team','Fluxo W7M'),matchTeam=arg('--match-team','T1'),framesDir=arg('--frames',null);
 const W=1920,H=1080;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json'};
 const srv=http.createServer(async(q,r)=>{try{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/')p='/index.html';
@@ -24,22 +24,26 @@ await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const base=`http://127.0.0.1
 const {chromium}=await import(pathToFileURL(join(root,'live-demo','node_modules','playwright-core','index.mjs')).href);
 const browser=await chromium.launch({executablePath:process.env.NEXUS_BROWSER,headless:true,args:['--autoplay-policy=no-user-gesture-required']});
 const sleep=ms=>new Promise(o=>setTimeout(o,ms));
-const manifest={generated:new Date().toISOString(),team,size:`${W}x${H}`,scenes:[],limits:[]};
+const manifest={generated:new Date().toISOString(),team,matchTeam,size:`${W}x${H}`,scenes:[],limits:[]};
 try{
  // ---------- 1. capture real frames ----------
- const ctx=await browser.newContext({viewport:{width:W,height:H}});const page=await ctx.newPage();
+ let ctx=await browser.newContext({viewport:{width:W,height:H}}),page=await ctx.newPage();
+ const fresh=async t=>{await ctx.close();ctx=await browser.newContext({viewport:{width:W,height:H}});page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));await page.goto(`${base}/?start=${encodeURIComponent(t)}`);await page.waitForFunction(()=>typeof s!=='undefined'&&s.team,null,{timeout:30000})};
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.goto(`${base}/?start=${encodeURIComponent(team)}`);
  await page.waitForFunction(()=>typeof s!=='undefined'&&s.team,null,{timeout:30000});
  const realMedia=await page.evaluate(()=>(window.NEXUS_HOSTED_MEDIA||[]).length>0);
  const shot=async()=>(await page.screenshot({type:'jpeg',quality:84})).toString('base64');
  const nav=async v=>{await page.locator(`#nav button[data-id="${v}"]`).click();await sleep(900);await page.evaluate(()=>window.scrollTo(0,0))};
- const forbidden=async()=>page.evaluate(()=>{const t=document.body.innerText;return ['Reserva IA','NÃO VERIFICADO','VAGA'].filter(w=>t.includes(w))});
+ const forbidden=async()=>page.evaluate(()=>{const t=document.body.innerText;return [/Reserva IA/,/VAGA/].filter(w=>w.test(t)).map(String)});
  const F={};const check=async k=>{const bad=await forbidden();if(bad.length)manifest.limits.push(`cena ${k}: texto a evitar visível (${bad.join(', ')})`)};
  await nav('home');await check('central');F.home=await shot();
  await nav('complex');await sleep(600);await check('complexo');F.complex=await shot();
  await nav('market');await check('mercado');F.market=await shot();
  await nav('roster');if(await page.evaluate(()=>E.lineup(s).length)<5)await page.click('[data-a="autoline"]');await sleep(500);await check('elenco');F.roster=await shot();
+ await fresh(matchTeam);
+ const opp=await page.evaluate(()=>{const R=['top','jungle','mid','adc','sup'],o=E.next(s);return {id:o&&o.id,roles:o?new Set(E.D.players.filter(x=>E.clubOf(s,x)===o.id&&R.includes(x.role)).map(x=>x.role)).size:0,mine:E.lineup(s).length}});
+ if(opp.roles<5||opp.mine<5)throw new Error('confronto incompleto para filmar: '+JSON.stringify(opp));manifest.matchup=matchTeam+' x '+opp.id;
  await nav('pickban');if(await page.locator('[data-a="pbcancel"]').count())await page.click('[data-a="pbcancel"]');
  await page.click('[data-a="pbstart"][data-id="blue"]');let n=0;
  for(let g=0;g<40;g++){const st=await page.evaluate(()=>{const i=E.phaseInfo(s);return i&&{done:i.done,you:i.yourTurn}});if(!st||st.done)break;if(!st.you){await sleep(250);continue}
@@ -52,12 +56,13 @@ try{
  for(;;){const st=await page.evaluate(()=>window.__domArena&&{t:window.__domArena.t,d:window.__domArena.duration,done:window.__domArena.done});
   F.arena.push(await shot());if(!st||st.done||F.arena.length>=150||Date.now()-t0>180000)break}
  await check('arena');
+ await fresh(team);
  await nav('cards');await page.evaluate(()=>{s.coins=Math.max(s.coins||0,1000);render()});
  if(await page.locator('[data-a="pack"]').count()){await page.click('[data-a="pack"]');await page.waitForSelector('.ut-pack .ut-flip',{timeout:6000}).catch(()=>{});
   for(let i=0;i<5;i++){const c=page.locator('.ut-pack .ut-flip:not(.on):not(.open)').first();if(!await c.count())break;await c.click().catch(()=>{});await sleep(350)}}
  await sleep(900);await check('cartas');F.cards=await shot();
  if(errors.length)manifest.limits.push('erros de página durante a captura: '+errors.slice(0,3).join(' | '));
- manifest.match=r;manifest.realMedia=realMedia;manifest.arenaFrames=F.arena.length;
+ r.matchup=manifest.matchup;manifest.match=r;manifest.realMedia=realMedia;manifest.arenaFrames=F.arena.length;
  if(framesDir){await mkdir(framesDir,{recursive:true});for(const [k,v] of Object.entries(F))for(const [i,b] of (Array.isArray(v)?v:[v]).entries())if(!Array.isArray(v)||i%15===0)await writeFile(join(framesDir,`${k}${Array.isArray(v)?'-'+i:''}.jpg`),Buffer.from(b,'base64'))}
  await ctx.close();
 
@@ -105,13 +110,13 @@ try{
   const scenes=[
    [3,5.2,'home','CENTRAL DO CLUBE','carreira real · calendário · elenco'],[5.2,7,'complex','COMPLEXO','estrutura do clube'],
    [7,8.3,'market','MERCADO','negociação em fases'],[8.3,9.6,'roster','ELENCO','escalação e treino'],[9.6,10.3,'draft1','DRAFT','bans e picks alternados'],[10.3,11,'draft2','DRAFT','bans e picks alternados'],
-   [11,17,'arena','DOM ARENA',`partida real simulada pelo motor · ${match.win?'vitória':'derrota'} ${match.kills}×${match.enemy}`],
+   [11,17,'arena','DOM ARENA',`partida simulada pelo motor · ${match.matchup} · ${match.kills}×${match.enemy}`],
    [17,21,'cards','ULTIMATE TEAM','protótipo · cartas originais, sem loot box paga']];
   const frame=t=>{g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
    if(t<3){bg();const p=t/3;const pulse=.5+.5*Math.sin(t*6);crest(W/2,H/2+30,.9+.25*ease(cl(p*1.3)),cl(p*2)*(.6+.4*pulse),cl((t-1.4)/.8));
     g.globalAlpha=cl((t-2)/.6);g.fillStyle='#e9fff9';g.font='800 46px "Segoe UI",sans-serif';g.textAlign='center';g.fillText('DOM ESPORTS MANAGER',W/2,H/2+290);g.textAlign='left';g.globalAlpha=1}
    else if(t<21){const sc=scenes.find(x=>t>=x[0]&&t<x[1])||scenes[scenes.length-1];const p=(t-sc[0])/(sc[1]-sc[0]);
-    if(sc[2]==='arena'){const fr=I.arena,i=Math.min(fr.length-1,Math.floor(p*fr.length));kb(fr[i],p,1.02,1.12,.5,.45)}else kb(I[sc[2]],p);
+    if(sc[2]==='cards'){kb(I.cards,p,1.5,1.62,.5,.22)}else if(sc[2]==='market'){kb(I.market,p,1.32,1.4,.0,.3)}else if(sc[2]==='arena'){const fr=I.arena,i=Math.min(fr.length-1,Math.floor(p*fr.length));kb(fr[i],p,1.0,1.06,.5,.5)}else kb(I[sc[2]],p);
     const prev=scenes[scenes.indexOf(sc)-1];if(prev&&t-sc[0]<.3&&prev[2]!=='arena'){g.globalAlpha=1-(t-sc[0])/.3;kb(I[prev[2]],1);g.globalAlpha=1}
     const grp=sc[3];const first=scenes.find(x=>x[3]===grp);label(grp,sc[4],(t-first[0])/((scenes.filter(x=>x[3]===grp).pop()[1])-first[0]));
     for(const cut of [3,7,11,17]){const d=t-cut;if(d>=0&&d<.35){g.fillStyle=`rgba(78,230,208,${.5*(1-d/.35)})`;g.fillRect(0,0,W,H)}}}

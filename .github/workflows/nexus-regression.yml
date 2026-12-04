@@ -132,3 +132,4 @@ jobs:
       - run: node tests/media-lootmarket.test.mjs
       - run: node tests/ai-failover.test.mjs
       - run: node tests/lp-logo-catalog.test.mjs
+      - run: node tests/audit-status.test.mjs

@@ -12,6 +12,7 @@ import {fileURLToPath} from 'node:url';
 import {execFile,spawn} from 'node:child_process';
 import os from 'node:os';
 import {gather,pulse,classify,scanProcs,scanGit,scanEdits} from './dom-monitor.mjs';
+import * as AUD from './audit-status.mjs';
 import {clean,readJobs} from './dev-status.mjs';
 import * as FO from './ai-failover.mjs';
 
@@ -121,6 +122,7 @@ export function state(now=Date.now()){
   owner,aiWork,blocked,agents:agents(d,now,fo),reviewsPending:d.reviews?.pending??null,
   you:owner.length?{need:true,line:'Há '+owner.length+' decisão(ões) que só você pode tomar (abaixo).'}:{need:false,line:'Você não precisa fazer nada: pode só acompanhar.'},
   jobs,recentJobs:J.recent.slice(0,4),processes:processesView({procs:d.procs,jobs:J.jobs}),failover:fo,
+  audits:AUD.all(),
   crests:(()=>{try{return JSON.parse(readFileSync(join(ROOT,'.cache','lp-logos','status.json'),'utf8'))}catch{return null}})(),
   hub:{...scanHub(),notion:'sem conector do Notion neste ambiente; organização a cargo do Muse',sync:'cópia local do app Google Drive; o envio à nuvem é feito pelo app e não é verificável daqui'},
   git:d.git?.hash?{hash:d.git.hash,branch:d.git.branch||null,dirty:d.git.dirty??null,ahead:d.git.ahead??null,pushed:d.git.pushed}:null,

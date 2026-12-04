@@ -2,6 +2,25 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-04 18:40 UTC (ciclo 114: DOM PROTECTION, Creative Hub, Gemini ativo, DOM MONITOR 3.3, escudos)
+- **Commits publicados:**
+  - 2d04ecf..ffc8459: DOM PROTECTION P0. Inclui varredura de segredos (árvore e histórico, no CI e no build), anti-tamper, push protection e o tratamento do beco das Salas.
+  - 781a21a e 56b30b3: acervo visual. Os 4 ZIPs com SHA-256 estão no Drive, em NEXUS — CREATIVE HUB.
+  - 08e34a9: WhatsApp removido por confirmação do titular.
+  - 619e09c, 800e4df e 024506b: segunda fonte de escudos (55 exatos); relay multimodal; correções do redesign-03 (Importar save, nomes no card).
+  - 34765bb e 7b22234: DOM MONITOR 3.3 e DOM AI FAILOVER.
+- **Na worktree, a integrar depois da validação:**
+  - d1038d5: o relay usa IPv4 na VM. A NAT não roteia IPv6, e isso causou UND_ERR_CONNECT_TIMEOUT real.
+  - f2087c6 e 68b3119: revisão dos 13 escudos aproximados. Gemini e Claude aprovaram 9, que foram baixados; 4 seguem em revisão.
+  - 9326a0f: um título por tela, com passo na Live Demo.
+  - c294a22: NEXUS FEED na identidade verde e dourada.
+- **Gemini:** geração real liberada (nível gratuito confirmado pelo titular). Revisões publicadas: 7419517863, 7419704025 e escudos-01.
+- **Próximo:**
+  1. validar e integrar a worktree;
+  2. converter os 64 escudos;
+  3. conferir o saldo duplicado (topo × cabeçalho) no navegador;
+  4. moldura do resultado da Arena;
+  5. BETA fechado e VM Standby.
 ### Atualização 2026-12-04 16:05 UTC (ciclo 113: mercado lote 2)
 - **e9f3f4f:** filtros de mercado por idade, overall, potencial, taxa, salário, contrato a expirar e ordenação (`market-filters.js`, reaproveitável). Idade só pela data de nascimento e término de contrato só pelo dado real; sem dado, fica de fora do filtro, com rótulo na tela.
 - **Validação:** regressão 75/75, Live Demo 48/48 (passo novo), CI verde, demo privada em e9f3f4f.

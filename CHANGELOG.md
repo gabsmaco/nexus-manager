@@ -3,6 +3,16 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado e alterado (2026-12-04, ciclo 114)
+- **DOM MONITOR 3.3:** seis estados claros, aviso de quando o titular precisa agir, atividades reais em segundo plano, cards de agentes e do Creative Hub, e commit local × publicado.
+- **DOM AI FAILOVER:** disjuntor persistente para o Gemini, com teto de 10 tentativas, pausa em 429 e assunção pelo Claude.
+- **Proteção:** varredura de segredos no build e no CI, com histórico completo; testes anti-tamper.
+- **Escudos:** 64 de 211 vêm da segunda fonte. Os aproximados só entram com aprovação registrada, e o uso é privado.
+- **Interface:**
+  - um único título principal por tela;
+  - NEXUS FEED sem magenta saturado;
+  - "Importar save" virou botão real.
+- **Removido:** a integração com WhatsApp, por confirmação do titular.
 ### Adicionado (2026-12-04, ciclo 113)
 - **Mercado:** filtros combinados por idade, overall, potencial, taxa, salário e contrato a expirar, com ordenação.
 ### Adicionado e alterado (2026-12-04, ciclo 112)

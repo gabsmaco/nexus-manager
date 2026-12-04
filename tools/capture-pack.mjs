@@ -20,6 +20,9 @@ async function main(){
  const rep=JSON.parse(readFileSync(join(dir,'report.json'),'utf8')),sum=rep.summary||{};
  if(!(sum.failing===0&&sum.errors===0&&sum.features>0)){console.error('relatório com falhas: não gero pacote ('+JSON.stringify(sum)+')');process.exit(1)}
  const commit=String(rep.commit||sum.commit||'').slice(0,7)||'desconhecido';
+ // the pack is labelled with a commit: only a report of the current, clean HEAD may produce it
+ const {execSync}=await import('node:child_process'),head=execSync('git rev-parse --short=7 HEAD',{cwd:root}).toString().trim(),dirty=execSync('git status --porcelain --untracked-files=no',{cwd:root}).toString().trim();
+ if(commit!==head||dirty){console.error('relatório de '+commit+', HEAD '+head+(dirty?' com alterações locais':'')+': rode a Live Demo no HEAD limpo antes');process.exit(1)}
  const dest=join(root,'docs','media','capturas',commit);if(existsSync(dest)){console.log('pacote já existe: '+dest);return}
  mkdirSync(dest,{recursive:true});
  const shots=pick(readdirSync(join(dir,'shots')),max);

@@ -108,7 +108,9 @@ async function openSession(){
  });
  await ctx.addInitScript(OVERLAY);
  if(VP)await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#nx-demo{display:none!important}';document.head.appendChild(st)})});// harness panel would cover targets on small screens
- page=await ctx.newPage();
+ // --video needs Playwright's ffmpeg binary (a download the owner has not authorized): without it, warn and run without video
+ try{page=await ctx.newPage()}catch(e){if(!flag('video')||!/ffmpeg/i.test(String(e.message)))throw e;console.log('aviso: --video exige o ffmpeg do Playwright (não instalado); seguindo sem vídeo');await ctx.close();
+  ctx=await browser.newContext(VP?{viewport:vsize,deviceScaleFactor:VP.z}:{viewport:HEADLESS?vsize:null});await ctx.addInitScript(OVERLAY);page=await ctx.newPage()}
  page.on('pageerror',e=>logError('pageerror',e.message));
  page.on('console',m=>{if(m.type()==='error')logError('console',m.text())});
  page.on('dialog',d=>d.accept().catch(()=>{}));

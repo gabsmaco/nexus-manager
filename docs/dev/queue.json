@@ -255,13 +255,13 @@
    "title": "Gate jurídico/PI (7367775701, 7367836529): playbook privado, inventário de proveniência, recomendação ao titular sobre a produção",
    "prio": 1,
    "deps": [],
-   "state": "bloqueado",
+   "state": "pendente",
    "risk": "alto",
    "accept": "RIOT-PLAYBOOK.md; inventário completo por ativo; decisão do titular sobre acesso público; nada publicado nem contatado",
    "rollback": "n/a (documentação)",
    "blockedBy": "titular: (1) origem e autorização do pacote de retratos V12 e dos escudos; (2) decisão, com orientação jurídica, sobre o acesso público à produção que usa PI da Riot",
-   "changedAt": "2026-12-04T13:30:08.829Z",
-   "needsOwner": "Confirmar a origem e a autorização do pacote de retratos V12 (direito de uso: só você pode afirmar)"
+   "changedAt": "2026-12-04T16:54:35.294Z",
+   "note": " | 2026-12-04 10:44 (Bahia), CHATGPT-REVIEW 7413303454: o titular respondeu \"autorizo\" à pendência de origem/autorização do pacote V12 = DECLARAÇÃO do titular de autorização de uso do acervo V12 no projeto (não é verificação independente de direitos). Não cobre origem documental, licença de terceiros, edição de retratos/uniformes, escudos, outros ativos Riot nem publicação pública: esses gates continuam separados. Não pedir de novo a mesma autorização."
   },
   {
    "id": "contato-institucional",

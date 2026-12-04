@@ -25,7 +25,7 @@ Gerado por `node tools/ip-inventory.mjs --write` a partir do manifesto do build 
 - Playwright: só testes.
 
 ## Próximos passos (decisão do titular)
-1. Confirmar a origem e a autorização do pacote de retratos e dos escudos.
+1. ~~Confirmar a autorização do pacote de retratos V12~~: **declarada pelo titular** em 2026-12-04 10:44 (Bahia), "autorizo" (CHATGPT-REVIEW 7413303454). É declaração do titular, não verificação independente; a origem documental, a licença de terceiros, a edição de retratos e uniformes, os escudos, os demais ativos Riot e a publicação pública seguem pendentes e separados.
 2. Decidir, com orientação jurídica, sobre o acesso público à produção, que usa PI da Riot (ver `RIOT-PLAYBOOK.md`).
 3. A build `--pi-neutro` é alternativa separada para demonstração externa; o jogo principal mantém escudos, retratos e identidade dos clubes (determinação do titular, 2026-12-04, CHATGPT-REVIEW 7401299142).
 4. O plano de contato institucional com a Riot para licenciamento e parcerias (`RIOT-PLAYBOOK.md`) é mantido; só o titular o executa. Até haver autorização documentada, nenhum ativo com direitos pendentes é publicado ou usado publicamente, e o projeto não alega licença nem afiliação.

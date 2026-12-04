@@ -11,6 +11,7 @@ import vm from 'node:vm';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {quoted} from './roster-sync-lib.mjs';
+import {progress,event} from './dev-status.mjs';
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),RAW=join(ROOT,'.cache','lp-media','raw'),PROV=join(ROOT,'docs','business','media-provenance.json');
 const API='https://lol.fandom.com/api.php',DELAY=12000,BATCH=50,DL_BATCH=5;
@@ -57,6 +58,13 @@ async function fetchAll(){
   const need=todo.filter(t=>!P.items[t.key]?.image&&!P.items[t.key]?.none);
   await ask('escudos','Teams','Name',need.filter(t=>t.kind==='crest'));
   await ask('comissão','Players','OverviewPage',need.filter(t=>t.kind==='staff'));
+  // 1b. staff without Players.Image: PlayerImages (the person's photo gallery), newest by SortDate; tried once per person
+  const gal=Object.entries(P.items).filter(([,v])=>v.kind==='staff'&&!v.image&&!v.galleryTried);
+  for(let i=0;i<gal.length;i+=BATCH){const part=gal.slice(i,i+BATCH);
+   const rows=await cargo('PlayerImages','Link,FileName,SortDate',`Link IN (${part.map(([,v])=>quoted(v.name)).join(',')})`);
+   const best=new Map();for(const r of rows){const l=String(r.Link||'').trim(),f=String(r.FileName||'').trim();if(!l||!f)continue;const o=best.get(l);if(!o||String(r.SortDate||'')>String(o.SortDate||''))best.set(l,r)}
+   for(const [,v] of part){v.galleryTried=true;const r=best.get(v.name);if(r){v.image=String(r.FileName).trim();v.imageFrom='PlayerImages';delete v.none}}
+   saveProv(P);console.log('comissão (galeria) lote',i/BATCH+1,'·',part.filter(([,v])=>v.image).length,'/',part.length,'com imagem')}
   // 2. file URLs (a 300 px thumbnail) and licence/author metadata
   const unres=Object.entries(P.items).filter(([,v])=>v.image&&!v.url&&!v.file);
   for(let i=0;i<unres.length;i+=BATCH){const part=unres.slice(i,i+BATCH);
@@ -71,11 +79,12 @@ async function fetchAll(){
   const dl=Object.entries(P.items).filter(([,v])=>v.url&&!v.file);
   for(let i=0;i<dl.length;i+=DL_BATCH){if(i)await sleep(DELAY);
    await Promise.all(dl.slice(i,i+DL_BATCH).map(async([k,v])=>{const u=new URL(v.url);if(!/(^|\.)nocookie\.net$|(^|\.)fandom\.com$/.test(u.hostname)){v.none='host inesperado';return}
-    const res=await fetch(v.url,{headers:{'User-Agent':UA}});if([402,429,503].includes(res.status))throw new Pause('CDN pediu pausa (HTTP '+res.status+').');if(!res.ok){v.none='HTTP '+res.status;return}
+    const res=await fetch(v.url,{headers:{'User-Agent':UA}});if([402,429,503].includes(res.status))throw new Pause('CDN pediu pausa (HTTP '+res.status+').');
+    if(res.status===403)throw new Pause('CDN de imagens recusou o acesso (HTTP 403): bloqueio respeitado, sem contorno; decisão do titular.');// 2026-12-04: the Fandom image CDN refused every downloadif(!res.ok){v.none='HTTP '+res.status;return}
     const b=Buffer.from(await res.arrayBuffer());const t=sig(b);if(!t||b.length>3e6){v.none='arquivo não é imagem válida';return}
     const f=slug(k)+'.'+t;writeFileSync(join(RAW,f),b);v.file=f;v.bytes=b.length;v.collected=new Date().toISOString().slice(0,10)}));
-   saveProv(P);console.log('downloads',Math.min(i+DL_BATCH,dl.length),'/',dl.length)}
- }catch(e){saveProv(P);if(e instanceof Pause){console.error(e.message);process.exit(2)}throw e}
+   saveProv(P);progress('leaguepedia',{phase:'downloads',done:Math.min(i+DL_BATCH,dl.length),total:dl.length,detail:'5 por lote, 12 s entre lotes'});console.log('downloads',Math.min(i+DL_BATCH,dl.length),'/',dl.length)}
+ }catch(e){saveProv(P);if(e instanceof Pause){console.error(e.message);event('erro','Leaguepedia: '+e.message);progress('leaguepedia',{phase:'parado',detail:e.message});process.exit(2)}throw e}
  status();
 }
 export function status(){const P=readProv(),v=Object.values(P.items),c=k=>v.filter(x=>x.kind===k);

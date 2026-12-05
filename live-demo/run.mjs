@@ -960,10 +960,10 @@ async function playMatch(){
      // the match clock and kills shown are the same before and after; back to Auto
      if(await page.locator('#domArenaGfx').count()){const k0=await page.evaluate(()=>window.__domArena?.shownKills);
       await page.selectOption('#domArenaGfx','economico');await pace(400);
-      const eco=await page.evaluate(()=>({btn:!!document.querySelector('[data-a="da3d"]'),open:!!document.querySelector('.an3d'),gfx:JSON.parse(localStorage.getItem('nexus.gfx')||'{}').preset}));
+      const eco=await page.evaluate(()=>({btn:!!document.querySelector('[data-a="da3d"]:not([hidden])'),open:!!document.querySelector('.an3d'),gfx:JSON.parse(localStorage.getItem('nexus.gfx')||'{}').preset}));
       if(eco.btn||eco.open||eco.gfx!=='economico'){console.log('  gráficos Econômico: '+JSON.stringify(eco));return false}
       await page.selectOption('#domArenaGfx','baixo');await pace(400);
-      if(await page.locator('[data-a="da3d"]').count()){await click('[data-a="da3d"]');
+      if(await page.locator('[data-a="da3d"]:not([hidden])').count()){await click('[data-a="da3d"]');
        await page.waitForFunction(()=>window.__anim3d&&window.__anim3d()&&(window.__anim3d().loadMs!=null||window.__anim3d().unavailable),null,{timeout:30000}).catch(()=>{});
        const lo=await page.evaluate(()=>window.__anim3d?.()||null);await click('[data-a="da3d"]');await pace(300);
        if(lo&&!lo.unavailable&&(lo.preset!=='baixo'||lo.fpsCap!==30||lo.dpr>1||lo.models!==0)){console.log('  gráficos Baixo: '+JSON.stringify(lo));return false}

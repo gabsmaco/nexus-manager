@@ -99,7 +99,9 @@
   if(a==='rmlocalon'){if(!tp())_t={kind:'local',...K.memoryRooms()};render();return}
   if(!tp()){render();return}
   if(a==='rmsync'){const r=room();if(!r||!tp()?.replay)return;// UT online step 2: same instant for both players, from the server clock
-   tp().replay(r.id).then(d=>{const ok=d&&!d.error&&window.NexusArena.openSync({host:r.host,opponent:r.host+' × '+r.guest,label:'AO VIVO SINCRONIZADO · '+r.host+' × '+r.guest,backLabel:'Voltar às salas',backPage:'rooms',refetch:()=>tp().replay(r.id)},d);
+   // the arena needs the first minute snapshot (taken at second 55 on the server clock): wait for it, never invent it
+   const first=async(n=0)=>{const d=await tp().replay(r.id);if(d&&!d.error&&!d.report?.snapshots?.length&&n<30){msg='Abrindo a transmissão: aguardando o primeiro minuto da partida no servidor…';render();await new Promise(ok=>setTimeout(ok,1000));return first(n+1)}return d};
+   first().then(d=>{msg='';const ok=d&&!d.error&&window.NexusArena.openSync({host:r.host,opponent:r.host+' × '+r.guest,label:'AO VIVO SINCRONIZADO · '+r.host+' × '+r.guest,backLabel:'Voltar às salas',backPage:'rooms',refetch:()=>tp().replay(r.id)},d);
     if(ok)page='arena';else msg='Transmissão indisponível para esta sala agora.';render()});return}
   if(a==='rmreplay'){const r=room(),x=r&&r.result;// friendly replay: nothing is written to the career save
    if(x&&window.NexusArena.openExternal({day:'amistoso',opponent:`${r.host} × ${r.guest}`,win:x.winner===r.host,kills:x.kills[0],enemy:x.kills[1],minutes:x.minutes,report:x.report,draft:x.draft})){page='arena'}else msg='Replay indisponível para esta sala.';render();return}

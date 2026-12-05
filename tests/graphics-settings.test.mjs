@@ -48,6 +48,6 @@ assert.equal(JSON.stringify(report),before,'report never modified');
 
 // 6. the UI wiring: Econômico hides the 3D button and closes an open 3D view; the 3D view honours the preset
 const arena=readFileSync(new URL('../dom-arena.js',import.meta.url),'utf8'),v3=readFileSync(new URL('../ui-anim3d.js',import.meta.url),'utf8');
-assert.match(arena,/window\.NexusGfx\.current\(\)\.three\)\?btn\('Visão 3D \(protótipo\)','da3d'\)/);assert.match(arena,/if\(!g\.three&&window\.NexusAnim3D\?\.active\(\)\)window\.NexusAnim3D\.unmount\(\)/);
+assert.match(arena,/!window\.NexusGfx\.current\(\)\.three\?' hidden':''/);assert.match(arena,/if\(b3\)b3\.hidden=!g\.three/);assert.match(arena,/if\(!g\.three&&window\.NexusAnim3D\?\.active\(\)\)window\.NexusAnim3D\.unmount\(\)/);
 assert.match(v3,/if\(!G\.three\)/);assert.match(v3,/if\(G\.models\)await loadManifest\(\)/);assert.match(v3,/antialias:!!G\.antialias/);assert.match(v3,/Math\.min\(G\.dprMax\|\|1/);
 console.log('graphics-settings ok: 5 presets, Auto conservador, guardado fora do save, valores corrompidos tolerados, só apresentação (mesma partida em todos)');

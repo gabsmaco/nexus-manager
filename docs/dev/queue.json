@@ -715,7 +715,18 @@
    "title": "BETA: prova de conceito do servidor autoritativo no provedor escolhido pelo titular (contas, salas, partida única, replay)",
    "accept": "dois clientes independentes; terceiro sem acesso; resultado forjado rejeitado; idempotência; capacidade medida",
    "note": "bloqueado até decisão do titular: provedor/conta/identidade | PoC localhost (node:sqlite, sem instalação) + laboratório Linux no CI (7399997911); provedor/identidade oficiais seguem com o titular | 2026-12-04: capacidade medida (docs/dev/ROOMS-CAPACITY.md: 50/50 pares simultâneos, ~170 partidas/min, partida síncrona serializa; próximo: pool de worker threads), ECONNRESET sob carga corrigido (keepAliveTimeout), logs sanitizados (sanitize); falta: provedor/identidade oficiais (titular) e laboratório Linux na VM | 2026-12-04 ciclo 112: pool de workers (server/match-pool.mjs) medido: 50 pares 173 -> 409 partidas/min, mediana 16,6 s -> 3,9 s, zero falhas; falta: provedor/identidade oficiais (titular) e laboratório Linux na VM | 2026-12-04 (7e8cb95): os 5 critérios técnicos estão provados no PoC localhost, no CI e na VM Linux — dois clientes independentes e terceiro sem acesso (rooms-server.test), resultado forjado rejeitado (anti-tamper.test), idempotência (jogadas concorrentes → um resultado; migração v1→v2 idempotente), capacidade medida (ROOMS-CAPACITY.md: 409 partidas/min com 50 pares no pool). Falta só o provedor/conta oficiais, que são decisão do titular (credencial/custo). | 2026-12-04 ~19:20 -03: o titular ADIOU a escolha do provedor oficial (\"não contrate nada; continue com a infraestrutura local\"). PoC segue local + VM DOM-HOMOLOG + CI; nada contratado. Volta à pauta só por pedido do titular.",
-   "changedAt": "2026-12-04T22:34:46.993Z"
+   "changedAt": "2026-12-05T10:12:25.760Z",
+   "needsOwner": {
+    "decidir": "Onde rodar o servidor das partidas online do piloto fechado (5 a 10 convidados)?",
+    "porque": "Escolher onde hospedar envolve sua conta, possíveis custos e quem pode acessar; o Claude não cria contas.",
+    "recomendacao": "Para o piloto: o servidor roda neste PC e os convidados entram pela sua rede privada do Tailscale (compartilhamento por convite), sem porta pública e sem custo. Limite: o PC precisa ficar ligado durante as partidas, e cada convidado instala o Tailscale.",
+    "opcoes": [
+     "Este PC + Tailscale por convite (recomendado para o piloto)",
+     "Um provedor de nuvem gratuito escolhido por você (exige conta; pode pedir cartão)",
+     "Adiar o online: BETA com carreira e cartas offline e salas só no laboratório"
+    ],
+    "impacto": "Sem decisão, o BETA de domingo sai com carreira e cartas jogáveis e as salas online só em laboratório (listado nas limitações)."
+   }
   },
   {
    "deps": [],
@@ -1191,26 +1202,14 @@
    "deps": [],
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "state": "bloqueado",
+   "state": "em-andamento",
    "createdAt": "2026-12-05T06:35:51.686Z",
-   "changedAt": "2026-12-05T06:54:50.114Z",
+   "changedAt": "2026-12-05T10:12:25.760Z",
    "id": "muse-tailscale",
    "prio": 2,
    "title": "DOM Mobile: monitor privado no iPhone via Tailscale Serve + Muse lendo o resumo (7433680476)",
    "accept": "avaliação de segurança e custo; acesso remoto só com autorização do titular",
-   "note": "Feito no código: acesso só pelo nome *.ts.net com identidade do Tailscale (titular responde, Muse só lê), manifesto para Tela de Início, layout de celular, /api/brief em linguagem comum. Config fora do Git em .cache/tailnet.json. Funnel e portas públicas proibidos.",
-   "needsOwner": {
-    "decidir": "Instalar o Tailscale neste PC e entrar na mesma conta do iPhone?",
-    "porque": "Instalar programa e usar sua conta são ações pessoais; o Claude não instala nada nem usa suas credenciais.",
-    "recomendacao": "Sim: instalar o Tailscale oficial (gratuito), entrar na conta e avisar. O Claude liga o Serve privado e testa o acesso do iPhone e do Muse.",
-    "opcoes": [
-     "Instalar agora",
-     "Depois",
-     "Não usar celular"
-    ],
-    "impacto": "Sem isso o monitor continua só neste PC; nada do jogo atrasa."
-   },
-   "blockedBy": "Tailscale não está instalado neste PC; instalar e entrar na conta é ação pessoal do titular (o Claude não instala programas)."
+   "note": "Feito no código: acesso só pelo nome *.ts.net com identidade do Tailscale (titular responde, Muse só lê), manifesto para Tela de Início, layout de celular, /api/brief em linguagem comum. Config fora do Git em .cache/tailnet.json. Funnel e portas públicas proibidos. | 2026-12-05: titular instalou e autenticou o Tailscale; Serve privado ativo (só tailnet); monitor, /api/brief e /api/alert.log respondem pelo endereço privado; servidor não cai mais com caminho malformado (75fd9da). Falta: Muse confirmar leitura a partir do aparelho dele."
   }
  ]
 }

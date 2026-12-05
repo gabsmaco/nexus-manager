@@ -3,6 +3,16 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Atualização 2026-12-05 11:30 UTC (ciclo 117, fechamento parcial)
+- **Homologado:** dc333ea. Regressão 90/90, CI verde, Live Demo 51/51, demo privada promovida.
+- **Estado do BETA:** `docs/handoff/beta/BETA-STATUS.md` (testado por `tests/beta-status.test.mjs`).
+  - Pronto: carreira, cartas (visual por raridade, comparação, batalha na Arena), DOM Arena, saves, amistosos sem prêmio.
+  - Laboratório: salas online e servidor autoritativo.
+- **Decisões do titular** ("Precisa de você"): onde hospedar o servidor do piloto (`beta-servidor-poc`) e o gate PI. Sem resposta, o BETA sai com o online em laboratório.
+- **DOM Mobile:** Tailscale Serve privado ativo; `.cache/tailnet.json` fica fora do Git. Falta o Muse confirmar a leitura pelo aparelho dele.
+- **Limitação conhecida:** sensibilidade do motor a diferenças pequenas de força (`motor-stress-temporadas`).
+- **Próximo (WIP=1):** responder às decisões do titular se chegarem; clube-ficha ou ux-dedup-nav (P2 seguras); relatório no PR.
+
 ### Atualização 2026-12-05 06:45 UTC (ciclo 117: autonomia 100%, BETA no domingo 06/12)
 - **Decisão do Claude (autonomia delegada pelo titular): BETA no domingo, 06/12/2026.** O sábado não comporta a validação completa (cerca de 40 min por rodada) mais as frentes abertas.
   - Entrega = a melhor versão jogável, homologada (regressão, CI, Live Demo e demo privada), com as limitações listadas.

@@ -1073,9 +1073,9 @@
    "state": "em-andamento",
    "title": "UT: identidade visual das cartas (5 raridades por contorno/ícone/textura, não só cor), coleção paginada, comparação, atributos por lane com fonte da nota",
    "accept": "capturas antes/depois; acessível (contraste, reduced motion); paginação total; testes; Live Demo",
-   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA)",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | 2026-12-05 (b3cd8b7, 47d437c, 18812b8; homologado em ee3dec1): silhueta/borda/textura por raridade, comparação lado a lado, Live Demo. Falta: atributos por lane com fonte da nota.",
    "createdAt": "2026-12-04T23:42:40.731Z",
-   "changedAt": "2026-12-05T01:52:05.841Z",
+   "changedAt": "2026-12-05T11:28:12.979Z",
    "risk": "baixo: só apresentação; risco de contraste e desempenho com muitas cartas",
    "rollback": "reverter o commit de estilo/visual"
   },
@@ -1086,9 +1086,9 @@
    "aiWorking": "Gemini: 3 propostas e protótipos de combate visual (arena 2.5D, cartas cinematográficas, transmissão) com medição; Muse (após ACK): direção criativa e vídeos rotulados; Claude integra o escolhido atrás de feature flag",
    "title": "DOM UT LIVE BATTLE: campeões do catálogo combatendo conforme os eventos do motor (sem vídeo pré-gravado)",
    "accept": "evento visual = evento do motor; cada partida diferente; memória/FPS medidos; protótipo ≠ funcionalidade entregue",
-   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | texto integral em 7426490569",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | texto integral em 7426490569 | 2026-12-05 (dc333ea, homologado): Batalha contra IA exibida na DOM Arena com o relatório real (uma simulação), Live Demo 51/51. Copa já usava a Arena (40a0a0d). Falta: medir memória/FPS por preset com a GPU livre.",
    "createdAt": "2026-12-04T23:42:40.731Z",
-   "changedAt": "2026-12-05T01:52:05.718Z",
+   "changedAt": "2026-12-05T11:28:12.979Z",
    "risk": "médio: desempenho e coerência evento↔animação; fica atrás de feature flag até ser aprovado",
    "rollback": "desligar a feature flag; reverter o commit de integração"
   },
@@ -1124,14 +1124,14 @@
    "deps": [],
    "risk": "médio: exposição externa; só após gates",
    "rollback": "reverter o commit",
-   "state": "pendente",
+   "state": "em-andamento",
    "createdAt": "2026-12-05T06:35:51.686Z",
-   "changedAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T11:28:12.979Z",
    "id": "beta-piloto",
    "prio": 2,
    "title": "BETA fechado: piloto controlado de 5–10 convidados (acesso restrito, saves isolados, backup/restore, logs sanitizados, feedback privado)",
    "accept": "checklist de piloto pronto e testado no laboratório; nada publicado nem convites enviados sem os gates de segurança, direitos e aprovação do titular",
-   "note": "CHATGPT-REVIEW 7418722799; depende de beta-servidor-poc"
+   "note": "CHATGPT-REVIEW 7418722799; depende de beta-servidor-poc | 2026-12-05: checklist em docs/handoff/beta/BETA-STATUS.md (4 itens técnicos ok; provedor, gate PI, acesso por convite, canal de sugestões e homologação abertos)."
   },
   {
    "deps": [],

@@ -3,6 +3,19 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado e alterado (2026-12-05, ciclo 117)
+- **UT online, etapa 3:** janela de escolha de tática no relógio do servidor, com tela nas salas e passo na Live Demo; volta à partida após queda de conexão.
+- **Correção:** a contagem regressiva das salas redesenhava a tela e devolvia a tática escolhida para "Equilibrada" (ee3dec1).
+- **UT, cartas:** silhueta, borda e textura próprias por raridade (reconhecíveis sem cor) e comparação lado a lado com estatísticas reais.
+- **UT LIVE BATTLE:** a "Batalha contra IA" passa a ser exibida na DOM Arena com o relatório real do motor (dc333ea).
+- **Carreira:** `tools/career-stress.mjs` com invariantes por temporada sobre a liga real.
+- **DOM Monitor:**
+  - camada em linguagem comum;
+  - acesso privado pelo iPhone via Tailscale Serve;
+  - `/api/brief` e `/api/alert.log` para o Muse;
+  - um caminho malformado não derruba mais o servidor.
+- **BETA:** `docs/handoff/beta/BETA-STATUS.md` reúne critérios × evidência, limitações e o checklist do piloto.
+
 ### Adicionado e alterado (2026-12-05, ciclo 115)
 - **DOM ANIMATION ENGINE, etapa 1 (d883254):**
   - botão "Visão 3D (protótipo)" na DOM Arena, com os campeões animados pelo relatório do motor:

@@ -2,6 +2,19 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-05 11:30 UTC (ciclo 117)
+- **dc333ea:** regressão 90/90 (963 s), CI verde, Live Demo 51/51 (0 erros de página), demo privada promovida.
+- **Homologações anteriores do ciclo:**
+  - 70d874b: 90/90, CI verde, Live Demo 50/50;
+  - ee3dec1: 89/89, CI verde, Live Demo 50/50;
+  - 0ef16a8: 88/88, CI verde;
+  - b0e3cc2: 87/87, CI verde;
+  - 24d0b62: 86/86, CI verde.
+- **Falhas reais encontradas:**
+  - 18812b8: Live Demo 49/50. A contagem das salas apagava a tática escolhida (reproduzido no navegador; corrigido em ee3dec1).
+  - 5ecb195: regressão 76/87. token-lint por cor solta (corrigido em b0e3cc2).
+- **Manual, um processo por vez:** `tools/career-stress.mjs`. Com a liga real (CBLOL 2026) os invariantes valem; LOUD 5-7 e depois 16-2, FURIA 16-1 e depois 17-0.
+
 ## Atualização 2026-12-04 22:10 UTC (ciclo 114)
 - **259ced4:** regressão 79/79 (1015 s), CI verde, Live Demo 49/49 com 0 erros de página, demo privada promovida.
 - **b7d8905** (DOM MAP LAB + defer): regressão 79/79 (1072 s), CI verde, Live Demo 49/49, demo promovida.

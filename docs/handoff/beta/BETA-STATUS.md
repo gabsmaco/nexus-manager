@@ -1,12 +1,12 @@
 # BETA fechado (domingo 06/12/2026): estado, limitações e checklist do piloto
 
-Escopo aprovado: [BRIEFING-BETA-2012.md](BRIEFING-BETA-2012.md). Cada critério aponta evidência que roda; nada aqui é aprovado sem o teste citado. Atualizado em 2026-12-05 (homologação ee3dec1: regressão 89/89, CI verde, Live Demo 50/50).
+Escopo aprovado: [BRIEFING-BETA-2012.md](BRIEFING-BETA-2012.md). Cada critério aponta evidência que roda; nada aqui é aprovado sem o teste citado. Atualizado em 2026-12-05 (homologação dc333ea: regressão 90/90, CI verde, Live Demo 51/51).
 
 ## Critérios técnicos × evidência
 | Critério do escopo | Estado | Evidência |
 |---|---|---|
 | Carreira completa | jogável offline | `tests/season.test.mjs`, `tests/v1-season.test.mjs`, `tests/sim-long.test.mjs`, `tests/career-stress.test.mjs` |
-| Cartas: pacotes, coleção, squad, química, copa | jogável offline | `tests/ut-cup.test.mjs`, `tests/ut-visual.test.mjs` |
+| Cartas: pacotes, coleção, squad, química, copa, batalha na DOM Arena | jogável offline | `tests/ut-cup.test.mjs`, `tests/ut-visual.test.mjs` |
 | Multiplayer por salas públicas/privadas com convite | **laboratório** (servidor local, não publicado) | `tests/rooms-server.test.mjs`, `tests/rooms-online.test.mjs`, `tests/rooms-ui.test.mjs`, `tests/ut-contracts.test.mjs` |
 | DOM Arena como visualizador do replay | pronta (local e replay do servidor do laboratório) | `tests/arena-model.test.mjs`, `tests/anim-timeline.test.mjs` |
 | Contas e saves | saves locais prontos; contas só no laboratório | `tests/store.test.mjs`, `tests/save-size.test.mjs` |
@@ -23,7 +23,7 @@ Escopo aprovado: [BRIEFING-BETA-2012.md](BRIEFING-BETA-2012.md). Cada critério 
 
 ## Checklist do piloto fechado (5 a 10 convidados)
 Nada é publicado nem convite é enviado sem todos os itens marcados.
-- [x] Regressão, CI e Live Demo verdes na versão candidata (ee3dec1).
+- [x] Regressão, CI e Live Demo verdes na versão candidata (dc333ea).
 - [x] Saves isolados por navegador, com migração idempotente e backup/restauração local (`tests/store.test.mjs`).
 - [x] Resultado oficial só no servidor; resultado forjado recusado (`tests/rooms-server.test.mjs`).
 - [x] Logs sem segredos (`tests/secret-scan.test.mjs`).

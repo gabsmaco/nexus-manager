@@ -36,6 +36,8 @@ async function facts(){
  // stale = the monitor's code changed (last commit) after the running panel server started
  const started=Date.parse(ps("$p=Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'dom-panel\\.mjs' -and $_.CommandLine -notmatch 'keeper' } | Select-Object -First 1; if($p){$p.CreationDate.ToUniversalTime().ToString('o')}"));
  let changed=NaN;try{changed=Date.parse(execFileSync('git',['log','-1','--format=%cI','--',...MONITOR_FILES],{cwd:ROOT,encoding:'utf8',windowsHide:true,timeout:10000}).trim())}catch{}
+ // a fast-forward merge keeps old commit dates: the files' own modification time also counts
+ for(const f of MONITOR_FILES){try{const m=statSync(join(ROOT,f)).mtimeMs;if(!(changed>=m))changed=m}catch{}}
  const panelStale=panelUp&&Number.isFinite(started)&&Number.isFinite(changed)&&changed>started;
  const h=home(),cur=readCurrent(h);
  return {memOk,panelUp,panelWindow,panelStale,demoCurrent:cur?.sha||null,demoRunning:runningSha(h),launcher:existsSync(join(h,'launcher.mjs'))?join(h,'launcher.mjs'):null};

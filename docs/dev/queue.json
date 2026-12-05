@@ -1083,13 +1083,13 @@
   {
    "id": "ut-live-battle",
    "prio": 1,
-   "state": "em-andamento",
+   "state": "feito",
    "aiWorking": "Gemini: 3 propostas e protótipos de combate visual (arena 2.5D, cartas cinematográficas, transmissão) com medição; Muse (após ACK): direção criativa e vídeos rotulados; Claude integra o escolhido atrás de feature flag",
    "title": "DOM UT LIVE BATTLE: campeões do catálogo combatendo conforme os eventos do motor (sem vídeo pré-gravado)",
    "accept": "evento visual = evento do motor; cada partida diferente; memória/FPS medidos; protótipo ≠ funcionalidade entregue",
-   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | texto integral em 7426490569 | 2026-12-05 (dc333ea, homologado): Batalha contra IA exibida na DOM Arena com o relatório real (uma simulação), Live Demo 51/51. Copa já usava a Arena (40a0a0d). Falta: medir memória/FPS por preset com a GPU livre.",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | texto integral em 7426490569 | 2026-12-05 (dc333ea, homologado): Batalha contra IA exibida na DOM Arena com o relatório real (uma simulação), Live Demo 51/51. Copa já usava a Arena (40a0a0d). Falta: medir memória/FPS por preset com a GPU livre. | 2026-12-05 medição real (tests/browser/anim3d-bench.mjs, Edge headless, Intel UHD integrada, 2 GB livres): Econômico 2D 132 FPS (p99 20 ms, navegador 722 MB); Baixo 3D figuras 112 FPS (781 MB); Médio GLB 109 FPS (906 MB); Alto GLB 95 FPS (p99 35 ms, 949 MB); 5 partidas seguidas no Médio: heap JS 58→69→70→78→78 MB (estabiliza; sem vazamento contínuo), 1025 MB no navegador. Corrigido o laço de resistência do bench (o botão 3D é alternância). Concluída.",
    "createdAt": "2026-12-04T23:42:40.731Z",
-   "changedAt": "2026-12-05T11:28:12.979Z",
+   "changedAt": "2026-12-05T17:51:31.581Z",
    "risk": "médio: desempenho e coerência evento↔animação; fica atrás de feature flag até ser aprovado",
    "rollback": "desligar a feature flag; reverter o commit de integração"
   },

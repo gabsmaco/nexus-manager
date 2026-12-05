@@ -42,8 +42,9 @@ async function scenario(name,{three=false,repeat=false,only=0,gfx=null,endurance
  const ft=await page.evaluate(FT),fps=ft.fps;
  // endurance: N consecutive matches, each opening and closing the 3D view; JS heap after each (resources released?)
  const heaps=[];for(let k=0;k<endurance;k++){await page.evaluate(()=>{s.utCup=null;const g=DomUtCup.start(s).game;NexusArena.openExternal({day:'copa'+Date.now(),opponent:'IA',label:'BENCH',win:g.win,kills:g.kills,enemy:g.enemy,minutes:g.minutes,report:g.report,draft:g.draft});render()});
-  await page.waitForSelector('.da-shell canvas',{timeout:15000});if(three){await page.click('[data-a="da3d"]');await page.waitForFunction(()=>window.__anim3d?.()?.loadMs!=null,null,{timeout:60000})}
-  await page.evaluate(()=>document.querySelector('[data-a="daplay"]')?.click());await page.waitForTimeout(2500);if(three){await page.click('[data-a="da3d"]');await page.waitForTimeout(500)}
+  await page.waitForSelector('.da-shell canvas',{timeout:15000});// the 3D button is a toggle and the view may already be mounted after render(): turn it on only when off, never off by accident
+  if(three){if(!await page.evaluate(()=>!!window.__anim3d?.()))await page.click('[data-a="da3d"]');await page.waitForFunction(()=>window.__anim3d?.()?.loadMs!=null,null,{timeout:60000})}
+  await page.evaluate(()=>document.querySelector('[data-a="daplay"]')?.click());await page.waitForTimeout(2500);if(three&&await page.evaluate(()=>!!window.__anim3d?.())){await page.click('[data-a="da3d"]');await page.waitForTimeout(500)}
   heaps.push(await page.evaluate(()=>performance.memory?Math.round(performance.memory.usedJSHeapSize/2**20):null))}
  const info=await page.evaluate(()=>{const c=document.createElement('canvas').getContext('webgl2');const d=c&&c.getExtension('WEBGL_debug_renderer_info');
   return {heapMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/2**20):null,renderer:d?c.getParameter(d.UNMASKED_RENDERER_WEBGL):'?',a3d:window.__anim3d?.()||null,arena:window.__domArena?{t:Math.round(window.__domArena.t),shown:window.__domArena.shownKills}:null}});

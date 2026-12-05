@@ -56,13 +56,9 @@
  // online: choose, per position, one of YOUR server cards for that position; nothing is preselected or filled in
  function picker(){const cs=myCards();return `<div class="rm-box rm-pick"><h3>Seu elenco no servidor</h3>${cs.length?K.ROLES.map(r=>{const opts=cs.filter(c=>c.role===r);
    return `<label>${ROLE[r]} <select data-rmpick="${r}"><option value="">— escolher —</option>${opts.map(c=>`<option value="${h(c.uid)}" ${pick[r]===c.uid?'selected':''}>${h(E.P[c.id]?.name||c.id)} · ${c.rating}</option>`).join('')}</select></label>`}).join(' ')
-  :`<p>Sua conta ainda não tem cartas no servidor.</p>${tp().lab?btn('Receber pacote de teste do laboratório','rmstarter','','primary')+'<small> 5 jogadores reais escolhidos pelo servidor · só laboratório · sem valor</small>':tp().auth==='tailnet'?btn('Receber pacote inicial do piloto','rmstarter','','primary')+'<small> 5 jogadores escolhidos pelo servidor · uma vez por conta · sem valor</small>':''}`}</div>`}
+  :`<p>Sua conta ainda não tem cartas no servidor.</p>${tp().lab?btn('Receber pacote de teste do laboratório','rmstarter','','primary')+'<small> 5 jogadores reais escolhidos pelo servidor · só laboratório · sem valor</small>':''}`}</div>`}
  // online login (lab): test account protected by a test PIN; not the official login
- // pilot: identity from the owner's private Tailscale network; no nickname or PIN to type
- function login(){if(tp().auth==='tailnet')return `<section class="rm-lobby"><div class="rm-box"><h3>Entrar nas salas do piloto</h3>
-   <p class="muted">Você entra com a conta do Tailscale que recebeu o convite. Nenhuma senha é pedida aqui, e o servidor guarda só um código da conta.</p>
-   <div>${btn('Entrar com o Tailscale','rmlogin','','primary')}</div></div></section>`;
-  return `<section class="rm-lobby"><div class="rm-box"><h3>Entrar no laboratório de salas</h3>
+ function login(){return `<section class="rm-lobby"><div class="rm-box"><h3>Entrar no laboratório de salas</h3>
    <p class="muted">Conta de <b>teste</b> deste servidor local, protegida por um PIN de teste. Não é o login oficial.</p>
    <label>Apelido <input id="rmUser" maxlength="20" autocomplete="off" placeholder="ex.: ana"></label> <label>PIN de teste <input id="rmPin" type="password" maxlength="32" autocomplete="off"></label>
    <div>${btn('Entrar','rmlogin','','primary')}</div></div></section>`}

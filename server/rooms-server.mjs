@@ -10,10 +10,6 @@
 // - Privacy: a non-participant gets the same 404 whether a private room exists or not; a stale invitation gives no access.
 // - Test authentication only (NEXUS_TEST_AUTH=1): local, labelled, account protected by a test PIN; NOT the official
 //   login. Off by default. Rate limited per account and per address.
-// - Pilot authentication over the owner's private Tailscale network (tailnet={host}, NEXUS_TAILNET_AUTH=1): the
-//   identity is the Tailscale-User-Login header that Tailscale Serve sets for tailnet users and for people who accepted
-//   a share of the device. Trusted only on a loopback connection (Serve proxies from 127.0.0.1) with the tailnet host;
-//   the account id is a hash of the login (the login itself is never stored). No password, no public port, no cost.
 // - Binds to 127.0.0.1 by default. No public exposure, no external service, no cost.
 // Review that shaped v2: GEMINI-REVIEW DOM-SERVER-REVIEW-01 (expiry in play/decline, stale invites, HMAC seed, typed
 // input, double 413, schema path, code collisions, reconnection, incremental sync, rate limit).
@@ -37,13 +33,6 @@ export function sanitize(s){return String(s??'').replace(/[\u0000-\u001f\u007f]+
 const USER=/^[a-z0-9_-]{3,20}$/,PIN=/^[A-Za-z0-9]{4,32}$/,CODE=/^[A-Z0-9]{6}$/,MAX_BODY=16*1024,SESSION_MS=12*3600e3;
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const isUser=v=>typeof v==='string'&&USER.test(v);
-// Tailscale identity -> account id: only on a loopback connection (Serve's proxy) addressed to the tailnet host, with the
-// login header present. 'ts' + 12 hex of a hash: fits USER, stable per person, and the login is never stored or logged.
-export function tailnetAccount(req,ip,host){const lo=/^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/.test(String(ip));
- // the name is compared without the port: Serve on https:8443 forwards "host:8443"
- const name=String(req.headers.host||'').toLowerCase().replace(/:\d+$/,'');if(!lo||!host||name!==String(host).toLowerCase())return null;
- const login=String(req.headers['tailscale-user-login']||'').trim().toLowerCase();if(!login||login.length>200)return null;
- return 'ts'+createHash('sha256').update('tailnet:'+login).digest('hex').slice(0,12)}
 
 export function loadEngine(root=ROOT){
  const ctx=vm.createContext({window:{},console:{log(){},warn(){},error(){}}});
@@ -105,7 +94,7 @@ export function starterPack(E,K,account){return K.ROLES.map((r,i)=>{const pool=E
  const p=pool[K.fnv('starter:'+account+':'+r)%pool.length];return {uid:'lab-'+account+'-'+i,id:p.id,role:r,rating:70+K.fnv(account+r)%9,rarity:'PRATA'}})}
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
 
-export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=false,tailnet=null,rate={perMin:120,loginPerMin:10},staticDir=null,pool=null}){
+export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=false,rate={perMin:120,loginPerMin:10},staticDir=null,pool=null}){
  const inflight=new Map();
  const secret=db.prepare('SELECT v FROM meta WHERE k=?').get('secret').v;
  const seedFor=room=>s=>createHmac('sha256',secret).update(room.id+':'+s).digest().readUInt32BE(0);
@@ -152,13 +141,7 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
  };
  const tactic=b=>{if(b.tactic===undefined)return 'balanced';if(typeof b.tactic!=='string'||!K.TACTICS.includes(b.tactic))fail(422,'tática inválida');return b.tactic};
  const routes=[
-  ['GET',/^\/api\/health$/,()=>({ok:true,schema:SCHEMA,auth:testAuth?'teste-local':tailnet?'tailnet':'desligada'})],
-  // pilot login: identity from Tailscale Serve (see the header); one session per call, same session rules as the test login
-  ['POST',/^\/api\/tailnet\/login$/,(req,b,m,ip)=>{if(!tailnet)fail(404,'rota inexistente');const id=tailnetAccount(req,ip,tailnet.host);if(!id)fail(401,'entre pela rede privada do Tailscale');
-   if(!allowLogin('ts:'+id))fail(429,'muitas tentativas; aguarde um minuto');const token=randomBytes(32).toString('hex');
-   tx(db,()=>{if(!db.prepare('SELECT 1 FROM accounts WHERE id=?').get(id))db.prepare('INSERT INTO accounts(id,created,pin) VALUES(?,?,NULL)').run(id,now());
-    db.prepare('DELETE FROM sessions WHERE expires<?').run(now());db.prepare('INSERT INTO sessions(token_hash,account,expires) VALUES(?,?,?)').run(sha(token),id,now()+SESSION_MS)});
-   return {token,user:id,aviso:'conta do piloto pela rede privada do Tailscale'}}],
+  ['GET',/^\/api\/health$/,()=>({ok:true,schema:SCHEMA,auth:testAuth?'teste-local':'desligada'})],
   // test login: the first login creates the account with a test PIN; later logins need the same PIN (no impersonation)
   ['POST',/^\/api\/test\/login$/,(req,b,m,ip)=>{if(!testAuth)fail(404,'rota inexistente');if(!allowLogin('ip:'+ip))fail(429,'muitas tentativas; aguarde um minuto');
    if(!isUser(b.user))fail(400,'usuário inválido');if(typeof b.pin!=='string'||!PIN.test(b.pin))fail(400,'PIN de teste inválido (4 a 32 letras ou números)');
@@ -172,7 +155,7 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
    return {token,user:b.user,aviso:'autenticação de TESTE local; não é o login oficial'}}],
   ['POST',/^\/api\/logout$/,req=>{auth(req);const t=/^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization)[1];db.prepare('DELETE FROM sessions WHERE token_hash=?').run(sha(t));return {ok:true}}],
   // lab only: grants the server-chosen starter pack once (idempotent)
-  ['POST',/^\/api\/test\/starter$/,req=>{if(!testAuth&&!tailnet)fail(404,'rota inexistente');const u=auth(req);
+  ['POST',/^\/api\/test\/starter$/,req=>{if(!testAuth)fail(404,'rota inexistente');const u=auth(req);
    if(!db.prepare('SELECT 1 FROM cards WHERE account=?').get(u))grantCards(db,K,u,starterPack(E,K,u),E);
    return {cards:db.prepare('SELECT uid,id,role,rating,rarity FROM cards WHERE account=? ORDER BY uid').all(u).map(c=>({...c})),aviso:'pacote de TESTE do laboratório, atribuído pelo servidor'}}],
   ['GET',/^\/api\/me\/cards$/,req=>{const u=auth(req);return {cards:db.prepare('SELECT uid,id,role,rating,rarity FROM cards WHERE account=? ORDER BY uid').all(u).map(c=>({...c}))}}],
@@ -235,7 +218,7 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
   const url=new URL(req.url,'http://localhost');
   // lab: serve the built page from the same origin (read-only, no directory listing, no traversal)
   if(staticDir&&req.method==='GET'&&!url.pathname.startsWith('/api/')){
-   if(url.pathname==='/rooms-config.js'){const b='window.NEXUS_ROOMS_API="/api";window.NEXUS_ROOMS_LAB='+(testAuth?'true':'false')+';window.NEXUS_ROOMS_AUTH='+(tailnet?'"tailnet"':testAuth?'"teste"':'null')+';\n';res.writeHead(200,{'content-type':MIME['.js'],'cache-control':'no-store'});return res.end(b)}
+   if(url.pathname==='/rooms-config.js'){const b='window.NEXUS_ROOMS_API="/api";window.NEXUS_ROOMS_LAB='+(testAuth?'true':'false')+';\n';res.writeHead(200,{'content-type':MIME['.js'],'cache-control':'no-store'});return res.end(b)}
    let p;try{p=decodeURIComponent(url.pathname)}catch{return send(400,{error:'caminho inválido'})}
    if(p.endsWith('/'))p+='index.html';const full=normalize(join(staticDir,p));
    if(!full.startsWith(normalize(staticDir+sep))||!existsSync(full)||!statSync(full).isFile())return send(404,{error:'arquivo inexistente'});
@@ -268,12 +251,9 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
  const host=arg('--host','127.0.0.1'),port=Number(arg('--port','8787')),file=arg('--db',join(ROOT,'.cache','rooms-lab.sqlite'));mkdirSync(dirname(file),{recursive:true});
  if(host!=='127.0.0.1'&&process.env.NEXUS_LAB_VM!=='1'){console.error('recusado: fora de 127.0.0.1 só dentro da VM de laboratório (NEXUS_LAB_VM=1)');process.exit(2)}
  if(process.argv.includes('--backup')){const db=openStore(file),out=backup(db,arg('--backup'));db.close();console.log('backup gravado em',out);process.exit(0)}
- const tsHost=process.env.NEXUS_TAILNET_AUTH==='1'?(()=>{try{return JSON.parse(readFileSync(join(ROOT,'.cache','tailnet.json'),'utf8')).host||null}catch{return null}})():null;
- if(process.env.NEXUS_TAILNET_AUTH==='1'&&!tsHost){console.error('NEXUS_TAILNET_AUTH=1 exige .cache/tailnet.json com o host da rede privada');process.exit(2)}
- const tailnet=tsHost?{host:tsHost}:null;
  const {E,K}=loadEngine(),db=openStore(file),testAuth=process.env.NEXUS_TEST_AUTH==='1',st=arg('--static',null),staticDir=st?normalize(join(process.cwd(),st)):null;
  const {createPool,defaultSize}=await import('./match-pool.mjs');const pool=defaultSize()>0?createPool({root:ROOT}):null;
- const srv=createServer({db,E,K,testAuth,tailnet,staticDir,pool}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':tailnet?'pela rede privada do Tailscale':'desligada'} · partidas em ${pool?pool.size+' worker(s)':'linha (ROOMS_WORKERS=0)'}`));
+ const srv=createServer({db,E,K,testAuth,staticDir,pool}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':'desligada'} · partidas em ${pool?pool.size+' worker(s)':'linha (ROOMS_WORKERS=0)'}`));
  const stop=()=>{pool?.close();srv.close(()=>{db.close();process.exit(0)});setTimeout(()=>process.exit(0),3000).unref()};
  process.on('SIGINT',stop);process.on('SIGTERM',stop);
 }

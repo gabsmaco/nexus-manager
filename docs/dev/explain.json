@@ -85,6 +85,11 @@
    "faz": "Separamos o que é nosso (código, simulação) do que pertence a outros (Riot, clubes, fotos), para decidir o que pode ir a convidados.",
    "porque": "Publicar marcas e imagens sem autorização pode gerar problema legal.",
    "melhora": "Um BETA que pode ser mostrado sem risco."
+  },
+  "ux-dedup-nav": {
+   "faz": "Organizamos o menu do jogo, que hoje tem 14 entradas e alguns caminhos repetidos.",
+   "porque": "Menu grande e repetido faz o jogador se perder.",
+   "melhora": "Carreira mais fácil de navegar."
   }
  },
  "events": [

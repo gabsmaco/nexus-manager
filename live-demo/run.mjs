@@ -564,8 +564,8 @@ async function ultimateTeam(){
   let lab,db,c1,c2;
   try{
    const S=await import('../server/rooms-server.mjs');const {E:SE,K:SK}=S.loadEngine();db=S.openStore(':memory:');
-   // ut-online-sync: a real shared presentation clock, fast for the demo (1 s lead, 120x: a 30-min match takes ~15 s)
-   lab=S.createServer({db,E:SE,K:SK,testAuth:true,staticDir:dist,show:{lead:1000,speed:120}});await new Promise(ok=>lab.listen(0,'127.0.0.1',ok));
+   // ut-online-sync: a real shared presentation clock, fast for the demo (1 s lead, 40x: a 30-min match takes ~45 s)
+   const SPEED=40;lab=S.createServer({db,E:SE,K:SK,testAuth:true,staticDir:dist,show:{lead:1000,speed:SPEED}});await new Promise(ok=>lab.listen(0,'127.0.0.1',ok));
    const LAB=`http://127.0.0.1:${lab.address().port}/?start=paiN%20Gaming`;
    const open=async()=>{const c=await browser.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();await p.goto(LAB);
     await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&window.DomRooms,null,{timeout:30000});
@@ -590,6 +590,25 @@ async function ultimateTeam(){
    await a.waitForSelector('.rm-live',{timeout:20000});await b.waitForSelector('.rm-live',{timeout:20000});
    const early=await a.evaluate(()=>({res:DomRooms.room().result,txt:document.querySelector('.rm-live')?.textContent||''}));
    if(early.res||!/Transmissão sincronizada/.test(early.txt)){console.log('  salas online: resultado antes do fim da transmissão '+JSON.stringify(early));return false}
+   // UT online step 2: both watch the match in the DOM Arena on the server's clock (same instant, nothing to speed up)
+   const API=`http://127.0.0.1:${lab.address().port}/api`,rid=await a.evaluate(()=>DomRooms.room().id);
+   await Promise.all([a.click('[data-a="rmsync"]'),b.click('[data-a="rmsync"]')]);
+   await a.waitForSelector('.da-shell canvas',{timeout:15000});await b.waitForSelector('.da-shell canvas',{timeout:15000});await a.waitForTimeout(4500);
+   const [sa,sb]=await Promise.all([a.evaluate(()=>({t:window.__domArena?.t,done:window.__domArena?.done,tag:document.querySelector('.da-mode')?.textContent||''})),b.evaluate(()=>({t:window.__domArena?.t,done:window.__domArena?.done}))]);
+   if(!/AO VIVO SINCRONIZADO/.test(sa.tag)||!(sa.t>0)||Math.abs(sa.t-sb.t)>SPEED*2||sa.done){console.log('  salas sincronizadas: '+JSON.stringify({sa,sb}));return false}
+   // the controls cannot speed it up: after 8x and pause the clock still follows the server
+   await a.click('[data-a="daspeed"][data-id="8"]');await a.click('[data-a="daplay"]');const t1=await a.evaluate(()=>window.__domArena.t);await a.waitForTimeout(1500);
+   const t2=await a.evaluate(()=>window.__domArena.t);if(!(t2>t1)||t2-t1>SPEED*3){console.log('  salas sincronizadas: controle alterou o relógio '+t1+' → '+t2);return false}
+   // 3rd client: the host rejoining from another session gets the same instant; someone outside the room gets nothing
+   const tok=async(u,pin)=>(await (await fetch(API+'/test/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({user:u,pin})})).json()).token;
+   const get=async t=>{const x=await fetch(API+'/rooms/'+rid+'/replay',{headers:{authorization:'Bearer '+t}});return {status:x.status,j:await x.json().catch(()=>({}))}};
+   const third=await get(await tok('ana','1234')),ta3=await a.evaluate(()=>window.__domArena.t),out3=await get(await tok('caio','9999'));
+   const lagT=third.j.presentation?third.j.presentation.t-ta3:null;
+   if(third.status!==200||third.j.winner!==undefined&&!third.j.presentation?.revealed||lagT==null||lagT<0||lagT>SPEED*6||out3.status!==404){console.log('  3º cliente: '+JSON.stringify({status:third.status,lagT,revealed:third.j.presentation?.revealed,winner:third.j.winner,fora:out3.status}));return false}
+   report.perf.salasSync=`mesmo instante nos 2 navegadores (diferença ${Math.round(Math.abs(sa.t-sb.t))} s de partida), 3º cliente ${Math.round(lagT)} s à frente (atraso fixo), fora da sala: ${out3.status}`;
+   // the end and the winner only when the server reveals them; then back to the rooms for the final result
+   await a.waitForFunction(()=>window.__domArena?.done,null,{timeout:120000});await b.waitForFunction(()=>window.__domArena?.done,null,{timeout:120000});
+   await a.click('[data-a="daextclose"]');await b.click('[data-a="daextclose"]');
    await a.waitForSelector('.rm-result:not(.rm-live)',{timeout:60000});await b.waitForSelector('.rm-result:not(.rm-live)',{timeout:60000});
    const ra=await a.evaluate(()=>DomRooms.room().result),rb=await b.evaluate(()=>DomRooms.room().result);
    const ta=await a.locator('.rm-result:not(.rm-live) b').textContent(),tb=await b.locator('.rm-result:not(.rm-live) b').textContent();

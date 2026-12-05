@@ -76,7 +76,7 @@
     ${test&&!r.snapshots.guest?`<p class="rm-test">${btn('Teste local: convidado marca Pronto','rmguestready')}</p>`:''}`}
   if(r.state==='ready')body=`<p>Elencos travados · ${online()?'a partida roda uma única vez no servidor, com semente secreta.':'seed determinística '+(r.seed>>>0).toString(16).padStart(8,'0')+'.'}</p>${btn('▶ Iniciar partida','rmplay','','primary')}`;
   if(r.state==='done'&&!r.result){const p=r.presentation||{};const mm=t=>Math.floor((t||0)/60)+':'+String(Math.floor((t||0)%60)).padStart(2,'0');
-   body=`<div class="rm-result rm-live"><b>Transmissão sincronizada</b> · ${mm(p.t)} de ${mm(p.total)}</div><p class="muted">Os dois jogadores acompanham o mesmo instante pelo relógio do servidor (${p.speed||'—'}×). Ninguém acelera nem vê o resultado antes do fim. A tela se atualiza sozinha.</p>`}
+   body=`<div class="rm-result rm-live"><b>Transmissão sincronizada</b> · ${mm(p.t)} de ${mm(p.total)}</div><p class="muted">Os dois jogadores acompanham o mesmo instante pelo relógio do servidor (${p.speed||'—'}×). Ninguém acelera nem vê o resultado antes do fim. A tela se atualiza sozinha.</p>${tp()?.replay&&window.NexusArena?.openSync?btn('▶ Assistir sincronizado na DOM Arena','rmsync','','primary'):''}`}
   else if(r.state==='done'){const x=r.result;body=`<div class="rm-result"><b>${x.winner===me()?'Vitória':'Derrota'}</b> · ${x.kills[0]} × ${x.kills[1]} · ${x.minutes} min</div><p class="muted">Amistoso · sem recompensa econômica. Resultado imutável: repetir a partida devolve o mesmo resultado.</p>${x.report?.feed&&x.report?.snapshots?.length&&window.NexusArena?btn('▶ Ver replay na DOM Arena','rmreplay','','primary'):''}`}
   if(r.state==='cancelled')body='<p>Sala cancelada pelo anfitrião.</p>';
   if(r.state==='expired')body=`<p class="rm-warn">Sala expirada (${r.guest?'15 min sem confirmação de Pronto':'30 min sem oponente'}).</p>`;
@@ -98,6 +98,9 @@
   const out=async x=>{x=await x;if(x&&x.error)msg=x.error;return x||{}};
   if(a==='rmlocalon'){if(!tp())_t={kind:'local',...K.memoryRooms()};render();return}
   if(!tp()){render();return}
+  if(a==='rmsync'){const r=room();if(!r||!tp()?.replay)return;// UT online step 2: same instant for both players, from the server clock
+   tp().replay(r.id).then(d=>{const ok=d&&!d.error&&window.NexusArena.openSync({host:r.host,opponent:r.host+' × '+r.guest,label:'AO VIVO SINCRONIZADO · '+r.host+' × '+r.guest,backLabel:'Voltar às salas',backPage:'rooms',refetch:()=>tp().replay(r.id)},d);
+    if(ok)page='arena';else msg='Transmissão indisponível para esta sala agora.';render()});return}
   if(a==='rmreplay'){const r=room(),x=r&&r.result;// friendly replay: nothing is written to the career save
    if(x&&window.NexusArena.openExternal({day:'amistoso',opponent:`${r.host} × ${r.guest}`,win:x.winner===r.host,kills:x.kills[0],enemy:x.kills[1],minutes:x.minutes,report:x.report,draft:x.draft})){page='arena'}else msg='Replay indisponível para esta sala.';render();return}
   busy=true;

@@ -246,7 +246,8 @@
   const cv=document.getElementById('domArenaCanvas');
   if(!cv||!M){loopOn=false;return}
   const dt=Math.min(.1,(now-(lastFrame||now))/1000);lastFrame=now;
-  if(playing&&clock<M.duration){clock=Math.min(M.duration,clock+dt*speed*20);if(clock>=M.duration){playing=false;finish()}}
+  if(external?.sync){const S=external.sync,tgt=syncTarget(S,performance.now(),M.duration);if(tgt>clock)clock=tgt;playing=clock<M.duration;if(clock>=M.duration&&S.revealed)finish()}
+  else if(playing&&clock<M.duration){clock=Math.min(M.duration,clock+dt*speed*20);if(clock>=M.duration){playing=false;finish()}}
   advanceEvents();
   const S=cv.width,g=cv.getContext('2d');
   if(!terrain||terrain.width!==S)terrain=drawTerrain(S);
@@ -323,7 +324,26 @@
  const valid=x=>!!(x&&x.report?.feed&&x.report?.snapshots?.length&&Array.isArray(x.report.players));
  function latest(){return external||s.history.find(x=>!x.card&&x.report?.feed&&x.report?.snapshots?.length)}
  function openExternal(x){if(!valid(x))return false;external={...x,external:true};M=null;return true}
- function closeExternal(){if(!external)return;external=null;M=null}
+ function closeExternal(){if(!external)return;if(external.sync)clearInterval(external.sync.timer);external=null;M=null}
+ // UT online, step 2 (ut-online-sync): watch a room's match in the DOM Arena on the SERVER's presentation clock.
+ // The server hands out only what already happened on that clock (/replay); the arena shows the instant
+ // server_t - SYNC_LAG (same lag for both players, so the data is always there), cannot be sped up, paused or skipped,
+ // and learns the winner only when the server reveals it. Each new reading extends the report; nothing is invented.
+ const SYNC_LAG=3,SYNC_POLL=2000;
+ function syncTarget(S,nowMs,duration){return Math.max(0,Math.min(duration,S.revealed?Infinity:S.until,S.t0+((nowMs-S.at)/1000-SYNC_LAG)*S.speed))}
+ function syncFields(d,base){const p=d.presentation||{},rv=!!p.revealed,feed=d.report?.feed||[];
+  const k=[0,1].map(i=>feed.filter(e=>e.type==='kill'&&e.side===i).length);
+  return {day:'sala-sync',opponent:base.opponent,label:base.label,backLabel:base.backLabel,backPage:base.backPage,minutes:d.minutes,report:d.report,draft:d.draft,
+   win:rv?d.winner===base.host:false,kills:rv?d.kills[0]:k[0],enemy:rv?d.kills[1]:k[1],
+   syncInfo:{t0:p.t||0,at:performance.now(),speed:p.speed||1,until:d.report?.until??p.t??0,revealed:rv,total:p.total||0}}}
+ function openSync(base,d){if(!d||!d.report?.snapshots?.length||!d.presentation)return false;
+  const x=syncFields(d,base);if(!valid(x))return false;external={...x,external:true,sync:{...x.syncInfo,timer:0,refetch:base.refetch}};M=null;
+  const me=external;me.sync.timer=setInterval(async()=>{if(external!==me||me.sync.revealed){clearInterval(me.sync.timer);return}
+   let j;try{j=await base.refetch()}catch{return}if(external!==me||!j||j.error||!j.report)return;
+   const y=syncFields(j,base),grew=(y.report.feed.length!==me.report.feed.length)||(y.report.snapshots.length!==me.report.snapshots.length)||y.syncInfo.revealed;
+   Object.assign(me.sync,{t0:y.syncInfo.t0,at:y.syncInfo.at,speed:y.syncInfo.speed,until:y.syncInfo.until,revealed:y.syncInfo.revealed});
+   if(grew&&M){const c=clock;Object.assign(me,{report:y.report,win:y.win,kills:y.kills,enemy:y.enemy,minutes:y.minutes});M=build(me);M.key=keyOf(me);seek(c)}
+  },SYNC_POLL);return true}
  function ensure(){
   const r=latest();if(!r){M=null;return null}
   if(!M||M.r!==r&&(M.key!==r.day+':'+r.opponent+':'+r.kills+':'+r.enemy)){M=build(r);M.key=r.day+':'+r.opponent+':'+r.kills+':'+r.enemy;clock=0;shown=0;fx.length=0;banners.length=0;narration.length=0;playing=false;cam={x:.5,y:.5,z:1}}
@@ -333,7 +353,7 @@
  function arenaView(mode){
   askVersion();
   const m=ensure(),r=m?.r;
-  const tag=m&&r.external?`<span class="da-mode ext">${h(r.label||'REPLAY · amistoso de sala · '+r.opponent)} · sem efeito na carreira</span> ${btn(r.backLabel||'Voltar às salas','daextclose','')}`:mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span>':m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
+  const tag=m&&r.external?`<span class="da-mode ext">${h(r.sync?(r.label||'AO VIVO SINCRONIZADO')+' · relógio do servidor ('+r.sync.speed+'×), sem acelerar nem pular':(r.label||'REPLAY · amistoso de sala · '+r.opponent))} · sem efeito na carreira</span> ${btn(r.backLabel||'Voltar às salas','daextclose','')}`:mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span>':m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
   const head=`<div class="da-head"><div><div class="da-word">DOM <span>ARENA</span></div><div class="da-ded">✦ Dedicada ao DOM</div></div>${tag}<span class="spacer"></span><small class="muted">Visualização 2D dos eventos reais do motor · notas e efeitos simulados</small></div>`;
   if(!m)return `<section class="da-shell">${head}<div class="da-empty"><h2>Nenhuma partida para assistir ainda</h2><p>Faça o draft e jogue: a partida aparece aqui com os 10 campeões em campo.</p>${btn('Ir para o draft alternado','go','pickban','primary')}</div></section>`;
   setTimeout(()=>{const cv=document.getElementById('domArenaCanvas');if(!cv)return;const w=Math.max(320,Math.min(cv.parentElement.clientWidth,820,window.innerHeight-250)),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);cv.style.width=cv.style.height=w+'px';terrain=null;if(!loopOn){loopOn=true;lastFrame=0;requestAnimationFrame(frame)}hud()},0);
@@ -355,6 +375,7 @@
   if(!b&&e.target.closest?.('.da-tlw')&&e.target.id!=='domArenaSeek'){let best=null,bd=8;for(const m of document.querySelectorAll('.da-tl .da-mk')){const r=m.getBoundingClientRect(),dd=Math.hypot(e.clientX-(r.x+r.width/2),e.clientY-(r.y+r.height/2));if(dd<=bd){bd=dd;best=m}}b=best}
   if(!b||!b.dataset.a.startsWith('da'))return;
   e.stopImmediatePropagation();if(!M)return;const a=b.dataset.a;
+  if(external?.sync&&['daplay','daspeed','daseek'].includes(a)){hud();return}// synchronised: nobody speeds up, pauses or skips
   if(a==='daplay'){if(clock>=M.duration){seek(0);playing=true}else playing=!playing}
   else if(a==='daspeed')speed=Number(b.dataset.id)||1;
   else if(a==='daseek'){const j=window.NexusArenaModel.jumpTo(b.dataset.id,{clock,duration:M.duration,playing});if(j){seek(j.clock);playing=j.playing;if(window.__domArena)Object.assign(window.__domArena,{t:clock,done:j.done,playing})}}// timeline marker: jump to 4 s before the moment (paused stays paused)
@@ -365,12 +386,12 @@
   else if(a==='da3d'){const host=document.querySelector('.da-map');if(host&&window.NexusAnim3D)window.NexusAnim3D.toggle(host,window.NexusArena.scene)}
   hud();
  },true);
- document.addEventListener('input',e=>{if(e.target.id==='domArenaSeek'&&M){seek(Number(e.target.value));hud()}});
+ document.addEventListener('input',e=>{if(e.target.id==='domArenaSeek'&&M){if(external?.sync){e.target.value=String(Math.floor(clock));return}seek(Number(e.target.value));hud()}});
  // graphics preset: saved apart from the save; Econômico closes an open 3D view; the match clock never changes
  document.addEventListener('change',e=>{if(e.target.id!=='domArenaGfx'||!window.NexusGfx)return;const g=window.NexusGfx.save({preset:e.target.value});
   if(!g.three&&window.NexusAnim3D?.active())window.NexusAnim3D.unmount();if(typeof render==='function')render()});
  // read-only view of the match for other renderers (3D): clock, names/champions and the arena's own positions
  const scene=()=>M?{t:clock,duration:M.duration,playing,speed,names:M.names,report:M.rep,pos:(i,j,t)=>playerState(i,j,t??clock),anchor:ANCHOR}:null;
- window.NexusArena={scene,openExternal,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
+ window.NexusArena={scene,openExternal,openSync,syncTarget,syncLag:SYNC_LAG,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
   live:()=>{const m=ensure();if(m){seek(0);playing=true;window.__domArena={t:0,duration:m.duration,playing:true,speed,shownKills:0,totalKills:m.events.filter(e=>e.type==='kill').length,narration:0,done:false}}return !!m},stop:()=>{playing=false}};
 })();

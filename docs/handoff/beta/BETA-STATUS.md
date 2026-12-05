@@ -1,0 +1,34 @@
+# BETA fechado (domingo 06/12/2026): estado, limitações e checklist do piloto
+
+Escopo aprovado: [BRIEFING-BETA-2012.md](BRIEFING-BETA-2012.md). Cada critério aponta evidência que roda; nada aqui é aprovado sem o teste citado. Atualizado em 2026-12-05 (homologação ee3dec1: regressão 89/89, CI verde, Live Demo 50/50).
+
+## Critérios técnicos × evidência
+| Critério do escopo | Estado | Evidência |
+|---|---|---|
+| Carreira completa | jogável offline | `tests/season.test.mjs`, `tests/v1-season.test.mjs`, `tests/sim-long.test.mjs`, `tests/career-stress.test.mjs` |
+| Cartas: pacotes, coleção, squad, química, copa | jogável offline | `tests/ut-cup.test.mjs`, `tests/ut-visual.test.mjs` |
+| Multiplayer por salas públicas/privadas com convite | **laboratório** (servidor local, não publicado) | `tests/rooms-server.test.mjs`, `tests/rooms-online.test.mjs`, `tests/rooms-ui.test.mjs`, `tests/ut-contracts.test.mjs` |
+| DOM Arena como visualizador do replay | pronta (local e replay do servidor do laboratório) | `tests/arena-model.test.mjs`, `tests/anim-timeline.test.mjs` |
+| Contas e saves | saves locais prontos; contas só no laboratório | `tests/store.test.mjs`, `tests/save-size.test.mjs` |
+| Motor determinístico compartilhado + servidor autoritativo | motor pronto; servidor no laboratório | `tests/determinism.test.mjs`, `tests/rooms-capacity.test.mjs`, `tests/rooms-pool.test.mjs` |
+| Amistosos sem prêmio econômico | pronto | `tests/beta-status.test.mjs` (código das salas não toca moedas, dinheiro nem cartas) |
+
+## Limitações conhecidas (honestas, para os convidados)
+- **Online só em laboratório.** As salas funcionam com servidor autoritativo local, mas não há servidor publicado. Depende da escolha de provedor e conta pelo titular (`beta-servidor-poc`).
+- **Equilíbrio da carreira.** Uma diferença de 2 a 3 pontos de força vira domínio quase total (ex.: 16-1 numa temporada do CBLOL). Medido com `tools/career-stress.mjs`; calibração depois do BETA.
+- **Visão 3D da Arena** só na demo privada local (modelos sem autorização de uso público). A versão pública usa a arena 2D.
+- **Imagens.** Escudos e retratos sem autorização confirmada ficam fora de qualquer publicação (gate PI). Sem arquivo, aparece fallback rotulado.
+- **Celular.** O monitor no iPhone funciona pela rede privada do titular; o jogo não tem layout de celular dedicado.
+- Fora do BETA por escopo: matchmaking, ranking, mercado entre usuários, chat livre, Tier 2, seleções e SAF.
+
+## Checklist do piloto fechado (5 a 10 convidados)
+Nada é publicado nem convite é enviado sem todos os itens marcados.
+- [x] Regressão, CI e Live Demo verdes na versão candidata (ee3dec1).
+- [x] Saves isolados por navegador, com migração idempotente e backup/restauração local (`tests/store.test.mjs`).
+- [x] Resultado oficial só no servidor; resultado forjado recusado (`tests/rooms-server.test.mjs`).
+- [x] Logs sem segredos (`tests/secret-scan.test.mjs`).
+- [ ] **Titular:** provedor e conta do servidor (custo zero) — `beta-servidor-poc`.
+- [ ] **Titular:** gate PI (imagens e nome do modo) — `docs/business/IP-INVENTORY.md`.
+- [ ] Acesso restrito por convite no servidor publicado (depende do provedor).
+- [ ] Canal privado de sugestões dos convidados (proposta: issue privada ou formulário do provedor, sem coleta além do necessário, LGPD).
+- [ ] Homologação do titular e RELEASE-SECURITY assinados.

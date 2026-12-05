@@ -986,26 +986,26 @@
    "state": "em-andamento",
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "changedAt": "2026-12-04T17:41:49.114Z",
+   "changedAt": "2026-12-05T13:18:57.975Z",
    "id": "gemini-relay",
    "prio": 1,
    "title": "Relay Gemini Developer API ↔ PR #1 (7417605873…7417919124): chave só na VM, token GitHub só no host, GEMINI-REVIEW declarado",
    "accept": "chamada real mínima (models.list) com a chave na VM; geração só após confirmação do nível gratuito; resposta publicada como GEMINI-REVIEW via relay; 429 pausa; nenhum segredo em Git/logs",
    "needsOwner": null,
-   "note": "2026-12-04: host key da VM conferida pelo console (SHA256:mFWf80mf…egQQ = known_hosts); chave AQ. provisionada da pasta (arquivo com 1 linha) na VM 0600/0700; chamada real: models.list 67 modelos + countTokens em gemini-3.8-flash = 11 tokens (custo zero); gemini-2.5-flash responde 404 no longer available (seleção corrigida) | 2026-12-04: titular confirmou diretamente o nível gratuito sem faturamento; marcador gravado na VM (0600); geração liberada. Real: 3.8-flash sem resposta >150 s, 3.5-flash 200 em 42 s (thinking consome outTokens) → limites e fallback ajustados"
+   "note": "2026-12-04: host key da VM conferida pelo console (SHA256:mFWf80mf…egQQ = known_hosts); chave AQ. provisionada da pasta (arquivo com 1 linha) na VM 0600/0700; chamada real: models.list 67 modelos + countTokens em gemini-3.8-flash = 11 tokens (custo zero); gemini-2.5-flash responde 404 no longer available (seleção corrigida) | 2026-12-04: titular confirmou diretamente o nível gratuito sem faturamento; marcador gravado na VM (0600); geração liberada. Real: 3.8-flash sem resposta >150 s, 3.5-flash 200 em 42 s (thinking consome outTokens) → limites e fallback ajustados | 2026-12-05 12:50 UTC: Gemini indisponível (429, cota individual; volta em ~128 h, depois do BETA). Sem upgrade; sem presumir parecer; briefing NAV-01 fica em ~/DOM-Research para quando a cota voltar."
   },
   {
    "deps": [],
    "state": "em-andamento",
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "changedAt": "2026-12-05T13:17:23.712Z",
+   "changedAt": "2026-12-05T13:18:57.975Z",
    "id": "ux-dedup-nav",
    "prio": 2,
    "title": "Navegação única da carreira (7412837270): inventário de rotas/menus/módulos, duplicidades reais e proposta carreira+partida no mesmo menu; UT e multiplayer com fluxo próprio",
    "aiWorking": "Claude inventaria por script; Gemini revisa a proposta quando o relay estiver ativo",
    "accept": "inventário gerado por script; nenhum módulo removido antes de mapear dependentes e testes; links, saves e Live Demo intactos; consolidação gradual",
-   "note": " | 2026-12-05: inventário gerado por script (tests/browser/nav-inventory.mjs) e proposta em docs/dev/UX-NAV-INVENTORY.md; próximo: revisão Gemini (hierarquia) e Muse (rótulos) antes de mudar a interface."
+   "note": " | 2026-12-05: inventário gerado por script (tests/browser/nav-inventory.mjs) e proposta em docs/dev/UX-NAV-INVENTORY.md; próximo: revisão Gemini (hierarquia) e Muse (rótulos) antes de mudar a interface. | Gemini sem cota (429): revisão da hierarquia pedida ao Muse e ao ChatGPT no PR; nenhuma mudança de interface antes disso."
   },
   {
    "deps": [],

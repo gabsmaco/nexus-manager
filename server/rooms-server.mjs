@@ -43,8 +43,9 @@ const INVITE=/^[A-HJ-NP-Z2-9]{10}$/,INV_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function createInvite(db,account,at=Date.now()){if(!isUser(account))throw new Error('apelido inválido (3 a 20: a-z, 0-9, _ ou -)');
  let code='';const r=randomBytes(10);for(const x of r)code+=INV_ABC[x%INV_ABC.length];
  db.prepare('INSERT INTO invites(code_hash,account,created,revoked) VALUES(?,?,?,NULL)').run(sha('invite:'+code),account,at);return code}
-export function revokeInvites(db,account,at=Date.now()){const n=db.prepare('UPDATE invites SET revoked=? WHERE account=? AND revoked IS NULL').run(at,account).changes;
- db.prepare('DELETE FROM sessions WHERE account=?').run(account);return n}
+// revocation is one transaction (DBA 7444065409 P1.4): the code is revoked AND every session ends, or nothing changes
+export function revokeInvites(db,account,at=Date.now()){return tx(db,()=>{const n=db.prepare('UPDATE invites SET revoked=? WHERE account=? AND revoked IS NULL').run(at,account).changes;
+ db.prepare('DELETE FROM sessions WHERE account=?').run(account);return n})}
 
 export function loadEngine(root=ROOT){
  const ctx=vm.createContext({window:{},console:{log(){},warn(){},error(){}}});
@@ -122,6 +123,8 @@ export function starterPack(E,K,account){return K.ROLES.map((r,i)=>{const pool=E
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
 
 export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=false,invites=false,rate={perMin:120,loginPerMin:10},staticDir=null,pool=null}){
+ // sign-in modes are mutually exclusive (DBA 7444065409 P1.4): the test login never coexists with invitations
+ if(testAuth&&invites)throw new Error('modos de login exclusivos: teste local OU convite, nunca os dois');
  const inflight=new Map();
  const secret=db.prepare('SELECT v FROM meta WHERE k=?').get('secret').v;
  const seedFor=room=>s=>createHmac('sha256',secret).update(room.id+':'+s).digest().readUInt32BE(0);

@@ -50,4 +50,7 @@ try{
 // off by default
 {const d2=mkdtempSync(join(tmpdir(),'nexus-inv2-')),db2=openStore(join(d2,'x.sqlite')),s=createServer({db:db2,E,K});await new Promise(r=>s.listen(0,'127.0.0.1',r));
  const r=await fetch('http://127.0.0.1:'+s.address().port+'/api/invite/login',{method:'POST',headers:{'content-type':'application/json'},body:'{"code":"ABCDEFGHJK"}'});
- assert.equal(r.status,404,'invitation sign-in is off unless enabled');s.close();db2.close();rmSync(d2,{recursive:true,force:true})}
+ assert.equal(r.status,404,'invitation sign-in is off unless enabled');s.close();
+ // DBA 7444065409 P1.4: test login and invitations are mutually exclusive
+ assert.throws(()=>createServer({db:db2,E,K,testAuth:true,invites:true}),/modos de login exclusivos/);
+ db2.close();rmSync(d2,{recursive:true,force:true})}

@@ -3,6 +3,15 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### DOM-RESUME-1820 (2026-12-05 noite, cota semanal ~95%; 7445237647)
+- **P1 da auditoria DBA 7444065409:**
+  - P1.1 UT `f3d67db` (CI verde);
+  - P1.2 recuperação do save só após backup confirmado e conferência `7c6dab3`;
+  - P1.3 backup verificado das salas (`verifiedBackup`: integrity/fk/manifesto SHA-256, restauração testada) `4e55628`;
+  - P1.4 modos de login exclusivos + revogação transacional `79856b9`.
+  - Testes direcionados verdes: store, rooms-invite/server/online/pool. CI de `79856b9` a conferir.
+- **Demo privada:** promoção de `f3d67db` em curso (3,2 GB livres). Rollback: `node tools/private-demo.mjs rollback`.
+- **Fora desta sessão:** STORE-V2 (IndexedDB/CAS), polling 60 s, trailer MP4 legendado (pedido do titular: gerar quando o BETA estiver homologado, a partir da Live Demo).
 ### Checkpoint de continuidade 2026-12-05 ~19:40 -03 (cota do Claude perto do fim; 7443888591, 7443915714)
 - **HEAD:** `2be9561`, enviado, com CI verde (regressão, Live Demo, rooms-lab). A árvore local está limpa.
   - Worktree `C:\Users\alice\nexus-wt11` (branch `wt-ipv4`) igual ao HEAD.

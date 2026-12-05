@@ -6,7 +6,7 @@
 //   node tools/dom-panel.mjs            start (or reuse) the panel server and open the window
 //   node tools/dom-panel.mjs --no-open  server only     ·   node tools/dom-panel.mjs --state   print one state (tests)
 import http from 'node:http';
-import {readFileSync,existsSync,writeFileSync,mkdirSync,unlinkSync,statSync,readdirSync} from 'node:fs';
+import {readFileSync,existsSync,writeFileSync,mkdirSync,unlinkSync,statSync,readdirSync,appendFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFile,spawn} from 'node:child_process';
@@ -164,6 +164,10 @@ export function tailnetWho(req,conf=tailnetConf()){if(!conf)return null;const h=
  const ip=String(req.headers['x-forwarded-for']||'').split(',')[0].trim();if(ip&&(conf.readerIps||[]).includes(ip))return {login,role:'reader'};
  return login===conf.owner?{login,role:'owner'}:conf.readers.includes(login)?{login,role:'reader'}:null}
 const viaTailnet=req=>!!tailnetWho(req);
+// access log of the private (tailnet) access: when, who by role (owner / reader) and which route; never the login or
+// the address. Bounded (128 KB, then the newest 64 KB). Proves that the phone and the Muse really read the monitor.
+export function accessLine(role,path,at=new Date()){return at.toISOString()+' '+(role==='owner'?'titular':'leitor (Muse)')+' '+String(path).replace(/[^\w\/.\-]/g,'').slice(0,60)}
+function accessLog(role,path){try{const f=join(ROOT,'.cache','tailnet-access.log');if(existsSync(f)&&statSync(f).size>128*1024){const t=readFileSync(f,'utf8');writeFileSync(f,t.slice(t.length-65536).replace(/^[^\n]*\n/,''))}appendFileSync(f,accessLine(role,path)+'\n')}catch{}}
 export function state(now=Date.now()){
  const d=gather(now),pu=pulse({now,session:d.session,edits:d.edits||[],hb:d.hb,progress:d.progress,events:d.events,procs:d.procs}),st=classify({hb:d.hb,procs:d.procs,progress:d.progress,now});
  const fo=FO.summary(FO.load(),now),J=readJobs(),jobs=jobsView({jobs:J.jobs,procs:d.procs,progress:d.progress,now});
@@ -242,6 +246,7 @@ function serve(){
  // a malformed path (e.g. '//') must be refused, never take the server down (it crashed once from the tailnet)
  return http.createServer((req,res)=>{let u;try{u=new URL(req.url,'http://x')}catch{res.writeHead(400);res.end();return}
   if(!hostOk(req,PORT)){res.writeHead(403);res.end();return}
+  {const who=tailnetWho(req);if(who)accessLog(who.role,u.pathname)}
   res.setHeader('x-content-type-options','nosniff');res.setHeader('x-frame-options','DENY');
   if(u.pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(html());return}
   if(u.pathname==='/api/live/stream'){const t=streamTarget();if(!t){res.writeHead(204);res.end();return}

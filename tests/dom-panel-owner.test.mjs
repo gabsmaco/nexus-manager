@@ -63,3 +63,10 @@ const src=readFileSync(new URL('../tools/dom-panel.mjs',import.meta.url),'utf8')
   assert.equal(r.status,200);const j=JSON.parse(r.body);assert.ok(j.at&&Array.isArray(j.precisaDeVoce)&&Array.isArray(j.alertas)&&Array.isArray(j.construindo),'brief + alerts in one answer');
   assert.equal(j.rotas.alertas,'/api/alert.log');assert.ok(!/\b100\.\d+\.\d+\.\d+\b|ts\.net/.test(r.body),'no tailnet address in the answer')}
  finally{c.kill()}console.log('dom-panel-owner ok: /api/muse entrega resumo e alertas numa só consulta')}
+// logs: the access line never carries the login or an address; the keeper log is bounded
+{const {accessLine}=await import('../tools/dom-panel.mjs');const l=accessLine('reader','/api/muse?x=<b>',new Date('2026-12-05T12:00:00Z'));
+ assert.equal(l,'2026-12-05T12:00:00.000Z leitor (Muse) /api/musexb');assert.match(accessLine('owner','/'),/ titular \/$/);
+ const {appendCapped}=await import('../tools/dom-panel-keeper.mjs');const os=await import('node:os'),fs=await import('node:fs'),path=await import('node:path');
+ const f=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'kl-')),'k.log');for(let i=0;i<400;i++)appendCapped(f,'linha '+i+' '+'x'.repeat(40),4096);
+ const t=fs.readFileSync(f,'utf8');assert.ok(t.length<=4096+60,'bounded: '+t.length);assert.match(t,/linha 399 /);assert.match(t,/^linha \d+ /,'starts at a whole line');
+ console.log('dom-panel-owner ok: registro de acesso sem login/endereço; log do guardião limitado')}

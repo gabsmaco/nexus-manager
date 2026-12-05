@@ -158,7 +158,9 @@ export function state(now=Date.now()){
  const RM=remote(),status=mainStatus({pu,st,hb:d.hb,goal:d.goal,procs:d.procs,now,jobs,fo,ci:RM.ci});
  const cs=claudeSignal({hb:d.hb,jobs,recent:J.recent,git:d.git});
  const beta=d.q.filter(t=>t.prio<=2&&t.state!=='substituido'),done=beta.filter(t=>t.state==='feito').length;
- const owner=d.q.filter(t=>t.needsOwner&&!['feito','substituido'].includes(t.state)).map(t=>({id:t.id,ask:t.needsOwner}));
+ // owner's attention centre: what to decide, why, the AIs' recommendation, options, impact of not answering, deadline
+ // (only when one exists) and the receipt of the owner's answer; missing fields stay 'não informado', never invented
+ const ans=readAnswers(),owner=d.q.filter(t=>t.needsOwner&&!['feito','substituido'].includes(t.state)).map(t=>ownerItem(t,ans[t.id]));
  const aiWork=d.q.filter(t=>t.aiWorking&&!t.needsOwner&&!['feito','substituido'].includes(t.state)).map(t=>({id:t.id,what:t.aiWorking}));
  const blocked=d.q.filter(t=>t.state==='bloqueado'&&!t.needsOwner&&!t.aiWorking).map(t=>({id:t.id,why:t.blockedBy||'não informado',title:t.title}));
  const freeGB=d.free/2**30,totalGB=d.total/2**30,vmGB=vm.state==='running'&&vm.memMB?vm.memMB/1024:0;
@@ -190,6 +192,11 @@ export function state(now=Date.now()){
 const readJson=p=>{try{return JSON.parse(readFileSync(p,'utf8'))}catch{return null}};
 // the top of CHECKPOINT.md (first 3000 characters): the sync indicator checks that it cites a recent commit
 function readTop(){try{return readFileSync(join(ROOT,'CHECKPOINT.md'),'utf8').slice(0,3000)}catch{return ''}}
+const ANSWERS=join(ROOT,'.cache','owner-answers.json');
+export function readAnswers(){try{const j=JSON.parse(readFileSync(ANSWERS,'utf8'));return j&&typeof j==='object'&&!Array.isArray(j)?j:{}}catch{return {}}}
+export function ownerItem(t,answer){const n=t.needsOwner&&typeof t.needsOwner==='object'?t.needsOwner:{decidir:String(t.needsOwner)};const s=v=>typeof v==='string'&&v.trim()?clean(v,400):null;
+ return {id:t.id,ask:s(n.decidir)||t.title||t.id,porque:s(n.porque),recomendacao:s(n.recomendacao),opcoes:Array.isArray(n.opcoes)?n.opcoes.map(o=>s(o)).filter(Boolean).slice(0,6):[],
+  impacto:s(n.impacto),prazo:s(n.prazo),answer:answer&&typeof answer.option==='string'?{option:clean(answer.option,200),at:answer.at||null}:null}}
 function intel(d,{status,cs,now,owner,RM}){
  const raw=readJson(join(ROOT,'docs','dev','agent-missions.json'))||{},projects=[INT.betaIntel(d.q),...INT.projectsIntel(raw,d.q)];
  const incidents=readIncidents(),models=readJson(join(ROOT,'.cache','models','manifest.json')),bench=readJson(join(ROOT,'docs','dev','anim3d-bench.json'));
@@ -224,6 +231,13 @@ function serve(){
   {const m=/^\/extras\/([a-z0-9-]{1,40})\/([a-z0-9._-]{0,60})$/.exec(u.pathname);if(m){const file=m[2]||'index.html',ext=(file.match(/\.[a-z0-9]+$/)||[''])[0];
    if(file.includes('..')||!XM[ext]||!listExtras().includes(m[1])){res.writeHead(404);res.end();return}
    try{const b=readFileSync(join(EXTRAS,m[1],file));res.writeHead(200,{'content-type':XM[ext],'cache-control':'no-store'});res.end(b)}catch{res.writeHead(404);res.end()}return}}
+  // the owner's answer to an attention item: loopback only (hostOk), JSON body (cross-site forms cannot send it), only an
+  // open item, one short option; recorded with the time so the panel confirms receipt and Claude applies it next cycle
+  if(u.pathname==='/api/owner/answer'&&req.method==='POST'){if(!/^application\/json/.test(req.headers['content-type']||'')){res.writeHead(415);res.end();return}
+   let body='';req.on('data',c=>{body+=c;if(body.length>4096)req.destroy()});req.on('end',()=>{try{const b=JSON.parse(body),q=JSON.parse(readFileSync(join(ROOT,'docs','dev','queue.json'),'utf8')).tasks||[];
+     const t=q.find(t=>t.id===b.id&&t.needsOwner&&!['feito','substituido'].includes(t.state));if(!t||typeof b.option!=='string'||!b.option.trim()||b.option.length>200)throw new Error('pedido inválido');
+     const a=readAnswers();a[t.id]={option:b.option.trim(),at:new Date().toISOString()};mkdirSync(dirname(ANSWERS),{recursive:true});writeFileSync(ANSWERS,JSON.stringify(a,null,1));
+     res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({ok:true,at:a[t.id].at}))}catch(e){res.writeHead(400,{'content-type':'application/json'});res.end(JSON.stringify({error:clean(e.message,120)}))}});return}
   if(u.pathname==='/api/live/last.jpg'){try{const b=readFileSync(join(LIVE,'last.jpg'));res.writeHead(200,{'content-type':'image/jpeg','cache-control':'no-store'});res.end(b)}catch{res.writeHead(404);res.end()}return}
   if(u.pathname==='/api/state'){let body;try{let pv=null;try{const st=statSync(join(ROOT,'tools','dom-panel.html'));pv=st.size+'-'+Math.round(st.mtimeMs)}catch{}body=JSON.stringify({...state(),panelVersion:pv,extras:listExtras()})}catch(e){body=JSON.stringify({error:clean(e.message,120)})}res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(body);return}
   res.writeHead(404);res.end()});

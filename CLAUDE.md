@@ -103,6 +103,12 @@ O titular quer o mínimo de intervenção manual. Ele acompanha pelo DOM Monitor
 - **Gemini e Muse** produtivos em tarefas independentes, sem pesquisa duplicada nem conflito de código.
 - **Auditorias do ChatGPT:** são apoio técnico, não ordem. Questionar com evidência e registrar divergências no PR.
 - **Computador do titular:** prioridade do DOM, com paralelismo adaptativo medido (DOP por benchmark, `tools/regress.mjs --jobs`). Respeitar o `mem-guard`, reservar recursos ao Windows, ao monitor e ao jogo, e nunca encerrar programas do titular.
+- **PC dedicado ao DOM, estilo DBA (titular, 2026-12-05):**
+  - medir antes de agir: `tools/mem-guard.mjs`, leitura de processos sem alterar nada, baseline de tempos (`tools/dom-tuning.mjs`);
+  - governar recursos: um processo pesado por vez, DOP só com benchmark, piso de 1 GB livre e margem para o Windows, o monitor e a demo;
+  - compactar ou inativar só o que é do projeto e não serve mais: caches e logs do `.cache` com retenção, worktrees já integradas, rascunhos. Arquivar (zip) antes de remover e registrar;
+  - dados e arquivos pessoais do titular (Documentos, Área de Trabalho, Downloads, Imagens, perfis de navegador, outros programas) nunca são lidos, movidos, compactados nem apagados. Sem fechar programas do titular nem mudar configurações do sistema;
+  - nada recreativo dentro do projeto.
 - **Boas práticas Oracle/SQL Server** aplicadas ao processo e ao jogo: baseline, gargalos, cache, paralelismo, concorrência, integridade, rastreabilidade, backup e recuperação. Medir antes e depois, sem métrica inventada (`tools/dom-tuning.mjs`).
 - **Aprender com erros:** todo problema recorrente vira regra preventiva e teste automatizado, e é registrado em `docs/dev/incidents.json`.
 - **Edição segura (CHATGPT-REVIEW 7432029775, 7433267802):** sem `node -e` nem `sed` complexos quando houver regex, barras invertidas, aspas, crases ou templates; usar o Edit, um script `.mjs` em arquivo ou heredoc com delimitador entre aspas. Conferir o trecho real antes de substituir (falha de correspondência não é necessariamente erro de escape). Depois: `node --check`, teste direcionado e `git diff` antes do commit, preservando LF/CRLF. Em pipelines, o código de saída real do processo prova o resultado, nunca um `grep`/`tail`.

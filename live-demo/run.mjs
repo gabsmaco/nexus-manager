@@ -983,6 +983,9 @@ async function playMatch(){
   const ms=Date.now()-t;report.perf.lastMatchMs=ms;report.perf.maxMatchMs=Math.max(report.perf.maxMatchMs||0,ms);
   const r=await game(()=>s.history[0]);report.matches++;played=true;
   await status(`${r.win?'Vitória':'Derrota'} ${r.kills}×${r.enemy} contra ${r.opponent}`);
+  // one live-match screen (7439052752): the match opens in the DOM Arena, live; Partida shows a pointer, not a copy
+  await page.waitForSelector('.da-mode.live',{timeout:6000});
+  if(await game(()=>page)!=='arena'){console.log('  partida ao vivo fora da DOM Arena');return false}
   return r.draftMode==='alternado'&&Number.isFinite(r.kills);
  });
  if(played)await feature('DOM Arena: partida visual',async()=>{

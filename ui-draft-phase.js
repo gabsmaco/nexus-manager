@@ -108,7 +108,9 @@
     <div class="bd-box bd-hist"><div class="eyebrow">HISTÓRICO DE ESCOLHAS</div>${i.log.slice().reverse().map(x=>`<p><em>${x.step+1}</em> ${x.side==='blue'?'<span class="blue">Azul</span>':'<span class="red">Vermelho</span>'} ${x.type==='ban'?'bane':'escolhe'} <b>${h(champ(x.key)?.name)}</b>${x.role?` · ${ROLE_NAMES[x.role]}`:''}</p>`).join('')||'<p class="muted">Nenhuma escolha ainda.</p>'}</div></div>`}
   </section>`+(i.done?lastMatch():'');
  }
- function liveView(){return steps(2)+window.NexusArena.view('live')}
+ // the live match plays only in the DOM Arena (owner 7439052752): this screen never draws a second copy of it
+ function liveView(){return steps(2)+`<section class="panel mf-live"><div class="eyebrow">Ao vivo</div><h2>A partida está acontecendo na DOM Arena</h2><p class="muted">O mapa, o placar e a narração ficam numa tela só. Ao terminar, o pós-jogo aparece aqui.</p>
+   <div class="actions">${btn('Assistir na DOM Arena','go','arena','primary')}${btn('Pular para o pós-jogo','mfpost')}</div></section>`}
  function postView(){const r=s.history.find(x=>!x.card);if(!r)return lobby();
   return steps(3)+`<section class="panel mf-post"><div class="eyebrow">Pós-jogo</div><h2>${r.win?'Vitória':'Derrota'} · ${r.kills} × ${r.enemy}</h2><p class="muted">${team(s.team)} contra ${h(r.opponent)} · ${r.minutes} min · resultado final registrado uma única vez no save.</p>
    <div class="actions">${btn('Próxima partida','mfnext','','primary')}${window.NexusArena&&r.report?.feed?btn('Rever esta partida','mfreplay'):''}${btn('Temporada','go','league')}</div></section>`+lastMatch();
@@ -151,9 +153,10 @@
    busy=true;try{const h0=s.history.length,res=E.simulate(s);if(res?.error)toast(res.error);else if(s.history.length>h0){save(); /* no result toast: the score is revealed by the match itself */const r=window.NexusArena?.latest?.();
      if(r&&window.NEXUS_VIEWS.arena){flow={key:window.NexusArena.key(r),stage:a==='pbquick'?'post':'live'};if(a==='pbarena')window.NexusArena.live()}}}finally{busy=false;storeFlow()}
    if(a==='pbquick'&&flow&&page!=='pickban'){go('pickban');return} // quick play from the Central shows the post-game
+   if(a==='pbarena'&&flow&&flow.stage==='live'){go('arena');return} // the live match opens in the DOM Arena
    render();return}
-  if(a==='mfpost'){if(flow){flow.stage='post';window.NexusArena?.stop()}storeFlow();render();return}
-  if(a==='mfreplay'){if(flow){flow.stage='live';window.NexusArena.live()}storeFlow();render();return}
+  if(a==='mfpost'){if(flow){flow.stage='post';window.NexusArena?.stop()}storeFlow();if(page!=='pickban'){go('pickban');return}render();return}
+  if(a==='mfreplay'){if(flow){flow.stage='live';window.NexusArena.live()}storeFlow();go('arena');return}
   if(a==='mfnext'){flow=null;storeFlow();render();return}
   if(a==='pbstart'){flow=null;storeFlow();msg=E.phaseStart(s,id);roleSel=null;search='';timerStep=-1}
   else if(a==='pbpick'){const i=E.phaseInfo(s);msg=E.phaseAct(s,id,i?.type==='pick'?roleSel:undefined);search=''}

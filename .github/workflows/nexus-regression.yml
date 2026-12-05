@@ -140,6 +140,7 @@ jobs:
       - run: node --version && uname -a
       - run: node tests/rooms-server.test.mjs
       - run: node tests/rooms-invite.test.mjs
+      - run: node tests/match-screen-unified.test.mjs
       - run: node tests/rooms-online.test.mjs
       - run: node tests/rooms-capacity.test.mjs
       - run: node tests/rooms-pool.test.mjs

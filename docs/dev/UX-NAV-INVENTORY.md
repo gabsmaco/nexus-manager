@@ -23,7 +23,7 @@ Gerado em 2026-12-05 por `tests/browser/nav-inventory.mjs` sobre a build homolog
 ## Duplicidades reais
 1. **"Simulação" × "Comissão técnica":** a tela de simulação repete o custo da comissão ("Contratados · R$ 0 por semana") e a pergunta "quem cuida de cada área", que pertencem à comissão. O rótulo "Simulação" com id `staff` também confunde.
 2. **Central × Complexo × menu:** três caminhos para os mesmos destinos (8 e 9 atalhos, mais as 14 entradas do menu). O complexo é escolha visual do produto, não erro, mas o menu poderia ficar menor.
-3. **Partida × DOM Arena:** a Arena sem partida só aponta para Partida; poderia ser uma etapa depois do draft, e não uma entrada própria.
+3. **Partida × DOM Arena (resolvido, 7439052752):** a partida ao vivo acontece só na DOM Arena; Partida fica com preparação, draft e pós-jogo e, durante o jogo, mostra só o atalho para a Arena e "Pular para o pós-jogo" (`tests/match-screen-unified.test.mjs`, Live Demo).
 
 ## Proposta (consolidação gradual, sem remover módulos)
 - **Agrupar o menu em 4 blocos com títulos:**

@@ -361,7 +361,7 @@
  function arenaView(mode){
   askVersion();
   const m=ensure(),r=m?.r;
-  const tag=m&&r.external?`<span class="da-mode ext">${h(r.sync?(r.label||'AO VIVO SINCRONIZADO')+' · relógio do servidor ('+r.sync.speed+'×), sem acelerar nem pular':(r.label||'REPLAY · amistoso de sala · '+r.opponent))} · sem efeito na carreira</span> ${btn(r.backLabel||'Voltar às salas','daextclose','')}`:mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span>':m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
+  const tag=m&&r.external?`<span class="da-mode ext">${h(r.sync?(r.label||'AO VIVO SINCRONIZADO')+' · relógio do servidor ('+r.sync.speed+'×), sem acelerar nem pular':(r.label||'REPLAY · amistoso de sala · '+r.opponent))} · sem efeito na carreira</span> ${btn(r.backLabel||'Voltar às salas','daextclose','')}`:mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span> '+btn('Ir ao pós-jogo','mfpost',''):m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
   const head=`<div class="da-head"><div><div class="da-word">DOM <span>ARENA</span></div><div class="da-ded">✦ Dedicada ao DOM</div></div>${tag}<span class="spacer"></span><small class="muted">Visualização 2D dos eventos reais do motor · notas e efeitos simulados</small></div>`;
   if(!m)return `<section class="da-shell">${head}<div class="da-empty"><h2>Nenhuma partida para assistir ainda</h2><p>Faça o draft e jogue: a partida aparece aqui com os 10 campeões em campo.</p>${btn('Ir para o draft alternado','go','pickban','primary')}</div></section>`;
   setTimeout(()=>{const cv=document.getElementById('domArenaCanvas');if(!cv)return;const w=Math.max(320,Math.min(cv.parentElement.clientWidth,820,window.innerHeight-250)),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);cv.style.width=cv.style.height=w+'px';terrain=null;if(!loopOn){loopOn=true;lastFrame=0;requestAnimationFrame(frame)}hud()},0);
@@ -373,7 +373,9 @@
    <div class="da-feed" id="domArenaFeed"></div>
    <small class="da-legal">Retratos de campeões: Riot Games Data Dragon, conforme a política de conteúdo de fãs de League of Legends. DOM Esports Manager não é endossado pela Riot Games. Trajetórias entre zonas são interpoladas; posições por minuto e eventos vêm do motor. Fotos de jogadores: acervo autorizado do projeto.</small></section>`;
  }
- views.arena=()=>arenaView('replay');
+ // the career match just started from Partida plays here, live (one screen, owner 7439052752); otherwise a replay
+ const careerLive=()=>{const f=typeof s!=='undefined'&&s&&s.matchFlow;return !external&&!!f&&f.stage==='live'&&f.key===keyOf(latest())};
+ views.arena=()=>careerLive()?arenaView('live'):arenaView('replay');
  document.addEventListener('click',e=>{if(!external)return;const b=e.target.closest&&e.target.closest('[data-a="daextclose"],#nav button,[data-a="go"]');if(!b)return;
   const close=b.dataset.a==='daextclose',back=external.backPage||'rooms';closeExternal();if(close){e.stopImmediatePropagation();page=back;if(typeof render==='function')render()}},true);
  document.addEventListener('click',e=>{

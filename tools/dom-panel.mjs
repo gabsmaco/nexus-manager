@@ -157,9 +157,11 @@ export const hostOk=(req,port)=>{const h=String(req.headers.host||'');return h==
 // sets for tailnet users. Configuration lives outside Git (.cache/tailnet.json: {"host":"<machine>.<tailnet>.ts.net",
 // "owner":"<owner login>","readers":["<muse login>"]}); without it nothing but loopback is accepted.
 export function tailnetConf(read=()=>JSON.parse(readFileSync(join(ROOT,'.cache','tailnet.json'),'utf8'))){try{const j=read();
- return j&&typeof j.host==='string'&&/^[a-z0-9-]+(\.[a-z0-9-]+)+\.ts\.net$/i.test(j.host)&&typeof j.owner==='string'&&j.owner?{host:j.host.toLowerCase(),owner:j.owner,readers:Array.isArray(j.readers)?j.readers.filter(x=>typeof x==='string'):[]}:null}catch{return null}}
+ return j&&typeof j.host==='string'&&/^[a-z0-9-]+(\.[a-z0-9-]+)+\.ts\.net$/i.test(j.host)&&typeof j.owner==='string'&&j.owner?{host:j.host.toLowerCase(),owner:j.owner,readers:Array.isArray(j.readers)?j.readers.filter(x=>typeof x==='string'):[],readerIps:Array.isArray(j.readerIps)?j.readerIps.filter(x=>typeof x==='string'):[]}:null}catch{return null}}
 export function tailnetWho(req,conf=tailnetConf()){if(!conf)return null;const h=String(req.headers.host||'').toLowerCase();if(h!==conf.host)return null;
  const login=String(req.headers['tailscale-user-login']||'');if(!login)return null;// Serve sets it for tailnet users; without it, refused
+ // a device that shares the owner's account (the Muse machine) is recognised by its tailnet address and only reads
+ const ip=String(req.headers['x-forwarded-for']||'').split(',')[0].trim();if(ip&&(conf.readerIps||[]).includes(ip))return {login,role:'reader'};
  return login===conf.owner?{login,role:'owner'}:conf.readers.includes(login)?{login,role:'reader'}:null}
 const viaTailnet=req=>!!tailnetWho(req);
 export function state(now=Date.now()){

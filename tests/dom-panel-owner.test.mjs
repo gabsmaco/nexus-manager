@@ -38,3 +38,8 @@ const src=readFileSync(new URL('../tools/dom-panel.mjs',import.meta.url),'utf8')
  assert.match(src,/who&&who\.role!=='owner'\)\{res\.writeHead\(403\)/,'readers never answer');assert.match(src,/\/api\/brief/);assert.match(src,/manifest\.webmanifest/);
  const gi=readFileSync(new URL('../.gitignore',import.meta.url),'utf8');assert.match(gi,/\.cache/,'tailnet.json stays out of Git');
  console.log('dom-panel-owner ok: acesso privado pelo celular só via tailnet com identidade; Muse só lê; loopback inalterado')}
+// a reader device on the owner's own account (Muse) is a reader by its tailnet address, never the owner
+{const {tailnetConf,tailnetWho}=await import('../tools/dom-panel.mjs');const conf=tailnetConf(()=>({host:'pc.t.ts.net',owner:'dono@x',readerIps:['100.1.2.3']}));
+ const rq=ip=>({headers:{host:'pc.t.ts.net','tailscale-user-login':'dono@x','x-forwarded-for':ip}});
+ assert.equal(tailnetWho(rq('100.1.2.3'),conf).role,'reader');assert.equal(tailnetWho(rq('100.9.9.9'),conf).role,'owner');
+ console.log('dom-panel-owner ok: aparelho do Muse na conta do titular só lê')}

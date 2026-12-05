@@ -23,3 +23,18 @@ const src=readFileSync(new URL('../tools/dom-panel.mjs',import.meta.url),'utf8')
  const miss=Q.filter(t=>t.prio<=2&&t.state==='em-andamento'&&!ex.tasks[t.id]).map(t=>t.id);assert.deepEqual(miss,[],'every active P1/P2 task has a plain explanation');
  for(const [re] of ex.events)new RegExp(re);
  console.log('dom-panel-owner ok: camada em linguagem comum (texto só explica; estado, responsável e bloqueio vêm da fila)')}
+// private phone access via Tailscale Serve: only the configured tailnet host with an identity header; the owner may
+// answer, a reader (Muse) may only read; loopback unchanged; no configuration -> nothing but loopback
+{const {tailnetConf,tailnetWho,hostOk}=await import('../tools/dom-panel.mjs');
+ const conf=tailnetConf(()=>({host:'pc.tail1234.ts.net',owner:'dono@exemplo',readers:['muse@exemplo']}));assert.ok(conf);
+ assert.equal(tailnetConf(()=>({host:'evil.com',owner:'x'})),null,'only *.ts.net');assert.equal(tailnetConf(()=>{throw 0}),null,'no file: off');
+ const rq=(host,login)=>({headers:{host,...(login?{'tailscale-user-login':login}:{})}});
+ assert.deepEqual(tailnetWho(rq('pc.tail1234.ts.net','dono@exemplo'),conf),{login:'dono@exemplo',role:'owner'});
+ assert.equal(tailnetWho(rq('pc.tail1234.ts.net','muse@exemplo'),conf).role,'reader');
+ assert.equal(tailnetWho(rq('pc.tail1234.ts.net','outro@exemplo'),conf),null,'unknown identity refused');
+ assert.equal(tailnetWho(rq('pc.tail1234.ts.net',null),conf),null,'no identity header refused');
+ assert.equal(tailnetWho(rq('outro.ts.net','dono@exemplo'),conf),null,'other host refused');
+ assert.equal(hostOk(rq('127.0.0.1:47620'),47620),true,'loopback unchanged');
+ assert.match(src,/who&&who\.role!=='owner'\)\{res\.writeHead\(403\)/,'readers never answer');assert.match(src,/\/api\/brief/);assert.match(src,/manifest\.webmanifest/);
+ const gi=readFileSync(new URL('../.gitignore',import.meta.url),'utf8');assert.match(gi,/\.cache/,'tailnet.json stays out of Git');
+ console.log('dom-panel-owner ok: acesso privado pelo celular só via tailnet com identidade; Muse só lê; loopback inalterado')}

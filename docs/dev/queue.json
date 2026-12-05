@@ -1191,24 +1191,26 @@
    "deps": [],
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "state": "pendente",
+   "state": "bloqueado",
    "createdAt": "2026-12-05T06:35:51.686Z",
-   "changedAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:54:50.114Z",
    "id": "muse-tailscale",
-   "prio": 3,
-   "title": "Muse como observador/auditor via Tailscale + Drive (proposta do titular)",
+   "prio": 2,
+   "title": "DOM Mobile: monitor privado no iPhone via Tailscale Serve + Muse lendo o resumo (7433680476)",
    "accept": "avaliação de segurança e custo; acesso remoto só com autorização do titular",
-   "note": "CHATGPT-REVIEW 7420255504, 7420314329",
+   "note": "Feito no código: acesso só pelo nome *.ts.net com identidade do Tailscale (titular responde, Muse só lê), manifesto para Tela de Início, layout de celular, /api/brief em linguagem comum. Config fora do Git em .cache/tailnet.json. Funnel e portas públicas proibidos.",
    "needsOwner": {
-    "decidir": "Liberar acesso remoto do Muse via Tailscale?",
-    "porque": "é acesso de rede à sua máquina: só você autoriza",
-    "recomendacao": "manter fechado até o BETA; o Muse segue pelo Drive e pelo PR #1",
+    "decidir": "Instalar o Tailscale neste PC e entrar na mesma conta do iPhone?",
+    "porque": "Instalar programa e usar sua conta são ações pessoais; o Claude não instala nada nem usa suas credenciais.",
+    "recomendacao": "Sim: instalar o Tailscale oficial (gratuito), entrar na conta e avisar. O Claude liga o Serve privado e testa o acesso do iPhone e do Muse.",
     "opcoes": [
-     "Manter fechado até o BETA",
-     "Autorizar avaliação"
+     "Instalar agora",
+     "Depois",
+     "Não usar celular"
     ],
-    "impacto": "nenhum para o BETA: o Muse continua trabalhando pelo Drive e pelo PR"
-   }
+    "impacto": "Sem isso o monitor continua só neste PC; nada do jogo atrasa."
+   },
+   "blockedBy": "Tailscale não está instalado neste PC; instalar e entrar na conta é ação pessoal do titular (o Claude não instala programas)."
   }
  ]
 }

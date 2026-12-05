@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DOM"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07090a"><link rel="manifest" href="/manifest.webmanifest">
 <title>DOM MONITOR 3.6</title>
 <style>
 :root{--bg:#060d0b;--panel:#0d1a16;--panel2:#112620;--line:#1f3d33;--ink:#eef6f1;--mute:#93ada3;--gold:#e8b54a;--teal:#4ee6d0;
@@ -175,6 +175,10 @@ a{color:var(--teal)}a:focus-visible,button:focus-visible,summary:focus-visible,[
 details.ai,details.pj{border-radius:4px 12px 4px 12px}details.ai.work{border-top:2px solid var(--lime)}
 .btab th{color:var(--lime)}
 @media (max-width:1250px){.ck-team{grid-template-columns:repeat(3,minmax(0,1fr))}.ck-hw{grid-column:span 6}.ck-mid{grid-column:span 6}.ck-feed{grid-column:1/-1}}
+@media (max-width:700px){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:hidden}
+ .intel.ck{grid-template-columns:1fr;gap:10px}.intel.ck>*{grid-column:1/-1!important}.ck-att{order:-2}.ck-hero{order:-1}
+ .ck-hero .state{font-size:28px}.mascot,.holo{display:none}.ck-now{max-width:100%}.ck-team{grid-template-columns:1fr}.bld{grid-template-columns:1fr}
+ .btn,button,summary{min-height:44px}.ck-top{flex-wrap:wrap}.ck-feed ul{max-height:none}.ggs{max-width:320px}.foot{position:static}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head>
 <body>

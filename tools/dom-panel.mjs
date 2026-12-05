@@ -151,7 +151,17 @@ let streamCache=null;
 export function streamTarget(dir=LIVE){try{const j=JSON.parse(readFileSync(join(dir,'stream.json'),'utf8'));process.kill(j.pid,0);return j}catch{return null}}
 async function pollStream(){const t=streamTarget();if(!t){streamCache=null;return}
  try{const r=await fetch(`http://127.0.0.1:${t.port}/state`,{headers:{'x-nexus-token':t.token},signal:AbortSignal.timeout(800)});streamCache=r.ok?await r.json():null}catch{streamCache=null}}
-export const hostOk=(req,port)=>{const h=String(req.headers.host||'');return h===`127.0.0.1:${port}`||h===`localhost:${port}`};
+export const hostOk=(req,port)=>{const h=String(req.headers.host||'');return h===`127.0.0.1:${port}`||h===`localhost:${port}`||viaTailnet(req)};
+// PRIVATE PHONE ACCESS (DOM TEAM SYNC 7433680476): only through Tailscale Serve on the owner's tailnet, never Funnel or a
+// public port. The server stays on 127.0.0.1; Serve forwards with the tailnet host name and the identity headers it
+// sets for tailnet users. Configuration lives outside Git (.cache/tailnet.json: {"host":"<machine>.<tailnet>.ts.net",
+// "owner":"<owner login>","readers":["<muse login>"]}); without it nothing but loopback is accepted.
+export function tailnetConf(read=()=>JSON.parse(readFileSync(join(ROOT,'.cache','tailnet.json'),'utf8'))){try{const j=read();
+ return j&&typeof j.host==='string'&&/^[a-z0-9-]+(\.[a-z0-9-]+)+\.ts\.net$/i.test(j.host)&&typeof j.owner==='string'&&j.owner?{host:j.host.toLowerCase(),owner:j.owner,readers:Array.isArray(j.readers)?j.readers.filter(x=>typeof x==='string'):[]}:null}catch{return null}}
+export function tailnetWho(req,conf=tailnetConf()){if(!conf)return null;const h=String(req.headers.host||'').toLowerCase();if(h!==conf.host)return null;
+ const login=String(req.headers['tailscale-user-login']||'');if(!login)return null;// Serve sets it for tailnet users; without it, refused
+ return login===conf.owner?{login,role:'owner'}:conf.readers.includes(login)?{login,role:'reader'}:null}
+const viaTailnet=req=>!!tailnetWho(req);
 export function state(now=Date.now()){
  const d=gather(now),pu=pulse({now,session:d.session,edits:d.edits||[],hb:d.hb,progress:d.progress,events:d.events,procs:d.procs}),st=classify({hb:d.hb,procs:d.procs,progress:d.progress,now});
  const fo=FO.summary(FO.load(),now),J=readJobs(),jobs=jobsView({jobs:J.jobs,procs:d.procs,progress:d.progress,now});
@@ -233,11 +243,17 @@ function serve(){
    up.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end()});req.on('close',()=>up.destroy());return}
   // the owner's answer to an attention item: loopback only (hostOk), JSON body (cross-site forms cannot send it), only an
   // open item, one short option; recorded with the time so the panel confirms receipt and Claude applies it next cycle
-  if(u.pathname==='/api/owner/answer'&&req.method==='POST'){if(!/^application\/json/.test(req.headers['content-type']||'')){res.writeHead(415);res.end();return}
+  if(u.pathname==='/api/owner/answer'&&req.method==='POST'){const who=tailnetWho(req);if(who&&who.role!=='owner'){res.writeHead(403);res.end();return}if(!/^application\/json/.test(req.headers['content-type']||'')){res.writeHead(415);res.end();return}
    let body='';req.on('data',c=>{body+=c;if(body.length>4096)req.destroy()});req.on('end',()=>{try{const b=JSON.parse(body),q=JSON.parse(readFileSync(join(ROOT,'docs','dev','queue.json'),'utf8')).tasks||[];
      const t=q.find(t=>t.id===b.id&&t.needsOwner&&!['feito','substituido'].includes(t.state));if(!t||typeof b.option!=='string'||!b.option.trim()||b.option.length>200)throw new Error('pedido inválido');
      const a=readAnswers();a[t.id]={option:b.option.trim(),at:new Date().toISOString()};mkdirSync(dirname(ANSWERS),{recursive:true});writeFileSync(ANSWERS,JSON.stringify(a,null,1));
      res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({ok:true,at:a[t.id].at}))}catch(e){res.writeHead(400,{'content-type':'application/json'});res.end(JSON.stringify({error:clean(e.message,120)}))}});return}
+  if(u.pathname==='/manifest.webmanifest'){res.writeHead(200,{'content-type':'application/manifest+json','cache-control':'no-store'});res.end(JSON.stringify({name:'DOM Monitor',short_name:'DOM',start_url:'/',display:'standalone',background_color:'#07090a',theme_color:'#07090a'}));return}
+  // plain-language brief (read-only, sanitized): what the owner and the Muse need, nothing technical or personal
+  if(u.pathname==='/api/brief'){let b;try{const x=state(),I=x.intel||{};b={at:new Date(x.now).toISOString(),precisaDeVoce:(x.owner||[]).map(o=>({pergunta:o.ask,recomendacao:o.recomendacao,opcoes:o.opcoes,impacto:o.impacto,prazo:o.prazo,resposta:o.answer})),
+    agora:{estado:x.status?.label||null,porque:x.status?.why||null},progresso:x.progress?{feitas:x.progress.done,total:x.progress.total,base:x.progress.basis}:null,construindo:(I.explain?.building||[]).map(({faz,porque,melhora,quem,estado})=>({faz,porque,melhora,quem,estado})),
+    problemas:(x.incidents?.atuais||[]).map(i=>({o_que:clean(i.erro,200),situacao:i.estado}))}}catch(e){b={error:clean(e.message,120)}}
+   res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(JSON.stringify(b));return}
   if(u.pathname==='/api/live/last.jpg'){try{const b=readFileSync(join(LIVE,'last.jpg'));res.writeHead(200,{'content-type':'image/jpeg','cache-control':'no-store'});res.end(b)}catch{res.writeHead(404);res.end()}return}
   if(u.pathname==='/api/state'){let body;try{let pv=null;try{const st=statSync(join(ROOT,'tools','dom-panel.html'));pv=st.size+'-'+Math.round(st.mtimeMs)}catch{}body=JSON.stringify({...state(),panelVersion:pv})}catch(e){body=JSON.stringify({error:clean(e.message,120)})}res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(body);return}
   res.writeHead(404);res.end()});

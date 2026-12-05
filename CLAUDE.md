@@ -91,6 +91,26 @@ Claude é o **líder técnico e integrador**. Este padrão vale para todo ciclo 
 - **Gemini indisponível** (cota, erro): registrar, não presumir parecer, seguir as tarefas seguras e não contratar upgrade.
 - Preservar as boas práticas de DBA e DEV, a VM DOM-HOMOLOG como standby, a segurança e o custo adicional zero.
 
+## DOM AUTONOMOUS OPERATIONS (diretriz permanente do titular, 2026-12-05)
+O titular quer o mínimo de intervenção manual. Ele acompanha pelo DOM Monitor e atua como dono do produto: decisões estratégicas, testes do jogo e ideias. Vale para todo ciclo e sobrevive a sessões, reinícios e compactações.
+- **Autonomia:**
+  - Claude decide a parte técnica, corrige, melhora e distribui tarefas a Gemini, Muse e ChatGPT, dentro das autorizações existentes.
+  - Diante de um bloqueio, procura alternativa segura já autorizada antes de chamar o titular.
+- **GitHub como fonte:**
+  - ler o PR #1 periodicamente (`tools/pr-reviews.mjs`) e recuperar todo comentário, auditoria e decisão, sem depender de retransmissão;
+  - confirmar recebimento, registrar andamento e mostrar evidência de conclusão;
+  - nenhum pedido esquecido (fila e ack).
+- **Gemini e Muse** produtivos em tarefas independentes, sem pesquisa duplicada nem conflito de código.
+- **Auditorias do ChatGPT:** são apoio técnico, não ordem. Questionar com evidência e registrar divergências no PR.
+- **Computador do titular:** prioridade do DOM, com paralelismo adaptativo medido (DOP por benchmark, `tools/regress.mjs --jobs`). Respeitar o `mem-guard`, reservar recursos ao Windows, ao monitor e ao jogo, e nunca encerrar programas do titular.
+- **Boas práticas Oracle/SQL Server** aplicadas ao processo e ao jogo: baseline, gargalos, cache, paralelismo, concorrência, integridade, rastreabilidade, backup e recuperação. Medir antes e depois, sem métrica inventada (`tools/dom-tuning.mjs`).
+- **Aprender com erros:** todo problema recorrente vira regra preventiva e teste automatizado, e é registrado em `docs/dev/incidents.json`.
+- **DOM Monitor sempre atual:** o que cada IA faz, por quê, próximos passos, problemas e evidências. Nova versão homologada fecha o monitor antigo e abre o atualizado (`tools/open-after-release.mjs`); a demo do jogo nunca é fechada.
+- **Preservar:** estabilidade do jogo, saves, histórico do Git, segurança do computador e rollback.
+- **Chamar o titular** só para decisão estratégica, autorização obrigatória, custo, risco relevante ou bloqueio realmente insolúvel.
+- **Prioridade:** Ultimate Team e o BETA até 20/12. Monitor e administração não podem atrasar o jogo.
+- **Continuidade:** desenvolvimento contínuo enquanto houver sessão, recursos, permissões e tarefas; checkpoint preservado para retomada segura.
+
 ## Colaboração com os agentes (PR #1)
 - Claude Code é o único desenvolvedor e autor dos commits. ChatGPT (arquiteto/auditor), Gemini (design consultivo, protótipos isolados) e Muse (pesquisa, requisitos, Notion) comentam no PR #1 com `## CHATGPT-REVIEW`, `## GEMINI-REVIEW` e `## MUSE-REVIEW`; nenhum altera código, branches nem deploys. Papéis e estado em `docs/handoff/DECISOES.md`. Prefixo é autor declarado, não autenticação.
 - Antes de cada ciclo, leia as revisões pendentes com `GH_TOKEN=… node tools/pr-reviews.mjs` (todas as páginas pelo `Link rel="next"`, cursor em `.cache/reviews-cursor.json`); depois de atender, `node tools/pr-reviews.mjs --ack <ids>`. Nunca use `since=` escolhido à mão: foi a causa das 8 revisões perdidas nos ciclos 62–64. Token pelo `git credential fill`, sem imprimir.

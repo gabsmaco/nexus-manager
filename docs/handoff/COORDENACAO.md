@@ -7,7 +7,7 @@ Definida pelo titular em 2026-12-04: o Claude Code coordena a operação e a par
 - **Muse:** avaliação de UX, arte e animação (3/3 vídeos conceituais aprovados; sem novos trailers sem necessidade);
 - **ChatGPT:** auditoria por SHA e coordenação pelo GitHub.
 
-Indicadores de desempenho dos agentes: seção "DOM AI Performance Tuning" de `DECISOES.md`.
+Indicadores de desempenho dos agentes: seção "DOM AI Performance Tuning" de `DECISOES.md`. Operação autônoma (2026-12-05): seção "DOM AUTONOMOUS OPERATIONS" do `CLAUDE.md` e de `DECISOES.md`.
 
 Regras que valem para todos:
 - Nenhum agente concorda automaticamente: cada parecer questiona, aponta erros e propõe alternativas.

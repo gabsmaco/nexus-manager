@@ -132,3 +132,11 @@ Instruções vigentes: `docs/handoff/AGENTES.md` **v2.3**, atualizada em 2026-12
   - Gemini: pesquisa e auditoria;
   - Muse: avaliação de UX, arte e animação;
   - ChatGPT: auditoria e coordenação pelo GitHub.
+
+## DOM AUTONOMOUS OPERATIONS (titular, 2026-12-05; permanente)
+- **Texto integral:** seção homônima do `CLAUDE.md`.
+- **Resumo para as quatro IAs:**
+  - Claude decide a parte técnica e distribui tarefas; Gemini e Muse trabalham em tarefas independentes, sem duplicar nem alterar código; ChatGPT audita como apoio, e divergências são registradas com evidência.
+  - O GitHub (PR #1) é o canal: ninguém depende do titular para retransmitir comentários.
+  - O titular acompanha pelo DOM Monitor e só é chamado para estratégia, autorização obrigatória, custo, risco relevante ou bloqueio insolúvel.
+  - Prioridade: UT e BETA até 20/12.

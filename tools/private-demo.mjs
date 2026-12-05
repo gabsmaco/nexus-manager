@@ -62,8 +62,11 @@ async function promote({localOnly,force}){
  const dest=join(h,'releases',short),tmp=dest+'.tmp';rmSync(tmp,{recursive:true,force:true});cpSync(join(ROOT,'dist'),tmp,{recursive:true});
  // DOM ANIMATION ENGINE: the owner's private model cache goes ONLY into this private release (never dist/, never Git):
  // Riot assets are private use only (IP-INVENTORY). Without the cache the 3D view uses the original figures.
- {const pm=join(ROOT,'.cache','models');if(existsSync(join(pm,'manifest.json')))cpSync(pm,join(tmp,'private-models'),{recursive:true})}
- writeFileSync(join(tmp,'index.html'),injectBadge(readFileSync(join(tmp,'index.html'),'utf8'),{sha:short,version,date,ci,notes}));
+ const pm=join(ROOT,'.cache','models'),withModels=existsSync(join(pm,'manifest.json'));if(withModels)cpSync(pm,join(tmp,'private-models'),{recursive:true});
+ {let h=injectBadge(readFileSync(join(tmp,'index.html'),'utf8'),{sha:short,version,date,ci,notes});
+  // marks this private release as having the private models (ui-anim3d.js only looks for them when marked)
+  if(withModels)h=h.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="nexus-private-models" content="1">');
+  writeFileSync(join(tmp,'index.html'),h)}
  writeFileSync(join(tmp,'release.json'),JSON.stringify({sha:short,full:sha,version,date,ci,tree,notes},null,1));
  rmSync(dest,{recursive:true,force:true});renameSync(tmp,dest);
  const ltmp=join(h,'launcher.mjs.tmp');cpSync(join(ROOT,'tools','demo-launcher.mjs'),ltmp);renameSync(ltmp,join(h,'launcher.mjs'));

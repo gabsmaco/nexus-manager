@@ -14,7 +14,10 @@
  const A=()=>window.NexusAnim;
  const active=()=>!!st;
  let manifest=null,manifestTried=false;
- async function loadManifest(){if(manifestTried)return manifest;manifestTried=true;
+ // only the owner's private demo has the models and marks its own index.html; the public build and the CI never
+ // request the manifest (a 404 would be a page error, and there is nothing to find)
+ const hasPrivate=()=>!!(document.querySelector('meta[name="nexus-private-models"]')||window.NEXUS_PRIVATE_MODELS);
+ async function loadManifest(){if(manifestTried)return manifest;manifestTried=true;if(!hasPrivate())return null;
   try{const r=await fetch('private-models/manifest.json',{cache:'no-store'});if(r.ok){manifest=await r.json();
    A()?.register({id:'privado-local',licence:'modelos da Riot Games: uso privado (não publicar; ver IP-INVENTORY)',resolve:c=>{const m=manifest?.models?.[A().key(c)];return m?{kind:'glb',url:'private-models/'+m.file,name:m.name||c}:null}})}}catch{}
    // performance test only: every champion gets one of the available models (labelled; never the normal view)

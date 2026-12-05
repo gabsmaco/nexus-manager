@@ -21,7 +21,7 @@ const ws=()=>{try{return Math.round(Number(execFileSync('powershell',['-NoProfil
 const results=[];const errors=[];
 async function scenario(name,{three=false,repeat=false,only=0}){
  const ctx=await browser.newContext({viewport:{width:1600,height:900}});const page=await ctx.newPage();page.on('pageerror',e=>errors.push(name+': '+e.message));
- await page.addInitScript(([repeat,only])=>{localStorage.setItem('nexus.anim3d.repeat',repeat?'1':'0');localStorage.setItem('nexus.anim3d.only',String(only))},[repeat,only]);
+ await page.addInitScript(([repeat,only])=>{localStorage.setItem('nexus.anim3d.repeat',repeat?'1':'0');localStorage.setItem('nexus.anim3d.only',String(only));if(repeat)window.NEXUS_PRIVATE_MODELS=true},[repeat,only]);
  await page.goto(url);await page.waitForSelector('#nav button[data-id]',{timeout:30000});
  // a fresh browser has no career: pick a club the way a player does (same steps as the Live Demo)
  if(await page.locator('.nc-pick').count()){await page.selectOption('#ncregion','Brazil');await page.click('[data-a="ncteam"][data-id="paiN Gaming"]');

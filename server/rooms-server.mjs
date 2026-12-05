@@ -43,8 +43,8 @@ const INVITE=/^[A-HJ-NP-Z2-9]{10}$/,INV_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function createInvite(db,account,at=Date.now()){if(!isUser(account))throw new Error('apelido inválido (3 a 20: a-z, 0-9, _ ou -)');
  let code='';const r=randomBytes(10);for(const x of r)code+=INV_ABC[x%INV_ABC.length];
  db.prepare('INSERT INTO invites(code_hash,account,created,revoked) VALUES(?,?,?,NULL)').run(sha('invite:'+code),account,at);return code}
-export function revokeInvites(db,account,at=Date.now()){const n=db.prepare('UPDATE invites SET revoked=? WHERE account=? AND revoked IS NULL').run(at,account).changes;
- db.prepare('DELETE FROM sessions WHERE account=?').run(account);return n}
+export function revokeInvites(db,account,at=Date.now()){return tx(db,()=>{const n=db.prepare('UPDATE invites SET revoked=? WHERE account=? AND revoked IS NULL').run(at,account).changes;
+ db.prepare('DELETE FROM sessions WHERE account=?').run(account);return n})}
 
 export function loadEngine(root=ROOT){
  const ctx=vm.createContext({window:{},console:{log(){},warn(){},error(){}}});
@@ -109,6 +109,7 @@ export function starterPack(E,K,account){return K.ROLES.map((r,i)=>{const pool=E
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
 
 export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=false,invites=false,rate={perMin:120,loginPerMin:10},staticDir=null,pool=null}){
+ if(testAuth&&invites)throw new Error('modos de autenticação mutuamente exclusivos');
  const inflight=new Map();
  const secret=db.prepare('SELECT v FROM meta WHERE k=?').get('secret').v;
  const seedFor=room=>s=>createHmac('sha256',secret).update(room.id+':'+s).digest().readUInt32BE(0);
@@ -136,8 +137,8 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
    const room=settle(stored),r=fn(room);if(r.error)return r;if(r.room.rev!==room.rev)save(r.room,room.rev);return r});
   if(out.error)fail(409,out.error);return out;
  };
- const auth=req=>{const m=/^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization||'');if(!m)fail(401,'não autenticado');
-  const s=db.prepare('SELECT account,expires FROM sessions WHERE token_hash=?').get(sha(m[1]));if(!s||s.expires<now())fail(401,'sessão inválida');
+ const auth=req=>{if(!testAuth&&!invites)fail(401,'autenticação desligada');const m=/^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization||'');if(!m)fail(401,'não autenticado');
+  const s=db.prepare('SELECT s.account,s.expires,a.pin FROM sessions s JOIN accounts a ON a.id=s.account WHERE s.token_hash=?').get(sha(m[1]));if(!s||s.expires<=now()||(invites?s.pin!==null:s.pin===null))fail(401,'sessão inválida');
   if(!allow('u:'+s.account))fail(429,'muitas requisições; aguarde um minuto');return s.account};
  // what a user may see: the opponent's lineup only once both are locked; the code only to the host and the invited user
  const view=(room,user)=>{
@@ -166,18 +167,19 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
   // pilot sign-in by invitation code (created by the owner on this PC); same session rules as the test login
   ['POST',/^\/api\/invite\/login$/,(req,b,m,ip)=>{if(!invites)fail(404,'rota inexistente');if(!allowLogin('inv:'+ip))fail(429,'muitas tentativas; aguarde um minuto');
    if(typeof b.code!=='string'||!INVITE.test(b.code.trim().toUpperCase()))fail(400,'código de convite inválido');
-   const inv=db.prepare('SELECT account,revoked FROM invites WHERE code_hash=?').get(sha('invite:'+b.code.trim().toUpperCase()));if(!inv||inv.revoked)fail(401,'convite inexistente ou revogado');
-   const token=randomBytes(32).toString('hex');
-   tx(db,()=>{if(!db.prepare('SELECT 1 FROM accounts WHERE id=?').get(inv.account))db.prepare('INSERT INTO accounts(id,created,pin) VALUES(?,?,NULL)').run(inv.account,now());
-    db.prepare('DELETE FROM sessions WHERE expires<?').run(now());db.prepare('INSERT INTO sessions(token_hash,account,expires) VALUES(?,?,?)').run(sha(token),inv.account,now()+SESSION_MS)});
-   return {token,user:inv.account,aviso:'conta do piloto fechado (convite)'}}],
+   const token=randomBytes(32).toString('hex'),codeHash=sha('invite:'+b.code.trim().toUpperCase());
+   const account=tx(db,()=>{const inv=db.prepare('SELECT account,revoked FROM invites WHERE code_hash=?').get(codeHash);if(!inv||inv.revoked!==null)fail(401,'convite inexistente ou revogado');
+    const a=db.prepare('SELECT pin FROM accounts WHERE id=?').get(inv.account);if(a&&a.pin!==null)fail(401,'convite inválido para conta de teste');
+    if(!a)db.prepare('INSERT INTO accounts(id,created,pin) VALUES(?,?,NULL)').run(inv.account,now());
+    db.prepare('DELETE FROM sessions WHERE expires<=?').run(now());db.prepare('INSERT INTO sessions(token_hash,account,expires) VALUES(?,?,?)').run(sha(token),inv.account,now()+SESSION_MS);return inv.account});
+   return {token,user:account,aviso:'conta do piloto fechado (convite)'}}],
   // test login: the first login creates the account with a test PIN; later logins need the same PIN (no impersonation)
   ['POST',/^\/api\/test\/login$/,(req,b,m,ip)=>{if(!testAuth)fail(404,'rota inexistente');if(!allowLogin('ip:'+ip))fail(429,'muitas tentativas; aguarde um minuto');
    if(!isUser(b.user))fail(400,'usuário inválido');if(typeof b.pin!=='string'||!PIN.test(b.pin))fail(400,'PIN de teste inválido (4 a 32 letras ou números)');
    const token=randomBytes(32).toString('hex'),ph=sha('pin:'+b.user+':'+b.pin);
    tx(db,()=>{const a=db.prepare('SELECT pin FROM accounts WHERE id=?').get(b.user);
     if(!a)db.prepare('INSERT INTO accounts(id,created,pin) VALUES(?,?,?)').run(b.user,now(),ph);
-    else if(a.pin==null)db.prepare('UPDATE accounts SET pin=? WHERE id=?').run(ph,b.user);
+    else if(a.pin==null)fail(401,'conta não pertence ao modo de teste');
     else if(!timingSafeEqual(Buffer.from(a.pin),Buffer.from(ph)))fail(401,'usuário ou PIN incorretos');
     db.prepare('DELETE FROM sessions WHERE expires<?').run(now());
     db.prepare('INSERT INTO sessions(token_hash,account,expires) VALUES(?,?,?)').run(sha(token),b.user,now()+SESSION_MS)});
@@ -284,8 +286,9 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
  if(process.argv.includes('--feedback')){const db=openStore(file);try{for(const f of listFeedback(db))console.log(new Date(f.at).toISOString()+' ['+f.cat+'] '+f.account+': '+f.text)}finally{db.close()}process.exit(0)}
  if(process.argv.includes('--invite')||process.argv.includes('--revoke')){const db=openStore(file);try{if(process.argv.includes('--invite'))console.log('convite de '+arg('--invite')+': '+createInvite(db,arg('--invite'))+'  (entregue em mãos; não fica guardado em lugar nenhum)');
   else console.log('convites revogados de '+arg('--revoke')+': '+revokeInvites(db,arg('--revoke')))}finally{db.close()}process.exit(0)}
- const invites=process.env.NEXUS_INVITE_AUTH==='1';
- const {E,K}=loadEngine(),db=openStore(file),testAuth=process.env.NEXUS_TEST_AUTH==='1',st=arg('--static',null),staticDir=st?normalize(join(process.cwd(),st)):null;
+ const invites=process.env.NEXUS_INVITE_AUTH==='1',testAuth=process.env.NEXUS_TEST_AUTH==='1';
+ if((invites&&testAuth)||(testAuth&&host!=='127.0.0.1')){console.error('autenticação de teste somente em loopback e sem modo convite');process.exit(2)}
+ const {E,K}=loadEngine(),db=openStore(file),st=arg('--static',null),staticDir=st?normalize(join(process.cwd(),st)):null;
  const {createPool,defaultSize}=await import('./match-pool.mjs');const pool=defaultSize()>0?createPool({root:ROOT}):null;
  const srv=createServer({db,E,K,testAuth,invites,staticDir,pool}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':invites?'por convite':'desligada'} · partidas em ${pool?pool.size+' worker(s)':'linha (ROOMS_WORKERS=0)'}`));
  const stop=()=>{pool?.close();srv.close(()=>{db.close();process.exit(0)});setTimeout(()=>process.exit(0),3000).unref()};

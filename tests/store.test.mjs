@@ -230,3 +230,33 @@ console.log('store intercalação ok');
  assert.equal(A.save('k',game(5)),false,'A is behind B now');
  console.log('store sem pingue-pongue ok');
 }
+
+// Recovery safety: never trust a syntactically valid mirror with mismatched metadata.
+{
+ const p=memPrimary(),mi=memMirror(),st=createStore({primary:p,mirror:mi,now,valid,writer:'A'});
+ st.save('k',game(2));await st.pending;
+ const m=await mi.get('k');mi.m.set('k',{meta:{...m.meta,seq:99},text:JSON.stringify(game(9))});
+ const r=await st.recover('k');assert.equal(r.from,'primary');assert.equal(r.state.day,2);
+ st.save('k',game(3));await st.pending;assert.equal(JSON.parse(p.get('k:meta')).seq,2,'unverified mirror revision ignored');
+}
+// Equal sequence from different writers: preserve both before repairing either.
+{
+ const p=memPrimary(),mi=memMirror(),a=createStore({primary:p,mirror:mi,now,valid,writer:'A'});
+ a.save('k',game(2));await a.pending;
+ const m=await mi.get('k'),text=JSON.stringify(game(3));mi.m.set('k',{meta:{...m.meta,writer:'B',size:text.length,hash:hash(text)},text});
+ const b=createStore({primary:p,mirror:mi,now,valid,writer:'C'}),r=await b.recover('k');
+ assert.equal(r.conflict,true);assert.equal(r.from,'primary');assert.equal(r.state.day,2);
+ const copies=await b.backups('k'),days=[];for(const c of copies)days.push((await b.readBackup('k',c.id)).day);
+ assert.ok(days.includes(2)&&days.includes(3),'both competing saves preserved');
+ assert.equal(b.save('k',r.state),true);await b.pending;assert.equal(JSON.parse(p.get('k:meta')).seq,2);
+}
+// Interrupted recovery must never allow a later write to destroy the only known primary.
+{
+ const p=memPrimary(),mi=memMirror(),a=createStore({primary:p,mirror:mi,now,valid,writer:'A'});
+ a.save('k',game(2));await a.pending;p.set('k',JSON.stringify(game(3)));mi.fail=true;
+ const b=createStore({primary:p,mirror:mi,now,valid,writer:'B'}),raw=p.get('k'),r=await b.recover('k');
+ assert.equal(r.from,'blocked');assert.equal(b.save('k',game(4)),false);assert.equal(p.get('k'),raw);
+ mi.fail=false;const recovered=await b.recover('k');assert.equal(recovered.state.day,3);assert.equal(b.save('k',recovered.state),true);await b.pending;
+ assert.equal(JSON.parse(p.get('k:meta')).hash,hash(raw),'torn metadata repaired');
+}
+console.log('store: verified mirror, durable recovery copies, safe failure and metadata repair ok');

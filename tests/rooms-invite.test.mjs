@@ -12,6 +12,7 @@ const dir=mkdtempSync(join(tmpdir(),'nexus-inv-')),file=join(dir,'lab.sqlite');
 const db=openStore(file);
 assert.throws(()=>createInvite(db,'A B'),/apelido/);
 const ana=createInvite(db,'ana'),beto=createInvite(db,'beto');assert.match(ana,/^[A-HJ-NP-Z2-9]{10}$/);assert.notEqual(ana,beto);
+assert.throws(()=>createServer({db,E,K,invites:true,testAuth:true}),/mutuamente exclusivos/);
 const srv=createServer({db,E,K,invites:true});await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+srv.address().port;
 const call=(m,p,body,token)=>fetch(base+p,{method:m,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)}).then(async r=>({status:r.status,body:await r.json().catch(()=>({}))}));
 try{
@@ -34,6 +35,22 @@ try{
  assert.equal(fb[0].account,'beto');assert.equal(fb[0].text,'draft travou no ban 3','control characters stripped, trimmed');
  for(let i=0;i<19;i++)await call('POST','/api/feedback',{cat:'outro',text:'nota '+i},b.body.token);
  assert.equal((await call('POST','/api/feedback',{cat:'outro',text:'nota 20'},b.body.token)).status,429,'20 per day');
+ // Mode isolation survives a server restart/configuration change: a pilot account cannot be claimed by test PIN.
+ {const lab=createServer({db,E,K,testAuth:true});await new Promise(r=>lab.listen(0,'127.0.0.1',r));
+  const url='http://127.0.0.1:'+lab.address().port;
+  const testCall=(p,body,token)=>fetch(url+p,{method:body===undefined?'GET':'POST',headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)});
+  try{assert.equal((await testCall('/api/test/login',{user:'ana',pin:'1234'})).status,401);
+   assert.equal((await testCall('/api/me/cards',undefined,a.body.token)).status,401);
+   const rr=await testCall('/api/test/login',{user:'lab-only',pin:'1234'});assert.equal(rr.status,200);const labToken=(await rr.json()).token;
+   assert.equal((await call('GET','/api/me/cards',undefined,labToken)).status,401);
+   assert.equal((await call('POST','/api/invite/login',{code:createInvite(db,'lab-only')})).status,401);
+  }finally{await new Promise(r=>lab.close(r))}}
+ // Failure injection: revocation and session deletion roll back together.
+ db.exec("CREATE TRIGGER fail_revoke BEFORE DELETE ON sessions WHEN OLD.account='ana' BEGIN SELECT RAISE(ABORT,'failure injection'); END");
+ assert.throws(()=>revokeInvites(db,'ana'),/failure injection/);
+ assert.equal(db.prepare("SELECT revoked FROM invites WHERE account='ana'").get().revoked,null);
+ assert.equal((await call('GET','/api/me/cards',undefined,a.body.token)).status,200);
+ db.exec('DROP TRIGGER fail_revoke');
  // revoke: code refused, existing sessions end
  assert.equal(revokeInvites(db,'ana'),1);
  assert.equal((await call('POST','/api/invite/login',{code:ana})).status,401,'revoked');

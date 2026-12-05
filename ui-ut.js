@@ -145,3 +145,17 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(a==='dcupreveal'){reveal();return}
  const r=DomUtCup.next(s);if(r.error)toast(r.error);
  if(typeof save==='function')save();if(typeof render==='function')render()},true);
+
+// ut-live-battle: "Batalha contra IA" plays the real engine report in the DOM Arena (it used to show only a toast).
+// The match is simulated once by the engine, exactly as before; the Arena only shows it, and the result is announced
+// when the replay ends or is skipped. Without the Arena, the previous toast stays.
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="cardplay"]');if(!b||!window.NexusArena?.openExternal||typeof E==='undefined')return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const r=E.simulate(s,true);if(r.error){toast(r.error);return}
+ const say=()=>toast((r.win?'Vitória':'Derrota')+' · '+r.kills+' : '+r.enemy);
+ const ok=window.NexusArena.openExternal({day:'ut',opponent:'IA',label:'ULTIMATE TEAM · batalha contra IA (amistoso offline)',backLabel:'Voltar ao Ultimate Team',backPage:'cards',
+  win:r.win,kills:r.kills,enemy:r.enemy,minutes:r.minutes,report:r.report,draft:r.draft||null,onEnd:say});
+ if(typeof save==='function')save();
+ if(!ok){say();if(typeof render==='function')render();return}
+ page='arena';if(typeof render==='function')render();
+},true);

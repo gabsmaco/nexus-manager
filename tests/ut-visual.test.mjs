@@ -20,3 +20,9 @@ console.log('ut-visual ok: 5 raridades com recorte, borda e textura próprios (n
  assert.equal(by('CS/min').b,'—');assert.equal(by('CS/min').best,null,'missing data never wins');
  assert.match(js,/a==='utcmp'/);assert.match(js,/a==='utcmpgo'\)\{compare\(cmp,id\)/);
  console.log('ut-visual ok: comparação de cartas (melhor lado marcado, dado ausente fica —)')}
+// ut-live-battle: "Batalha contra IA" is caught in the capture phase, simulated ONCE by the engine and handed to the
+// DOM Arena with the real report; the result is announced at the end; without the Arena the old toast stays
+{const h=js.slice(js.indexOf("closest('[data-a=\"cardplay\"]')"));assert.ok(h.length<js.length,'cardplay handler present');
+ assert.equal((h.match(/E\.simulate\(/g)||[]).length,1,'one engine simulation per battle');assert.match(h,/stopImmediatePropagation\(\)/);assert.match(h,/\},true\);/,'capture phase');
+ assert.match(h,/openExternal\(\{[^}]*report:r\.report/);assert.match(h,/onEnd:say/);assert.match(h,/if\(!ok\)\{say\(\)/);
+ console.log('ut-visual ok: batalha contra IA abre na DOM Arena com o relatório real (uma simulação)')}

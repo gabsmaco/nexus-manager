@@ -568,6 +568,19 @@ async function ultimateTeam(){
  // in-process server on 127.0.0.1 serving dist/ with an in-memory database; test login with PIN; server-chosen lab pack;
  // invite seen by polling; cards picked by hand; one match on the server; the same result on both screens.
  // (local rooms step above also covers: Ver replay na DOM Arena)
+ await feature('UT: batalha contra IA animada na DOM Arena (um único resultado do motor)',async()=>{
+  // ut-live-battle: the engine simulates once; the Arena plays that report; the result is announced at the end
+  await nav('cards');if(await page.locator('[data-a="utab"][data-id="lobby"]').count())await click('[data-a="utab"][data-id="lobby"]');
+  if(!await page.locator('[data-a="cardplay"]').count()){console.log('  batalha UT: botão ausente (squad sem cartas)');return true}
+  const before=await page.evaluate(()=>({n:(s.cardWins||0)+(s.cardLosses||0),hist:s.history.length}));
+  await click('[data-a="cardplay"]');await page.waitForSelector('.da-shell .da-mode.ext',{timeout:8000}).catch(()=>{});
+  const inArena=await page.evaluate(()=>({label:document.querySelector('.da-mode.ext')?.textContent||'',canvas:!!document.querySelector('.da-shell canvas')}));
+  await pace(1500);await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});await pace(600);
+  const after=await page.evaluate(()=>({n:(s.cardWins||0)+(s.cardLosses||0)}));
+  console.log('  batalha UT: '+JSON.stringify({label:inArena.label.slice(0,60),canvas:inArena.canvas,antes:before.n,depois:after.n}));
+  await nav('cards');
+  return /ULTIMATE TEAM/.test(inArena.label)&&inArena.canvas&&after.n===before.n+1;
+ });
  await feature('Salas: janela de escolha de tática no relógio do servidor (teste local)',async()=>{
   // ut-online-sync step 3: after both Prontos, one deadline for both; no start while open; one final answer
   await page.evaluate(()=>{window.NEXUS_SALAS_LOCAL=true});await nav('rooms');

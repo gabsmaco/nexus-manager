@@ -1064,6 +1064,17 @@ async function playMatch(){
   const tag=await page.textContent('.da-mode').catch(()=>'');
   return /REPLAY/.test(tag||'')&&await game(()=>window.__domArena&&!window.__domArena.playing);
  });
+ // desafios-semanais: play the week's challenge, reproduce it by its code (identical result), watch it in the Arena;
+ // the career save is never touched (separate save)
+ await feature('Desafio semanal: jogar, reproduzir pelo código e assistir na DOM Arena',async()=>{
+  const h0=await game(()=>s.history.length);await nav('challenges');await page.waitForSelector('.ch-board');
+  await page.selectOption('#chTactic','aggressive');await click('[data-a="chplay"]');await page.waitForSelector('.ch-result h3');
+  const r1=await page.textContent('.ch-result h3'),code=(await page.textContent('#chCode')||'').trim();
+  await page.fill('#chInput',code);await click('[data-a="chparse"]');await click('[data-a="chplay"]');await page.waitForSelector('.ch-result h3');
+  const r2=await page.textContent('.ch-result h3');
+  await click('[data-a="chwatch"]');await page.waitForSelector('.da-mode.ext',{timeout:6000});await pace(600);await click('[data-a="daextclose"]');await page.waitForSelector('.ch-board');
+  const ok=/^\d+\.\d{4}-W\d{2}\.aggressive$/.test(code)&&r1===r2&&await game(()=>s.history.length)===h0;if(!ok)console.log('  desafio: '+JSON.stringify({code,r1,r2}));return ok;
+ });
  if(played)await feature('Temporada: tabela e calendário',async()=>{
   await nav('league');await pace(900);
   // P1 integrity: a Tier 1 season lists only documented participants and labels its basis.

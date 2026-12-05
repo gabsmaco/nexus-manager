@@ -37,3 +37,6 @@
 
 /* clube-ficha: club names open the read-only club sheet */
 .club-link{all:unset;cursor:pointer;color:inherit}.club-link:hover,.club-link:focus-visible{text-decoration:underline;outline:none}
+
+/* desafio semanal */
+.ch-teams{display:flex;gap:16px;align-items:stretch;margin-bottom:12px}.ch-team{flex:1;padding:12px;border-radius:10px;background:rgba(255,255,255,.04)}.ch-team ul{list-style:none;margin:8px 0 0;padding:0}.ch-team li{display:flex;gap:8px}.ch-team li span{min-width:72px;opacity:.7}.ch-vs{align-self:center;font-weight:700;opacity:.7}.ch-result code{font-size:1.05em}

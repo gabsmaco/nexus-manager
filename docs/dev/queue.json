@@ -538,9 +538,10 @@
    "id": "desafios-semanais",
    "title": "Desafios semanais offline: cenário versionado determinístico, compartilha seed/versão/decisões, save separado",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "accept": "reprodução local idêntica; sem dados pessoais, servidor, ranking oficial, prêmio ou alegação de anti-cheat",
-   "note": "7387754304"
+   "note": "7387754304 | 2026-12-05: challenges.js (cenário por semana ISO, versão 1, só ligas Tier 1, azarão contra time mais forte; rng por hash de versão+semana+tática) e ui-challenges.js (menu \"Desafio semanal\", código v.semana.tática, reprodução idêntica, replay na DOM Arena, save separado nexus-desafios-v1). Sem servidor, ranking, prêmio ou alegação de anti-cheat. tests/challenges.test.mjs e passo na Live Demo.",
+   "changedAt": "2026-12-05T19:11:47.256Z"
   },
   {
    "deps": [],

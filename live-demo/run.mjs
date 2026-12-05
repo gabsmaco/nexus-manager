@@ -653,6 +653,21 @@ async function ultimateTeam(){
    console.log('  salas online: '+ta+' × '+tb+' · '+ra.kills.join('×')+' · '+ra.minutes+' min');return ok;
   }finally{if(c1)await c1.close();if(c2)await c2.close();if(lab)await new Promise(ok=>lab.close(ok));if(db)db.close()}
  });
+ // closed pilot: invitation-code sign-in (replaces the removed Tailscale sign-in, 7440028996) and the one-time starter pack
+ await feature('Salas do piloto: entrar com código de convite e receber o pacote inicial',async()=>{
+  let lab,db,c;
+  try{
+   const S=await import('../server/rooms-server.mjs');const {E:SE,K:SK}=S.loadEngine();db=S.openStore(':memory:');const code=S.createInvite(db,'convidado1');
+   lab=S.createServer({db,E:SE,K:SK,invites:true,staticDir:dist});await new Promise(ok=>lab.listen(0,'127.0.0.1',ok));
+   c=await browser.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();await p.goto(`http://127.0.0.1:${lab.address().port}/?start=paiN%20Gaming`);
+   await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&window.DomRooms,null,{timeout:30000});
+   await p.click('#nav button[data-id="rooms"]');await p.waitForSelector('.rm-hero');
+   if(await p.locator('#rmUser').count())return false;// invitation mode asks for the code only
+   await p.fill('#rmPin',code.toLowerCase());await p.click('[data-a="rmlogin"]');await p.waitForSelector('.rm-banner >> text=conectado como');
+   await p.click('[data-a="rmstarter"]');await p.waitForFunction(()=>document.querySelectorAll('[data-rmpick] option[value]:not([value=""])').length>=5,null,{timeout:15000});
+   return true;
+  }finally{if(c)await c.close();if(lab)await new Promise(ok=>lab.close(ok));if(db)db.close()}
+ });
 }
 async function careerHome(){
  await feature('Central: próxima partida, titulares, agenda, classificação e perfil',async()=>{

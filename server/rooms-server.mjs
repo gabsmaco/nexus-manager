@@ -19,7 +19,7 @@
 import http from 'node:http';
 import {isMainThread} from 'node:worker_threads';
 import vm from 'node:vm';
-import {readFileSync,mkdirSync,existsSync,statSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,existsSync,statSync} from 'node:fs';
 import {randomBytes,createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {fileURLToPath} from 'node:url';
@@ -84,6 +84,19 @@ function initStore(db){
 export function backup(db,file){
  if(existsSync(file))throw new Error('backup recusado: arquivo já existe ('+file+')');
  mkdirSync(dirname(file),{recursive:true});db.prepare('VACUUM INTO ?').run(file);return file;
+}
+// verified backup (DBA audit 7444065409 P1.3): VACUUM INTO, then open the COPY in isolation (never the live database),
+// integrity_check + foreign_key_check, row counts, and a manifest with SHA-256 and size written next to it.
+// A copy that fails any check is reported as such (ok:false) and never presented as a good backup.
+export function verifiedBackup(db,file){
+ backup(db,file);const copy=new DatabaseSync(file,{readOnly:true});
+ try{const integrity=copy.prepare('PRAGMA integrity_check').all().map(r=>Object.values(r)[0]).join(';');
+  const fk=copy.prepare('PRAGMA foreign_key_check').all().length;
+  const rows=Object.fromEntries(['accounts','sessions','cards','rooms','invites','feedback'].map(t=>[t,copy.prepare('SELECT COUNT(*) n FROM '+t).get().n]));
+  const schema=Number(copy.prepare("SELECT v FROM meta WHERE k='schema'").get()?.v);
+  const buf=readFileSync(file),m={file:file.split(/[\\/]/).pop(),at:new Date().toISOString(),schema,sha256:createHash('sha256').update(buf).digest('hex'),size:buf.length,integrity,foreignKeyErrors:fk,rows,ok:integrity==='ok'&&fk===0&&schema===SCHEMA};
+  writeFileSync(file+'.manifest.json',JSON.stringify(m,null,1));return m}
+ finally{copy.close()}
 }
 // isolated test/lab fixture: grants explicit cards to an account (validated against the catalogue); never called by the API
 export function grantCards(db,K,account,cards,E=null){

@@ -40,6 +40,11 @@ try{
  assert.equal((await call('GET','/api/me/cards',undefined,a.body.token)).status,401,'session ended on revoke');
  assert.equal((await call('GET','/api/me/cards',undefined,b.body.token)).status,200,'other guest unaffected');
  db.exec('PRAGMA wal_checkpoint(FULL)');const raw=readFileSync(file).toString('latin1');assert.ok(!raw.includes(ana)&&!raw.includes(beto),'codes never stored');
+ // verified backup (DBA 7444065409 P1.3): isolated copy checked, manifest with hash; restore opens the copy as-is
+ {const {verifiedBackup}=await import('../server/rooms-server.mjs');const bf=join(dir,'bk','salas.sqlite'),m=verifiedBackup(db,bf);
+  assert.equal(m.ok,true,JSON.stringify(m));assert.equal(m.integrity,'ok');assert.equal(m.foreignKeyErrors,0);assert.match(m.sha256,/^[0-9a-f]{64}$/);
+  assert.equal(m.rows.invites,2);assert.ok(m.rows.feedback>=20);assert.equal(JSON.parse(readFileSync(bf+'.manifest.json','utf8')).sha256,m.sha256);
+  const rdb=openStore(bf);assert.equal(listFeedback(rdb).length,listFeedback(db).length,'restored copy has the same suggestions');rdb.close()}
  console.log('rooms-invite ok: convite por código (só o hash é guardado), revogação encerra sessões, login de teste desligado, pacote inicial único');
 }finally{srv.close();db.close();rmSync(dir,{recursive:true,force:true})}
 // off by default

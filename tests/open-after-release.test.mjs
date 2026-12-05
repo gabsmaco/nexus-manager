@@ -20,3 +20,14 @@ assert.match(decide({...base,panelUp:false}).monitor,/guardião/);
  assert.match(src,/notmatch 'keeper'/,'the keeper is never stopped');assert.match(src,/--app=http:\/\/127\.0\.0\.1:47620' -and \$_\.CommandLine -notmatch '--type='/,'only the monitor app window');
  assert.doesNotMatch(src,/launcher[^\n]*Stop-Process|Stop-Process[^\n]*launcher/,'the demo is never stopped')}
 console.log('open-after-release ok: sem janelas duplicadas, demo em uso preservada, nada abaixo do piso de memória');
+// retention of the monitor's own profile: only rebuildable caches are removed, only inside a dom-panel-edge folder
+{const {pruneProfile,PRUNE}=await import('../tools/open-after-release.mjs');const fs=await import('node:fs'),os=await import('node:os'),path=await import('node:path');
+ const base=fs.mkdtempSync(path.join(os.tmpdir(),'nx-prune-')),prof=path.join(base,'dom-panel-edge');
+ for(const d of ['component_crx_cache','Default/Cache','Default/Local Storage'])fs.mkdirSync(path.join(prof,d),{recursive:true});
+ fs.writeFileSync(path.join(prof,'component_crx_cache','a.bin'),Buffer.alloc(2048));fs.writeFileSync(path.join(prof,'Default','Local Storage','keep.db'),'x');fs.writeFileSync(path.join(prof,'Default','Preferences'),'{}');
+ const r=pruneProfile(prof);if(r.freed<2048)throw new Error('freed '+r.freed);
+ if(fs.existsSync(path.join(prof,'component_crx_cache'))||fs.existsSync(path.join(prof,'Default','Cache')))throw new Error('cache kept');
+ if(!fs.existsSync(path.join(prof,'Default','Local Storage','keep.db'))||!fs.existsSync(path.join(prof,'Default','Preferences')))throw new Error('user state removed');
+ const other=path.join(base,'Documents');fs.mkdirSync(path.join(other,'component_crx_cache'),{recursive:true});if(pruneProfile(other).skipped!=='perfil inesperado'||!fs.existsSync(path.join(other,'component_crx_cache')))throw new Error('other folder touched');
+ if(PRUNE.some(p=>/Local Storage|Cookies|Preferences|IndexedDB/.test(p)))throw new Error('state in prune list');
+ fs.rmSync(base,{recursive:true,force:true});console.log('open-after-release ok: retenção do perfil do monitor só remove cache recriável, nunca estado nem outra pasta')}

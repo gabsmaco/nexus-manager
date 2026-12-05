@@ -236,7 +236,7 @@ function serve(){
   res.writeHead(404);res.end()});
 }
 function openWindow(){const prof=join(C,'dom-panel-edge');mkdirSync(prof,{recursive:true});
- spawn(EDGE,[`--app=http://127.0.0.1:${PORT}/`,`--user-data-dir=${prof}`,'--start-maximized','--no-first-run','--disable-features=Translate'],{detached:true,stdio:'ignore',windowsHide:false}).unref()}
+ spawn(EDGE,[`--app=http://127.0.0.1:${PORT}/`,`--user-data-dir=${prof}`,'--start-maximized','--no-first-run','--disable-features=Translate','--disable-component-update','--disk-cache-size=33554432'],{detached:true,stdio:'ignore',windowsHide:false}).unref()}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  if(process.argv.includes('--state')){scanProcs();scanGit();scanEdits();scanVm();await new Promise(r=>setTimeout(r,2500));console.log(JSON.stringify(state(),null,1));process.exit(0)}
  const alive=await fetch(`http://127.0.0.1:${PORT}/api/state`).then(r=>r.ok,()=>false);

@@ -8,7 +8,7 @@
 //   node tools/open-after-release.mjs            (open what is missing)
 //   node tools/open-after-release.mjs --dry-run  (only say what it would do)
 import {execFileSync,spawn} from 'node:child_process';
-import {existsSync} from 'node:fs';
+import {existsSync,statSync,readdirSync,rmSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {home,readCurrent,runningSha} from './private-demo.mjs';
@@ -40,12 +40,21 @@ async function facts(){
  const h=home(),cur=readCurrent(h);
  return {memOk,panelUp,panelWindow,panelStale,demoCurrent:cur?.sha||null,demoRunning:runningSha(h),launcher:existsSync(join(h,'launcher.mjs'))?join(h,'launcher.mjs'):null};
 }
+// retention of the monitor's OWN Edge profile (.cache/dom-panel-edge): only folders the browser rebuilds by itself
+// (component downloads, provenance data, shader and HTTP caches); run while the monitor window is closed. Cookies,
+// local storage (the panel's 'seen' marks) and preferences stay. Never touches any other profile or folder.
+export const PRUNE=['component_crx_cache','ProvenanceData','GrShaderCache','ShaderCache','Edge Entity Extraction','Edge Shopping','Default/Cache','Default/Code Cache','Default/GPUCache'];
+export function pruneProfile(prof){let freed=0;if(!/dom-panel-edge$/.test(prof.replace(/[\\/]+$/,'')))return {freed:0,skipped:'perfil inesperado'};
+ const size=p=>{try{const st=statSync(p);if(!st.isDirectory())return st.size;return readdirSync(p).reduce((a,n)=>a+size(join(p,n)),0)}catch{return 0}};
+ for(const d of PRUNE){const p=join(prof,d);if(!existsSync(p))continue;const n=size(p);try{rmSync(p,{recursive:true,force:true});freed+=n}catch{}}
+ return {freed}}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const f=await facts(),d=decide(f),dry=process.argv.includes('--dry-run');
  if(!dry&&/^versão nova/.test(d.monitor||'')){
   // only the panel server and only the monitor's own app windows (its --app URL); nothing else is touched
   ps("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'dom-panel\\.mjs' -and $_.CommandLine -notmatch 'keeper' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }");
   ps("Get-CimInstance Win32_Process -Filter \"Name='msedge.exe'\" | Where-Object { $_.CommandLine -match '--app=http://127.0.0.1:47620' -and $_.CommandLine -notmatch '--type=' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }");
+  await wait(1500);const pr=pruneProfile(join(ROOT,'.cache','dom-panel-edge'));if(pr.freed)console.log('perfil do monitor: '+Math.round(pr.freed/1048576)+' MB de cache recriável liberados');
   let up=false;for(let i=0;i<30&&!up;i++){await wait(2000);up=await fetch(PANEL+'api/state',{signal:AbortSignal.timeout(3000)}).then(r=>r.ok,()=>false)}
   d.monitor=up?'versão nova: monitor atual fechado e atualizado aberto':'versão nova: servidor ainda voltando (o guardião religa); janela não aberta';
   if(up)spawn(process.execPath,[join(ROOT,'tools','dom-panel.mjs')],{cwd:ROOT,detached:true,stdio:'ignore',windowsHide:true}).unref()}

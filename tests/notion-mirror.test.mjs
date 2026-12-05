@@ -21,5 +21,6 @@ assert.match(render({...st,owner:[]},now),/Você não precisa fazer nada agora/)
 assert.match(render(st,now+10*60e3),/Estado desatualizado/,'a read older than 5 min is flagged');
 assert.equal(bodyHash(render(st,now)),bodyHash(render(st,now+30e3)),'the read time alone does not count as a change');
 assert.notEqual(bodyHash(b),bodyHash(render({...st,progress:{done:39,total:64}},now)));
+assert.match(render({...st,progress:{done:38,total:64,superseded:2}},now),/2 substituída\(s\) por decisão do titular ficam fora da conta/,'the count says what it leaves out (Muse 7441116017)');
 assert.match(render({},now),/Estado: \*\*N\/D\*\*/,'empty state does not crash');
 console.log('notion-mirror ok: página sem endereço privado, e-mail, segredo ou caminho; decisões abertas e respondidas; leitura velha sinalizada');

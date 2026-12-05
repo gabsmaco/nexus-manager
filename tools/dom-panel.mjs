@@ -169,7 +169,7 @@ export function state(now=Date.now()){
  return {now,status,proven:pu.level==='run'||pu.level==='live',pulse:{level:pu.level,line:pu.line,ago:pu.ago},
   task:cs?.title||d.hb?.task||null,taskState:d.hb?.state||null,next:(d.hb?.next||[])[0]||null,
   delivery:d.git?.hash?{hash:d.git.hash,subject:d.git.subject,at:d.git.at,pushed:d.git.pushed}:null,
-  progress:{done,total:beta.length,basis:'tarefas prioridade 1–2 da fila concluídas (contagem, não esforço)',change:betaHistory({done,total:beta.length})},
+  progress:{done,total:beta.length,superseded:d.q.filter(t=>t.prio<=2&&t.state==='substituido').length,basis:'tarefas prioridade 1–2 da fila concluídas (contagem, não esforço)',change:betaHistory({done,total:beta.length})},
   intel:intel(d,{status,cs,now,owner,RM}),
   remote:RM,incidents:readIncidents(),// the compact card of the live tab: UT and LIVE BATTLE only (all projects are in the summary tab), states from the queue
   explain:(()=>{try{const ex=JSON.parse(readFileSync(join(ROOT,'docs','dev','explain.json'),'utf8'));return {building:building(d.q,ex),events:Array.isArray(ex.events)?ex.events.slice(0,30):[]}}catch{return {building:building(d.q,null),events:[]}}})(),

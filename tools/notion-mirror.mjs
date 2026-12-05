@@ -40,7 +40,7 @@ export function render(state,now=Date.now()){
  L.push('## Acontecendo agora','',`- Estado: **${esc(x.status?.label||'N/D')}**${x.status?.why?' — '+esc(x.status.why):''}`);
  if(x.task)L.push(`- Tarefa: ${esc(x.task)}`);if(x.next)L.push(`- Próximo passo: ${esc(x.next)}`);L.push('');
  L.push('## Rumo ao BETA','');
- if(x.progress)L.push(`- **${x.progress.done} de ${x.progress.total}** tarefas de prioridade 1–2 concluídas (${Math.round(100*x.progress.done/Math.max(1,x.progress.total))}%; contagem de tarefas, não de esforço).`);
+ if(x.progress)L.push(`- **${x.progress.done} de ${x.progress.total}** tarefas de prioridade 1–2 concluídas (${Math.round(100*x.progress.done/Math.max(1,x.progress.total))}%; contagem de tarefas, não de esforço${x.progress.superseded?`; ${x.progress.superseded} substituída(s) por decisão do titular ficam fora da conta`:''}).`);
  for(const b of building.slice(0,8))L.push(`- ${esc(b.faz)}${b.melhora?' Melhora: '+esc(b.melhora):''}`);
  L.push('');
  L.push('## Agentes','');

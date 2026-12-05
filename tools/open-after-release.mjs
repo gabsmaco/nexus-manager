@@ -1,7 +1,10 @@
 // After a homologated update (regression, CI and Live Demo green, private demo promoted), leave the two apps ready
 // for the owner (owner request 2026-12-05): the DOM Monitor window and the updated private demo.
-// Rules: never a duplicate window, never close or restart anything (a match in progress is kept, saves untouched),
-// never below the memory floor. Run it only after a successful promote:
+// Rules: never a duplicate window; the game demo is never closed (a match in progress is kept, saves untouched); never
+// below the memory floor. The MONITOR is the exception the owner asked for (2026-12-05: "sempre que o monitor ficar
+// pronto, fecha o atual e abre atualizado"): it is read-only, so when its code is newer than the running panel server,
+// only that server (the keeper brings it back with the new code) and only the monitor's own Edge app window are closed,
+// and one updated window is opened. Run it only after a successful promote:
 //   node tools/open-after-release.mjs            (open what is missing)
 //   node tools/open-after-release.mjs --dry-run  (only say what it would do)
 import {execFileSync,spawn} from 'node:child_process';
@@ -10,12 +13,14 @@ import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {home,readCurrent,runningSha} from './private-demo.mjs';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),PANEL='http://127.0.0.1:47620/';
+const MONITOR_FILES=['tools/dom-panel.mjs','tools/dom-panel.html','tools/dom-intel.mjs','tools/dom-remote.mjs','tools/dom-monitor.mjs','tools/dom-panel-keeper.mjs'];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 // pure decision, tested: what to open given what is already there
-export function decide({memOk,panelUp,panelWindow,demoCurrent,demoRunning,launcher}){
+export function decide({memOk,panelUp,panelWindow,panelStale=false,demoCurrent,demoRunning,launcher}){
  const out={monitor:null,demo:null,notes:[]};
  if(!memOk){out.notes.push('memória abaixo do piso: nada aberto agora (o mem-guard adia a etapa)');return out}
- out.monitor=panelWindow?'já aberto (nenhuma janela nova)':panelUp?'abrir janela':'servidor do painel fora do ar: o guardião religa; abrir janela depois';
+ out.monitor=!panelUp?'servidor do painel fora do ar: o guardião religa; abrir janela depois':panelStale?'versão nova: fechar o monitor atual e abrir o atualizado':panelWindow?'já aberto (nenhuma janela nova)':'abrir janela';
  if(!demoCurrent||!launcher)out.demo='nenhuma versão promovida da demo: nada aberto';
  else if(!demoRunning)out.demo='abrir versão '+demoCurrent;
  else if(demoRunning===demoCurrent)out.demo='já aberta na versão '+demoCurrent+' (nenhuma janela nova)';
@@ -28,11 +33,22 @@ async function facts(){
  const panelUp=await fetch(PANEL+'api/state',{signal:AbortSignal.timeout(4000)}).then(r=>r.ok,()=>false);
  // the monitor window is an Edge app window with its own profile: detectable by its command line
  const panelWindow=/\d/.test(ps("(Get-CimInstance Win32_Process -Filter \"Name='msedge.exe'\" | Where-Object { $_.CommandLine -match '--app=http://127.0.0.1:47620' } | Measure-Object).Count").replace(/^0$/,''));
+ // stale = the monitor's code changed (last commit) after the running panel server started
+ const started=Date.parse(ps("$p=Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'dom-panel\\.mjs' -and $_.CommandLine -notmatch 'keeper' } | Select-Object -First 1; if($p){$p.CreationDate.ToUniversalTime().ToString('o')}"));
+ let changed=NaN;try{changed=Date.parse(execFileSync('git',['log','-1','--format=%cI','--',...MONITOR_FILES],{cwd:ROOT,encoding:'utf8',windowsHide:true,timeout:10000}).trim())}catch{}
+ const panelStale=panelUp&&Number.isFinite(started)&&Number.isFinite(changed)&&changed>started;
  const h=home(),cur=readCurrent(h);
- return {memOk,panelUp,panelWindow,demoCurrent:cur?.sha||null,demoRunning:runningSha(h),launcher:existsSync(join(h,'launcher.mjs'))?join(h,'launcher.mjs'):null};
+ return {memOk,panelUp,panelWindow,panelStale,demoCurrent:cur?.sha||null,demoRunning:runningSha(h),launcher:existsSync(join(h,'launcher.mjs'))?join(h,'launcher.mjs'):null};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const f=await facts(),d=decide(f),dry=process.argv.includes('--dry-run');
+ if(!dry&&/^versão nova/.test(d.monitor||'')){
+  // only the panel server and only the monitor's own app windows (its --app URL); nothing else is touched
+  ps("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'dom-panel\\.mjs' -and $_.CommandLine -notmatch 'keeper' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }");
+  ps("Get-CimInstance Win32_Process -Filter \"Name='msedge.exe'\" | Where-Object { $_.CommandLine -match '--app=http://127.0.0.1:47620' -and $_.CommandLine -notmatch '--type=' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }");
+  let up=false;for(let i=0;i<30&&!up;i++){await wait(2000);up=await fetch(PANEL+'api/state',{signal:AbortSignal.timeout(3000)}).then(r=>r.ok,()=>false)}
+  d.monitor=up?'versão nova: monitor atual fechado e atualizado aberto':'versão nova: servidor ainda voltando (o guardião religa); janela não aberta';
+  if(up)spawn(process.execPath,[join(ROOT,'tools','dom-panel.mjs')],{cwd:ROOT,detached:true,stdio:'ignore',windowsHide:true}).unref()}
  if(!dry&&d.monitor==='abrir janela')spawn(process.execPath,[join(ROOT,'tools','dom-panel.mjs')],{cwd:ROOT,detached:true,stdio:'ignore',windowsHide:true}).unref();// alive server -> opens one window and exits
  if(!dry&&/^abrir versão/.test(d.demo||''))spawn(process.execPath,[f.launcher],{cwd:dirname(f.launcher),detached:true,stdio:'ignore',windowsHide:true}).unref();
  console.log(`DOM Monitor: ${d.monitor??'—'} · demo privada: ${d.demo??'—'}${d.notes.length?' · '+d.notes.join(' · '):''}${dry?' (simulação)':''}`);

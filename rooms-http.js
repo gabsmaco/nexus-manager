@@ -8,7 +8,8 @@
  'use strict';
  const API=window.NEXUS_ROOMS_API,K=window.NexusCards;
  if(typeof API!=='string'||!/^\/[a-z]+$/.test(API)||!K)return;
- if(!/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return;
+ // lab: loopback only; pilot: also the owner's private Tailscale name (*.ts.net), served by Tailscale Serve
+ if(!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!(window.NEXUS_ROOMS_AUTH==='tailnet'&&/\.ts\.net$/.test(location.hostname)))return;
  const SS=window.sessionStorage,TK='nexus.rooms.token',UK='nexus.rooms.user';
  let token=SS.getItem(TK),user=SS.getItem(UK),pub=[],mine=[],invites=[],cards=[];
  const cache=new Map();
@@ -17,14 +18,14 @@
   let r;try{r=await fetch(API+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)})}
   catch{return {error:'servidor de salas inacessível'}}
   let j={};try{j=await r.json()}catch{}
-  if(r.status===401&&token&&!/\/test\/login$/.test(path))forget();
+  if(r.status===401&&token&&!/\/(test|tailnet)\/login$/.test(path))forget();
   return r.ok?j:{error:j.error||'HTTP '+r.status};
  }
  const keep=x=>{if(x&&x.room&&x.room.id)cache.set(x.room.id,x.room);return x};
  const T={
-  kind:'http',lab:window.NEXUS_ROOMS_LAB===true,
+  kind:'http',lab:window.NEXUS_ROOMS_LAB===true,auth:window.NEXUS_ROOMS_AUTH==='tailnet'?'tailnet':'teste',
   get user(){return user},get cards(){return cards},
-  async login(u,pin){const j=await call('POST','/test/login',{user:u,pin});if(j.error)return j;token=j.token;user=j.user;SS.setItem(TK,token);SS.setItem(UK,user);await T.refresh();return j},
+  async login(u,pin){const j=T.auth==='tailnet'?await call('POST','/tailnet/login',{}):await call('POST','/test/login',{user:u,pin});if(j.error)return j;token=j.token;user=j.user;SS.setItem(TK,token);SS.setItem(UK,user);await T.refresh();return j},
   async logout(){if(token)await call('POST','/logout',{});forget();return {}},
   async starter(){const j=await call('POST','/test/starter',{});if(!j.error)cards=j.cards;return j},
   // one refresh = public list + my rooms/invites + my cards, then the open room by revision (cheap when unchanged)

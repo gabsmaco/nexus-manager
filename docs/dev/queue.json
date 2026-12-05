@@ -621,11 +621,10 @@
    "id": "clube-ficha",
    "title": "Ficha de clube reutilizável (visão geral, diretoria real×simulada, elenco/staff, história/museu, notícias) e auditoria do menu por jornadas",
    "prio": 2,
-   "state": "em-andamento",
+   "state": "feito",
    "accept": "acessível pelo header, classificação e mercado sem assumir o clube; fatos reais com fonte, ausentes em branco; diagnóstico do menu no PR antes de mudar",
-   "note": "7389625476; seletor de nova carreira (ed532e0) é o primeiro uso | 2026-12-05: ficha reutilizável, só leitura, aberta pelo nome do clube na classificação e no mercado (tests/club-sheet, passo na Live Demo); menu não alterado (diagnóstico em docs/dev/UX-NAV-INVENTORY.md). Falta: acesso pelo header.",
-   "aiWorking": "claude",
-   "changedAt": "2026-12-05T18:01:46.933Z"
+   "note": "7389625476; seletor de nova carreira (ed532e0) é o primeiro uso | 2026-12-05: ficha reutilizável, só leitura, aberta pelo nome do clube na classificação e no mercado (tests/club-sheet, passo na Live Demo); menu não alterado (diagnóstico em docs/dev/UX-NAV-INVENTORY.md). Falta: acesso pelo header. | 2026-12-05: acesso pelo header (nome do clube no topo). Concluída.",
+   "changedAt": "2026-12-05T18:38:28.125Z"
   },
   {
    "deps": [],

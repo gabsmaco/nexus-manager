@@ -170,6 +170,7 @@ export function state(now=Date.now()){
   progress:{done,total:beta.length,basis:'tarefas prioridade 1–2 da fila concluídas (contagem, não esforço)',change:betaHistory({done,total:beta.length})},
   intel:intel(d,{status,cs,now,owner,RM}),
   remote:RM,incidents:readIncidents(),// the compact card of the live tab: UT and LIVE BATTLE only (all projects are in the summary tab), states from the queue
+  explain:(()=>{try{const ex=JSON.parse(readFileSync(join(ROOT,'docs','dev','explain.json'),'utf8'));return {building:building(d.q,ex),events:Array.isArray(ex.events)?ex.events.slice(0,30):[]}}catch{return {building:building(d.q,null),events:[]}}})(),
   projects:(()=>{try{return INT.projectsIntel(JSON.parse(readFileSync(join(ROOT,'docs','dev','agent-missions.json'),'utf8')),d.q).slice(0,2).map(p=>({nome:p.nome,porque:p.porque,etapas:p.etapas,feitas:p.n.feito,total:p.total,pct:p.pct}))}catch{return []}})(),
   goal:d.goal?{state:d.goal.state,since:d.goal.at}:null,
   machine:{cpu:d.cpu,freeGB,totalGB,floorGB:Number(process.env.NEXUS_MIN_FREE_GB)||1,marginGB:2,vm:{state:vm.state,memGB:vm.memMB?vm.memMB/1024:null},
@@ -197,6 +198,12 @@ export function readAnswers(){try{const j=JSON.parse(readFileSync(ANSWERS,'utf8'
 export function ownerItem(t,answer){const n=t.needsOwner&&typeof t.needsOwner==='object'?t.needsOwner:{decidir:String(t.needsOwner)};const s=v=>typeof v==='string'&&v.trim()?clean(v,400):null;
  return {id:t.id,ask:s(n.decidir)||t.title||t.id,porque:s(n.porque),recomendacao:s(n.recomendacao),opcoes:Array.isArray(n.opcoes)?n.opcoes.map(o=>s(o)).filter(Boolean).slice(0,6):[],
   impacto:s(n.impacto),prazo:s(n.prazo),answer:answer&&typeof answer.option==='string'?{option:clean(answer.option,200),at:answer.at||null}:null}}
+// plain-language layer (owner is not a programmer): explanations live in docs/dev/explain.json; state, owner of the
+// work and evidence always come from the queue, never from that file. A task without an explanation shows its title.
+export function building(q,ex){const T=ex&&ex.tasks||{};const ord={'em-andamento':0,bloqueado:1,pendente:2};
+ return (q||[]).filter(t=>t.prio<=2&&['em-andamento','bloqueado'].includes(t.state)).sort((a,b)=>ord[a.state]-ord[b.state]||a.prio-b.prio).slice(0,8).map(t=>{const e=T[t.id]||{};
+  return {id:t.id,faz:e.faz||t.title,porque:e.porque||null,melhora:e.melhora||null,quem:t.aiWorking?clean(t.aiWorking,160):'Claude',estado:t.state,
+   bloqueio:t.state==='bloqueado'?clean(t.blockedBy||'não informado',160):null,precisaDeVoce:!!t.needsOwner,explicado:!!T[t.id]}})}
 function intel(d,{status,cs,now,owner,RM}){
  const raw=readJson(join(ROOT,'docs','dev','agent-missions.json'))||{},projects=[INT.betaIntel(d.q),...INT.projectsIntel(raw,d.q)];
  const incidents=readIncidents(),models=readJson(join(ROOT,'.cache','models','manifest.json')),bench=readJson(join(ROOT,'docs','dev','anim3d-bench.json'));

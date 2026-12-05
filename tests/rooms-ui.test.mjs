@@ -91,3 +91,7 @@ console.log('rooms-ui ok: sem servidor, squads inválidos (0-4, duplicada, não 
  v=p.view();assert.match(v,/Sua tática final/);assert.doesNotMatch(v,/data-a="rmchoose"/,'one answer only');
  const q=page({flag:true,s:valid()});await q.click('rmcreate');assert.equal(q.room().choiceMs,undefined,'no window unless asked');
  console.log('rooms-ui ok: janela de escolha com contagem, sem início com a janela aberta, uma resposta final')}
+// the countdown never redraws the screen while the window is open (it used to reset the tactic being picked)
+{const src=readFileSync(new URL('../ui-rooms.js',import.meta.url),'utf8');const tick=src.match(/setInterval\(\(\)=>\{if\(typeof document==='undefined'\)return;[\s\S]*?\},1000\);/);
+ assert.ok(tick,'countdown ticker present');assert.match(tick[0],/if\(left>0\)el\.textContent=/,'only the seconds change while open');assert.match(tick[0],/else if\(typeof render==='function'\)render\(\)/,'redraw only when it closes');
+ assert.match(src,/class="rm-left" data-end="\$\{Date\.now\(\)\+win\.left\}"/);console.log('rooms-ui ok: contagem não apaga a tática escolhida')}

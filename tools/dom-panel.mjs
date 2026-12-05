@@ -16,6 +16,7 @@ import * as AUD from './audit-status.mjs';
 import {clean,readJobs} from './dev-status.mjs';
 import * as FO from './ai-failover.mjs';
 import {startRemote,remote} from './dom-remote.mjs';
+import * as INT from './dom-intel.mjs';
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),C=join(ROOT,'.cache'),PORT=Number(process.env.DOM_PANEL_PORT)||47620;
 const VBOX=process.env.VBOXMANAGE||'C:\\Program Files\\Oracle\\VirtualBox\\VBoxManage.exe';
@@ -95,7 +96,7 @@ const readMissions=()=>{try{return missionsView(JSON.parse(readFileSync(join(ROO
 function agents(d,now,fo,cs=null){
  const MS=readMissions();
 const R0=remote().agents||{},newer=(a,b)=>!a?b:!b?a:Date.parse(b.at)>Date.parse(a.at)?b:a;
- const by=Object.fromEntries(['CHATGPT','GEMINI','MUSE'].map(k=>[k,newer(d.reviews?.byAgent?.[k],R0[k]&&{at:R0[k].at,title:R0[k].title,id:R0[k].id})])),card=(name,role,src,sig,extra={})=>({name,role,src,at:sig?.at||null,title:sig?.title?clean(sig.title,140):null,...extra});
+ const by=Object.fromEntries(['CHATGPT','GEMINI','MUSE'].map(k=>[k,newer(d.reviews?.byAgent?.[k],R0[k]&&{at:R0[k].at,title:R0[k].title,id:R0[k].id,url:R0[k].url})])),card=(name,role,src,sig,extra={})=>({name,role,src,at:sig?.at||null,title:sig?.title?clean(sig.title,140):null,...extra});
  const claudeAt=Math.max(d.session||0,...(d.edits||[]).map(e=>e.t),ts(d.hb?.at)||0)||null;
  const gemSig=[by.GEMINI&&{at:by.GEMINI.at,title:by.GEMINI.title},fo?.lastSuccess&&{at:fo.lastSuccess.at,title:'resposta real da API ('+(fo.lastSuccess.model||'modelo ?')+')'}].filter(Boolean).sort((a,b)=>ts(b.at)-ts(a.at))[0];
  const gemState=!fo?null:fo.owner==='claude'?'contingência: o Claude assumiu '+(fo.task?.id||''):fo.state==='operacional'||fo.state==='recuperado'?(fo.lastSuccess?'API ativa (geração comprovada)':'API autenticada, sem geração registrada'):fo.state==='degradado'?`instável: ${fo.attempts}/${fo.max} tentativas na rodada`:fo.state==='pausado'?(fo.reason==='quota'?'pausado por cota (429) até '+hm2(fo.pausedUntil):fo.reason==='permanent'?'parado: erro permanente (chave/permissão)':'pausado: teto de '+fo.max+' tentativas'):fo.state==='sondagem'?'testando a volta (sondagem única)':fo.state;
@@ -119,7 +120,8 @@ export function projectsView(raw){return (Array.isArray(raw?.projetos)?raw.proje
 // the BETA percentage can drop when tasks are added: remember the last count and explain the change
 export function betaNote(prev,cur){if(!prev||!Number.isFinite(prev.total)||!prev.total||(prev.done===cur.done&&prev.total===cur.total))return prev?.note?prev:null;
  const p0=Math.round(100*prev.done/prev.total),p1=cur.total?Math.round(100*cur.done/cur.total):0,added=cur.total-prev.total,doneNew=cur.done-prev.done;
- const why=added>0&&p1<p0?`caiu de ${p0}% para ${p1}% porque ${added} tarefa(s) nova(s) entraram no BETA (${prev.done}/${prev.total} → ${cur.done}/${cur.total}); nenhuma tarefa concluída foi perdida`
+ const why=doneNew<0?`${-doneNew} tarefa(s) deixaram de contar como concluídas (reabertas ou reclassificadas): ${prev.done}/${prev.total} → ${cur.done}/${cur.total}, ${p0}% → ${p1}%`
+  :added>0&&p1<p0?`caiu de ${p0}% para ${p1}% porque ${added} tarefa(s) nova(s) entraram no BETA (${prev.done}/${prev.total} → ${cur.done}/${cur.total}); nenhuma tarefa concluída foi perdida`
   :doneNew>0?`subiu de ${p0}% para ${p1}%: ${doneNew} tarefa(s) concluída(s)`+(added>0?` e ${added} nova(s) incluída(s)`:'')
   :added<0?`${-added} tarefa(s) saíram do BETA (substituídas ou reclassificadas): ${p0}% → ${p1}%`:`${p0}% → ${p1}%`;
  return {done:cur.done,total:cur.total,note:why,at:new Date().toISOString()}}
@@ -163,6 +165,7 @@ export function state(now=Date.now()){
   task:cs?.title||d.hb?.task||null,taskState:d.hb?.state||null,next:(d.hb?.next||[])[0]||null,
   delivery:d.git?.hash?{hash:d.git.hash,subject:d.git.subject,at:d.git.at,pushed:d.git.pushed}:null,
   progress:{done,total:beta.length,basis:'tarefas prioridade 1–2 da fila concluídas (contagem, não esforço)',change:betaHistory({done,total:beta.length})},
+  intel:intel(d,{status,cs,now,owner,RM}),
   remote:RM,incidents:readIncidents(),projects:(()=>{try{return projectsView(JSON.parse(readFileSync(join(ROOT,'docs','dev','agent-missions.json'),'utf8')))}catch{return []}})(),
   goal:d.goal?{state:d.goal.state,since:d.goal.at}:null,
   machine:{cpu:d.cpu,freeGB,totalGB,floorGB:Number(process.env.NEXUS_MIN_FREE_GB)||1,marginGB:2,vm:{state:vm.state,memGB:vm.memMB?vm.memMB/1024:null},
@@ -180,6 +183,20 @@ export function state(now=Date.now()){
   hub:{...scanHub(),notion:'sem conector do Notion neste ambiente; organização a cargo do Muse',sync:'cópia local do app Google Drive; o envio à nuvem é feito pelo app e não é verificável daqui'},
   git:d.git?.hash?{hash:d.git.hash,branch:d.git.branch||null,dirty:d.git.dirty??null,ahead:d.git.ahead??null,pushed:d.git.pushed}:null,
   log:d.events.slice(-12).reverse().map(e=>({at:e.at,level:e.level,msg:clean(e.msg,200)})),edits:(d.edits||[]).map(e=>({f:e.f,at:new Date(e.t).toISOString()}))};
+}
+// DOM MONITOR 3.6 INTELLIGENCE VIEW: summary, what changed, projects and agent cards from existing sources only
+const readJson=p=>{try{return JSON.parse(readFileSync(p,'utf8'))}catch{return null}};
+function intel(d,{status,cs,now,owner,RM}){
+ const raw=readJson(join(ROOT,'docs','dev','agent-missions.json'))||{},projects=[INT.betaIntel(d.q),...INT.projectsIntel(raw,d.q)];
+ const incidents=readIncidents(),models=readJson(join(ROOT,'.cache','models','manifest.json')),bench=readJson(join(ROOT,'docs','dev','anim3d-bench.json'));
+ const reg=d.reg?{ok:!!d.reg.ok,passed:d.reg.passed??d.reg.tests,total:d.reg.tests,at:d.reg.at}:null;
+ const changes=INT.changesIntel({queue:d.q,projects,remote:RM,commits:d.git?.recent||[],models,bench,reg,incidents,now});
+ const MS=readMissions(),names={Claude:'CLAUDE',ChatGPT:'CHATGPT',Gemini:'GEMINI',Muse:'MUSE'};
+ const agentsI=Object.entries(names).map(([n,k])=>{const r=RM.agents?.[k];const ev=n==='Claude'?(d.git?.hash?{title:'commit '+d.git.hash+': '+d.git.subject,at:d.git.at,fonte:'git'}:null):r?{title:r.title,at:r.at,url:r.url,fonte:'PR #1 · comentário '+r.id}:null;
+  return INT.agentIntel({name:n,mission:MS.agents[n]||null,missionsAt:MS.updatedAt,evidence:ev,live:n==='Claude'&&['produzindo','testando','github'].includes(status.key),now})});
+ return {summary:INT.summaryIntel({status,task:cs?.title||d.hb?.task||null,next:(d.hb?.next||[])[0]||null,delivery:d.git?.hash?{hash:d.git.hash,subject:d.git.subject}:null,projects,owner,changes,ci:RM.ci}),
+  changes,projects,agents:agentsI,bench:bench?{at:bench.at,results:bench.results,nota:bench.nota||null}:null,
+  fontes:{github:RM.agentsAt?new Date(RM.agentsAt).toISOString():null,ci:RM.ciAt?new Date(RM.ciAt).toISOString():null,missoes:MS.updatedAt,erroGithub:RM.agentsError||null,erroCi:RM.ciError||null}};
 }
 function serve(){
  const html=()=>readFileSync(join(ROOT,'tools','dom-panel.html'));
@@ -202,7 +219,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  if(process.argv.includes('--state')){scanProcs();scanGit();scanEdits();scanVm();await new Promise(r=>setTimeout(r,2500));console.log(JSON.stringify(state(),null,1));process.exit(0)}
  const alive=await fetch(`http://127.0.0.1:${PORT}/api/state`).then(r=>r.ok,()=>false);
  if(alive){console.log('DOM MONITOR já está rodando; abrindo a janela.');if(!process.argv.includes('--no-open'))openWindow();process.exit(0)}
- startRemote();
+ startRemote(()=>gather(Date.now()).git?.hash||null);
  let n=0;const tick=()=>{if(n%3===0)scanProcs();if(n%5===0){scanGit();scanVm()}scanEdits();n++};tick();setInterval(tick,3000);
- serve().listen(PORT,'127.0.0.1',()=>{console.log(`DOM MONITOR 3.5 em http://127.0.0.1:${PORT}/ (somente leitura; fechar esta janela encerra o painel, não o trabalho)`);if(!process.argv.includes('--no-open'))setTimeout(openWindow,600)});
+ serve().listen(PORT,'127.0.0.1',()=>{console.log(`DOM MONITOR 3.6 em http://127.0.0.1:${PORT}/ (somente leitura; fechar esta janela encerra o painel, não o trabalho)`);if(!process.argv.includes('--no-open'))setTimeout(openWindow,600)});
 }

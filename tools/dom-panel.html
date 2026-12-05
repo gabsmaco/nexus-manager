@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DOM MONITOR 3.5</title>
+<title>DOM MONITOR 3.6</title>
 <style>
 :root{--bg:#060d0b;--panel:#0d1a16;--panel2:#112620;--line:#1f3d33;--ink:#eef6f1;--mute:#93ada3;--gold:#e8b54a;--teal:#4ee6d0;
  --green:#3ddc84;--yellow:#ffc845;--red:#ff5d5d;--blue:#6aa8ff;--r:14px;--gap:clamp(8px,1.1vh,14px)}
@@ -106,6 +106,27 @@ details{margin-top:2px}details summary{cursor:pointer;color:var(--mute);font-siz
 #conn .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #conn.bad{color:var(--yellow);border-color:var(--yellow)}#conn.paused{color:var(--teal);border-color:var(--teal)}#conn .btn{padding:1px 10px;font-size:.95em}
 .lv-ok{color:var(--green)}.lv-warn{color:var(--yellow)}.lv-erro{color:var(--red)}
+/* 3.6 INTELLIGENCE VIEW: one scrolling column ordered by importance; reading position kept across refreshes */
+.tabs{display:flex;gap:6px;align-items:center}.tab{background:#0b1d17;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 14px;font:600 .9em "Segoe UI";cursor:pointer}
+.tab[aria-selected="true"]{background:#14382b;color:var(--ink);border-color:var(--green)}.tab:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.intel{overflow:auto;min-height:0;display:grid;gap:var(--gap);align-content:start;padding-right:6px}
+.irow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--gap);align-items:start}
+.sum dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:6px 0 0}.sum dt{color:var(--mute);font-weight:700}.sum dd{margin:0;overflow-wrap:anywhere}
+.sum dd small,.chg small,.pj small,.ai small{color:var(--mute)}.sum .al dd,.sum .al dt{color:var(--yellow)}
+.chg ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.chg li{border-left:3px solid var(--line);padding:2px 0 2px 9px;overflow-wrap:anywhere}
+.chg li.new{border-color:var(--green)}.chg li.prob{border-color:var(--red)}.badge{display:inline-block;font:800 .7em "Segoe UI";letter-spacing:.05em;padding:1px 6px;border-radius:6px;background:var(--green);color:#03140d;margin-right:6px}
+.badge.r{background:var(--red);color:#fff}.badge.y{background:var(--yellow);color:#1b1400}.badge.g{background:#2a3f37;color:var(--ink)}
+.away{border:2px solid var(--green)}.pjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.pj{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#08150f}.pj summary{cursor:pointer;list-style:none}.pj summary::-webkit-details-marker{display:none}
+.pj .l1{display:flex;justify-content:space-between;gap:8px;font-weight:700}.seg{display:flex;height:9px;border-radius:5px;overflow:hidden;background:#14271f;margin:6px 0 4px}
+.seg i{display:block}.seg .f{background:var(--green)}.seg .a{background:var(--teal)}.seg .p{background:#2a3f37}.seg .b{background:var(--red)}
+.pj ul{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:3px;font-size:.9em}.pj li{overflow-wrap:anywhere}
+.ais{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}.ai{border:1px solid var(--line);border-radius:10px;padding:10px;background:#08150f}
+.ai.work{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}.ai h4{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ai dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;margin:6px 0 0;font-size:.92em}.ai dt{color:var(--mute)}.ai dd{margin:0;overflow-wrap:anywhere}
+.ai a,.chg a{color:var(--teal)}.warnbox{color:var(--yellow);font-size:.9em;margin-top:4px}
+.intel .incs{max-height:none}.btab{border-collapse:collapse;font-size:.9em;margin-top:6px}.btab td,.btab th{border-bottom:1px solid var(--line);padding:3px 10px;text-align:left}
+@media (max-width:1400px){.irow{grid-template-columns:1fr}}
 </style></head>
 <body>
 <main id="app"><div class="card">Carregando dados locais…</div></main>
@@ -170,9 +191,57 @@ function incidentsHtml(x){const I=x.incidents||{atuais:[],anteriores:[]};
   ${I.anteriores.length?`<details data-k="incprev"><summary>Falhas anteriores, já resolvidas (${I.anteriores.length})</summary>${I.anteriores.map(incRow).join('')}</details>`:''}</section>`}
 function projectsHtml(x){const P=x.projects||[];if(!P.length)return '';
  return `<div class="projs" data-k="projects">${P.map(p=>`<details class="proj" data-k="proj:${esc(p.nome)}" title="${esc(p.porque)} · clique para ver as etapas"><summary><div class="l1"><span>${esc(p.nome)}</span><span>${p.pct==null?'sem etapas':p.feitas+'/'+p.total+' · '+p.pct+'%'}</span></div><div class="mini"><i style="width:${p.pct||0}%"></i></div></summary><ul class="steps2">${p.etapas.map(e=>`<li class="e-${e.estado}">${{feito:'✓',atual:'▶',pendente:'○',bloqueado:'⛔'}[e.estado]} ${esc(e.nome)}${e.estado==='bloqueado'?' (bloqueado)':''}</li>`).join('')}</ul></details>`).join('')}</div>`}
+// ---- 3.6 INTELLIGENCE VIEW ----
+let view=localStorage.getItem('dom.view')||'intel';
+// "since your last visit": the time the owner last marked as seen; returning after 10+ min away keeps the markers
+let seenAt=Number(localStorage.getItem('dom.seenAt'))||0,awaySince=0,awayBanner=null;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)awaySince=Date.now();else if(awaySince&&Date.now()-awaySince>10*60e3){awayBanner=awaySince;awaySince=0;if(last)render(last)}else awaySince=0});
+const tabsHtml=()=>`<div class="tabs" role="tablist" data-k="tabs"><button class="tab" role="tab" data-view="intel" aria-selected="${view==='intel'}">Entender (resumo)</button><button class="tab" role="tab" data-view="ops" aria-selected="${view==='ops'}">Operação ao vivo</button></div>`;
+const ESTN={feito:'concluída',atual:'em andamento',pendente:'pendente',bloqueado:'bloqueada'},ICO={feito:'✓',atual:'▶',pendente:'○',bloqueado:'⛔'};
+const isNew=t=>seenAt&&Date.parse(t)>seenAt;
+function seg(n,total){if(!total)return '<div class="seg"></div>';const w=k=>(100*n[k]/total).toFixed(2);return `<div class="seg" role="img" aria-label="${n.feito} concluídas, ${n.atual} em andamento, ${n.pendente} pendentes, ${n.bloqueado} bloqueadas"><i class="f" style="width:${w('feito')}%"></i><i class="a" style="width:${w('atual')}%"></i><i class="p" style="width:${w('pendente')}%"></i><i class="b" style="width:${w('bloqueado')}%"></i></div>`}
+function renderIntel(x){if(vidSrc){vidSrc='';vid.removeAttribute('src')}// no stream while the summary tab is shown
+ const I=x.intel||{},C=I.changes||{itens:[],inventario:[]},st=x.status;
+ const human=C.itens.filter(i=>!i.tecnico),tech=C.itens.filter(i=>i.tecnico),nNew=human.filter(i=>isNew(i.at)).length;
+ const li=i=>`<li class="${isNew(i.at)?'new':''} ${i.problema?'prob':''}">${isNew(i.at)?'<span class="badge">NOVO</span>':''}${i.problema?'<span class="badge r">PROBLEMA</span>':''}${esc(i.texto)}<br><small>${hm(i.at)} (${ago(i.at)}) · fonte: ${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.fonte)}</a>`:esc(i.fonte)}</small></li>`;
+ const byName=Object.fromEntries((x.agents||[]).map(a=>[a.name,a]));
+ const aiCard=a=>{const M=byName[a.name]?.mission,mi=a.missao,e=a.entrega;const chip=a.trabalhando?'<span class="badge">TRABALHANDO AGORA</span>':a.situacao==='bloqueado'?'<span class="badge r">BLOQUEADO</span>':a.situacao==='entregou recentemente'?'<span class="badge y">ENTREGOU</span>':'<span class="badge g">'+esc(a.situacao.toUpperCase())+'</span>';
+  return `<details class="ai ${a.trabalhando?'work':''}" data-k="ai:${esc(a.name)}"><summary><h4><span>${esc(a.name)} <small>${esc(byName[a.name]?.role||'')}</small></span>${chip}</h4>
+   <div>${esc(mi?.agora||mi?.texto||'nenhuma missão registrada')}</div>${a.missaoDesatualizada?'<div class="warnbox">⚠ missão aguardando atualização: há entrega mais recente no GitHub (abaixo)</div>':''}
+   <div><small>Última entrega comprovada: ${e?esc(e.texto.slice(0,140))+' · '+ago(e.at):'nenhuma registrada'}</small></div></summary>
+   <dl><dt>Missão</dt><dd>${esc(M?.missao||'—')}${mi?.at?` <small>(registro de ${hm(mi.at)})</small>`:''}</dd><dt>Objetivo</dt><dd>${esc(mi?.objetivo||'—')}</dd><dt>Por que importa</dt><dd>${esc(mi?.porque||'—')}</dd>
+   <dt>Última entrega</dt><dd>${e?`${esc(e.texto)} <small>· ${hm(e.at)} · ${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.fonte)}</a>`:esc(e.fonte)}</small>`:'nenhuma registrada'}</dd>
+   <dt>Próxima tarefa</dt><dd>${esc(mi?.proximo||'—')}</dd><dt>Depende de</dt><dd>${esc(mi?.dependencias||'nada registrado')}</dd><dt>Precisa de você?</dt><dd>${mi?.dependeDoTitular?'<b class="warnc">sim</b>':'não'}</dd>
+   ${M?.etapas?.length?`<dt>Etapas</dt><dd><ul style="margin:0;padding-left:0;list-style:none">${M.etapas.map(s=>`<li>${ICO[s.estado]||'○'} ${esc(s.nome)}</li>`).join('')}</ul></dd>`:''}
+   ${byName[a.name]?.error?`<dt>Último erro</dt><dd>${esc(byName[a.name].error)}</dd>`:''}</dl></details>`};
+ const pj=p=>`<details class="pj" data-k="pj:${esc(p.id)}"><summary><div class="l1"><span>${esc(p.nome)}</span><span>${p.total?p.n.feito+' de '+p.total:'—'}</span></div>${seg(p.n,p.total)}
+  <small>${p.n.feito} concluída(s) · ${p.n.atual} em andamento · ${p.n.pendente} pendente(s)${p.n.bloqueado?` · <b style="color:var(--red)">${p.n.bloqueado} bloqueada(s)</b>`:''}</small></summary>
+  <div style="margin-top:6px"><small>${esc(p.porque)} · base: ${esc(p.base)}</small></div><ul>${p.etapas.map(e=>`<li>${ICO[e.estado]} ${esc(e.nome)} <small>· ${ESTN[e.estado]} · ${esc(e.fonte)}${e.evidencia?' · '+esc(e.evidencia):''}</small></li>`).join('')||'<li><small>sem etapas abertas</small></li>'}</ul></details>`;
+ const B=I.bench;
+ paint($('#app'),`
+ <div class="top"><div class="brand">DOM MONITOR 3.6<small>somente leitura · dados reais · nenhuma IA consultada para montar esta tela</small></div>${tabsHtml()}<div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
+ <div class="intel" data-k="intel">
+  ${awayBanner?`<section class="card away" data-k="away"><b>Enquanto você esteve fora (desde ${hm(awayBanner)}):</b> ${C.itens.filter(i=>Date.parse(i.at)>awayBanner).length} novidade(s) marcadas com NOVO abaixo. <button class="btn" data-a="seen">Marquei como visto</button></section>`:''}
+  <section class="card hero s-${st.key}" data-k="ihero"><div class="dot ${x.proven?'live':''}"></div><div><div class="state">${esc(st.label)}</div><div class="why">${esc(st.why)}</div></div></section>
+  <div class="irow" data-k="row1">
+   <section class="card sum you ${x.you.need?'need':''}" data-k="sum"><h3>RESUMO EM 10 SEGUNDOS</h3><dl>${(I.summary||[]).map(l=>`<div class="${l.alerta?'al':''}" style="display:contents"><dt>${esc(l.k)}</dt><dd>${esc(l.v)}${l.fonte?` <small>· ${esc(l.fonte)}</small>`:''}</dd></div>`).join('')}</dl></section>
+   <section class="card chg" data-k="chg"><h3>O QUE MUDOU · últimas ${C.janelaHoras} h ${nNew?`<span class="badge">${nNew} NOVO(S)</span>`:''} <button class="btn" data-a="seen" title="as novidades a partir de agora ficam marcadas com NOVO">Marquei como visto</button></h3>
+    <ul>${human.slice(0,14).map(li).join('')||'<li><small>nada registrado nas últimas horas</small></li>'}</ul>
+    ${C.inventario.length?`<h3 style="margin-top:10px">INVENTÁRIO (contagem dos arquivos)</h3><ul>${C.inventario.map(i=>`<li>${esc(i.texto)}<br><small>fonte: ${esc(i.fonte)}</small></li>`).join('')}</ul>`:''}
+    ${tech.length?`<details data-k="tech"><summary>Detalhes técnicos: ${tech.length} commit(s) recentes</summary><ul>${tech.map(li).join('')}</ul></details>`:''}</section>
+  </div>
+  <section class="card" data-k="pjs"><h3>PROJETOS · etapas concluídas, em andamento, pendentes e bloqueadas <small>(contagem de etapas registradas, não estimativa de esforço)</small></h3><div class="pjs">${(I.projects||[]).map(pj).join('')}</div></section>
+  <section class="card" data-k="ais"><h3>AS QUATRO IAs · <small>"trabalhando agora" só com execução comprovada; as demais estão disponíveis ou aguardando</small></h3><div class="ais">${(I.agents||[]).map(aiCard).join('')}</div></section>
+  ${incidentsHtml(x)}
+  ${B?`<section class="card" data-k="bench"><details data-k="benchd"><summary><b>Medição real 2D × 3D</b> <small>· ${hm(B.at)} · ${esc(B.nota||'')}</small></summary><table class="btab"><tr><th>cenário</th><th>FPS</th><th>carga</th><th>memória JS</th><th>navegador</th></tr>${B.results.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.fps}</td><td>${r.loadMs==null?'—':r.loadMs+' ms'}</td><td>${r.heapMB} MB</td><td>${r.browserMB??'?'} MB</td></tr>`).join('')}</table></details></section>`:''}
+  <section class="card" data-k="fontes"><small>Fontes: GitHub lido ${I.fontes?.github?ago(I.fontes.github):'ainda não'}${I.fontes?.erroGithub?' (⚠ '+esc(I.fontes.erroGithub)+')':''} · CI lido ${I.fontes?.ci?ago(I.fontes.ci):'ainda não'}${I.fontes?.erroCi?' (⚠ '+esc(I.fontes.erroCi)+')':''} · missões registradas ${I.fontes?.missoes?ago(I.fontes.missoes):'—'} · fila, incidentes e git locais a cada 3 s</small></section>
+ </div>
+ <div class="foot"><span class="gitline">Atualiza a cada 3 s sem mudar sua posição de leitura · nada aqui é simulado</span><button class="btn" id="dopen">Detalhes técnicos</button></div>`);
+}
 function render(x){
  if(x.error){if(!last)paint($('#app'),`<div class="card err">Erro ao ler os dados locais: ${esc(x.error)}. Nova tentativa em 3 s.</div>`);return}
- last=x;const st=x.status,pct=x.progress.total?Math.round(100*x.progress.done/x.progress.total):0,m=x.machine,l=x.live;
+ last=x;if(view==='intel'){renderIntel(x);renderDrawer(x);if(full)renderFull();return}
+ const st=x.status,pct=x.progress.total?Math.round(100*x.progress.done/x.progress.total):0,m=x.machine,l=x.live;
  const used=100*(1-m.freeGB/m.totalGB),ramC=m.freeGB<m.floorGB?'var(--red)':m.freeGB<m.floorGB+m.marginGB?'var(--yellow)':'var(--green)',cpuC=m.cpu>85?'var(--red)':m.cpu>60?'var(--yellow)':'var(--teal)';
  const vmRun=m.vm.state==='running',vmLabel={running:'ligada',saved:'salva (pausada)',poweroff:'desligada',aborted:'interrompida'}[m.vm.state]||m.vm.state;
  const stChip=k=>({produzindo:'s-produzindo',testando:'s-testando',aguardando:'s-aguardando',github:'s-github'}[k]||'s-ocioso');
@@ -192,7 +261,7 @@ function render(x){
   ${j.pct!=null?`<div class="mini"><i style="width:${j.pct}%"></i></div><div class="l2">${j.pct}% · ${esc(j.progressText)}</div>`:j.progressText?`<div class="l2">${esc(j.progressText)}</div>`:''}</div>`;
  const g=x.git;
  paint($('#app'),`
- <div class="top"><div class="brand">DOM MONITOR 3.5<small>somente leitura · dados reais desta máquina</small></div><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
+ <div class="top"><div class="brand">DOM MONITOR 3.6<small>somente leitura · dados reais desta máquina</small></div>${tabsHtml()}<div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
  <div class="cols">
   <div class="col left">
    <section class="card hero s-${st.key}"><div class="dot ${x.proven?'live':''}"></div><div><div class="state">${st.label}</div><div class="why">${esc(st.why)}</div>
@@ -244,7 +313,9 @@ async function tick(){if(inflight)return;inflight=true;const my=++seq,ctl=new Ab
   if(!last)paint($('#app'),'<div class="card err">Painel sem conexão com o servidor local (node tools/dom-panel.mjs). Nova tentativa em 3 s.</div>')}
  finally{clearTimeout(to);inflight=false;connLine()}}
 // one delegated listener for everything inside the repainted areas (nodes are kept, so per-render listeners would pile up)
-document.addEventListener('click',e=>{if(e.target.closest('.agent .more'))return;const t=e.target.closest('#expand,#screen,#dopen,#dclose,#pause,.agent[data-k]');if(!t)return;
+document.addEventListener('click',e=>{const tb=e.target.closest('[data-view]');if(tb){view=tb.dataset.view;localStorage.setItem('dom.view',view);if(last){render(last);if(view==='ops')placeVid(last.live)}return}
+ if(e.target.closest('[data-a="seen"]')){seenAt=Date.now();localStorage.setItem('dom.seenAt',String(seenAt));awayBanner=null;if(last)render(last);return}
+ if(e.target.closest('.agent .more'))return;const t=e.target.closest('#expand,#screen,#dopen,#dclose,#pause,.agent[data-k]');if(!t)return;
  if(t.id==='expand'||t.id==='screen')openFull();
  else if(t.id==='dopen'){drawer=true;$('#drawer').classList.add('open')}
  else if(t.id==='dclose'){drawer=false;$('#drawer').classList.remove('open')}

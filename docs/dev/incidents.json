@@ -46,6 +46,15 @@
    "correcao": "só é escolhido o marcador que é o primeiro com o seu id",
    "evidencia": "log do CI com dup:2; commit c2fb192; verde em todas as execuções desde então",
    "estado": "resolvido"
+  },
+  {
+   "id": "ci-e4a5d8b-salas",
+   "at": "2026-12-05T01:38:42Z",
+   "estado": "em-validacao",
+   "erro": "CI de e4a5d8b falhou: Live Demo no passo Salas online (47/48), \"Cannot read properties of null (reading kills)\"",
+   "causa": "o UT online etapa 1 (0b87f18) passou a esconder o resultado até o fim da transmissão sincronizada; o passo da Live Demo lia o resultado logo após o Jogar (a regressão local não roda esse passo)",
+   "correcao": "b5e7219: o passo usa um relógio real e rápido (120x), confere que os dois navegadores primeiro mostram a transmissão sem resultado e depois o mesmo resultado final",
+   "evidencia": "job 145490748275 do GitHub Actions; validação de b5e7219+d883254 em curso"
   }
  ]
 }

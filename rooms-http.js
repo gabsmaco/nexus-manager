@@ -37,7 +37,7 @@
    return before!==JSON.stringify([pub,mine,invites,cards,current&&cache.get(current)]);
   },
   get:id=>cache.get(id)||null,listPublic:()=>pub,mine:()=>mine,invites:()=>invites,
-  create:(_u,visibility)=>call('POST','/rooms',{visibility}).then(keep),
+  create:(_u,visibility,choiceMs)=>call('POST','/rooms',choiceMs?{visibility,choiceMs}:{visibility}).then(keep),
   joinCode:code=>call('POST','/rooms/join',{code}).then(keep),
   join:(id,_u,code)=>call('POST','/rooms/'+id+'/join',code?{code}:{}).then(keep),
   invite:(id,_u,who)=>call('POST','/rooms/'+id+'/invite',{user:who}).then(keep),
@@ -46,6 +46,8 @@
   // only the squad mapping and the tactic travel; the server rebuilds the snapshot from its own copy of the cards
   ready:(id,_u,snap)=>call('POST','/rooms/'+id+'/ready',{squad:Object.fromEntries(K.ROLES.map(r=>[r,snap.lineup[r].uid])),tactic:snap.tactic}).then(keep),
   play:id=>call('POST','/rooms/'+id+'/play',{}).then(keep),
+  // decision window: the deadline is checked by the server, never by this client
+  choose:(id,_u,tactic)=>call('POST','/rooms/'+id+'/choose',{tactic}).then(keep),
   replay:id=>call('GET','/rooms/'+id+'/replay'),
  };
  window.NexusRoomsTransport=T;

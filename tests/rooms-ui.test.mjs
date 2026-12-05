@@ -81,3 +81,13 @@ console.log('rooms-ui ok: sem servidor, squads inválidos (0-4, duplicada, não 
  const hc=cardsOk.map(c=>({...c}));T.ready(host.id,'anfitriao',K.snapshot(Object.fromEntries(hc.map(c=>[c.role,c.uid])),hc,'balanced'));
  const v=p.view();assert.doesNotMatch(v,/Seu elenco está travado/);assert.match(v,/data-a="rmconfirm"/);
  console.log('rooms-ui ok: convidado vê o próprio estado');}
+// decision window in the room screen (ut-online-sync): countdown shown, start refused while open, one final answer
+{const s=valid(),p=page({flag:true,s});p.fields.rmWin={checked:true};
+ await p.click('rmcreate');assert.equal(p.room().choiceMs,20e3,'window asked at creation');await p.click('rmguestjoin');
+ await p.click('rmconfirm');p.fields.rmTactic={value:'aggressive'};await p.click('rmready');await p.click('rmguestready');assert.equal(p.room().state,'ready');
+ let v=p.view();assert.match(v,/class="rm-win"/);assert.match(v,/relógio do servidor/);assert.match(v,/data-a="rmchoose"/);assert.doesNotMatch(v,/data-a="rmplay"/,'no start button while the window is open');
+ await p.click('rmplay');assert.equal(p.room().state,'ready','start refused while open');
+ p.fields.rmFinal={value:'scaling'};await p.click('rmchoose');assert.equal(p.room().choice.host.tactic,'scaling');
+ v=p.view();assert.match(v,/Sua tática final/);assert.doesNotMatch(v,/data-a="rmchoose"/,'one answer only');
+ const q=page({flag:true,s:valid()});await q.click('rmcreate');assert.equal(q.room().choiceMs,undefined,'no window unless asked');
+ console.log('rooms-ui ok: janela de escolha com contagem, sem início com a janela aberta, uma resposta final')}

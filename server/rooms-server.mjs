@@ -132,6 +132,10 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
   const snaps={};if(side)for(const k of ['host','guest'])if(room.snapshots[k])snaps[k]=(k===side||both)?room.snapshots[k]:{locked:true};
   return {id:room.id,code:side==='host'||pendingInvite(room,user)?room.code:undefined,visibility:room.visibility,host:room.host,guest:room.guest,invited:side==='host'?room.invited:undefined,
    state:room.state,expiresAt:room.expiresAt,rev:room.rev,snapshots:snaps,reward:room.reward,
+   // decision window: the deadline and the server time (clients show a countdown from it); the opponent's choice stays
+   // hidden while the window is open, only "already answered" is shown
+   choice:side&&room.choice?(()=>{const c=room.choice,o=side==='host'?'guest':'host',closed=now()>=c.until||(c.host&&c.guest);
+    return {opens:c.opens,until:c.until,serverNow:now(),mine:c[side]||null,other:c[o]?(closed?c[o]:{answered:true}):null}})():undefined,
    // ut-online-sync: winner and score only once the shared presentation clock reaches the end
    presentation:side?K.presentation(room,now()):null,result:side&&room.result&&K.presentation(room,now())?.revealed?{winner:room.result.winner,kills:room.result.kills,minutes:room.result.minutes}:null};
  };

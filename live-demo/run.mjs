@@ -560,6 +560,21 @@ async function ultimateTeam(){
  // in-process server on 127.0.0.1 serving dist/ with an in-memory database; test login with PIN; server-chosen lab pack;
  // invite seen by polling; cards picked by hand; one match on the server; the same result on both screens.
  // (local rooms step above also covers: Ver replay na DOM Arena)
+ await feature('Salas: janela de escolha de tática no relógio do servidor (teste local)',async()=>{
+  // ut-online-sync step 3: after both Prontos, one deadline for both; no start while open; one final answer
+  await page.evaluate(()=>{window.NEXUS_SALAS_LOCAL=true});await nav('rooms');
+  if(await page.locator('[data-a="rmback"]').count())await click('[data-a="rmback"]');
+  await page.check('input[name="rmvis"][value="public"]');await page.check('#rmWin');await click('[data-a="rmcreate"]');
+  if(await page.evaluate(()=>DomRooms.room()?.choiceMs)!==20000)return false;
+  await click('[data-a="rmguestjoin"]');
+  if(await page.locator('.rm-err').count()){console.log('  squad incompleto: janela coberta por tests/rooms-ui.test.mjs');await click('[data-a="rmleave"]');return true}
+  await click('[data-a="rmconfirm"]');await click('[data-a="rmready"]');await click('[data-a="rmguestready"]');
+  const open=await page.locator('.rm-win').count()&&!await page.locator('[data-a="rmplay"]').count();
+  await page.selectOption('#rmFinal','scaling');await click('[data-a="rmchoose"]');
+  const r=await page.evaluate(()=>({t:DomRooms.room()?.choice?.host?.tactic,txt:document.querySelector('.rm-room')?.textContent||''}));
+  console.log('  janela aberta: '+!!open+' · tática final: '+r.t);await click('[data-a="rmback"]');
+  return !!open&&r.t==='scaling'&&/Sua tática final/.test(r.txt);
+ });
  await feature('Salas online (laboratório): dois navegadores, convite, Pronto e partida única no servidor',async()=>{
   let lab,db,c1,c2;
   try{

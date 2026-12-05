@@ -45,7 +45,7 @@
  function lobby(){
   const pub=tp().listPublic();
   return `<section class="rm-lobby">
-   <div class="rm-box"><h3>Criar sala</h3><label><input type="radio" name="rmvis" value="public" checked> Pública</label> <label><input type="radio" name="rmvis" value="private"> Privada por código</label><div>${btn('Criar sala','rmcreate','','primary')}</div></div>
+   <div class="rm-box"><h3>Criar sala</h3><label><input type="radio" name="rmvis" value="public" checked> Pública</label> <label><input type="radio" name="rmvis" value="private"> Privada por código</label> <label title="depois dos dois Prontos, cada lado tem o mesmo prazo, no relógio do servidor, para responder com a tática final"><input type="checkbox" id="rmWin"> Janela de escolha de tática (20 s)</label><div>${btn('Criar sala','rmcreate','','primary')}</div></div>
    <div class="rm-box"><h3>Entrar por código</h3><input id="rmCode" maxlength="6" placeholder="CÓDIGO" autocomplete="off" ${tp().kind==='local'?'disabled':''}> ${btn('Entrar','rmjoin','',tp().kind==='local'?'ghosted':'')}${tp().kind==='local'?'<small>Entrar na sala de outra pessoa exige o servidor.</small>':''}</div>
    ${online()?`<div class="rm-box"><h3>Minhas salas</h3>${tp().mine().length?`<ul class="rm-list">${tp().mine().map(r=>`<li>${LABEL[r.state]} · ${r.visibility==='private'?'privada':'pública'} · ${h(r.host)} × ${h(r.guest||'vaga')} ${btn('Abrir','rmopen',r.id)}</li>`).join('')}</ul>`:'<p class="muted">Nenhuma sala sua em andamento.</p>'}
     ${tp().invites().length?`<h3>Convites</h3><ul class="rm-list">${tp().invites().map(r=>`<li>${h(r.host)} convidou você · código <b>${h(r.code)}</b> ${btn('Aceitar','rmaccept',r.id)} ${btn('Recusar','rmdecline',r.id)}</li>`).join('')}</ul>`:''}</div>`:''}
@@ -74,7 +74,15 @@
      <button class="ghosted" data-a="rmblocked" aria-disabled="true" aria-describedby="rmBlock">Travar elenco e marcar Pronto</button>`:`<label>Tática <select id="rmTactic">${Object.entries(TACT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
      ${confirm?`<p class="rm-warn">Após confirmar, o elenco não pode ser alterado sem sair da sala.</p>${btn('Confirmar e travar elenco','rmready','','primary')} ${btn('Voltar','rmnoconfirm')}`:btn('Travar elenco e marcar Pronto','rmconfirm','','primary')}`)})()}
     ${test&&!r.snapshots.guest?`<p class="rm-test">${btn('Teste local: convidado marca Pronto','rmguestready')}</p>`:''}`}
-  if(r.state==='ready')body=`<p>Elencos travados · ${online()?'a partida roda uma única vez no servidor, com semente secreta.':'seed determinística '+(r.seed>>>0).toString(16).padStart(8,'0')+'.'}</p>${btn('▶ Iniciar partida','rmplay','','primary')}`;
+  // decision window (ut-online-sync): same deadline for both on the server clock; works with the server view
+  // ({mine,other,serverNow}) and with the local test room (raw {host,guest})
+  const win=r.state==='ready'&&r.choice?(()=>{const c=r.choice,sd=mine?'host':'guest',od=mine?'guest':'host';
+   const skew=Number.isFinite(c.serverNow)?Date.now()-c.serverNow:0,left=c.until-(Date.now()-skew);
+   const my=c.mine!==undefined?c.mine:c[sd],other=c.other!==undefined?c.other:c[od];return {left,my,other,open:left>0&&!(my&&other)}})():null;
+  if(r.state==='ready'&&win&&win.open)body=`<div class="rm-win" role="timer" aria-live="polite"><b>Janela de escolha</b> · ${Math.ceil(win.left/1000)} s · o prazo vale pelo relógio do servidor, igual para os dois</div>
+   <p>${win.my?`Sua tática final: <b>${TACT[win.my.tactic]||h(win.my.tactic)}</b> (não muda mais).`:`Responda ao elenco do oponente com a tática final, ou mantenha a do Pronto. <label>Tática <select id="rmFinal">${Object.entries(TACT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label> ${btn('Confirmar tática final','rmchoose','','primary')}`}</p>
+   <p class="muted">Oponente: ${win.other?'já respondeu (a escolha aparece quando a janela fechar)':'ainda decidindo'}. A partida começa quando os dois responderem ou o prazo acabar.</p>`;
+  else if(r.state==='ready')body=`<p>Elencos travados · ${online()?'a partida roda uma única vez no servidor, com semente secreta.':'seed determinística '+(r.seed>>>0).toString(16).padStart(8,'0')+'.'}</p>${btn('▶ Iniciar partida','rmplay','','primary')}`;
   if(r.state==='done'&&!r.result){const p=r.presentation||{};const mm=t=>Math.floor((t||0)/60)+':'+String(Math.floor((t||0)%60)).padStart(2,'0');
    body=`<div class="rm-result rm-live"><b>Transmissão sincronizada</b> · ${mm(p.t)} de ${mm(p.total)}</div><p class="muted">Os dois jogadores acompanham o mesmo instante pelo relógio do servidor (${p.speed||'—'}×). Ninguém acelera nem vê o resultado antes do fim. A tela se atualiza sozinha.</p>${tp()?.replay&&window.NexusArena?.openSync?btn('▶ Assistir sincronizado na DOM Arena','rmsync','','primary'):''}`}
   else if(r.state==='done'){const x=r.result;body=`<div class="rm-result"><b>${x.winner===me()?'Vitória':'Derrota'}</b> · ${x.kills[0]} × ${x.kills[1]} · ${x.minutes} min</div><p class="muted">Amistoso · sem recompensa econômica. Resultado imutável: repetir a partida devolve o mesmo resultado.</p>${x.report?.feed&&x.report?.snapshots?.length&&window.NexusArena?btn('▶ Ver replay na DOM Arena','rmreplay','','primary'):''}`}
@@ -110,7 +118,7 @@
    if(a==='rmlogin'){await out(tp().login((document.getElementById('rmUser')?.value||'').trim().toLowerCase(),document.getElementById('rmPin')?.value||''))}
    else if(a==='rmlogout'){await tp().logout();current=null;pick={}}
    else if(a==='rmstarter'){await out(tp().starter())}
-   else if(a==='rmcreate'){const vis=document.querySelector('input[name="rmvis"]:checked')?.value||'public';const x=await out(tp().create(me(),vis));if(x.room)current=x.room.id;confirm=false;pick={}}
+   else if(a==='rmcreate'){const vis=document.querySelector('input[name="rmvis"]:checked')?.value||'public',w=document.getElementById('rmWin')?.checked?20e3:0;const x=await out(tp().create(me(),vis,w));if(x.room)current=x.room.id;confirm=false;pick={}}
    else if(a==='rmopen'){current=id;pick={};if(online())await tp().refresh(current)}
    else if(a==='rmback'){current=null;confirm=false}
    else if(a==='rmjoin'){const c=(document.getElementById('rmCode')?.value||'').trim().toUpperCase();
@@ -124,6 +132,7 @@
    else if(a==='rmnoconfirm'){confirm=false}
    else if(a==='rmblocked'){msg=online()?'Pronto bloqueado: escolha uma carta sua para cada posição.':'Pronto bloqueado: corrija a escalação em Cartas.'}
    else if(a==='rmready'){const snap=K.snapshot(mySquad(),myCards(),document.getElementById('rmTactic')?.value||'balanced');if(snap.error)msg=snap.error;else await out(tp().ready(current,me(),snap));confirm=false}
+   else if(a==='rmchoose'){await out(tp().choose(current,me(),document.getElementById('rmFinal')?.value||'balanced'))}
    else if(a==='rmplay'){await out(tp().play(current,{E,P:E.P}))}
    else if(a==='rmguestjoin'&&tp().kind==='local'){await out(tp().join(current,GUEST,room()?.code))}
    else if(a==='rmguestready'&&tp().kind==='local'){const cs=guestCards(current);await out(tp().ready(current,GUEST,K.snapshot(squadOf(cs),cs,'balanced')))}
@@ -139,3 +148,5 @@
   if(await tp().refresh(current))render()},3000);
  window.DomRooms={transport:()=>tp()?.kind||null,room:()=>room()};
 })();
+// decision window countdown: repaint once a second while the window is on screen (display only; the server decides)
+if(typeof setInterval==='function')setInterval(()=>{if(typeof document!=='undefined'&&document.querySelector('.rm-win')&&typeof render==='function')render()},1000);

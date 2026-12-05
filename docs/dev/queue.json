@@ -720,13 +720,13 @@
    ],
    "risk": "alto",
    "rollback": "reverter o commit",
-   "state": "em-andamento",
+   "state": "feito",
    "id": "beta-servidor-poc",
    "prio": 1,
    "title": "BETA: prova de conceito do servidor autoritativo no provedor escolhido pelo titular (contas, salas, partida única, replay)",
    "accept": "dois clientes independentes; terceiro sem acesso; resultado forjado rejeitado; idempotência; capacidade medida",
-   "note": "bloqueado até decisão do titular: provedor/conta/identidade | PoC localhost (node:sqlite, sem instalação) + laboratório Linux no CI (7399997911); provedor/identidade oficiais seguem com o titular | 2026-12-04: capacidade medida (docs/dev/ROOMS-CAPACITY.md: 50/50 pares simultâneos, ~170 partidas/min, partida síncrona serializa; próximo: pool de worker threads), ECONNRESET sob carga corrigido (keepAliveTimeout), logs sanitizados (sanitize); falta: provedor/identidade oficiais (titular) e laboratório Linux na VM | 2026-12-04 ciclo 112: pool de workers (server/match-pool.mjs) medido: 50 pares 173 -> 409 partidas/min, mediana 16,6 s -> 3,9 s, zero falhas; falta: provedor/identidade oficiais (titular) e laboratório Linux na VM | 2026-12-04 (7e8cb95): os 5 critérios técnicos estão provados no PoC localhost, no CI e na VM Linux — dois clientes independentes e terceiro sem acesso (rooms-server.test), resultado forjado rejeitado (anti-tamper.test), idempotência (jogadas concorrentes → um resultado; migração v1→v2 idempotente), capacidade medida (ROOMS-CAPACITY.md: 409 partidas/min com 50 pares no pool). Falta só o provedor/conta oficiais, que são decisão do titular (credencial/custo). | 2026-12-04 ~19:20 -03: o titular ADIOU a escolha do provedor oficial (\"não contrate nada; continue com a infraestrutura local\"). PoC segue local + VM DOM-HOMOLOG + CI; nada contratado. Volta à pauta só por pedido do titular. | 2026-12-05: titular, na conversa, mandou priorizar o servidor multiplayer \"que já autorizei\" (opção recomendada: este PC + Tailscale, custo zero). Feito: login do piloto pela identidade do Tailscale Serve (e61c71e, 01bcc61; tests/rooms-tailnet.test.mjs no CI), servidor ligado neste PC em 127.0.0.1 com Serve https:8443 só na tailnet; verificado de ponta a ponta no navegador real (login, pacote inicial 5 cartas, 0 erros). Convidar terceiros depende do pi-gate (qual build) e o convite é ato do titular no Tailscale. | 2026-12-05 (7440028996): login pela tailnet revertido (181ca7d) e Serve removido; próximo: piloto por navegador sem VPN com autenticação própria (7439273530/7439290852), só em laboratório até os gates.",
-   "changedAt": "2026-12-05T15:53:59.211Z"
+   "note": "bloqueado até decisão do titular: provedor/conta/identidade | PoC localhost (node:sqlite, sem instalação) + laboratório Linux no CI (7399997911); provedor/identidade oficiais seguem com o titular | 2026-12-04: capacidade medida (docs/dev/ROOMS-CAPACITY.md: 50/50 pares simultâneos, ~170 partidas/min, partida síncrona serializa; próximo: pool de worker threads), ECONNRESET sob carga corrigido (keepAliveTimeout), logs sanitizados (sanitize); falta: provedor/identidade oficiais (titular) e laboratório Linux na VM | 2026-12-04 ciclo 112: pool de workers (server/match-pool.mjs) medido: 50 pares 173 -> 409 partidas/min, mediana 16,6 s -> 3,9 s, zero falhas; falta: provedor/identidade oficiais (titular) e laboratório Linux na VM | 2026-12-04 (7e8cb95): os 5 critérios técnicos estão provados no PoC localhost, no CI e na VM Linux — dois clientes independentes e terceiro sem acesso (rooms-server.test), resultado forjado rejeitado (anti-tamper.test), idempotência (jogadas concorrentes → um resultado; migração v1→v2 idempotente), capacidade medida (ROOMS-CAPACITY.md: 409 partidas/min com 50 pares no pool). Falta só o provedor/conta oficiais, que são decisão do titular (credencial/custo). | 2026-12-04 ~19:20 -03: o titular ADIOU a escolha do provedor oficial (\"não contrate nada; continue com a infraestrutura local\"). PoC segue local + VM DOM-HOMOLOG + CI; nada contratado. Volta à pauta só por pedido do titular. | 2026-12-05: titular, na conversa, mandou priorizar o servidor multiplayer \"que já autorizei\" (opção recomendada: este PC + Tailscale, custo zero). Feito: login do piloto pela identidade do Tailscale Serve (e61c71e, 01bcc61; tests/rooms-tailnet.test.mjs no CI), servidor ligado neste PC em 127.0.0.1 com Serve https:8443 só na tailnet; verificado de ponta a ponta no navegador real (login, pacote inicial 5 cartas, 0 erros). Convidar terceiros depende do pi-gate (qual build) e o convite é ato do titular no Tailscale. | 2026-12-05 (7440028996): login pela tailnet revertido (181ca7d) e Serve removido; próximo: piloto por navegador sem VPN com autenticação própria (7439273530/7439290852), só em laboratório até os gates. | 2026-12-05: aceite comprovado no laboratório deste PC (provedor escolhido pelo titular): dois clientes independentes, terceiro sem acesso, snapshot forjado ignorado, partida única sob concorrência, migração idempotente (tests/rooms-server), capacidade (tests/rooms-capacity), login por convite e sugestões (tests/rooms-invite); homologado em c64ae10 (regressão 94/94, CI verde, Live Demo 52/52). Exposição aos convidados segue em beta-acesso-navegador.",
+   "changedAt": "2026-12-05T17:45:28.746Z"
   },
   {
    "deps": [],
@@ -1223,6 +1223,18 @@
    "title": "Notion como interface única: espelho do DOM Monitor por programa local, sem tokens de IA (7440028996)",
    "accept": "página atualizada sozinha em até ~30 s após mudança; sem endereço privado/segredo; atraso visível; Muse confirma leitura",
    "note": "2026-12-05: primeira escrita feita (2ca1446); worker tools/notion-sync.mjs (sem IA, 2-3 chamadas por troca, backoff, hash) iniciado pelo guardião; falta a credencial da integração interna do Notion com acesso só à página | 2026-12-05 12:49 -03: titular criou a integração interna (acesso só à página); primeira escrita real do worker sem IA confirmada (\"escrito\") e conferida pelo conector. Falta: Muse confirmar leitura; retirada do Tailscale."
+  },
+  {
+   "id": "beta-acesso-navegador",
+   "prio": 1,
+   "state": "pendente",
+   "title": "BETA: convidados jogam pelo navegador sem VPN (Cloudflare Quick Tunnel protegido, 7439273530/7439290852), só depois dos gates",
+   "needsOwner": "Autorizar a instalação do cloudflared neste PC (gratuito, sem conta); a exposição real ainda depende do gate PI (7440028302)",
+   "createdAt": "2026-12-05T17:45:28.746Z",
+   "changedAt": "2026-12-05T17:45:28.746Z",
+   "accept": "túnel só quando o titular liga; servidor em 127.0.0.1 com login por convite; sem porta pública; desligar encerra o acesso",
+   "risk": "médio",
+   "rollback": "parar o túnel e desinstalar o cloudflared"
   }
  ]
 }

@@ -103,7 +103,7 @@ const R0=remote().agents||{},newer=(a,b)=>!a?b:!b?a:Date.parse(b.at)>Date.parse(
  return [card('Claude','desenvolvedor e integrador','jobs declarados, commits, sessão local e heartbeat',claudeAt?{at:new Date(claudeAt).toISOString(),title:cs?.title||d.hb?.task||'atividade na sessão'}:null),
   card('Gemini','direção de arte, pesquisa e revisão','API (failover) e PR #1',gemSig,{status:gemState,attempts:fo?`${fo.attempts}/${fo.max}`:null,error:fo?.lastError?.msg||null}),
   card('ChatGPT','arquiteto e auditor','última CHATGPT-REVIEW no PR #1',by.CHATGPT),
-  card('Muse','Drive, Notion e documentação','último MUSE-REVIEW no PR #1',by.MUSE,{status:by.MUSE?null:'nenhum sinal real registrado no PR'})]
+  card('Muse','Drive, Notion e documentação','último MUSE-REVIEW no PR #1',by.MUSE,{status:by.MUSE?null:R0&&Object.keys(R0).length?'nenhum MUSE-REVIEW nas páginas lidas do PR':'GitHub ainda não lido nesta sessão'})]
   .map(a=>({...a,mission:MS.agents[a.name]||null,missionsAt:MS.updatedAt}));
 }
 // problems the owner can follow: current vs previous, each with error, fix and state (docs/dev/incidents.json, kept by
@@ -166,7 +166,8 @@ export function state(now=Date.now()){
   delivery:d.git?.hash?{hash:d.git.hash,subject:d.git.subject,at:d.git.at,pushed:d.git.pushed}:null,
   progress:{done,total:beta.length,basis:'tarefas prioridade 1–2 da fila concluídas (contagem, não esforço)',change:betaHistory({done,total:beta.length})},
   intel:intel(d,{status,cs,now,owner,RM}),
-  remote:RM,incidents:readIncidents(),projects:(()=>{try{return projectsView(JSON.parse(readFileSync(join(ROOT,'docs','dev','agent-missions.json'),'utf8')))}catch{return []}})(),
+  remote:RM,incidents:readIncidents(),// the compact card of the live tab: UT and LIVE BATTLE only (all projects are in the summary tab), states from the queue
+  projects:(()=>{try{return INT.projectsIntel(JSON.parse(readFileSync(join(ROOT,'docs','dev','agent-missions.json'),'utf8')),d.q).slice(0,2).map(p=>({nome:p.nome,porque:p.porque,etapas:p.etapas,feitas:p.n.feito,total:p.total,pct:p.pct}))}catch{return []}})(),
   goal:d.goal?{state:d.goal.state,since:d.goal.at}:null,
   machine:{cpu:d.cpu,freeGB,totalGB,floorGB:Number(process.env.NEXUS_MIN_FREE_GB)||1,marginGB:2,vm:{state:vm.state,memGB:vm.memMB?vm.memMB/1024:null},
    // headroom for new heavy work: free RAM minus the mem-guard floor and a 2 GB margin; a running VM is already in "used"

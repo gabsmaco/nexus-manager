@@ -56,7 +56,8 @@ export function agentIntel({name,mission=null,missionsAt=null,evidence=null,live
 
 // the 10-second summary, in plain Portuguese, built only from the projections above
 export function summaryIntel({status,task,next,delivery,projects=[],owner=[],changes,ci=null}){
- const cur=projects.flatMap(p=>p.etapas.filter(e=>e.estado==='atual').map(e=>({p,e})));
+ // focus: the real projects (not the BETA aggregate), the in-progress stage with the most recent activity first
+ const cur=projects.filter(p=>p.id!=='beta').flatMap(p=>p.etapas.filter(e=>e.estado==='atual').map(e=>({p,e}))).sort((x,y)=>(Date.parse(y.e.at||0)||0)-(Date.parse(x.e.at||0)||0));
  const focus=cur.find(x=>task&&T(task).toLowerCase().includes(x.p.nome.split(' ')[0].toLowerCase()))||cur[0]||null;
  const prod=(changes?.itens||[]).find(i=>i.tipo==='etapa'&&/concluída/.test(i.texto))||(changes?.itens||[]).find(i=>i.tipo==='fila'&&/^Concluído/.test(i.texto));
  const linhas=[

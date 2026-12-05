@@ -163,5 +163,5 @@
   };
  }
  g.NexusCards={V,ROLES,RARITIES,STATES,TACTICS,TTL,SHOW,presentation,reportUntil,fnv,rng,validateCard,validateSquad,snapshot,validateSnapshot,toPlayers,
-  createRoom,invite,join,decline,leave,ready,choose,play,matchResult,finish,expire,memoryRooms};
+  createRoom,invite,join,decline,leave,ready,choose,play,matchResult,finish,expire,memoryRooms,windowOpen};
 })(typeof window!=='undefined'?window:globalThis);

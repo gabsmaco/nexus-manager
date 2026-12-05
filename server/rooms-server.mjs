@@ -226,10 +226,11 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
   ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/play$/,(req,b,m)=>{const u=auth(req);
    const inline=()=>{const out=mutate(m[1],u,room=>{if(!isPart(room,u))return {error:'usuário não está na sala'};return K.play(room,{E,P:E.P,now:now(),seedOf:seedFor(room),show})});
     return {room:view(out.room,u),repeated:!!out.repeated}};
-   const cur=pool&&getRoom(m[1]);if(!cur||!isPart(cur,u)||settle(cur).state!=='ready')return inline();
+   const cur=pool&&getRoom(m[1]);// open choice window: inline answers with the proper refusal, the worker never starts early (7444065409)
+   if(!cur||!isPart(cur,u)||settle(cur).state!=='ready'||K.windowOpen(cur,now()))return inline();
    // the heavy match runs in a worker; both players' requests for the same room share ONE computation
    const key=cur.id+':'+cur.rev;let job=inflight.get(key);
-   if(!job){job=pool.run({room:{host:cur.host,guest:cur.guest,snapshots:cur.snapshots},seed:seedFor(cur)(cur.seed)>>>0}).finally(()=>inflight.delete(key));inflight.set(key,job)}
+   if(!job){job=pool.run({room:{host:cur.host,guest:cur.guest,snapshots:cur.snapshots,choice:cur.choice||null},seed:seedFor(cur)(cur.seed)>>>0}).finally(()=>inflight.delete(key));inflight.set(key,job)}
    return job.then(result=>{if(result?.error)fail(409,result.error);
     const out=mutate(m[1],u,room=>{if(!isPart(room,u))return {error:'usuário não está na sala'};if(room.state==='done')return {room,repeated:true};
      // the room changed while the worker ran: fall back to the inline computation (same rules, same seed source)

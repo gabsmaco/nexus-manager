@@ -20,6 +20,12 @@ assert.equal(K.finish(JSON.parse(JSON.stringify(room)),{...res,v:-1},now).error,
 const pool=createPool({size:2});
 const fromWorker=await pool.run({room:{host:room.host,guest:room.guest,snapshots:room.snapshots},seed:777});
 assert.equal(JSON.stringify(fromWorker),JSON.stringify(res),'worker == main (determinism across threads)');
+// 2b. final tactic chosen in the window (ChatGPT 7444065409 P1.1): the worker must use it, exactly like inline play
+{const ch={...room,choice:{until:now-1,host:{tactic:'aggressive',at:now-5},guest:{tactic:'scaling',at:now-4}}};
+ const want=K.matchResult(ch,{E,P:E.P,seed:777}),got=await pool.run({room:{host:ch.host,guest:ch.guest,snapshots:ch.snapshots,choice:ch.choice},seed:777});
+ assert.equal(JSON.stringify(got),JSON.stringify(want),'worker uses the final tactics');
+ assert.notEqual(JSON.stringify(want.draft)+JSON.stringify(want.kills)+want.minutes,JSON.stringify(res.draft)+JSON.stringify(res.kills)+res.minutes,'the final tactic changes this match (the test would catch the old payload)');
+ assert.equal(K.windowOpen({...room,choice:{until:now+60e3}},now),true,'open window detected (the server answers inline, never starts the worker)')}
 // 3. full HTTP flow with the pool: every room once, both players get the same result, one computation per room
 const before=pool.stats().done,pairs=6,m=await measure(pairs,{E,K},{pool});
 assert.equal(m.ok,pairs,JSON.stringify(m.errors));assert.equal(pool.stats().done-before,pairs,'one worker computation per room (both players share it)');

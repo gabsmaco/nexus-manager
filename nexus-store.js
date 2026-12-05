@@ -138,7 +138,7 @@
   let dbp=null;const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=idb.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=(mode,fn)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv',mode),st=t.objectStore('kv');let out;const q=fn(st);if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error)}));
   // one readwrite transaction: an older revision arriving late (another tab, slow disk) never replaces a newer one
-  const setIfNewer=(k,v)=>{let applied=false;return tx('readwrite',st=>{const q=st.get(k);q.onsuccess=()=>{const c=q.result;if(!(c&&c.meta&&v&&v.meta&&c.meta.seq>=v.meta.seq)){st.put(v,k);applied=true}};return null}).then(()=>applied)};
+  const setIfNewer=(k,v)=>{let applied=false;return tx('readwrite',st=>{const q=st.get(k);q.onsuccess=()=>{const c=q.result;if(!(c&&c.meta&&v&&v.meta&&Number.isSafeInteger(c.meta.seq)&&c.meta.seq>=v.meta.seq&&matches(c.text,c.meta))){st.put(v,k);applied=true}};return null}).then(()=>applied)};
   return {get:k=>tx('readonly',st=>st.get(k)).then(v=>v??null),set:(k,v)=>tx('readwrite',st=>st.put(v,k)),setIfNewer,del:k=>tx('readwrite',st=>st.delete(k)),
    keys:p=>tx('readonly',st=>st.getAllKeys()).then(a=>(a||[]).filter(x=>typeof x==='string'&&x.startsWith(p)))};
  }

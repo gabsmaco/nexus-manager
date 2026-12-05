@@ -209,6 +209,10 @@ function intel(d,{status,cs,now,owner,RM}){
 function serve(){
  const html=()=>readFileSync(join(ROOT,'tools','dom-panel.html'));
  setInterval(pollStream,1000).unref();pollStream();
+// optional LOCAL extras: pages kept outside the repository (~/DOM-Local/extras/<name>/index.html), served read-only
+ // on the same loopback origin; nothing is listed or served when the folder does not exist. One level, safe names only.
+ const EXTRAS=process.env.NEXUS_EXTRAS_DIR||join(os.homedir(),'DOM-Local','extras'),XM={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp'};
+ const listExtras=()=>{try{return readdirSync(EXTRAS,{withFileTypes:true}).filter(d=>d.isDirectory()&&/^[a-z0-9-]{1,40}$/.test(d.name)&&existsSync(join(EXTRAS,d.name,'index.html'))).map(d=>d.name).slice(0,12)}catch{return []}};
  return http.createServer((req,res)=>{const u=new URL(req.url,'http://x');
   if(!hostOk(req,PORT)){res.writeHead(403);res.end();return}
   res.setHeader('x-content-type-options','nosniff');res.setHeader('x-frame-options','DENY');
@@ -217,8 +221,11 @@ function serve(){
    // relays the Live Demo MJPEG; closing the panel/image closes the upstream, which stops the screencast
    const up=http.get({host:'127.0.0.1',port:t.port,path:'/stream.mjpg',headers:{'x-nexus-token':t.token,host:`127.0.0.1:${t.port}`}},r=>{res.writeHead(r.statusCode,{'content-type':r.headers['content-type']||'application/octet-stream','cache-control':'no-store'});res.flushHeaders();r.pipe(res)});
    up.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end()});req.on('close',()=>up.destroy());return}
+  {const m=/^\/extras\/([a-z0-9-]{1,40})\/([a-z0-9._-]{0,60})$/.exec(u.pathname);if(m){const file=m[2]||'index.html',ext=(file.match(/\.[a-z0-9]+$/)||[''])[0];
+   if(file.includes('..')||!XM[ext]||!listExtras().includes(m[1])){res.writeHead(404);res.end();return}
+   try{const b=readFileSync(join(EXTRAS,m[1],file));res.writeHead(200,{'content-type':XM[ext],'cache-control':'no-store'});res.end(b)}catch{res.writeHead(404);res.end()}return}}
   if(u.pathname==='/api/live/last.jpg'){try{const b=readFileSync(join(LIVE,'last.jpg'));res.writeHead(200,{'content-type':'image/jpeg','cache-control':'no-store'});res.end(b)}catch{res.writeHead(404);res.end()}return}
-  if(u.pathname==='/api/state'){let body;try{let pv=null;try{const st=statSync(join(ROOT,'tools','dom-panel.html'));pv=st.size+'-'+Math.round(st.mtimeMs)}catch{}body=JSON.stringify({...state(),panelVersion:pv})}catch(e){body=JSON.stringify({error:clean(e.message,120)})}res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(body);return}
+  if(u.pathname==='/api/state'){let body;try{let pv=null;try{const st=statSync(join(ROOT,'tools','dom-panel.html'));pv=st.size+'-'+Math.round(st.mtimeMs)}catch{}body=JSON.stringify({...state(),panelVersion:pv,extras:listExtras()})}catch(e){body=JSON.stringify({error:clean(e.message,120)})}res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(body);return}
   res.writeHead(404);res.end()});
 }
 function openWindow(){const prof=join(C,'dom-panel-edge');mkdirSync(prof,{recursive:true});

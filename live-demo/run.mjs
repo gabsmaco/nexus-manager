@@ -453,6 +453,12 @@ async function ultimateTeam(){
   // odds table (five rarities, from the real draw) and duplicate recycling with the value shown before confirming
   await nav('cards');await click('[data-a="utab"][data-id="lobby"]');
   const rows=await page.locator('.ut-odds tr').count();if(rows!==5){console.log('  probabilidades: '+rows+' linhas');return false}
+  // ut-visual-cartas: the collection is paginated (no card silently hidden) and each rarity shows its own shape
+  await click('[data-a="utab"][data-id="collection"]');
+  const col=await page.evaluate(()=>({n:s.cards.length,shown:document.querySelectorAll('.ut-grid .ut-card').length,next:!!document.querySelector('[data-a="utpage"][data-id="1"]'),gems:document.querySelectorAll('.ut-grid .ut-gem').length}));
+  if(col.shown!==Math.min(40,col.n)||col.gems!==col.shown||(col.n>40)!==col.next){console.log('  coleção: '+JSON.stringify(col));return false}
+  if(col.next){await click('[data-a="utpage"][data-id="1"]');const p2=await page.evaluate(()=>document.querySelectorAll('.ut-grid .ut-card').length);if(p2!==Math.min(40,col.n-40)){console.log('  coleção página 2: '+p2);return false}}
+  await click('[data-a="utab"][data-id="lobby"]');
   if(await page.locator('[data-a="drecprep"]').count()){
    const q=await game(()=>DomUtCup.quote(s));const c0=await game(()=>s.coins);
    await click('[data-a="drecprep"]');await page.waitForSelector('[data-a="drecgo"]',{timeout:3000});

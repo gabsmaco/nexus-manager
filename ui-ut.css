@@ -38,6 +38,8 @@ button.ut-card{cursor:pointer}
 .ut-ELITE{--ut-bg:linear-gradient(160deg,#e3ff9e,#3f9a5c 50%,#0c2c1b);--edge:#d2fb76;--ink:#061409}
 .ut-FLASH{--ut-bg:conic-gradient(from 210deg,#5b2bd6,#16b5c9,var(--mint),#ff6fb5,#5b2bd6);--edge:#fff;--ink:#fff}
 .ut-FLASH .ut-face{text-shadow:0 1px 3px #000c}
+.ut-rar{display:inline-flex;align-items:center;gap:3px}.ut-gem{font-style:normal;color:var(--edge);font-size:1.05em;line-height:1}
+.ut-pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.ut-pager .muted{margin:0;flex:1}.ut-pg{font-size:.9em;opacity:.8}
 .ut-ELITE .ut-face:after,.ut-FLASH .ut-face:after{content:"";position:absolute;top:-60%;left:-80%;width:60%;height:220%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff70,transparent);animation:utShine 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes utShine{0%,55%{left:-80%}100%{left:140%}}
 .ut-chip.ut-BRONZE{border-color:#c48a5e;color:#f0c6a5}.ut-chip.ut-PRATA{border-color:#c7d0db}.ut-chip.ut-OURO{border-color:#ffe7a6;color:#ffe7a6}.ut-chip.ut-ELITE{border-color:var(--mint);color:var(--mint)}.ut-chip.ut-FLASH{border-color:#b89cff;color:#d9ccff}

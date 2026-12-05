@@ -6,6 +6,8 @@
  const views=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
  const ORDER=['FLASH','ELITE','OURO','PRATA','BRONZE'],RANK=Object.fromEntries(ORDER.map((r,i)=>[r,5-i]));
  const RLABEL={FLASH:'Flash',ELITE:'Elite',OURO:'Ouro',PRATA:'Prata',BRONZE:'Bronze'};
+ // each rarity also has its own shape, so it never depends on colour alone (ut-visual-cartas)
+ const RGEM={FLASH:'✦',ELITE:'⬢',OURO:'★',PRATA:'◆',BRONZE:'●'},PAGE=40;let cPage=0;
  const ROLEICON={top:'⛰',jungle:'❦',mid:'✦',adc:'➶',sup:'⛨'};
  let tab='lobby',fRole='',fRar='',shown=null,revealed=new Set(),pick=null;
  const reduce=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,7 +15,7 @@
  function card(c,{flip=false,idx=0,act=''}={}){
   const p=P[c.id]||{},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE';
   const face=`<div class="ut-face"><div class="ut-top"><b class="ut-ovr">${c.rating}</b><span class="ut-role" title="${h(role(c.role))}">${ROLEICON[c.role]||'•'}<small>${({top:"TOP",jungle:"JGL",mid:"MID",adc:"ADC",sup:"SUP"})[c.role]||h(String(c.role).toUpperCase())}</small></span></div>
-   <div class="ut-photo">${avatar(p)}</div><div class="ut-name">${h(p.name||c.id)}</div><div class="ut-meta"><span>${h(teamTag(p))}</span><span>${RLABEL[rar]}</span></div>${act}</div>`;
+   <div class="ut-photo">${avatar(p)}</div><div class="ut-name">${h(p.name||c.id)}</div><div class="ut-meta"><span>${h(teamTag(p))}</span><span class="ut-rar"><i class="ut-gem" aria-hidden="true">${RGEM[rar]}</i>${RLABEL[rar]}</span></div>${act}</div>`;
   return flip?`<button class="ut-card ut-${rar} ut-flip ${revealed.has(c.uid)?'open':''}" data-a="utreveal" data-id="${h(c.uid)}" style="--i:${idx}"><div class="ut-inner"><div class="ut-back"><span>DOM</span></div>${face}</div></button>`
    :`<div class="ut-card ut-${rar}">${face}</div>`;
  }
@@ -65,7 +67,8 @@
   const dup={};for(const c of s.cards)dup[c.id]=(dup[c.id]||0)+1;
   const chip=(k,v,cur,l)=>`<button class="ut-f ${cur===v?'on':''}" data-a="${k}" data-id="${v}">${l}</button>`;
   return `<section class="panel"><div class="ut-filters">${chip('utrole','',fRole,'Todas')}${R.map(r=>chip('utrole',r,fRole,role(r))).join('')}<span class="spacer"></span>${chip('utrar','',fRar,'Todas')}${ORDER.map(r=>chip('utrar',r,fRar,RLABEL[r])).join('')}</div>
-   <p class="muted">${list.length} de ${s.cards.length} cartas</p><div class="ut-grid">${list.slice(0,120).map(c=>card(c,{act:`${dup[c.id]>1?`<i class="ut-dup">×${dup[c.id]}</i>`:''}${btn(s.squad?.[c.role]===c.uid?'Titular':'Escalar','cardassign',c.uid,s.squad?.[c.role]===c.uid?'ghost':'')}`})).join('')||'<p class="muted">Nenhuma carta com esses filtros.</p>'}</div></section>`;
+   ${(()=>{const pages=Math.max(1,Math.ceil(list.length/PAGE));cPage=Math.min(Math.max(0,cPage),pages-1);const a=cPage*PAGE;
+    return `<div class="ut-pager"><p class="muted">${list.length} de ${s.cards.length} cartas${list.length>PAGE?` · mostrando ${a+1}–${Math.min(a+PAGE,list.length)}`:''}</p>${pages>1?`${btn('‹ Anterior','utpage',String(cPage-1),cPage?'':'ghost')}<span class="ut-pg">página ${cPage+1} de ${pages}</span>${btn('Próxima ›','utpage',String(cPage+1),cPage<pages-1?'':'ghost')}`:''}</div>`})()}<div class="ut-grid">${list.slice(cPage*PAGE,cPage*PAGE+PAGE).map(c=>card(c,{act:`${dup[c.id]>1?`<i class="ut-dup">×${dup[c.id]}</i>`:''}${btn(s.squad?.[c.role]===c.uid?'Titular':'Escalar','cardassign',c.uid,s.squad?.[c.role]===c.uid?'ghost':'')}`})).join('')||'<p class="muted">Nenhuma carta com esses filtros.</p>'}</div></section>`;
  }
  function opening(){
   const cs=[...lastPack].sort((a,b)=>a.rating-b.rating);const all=cs.every(c=>revealed.has(c.uid)),best=cs[cs.length-1];
@@ -97,8 +100,9 @@
   else if(a==='utdetail'){detail(id);return}
   else if(a==='utrevealall'){for(const c of lastPack)revealed.add(c.uid)}
   else if(a==='utpick'){pick=id}
-  else if(a==='utrole'){fRole=id}
-  else if(a==='utrar'){fRar=id}
+  else if(a==='utrole'){fRole=id;cPage=0}
+  else if(a==='utrar'){fRar=id;cPage=0}
+  else if(a==='utpage'){cPage=Number(id)||0}
   else if(a==='utauto'){s.squad=s.squad||{};for(const r of R){const c=s.cards.filter(x=>x.role===r).sort((x,y)=>y.rating-x.rating||RANK[y.rarity]-RANK[x.rarity])[0];if(c)s.squad[r]=c.uid}toast('Melhores cartas escaladas')}
   render();
  },true);

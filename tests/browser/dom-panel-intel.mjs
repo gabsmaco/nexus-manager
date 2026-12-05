@@ -17,7 +17,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.NEXUS_BROWSER||undefined,headless:true});
  for(const [w,h] of [[1366,768],[1600,900]]){
   const page=await browser.newPage({viewport:{width:w,height:h}});page.on('pageerror',e=>errs.push(e.message));
-  await page.goto(url);await page.waitForSelector('[data-k="intel"] [data-k="sum"] dl div',{timeout:15000});
+  await page.goto(url);await page.waitForSelector('[data-k="intel"] [data-k="sum"] dl div',{state:'attached',timeout:15000});
   // default tab is the summary; the eight questions are answered
   assert.equal(await page.getAttribute('[data-view="intel"]','aria-selected'),'true');
   const keys=await page.$$eval('[data-k="sum"] dt',d=>d.map(x=>x.textContent));
@@ -29,6 +29,7 @@ try{
   const cut=await page.evaluate(()=>[...document.querySelectorAll('.intel .card, .intel .pj, .intel .ai, .intel dd, .intel li, .intel td')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className+':'+e.textContent.slice(0,40)));
   assert.deepEqual(cut,[],'texto cortado em '+w+'x'+h);
   // open a project and an AI card, scroll down, wait two refreshes: position and open cards kept
+  if(await page.locator('[data-k="mais"]').count())await page.click('[data-k="mais"] > summary');// cockpit: details below the fold
   await page.click('.pj summary');await page.click('.ai summary');
   await page.evaluate(()=>{const s=document.querySelector('.intel');s.scrollTop=Math.min(400,s.scrollHeight)});const y0=await page.evaluate(()=>document.querySelector('.intel').scrollTop);
   await page.waitForTimeout(6500);

@@ -23,7 +23,7 @@ Escopo aprovado: [BRIEFING-BETA-2012.md](BRIEFING-BETA-2012.md). Cada critério 
 
 ## Checklist do piloto fechado (5 a 10 convidados)
 Nada é publicado nem convite é enviado sem todos os itens marcados.
-- [x] Regressão, CI e Live Demo verdes na versão candidata (dc333ea).
+- [x] Regressão, CI e Live Demo verdes na versão candidata (c64ae10: regressão 94/94, CI verde, Live Demo 52/52; ficha do clube depois, CI verde em 758a942).
 - [x] Saves isolados por navegador, com migração idempotente e backup/restauração local (`tests/store.test.mjs`).
 - [x] Resultado oficial só no servidor; resultado forjado recusado (`tests/rooms-server.test.mjs`).
 - [x] Logs sem segredos (`tests/secret-scan.test.mjs`).

@@ -1,7 +1,7 @@
 name: NEXUS offline regression
 on:
   push:
-    branches: [v0.4.2-match-engine]
+    branches: [v0.4.2-match-engine, chatgpt/beta-contingencia-20261205]
   workflow_dispatch:
 permissions:
   contents: read

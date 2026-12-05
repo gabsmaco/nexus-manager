@@ -409,6 +409,14 @@ async function ultimateTeam(){
   const post=await page.evaluate(()=>({coins:s.coins,cards:s.cards.length,name:document.querySelector('#modal .ut-sheet h2')?.textContent,sim:/simulada/.test(document.querySelector('#modal').textContent)}));
   await page.keyboard.press('Escape');await page.waitForTimeout(200);
   if(post.coins!==pre.coins||post.cards!==pre.cards||!post.name||!post.sim||await page.evaluate(()=>document.getElementById('modal').open)||!await page.locator('.ut-pack .ut-flip').count()){console.log('  ut ficha:',JSON.stringify({pre,post}));return false}
+  // ut-visual-cartas: mark one card, open another, compare side by side (nothing drawn or charged)
+  await page.locator('.ut-pack .ut-flip.open').nth(0).click();await page.waitForSelector('dialog#modal[open] [data-a="utcmp"]',{timeout:4000});
+  await click('#modal [data-a="utcmp"]');await page.keyboard.press('Escape');await page.waitForTimeout(200);
+  await page.locator('.ut-pack .ut-flip.open').nth(1).click();await page.waitForSelector('dialog#modal[open] [data-a="utcmpgo"]',{timeout:4000});
+  await click('#modal [data-a="utcmpgo"]');await page.waitForSelector('dialog#modal[open] .ut-cmpt',{timeout:4000});
+  const cmp=await page.evaluate(()=>({rows:document.querySelectorAll('#modal .ut-cmpt tbody tr').length,coins:s.coins,cards:s.cards.length}));
+  await pace(900);await page.keyboard.press('Escape');await page.waitForTimeout(200);
+  if(cmp.rows<7||cmp.coins!==pre.coins||cmp.cards!==pre.cards){console.log('  ut comparação:',JSON.stringify(cmp));return false}
   await click('[data-a="utab"][data-id="squad"]');
   await click('[data-a="utauto"]');
   const ok=await page.evaluate(()=>{const roles=new Set(s.cards.map(c=>c.role));return E.R.filter(r=>roles.has(r)).every(r=>s.cards.some(c=>c.uid===s.squad[r]))});

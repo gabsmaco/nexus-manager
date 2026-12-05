@@ -90,6 +90,11 @@
    "faz": "O monitor do projeto passa a aparecer no Notion, atualizado por um programa deste PC.",
    "porque": "Você e o Muse acompanham pelo Notion, inclusive no iPhone, sem VPN.",
    "melhora": "Acompanhamento sem gastar tokens do jogo."
+  },
+  "clube-ficha": {
+   "faz": "Clicar no nome de um clube (na tabela ou no mercado) abre a ficha dele: elenco, comissão e títulos reais.",
+   "porque": "Ver o adversário ou o clube de um jogador sem sair da sua carreira.",
+   "melhora": "Mais contexto para decidir contratações e partidas."
   }
  },
  "events": [

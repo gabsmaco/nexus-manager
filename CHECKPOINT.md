@@ -3,6 +3,21 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Checkpoint de continuidade 2026-12-05 ~19:40 -03 (cota do Claude perto do fim; 7443888591, 7443915714)
+- **HEAD:** `2be9561`, enviado, com CI verde (regressão, Live Demo, rooms-lab). A árvore local está limpa.
+  - Worktree `C:\Users\alice\nexus-wt11` (branch `wt-ipv4`) igual ao HEAD.
+- **Candidato BETA privado homologado por completo:** `c64ae10`. Regressão local 94/94, CI verde, Live Demo 52/52 e demo privada promovida (é a demo atual da Área de Trabalho).
+- **Depois de c64ae10, só CI verde** (a regressão local foi interrompida pelo reaper de memória):
+  - ficha do clube (topo, classificação, mercado);
+  - "Delegar e avançar";
+  - desafio semanal (`challenges.js`, `ui-challenges.js`);
+  - medição da Arena;
+  - fila atualizada.
+- **Pendente:**
+  1. Promover a demo para o HEAD quando houver ≥1 GB livre (agora 0,68 GB): `GH_TOKEN=… node tools/private-demo.mjs promote`. Rollback: `node tools/private-demo.mjs rollback`.
+  2. Titular: cloudflared (`beta-acesso-navegador`), gate PI, homologação e RELEASE-SECURITY.
+  3. ChatGPT sem resposta a 7440804418.
+- **Próximo comando seguro:** `node tools/mem-guard.mjs`. Se ok, rodar a promoção acima. Nenhuma feature nova até o BETA.
 ### Atualização 2026-12-05 16:55 UTC (ciclo 118)
 - **Homologado:** 7c84cd9, o espelho do Notion sem tokens (`tools/notion-sync.mjs`, iniciado pelo guardião). Regressão 93/93, CI verde, Live Demo 51/51.
 - **Tailscale retirado do DOM (decisão final 7440028996):**

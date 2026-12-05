@@ -3,6 +3,22 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Atualização 2026-12-05 16:55 UTC (ciclo 118)
+- **Homologado:** 7c84cd9, o espelho do Notion sem tokens (`tools/notion-sync.mjs`, iniciado pelo guardião). Regressão 93/93, CI verde, Live Demo 51/51.
+- **Tailscale retirado do DOM (decisão final 7440028996):**
+  - código: 181ca7d (salas) e a0523b0 (monitor só em loopback);
+  - sistema: as duas regras Serve removidas, o servidor do piloto parado e `.cache/tailnet.json` arquivado em `.cache/archive/` e removido;
+  - cliente Tailscale e iPhone não foram tocados (decisão do titular).
+  - **Validação de a0523b0:** regressão 92/92 e CI verde. A Live Demo e a promoção foram interrompidas pelo reaper de memória do Claude Code; refazer quando houver memória ou autorização.
+- **Locais, ainda sem validação completa** (testes direcionados verdes):
+  - b8802f8: login por convite;
+  - 122d0ca: canal privado de sugestões;
+  - 8c9a50a: partida ao vivo só na DOM Arena (7439052752);
+  - 2601640: contagem do espelho explica as tarefas substituídas (Muse 7441116017).
+- **Próximo:**
+  1. Uma validação única de tudo (regressão, push, CI, Live Demo com os passos novos, promoção).
+  2. Decisões do titular: túnel do Cloudflare para os convidados (exige instalar o cloudflared), o gate PI e a homologação.
+  3. Aguardar a auditoria do ChatGPT (7440804418).
 ### Atualização 2026-12-05 11:30 UTC (ciclo 117, fechamento parcial)
 - **Homologado:** dc333ea. Regressão 90/90, CI verde, Live Demo 51/51, demo privada promovida.
 - **Estado do BETA:** `docs/handoff/beta/BETA-STATUS.md` (testado por `tests/beta-status.test.mjs`).

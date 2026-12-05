@@ -43,7 +43,7 @@ export function jobStart(id,what,o={},at=new Date().toISOString()){
   waits:clean(o.waits||'',140)||null,match:clean(o.match||'',80)||null,progress:/^[a-z0-9-]{1,40}$/.test(o.progress||'')?o.progress:null,startedAt:at};
  J.jobs=[...J.jobs.filter(j=>j.id!==id),job];atomic(JOBS,JSON.stringify(J));event('info','processo iniciado: '+job.what);return job}
 export function jobEnd(id,result='',at=new Date().toISOString()){const J=readJobs(),j=J.jobs.find(x=>x.id===id);if(!j)return null;
- J.jobs=J.jobs.filter(x=>x.id!==id);J.recent=[{...j,endedAt:at,result:clean(result,160)},...J.recent].slice(0,6);atomic(JOBS,JSON.stringify(J));event('ok','processo concluído: '+j.what+(result?' · '+clean(result,120):''));return j}
+ J.jobs=J.jobs.filter(x=>x.id!==id);J.recent=[{...j,endedAt:at,result:clean(result,160)},...J.recent].slice(0,40);atomic(JOBS,JSON.stringify(J));event('ok','processo concluído: '+j.what+(result?' · '+clean(result,120):''));return j}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const [cmd,a,b,c]=process.argv.slice(2);
  if(cmd==='job'){const o={},rest=process.argv.slice(6);for(let i=0;i<rest.length;i+=2)o[rest[i].replace(/^--/,'')]=rest[i+1];if(a==='start')jobStart(b,c,o);else if(a==='end')jobEnd(b,c);else{console.error('uso: job start <id> "<o que faz>" [--owner X] [--state produzindo|testando|aguardando] [--next ..] [--waits ..] [--match trecho-do-comando] [--progress nome] | job end <id> "<resultado>"');process.exit(2)}}else if(cmd==='event')event(a,b);else if(cmd==='task')setTask(a,b,c?c.split('|'):[]);else if(cmd==='goal')setGoal(a,b);

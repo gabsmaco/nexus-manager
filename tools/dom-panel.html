@@ -262,6 +262,14 @@ function kpiHtml(K){if(!K)return '';const yn=v=>v===true?'<span style="color:var
    <li>Esperas atuais: ${K.esperas.length?K.esperas.map(e=>e.n+' por '+esc(e.tipo)).join(' · ')+(K.esperaMaisAntigaDias!=null?' · a mais antiga há '+K.esperaMaisAntigaDias+' dia(s)':''):'nenhuma tarefa bloqueada'}</li>
    <li>Custo adicional: ${esc(K.custo)}</li></ul>
   <small>"Entregas no PR" conta só comentários com o cabeçalho do agente; trabalho entregue por outro canal (por exemplo, parecer encaminhado pelo titular) não entra. Aceite, retrabalho e duplicação ficam N/D até existir registro estruturado de revisão. Nenhum índice composto ou percentual de capacidade é calculado. Metas: aceite ${esc(K.metas.aceite)}, duplicação ${esc(K.metas.duplicacao)}, retrabalho ${esc(K.metas.retrabalho)}.</small></details></section>`}
+// process tuning, the DBA way (7432414647, 7432589601): baseline, heaviest tests, regressed tests, waits per phase, DOP
+function tuningHtml(T){if(!T)return '';const B=T.baseline,nd=v=>v==null?'N/D':v;
+ return `<section class="card" data-k="tun"><details data-k="tund"><summary><b>DESEMPENHO DO PROCESSO · estilo AWR / Query Store</b> <small>· ${esc(T.principio)}</small></summary>
+  <ul class="kpil"><li>Regressão completa: última <b>${B?nd(B.ultima.min)+' min':'N/D'}</b>${B?` (${B.ultima.testes} testes, DOP ${B.ultima.dop}${B.ultima.minFreeGB!=null?', menor RAM livre '+B.ultima.minFreeGB+' GB':''})`:''} · base anterior p50 <b>${B?nd(B.p50min)+' min':'N/D'}</b>, p95 ${B?nd(B.p95min)+' min':'N/D'} <small>(${B?B.execucoes:0} execuções${B?.delta!=null?'; diferença '+(B.delta>0?'+':'')+B.delta+'%':''})${B?.nota?' · '+esc(B.nota):''}</small></li>
+   <li>Por grau de paralelismo: ${(T.porDop||[]).map(d=>`DOP ${d.dop}: ${d.n} execução(ões), p50 ${nd(d.p50min)} min${d.p95min!=null?', p95 '+d.p95min+' min':''}${d.menorRamLivreGB!=null?', menor RAM livre '+d.menorRamLivreGB+' GB':''}`).join(' · ')||'N/D'}</li>
+   <li>Testes mais pesados (mediana): ${T.topo.length?T.topo.map(t=>esc(t.teste)+' '+t.medianaS+' s').join(' · '):'N/D <small>('+esc(T.cobertura.nota||'')+')</small>'}</li>
+   <li>Testes que ficaram mais lentos que o próprio histórico: ${T.regressoes.length?'<b class="warnc">'+T.regressoes.map(t=>esc(t.teste)+' '+t.agoraS+' s ('+t.vezes+'× a mediana)').join(' · ')+'</b>':T.topo.length?'nenhum':'N/D'}</li>
+   <li>Eventos de espera por etapa da validação: ${T.espera.length?T.espera.map(e=>esc(e.classe)+': mediana '+e.p50min+' min, máx. '+e.maxMin+' min ('+e.n+')').join(' · '):'N/D'} <small>(cada etapa medida separadamente; não são somadas)</small></li></ul></details></section>`}
 function renderIntel(x){if(vidSrc){vidSrc='';vid.removeAttribute('src')}// no stream while the summary tab is shown
  const I=x.intel||{},C=I.changes||{itens:[],inventario:[]},st=x.status;
  const human=C.itens.filter(i=>!i.tecnico),tech=C.itens.filter(i=>i.tecnico),nNew=human.filter(i=>isNew(i.at)).length;
@@ -309,6 +317,7 @@ function renderIntel(x){if(vidSrc){vidSrc='';vid.removeAttribute('src')}// no st
    <section class="card sum" data-k="sum"><h3>RESUMO EM 10 SEGUNDOS</h3><dl>${(I.summary||[]).map(l=>`<div class="${l.alerta?'al':''}" style="display:contents"><dt>${esc(l.k)}</dt><dd>${esc(l.v)}${l.fonte?` <small>· ${esc(l.fonte)}</small>`:''}</dd></div>`).join('')}</dl></section>
    <section class="card" data-k="pjs"><h3>PROJETOS <small>(contagem de etapas registradas, não estimativa de esforço)</small></h3><div class="pjs">${(I.projects||[]).map(pj).join('')}</div></section>
    ${kpiHtml(I.kpi)}
+   ${tuningHtml(I.tuning)}
    ${incidentsHtml(x)}
    ${B?`<section class="card" data-k="bench"><details data-k="benchd"><summary><b>Medição real 2D × 3D</b> <small>· ${hm(B.at)} · ${esc(B.nota||'')}</small></summary><table class="btab"><tr><th>cenário</th><th>FPS</th><th>carga</th></tr>${B.results.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.fps}</td><td>${r.loadMs==null?'—':r.loadMs+' ms'}</td></tr>`).join('')}</table></details></section>`:''}
    ${C.inventario.length?`<section class="card" data-k="inv"><h3>INVENTÁRIO</h3><ul>${C.inventario.map(i=>`<li>${esc(i.texto)} <small>· ${esc(i.fonte)}</small></li>`).join('')}</ul></section>`:''}

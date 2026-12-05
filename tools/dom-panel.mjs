@@ -17,6 +17,7 @@ import {clean,readJobs} from './dev-status.mjs';
 import * as FO from './ai-failover.mjs';
 import {startRemote,remote} from './dom-remote.mjs';
 import * as INT from './dom-intel.mjs';
+import {tuningIntel} from './dom-tuning.mjs';
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),C=join(ROOT,'.cache'),PORT=Number(process.env.DOM_PANEL_PORT)||47620;
 const VBOX=process.env.VBOXMANAGE||'C:\\Program Files\\Oracle\\VirtualBox\\VBoxManage.exe';
@@ -199,6 +200,8 @@ function intel(d,{status,cs,now,owner,RM}){
   return INT.agentIntel({name:n,mission:MS.agents[n]||null,missionsAt:MS.updatedAt,evidence:ev,live:n==='Claude'&&['produzindo','testando','github'].includes(status.key),now})});
  return {summary:INT.summaryIntel({status,task:cs?.title||d.hb?.task||null,next:(d.hb?.at&&now-Date.parse(d.hb.at)<2*3600e3?(d.hb.next||[])[0]:null)||null,delivery:d.git?.hash?{hash:d.git.hash,subject:d.git.subject}:null,projects,owner,changes,ci:RM.ci}),
   kpi:INT.kpiIntel({log:RM.log||[],queue:d.q,incidents:readJson(join(ROOT,'docs','dev','incidents.json')),ciRuns:RM.ciRuns||[],commits:d.git?.log||d.git?.recent||[],missions:raw,checkpoint:readTop(),reg,now}),
+  tuning:(()=>{try{const hist=readFileSync(join(ROOT,'.cache','regress-history.jsonl'),'utf8').split('\n').filter(Boolean).slice(-120).map(l=>{try{return JSON.parse(l)}catch{return null}}).filter(Boolean);
+   return tuningIntel({hist,recent:readJobs().recent,now})}catch{return null}})(),
   changes,projects,agents:agentsI,bench:bench?{at:bench.at,results:bench.results,nota:bench.nota||null}:null,
   fontes:{github:RM.agentsAt?new Date(RM.agentsAt).toISOString():null,ci:RM.ciAt?new Date(RM.ciAt).toISOString():null,missoes:MS.updatedAt,erroGithub:RM.agentsError||null,erroCi:RM.ciError||null}};
 }

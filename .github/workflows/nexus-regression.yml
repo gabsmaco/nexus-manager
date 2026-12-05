@@ -83,6 +83,7 @@ jobs:
           node tests/anim-timeline.test.mjs
           node tests/graphics-settings.test.mjs
           node tests/open-after-release.test.mjs
+          node tests/dom-tuning.test.mjs
           node tests/live-stream.test.mjs
           node tests/roster-gaps.test.mjs
           node tests/roster-projection.test.mjs

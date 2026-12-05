@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validate,next,setState} from '../tools/dev-queue.mjs';
 import {cycles,tests,deliveries,render} from '../tools/cycle-report.mjs';
-import {treeKey} from '../tools/regress.mjs';
+import {treeKey,schedule,jobsArg} from '../tools/regress.mjs';
 const T=(id,prio,state='pendente',deps=[],x={})=>({id,title:id,prio,deps,state,accept:'a',risk:'r',rollback:'b',...x});
 // the real queue is valid and its next task is not blocked
 {const q=JSON.parse(readFileSync('docs/dev/queue.json','utf8'));assert.deepEqual(validate(q),[]);const n=next(q);assert.ok(!n||n.state!=='bloqueado')}
@@ -43,3 +43,8 @@ console.log('dev-turbo ok');
  assert.match(parse(q([{id:'x',state:'bloqueado'}])).errors.join(),/bloqueio sem motivo/);
  const p=preflight();assert.equal(p.ok,true,p.errors.join());assert.ok(p.ms<500,'preflight is fast: '+p.ms+' ms');
  assert.equal(preflight('docs/dev/nao-existe.json').ok,false);console.log('dev-turbo preflight ok ('+p.ms+' ms)')}
+// DOP for the regression (tuning approved in 7432577847/7432589601): default stays 1 (sequential); longest first; capped
+{assert.equal(jobsArg([]),1,'default DOP 1');assert.equal(jobsArg(['--jobs','4']),4);assert.equal(jobsArg(['--jobs','0']),1);assert.equal(jobsArg(['--jobs','x']),1);assert.equal(jobsArg(['--jobs','99']),8,'capped');
+ assert.equal(jobsArg([],{NEXUS_REGRESS_JOBS:'2'}),2);
+ assert.deepEqual(schedule(['tests/a','tests/b','tests/c','tests/d'],{'tests/a':5,'tests/b':50,'tests/c':20}),['tests/d','tests/b','tests/c','tests/a'],'unknown first, then longest');
+ console.log('dev-turbo DOP ok: padrão 1, maior primeiro, limite 8')}

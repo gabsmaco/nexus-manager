@@ -39,7 +39,13 @@
  const raw=localStorage.getItem(store);
  (raw?st.backup(store,'Ao abrir o jogo (antes de migrações)',raw):Promise.resolve()).catch(()=>{})
   .then(()=>st.recover(store)).then(r=>{
-   if(r&&r.from==='mirror'){if(raw)st.backup(store,'Principal substituído na recuperação',raw).catch(()=>{});s=r.state;s.auto=false;save();render();toast('Save recuperado da cópia mais recente do navegador')}
+   if(!(r&&r.from==='mirror'))return;
+   // DBA audit 7444065409 P1.2: the primary is replaced only after its backup is confirmed, and the message reports
+   // what really happened (the save is read back and compared), never "recovered" on an unverified write
+   return (raw?st.backup(store,'Principal substituído na recuperação',raw):Promise.resolve()).then(()=>{
+    s=r.state;s.auto=false;const wrote=save()!==false;let back=null;try{back=JSON.parse(localStorage.getItem(store)||'null')}catch(e){}
+    render();toast(wrote&&back&&back.team===s.team?'Save recuperado da cópia mais recente do navegador (conferido)':'Recuperação não confirmada: o save anterior foi preservado no backup; exporte o save em Configurações')},
+    ()=>toast('Recuperação adiada: não foi possível guardar o backup do save atual, que continua como está'))
   }).catch(()=>{}).then(()=>{if(lastText===null)try{lastText=JSON.stringify(s)}catch(e){}}).then(refresh);// nothing played yet: the opened state is the reference
 
  // Another tab of the same save wrote: warn right away (the next save here would be refused as a conflict).

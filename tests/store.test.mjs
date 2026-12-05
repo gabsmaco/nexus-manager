@@ -230,3 +230,11 @@ console.log('store intercalação ok');
  assert.equal(A.save('k',game(5)),false,'A is behind B now');
  console.log('store sem pingue-pongue ok');
 }
+// DBA audit 7444065409 P1.2 (ui-store): the primary is replaced only after its backup succeeds, the save is read back
+// before announcing a recovery, and a failed backup leaves the current save untouched with a truthful message
+{const ui=(await import('node:fs')).readFileSync(new URL('../ui-store.js',import.meta.url),'utf8');
+ assert.match(ui,/st\.backup\(store,'Principal substituído na recuperação',raw\):Promise\.resolve\(\)\)\.then\(\(\)=>\{\s*s=r\.state/,'replace only after the backup');
+ assert.match(ui,/back&&back\.team===s\.team\?'Save recuperado[^']*\(conferido\)':'Recuperação não confirmada/,'message from the read-back');
+ assert.match(ui,/\(\)=>toast\('Recuperação adiada/,'backup failure: nothing replaced');
+ assert.doesNotMatch(ui,/Principal substituído na recuperação',raw\)\.catch\(\(\)=>\{\}\);s=r\.state/,'old fire-and-forget path gone');
+ console.log('ui-store recuperação conferida ok')}

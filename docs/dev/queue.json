@@ -1126,14 +1126,14 @@
    "deps": [],
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "state": "pendente",
+   "state": "em-andamento",
    "createdAt": "2026-12-05T06:35:51.686Z",
-   "changedAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T08:40:22.604Z",
    "id": "motor-stress-temporadas",
    "prio": 2,
    "title": "Motor e mercado IA: stress determinístico de várias temporadas (seeds e clubes diversos) com invariantes de mercado, elenco e calendário",
    "accept": "invariantes testadas por seed (sem negócio impossível, duplicidade ou elenco vazio); distribuições medidas sem ajuste arbitrário; bugs reproduzidos por seed; mem-guard",
-   "note": "CHATGPT-REVIEW 7418150333 item 3 (parte ainda aberta; roteiro e temporada única já feitos)"
+   "note": "CHATGPT-REVIEW 7418150333 item 3 (parte ainda aberta; roteiro e temporada única já feitos) | 2026-12-05: tools/career-stress.mjs; 3 clubes × 2 sementes × 3 temporadas (equipe do usuário com staff delegado): invariantes ok (dono único, contratos, escalação, dinheiro, tabela, save 320–505 KB; elencos da IA 8–13). ACHADO a investigar: equipe do usuário quase invicta (LOUD 17-1/34-1; FURIA 19-0/38-1/57-1) e caixa sobe ~2,2 M por temporada; a liga sorteada inclui times Academy/Tier 2 (ex.: LØS Academy, Juventus Gaming White). Verificar composição da liga e equilíbrio antes de qualquer ajuste; nada calibrado ainda."
   },
   {
    "deps": [],

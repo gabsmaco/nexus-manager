@@ -20,3 +20,7 @@ bad(a=>{a.season.table.LOUD.wins=-1},/linha inválida/);
 bad(a=>{a.career.ownership.q=''},/dono inválido/);
 {const r=seedRng(7),s=seedRng(7);assert.equal(r(),s(),'deterministic rng per seed')}
 console.log('career-stress ok: invariantes (elenco, contratos, dono único, escalação, dinheiro, dívida, tabela) pegam cada violação');
+// E.lineup returns [role, player] pairs; real club sizes override the ownership-only count
+{const {lineupIds}=await import('../tools/career-stress.mjs');assert.deepEqual(lineupIds([['top',{id:'a'}],['mid',{id:'b'}]]),['a','b']);
+ const r=check(base(),{lineup:[['top',{id:'a'}],['jungle',{id:'b'}],['mid',{id:'c'}],['adc',{id:'d'}],['sup',{id:'e'}]],clubSize:{LOUD:6,'9z':7,Fluxo:5}});
+ assert.deepEqual(r.violations,[]);assert.equal(r.metrics.aiShort,0);assert.equal(r.metrics.aiRosterMin,5);console.log('career-stress ok: escalação em pares e elencos reais por clube')}

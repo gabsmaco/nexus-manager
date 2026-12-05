@@ -1096,16 +1096,18 @@
   },
   {
    "id": "monitor-visual-cyberpunk",
-   "prio": 3,
-   "state": "pendente",
+   "prio": 2,
+   "state": "em-andamento",
    "deps": [],
    "risk": "baixo",
    "rollback": "reverter o commit (só CSS do painel)",
    "createdAt": "2026-12-05T05:42:21.366Z",
    "title": "DOM Monitor: tema visual cyberpunk de esports aplicado por CSS incremental sobre o painel existente (referência estática bac3cb7 na branch design/dom-monitor-cyberpunk-reference)",
    "accept": "mesma lógica, IDs e feeds; contraste e foco por teclado; sem texto cortado em 1366x768 e 1600x900; movimento reduzido respeitado, sem luzes piscantes; N/D mantido; RAM/CPU do painel medidos antes/depois; Muse revisa a identidade; teste de navegador dom-panel-intel verde",
-   "note": "DOM TEAM SYNC 7432809913. Prioridade abaixo do UT e do BETA: não atrasar o jogo por ornamentação. A referência é só CSS/HTML estático, sem scripts nem rede (conferido); percentuais do mockup não são telemetria.",
-   "aiWorking": "Claude implementa; Muse revisa a identidade visual"
+   "note": "DOM TEAM SYNC 7432809913. Prioridade abaixo do UT e do BETA: não atrasar o jogo por ornamentação. A referência é só CSS/HTML estático, sem scripts nem rede (conferido); percentuais do mockup não são telemetria. | titular antecipou (7432837261): v1 entregue em 70cd95b; falta Central Precisa de você interativa (wireframe Muse 7432678726), revisão Muse e medição RAM/CPU do painel",
+   "aiWorking": "Claude implementa; Muse revisa a identidade visual",
+   "changedAt": "2026-12-05T05:47:29.684Z",
+   "evidence": "70cd95b (tema v1 por CSS; dom-panel-intel verde em 1366 e 1600)"
   }
  ]
 }

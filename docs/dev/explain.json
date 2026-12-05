@@ -17,9 +17,9 @@
    "melhora": "Coleção mais bonita, clara e acessível."
   },
   "beta-servidor-poc": {
-   "faz": "Montamos o servidor que guarda as contas, as salas e o resultado oficial de cada partida online.",
-   "porque": "Só um servidor confiável impede trapaças e mantém o resultado igual para os dois jogadores.",
-   "melhora": "Multiplayer de verdade, sem resultado forjado."
+   "faz": "O servidor das partidas online roda neste PC, e só quem está na sua rede privada do Tailscale entra.",
+   "porque": "Assim o multiplayer funciona sem pagar servidor e sem abrir porta na internet.",
+   "melhora": "Partidas online do Ultimate Team de verdade, entre aparelhos diferentes."
   },
   "beta-piloto": {
    "faz": "Preparamos um teste fechado com poucos convidados: acesso restrito, saves separados, cópia de segurança e um jeito simples de mandar sugestões.",

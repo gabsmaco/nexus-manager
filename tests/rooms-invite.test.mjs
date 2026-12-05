@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {loadEngine,openStore,createServer,createInvite,revokeInvites} from '../server/rooms-server.mjs';
+import {loadEngine,openStore,createServer,createInvite,revokeInvites,listFeedback} from '../server/rooms-server.mjs';
 
 const {E,K}=loadEngine();
 const dir=mkdtempSync(join(tmpdir(),'nexus-inv-')),file=join(dir,'lab.sqlite');
@@ -24,6 +24,16 @@ try{
  const s1=await call('POST','/api/test/starter',{},a.body.token);assert.equal(s1.body.cards.length,5);
  const s2=await call('POST','/api/test/starter',{},a.body.token);assert.deepEqual(s2.body.cards.map(c=>c.uid),s1.body.cards.map(c=>c.uid),'once per account');
  const room=await call('POST','/api/rooms',{visibility:'public'},a.body.token);assert.equal(room.body.room.host,'ana');
+ // private suggestion channel: signed-in only, validated, bounded, stored with nickname and time only
+ assert.equal((await call('POST','/api/feedback',{cat:'bug',text:'oi oi'})).status,401,'anonymous refused');
+ assert.equal((await call('POST','/api/feedback',{cat:'spam',text:'texto ok'},b.body.token)).status,422,'unknown category');
+ assert.equal((await call('POST','/api/feedback',{cat:'ideia',text:'x'},b.body.token)).status,422,'too short');
+ assert.equal((await call('POST','/api/feedback',{cat:'ideia',text:'y'.repeat(1001)},b.body.token)).status,422,'too long');
+ assert.equal((await call('POST','/api/feedback',{cat:'bug',text:' draft travou\u0007 no ban 3 '},b.body.token)).status,200);
+ const fb=listFeedback(db);assert.equal(fb.length,1);assert.deepEqual(Object.keys(fb[0]).sort(),['account','at','cat','text'],'no address or device data');
+ assert.equal(fb[0].account,'beto');assert.equal(fb[0].text,'draft travou no ban 3','control characters stripped, trimmed');
+ for(let i=0;i<19;i++)await call('POST','/api/feedback',{cat:'outro',text:'nota '+i},b.body.token);
+ assert.equal((await call('POST','/api/feedback',{cat:'outro',text:'nota 20'},b.body.token)).status,429,'20 per day');
  // revoke: code refused, existing sessions end
  assert.equal(revokeInvites(db,'ana'),1);
  assert.equal((await call('POST','/api/invite/login',{code:ana})).status,401,'revoked');

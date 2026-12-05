@@ -49,6 +49,9 @@
    <div class="rm-box"><h3>Entrar por código</h3><input id="rmCode" maxlength="6" placeholder="CÓDIGO" autocomplete="off" ${tp().kind==='local'?'disabled':''}> ${btn('Entrar','rmjoin','',tp().kind==='local'?'ghosted':'')}${tp().kind==='local'?'<small>Entrar na sala de outra pessoa exige o servidor.</small>':''}</div>
    ${online()?`<div class="rm-box"><h3>Minhas salas</h3>${tp().mine().length?`<ul class="rm-list">${tp().mine().map(r=>`<li>${LABEL[r.state]} · ${r.visibility==='private'?'privada':'pública'} · ${h(r.host)} × ${h(r.guest||'vaga')} ${btn('Abrir','rmopen',r.id)}</li>`).join('')}</ul>`:'<p class="muted">Nenhuma sala sua em andamento.</p>'}
     ${tp().invites().length?`<h3>Convites</h3><ul class="rm-list">${tp().invites().map(r=>`<li>${h(r.host)} convidou você · código <b>${h(r.code)}</b> ${btn('Aceitar','rmaccept',r.id)} ${btn('Recusar','rmdecline',r.id)}</li>`).join('')}</ul>`:''}</div>`:''}
+   ${online()&&tp().feedback?`<div class="rm-box rm-feedback"><h3>Enviar sugestão ao titular</h3><p class="muted">Fica só no computador do titular, com seu apelido e o horário. Nada mais é coletado.</p>
+    <label>Tipo <select id="rmFbCat"><option value="bug">Erro</option><option value="jogabilidade">Jogabilidade</option><option value="visual">Visual</option><option value="ideia">Ideia</option><option value="outro">Outro</option></select></label>
+    <textarea id="rmFbText" maxlength="1000" rows="3" placeholder="O que aconteceu ou o que você sugere?"></textarea> ${btn('Enviar sugestão','rmfeedback')}</div>`:''}
    <div class="rm-box"><h3>Salas públicas abertas</h3>${pub.length?`<ul class="rm-list">${pub.map(r=>`<li><b>${h(r.code)}</b> · anfitrião ${h(r.host)} · expira em ${mmss(r.expiresAt-Date.now())} ${btn('Abrir','rmopen',r.id)}</li>`).join('')}</ul>`:'<p class="muted">Nenhuma sala pública aberta.</p>'}</div>
   </section>`;
  }
@@ -123,6 +126,7 @@
    if(a==='rmlogin'){await out(tp().login((document.getElementById('rmUser')?.value||'').trim().toLowerCase(),document.getElementById('rmPin')?.value||''))}
    else if(a==='rmlogout'){await tp().logout();current=null;pick={}}
    else if(a==='rmstarter'){await out(tp().starter())}
+   else if(a==='rmfeedback'){const x=await out(tp().feedback(document.getElementById('rmFbCat')?.value||'outro',document.getElementById('rmFbText')?.value||''));if(x.ok)msg='Sugestão enviada. Obrigado!'}
    else if(a==='rmcreate'){const vis=document.querySelector('input[name="rmvis"]:checked')?.value||'public',w=document.getElementById('rmWin')?.checked?20e3:0;const x=await out(tp().create(me(),vis,w));if(x.room)current=x.room.id;confirm=false;pick={}}
    else if(a==='rmopen'){current=id;pick={};if(online())await tp().refresh(current)}
    else if(a==='rmback'){current=null;confirm=false}

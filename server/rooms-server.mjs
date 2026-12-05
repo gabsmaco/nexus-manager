@@ -36,6 +36,8 @@ export function sanitize(s){return String(s??'').replace(/[\u0000-\u001f\u007f]+
 const USER=/^[a-z0-9_-]{3,20}$/,PIN=/^[A-Za-z0-9]{4,32}$/,CODE=/^[A-Z0-9]{6}$/,MAX_BODY=16*1024,SESSION_MS=12*3600e3;
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const isUser=v=>typeof v==='string'&&USER.test(v);
+export const FEEDBACK_CATS=['bug','jogabilidade','visual','ideia','outro'];
+export function listFeedback(db,since=0){return db.prepare('SELECT account,at,cat,text FROM feedback WHERE at>=? ORDER BY at').all(since)}
 // invitation codes: 10 characters from an unambiguous alphabet (no 0/O/1/I); only sha256('invite:'+code) is stored
 const INVITE=/^[A-HJ-NP-Z2-9]{10}$/,INV_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function createInvite(db,account,at=Date.now()){if(!isUser(account))throw new Error('apelido inválido (3 a 20: a-z, 0-9, _ ou -)');
@@ -70,7 +72,8 @@ function initStore(db){
   CREATE TABLE IF NOT EXISTS cards(account TEXT NOT NULL REFERENCES accounts(id),uid TEXT NOT NULL,id TEXT NOT NULL,role TEXT NOT NULL,rating INTEGER NOT NULL,rarity TEXT NOT NULL,PRIMARY KEY(account,uid));
   CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,code TEXT NOT NULL UNIQUE,visibility TEXT NOT NULL,host TEXT NOT NULL,guest TEXT,invited TEXT,state TEXT NOT NULL,rev INTEGER NOT NULL,json TEXT NOT NULL);
   CREATE INDEX IF NOT EXISTS rooms_open ON rooms(visibility,state);
-  CREATE TABLE IF NOT EXISTS invites(code_hash TEXT PRIMARY KEY,account TEXT NOT NULL,created INTEGER NOT NULL,revoked INTEGER);`);// invites: additive, idempotent
+  CREATE TABLE IF NOT EXISTS invites(code_hash TEXT PRIMARY KEY,account TEXT NOT NULL,created INTEGER NOT NULL,revoked INTEGER);
+  CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY,account TEXT NOT NULL,at INTEGER NOT NULL,cat TEXT NOT NULL,text TEXT NOT NULL);`);// invites: additive, idempotent
  if(fresh)db.prepare('INSERT INTO meta(k,v) VALUES(?,?)').run('schema',String(SCHEMA));
  else for(let v=cur;v<SCHEMA;v++){const m=MIGRATIONS[v];if(!m)throw new Error('sem migração '+v+'→'+(v+1));tx(db,()=>{m(db);db.prepare('UPDATE meta SET v=? WHERE k=?').run(String(v+1),'schema')})}
  // the match secret is generated once and kept in the database (never sent to clients, never in the repository)
@@ -153,6 +156,13 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
  const tactic=b=>{if(b.tactic===undefined)return 'balanced';if(typeof b.tactic!=='string'||!K.TACTICS.includes(b.tactic))fail(422,'tática inválida');return b.tactic};
  const routes=[
   ['GET',/^\/api\/health$/,()=>({ok:true,schema:SCHEMA,auth:testAuth?'teste-local':invites?'convite':'desligada'})],
+  // private suggestion channel (BETA): signed-in guests only; category + up to 1000 characters; stored on this PC with
+  // the account nickname and time only (no address, no device data: LGPD minimisation); at most 20 per account per day
+  ['POST',/^\/api\/feedback$/,(req,b)=>{const u=auth(req);b=b||{};
+   if(typeof b.cat!=='string'||!FEEDBACK_CATS.includes(b.cat))fail(422,'categoria inválida');
+   const text=typeof b.text==='string'?b.text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,'').trim():'';if(text.length<3||text.length>1000)fail(422,'escreva de 3 a 1000 caracteres');
+   if(db.prepare('SELECT COUNT(*) n FROM feedback WHERE account=? AND at>?').get(u,now()-864e5).n>=20)fail(429,'limite diário de sugestões atingido');
+   db.prepare('INSERT INTO feedback(account,at,cat,text) VALUES(?,?,?,?)').run(u,now(),b.cat,text);return {ok:true,aviso:'sugestão recebida; fica só no computador do titular'}}],
   // pilot sign-in by invitation code (created by the owner on this PC); same session rules as the test login
   ['POST',/^\/api\/invite\/login$/,(req,b,m,ip)=>{if(!invites)fail(404,'rota inexistente');if(!allowLogin('inv:'+ip))fail(429,'muitas tentativas; aguarde um minuto');
    if(typeof b.code!=='string'||!INVITE.test(b.code.trim().toUpperCase()))fail(400,'código de convite inválido');
@@ -270,6 +280,7 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
  const host=arg('--host','127.0.0.1'),port=Number(arg('--port','8787')),file=arg('--db',join(ROOT,'.cache','rooms-lab.sqlite'));mkdirSync(dirname(file),{recursive:true});
  if(host!=='127.0.0.1'&&process.env.NEXUS_LAB_VM!=='1'){console.error('recusado: fora de 127.0.0.1 só dentro da VM de laboratório (NEXUS_LAB_VM=1)');process.exit(2)}
  if(process.argv.includes('--backup')){const db=openStore(file),out=backup(db,arg('--backup'));db.close();console.log('backup gravado em',out);process.exit(0)}
+ if(process.argv.includes('--feedback')){const db=openStore(file);try{for(const f of listFeedback(db))console.log(new Date(f.at).toISOString()+' ['+f.cat+'] '+f.account+': '+f.text)}finally{db.close()}process.exit(0)}
  if(process.argv.includes('--invite')||process.argv.includes('--revoke')){const db=openStore(file);try{if(process.argv.includes('--invite'))console.log('convite de '+arg('--invite')+': '+createInvite(db,arg('--invite'))+'  (entregue em mãos; não fica guardado em lugar nenhum)');
   else console.log('convites revogados de '+arg('--revoke')+': '+revokeInvites(db,arg('--revoke')))}finally{db.close()}process.exit(0)}
  const invites=process.env.NEXUS_INVITE_AUTH==='1';

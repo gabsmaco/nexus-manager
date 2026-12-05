@@ -31,5 +31,5 @@ Nada é publicado nem convite é enviado sem todos os itens marcados.
 - [ ] **Titular:** gate PI (imagens e nome do modo) — `docs/business/IP-INVENTORY.md`.
 - [x] Build neutra (`node build.mjs --pi-neutro`) gerada e verificada em 2026-12-05: 14 telas, nenhum pedido a servidor externo, 0 erros de página (`tests/browser/pi-neutral-requests.mjs`, manual). Reduz o risco de imagens; nomes de campeões, jogadores e clubes continuam.
 - [x] Acesso restrito por convite: código por convidado criado pelo titular neste PC, só o hash guardado, revogação encerra sessões (`tests/rooms-invite.test.mjs`, passo na Live Demo). Exposição ao navegador dos convidados segue o item acima.
-- [ ] Canal privado de sugestões dos convidados (proposta: issue privada ou formulário do provedor, sem coleta além do necessário, LGPD).
+- [x] Canal privado de sugestões dos convidados: formulário nas Salas, só para quem entrou com convite; fica neste PC com apelido, horário, tipo e texto (sem endereço nem dados do aparelho, LGPD); até 20 por dia; o titular lê com `node server/rooms-server.mjs --feedback` (`tests/rooms-invite.test.mjs`, passo na Live Demo).
 - [ ] Homologação do titular e RELEASE-SECURITY assinados.

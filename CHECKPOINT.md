@@ -3,6 +3,21 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Atualização 2026-12-05 06:45 UTC (ciclo 117: autonomia 100%, BETA no domingo 06/12)
+- **Decisão do Claude (autonomia delegada pelo titular): BETA no domingo, 06/12/2026.** O sábado não comporta a validação completa (cerca de 40 min por rodada) mais as frentes abertas.
+  - Entrega = a melhor versão jogável, homologada (regressão, CI, Live Demo e demo privada), com as limitações listadas.
+  - Publicação em produção continua sujeita à homologação do titular e ao pi-gate (direitos de imagem).
+- **Escopo do BETA, em ordem:**
+  1. UT online: relógio de apresentação comum (feito) e janela de escolha de tática no relógio do servidor (feito, em validação). Rejoin com teste próprio.
+  2. UT LIVE BATTLE: arena 2D ligada aos eventos do motor (feito); visão 3D só na demo privada, com posse de recursos (b2d5fe5).
+  3. Carreira: roteiro de 30 min e temporada completa (feitos); stress de várias temporadas (motor-stress-temporadas).
+  4. Servidor autoritativo no laboratório (beta-servidor-poc) e checklist do piloto fechado (beta-piloto); nada publicado sem os gates.
+  5. Monitor para leigo: camada em linguagem comum e "Precisa de você" completo (ceb088e, 4cc71d8).
+- **Homologado nesta rodada:** CI verde de b2d5fe5 (cockpit, mascote, DOP e visão 3D). Em validação: 24d0b62 e seguintes.
+- **Triagem do PR #1:** 72 revisões sem ack; 56 cobertas ou superadas (ack), as abertas viraram tarefas (`docs/dev/review-triage.json`).
+- **Regras novas na diretriz de autonomia (CLAUDE.md):** edição segura (7433267802) e PC dedicado estilo DBA.
+- **Removido do projeto:** página recreativa local e o servidor de extras do monitor (3993f5c), a pedido do titular.
+
 ### Atualização 2026-12-05 04:45 UTC (ciclo 116: estabilização, desempenho, reconciliação documental)
 - **Homologado (regressão, CI, Live Demo e demo privada):** 7e16fa2. Regressão 83/83, CI verde (run 47472260703), Live Demo 49/49 com 0 erros de página, demo privada promovida (CLAUDE-REVIEW 7431192656).
   - DOM MONITOR 3.6;

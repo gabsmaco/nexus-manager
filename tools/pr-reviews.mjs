@@ -28,7 +28,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const token=process.env.GH_TOKEN,a=process.argv.slice(2);if(!token){console.error('Defina GH_TOKEN no ambiente do comando (não é gravado).');process.exit(2)}
  const H={Authorization:'Bearer '+token,'User-Agent':'nexus-dev',Accept:'application/vnd.github+json'};
  try{
-  if(a[0]==='--ack'){const ids=a.slice(1).map(Number);mkdirSync(ROOT+'.cache',{recursive:true});writeFileSync(CUR+'.tmp',JSON.stringify(ack(load(),ids)));renameSync(CUR+'.tmp',CUR);console.log('processadas:',ids.join(', '));process.exit(0)}
+  if(a[0]==='--ack'){const ids=a.slice(1).flatMap(x=>String(x).split(',')).map(Number).filter(i=>Number.isInteger(i)&&i>0);if(!ids.length){console.error('nenhum id válido');process.exit(2)}mkdirSync(ROOT+'.cache',{recursive:true});writeFileSync(CUR+'.tmp',JSON.stringify(ack(load(),ids)));renameSync(CUR+'.tmp',CUR);console.log('processadas:',ids.join(', '));process.exit(0)}
   const all=await fetchAll('https://api.github.com/repos/gabsmaco/nexus-manager/issues/1/comments?per_page=100',H),p=pending(all,load());
   console.log(`comentários: ${all.length}; revisões: ${all.filter(isReview).length}; pendentes: ${p.length}; última revisão: ${all.filter(isReview).at(-1)?.id??'-'}`);
   {// local summary for the DOM MONITOR: counts and the title line only, never bodies, tokens or user data

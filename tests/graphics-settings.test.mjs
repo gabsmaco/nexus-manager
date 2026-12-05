@@ -50,4 +50,9 @@ assert.equal(JSON.stringify(report),before,'report never modified');
 const arena=readFileSync(new URL('../dom-arena.js',import.meta.url),'utf8'),v3=readFileSync(new URL('../ui-anim3d.js',import.meta.url),'utf8');
 assert.match(arena,/!window\.NexusGfx\.current\(\)\.three\?' hidden':''/);assert.match(arena,/if\(b3\)b3\.hidden=!g\.three/);assert.match(arena,/if\(!g\.three&&window\.NexusAnim3D\?\.active\(\)\)window\.NexusAnim3D\.unmount\(\)/);
 assert.match(v3,/if\(!G\.three\)/);assert.match(v3,/if\(G\.models\)await loadManifest\(\)/);assert.match(v3,/antialias:!!G\.antialias/);assert.match(v3,/Math\.min\(G\.dprMax\|\|1/);
+// 7. performance: capabilities probed ONCE per page and the probe context released (a context per call made the arena
+//    run at 3 FPS: each redraw asked for the preset)
+{let made=0,lost=0;const doc={createElement:()=>({getContext:()=>{made++;return {getExtension:()=>({loseContext:()=>lost++})}}})};
+ globalThis.document=doc;const G2=(delete require.cache[require.resolve('../graphics-settings.js')],require('../graphics-settings.js'));
+ for(let i=0;i<50;i++)G2.current();assert.equal(made,1,'one probe context for 50 calls');assert.equal(lost,1,'probe context released');delete globalThis.document}
 console.log('graphics-settings ok: 5 presets, Auto conservador, guardado fora do save, valores corrompidos tolerados, só apresentação (mesma partida em todos)');

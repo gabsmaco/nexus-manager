@@ -24,9 +24,13 @@
   if((Number.isFinite(c.memoryGB)&&c.memoryGB<=4)||(Number.isFinite(c.cores)&&c.cores<=2))return 'baixo';
   if(Number.isFinite(c.memoryGB)&&c.memoryGB>=8&&Number.isFinite(c.cores)&&c.cores>=8)return 'alto';
   return 'medio'}
- function caps(){const w=root;let webgl=false;
-  try{const d=w.document?.createElement('canvas');webgl=!!(d&&(d.getContext('webgl2')||d.getContext('webgl')))}catch{}
-  return {webgl,reducedMotion:!!w.matchMedia?.('(prefers-reduced-motion: reduce)').matches,memoryGB:w.navigator?.deviceMemory,cores:w.navigator?.hardwareConcurrency}}
+ // capabilities are detected ONCE per page: creating a WebGL context on every call (the arena asks on each redraw)
+ // cost ~0.7 s per frame and exhausts the browser's context limit (measured: 3 FPS instead of 124)
+ let capsCache=null;
+ function caps(){if(capsCache)return capsCache;const w=root;let webgl=false;
+  // one probe context, released at once
+  try{const d2=w.document?.createElement('canvas');const gl=d2&&(d2.getContext('webgl2')||d2.getContext('webgl'));webgl=!!gl;gl?.getExtension?.('WEBGL_lose_context')?.loseContext()}catch{}
+  capsCache={webgl,reducedMotion:!!w.matchMedia?.('(prefers-reduced-motion: reduce)').matches,memoryGB:w.navigator?.deviceMemory,cores:w.navigator?.hardwareConcurrency};return capsCache}
  function read(store=root.localStorage){let v=null;try{v=JSON.parse(store?.getItem(KEY)||'null')}catch{}
   const preset=PRESETS.includes(v?.preset)?v.preset:'auto';
   const fpsCap=[0,30,60].includes(v?.fpsCap)?v.fpsCap:null,reducedMotion=typeof v?.reducedMotion==='boolean'?v.reducedMotion:null;

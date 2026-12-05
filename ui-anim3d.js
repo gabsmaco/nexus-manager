@@ -103,6 +103,9 @@
      if(a.mixer){const act=a.clips[clip]||a.clips.idle;if(act){for(const o of Object.values(a.clips))if(o!==act)o.fadeOut(.15);act.reset().fadeIn(.15).play();
       act.setLoop(clip==='death'?THREE.LoopOnce:THREE.LoopRepeat);act.clampWhenFinished=clip==='death'}}}
     const age=Math.max(0,s.t-a.cur.since);if(a.mixer)a.mixer.update(dt*(s.playing?Math.max(.25,Math.min(4,s.speed||1)):0));else animateOriginal(a.obj,clip,dt,age)}
+   // paused on the same instant: the picture is already on screen, nothing to draw (keeps the GPU free)
+   const sig=s.t+'|'+s.playing+'|'+renderer.domElement.width+'x'+renderer.domElement.height;if(!s.playing&&st.lastSig===sig&&st.stillFrames>2)return;
+   st.stillFrames=st.lastSig===sig?(st.stillFrames||0)+1:0;st.lastSig=sig;
    renderer.render(scene,camera)};
   st.raf=requestAnimationFrame(loop);
   window.__anim3d=()=>st&&{preset:G.effective,dpr:renderer.getPixelRatio(),fpsCap:G.fpsCap,models:st.stats.models,original:st.stats.original,loadMs:st.stats.loadMs,fps:st.stats.fps,actors:st.actors.map(a=>({champion:a.champion,src:a.src,clip:a.cur?.clip||null}))};

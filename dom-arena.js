@@ -253,6 +253,11 @@
   if(!terrain||terrain.width!==S)terrain=drawTerrain(S);
   const want=highlight&&M.focus&&clock<M.focus.until?{x:M.focus.x,y:M.focus.y,z:1.55}:{x:.5,y:.5,z:1};
   const k=Math.min(1,dt*2.5);cam={x:cam.x+(want.x-cam.x)*k,y:cam.y+(want.y-cam.y)*k,z:cam.z+(want.z-cam.z)*k};
+  // idle frames draw nothing: paused or finished with no effect, banner or camera move left, the picture is unchanged
+  // (a full redraw at 60 FPS while the owner only looks at a paused map kept the GPU busy for nothing)
+  const camMoving=Math.abs(want.x-cam.x)+Math.abs(want.y-cam.y)+Math.abs(want.z-cam.z)>1e-3,sig=clock+'|'+S+'|'+highlight+'|'+archFx+'|'+(external?.sync?1:0);
+  if(!playing&&!fx.length&&!banners.length&&!camMoving&&frame.sig===sig&&frame.cv===cv){if(window.__domArena){window.__domArena.idle=(window.__domArena.idle||0)+1;window.__domArena.playing=playing}requestAnimationFrame(frame);return}
+  frame.sig=sig;frame.cv=cv;// a redrawn arena brings a new blank canvas: always paint it
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S,S);g.save();
   const cx=Math.max(.5/cam.z,Math.min(1-.5/cam.z,cam.x)),cy=Math.max(.5/cam.z,Math.min(1-.5/cam.z,cam.y));
   g.translate(S/2,S/2);g.scale(cam.z,cam.z);g.translate(-cx*S,-cy*S);
@@ -263,7 +268,7 @@
   effects(g,S);g.restore();bannersDraw(g,S);
   if(clock>=M.duration){g.fillStyle='rgba(4,12,9,.78)';g.fillRect(0,S*.38,S,S*.2);g.fillStyle=M.winner===0?'#53e1c3':'#ff5d6c';g.font=`900 ${S*.07}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(M.r.win?'VITÓRIA':'DERROTA',S/2,S*.46);g.fillStyle='#e9eef9';g.font=`600 ${S*.025}px system-ui`;g.fillText(`${M.outcome.label} · ${M.r.kills} × ${M.r.enemy} · MVP ${M.rep.mvp||''}`,S/2,S*.53)}
   if(now-(frame.hud||0)>200){frame.hud=now;hud()}
-  window.__domArena={t:clock,duration:M.duration,playing,speed,shownKills:shown,totalKills:M.events.filter(e=>e.type==='kill').length,narration:narration.length,abilities:M.abilities||0,done:clock>=M.duration};
+  window.__domArena={draws:(window.__domArena?.draws||0)+1,idle:window.__domArena?.idle||0,t:clock,duration:M.duration,playing,speed,shownKills:shown,totalKills:M.events.filter(e=>e.type==='kill').length,narration:narration.length,abilities:M.abilities||0,done:clock>=M.duration};
   requestAnimationFrame(frame);
  }
  function advanceEvents(){

@@ -564,7 +564,8 @@ async function ultimateTeam(){
   let lab,db,c1,c2;
   try{
    const S=await import('../server/rooms-server.mjs');const {E:SE,K:SK}=S.loadEngine();db=S.openStore(':memory:');
-   lab=S.createServer({db,E:SE,K:SK,testAuth:true,staticDir:dist});await new Promise(ok=>lab.listen(0,'127.0.0.1',ok));
+   // ut-online-sync: a real shared presentation clock, fast for the demo (1 s lead, 120x: a 30-min match takes ~15 s)
+   lab=S.createServer({db,E:SE,K:SK,testAuth:true,staticDir:dist,show:{lead:1000,speed:120}});await new Promise(ok=>lab.listen(0,'127.0.0.1',ok));
    const LAB=`http://127.0.0.1:${lab.address().port}/?start=paiN%20Gaming`;
    const open=async()=>{const c=await browser.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();await p.goto(LAB);
     await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&window.DomRooms,null,{timeout:30000});
@@ -585,9 +586,13 @@ async function ultimateTeam(){
    await b.waitForSelector('text=revelado quando os dois confirmarem',{timeout:15000});
    if(!await pickAll(b))return false;await b.waitForSelector('.rm-state.rm-ready');await a.waitForSelector('.rm-state.rm-ready',{timeout:15000});
    await Promise.all([a.click('[data-a="rmplay"]'),b.click('[data-a="rmplay"]')]);
-   await a.waitForSelector('.rm-result',{timeout:20000});await b.waitForSelector('.rm-result',{timeout:20000});
+   // both browsers first watch the synchronised presentation, with no winner or score yet
+   await a.waitForSelector('.rm-live',{timeout:20000});await b.waitForSelector('.rm-live',{timeout:20000});
+   const early=await a.evaluate(()=>({res:DomRooms.room().result,txt:document.querySelector('.rm-live')?.textContent||''}));
+   if(early.res||!/Transmissão sincronizada/.test(early.txt)){console.log('  salas online: resultado antes do fim da transmissão '+JSON.stringify(early));return false}
+   await a.waitForSelector('.rm-result:not(.rm-live)',{timeout:60000});await b.waitForSelector('.rm-result:not(.rm-live)',{timeout:60000});
    const ra=await a.evaluate(()=>DomRooms.room().result),rb=await b.evaluate(()=>DomRooms.room().result);
-   const ta=await a.locator('.rm-result b').textContent(),tb=await b.locator('.rm-result b').textContent();
+   const ta=await a.locator('.rm-result:not(.rm-live) b').textContent(),tb=await b.locator('.rm-result:not(.rm-live) b').textContent();
    await a.screenshot({path:join(out,'salas-online-a.png')});await b.screenshot({path:join(out,'salas-online-b.png')});
    const ok=JSON.stringify(ra)===JSON.stringify(rb)&&new Set([ta,tb]).size===2;
    console.log('  salas online: '+ta+' × '+tb+' · '+ra.kills.join('×')+' · '+ra.minutes+' min');return ok;
@@ -923,6 +928,15 @@ async function playMatch(){
    if(st.done){report.perf.arenaWatchMs=Date.now()-t0;if(!(st.shownKills===st.totalKills&&st.narration>0)){console.log('  arena: abates mostrados '+st.shownKills+'/'+st.totalKills+', narração '+st.narration);return false}
      // LIVE BATTLE step 1: one ability effect per real engine kill, never more, never decorative
      if(st.abilities!==st.shownKills){console.log('  arena: efeitos de habilidade '+st.abilities+' para '+st.shownKills+' abates');return false}
+     // DOM ANIMATION ENGINE (prototype): the 3D view of the same match opens, uses the original figure for every champion
+     // without the private model cache (CI, Live Demo) or says WebGL is unavailable, and closes leaving the 2D map
+     if(await page.locator('[data-a="da3d"]').count()){await click('[data-a="da3d"]');
+      await page.waitForFunction(()=>window.__anim3d&&window.__anim3d()&&window.__anim3d().loadMs!=null,null,{timeout:30000}).catch(()=>{});
+      const v=await page.evaluate(()=>({a:window.__anim3d?.()||null,tag:document.querySelector('.an3d-tag')?.textContent||'',msg:document.querySelector('.an3d-msg')?.textContent||''}));
+      const ok3d=v.a&&(v.a.unavailable==='webgl'?/WebGL/.test(v.msg):(v.a.models+v.a.original===10&&/PROTÓTIPO/.test(v.tag)&&/ilustrativa/.test(v.tag)));
+      await click('[data-a="da3d"]');await pace(300);
+      if(!ok3d||await page.locator('.an3d').count()){console.log('  arena 3D: '+JSON.stringify(v));return false}
+      report.perf.anim3d=v.a.unavailable?'sem WebGL':v.a.models+' modelos, '+v.a.original+' figuras originais, '+v.a.loadMs+' ms'}
     // V5 timeline: markers exist, all inside the bar, and a click on one jumps the replay to just before that moment
     const mk=await page.$$eval('.da-tl .da-mk',b=>b.map(x=>({t:+x.dataset.id,l:parseFloat(x.style.left)})));if(!mk.length||mk.some(x=>!(x.l>=0&&x.l<=100))){console.log('  arena: marcadores ausentes ou fora da barra ('+mk.length+')');return false}
     await page.evaluate(()=>document.querySelector('.da-tl')?.scrollIntoView({block:'center'}));// elementFromPoint is null off-screen

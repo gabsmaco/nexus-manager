@@ -16,6 +16,8 @@
  'use strict';
  const MAX_BACKUPS=5;
  const parse=t=>{try{const x=JSON.parse(t);return x&&typeof x==='object'?x:null}catch(e){return null}};
+ // Legacy saves have no checksum; modern records must agree with their metadata.
+ const matches=(text,m)=>typeof text==='string'&&(!m?.hash||(m.size===text.length&&m.hash===hash(text)));
  function createStore({primary,mirror=null,now=()=>Date.now(),valid=x=>!!x,writer=null}){
   // unique per instance (two tabs opened in the same millisecond must differ); not game logic, determinism untouched
   writer=writer||(g.crypto&&g.crypto.randomUUID?g.crypto.randomUUID():String(now())+'.'+(++instances));
@@ -43,7 +45,7 @@
     if(stale)return refuse(k,text,cur,b?'outra aba salvou este save':'save existente não foi lido por esta aba');
     // identical to what is stored (e.g. a tab saving right after adopting the other tab's save): nothing to write.
     // Writing it again under a new seq made two clean tabs adopt each other's identical saves forever (ping-pong).
-    if(cur.seq>0&&primary.get(k)===text){base.set(k,rev(cur));last={ok:true,where:'primary',error:null,unchanged:true};return true}
+    if(cur.seq>0&&primary.get(k)===text&&matches(text,cur)){base.set(k,rev(cur));last={ok:true,where:'primary',error:null,unchanged:true};return true}
     backupErr=null;
     const meta={seq:(top=Math.max(top,cur.seq)+1),at:now(),size:text.length,hash:hash(text),writer},my=++gen;base.set(k,rev(meta));
     let ok=true,error=null;
@@ -60,14 +62,31 @@
    // Best state available: primary unless the mirror is newer or the primary is unreadable/invalid.
    async recover(k){
     const raw=primary.get(k),cur=raw&&parse(raw),pm=readMeta(k);
-    const m=mirror?await mirror.get(k).catch(()=>null):null,mx=m&&parse(m.text);
-    const primaryOk=cur&&valid(cur),mirrorOk=mx&&valid(mx);
-    top=Math.max(top,pm.seq,m?.meta?.seq||0);
-    // torn: the meta describes another text (old saves have no hash and are never torn)
-    const torn=!!(raw&&pm.hash&&(pm.size!==raw.length||pm.hash!==hash(raw)));
-    if(mirrorOk&&(!primaryOk||(m.meta?.seq||0)>pm.seq)){base.set(k,(m.meta?.seq||0)>pm.seq?rev(m.meta):rev(pm));return {state:mx,from:'mirror',reason:primaryOk?'primary behind mirror':raw?'primary corrupt':'primary missing',torn}}
-    base.set(k,rev(pm));
-    return primaryOk?{state:cur,from:'primary',torn}:{state:null,from:'none',torn};
+    let m=null,mirrorError=null;
+    if(mirror)try{m=await mirror.get(k)}catch(e){mirrorError=String(e&&e.message||e)}
+    const mx=m&&parse(m.text),primaryOk=!!(cur&&valid(cur)),mirrorOk=!!(mx&&valid(mx)&&matches(m.text,m.meta)&&Number.isSafeInteger(m.meta?.seq)&&m.meta.seq>=0);
+    top=Math.max(top,pm.seq,mirrorOk?m.meta.seq:0);
+    const torn=!!(raw&&!matches(raw,pm));
+    const conflict=!!(primaryOk&&mirrorOk&&pm.seq===m.meta.seq&&raw!==m.text);
+    const useMirror=mirrorOk&&(!primaryOk||m.meta.seq>pm.seq);
+    // Preserve both candidates of a torn/equal-revision conflict before any automatic repair.
+    // The primary may contain the newest unconfirmed progress (power loss between text and meta).
+    // Never silently discard it or overwrite a different writer's equal revision.
+    if((torn||conflict)&&primaryOk){
+     try{const id=await store.backup(k,'Recuperação: save principal não confirmado',raw);
+      if(mirrorOk&&m.text!==raw)await store.backup(k,'Recuperação: cópia alternativa',m.text,{keep:id?[id]:[]})}
+     catch(e){last={ok:false,where:'recovery',error:'cópias de recuperação não confirmadas: '+String(e&&e.message||e)};
+      return {state:cur,from:'blocked',torn,conflict,reason:last.error}}
+    }
+    // An asynchronous recovery may have raced another tab. Reopen rather than adopting a stale snapshot.
+    const latest=readMeta(k);
+    if(primary.get(k)!==raw||latest.seq!==pm.seq||latest.writer!==pm.writer||latest.hash!==pm.hash){
+     last={ok:false,where:'recovery',error:'save alterado durante recuperação'};
+     return {state:null,from:'blocked',torn,conflict,reason:last.error}}
+    base.set(k,rev(pm)); // observed primary revision, not the mirror revision; top retains the highest verified seq
+    if(useMirror)return {state:mx,from:'mirror',reason:primaryOk?'primary behind mirror':raw?'primary corrupt':'primary missing',torn,conflict,mirrorError};
+    if(primaryOk)return {state:cur,from:'primary',torn,conflict,mirrorError,reason:torn||conflict?'primary unconfirmed':undefined};
+    return {state:null,from:'none',torn,mirrorError};
    },
    // Named backups live in the mirror when there is one (they are large), otherwise in the primary.
    // backups of one instance run one at a time, so pruning never works from a stale list
@@ -82,7 +101,7 @@
   async function doBackup(k,label,text,{keep=[],replace=false}){
     if(typeof text!=='string'||!text)return null;
     const list=await store.backups(k);
-    if(list[0]&&list[0].size===text.length&&list[0].hash===hash(text))return list[0].id; // unchanged since the last one
+    if(list[0]&&list[0].size===text.length&&list[0].hash===hash(text)){const old=await get(bkKey(k,list[0].id));if(old?.text===text)return list[0].id} // verify exact bytes before deduplication
     const id=String(now())+'-'+hash(text),entry={id,label,at:now(),size:text.length,hash:hash(text),text};
     await put(bkKey(k,id),entry);
     const back=await get(bkKey(k,id));if(!back||back.text!==text)throw new Error('cópia não confirmada');// verify before pruning older ones

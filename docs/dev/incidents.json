@@ -101,6 +101,14 @@
    "estado": "corrigido",
    "regra": "rota e teste não podem depender de arquivo de .cache; ausência = vazio. Testar sem o arquivo antes do commit.",
    "evidencia": "CI 1c26b42 falhou; correção testada com e sem o arquivo"
+  },
+  {
+   "id": "ci-fc69b4a-peneiras-timeout",
+   "data": "2026-12-05",
+   "erro": "Live Demo do CI: passo Peneiras estourou 6 s (49/50) sem mudança na área desde 1118aa1 (51/51)",
+   "estado": "observando",
+   "regra": "reexecutar só o job falho uma vez; se repetir, aumentar a espera do passo com evidência e investigar a carga do runner",
+   "evidencia": "reexecução do job verde (fc69b4a)"
   }
  ]
 }

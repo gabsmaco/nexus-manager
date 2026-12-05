@@ -29,6 +29,7 @@ Nada é publicado nem convite é enviado sem todos os itens marcados.
 - [x] Logs sem segredos (`tests/secret-scan.test.mjs`).
 - [ ] **Titular:** provedor e conta do servidor (custo zero) — `beta-servidor-poc`.
 - [ ] **Titular:** gate PI (imagens e nome do modo) — `docs/business/IP-INVENTORY.md`.
+- [x] Build neutra (`node build.mjs --pi-neutro`) gerada e verificada em 2026-12-05: 14 telas, nenhum pedido a servidor externo, 0 erros de página (`tests/browser/pi-neutral-requests.mjs`, manual). Reduz o risco de imagens; nomes de campeões, jogadores e clubes continuam.
 - [ ] Acesso restrito por convite no servidor publicado (depende do provedor).
 - [ ] Canal privado de sugestões dos convidados (proposta: issue privada ou formulário do provedor, sem coleta além do necessário, LGPD).
 - [ ] Homologação do titular e RELEASE-SECURITY assinados.

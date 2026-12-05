@@ -1108,6 +1108,107 @@
    "aiWorking": "Claude implementa; Muse revisa a identidade visual",
    "changedAt": "2026-12-05T05:47:29.684Z",
    "evidence": "70cd95b (tema v1 por CSS; dom-panel-intel verde em 1366 e 1600)"
+  },
+  {
+   "deps": [],
+   "risk": "médio: exposição externa; só após gates",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:35:51.686Z",
+   "id": "beta-piloto",
+   "prio": 2,
+   "title": "BETA fechado: piloto controlado de 5–10 convidados (acesso restrito, saves isolados, backup/restore, logs sanitizados, feedback privado)",
+   "accept": "checklist de piloto pronto e testado no laboratório; nada publicado nem convites enviados sem os gates de segurança, direitos e aprovação do titular",
+   "note": "CHATGPT-REVIEW 7418722799; depende de beta-servidor-poc"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:35:51.686Z",
+   "id": "motor-stress-temporadas",
+   "prio": 2,
+   "title": "Motor e mercado IA: stress determinístico de várias temporadas (seeds e clubes diversos) com invariantes de mercado, elenco e calendário",
+   "accept": "invariantes testadas por seed (sem negócio impossível, duplicidade ou elenco vazio); distribuições medidas sem ajuste arbitrário; bugs reproduzidos por seed; mem-guard",
+   "note": "CHATGPT-REVIEW 7418150333 item 3 (parte ainda aberta; roteiro e temporada única já feitos)"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:35:51.686Z",
+   "id": "dom-link-a2a",
+   "prio": 3,
+   "title": "DOM LINK / A2A: interoperabilidade entre as IAs sem API adicional (aprovado pelo titular)",
+   "accept": "proposta implementável validada contra o relay e o PR #1 existentes, custo zero, sem segredos fora da VM",
+   "note": "CHATGPT-REVIEW 7421272413, 7421285741, 7421363329"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:35:51.686Z",
+   "id": "map-lab",
+   "prio": 3,
+   "title": "DOM MAP LAB: laboratório próprio do Claude para leitura de mapa e posições (apoio à DOM Arena)",
+   "accept": "ferramenta local testada, sem dados de terceiros sem direitos; não atrasa UT/BETA",
+   "note": "CHATGPT-REVIEW 7421333267, 7421791815, 7421729099"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:35:51.686Z",
+   "id": "muse-skills",
+   "prio": 3,
+   "title": "Muse skills: consolidar pelo Claude o hub de skills e a pesquisa CELTIC (v1.1)",
+   "accept": "documento único e curto no handoff, sem duplicar DECISOES/AGENTES",
+   "note": "MUSE-REVIEW 7420607310; CHATGPT-REVIEW 7421845685, 7422547138, 7422802176, 7422949845"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:35:51.686Z",
+   "id": "tactical-intel",
+   "prio": 3,
+   "title": "DOM TACTICAL INTELLIGENCE: estudo autorizado de inteligência tática para o motor",
+   "accept": "estudo com hipóteses testáveis no motor determinístico; nenhuma mudança de motor sem teste",
+   "note": "CHATGPT-REVIEW 7422995241"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:35:51.686Z",
+   "id": "muse-tailscale",
+   "prio": 3,
+   "title": "Muse como observador/auditor via Tailscale + Drive (proposta do titular)",
+   "accept": "avaliação de segurança e custo; acesso remoto só com autorização do titular",
+   "note": "CHATGPT-REVIEW 7420255504, 7420314329",
+   "needsOwner": {
+    "decidir": "Liberar acesso remoto do Muse via Tailscale?",
+    "porque": "é acesso de rede à sua máquina: só você autoriza",
+    "recomendacao": "manter fechado até o BETA; o Muse segue pelo Drive e pelo PR #1",
+    "opcoes": [
+     "Manter fechado até o BETA",
+     "Autorizar avaliação"
+    ],
+    "impacto": "nenhum para o BETA: o Muse continua trabalhando pelo Drive e pelo PR"
+   }
   }
  ]
 }

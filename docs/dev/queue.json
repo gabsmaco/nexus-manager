@@ -1211,6 +1211,28 @@
    "title": "DOM Mobile: monitor privado no iPhone via Tailscale Serve + Muse lendo o resumo (7433680476)",
    "accept": "avaliação de segurança e custo; acesso remoto só com autorização do titular",
    "note": "Feito no código: acesso só pelo nome *.ts.net com identidade do Tailscale (titular responde, Muse só lê), manifesto para Tela de Início, layout de celular, /api/brief em linguagem comum. Config fora do Git em .cache/tailnet.json. Funnel e portas públicas proibidos. | 2026-12-05: titular instalou e autenticou o Tailscale; Serve privado ativo (só tailnet); monitor, /api/brief e /api/alert.log respondem pelo endereço privado; servidor não cai mais com caminho malformado (75fd9da). Falta: Muse confirmar leitura a partir do aparelho dele."
+  },
+  {
+   "id": "notion-espelho",
+   "prio": 1,
+   "state": "em-andamento",
+   "risk": "baixo",
+   "rollback": "parar o worker e reverter o commit",
+   "deps": [],
+   "changedAt": "2026-12-05T15:32:00.217Z",
+   "title": "Notion como interface única: espelho do DOM Monitor por programa local, sem tokens de IA (7440028996)",
+   "accept": "página atualizada sozinha em até ~30 s após mudança; sem endereço privado/segredo; atraso visível; Muse confirma leitura",
+   "note": "2026-12-05: primeira escrita feita (2ca1446); worker tools/notion-sync.mjs (sem IA, 2-3 chamadas por troca, backoff, hash) iniciado pelo guardião; falta a credencial da integração interna do Notion com acesso só à página",
+   "needsOwner": {
+    "decidir": "Liberar o programa que atualiza o Notion sozinho (sem gastar tokens)",
+    "porque": "O Notion só aceita escrita automática com uma chave criada na sua conta; o Claude não cria contas nem chaves.",
+    "recomendacao": "Crie uma integração interna gratuita em notion.so/profile/integrations, dê acesso só à página “DOM Monitor — Espelho ao vivo” e cole a chave no arquivo .cache/notion-token deste PC. O programa começa a atualizar em até 20 s.",
+    "opcoes": [
+     "Criar a chave agora (recomendado)",
+     "Deixar o espelho só com atualizações manuais do Claude"
+    ],
+    "impacto": "Sem a chave, a página só muda quando o Claude escreve nela, o que gasta tokens do jogo."
+   }
   }
  ]
 }

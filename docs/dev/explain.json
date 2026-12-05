@@ -90,6 +90,11 @@
    "faz": "Organizamos o menu do jogo, que hoje tem 14 entradas e alguns caminhos repetidos.",
    "porque": "Menu grande e repetido faz o jogador se perder.",
    "melhora": "Carreira mais fácil de navegar."
+  },
+  "notion-espelho": {
+   "faz": "O monitor do projeto passa a aparecer no Notion, atualizado por um programa deste PC.",
+   "porque": "Você e o Muse acompanham pelo Notion, inclusive no iPhone, sem VPN.",
+   "melhora": "Acompanhamento sem gastar tokens do jogo."
   }
  },
  "events": [

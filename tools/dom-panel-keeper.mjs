@@ -38,5 +38,9 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   const loop=async()=>{const ok=await healthy();const d=decide({ok,fails,freeBytes:os.freemem(),startedAgoMs:Date.now()-startedAt});fails=d.fails;
    if(d.action==='religar'){startedAt=Date.now();log('servidor do painel fora do ar: religado (pid '+startPanel()+')')}
    else if(d.action==='sem-memoria')log('servidor fora do ar, mas memória abaixo do piso: aguardando');};
-  loop();setInterval(loop,20e3)});
+  loop();setInterval(loop,20e3);
+  // token-free Notion mirror (decision 7440028996): started here and re-checked every 5 min; it is single-instance
+  // (lock port), so a second start just exits. Runs dry until .cache/notion-token exists.
+  const mirror=()=>{try{const c=spawn(process.execPath,[join(ROOT,'tools','notion-sync.mjs')],{cwd:ROOT,detached:true,stdio:'ignore',windowsHide:true});c.unref()}catch{}};
+  mirror();setInterval(mirror,5*60e3)});
 }

@@ -93,6 +93,14 @@
    "prevencao": "regra: atualização periódica nunca redesenha formulários em edição (atualizar só o texto que muda); teste em tests/rooms-ui.test.mjs",
    "teste": "tests/rooms-ui.test.mjs",
    "evidencia": "reprodução no navegador antes/depois (valor balanced → scaling); validação completa de ee3dec1 em curso"
+  },
+  {
+   "id": "ci-1c26b42-arquivo-local",
+   "data": "2026-12-05",
+   "erro": "/api/muse lia .cache/dev-events.jsonl sem fallback; o teste passou no PC (arquivo existe) e falhou no CI (clone limpo)",
+   "estado": "corrigido",
+   "regra": "rota e teste não podem depender de arquivo de .cache; ausência = vazio. Testar sem o arquivo antes do commit.",
+   "evidencia": "CI 1c26b42 falhou; correção testada com e sem o arquivo"
   }
  ]
 }

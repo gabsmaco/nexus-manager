@@ -164,7 +164,7 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
   ['POST',/^\/api\/rooms$/,(req,b)=>{const u=auth(req);
    if(db.prepare("SELECT COUNT(*) n FROM rooms WHERE host=? AND state='open'").get(u).n>=3){sweep();if(db.prepare("SELECT COUNT(*) n FROM rooms WHERE host=? AND state='open'").get(u).n>=3)fail(429,'limite de 3 salas abertas por conta')}
    // the 6-character code is derived from the id; on the rare collision a new id is drawn
-   for(let i=0;i<5;i++){const out=K.createRoom({id:'r'+randomBytes(8).toString('hex'),host:u,visibility:b.visibility,now:now()});if(out.error)fail(400,out.error);
+   for(let i=0;i<5;i++){const out=K.createRoom({id:'r'+randomBytes(8).toString('hex'),host:u,visibility:b.visibility,now:now(),choiceMs:Number.isFinite(b.choiceMs)?b.choiceMs:0});if(out.error)fail(400,out.error);
     if(db.prepare('SELECT 1 FROM rooms WHERE code=?').get(out.room.code))continue;tx(db,()=>save(out.room,null));return {room:view(out.room,u)}}
    fail(503,'não foi possível gerar um código; tente de novo')}],
   ['POST',/^\/api\/rooms\/join$/,(req,b,m,ip)=>{const u=auth(req);if(typeof b.code!=='string'||!CODE.test(b.code))fail(400,'código inválido');
@@ -178,6 +178,8 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
   ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/join$/,(req,b,m)=>{const u=auth(req);if(b.code!==undefined&&typeof b.code!=='string')fail(400,'código inválido');
    const out=mutate(m[1],u,room=>K.join(room,{user:u,code:b.code,now:now()}),{code:b.code});return {room:view(out.room,u)}}],
   ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/invite$/,(req,b,m)=>{const u=auth(req);if(!isUser(b.user))fail(400,'usuário inválido');const out=mutate(m[1],u,room=>K.invite(room,{by:u,user:b.user,now:now()}));return {room:view(out.room,u)}}],
+  // decision window on the server clock: the deadline is the server's, never the client's
+  ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/choose$/,(req,b,m)=>{const u=auth(req);if(typeof b.tactic!=='string')fail(400,'tática inválida');const out=mutate(m[1],u,room=>K.choose(room,{user:u,tactic:b.tactic,now:now()}));return {room:view(out.room,u)}}],
   ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/decline$/,(req,b,m)=>{const u=auth(req);const out=mutate(m[1],u,room=>K.decline(room,{user:u,now:now()}));return {ok:true,state:out.room.state}}],
   ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/leave$/,(req,b,m)=>{const u=auth(req);const out=mutate(m[1],u,room=>K.leave(room,{user:u,now:now()}));return {room:view(out.room,u)||{state:out.room.state}}}],
   // the client sends only which of ITS cards go where; the snapshot is built from the server's copy of the collection

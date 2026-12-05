@@ -86,6 +86,16 @@ try{
  assert.equal(JSON.stringify(ra.body).includes(db.prepare("SELECT v FROM meta WHERE k='secret'").get().v),false,'secret never sent');
 
  // public room: listed for others; host leaving cancels; expiry after TTL
+ // decision window on the server clock: same deadline for both, play refused while open, late answer refused
+ {let w=await call(base,'POST','/api/rooms',beto,{visibility:'private',choiceMs:15e3});assert.equal(w.status,200);const wr=w.body.room;
+  assert.equal((await call(base,'POST','/api/rooms/join',ana,{code:wr.code})).status,200);
+  await call(base,'POST',`/api/rooms/${wr.id}/ready`,beto,{squad:squadOf(bCards)});w=await call(base,'POST',`/api/rooms/${wr.id}/ready`,ana,{squad:squadOf(aCards)});assert.equal(w.body.room.state,'ready');
+  assert.equal((await call(base,'POST',`/api/rooms/${wr.id}/play`,ana,{})).status,409,'window open: no start');
+  assert.equal((await call(base,'POST',`/api/rooms/${wr.id}/choose`,caio,{tactic:'split'})).status,404,'third user');
+  assert.equal((await call(base,'POST',`/api/rooms/${wr.id}/choose`,ana,{tactic:'cheat'})).status,409,'invalid tactic refused');
+  assert.equal((await call(base,'POST',`/api/rooms/${wr.id}/choose`,ana,{tactic:'scaling'})).status,200);
+  clock+=15e3;assert.equal((await call(base,'POST',`/api/rooms/${wr.id}/choose`,beto,{tactic:'split'})).status,409,'deadline is the server clock');
+  const pw=await call(base,'POST',`/api/rooms/${wr.id}/play`,beto,{});assert.equal(pw.status,200,'starts once the window closed: '+JSON.stringify(pw.body))}
  r=await call(base,'POST','/api/rooms',beto,{visibility:'public'});const pub=r.body.room;
  assert.ok((await call(base,'GET','/api/rooms',caio)).body.rooms.some(x=>x.id===pub.id));assert.equal((await call(base,'GET','/api/rooms',caio)).body.rooms[0].code,undefined,'code not leaked');
  r=await call(base,'POST','/api/rooms',caio,{visibility:'public'});const pub2=r.body.room;

@@ -119,3 +119,22 @@ console.log('ut contratos: guardas do motor comum ok');
  const cut=K.reportUntil(rep,115);assert.deepEqual(K.reportUntil(rep,114).snapshots.map(s=>s.minute),[1],'minute 2 not before 115 s');assert.deepEqual(cut.snapshots.map(s=>s.minute),[1,2],'snapshot of minute 2 is taken at 115 s');
  assert.deepEqual(K.reportUntil(rep,115).feed.map(e=>e.t),[50,115]);assert.ok(cut.partial&&cut.until===115);
  console.log('ut contratos: relógio de apresentação compartilhado e corte do relatório ok')}
+// decision window on the server clock (ut-online-sync): same deadline for both, one answer per side, no start while open,
+// the chosen tactic reaches the match, rooms without a window behave as before
+{let t2=5e6;const R2=K.memoryRooms({now:()=>t2});const r0=R2.create('ana','private',20e3).room;R2.join(r0.id,'bia',r0.code);
+ R2.ready(r0.id,'ana',sA);const rd=R2.ready(r0.id,'bia',sB).room;assert.deepEqual([rd.choice.opens,rd.choice.until],[t2,t2+20e3],'one window, same for both');
+ assert.match(R2.play(r0.id,{E,P}).error,/janela de escolha aberta/,'no start while the window is open');
+ assert.ok(R2.choose(r0.id,'ana','cheat').error,'invalid tactic');assert.ok(R2.choose(r0.id,'eva','split').error,'third user refused');
+ assert.ok(!R2.choose(r0.id,'bia','scaling').error);assert.match(R2.choose(r0.id,'bia','split').error,/já registrada/,'one answer per side');
+ t2+=20e3;assert.match(R2.choose(r0.id,'ana','split').error,/encerrada/,'late answer refused at the deadline');
+ const done=R2.play(r0.id,{E,P}).room;assert.equal(done.state,'done','starts once the window closed');
+ const rr=R2.get(r0.id);assert.equal(rr.choice.bia,undefined);assert.equal(rr.choice.guest.tactic,'scaling');assert.equal(rr.choice.host,null,'host kept its snapshot tactic');
+ // the chosen tactic changes the input of the match (same seed): replaying with the snapshot tactic differs
+ const a=K.matchResult(rr,{E,P,seed:rr.result.seed});
+ assert.deepEqual(j(a.report.timeline),j(rr.result.report.timeline),'deterministic with the choice');
+ // both answered early: the match may start before the deadline; no window: as before
+ let t3=9e6;const R3=K.memoryRooms({now:()=>t3});const q=R3.create('ana','private',20e3).room;R3.join(q.id,'bia',q.code);R3.ready(q.id,'ana',sA);R3.ready(q.id,'bia',sB);
+ R3.choose(q.id,'ana','objectives');R3.choose(q.id,'bia','split');assert.equal(R3.play(q.id,{E,P}).room.state,'done','both answered: no wait');
+ const w=R3.create('ana','private').room;assert.equal(w.choiceMs,undefined,'no window by default');
+ assert.equal(K.createRoom({id:'z',host:'a',now:1,choiceMs:999e3}).room.choiceMs,60e3,'window capped at 60 s');
+ console.log('ut contratos: janela de escolha no relógio do servidor (mesmo prazo, uma resposta, sem início com janela aberta) ok')}

@@ -53,11 +53,13 @@
 
  // ---- room state machine. Transitions are pure: (room, action) -> {room} | {error}. The caller persists.
  function code(id){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let h=fnv('code:'+id),out='';for(let i=0;i<6;i++){out+=A[h%A.length];h=Math.floor(h/A.length)||fnv(out+id)}return out}
- function createRoom({id,host,visibility='private',now}){
+ function createRoom({id,host,visibility='private',now,choiceMs=0}){
   if(!isStr(id)||!isStr(host))return {error:'sala ou anfitrião inválido'};
   if(!['public','private'].includes(visibility))return {error:'visibilidade inválida'};
   if(!Number.isFinite(now))return {error:'relógio ausente'};
-  return {room:{v:V,id,code:code(id),visibility,host,guest:null,invited:null,state:'open',createdAt:now,updatedAt:now,expiresAt:now+TTL.open,snapshots:{},seed:null,result:null,reward:{kind:'none'},rev:1}};
+  return {room:{v:V,id,code:code(id),visibility,host,guest:null,invited:null,state:'open',createdAt:now,updatedAt:now,expiresAt:now+TTL.open,snapshots:{},seed:null,result:null,reward:{kind:'none'},rev:1,
+   // ut-online-sync: optional decision window (ms, max 60 s) opened when both are ready; 0 = no window (rooms as before)
+   ...(Number.isFinite(choiceMs)&&choiceMs>0?{choiceMs:Math.min(60e3,Math.round(choiceMs))}:{})}};
  }
  const next=(room,patch,now)=>({room:{...room,...patch,updatedAt:now,rev:room.rev+1}});
  const live=r=>!['done','cancelled','expired'].includes(r.state);
@@ -91,20 +93,33 @@
   const snapshots={...room.snapshots,[side]:snap};
   if(!(snapshots.host&&snapshots.guest))return next(room,{snapshots},now);
   // neither side alone picks the seed; the server will mix in a secret it never discloses before the result
-  return next(room,{snapshots,state:'ready',expiresAt:now+TTL.full,seed:fnv([room.id,snapshots.host.hash,snapshots.guest.hash].join(':'))},now);
+  return next(room,{snapshots,state:'ready',expiresAt:now+TTL.full,...(room.choiceMs>0?{choice:{opens:now,until:now+room.choiceMs,host:null,guest:null}}:{}),seed:fnv([room.id,snapshots.host.hash,snapshots.guest.hash].join(':'))},now);
  }
+ // DECISION WINDOW on the server clock (ut-online-sync): after both lineups are locked, each side may answer the other
+ // with a final tactic until the same deadline for both; one answer per side, no change afterwards; a side that does not
+ // answer keeps its snapshot tactic. The match cannot start while the window is open and someone has not answered.
+ function choose(room,{user,tactic,now}){
+  room=expire(room,now).room;if(room.state!=='ready')return {error:'sala não está pronta'};
+  const ch=room.choice;if(!ch)return {error:'esta sala não tem janela de escolha'};if(now>=ch.until)return {error:'janela de escolha encerrada'};
+  const side=user===room.host?'host':user===room.guest?'guest':null;if(!side)return {error:'usuário não está na sala'};
+  if(ch[side])return {error:'escolha já registrada'};if(!TACTICS.includes(tactic))return {error:'tática inválida'};
+  return next(room,{choice:{...ch,[side]:{tactic,at:now}}},now);
+ }
+ const windowOpen=(room,now)=>!!(room.choice&&now<room.choice.until&&!(room.choice.host&&room.choice.guest));
+ const tacticOf=(room,side)=>room.choice?.[side]?.tactic||room.snapshots[side].tactic;
  // runs once: a room already done returns its stored result (idempotent; replays never change the outcome)
  // seedOf: the server's keyed mix (HMAC) of the public seed; without it, the plain FNV mix of the local prototype
  function play(room,{E,P,now,secret='',seedOf=null,show=SHOW}){
   if(room.state==='done')return {room,repeated:true};
   room=expire(room,now).room;if(room.state!=='ready')return {error:room.state==='expired'?'sala expirada':'sala não está pronta'};
+  if(windowOpen(room,now))return {error:'janela de escolha aberta'};
   const seed=seedOf?seedOf(room.seed)>>>0:secret?fnv(room.seed+':'+secret):room.seed;
   const result=matchResult(room,{E,P,seed});if(result.error)return {error:result.error};
   return finish(room,result,now,show);
  }
  // the heavy, pure part of play(): same snapshots + same seed -> same result (the server may run it in a worker thread)
  function matchResult(room,{E,P,seed}){
-  const g2=E.squadMatch({blue:toPlayers(room.snapshots.host,P),red:toPlayers(room.snapshots.guest,P),blueTactic:room.snapshots.host.tactic,redTactic:room.snapshots.guest.tactic},rng(seed));
+  const g2=E.squadMatch({blue:toPlayers(room.snapshots.host,P),red:toPlayers(room.snapshots.guest,P),blueTactic:tacticOf(room,'host'),redTactic:tacticOf(room,'guest')},rng(seed));
   if(g2.error)return {error:g2.error};
   return {v:V,winner:g2.win?room.host:room.guest,kills:[g2.kills,g2.enemy],minutes:g2.minutes,draft:g2.draft,report:g2.report,events:g2.events,seed};
  }
@@ -112,6 +127,7 @@
  function finish(room,result,now,show=SHOW){
   if(room.state==='done')return {room,repeated:true};
   room=expire(room,now).room;if(room.state!=='ready')return {error:room.state==='expired'?'sala expirada':'sala não está pronta'};
+  if(windowOpen(room,now))return {error:'janela de escolha aberta'};
   if(!result||result.v!==V||result.seed==null)return {error:'resultado inválido'};
   // the clock is written into the room: every reader (both players, a rejoin, a restart) uses the same one
   return next(room,{state:'done',result,show:{from:now+show.lead,speed:show.speed}},now);
@@ -133,7 +149,7 @@
   const rooms=new Map();let n=0;
   const apply=(id,fn)=>{const r=rooms.get(id);if(!r)return {error:'sala inexistente'};const out=fn(r);if(out.room)rooms.set(id,out.room);return out};
   return {
-   create:(host,visibility)=>{const out=createRoom({id:'r'+(++n),host,visibility,now:now()});if(out.room)rooms.set(out.room.id,out.room);return out},
+   create:(host,visibility,choiceMs)=>{const out=createRoom({id:'r'+(++n),host,visibility,now:now(),choiceMs});if(out.room)rooms.set(out.room.id,out.room);return out},
    get:id=>rooms.get(id)||null,
    byCode:c=>[...rooms.values()].find(r=>r.code===c)||null,
    listPublic:()=>[...rooms.values()].map(r=>expire(r,now()).room).filter(r=>r.visibility==='public'&&r.state==='open'),
@@ -142,9 +158,10 @@
    decline:(id,user)=>apply(id,r=>decline(r,{user,now:now()})),
    leave:(id,user)=>apply(id,r=>leave(r,{user,now:now()})),
    ready:(id,user,snap)=>apply(id,r=>ready(r,{user,snap,now:now()})),
+   choose:(id,user,tactic)=>apply(id,r=>choose(r,{user,tactic,now:now()})),
    play:(id,deps)=>apply(id,r=>play(r,{...deps,now:now()})),
   };
  }
  g.NexusCards={V,ROLES,RARITIES,STATES,TACTICS,TTL,SHOW,presentation,reportUntil,fnv,rng,validateCard,validateSquad,snapshot,validateSnapshot,toPlayers,
-  createRoom,invite,join,decline,leave,ready,play,matchResult,finish,expire,memoryRooms};
+  createRoom,invite,join,decline,leave,ready,choose,play,matchResult,finish,expire,memoryRooms};
 })(typeof window!=='undefined'?window:globalThis);

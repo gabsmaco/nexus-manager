@@ -55,6 +55,15 @@
    "causa": "o UT online etapa 1 (0b87f18) passou a esconder o resultado até o fim da transmissão sincronizada; o passo da Live Demo lia o resultado logo após o Jogar (a regressão local não roda esse passo)",
    "correcao": "b5e7219: o passo usa um relógio real e rápido (120x), confere que os dois navegadores primeiro mostram a transmissão sem resultado e depois o mesmo resultado final",
    "evidencia": "job 145490748275 do GitHub Actions; validação de b5e7219+d883254 em curso"
+  },
+  {
+   "id": "pipeline-25b5c2c-memoria",
+   "at": "2026-12-05T02:21:21.668Z",
+   "estado": "aberto",
+   "erro": "validação completa de 25b5c2c (monitor 3.6 + correção do CI da animação) interrompida pelo Claude Code por pouca memória no sistema",
+   "causa": "encerramento automático de processos em segundo plano da sessão quando o sistema fica com pouca memória; não é falha de teste",
+   "correcao": "nada publicado; o commit continua local (4 à frente do GitHub). Reinício da validação aguarda autorização do titular, conforme o aviso do Claude Code",
+   "evidencia": "tarefa b83xy0cyy (killed); mem-guard depois: 5,2 GB livres"
   }
  ]
 }

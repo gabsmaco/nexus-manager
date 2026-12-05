@@ -26,6 +26,7 @@
   // key -> revision {seq, writer} this instance last read or wrote. Same seq from another writer is another revision:
   // two tabs can both write seq N+1 when one saves between the other's read and write (no cross-tab lock).
   const base=new Map(),rev=m=>({seq:m&&Number.isFinite(m.seq)?m.seq:0,writer:m&&m.writer||null});
+  const repair=new Set(),blockedRecovery=new Set();
   let last={ok:true,where:'primary',error:null},top=0,gen=0,backupErr=null,queue=Promise.resolve();// top = highest seq written or seen (monotonic even when the primary meta write fails)
   const store={
    status:()=>backupErr?{...last,backupError:backupErr}:{...last},
@@ -39,13 +40,14 @@
    keepLost(k,state){const cur=readMeta(k);base.set(k,{seq:cur.seq,writer:'(corrida perdida)'});return refuse(k,JSON.stringify(state),cur,'outra aba gravou ao mesmo tempo')},
    // Synchronous save: returns true when the primary slot holds this exact state.
    save(k,state){
+    if(blockedRecovery.has(k)){last={ok:false,where:'recovery',error:'recuperação bloqueada; reabra o save'};return false}
     const text=JSON.stringify(state),cur=readMeta(k);
     // refused: another tab saved since this one read, or a blind write over an existing save (never read/adopted)
     const b=base.get(k),stale=b?(cur.seq>b.seq&&cur.writer!==writer)||(cur.seq===b.seq&&(cur.writer||null)!==b.writer):cur.seq>0&&primary.get(k)!==null;
     if(stale)return refuse(k,text,cur,b?'outra aba salvou este save':'save existente não foi lido por esta aba');
     // identical to what is stored (e.g. a tab saving right after adopting the other tab's save): nothing to write.
     // Writing it again under a new seq made two clean tabs adopt each other's identical saves forever (ping-pong).
-    if(cur.seq>0&&primary.get(k)===text&&matches(text,cur)){base.set(k,rev(cur));last={ok:true,where:'primary',error:null,unchanged:true};return true}
+    if(cur.seq>0&&primary.get(k)===text&&matches(text,cur)&&!repair.has(k)){base.set(k,rev(cur));last={ok:true,where:'primary',error:null,unchanged:true};return true}
     backupErr=null;
     const meta={seq:(top=Math.max(top,cur.seq)+1),at:now(),size:text.length,hash:hash(text),writer},my=++gen;base.set(k,rev(meta));
     let ok=true,error=null;
@@ -53,6 +55,7 @@
     // two tabs can interleave between these calls (no cross-tab lock on localStorage): read back; if what stayed is
     // not exactly this write, this tab lost the race and keeps its progress through the conflict path
     if(ok){const m2=readMeta(k);if(m2.writer!==writer||m2.seq!==meta.seq||primary.get(k)!==text){base.set(k,{seq:m2.seq,writer:'(corrida perdida)'});return refuse(k,text,m2,'outra aba gravou ao mesmo tempo')}/* the meta may still name this tab (torn pair): mark the race as lost so later saves are refused until adoption */}
+    if(ok)repair.delete(k);
     // where:'mirror-pending' until the mirror confirms; callbacks of an older save never overwrite a newer status
     last={ok,where:ok?'primary':mirror?'mirror-pending':'none',error};
     // setIfNewer resolves false when the mirror already holds a newer or equal revision: never announced as kept
@@ -75,14 +78,16 @@
     if((torn||conflict)&&primaryOk){
      try{const id=await store.backup(k,'Recuperação: save principal não confirmado',raw);
       if(mirrorOk&&m.text!==raw)await store.backup(k,'Recuperação: cópia alternativa',m.text,{keep:id?[id]:[]})}
-     catch(e){last={ok:false,where:'recovery',error:'cópias de recuperação não confirmadas: '+String(e&&e.message||e)};
+     catch(e){blockedRecovery.add(k);last={ok:false,where:'recovery',error:'cópias de recuperação não confirmadas: '+String(e&&e.message||e)};
       return {state:cur,from:'blocked',torn,conflict,reason:last.error}}
     }
     // An asynchronous recovery may have raced another tab. Reopen rather than adopting a stale snapshot.
     const latest=readMeta(k);
     if(primary.get(k)!==raw||latest.seq!==pm.seq||latest.writer!==pm.writer||latest.hash!==pm.hash){
-     last={ok:false,where:'recovery',error:'save alterado durante recuperação'};
+     blockedRecovery.add(k);last={ok:false,where:'recovery',error:'save alterado durante recuperação'};
      return {state:null,from:'blocked',torn,conflict,reason:last.error}}
+    if((raw||mirrorError)&&!primaryOk&&!mirrorOk){blockedRecovery.add(k);last={ok:false,where:'recovery',error:'nenhuma cópia válida confirmada'};return {state:null,from:'blocked',torn,mirrorError,reason:last.error}}
+    blockedRecovery.delete(k);if(torn||conflict)repair.add(k);
     base.set(k,rev(pm)); // observed primary revision, not the mirror revision; top retains the highest verified seq
     if(useMirror)return {state:mx,from:'mirror',reason:primaryOk?'primary behind mirror':raw?'primary corrupt':'primary missing',torn,conflict,mirrorError};
     if(primaryOk)return {state:cur,from:'primary',torn,conflict,mirrorError,reason:torn||conflict?'primary unconfirmed':undefined};

@@ -406,9 +406,9 @@ async function ultimateTeam(){
   // 7389329074: a revealed card opens its sheet (no new pack, coins and collection unchanged); closing keeps the pack
   const pre=await page.evaluate(()=>({coins:s.coins,cards:s.cards.length}));
   await click('.ut-pack .ut-flip.open');await page.waitForSelector('dialog#modal[open] .ut-sheet',{timeout:4000});
-  const post=await page.evaluate(()=>({coins:s.coins,cards:s.cards.length,name:document.querySelector('#modal .ut-sheet h2')?.textContent,sim:/simulada/.test(document.querySelector('#modal').textContent)}));
+  const post=await page.evaluate(()=>({coins:s.coins,cards:s.cards.length,name:document.querySelector('#modal .ut-sheet h2')?.textContent,sim:/simulada/.test(document.querySelector('#modal').textContent),attrs:document.querySelectorAll('#modal .ut-attrs span').length}));
   await page.keyboard.press('Escape');await page.waitForTimeout(200);
-  if(post.coins!==pre.coins||post.cards!==pre.cards||!post.name||!post.sim||await page.evaluate(()=>document.getElementById('modal').open)||!await page.locator('.ut-pack .ut-flip').count()){console.log('  ut ficha:',JSON.stringify({pre,post}));return false}
+  if(post.coins!==pre.coins||post.cards!==pre.cards||!post.name||!post.sim||post.attrs!==6||await page.evaluate(()=>document.getElementById('modal').open)||!await page.locator('.ut-pack .ut-flip').count()){console.log('  ut ficha:',JSON.stringify({pre,post}));return false}
   // ut-visual-cartas: mark one card, open another, compare side by side (nothing drawn or charged)
   await page.locator('.ut-pack .ut-flip.open').nth(0).click();await page.waitForSelector('dialog#modal[open] [data-a="utcmp"]',{timeout:4000});
   await click('#modal [data-a="utcmp"]');await page.keyboard.press('Escape');await page.waitForTimeout(200);

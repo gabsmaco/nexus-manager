@@ -130,3 +130,4 @@ button.ut-card{cursor:pointer}
  --ut-tex:repeating-conic-gradient(from 0deg at 50% 38%,color-mix(in srgb,var(--edge) 14%,transparent) 0 6deg,transparent 6deg 18deg)}
 .ut-flip .ut-back{clip-path:var(--ut-cut,none)}
 .ut-cmpbar{display:flex;gap:8px;flex-wrap:wrap}.ut-cmpt{width:100%;border-collapse:collapse;margin:10px 0}.ut-cmpt td,.ut-cmpt th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}.ut-cmpt tbody th{font-weight:500;color:var(--muted)}.ut-cmpt td.best{color:var(--accent);font-weight:700}.ut-cmpt td.best:before{content:"▲ "}
+.ut-attrs{display:flex;flex-wrap:wrap;gap:8px}.ut-attrs span{display:flex;flex-direction:column;align-items:center;min-width:84px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}.ut-attrs b{font-size:1.2em}

@@ -26,3 +26,9 @@ console.log('ut-visual ok: 5 raridades com recorte, borda e textura próprios (n
  assert.equal((h.match(/E\.simulate\(/g)||[]).length,1,'one engine simulation per battle');assert.match(h,/stopImmediatePropagation\(\)/);assert.match(h,/\},true\);/,'capture phase');
  assert.match(h,/openExternal\(\{[^}]*report:r\.report/);assert.match(h,/onEnd:say/);assert.match(h,/if\(!ok\)\{say\(\)/);
  console.log('ut-visual ok: batalha contra IA abre na DOM Arena com o relatório real (uma simulação)')}
+// attributes by lane: from the NEXUS heuristic over real stats, with sample size, confidence and the simulated label
+{assert.match(js,/NexusRatings\?\.model\?\.evaluate\(/);const seg=js.slice(js.indexOf('Atributos por posição'),js.indexOf('Atributos por posição')+700);
+ for(const k of ['estimativa do jogo','Fonte da nota','mesma posição','ev.games','ev.confidence','Não é medição oficial'])assert.ok(seg.includes(k),k);
+ const vm=await import('node:vm');const ctx=vm.createContext({});vm.runInContext(readFileSync(new URL('../ratings.js',import.meta.url),'utf8'),ctx);
+ const model=ctx.NexusRatings.create([]),e=model.evaluate({role:'mid',stats:{games:0}});assert.equal(e.games,0);assert.equal(e.confidence,0,'no sample: zero confidence, never invented');
+ assert.equal(e.attributes.length,6);console.log('ut-visual ok: atributos por posição com fonte, amostra e confiança')}

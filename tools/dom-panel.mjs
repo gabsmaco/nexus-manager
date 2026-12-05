@@ -239,7 +239,8 @@ function intel(d,{status,cs,now,owner,RM}){
 function serve(){
  const html=()=>readFileSync(join(ROOT,'tools','dom-panel.html'));
  setInterval(pollStream,1000).unref();pollStream();
- return http.createServer((req,res)=>{const u=new URL(req.url,'http://x');
+ // a malformed path (e.g. '//') must be refused, never take the server down (it crashed once from the tailnet)
+ return http.createServer((req,res)=>{let u;try{u=new URL(req.url,'http://x')}catch{res.writeHead(400);res.end();return}
   if(!hostOk(req,PORT)){res.writeHead(403);res.end();return}
   res.setHeader('x-content-type-options','nosniff');res.setHeader('x-frame-options','DENY');
   if(u.pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(html());return}

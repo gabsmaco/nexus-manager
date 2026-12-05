@@ -48,3 +48,10 @@ const src=readFileSync(new URL('../tools/dom-panel.mjs',import.meta.url),'utf8')
  const o=alertLog(j,{incidents:{atuais:[{erro:'build lento',estado:'investigando'}]},owner:[{ask:'Ativar Serve?'}]});
  assert.ok(!o.includes('tudo ok'),'info is not an alert');for(const k of ['[erro] CI falhou','[aviso] memória baixa','[incidente] build lento','[precisa do titular] Ativar Serve?'])assert.ok(o.includes(k),k);
  assert.equal(alertLog('',{}),'sem alertas\n');console.log('dom-panel-owner ok: alert.log só com problemas reais')}
+// a malformed path ('//') is refused with 400 and the server stays up (it crashed once from the tailnet)
+{const {spawn}=await import('node:child_process');const http=await import('node:http');const port=47690+Math.floor(Math.random()*50);
+ const c=spawn(process.execPath,[new URL('../tools/dom-panel.mjs',import.meta.url).pathname.replace(/^\/(\w:)/,'$1'),'--no-open'],{env:{...process.env,DOM_PANEL_PORT:String(port)},stdio:'ignore'});
+ const get=p=>new Promise(r=>{const q=http.request({host:'127.0.0.1',port,path:p,headers:{host:'127.0.0.1:'+port}},s=>{s.resume();r(s.statusCode)});q.on('error',()=>r(0));q.end()});
+ try{let up=0;for(let i=0;i<50&&!up;i++){await new Promise(r=>setTimeout(r,200));up=await get('/manifest.webmanifest')}
+  assert.equal(up,200,'panel up');assert.equal(await get('//'),400,'malformed path refused');assert.equal(await get('/manifest.webmanifest'),200,'still up after it')}
+ finally{c.kill()}console.log('dom-panel-owner ok: caminho malformado recusado sem derrubar o servidor')}

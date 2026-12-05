@@ -127,6 +127,24 @@ details{margin-top:2px}details summary{cursor:pointer;color:var(--mute);font-siz
 .ai a,.chg a{color:var(--teal)}.warnbox{color:var(--yellow);font-size:.9em;margin-top:4px}
 .intel .incs{max-height:none}.btab{border-collapse:collapse;font-size:.9em;margin-top:6px}.btab td,.btab th{border-bottom:1px solid var(--line);padding:3px 10px;text-align:left}
 @media (max-width:1400px){.irow{grid-template-columns:1fr}}
+
+/* CYBERPUNK THEME v1 (DOM TEAM SYNC 7432837261; reference bac3cb7). Presentation only: colours, panel shape, focus and
+   reduced motion layered over the existing classes; no logic, IDs or data changed. Rollback: delete this block. */
+:root{--bg:#050d16;--panel:#0b1a27;--panel2:#10293a;--line:#26505f;--ink:#eaf8ff;--mute:#a5becf;--teal:#43e5df;--green:#73ef9e;--yellow:#ffd18a;--red:#ff79b5;--gold:#43e5df;--blue:#9fc3ff}
+body{background:radial-gradient(ellipse at 70% 0,#103c43 0,transparent 45%),linear-gradient(155deg,#070a17,var(--bg)) fixed;color:var(--ink)}
+.card{position:relative;background:linear-gradient(150deg,#10293688,var(--panel) 48%);border:1px solid var(--line);border-top:2px solid var(--teal);border-radius:4px 15px 4px 15px;box-shadow:0 8px 28px #0004}
+.card:after{content:"";position:absolute;right:0;top:0;width:28px;height:2px;background:var(--teal);pointer-events:none}
+.brand{color:var(--teal);letter-spacing:.09em;font-weight:900}.brand:before{content:"◈ ";color:var(--teal)}
+h3{letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.card.sum{border-top-color:var(--yellow)}.card.sum:after{background:var(--yellow)}
+.card.sum h3{color:var(--yellow)}
+details.ai,details.pj{border-radius:4px 12px 4px 12px}
+details.ai.work{border-top:2px solid var(--green)}
+.badge{border-radius:999px}
+a{color:var(--teal)}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.btab th{color:var(--teal);letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head>
 <body>
 <main id="app"><div class="card">Carregando dados locais…</div></main>

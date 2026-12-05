@@ -315,7 +315,7 @@
   const sl=document.getElementById('domArenaSeek');if(sl&&document.activeElement!==sl){sl.max=M.duration;sl.value=Math.floor(clock)}
   document.querySelectorAll('[data-a="daplay"]').forEach(b=>b.textContent=playing?'⏸ Pausar':clock>=M.duration?'↺ Rever':'▶ Assistir');
   document.querySelectorAll('[data-a="daspeed"]').forEach(b=>b.classList.toggle('on',Number(b.dataset.id)===speed));
-  const hl=document.querySelector('[data-a="dahl"]');if(hl)hl.classList.toggle('on',highlight);const sn=document.querySelector('[data-a="dasound"]');if(sn)sn.classList.toggle('on',sound);const fxb=document.querySelector('[data-a="dafx"]');if(fxb)fxb.classList.toggle('on',archFx&&!reducedMotion());
+  const hl=document.querySelector('[data-a="dahl"]');if(hl)hl.classList.toggle('on',highlight);const sn=document.querySelector('[data-a="dasound"]');if(sn)sn.classList.toggle('on',sound);const fxb=document.querySelector('[data-a="dafx"]');if(fxb)fxb.classList.toggle('on',archFx&&!reducedMotion());const b3=document.querySelector('[data-a="da3d"]');if(b3)b3.classList.toggle('on',!!window.NexusAnim3D?.active());
  }
 
  /* ---------- View ---------- */
@@ -340,7 +340,7 @@
   return `<section class="da-shell">${head}
    <div class="da-score" id="domArenaScore"></div>
    <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
-   <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%;--row:${x.row}" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span> ${btn('Câmera de destaque','dahl')} ${btn('Som','dasound')} ${btn('Habilidades','dafx')} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):btn('Nova partida','go','pickban')}</div>
+   <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%;--row:${x.row}" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span> ${btn('Câmera de destaque','dahl')} ${btn('Som','dasound')} ${btn('Habilidades','dafx')} ${window.NexusAnim3D?btn('Visão 3D (protótipo)','da3d'):''} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):btn('Nova partida','go','pickban')}</div>
    <ul class="da-legend" aria-label="Legenda do mapa"><li><i class="b"></i>${r.external?'Anfitrião':'Seu time'} (azul)</li><li><i class="r"></i>${r.external?'Convidado':'Adversário'} (vermelho)</li><li><b>▲</b>Torre</li><li><b>○</b>Inibidor</li><li><b>◆</b>Nexus</li><li><i class="baron"></i>Barão</li><li><i class="drag"></i>Dragão</li><li>Personagem = campeão com o retrato; caído = morto até renascer</li><li>Cinza = estrutura destruída</li></ul>
    <div class="da-feed" id="domArenaFeed"></div>
    <small class="da-legal">Retratos de campeões: Riot Games Data Dragon, conforme a política de conteúdo de fãs de League of Legends. DOM Esports Manager não é endossado pela Riot Games. Trajetórias entre zonas são interpoladas; posições por minuto e eventos vêm do motor. Fotos de jogadores: acervo autorizado do projeto.</small></section>`;
@@ -361,9 +361,13 @@
   else if(a==='dahl')highlight=!highlight;
   else if(a==='dasound'){sound=!sound;if(sound)blip(660,.05)}
   else if(a==='dafx')archFx=!archFx;
+  // DOM ANIMATION ENGINE: an alternative view of the SAME match (same clock and positions); the 2D map stays the light mode
+  else if(a==='da3d'){const host=document.querySelector('.da-map');if(host&&window.NexusAnim3D)window.NexusAnim3D.toggle(host,window.NexusArena.scene)}
   hud();
  },true);
  document.addEventListener('input',e=>{if(e.target.id==='domArenaSeek'&&M){seek(Number(e.target.value));hud()}});
- window.NexusArena={openExternal,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
+ // read-only view of the match for other renderers (3D): clock, names/champions and the arena's own positions
+ const scene=()=>M?{t:clock,duration:M.duration,playing,speed,names:M.names,report:M.rep,pos:(i,j,t)=>playerState(i,j,t??clock),anchor:ANCHOR}:null;
+ window.NexusArena={scene,openExternal,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
   live:()=>{const m=ensure();if(m){seek(0);playing=true;window.__domArena={t:0,duration:m.duration,playing:true,speed,shownKills:0,totalKills:m.events.filter(e=>e.type==='kill').length,narration:0,done:false}}return !!m},stop:()=>{playing=false}};
 })();

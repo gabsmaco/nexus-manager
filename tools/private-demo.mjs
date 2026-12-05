@@ -60,6 +60,9 @@ async function promote({localOnly,force}){
  const notes=cur?.full?git('log','--format=%s','-8',cur.full+'..'+sha).split('\n').filter(Boolean):git('log','--format=%s','-5').split('\n');
  const date=git('log','-1','--format=%cd','--date=format:%d/%m/%Y %H:%M');
  const dest=join(h,'releases',short),tmp=dest+'.tmp';rmSync(tmp,{recursive:true,force:true});cpSync(join(ROOT,'dist'),tmp,{recursive:true});
+ // DOM ANIMATION ENGINE: the owner's private model cache goes ONLY into this private release (never dist/, never Git):
+ // Riot assets are private use only (IP-INVENTORY). Without the cache the 3D view uses the original figures.
+ {const pm=join(ROOT,'.cache','models');if(existsSync(join(pm,'manifest.json')))cpSync(pm,join(tmp,'private-models'),{recursive:true})}
  writeFileSync(join(tmp,'index.html'),injectBadge(readFileSync(join(tmp,'index.html'),'utf8'),{sha:short,version,date,ci,notes}));
  writeFileSync(join(tmp,'release.json'),JSON.stringify({sha:short,full:sha,version,date,ci,tree,notes},null,1));
  rmSync(dest,{recursive:true,force:true});renameSync(tmp,dest);

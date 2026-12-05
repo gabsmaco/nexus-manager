@@ -79,6 +79,7 @@ jobs:
           node tests/dom-monitor.test.mjs
           node tests/dom-panel.test.mjs
           node tests/dom-panel-35.test.mjs
+          node tests/anim-timeline.test.mjs
           node tests/live-stream.test.mjs
           node tests/roster-gaps.test.mjs
           node tests/roster-projection.test.mjs

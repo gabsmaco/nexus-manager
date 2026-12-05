@@ -19,6 +19,7 @@ export function render({names,hostMap,D,at}){
  row('Código do motor e da interface',`${ext.length} arquivos publicados`,'original deste repositório (histórico Git)','autoria do projeto'),
  row('Nomes de campeões',`${(D.champions||[]).length}`,'Riot Games (League of Legends)','PI da Riot em jogo: **conflita com a política oficial**'),
  row('Imagens de campeões','carregadas em tempo real','Riot Data Dragon (`champion-art.js`)','PI da Riot em jogo: **conflita**'),
+ row('Modelos 3D e animações de campeões (DOM ANIMATION ENGINE)','cache local fora do Git (.cache/models), só na demo privada','LeagueModelsGLB (código GPL-3.0; modelos © Riot Games); Khada sem API e com engenharia reversa proibida','PI da Riot em jogo: **conflita**; uso privado; nunca no repositório, no dist/ nem na Vercel; build pública usa figuras originais'),
  row('Jogadores (nomes, times, histórico)',`${D.players.length}`,'Leaguepedia, CC BY-SA 3.0 (`DATA-CREDITS.md`)','texto da wiki licenciado; nomes de pessoas reais e marcas exigem avaliação'),
  row('Retratos de jogadores',`caminho previsto em ${photos} jogadores; 1.281 arquivos no pacote (SHA-256 fixado)`,'**não documentada por arquivo**','**verificar com o titular a origem do pacote "V12"** e a autorização de imagem'),
  row('Times e organizações',`${D.teams.length}`,'Leaguepedia, CC BY-SA 3.0','marcas de terceiros: uso nominativo a avaliar'),

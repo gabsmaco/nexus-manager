@@ -110,6 +110,8 @@ jobs:
           node-version: '24'
       - run: node build.mjs
       - run: npm install --prefix live-demo --no-audit --no-fund
+      # deterministic repro of the CI failure of 9add154: the arena state is rebuilt on every frame, even idle ones
+      - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/arena-idle-state.mjs dist
       - run: NEXUS_BROWSER=/usr/bin/google-chrome node live-demo/run.mjs --ci --matches 3 --speed 4
       - if: always()
         uses: actions/upload-artifact@v4

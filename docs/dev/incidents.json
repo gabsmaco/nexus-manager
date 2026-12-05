@@ -70,9 +70,18 @@
    "at": "2026-12-05T04:05:00Z",
    "estado": "em-validacao",
    "erro": "build local antes da Live Demo de f74f0a5 levou ~1 h (normal: segundos)",
-   "causa": "em investigação: build com tempos por fase (CHATGPT-REVIEW 7431685249)",
-   "correcao": "medir as fases do build.mjs sem processo pesado em paralelo",
+   "causa": "não foi o build: build.mjs mede 2,2 s; a espera de ~1 h ficou entre o início da tarefa e a Live Demo, sem evento de suspensão no log do sistema; causa ainda não confirmada",
+   "correcao": "registrar tempos por fase da validação (eventos de espera) para medir a próxima ocorrência",
    "evidencia": "processo da Live Demo criado às 01:05:19, ~1 h após o início da etapa"
+  },
+  {
+   "id": "ci-9add154-pos-jogo",
+   "at": "2026-12-05T05:08:06Z",
+   "estado": "em-validacao",
+   "erro": "CI de 9add154: Live Demo 46/48, \"Partida: notas e MVP\" (sem .nx-last) e \"Fluxo da partida: pós-jogo\" numa das 3 partidas",
+   "causa": "regressão introduzida em f74f0a5 (quadro parado não redesenha): o quadro ocioso pulava também a reconstrução de window.__domArena. O clique num marcador escreve done:false e, antes de qualquer quadro, o salto ao fim devolve o relógio ao valor do último quadro desenhado; o estado ficava done:false e o fluxo nunca chegava ao pós-jogo. Dependente de tempo: passou localmente e no CI de f74f0a5",
+   "correcao": "o quadro ocioso pula só o desenho do mapa; HUD e estado são atualizados em todo quadro. Reprodução determinística tests/browser/arena-idle-state.mjs (falha no código de f74f0a5, passa com a correção) no CI; guarda estática em tests/graphics-settings.test.mjs",
+   "evidencia": "run 47481848740, job 145554368723, artefato 15916542353 (captura 0036: mapa DERROTA 33:00 com a etapa ainda em 3 PARTIDA); CHATGPT-REVIEW 7432452571; Live Demo local 49/49"
   }
  ]
 }

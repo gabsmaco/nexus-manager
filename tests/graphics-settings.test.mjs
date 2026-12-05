@@ -56,3 +56,8 @@ assert.match(v3,/if\(!G\.three\)/);assert.match(v3,/if\(G\.models\)await loadMan
  globalThis.document=doc;const G2=(delete require.cache[require.resolve('../graphics-settings.js')],require('../graphics-settings.js'));
  for(let i=0;i<50;i++)G2.current();assert.equal(made,1,'one probe context for 50 calls');assert.equal(lost,1,'probe context released');delete globalThis.document}
 console.log('graphics-settings ok: 5 presets, Auto conservador, guardado fora do save, valores corrompidos tolerados, só apresentação (mesma partida em todos)');
+// 8. idle frames skip only the MAP drawing: the HUD (post-game panel, MVP) and the state keep updating. A match ending
+//    inside the HUD's 200 ms throttle otherwise never showed its post-game (CI of 9add154, Live Demo "notas e MVP").
+{const a=readFileSync(new URL('../dom-arena.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');const i=a.indexOf('if(!idle){'),h=a.indexOf('if(now-(frame.hud||0)>200)'),close=a.lastIndexOf('\n  }\n',h);
+ assert.ok(i>0&&h>i&&close>i,'HUD update after the idle-guarded draw block');assert.doesNotMatch(a.slice(a.indexOf('const idle='),h),/requestAnimationFrame\(frame\);return/,'no early return that skips the HUD');
+ console.log('graphics-settings ok: quadro parado não desenha o mapa, mas o HUD e o estado continuam')}

@@ -43,3 +43,8 @@ const src=readFileSync(new URL('../tools/dom-panel.mjs',import.meta.url),'utf8')
  const rq=ip=>({headers:{host:'pc.t.ts.net','tailscale-user-login':'dono@x','x-forwarded-for':ip}});
  assert.equal(tailnetWho(rq('100.1.2.3'),conf).role,'reader');assert.equal(tailnetWho(rq('100.9.9.9'),conf).role,'owner');
  console.log('dom-panel-owner ok: aparelho do Muse na conta do titular só lê')}
+{const {alertLog}=await import('../tools/dom-panel.mjs');
+ const j=[{at:'t1',level:'info',msg:'tudo ok'},{at:'t2',level:'erro',msg:'CI falhou'},{at:'t3',level:'aviso',msg:'memória baixa'}].map(e=>JSON.stringify(e)).join('\n')+'\nlixo';
+ const o=alertLog(j,{incidents:{atuais:[{erro:'build lento',estado:'investigando'}]},owner:[{ask:'Ativar Serve?'}]});
+ assert.ok(!o.includes('tudo ok'),'info is not an alert');for(const k of ['[erro] CI falhou','[aviso] memória baixa','[incidente] build lento','[precisa do titular] Ativar Serve?'])assert.ok(o.includes(k),k);
+ assert.equal(alertLog('',{}),'sem alertas\n');console.log('dom-panel-owner ok: alert.log só com problemas reais')}

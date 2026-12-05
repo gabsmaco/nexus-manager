@@ -1219,20 +1219,10 @@
    "risk": "baixo",
    "rollback": "parar o worker e reverter o commit",
    "deps": [],
-   "changedAt": "2026-12-05T15:32:00.217Z",
+   "changedAt": "2026-12-05T15:50:27.610Z",
    "title": "Notion como interface única: espelho do DOM Monitor por programa local, sem tokens de IA (7440028996)",
    "accept": "página atualizada sozinha em até ~30 s após mudança; sem endereço privado/segredo; atraso visível; Muse confirma leitura",
-   "note": "2026-12-05: primeira escrita feita (2ca1446); worker tools/notion-sync.mjs (sem IA, 2-3 chamadas por troca, backoff, hash) iniciado pelo guardião; falta a credencial da integração interna do Notion com acesso só à página",
-   "needsOwner": {
-    "decidir": "Liberar o programa que atualiza o Notion sozinho (sem gastar tokens)",
-    "porque": "O Notion só aceita escrita automática com uma chave criada na sua conta; o Claude não cria contas nem chaves.",
-    "recomendacao": "Crie uma integração interna gratuita em notion.so/profile/integrations, dê acesso só à página “DOM Monitor — Espelho ao vivo” e cole a chave no arquivo .cache/notion-token deste PC. O programa começa a atualizar em até 20 s.",
-    "opcoes": [
-     "Criar a chave agora (recomendado)",
-     "Deixar o espelho só com atualizações manuais do Claude"
-    ],
-    "impacto": "Sem a chave, a página só muda quando o Claude escreve nela, o que gasta tokens do jogo."
-   }
+   "note": "2026-12-05: primeira escrita feita (2ca1446); worker tools/notion-sync.mjs (sem IA, 2-3 chamadas por troca, backoff, hash) iniciado pelo guardião; falta a credencial da integração interna do Notion com acesso só à página | 2026-12-05 12:49 -03: titular criou a integração interna (acesso só à página); primeira escrita real do worker sem IA confirmada (\"escrito\") e conferida pelo conector. Falta: Muse confirmar leitura; retirada do Tailscale."
   }
  ]
 }

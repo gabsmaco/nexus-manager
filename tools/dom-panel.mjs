@@ -151,23 +151,9 @@ let streamCache=null;
 export function streamTarget(dir=LIVE){try{const j=JSON.parse(readFileSync(join(dir,'stream.json'),'utf8'));process.kill(j.pid,0);return j}catch{return null}}
 async function pollStream(){const t=streamTarget();if(!t){streamCache=null;return}
  try{const r=await fetch(`http://127.0.0.1:${t.port}/state`,{headers:{'x-nexus-token':t.token},signal:AbortSignal.timeout(800)});streamCache=r.ok?await r.json():null}catch{streamCache=null}}
-export const hostOk=(req,port)=>{const h=String(req.headers.host||'');return h===`127.0.0.1:${port}`||h===`localhost:${port}`||viaTailnet(req)};
-// PRIVATE PHONE ACCESS (DOM TEAM SYNC 7433680476): only through Tailscale Serve on the owner's tailnet, never Funnel or a
-// public port. The server stays on 127.0.0.1; Serve forwards with the tailnet host name and the identity headers it
-// sets for tailnet users. Configuration lives outside Git (.cache/tailnet.json: {"host":"<machine>.<tailnet>.ts.net",
-// "owner":"<owner login>","readers":["<muse login>"]}); without it nothing but loopback is accepted.
-export function tailnetConf(read=()=>JSON.parse(readFileSync(join(ROOT,'.cache','tailnet.json'),'utf8'))){try{const j=read();
- return j&&typeof j.host==='string'&&/^[a-z0-9-]+(\.[a-z0-9-]+)+\.ts\.net$/i.test(j.host)&&typeof j.owner==='string'&&j.owner?{host:j.host.toLowerCase(),owner:j.owner,readers:Array.isArray(j.readers)?j.readers.filter(x=>typeof x==='string'):[],readerIps:Array.isArray(j.readerIps)?j.readerIps.filter(x=>typeof x==='string'):[]}:null}catch{return null}}
-export function tailnetWho(req,conf=tailnetConf()){if(!conf)return null;const h=String(req.headers.host||'').toLowerCase();if(h!==conf.host)return null;
- const login=String(req.headers['tailscale-user-login']||'');if(!login)return null;// Serve sets it for tailnet users; without it, refused
- // a device that shares the owner's account (the Muse machine) is recognised by its tailnet address and only reads
- const ip=String(req.headers['x-forwarded-for']||'').split(',')[0].trim();if(ip&&(conf.readerIps||[]).includes(ip))return {login,role:'reader'};
- return login===conf.owner?{login,role:'owner'}:conf.readers.includes(login)?{login,role:'reader'}:null}
-const viaTailnet=req=>!!tailnetWho(req);
-// access log of the private (tailnet) access: when, who by role (owner / reader) and which route; never the login or
-// the address. Bounded (128 KB, then the newest 64 KB). Proves that the phone and the Muse really read the monitor.
-export function accessLine(role,path,at=new Date()){return at.toISOString()+' '+(role==='owner'?'titular':'leitor (Muse)')+' '+String(path).replace(/[^\w\/.\-]/g,'').slice(0,60)}
-function accessLog(role,path){try{const f=join(ROOT,'.cache','tailnet-access.log');if(existsSync(f)&&statSync(f).size>128*1024){const t=readFileSync(f,'utf8');writeFileSync(f,t.slice(t.length-65536).replace(/^[^\n]*\n/,''))}appendFileSync(f,accessLine(role,path)+'\n')}catch{}}
+export const hostOk=(req,port)=>{const h=String(req.headers.host||'');return h===`127.0.0.1:${port}`||h===`localhost:${port}`};
+// loopback only: the private Tailscale access was removed (owner's final decision 7440028996); the owner and the Muse
+// follow the project in Notion (tools/notion-sync.mjs, token-free).
 export function state(now=Date.now()){
  const d=gather(now),pu=pulse({now,session:d.session,edits:d.edits||[],hb:d.hb,progress:d.progress,events:d.events,procs:d.procs}),st=classify({hb:d.hb,procs:d.procs,progress:d.progress,now});
  const fo=FO.summary(FO.load(),now),J=readJobs(),jobs=jobsView({jobs:J.jobs,procs:d.procs,progress:d.progress,now});
@@ -243,10 +229,9 @@ function intel(d,{status,cs,now,owner,RM}){
 function serve(){
  const html=()=>readFileSync(join(ROOT,'tools','dom-panel.html'));
  setInterval(pollStream,1000).unref();pollStream();
- // a malformed path (e.g. '//') must be refused, never take the server down (it crashed once from the tailnet)
+ // a malformed path (e.g. '//') must be refused, never take the server down (it crashed once from a remote request)
  return http.createServer((req,res)=>{let u;try{u=new URL(req.url,'http://x')}catch{res.writeHead(400);res.end();return}
   if(!hostOk(req,PORT)){res.writeHead(403);res.end();return}
-  {const who=tailnetWho(req);if(who)accessLog(who.role,u.pathname)}
   res.setHeader('x-content-type-options','nosniff');res.setHeader('x-frame-options','DENY');
   if(u.pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(html());return}
   if(u.pathname==='/api/live/stream'){const t=streamTarget();if(!t){res.writeHead(204);res.end();return}
@@ -255,7 +240,7 @@ function serve(){
    up.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end()});req.on('close',()=>up.destroy());return}
   // the owner's answer to an attention item: loopback only (hostOk), JSON body (cross-site forms cannot send it), only an
   // open item, one short option; recorded with the time so the panel confirms receipt and Claude applies it next cycle
-  if(u.pathname==='/api/owner/answer'&&req.method==='POST'){const who=tailnetWho(req);if(who&&who.role!=='owner'){res.writeHead(403);res.end();return}if(!/^application\/json/.test(req.headers['content-type']||'')){res.writeHead(415);res.end();return}
+  if(u.pathname==='/api/owner/answer'&&req.method==='POST'){if(!/^application\/json/.test(req.headers['content-type']||'')){res.writeHead(415);res.end();return}
    let body='';req.on('data',c=>{body+=c;if(body.length>4096)req.destroy()});req.on('end',()=>{try{const b=JSON.parse(body),q=JSON.parse(readFileSync(join(ROOT,'docs','dev','queue.json'),'utf8')).tasks||[];
      const t=q.find(t=>t.id===b.id&&t.needsOwner&&!['feito','substituido'].includes(t.state));if(!t||typeof b.option!=='string'||!b.option.trim()||b.option.length>200)throw new Error('pedido inválido');
      const a=readAnswers();a[t.id]={option:b.option.trim(),at:new Date().toISOString()};mkdirSync(dirname(ANSWERS),{recursive:true});writeFileSync(ANSWERS,JSON.stringify(a,null,1));

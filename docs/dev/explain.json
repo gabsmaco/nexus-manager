@@ -17,9 +17,9 @@
    "melhora": "Coleção mais bonita, clara e acessível."
   },
   "beta-servidor-poc": {
-   "faz": "O servidor das partidas online roda neste PC, e só quem está na sua rede privada do Tailscale entra.",
-   "porque": "Assim o multiplayer funciona sem pagar servidor e sem abrir porta na internet.",
-   "melhora": "Partidas online do Ultimate Team de verdade, entre aparelhos diferentes."
+   "faz": "O servidor das partidas online continua no laboratório; o próximo passo é jogar pelo navegador, sem instalar nada.",
+   "porque": "Você decidiu tirar o Tailscale do DOM; convidados não devem precisar de VPN.",
+   "melhora": "Online mais simples para os convidados, quando os gates permitirem."
   },
   "beta-piloto": {
    "faz": "Preparamos um teste fechado com poucos convidados: acesso restrito, saves separados, cópia de segurança e um jeito simples de mandar sugestões.",
@@ -75,11 +75,6 @@
    "faz": "Mantemos o desenvolvimento andando sem paradas, retomando sozinho após interrupções.",
    "porque": "Você não deve precisar cobrar a equipe.",
    "melhora": "Ritmo constante até o BETA."
-  },
-  "muse-tailscale": {
-   "faz": "Deixamos o monitor acessível pelo seu iPhone e pelo Muse, só dentro da sua rede privada do Tailscale.",
-   "porque": "Assim você acompanha o jogo de qualquer lugar sem abrir nada na internet.",
-   "melhora": "Você sabe na hora se algo precisa de você, mesmo longe do PC."
   },
   "pi-gate": {
    "faz": "Separamos o que é nosso (código, simulação) do que pertence a outros (Riot, clubes, fotos), para decidir o que pode ir a convidados.",

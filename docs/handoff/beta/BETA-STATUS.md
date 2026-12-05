@@ -7,18 +7,18 @@ Escopo aprovado: [BRIEFING-BETA-2012.md](BRIEFING-BETA-2012.md). Cada critério 
 |---|---|---|
 | Carreira completa | jogável offline | `tests/season.test.mjs`, `tests/v1-season.test.mjs`, `tests/sim-long.test.mjs`, `tests/career-stress.test.mjs` |
 | Cartas: pacotes, coleção, squad, química, copa, batalha na DOM Arena | jogável offline | `tests/ut-cup.test.mjs`, `tests/ut-visual.test.mjs` |
-| Multiplayer por salas públicas/privadas com convite | **piloto neste PC** (servidor autoritativo só na rede privada do Tailscale, sem porta pública) | `tests/rooms-server.test.mjs`, `tests/rooms-tailnet.test.mjs`, `tests/rooms-online.test.mjs`, `tests/rooms-ui.test.mjs`, `tests/ut-contracts.test.mjs` |
+| Multiplayer por salas públicas/privadas com convite | **laboratório** (servidor autoritativo local; o acesso pelo Tailscale foi retirado por decisão do titular, 7440028996) | `tests/rooms-server.test.mjs`, `tests/rooms-online.test.mjs`, `tests/rooms-ui.test.mjs`, `tests/ut-contracts.test.mjs` |
 | DOM Arena como visualizador do replay | pronta (local e replay do servidor do laboratório) | `tests/arena-model.test.mjs`, `tests/anim-timeline.test.mjs` |
-| Contas e saves | saves locais prontos; contas do piloto pela identidade do Tailscale (código da conta, login nunca guardado) | `tests/store.test.mjs`, `tests/save-size.test.mjs` |
-| Motor determinístico compartilhado + servidor autoritativo | motor pronto; servidor no piloto neste PC e no laboratório Linux do CI | `tests/determinism.test.mjs`, `tests/rooms-capacity.test.mjs`, `tests/rooms-pool.test.mjs` |
+| Contas e saves | saves locais prontos; contas só no laboratório (login de teste) | `tests/store.test.mjs`, `tests/save-size.test.mjs` |
+| Motor determinístico compartilhado + servidor autoritativo | motor pronto; servidor no laboratório local e no laboratório Linux do CI | `tests/determinism.test.mjs`, `tests/rooms-capacity.test.mjs`, `tests/rooms-pool.test.mjs` |
 | Amistosos sem prêmio econômico | pronto | `tests/beta-status.test.mjs` (código das salas não toca moedas, dinheiro nem cartas) |
 
 ## Limitações conhecidas (honestas, para os convidados)
-- **Online só na rede privada.** O servidor das salas roda neste PC e só aceita quem está na rede privada do Tailscale do titular (próprios aparelhos ou convidados). Partidas online exigem o PC ligado. Não há servidor publicado na internet.
+- **Online só em laboratório.** O acesso pelo Tailscale foi retirado (decisão final do titular, 7440028996). O piloto online por navegador, sem VPN e com autenticação própria (7439273530, 7439290852), ainda não está homologado; até lá, o BETA é offline mais salas no laboratório.
 - **Equilíbrio da carreira.** Uma diferença de 2 a 3 pontos de força vira domínio quase total (ex.: 16-1 numa temporada do CBLOL). Medido com `tools/career-stress.mjs`; calibração depois do BETA.
 - **Visão 3D da Arena** só na demo privada local (modelos sem autorização de uso público). A versão pública usa a arena 2D.
 - **Imagens.** Escudos e retratos sem autorização confirmada ficam fora de qualquer publicação (gate PI). Sem arquivo, aparece fallback rotulado.
-- **Celular.** O monitor no iPhone funciona pela rede privada do titular; o jogo não tem layout de celular dedicado.
+- **Acompanhamento.** O titular e o Muse acompanham pelo Notion ("DOM Monitor — Espelho ao vivo"), atualizado por programa local sem IA (`tools/notion-sync.mjs`); o jogo não tem layout de celular dedicado.
 - Fora do BETA por escopo: matchmaking, ranking, mercado entre usuários, chat livre, Tier 2, seleções e SAF.
 
 ## Checklist do piloto fechado (5 a 10 convidados)
@@ -27,10 +27,9 @@ Nada é publicado nem convite é enviado sem todos os itens marcados.
 - [x] Saves isolados por navegador, com migração idempotente e backup/restauração local (`tests/store.test.mjs`).
 - [x] Resultado oficial só no servidor; resultado forjado recusado (`tests/rooms-server.test.mjs`).
 - [x] Logs sem segredos (`tests/secret-scan.test.mjs`).
-- [x] Servidor do piloto neste PC, custo zero, como o titular mandou priorizar em 2026-12-05 (`beta-servidor-poc`). Verificado pelo endereço privado num navegador real: login pelo Tailscale, pacote inicial e 0 erros.
-- [ ] **Titular:** convidar os jogadores no app do Tailscale (compartilhar este PC), só depois do gate PI.
+- [ ] Servidor do piloto acessível aos convidados pelo navegador, sem VPN, com autenticação própria (7439273530): a homologar.
 - [ ] **Titular:** gate PI (imagens e nome do modo) — `docs/business/IP-INVENTORY.md`.
 - [x] Build neutra (`node build.mjs --pi-neutro`) gerada e verificada em 2026-12-05: 14 telas, nenhum pedido a servidor externo, 0 erros de página (`tests/browser/pi-neutral-requests.mjs`, manual). Reduz o risco de imagens; nomes de campeões, jogadores e clubes continuam.
-- [x] Acesso restrito: só identidades da rede privada do Tailscale entram; acesso direto, sem cabeçalho ou com outro nome é recusado (`tests/rooms-tailnet.test.mjs`).
+- [ ] Acesso restrito por convite no piloto por navegador (depende do item acima).
 - [ ] Canal privado de sugestões dos convidados (proposta: issue privada ou formulário do provedor, sem coleta além do necessário, LGPD).
 - [ ] Homologação do titular e RELEASE-SECURITY assinados.

@@ -32,10 +32,7 @@ node tools/monitor/server.mjs            # http://127.0.0.1:8787/
 
 ## Abrir no iPhone: precisa de aprovação específica do titular
 Nada abaixo foi feito. Cada passo depende de você.
-1. **Recomendado:** [Tailscale](https://tailscale.com/) no PC e no iPhone, na mesma conta. Hoje há um plano pessoal gratuito; confirme a elegibilidade antes.
-   - ACL restrita aos seus dois dispositivos.
-   - HTTPS pelo recurso de certificados do próprio Tailscale (`tailscale serve`), que publica só dentro da sua rede privada.
-   - Para escutar no IP da Tailscale: `NEXUS_MONITOR_HOST=<ip-tailscale> node tools/monitor/server.mjs`.
+1. **Acompanhamento remoto:** pelo Notion, na página "DOM Monitor — Espelho ao vivo", atualizada por `tools/notion-sync.mjs` (programa local, sem IA; chave em `.cache/notion-token`, fora do Git). O acesso pelo Tailscale foi retirado do DOM (decisão do titular 7440028996).
 2. **Proibido:** port forwarding, exposição pública e publicação na Vercel.
 3. **PWA:** no Safari, use "Compartilhar → Adicionar à Tela de Início" (manifest incluído).
 

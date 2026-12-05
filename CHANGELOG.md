@@ -3,6 +3,22 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado e alterado (2026-12-05, ciclo 115)
+- **DOM ANIMATION ENGINE, etapa 1 (d883254):**
+  - botão "Visão 3D (protótipo)" na DOM Arena, com os campeões animados pelo relatório do motor:
+    - habilidade no segundo de cada abate (qual habilidade não é registrada pelo motor: rotulada "ilustrativa");
+    - ataque por assistência; morte e renascimento.
+  - Three.js r171 (MIT) embarcado e carregado sob demanda.
+  - Modelos da Riot só na demo privada: Diana e Zyra, com 47 animações inventariadas; sem modelo, figuras originais.
+  - Medição real em `docs/dev/anim3d-bench.json`.
+- **Live Demo (b5e7219):** o passo das Salas online acompanha a transmissão sincronizada antes do resultado. Corrige o CI de e4a5d8b.
+- **DOM MONITOR 3.6 INTELLIGENCE VIEW (114dd16):** aba "Entender (resumo)" com:
+  - resumo em 10 segundos;
+  - o que mudou, com selo NOVO;
+  - 10 projetos por etapas;
+  - cartões das 4 IAs com missão × entrega comprovada;
+  - problemas e fontes com idade.
+  - Leitura dos cabeçalhos do PR com preâmbulo, último sinal preservado e CI por commit.
 ### Adicionado e alterado (2026-12-04, ciclo 114)
 - **DOM MONITOR 3.3:** seis estados claros, aviso de quando o titular precisa agir, atividades reais em segundo plano, cards de agentes e do Creative Hub, e commit local × publicado.
 - **DOM AI FAILOVER:** disjuntor persistente para o Gemini, com teto de 10 tentativas, pausa em 429 e assunção pelo Claude.

@@ -2,6 +2,24 @@
 Atualizado em 2026-12-01. Branch experimental: `v0.4.2-match-engine`. Produção: `main`, https://nexus-manager-sigma.vercel.app. PR #1.
 
 ## Resumo operacional (topo — atualizar a cada ciclo)
+### Atualização 2026-12-05 02:10 UTC (ciclo 115: DOM ANIMATION ENGINE, MONITOR 3.6)
+- **Commits:**
+  - b5e7219: Live Demo das salas. Corrige o CI de e4a5d8b (47/48).
+  - d883254: animação 3D, etapa 1.
+  - 114dd16: monitor 3.6.
+  - Validação completa de b5e7219 e d883254 em curso.
+- **Medido** (`tests/browser/anim3d-bench.mjs`):
+  - 2D: 124 FPS, 716 MB.
+  - 3D com 10 figuras originais: 94 FPS, 826 MB.
+  - 3D com 2 GLB: 98 FPS, 939 MB.
+  - 3D com 10 GLB: 84 FPS, 959 MB.
+- **Direitos:** modelos da Riot só para uso privado, conforme o IP-INVENTORY. Khada não é automatizado.
+- **Próximo:**
+  1. validar 114dd16, com navegador em 1366 e 1600;
+  2. Gemini: briefing `briefing-monitor36-anim.md` (UX e conversão de modelos);
+  3. UT online, etapa 2;
+  4. câmera de destaque;
+  5. comparação com sprites 2.5D.
 ### Atualização 2026-12-04 22:10 UTC (ciclo 114, parte 2)
 - **HEAD 259ced4, validado:** regressão 79/79, CI verde, Live Demo 49/49, demo privada promovida.
 - **Feito:**

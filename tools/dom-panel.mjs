@@ -260,6 +260,13 @@ function serve(){
   // alert.log for the Muse (MUSE-MAX 7434064641): real problems only, read-only, plain text, newest last
   if(u.pathname==='/api/alert.log'){let out='';try{out=alertLog(readFileSync(join(ROOT,'.cache','dev-events.jsonl'),'utf8'),state())}catch(e){out='alert.log indisponível: '+clean(e.message,120)+'\n'}
    res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});res.end(out);return}
+  // one request for the Muse (relayed over DERP, so fewer round trips): plain brief + alert lines, same data as the two
+  // routes above; the snapshot's moment is stated so a stale copy is recognisable
+  if(u.pathname==='/api/muse'){let m;try{const x=state(),I=x.intel||{},al=alertLog(readFileSync(join(ROOT,'.cache','dev-events.jsonl'),'utf8'),x).trim();
+    m={at:new Date(x.now).toISOString(),precisaDeVoce:(x.owner||[]).map(o=>({pergunta:o.ask,recomendacao:o.recomendacao,opcoes:o.opcoes,impacto:o.impacto,resposta:o.answer})),
+     agora:{estado:x.status?.label||null,porque:x.status?.why||null},construindo:(I.explain?.building||[]).map(({faz,porque,melhora,quem,estado})=>({faz,porque,melhora,quem,estado})),
+     alertas:al==='sem alertas'?[]:al.split('\n').slice(-30),rotas:{resumo:'/api/brief',alertas:'/api/alert.log',painel:'/'}}}catch(e){m={error:clean(e.message,120)}}
+   res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(JSON.stringify(m));return}
   if(u.pathname==='/api/brief'){let b;try{const x=state(),I=x.intel||{};b={at:new Date(x.now).toISOString(),precisaDeVoce:(x.owner||[]).map(o=>({pergunta:o.ask,recomendacao:o.recomendacao,opcoes:o.opcoes,impacto:o.impacto,prazo:o.prazo,resposta:o.answer})),
     agora:{estado:x.status?.label||null,porque:x.status?.why||null},progresso:x.progress?{feitas:x.progress.done,total:x.progress.total,base:x.progress.basis}:null,construindo:(I.explain?.building||[]).map(({faz,porque,melhora,quem,estado})=>({faz,porque,melhora,quem,estado})),
     problemas:(x.incidents?.atuais||[]).map(i=>({o_que:clean(i.erro,200),situacao:i.estado}))}}catch(e){b={error:clean(e.message,120)}}

@@ -55,3 +55,11 @@ const src=readFileSync(new URL('../tools/dom-panel.mjs',import.meta.url),'utf8')
  try{let up=0;for(let i=0;i<50&&!up;i++){await new Promise(r=>setTimeout(r,200));up=await get('/manifest.webmanifest')}
   assert.equal(up,200,'panel up');assert.equal(await get('//'),400,'malformed path refused');assert.equal(await get('/manifest.webmanifest'),200,'still up after it')}
  finally{c.kill()}console.log('dom-panel-owner ok: caminho malformado recusado sem derrubar o servidor')}
+// /api/muse: one request with the plain brief and the alert lines (Muse is relayed; fewer round trips)
+{const {spawn}=await import('node:child_process');const http=await import('node:http');const port=47740+Math.floor(Math.random()*40);
+ const c=spawn(process.execPath,[new URL('../tools/dom-panel.mjs',import.meta.url).pathname.replace(/^\/(\w:)/,'$1'),'--no-open'],{env:{...process.env,DOM_PANEL_PORT:String(port)},stdio:'ignore'});
+ const get=p=>new Promise(r=>{const q=http.request({host:'127.0.0.1',port,path:p,headers:{host:'127.0.0.1:'+port}},s=>{let d='';s.on('data',x=>d+=x);s.on('end',()=>r({status:s.statusCode,body:d}))});q.on('error',()=>r({status:0}));q.end()});
+ try{let r={status:0};for(let i=0;i<50&&r.status!==200;i++){await new Promise(z=>setTimeout(z,200));r=await get('/api/muse')}
+  assert.equal(r.status,200);const j=JSON.parse(r.body);assert.ok(j.at&&Array.isArray(j.precisaDeVoce)&&Array.isArray(j.alertas)&&Array.isArray(j.construindo),'brief + alerts in one answer');
+  assert.equal(j.rotas.alertas,'/api/alert.log');assert.ok(!/\b100\.\d+\.\d+\.\d+\b|ts\.net/.test(r.body),'no tailnet address in the answer')}
+ finally{c.kill()}console.log('dom-panel-owner ok: /api/muse entrega resumo e alertas numa só consulta')}

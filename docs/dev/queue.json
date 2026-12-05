@@ -1087,9 +1087,9 @@
    "state": "em-andamento",
    "title": "UT online: apresentação sincronizada e justa pelo servidor (mesmo tempo e janelas de escolha para os dois), PoC no laboratório",
    "accept": "2 clientes + terceiro, relógio autoritativo, rejoin/resync, sem aceleração unilateral; bloqueio de infraestrutura registrado enquanto o servidor oficial estiver adiado",
-   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | servidor oficial adiado pelo titular: PoC só local/VM/CI | etapa 1: relógio de apresentação autoritativo no servidor do laboratório (resultado só no fim, relatório só até o instante do servidor, rejoin sem estado). | etapa 2 homologada no laboratório (41654ed, 7e16fa2): DOM Arena no relógio do servidor, 2 navegadores + 3º cliente, fora da sala 404, CI e Live Demo verdes. Falta: janelas de escolha da LIVE BATTLE no relógio do servidor; rejoin após queda da conexão com teste próprio",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | servidor oficial adiado pelo titular: PoC só local/VM/CI | etapa 1: relógio de apresentação autoritativo no servidor do laboratório (resultado só no fim, relatório só até o instante do servidor, rejoin sem estado). | etapa 2 homologada no laboratório (41654ed, 7e16fa2): DOM Arena no relógio do servidor, 2 navegadores + 3º cliente, fora da sala 404, CI e Live Demo verdes. Falta: janelas de escolha da LIVE BATTLE no relógio do servidor; rejoin após queda da conexão com teste próprio | etapa 3 (84ef4d5, 76af460): janela de escolha de tática no relógio do servidor, mesmo prazo para os dois, escolha do oponente oculta até fechar, sem início com janela aberta; tela das salas com contagem e passo na Live Demo. Rejoin após queda com nova sessão testado em rooms-server.test.mjs. Falta: homologação (regressão, CI, Live Demo).",
    "createdAt": "2026-12-04T23:42:40.731Z",
-   "changedAt": "2026-12-05T00:48:42.618Z",
+   "changedAt": "2026-12-05T06:42:01.057Z",
    "risk": "alto: sincronização e justiça entre jogadores; só laboratório local/VM/CI enquanto o servidor oficial estiver adiado",
    "rollback": "desligar o modo online do PoC; nada em produção",
    "aiWorking": "Claude"

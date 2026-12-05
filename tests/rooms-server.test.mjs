@@ -76,6 +76,13 @@ try{
  assert.ok(mid[0].body.report.partial&&mid[0].body.report.feed.every(e=>e.t<=pm.t)&&mid[0].body.report.snapshots.every(x=>x.minute*60-5<=pm.t),'only what already happened');
  // rejoin = ask again: a fresh request resyncs to the same instant (stateless)
  assert.equal((await call(base,'GET',`/api/rooms/${priv.id}/replay`,ana)).body.presentation.t,pm.t,'rejoin resyncs');
+ // connection drop: the browser closed and came back with a NEW session; the room is still listed, the same instant is
+ // served, nothing of the result leaks, and the old session keeps working (no state lives in the client)
+ {const ana2=await login('ana');const L=(await call(base,'GET','/api/rooms',ana2)).body;const rooms=[...(L.mine||[]),...(L.rooms||[])];
+  assert.ok(rooms.some(x=>x.id===priv.id)||(await call(base,'GET',`/api/rooms/${priv.id}`,ana2)).status===200,'room found after reconnecting');
+  const back=(await call(base,'GET',`/api/rooms/${priv.id}/replay`,ana2)).body;assert.equal(back.presentation.t,pm.t,'same instant after the drop');
+  assert.equal(back.winner,undefined,'no result after reconnecting mid-match');assert.deepEqual(back.report.feed,mid[0].body.report.feed,'same partial report');
+  assert.equal((await call(base,'GET',`/api/rooms/${priv.id}/replay`,ana)).status,200,'old session still valid')}
  clock=pr0.from+pm.total*1000/pm.speed;// the end of the shared presentation
  const fin=(await call(base,'GET',`/api/rooms/${priv.id}`,ana)).body.room;assert.ok(fin.presentation.revealed&&fin.result,'result revealed at the end');
  const res=fin.result;assert.deepEqual((await call(base,'GET',`/api/rooms/${priv.id}`,beto)).body.room.result,res,'same result for both');

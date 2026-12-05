@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo B — Clube editorial (não funcional)</title>
+<style>
+/* Direction B: the club as an editorial sports front page. Paper and ink instead of dark dashboard,
+   a visual hero, a tactical board and contextual navigation (sections of the club, not a sidebar). */
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:#efe9dc;color:#13241b;font-family:"Segoe UI",system-ui,sans-serif}
+.proto{position:fixed;right:12px;bottom:10px;z-index:9;padding:5px 10px;border-radius:3px;background:#13241b;color:#ffd46b;font:600 11px system-ui}
+.mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding:16px 40px 10px;border-bottom:3px double #13241b}
+.mast small{font:600 11px "Bahnschrift";letter-spacing:3px;text-transform:uppercase;color:#5d6e64}
+.mast h1{font:900 38px/1 Georgia,"Times New Roman",serif;letter-spacing:-.5px;text-align:center}
+.mast h1 i{font-style:italic;color:#0f5a3a}
+.mast .r{text-align:right}.mast .r b{font:800 20px "Bahnschrift";color:#0f5a3a}
+.sec{display:flex;gap:28px;padding:9px 40px;border-bottom:1px solid #13241b33;font:700 12.5px "Bahnschrift";letter-spacing:2.5px;text-transform:uppercase}
+.sec a{color:#5d6e64}.sec a.on{color:#13241b;box-shadow:inset 0 -3px #c99a2e}.sec .go{margin-left:auto;padding:4px 16px;background:#0f5a3a;color:#f6e9b8}
+main{display:grid;grid-template-columns:1.45fr 1fr;gap:28px;padding:18px 40px}
+.lead{position:relative;display:grid;grid-template-columns:1fr 300px;min-height:390px;background:#0f3a27;color:#f3efe4;overflow:hidden}
+.lead .txt{position:relative;z-index:2;padding:30px 30px 26px;display:flex;flex-direction:column;justify-content:flex-end}
+.kicker{font:700 12px "Bahnschrift";letter-spacing:3px;text-transform:uppercase;color:#e7c46d}
+.lead h2{margin:10px 0 14px;font:900 46px/1.02 Georgia,serif;letter-spacing:-.5px}
+.lead p{max-width:440px;font-size:15px;line-height:1.5;color:#cfd9d1}
+.lead .by{margin-top:16px;font-size:12px;color:#9fb5a8}
+.lead .photo{position:relative}
+.lead .photo img{position:absolute;bottom:0;right:-10px;height:112%;filter:drop-shadow(0 20px 30px #0008)}
+.lead .num{position:absolute;right:16px;top:8px;font:900 150px/1 "Bahnschrift";color:#ffffff10}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #13241b;border-top:0}
+.stats div{padding:12px 16px;border-right:1px solid #13241b33}.stats div:last-child{border:0}
+.stats b{display:block;font:900 28px "Bahnschrift"}.stats small{font:600 11px "Bahnschrift";letter-spacing:2px;text-transform:uppercase;color:#5d6e64}
+aside{display:grid;gap:14px;align-content:start}
+.box h3{display:flex;justify-content:space-between;padding-bottom:6px;margin-bottom:10px;border-bottom:2px solid #13241b;font:800 13px "Bahnschrift";letter-spacing:3px;text-transform:uppercase}
+.box h3 span{color:#c99a2e}
+.match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:14px;background:#fffaf0;border:1px solid #13241b22}
+.match div{text-align:center}.match b{display:block;margin-top:6px;font:800 16px "Bahnschrift";text-transform:uppercase}
+.match .c{width:54px;height:54px;margin:auto;display:grid;place-items:center;border-radius:50%;background:#0f3a27;color:#e7c46d;font:900 18px "Bahnschrift"}
+.match .c.o{background:#2c3036;color:#eef2f4}
+.match em{font:italic 900 28px Georgia,serif;color:#c99a2e}
+.board{position:relative;height:200px;background:#123b29;border:1px solid #13241b}
+.board svg{width:100%;height:100%}
+.news li{list-style:none;display:grid;grid-template-columns:44px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid #13241b22}
+.news li small{display:block;font:700 10.5px "Bahnschrift";letter-spacing:1.5px;text-transform:uppercase;color:#c99a2e}
+.news li b{font:700 15px/1.25 Georgia,serif}
+.news li span{font:900 22px "Bahnschrift";color:#13241b55}
+footer{padding:4px 40px 16px;font-size:11.5px;color:#5d6e64}
+</style></head><body>
+<div class="proto">PROTÓTIPO B · não funcional · dados ilustrativos do save de teste</div>
+<div class="mast"><small>Temporada 1 · Rodada 1 de 14 · 31 dez</small><h1>paiN <i>Gaming</i></h1><div class="r"><small>Caixa</small> <b>R$ 2,50 mi</b></div></div>
+<div class="sec"><a class="on">Capa</a><a>Equipe</a><a>Competição</a><a>Negócios</a><a>Campus</a><a>DOM Arena</a><a>Ultimate Team</a><a class="go">▷ Jogar contra LOUD</a></div>
+<main>
+ <section>
+  <article class="lead">
+   <div class="txt"><span class="kicker">Destaque da semana · simulado</span><h2>Namiru assume o meio e carrega a esperança da estreia</h2><p>Nota 74 e potencial 88: o meio é a peça com maior margem de evolução do elenco. A comissão recomenda manter o titular descansado para a rodada 1.</p><span class="by">Análise da comissão técnica · avaliações simuladas pelo jogo</span></div>
+   <div class="photo"><span class="num">74</span><img src="../../dist/photos/namiru.webp" alt="Namiru"></div>
+  </article>
+  <div class="stats"><div><b>3/5</b><small>Titulares</small></div><div><b>95%</b><small>Entrosamento</small></div><div><b>8º</b><small>Classificação</small></div><div><b>50</b><small>Reputação (sim.)</small></div></div>
+ </section>
+ <aside>
+  <div class="box"><h3>Próxima partida <span>MD1 · hoje</span></h3><div class="match"><div><span class="c">PG</span><b>paiN</b></div><em>vs</em><div><span class="c o">LO</span><b>LOUD</b></div></div></div>
+  <div class="box"><h3>Quadro tático <span>2 vagas abertas</span></h3><div class="board"><svg viewBox="0 0 400 230">
+   <rect width="400" height="230" fill="#123b29"/><path d="M20 210 380 20" stroke="#e7c46d" stroke-opacity=".35" stroke-width="22"/><path d="M20 20h360v190H20z" fill="none" stroke="#f3efe433"/>
+   <path d="M30 40v160h300" stroke="#f3efe41f" stroke-width="10" fill="none"/><path d="M70 20h310v160" stroke="#f3efe41f" stroke-width="10" fill="none"/>
+   <g font-family="Bahnschrift" font-size="12" font-weight="700" text-anchor="middle">
+    <circle cx="60" cy="50" r="14" fill="#e7c46d"/><text x="60" y="80" fill="#f3efe4">BOAL · TOPO</text>
+    <circle cx="140" cy="130" r="14" fill="none" stroke="#f3efe4" stroke-dasharray="4 3"/><text x="140" y="160" fill="#f3efe499">SELVA · VAGA</text>
+    <circle cx="200" cy="115" r="14" fill="#e7c46d"/><text x="225" y="100" fill="#f3efe4">NAMIRU · MEIO</text>
+    <circle cx="320" cy="190" r="14" fill="none" stroke="#f3efe4" stroke-dasharray="4 3"/><text x="300" y="172" fill="#f3efe499">ATIRADOR · VAGA</text>
+    <circle cx="350" cy="160" r="14" fill="#e7c46d"/><text x="350" y="140" fill="#f3efe4">CEOS</text></g></svg></div></div>
+  <div class="box"><h3>Caixa de entrada <span>4 novas</span></h3><ul class="news">
+   <li><span>01</span><div><small>Comercial</small><b>Kairo Banco Digital propõe parceria oficial</b></div></li>
+   <li><span>02</span><div><small>Comercial</small><b>Vértice Hardware quer o espaço da camisa</b></div></li>
+   <li><span>03</span><div><small>Diretoria</small><b>Bem-vindo ao comando da paiN Gaming</b></div></li></ul></div>
+ </aside>
+</main>
+<footer>Dedicado ao DOM · patrocinadores fictícios · foto: retrato do pacote do projeto · escudos: iniciais (sem escudo autorizado)</footer>
+</body></html>

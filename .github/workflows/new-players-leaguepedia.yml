@@ -1,0 +1,39 @@
+name: New players (Leaguepedia, unverified)
+# Runs only on request: a commit that changes new-players-request.json on the experimental branch ({"pages":[...]},
+# 1-5 exact Leaguepedia pages of registered players missing from the catalogue; see docs/dev/ROSTER-GAPS.md).
+# Profiles only (no media), 12 s between requests, no retry. Shares the Leaguepedia concurrency group.
+on:
+  push:
+    branches: [v0.4.2-match-engine]
+    paths: [new-players-request.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: leaguepedia-pilot
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/v0.4.2-match-engine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test, collect one request, test again
+        run: |
+          node tests/leaguepedia.test.mjs
+          node tests/roster-gaps.test.mjs
+          python3 -m py_compile sync_leaguepedia.py
+          python3 sync_leaguepedia.py --request new-players-request.json --write
+          node tests/leaguepedia.test.mjs
+          node tests/roster-gaps.test.mjs
+          node tools/roster-gaps.mjs --write
+      - name: Commit the profiles and the gap report only
+        run: |
+          git diff --quiet -- leaguepedia-data.js docs/dev/ROSTER-GAPS.md && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add leaguepedia-data.js docs/dev/ROSTER-GAPS.md
+          git commit -m 'New players: one Leaguepedia request (unverified)'
+          git pull --rebase origin v0.4.2-match-engine
+          git push origin HEAD:refs/heads/v0.4.2-match-engine

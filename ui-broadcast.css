@@ -1,0 +1,139 @@
+/* NEXUS — broadcast draft (ui-draft-phase.js). Original styles. */
+.bd-shell{position:relative;background:radial-gradient(ellipse at 50% 0,rgba(83,225,195,.12),transparent 50%),linear-gradient(180deg,#07130e,#040908);border:1px solid var(--dom-border-arena);border-radius:18px;padding:16px;box-shadow:0 20px 60px #0008;margin-bottom:16px}
+.bd-top{display:grid;grid-template-columns:auto 1fr minmax(260px,auto) 1fr auto;align-items:center;gap:14px;padding:6px 6px 12px;border-bottom:1px solid #1a2f27}
+.bd-crest{width:46px;height:46px;border-radius:12px;background:#0d1b16;border:1px solid var(--dom-border-muted);display:grid;place-items:center;font:900 13px system-ui;color:#c8d6e5;object-fit:contain}
+.bd-tname{font:900 24px/1 "Barlow Condensed",system-ui;letter-spacing:1px;text-transform:uppercase}
+.bd-tname.blue{color:#7cc0ff}.bd-tname.red{color:#ff8a96;text-align:right}
+.bd-center-top{text-align:center;display:grid;justify-items:center;gap:4px}
+.bd-series{font-size:var(--fs-xs);letter-spacing:2px;color:#9fb3c8;text-transform:uppercase}
+.bd-shell .blue{color:var(--blue)}.bd-shell .red{color:var(--red)}
+.bd-sscore{font:900 34px/1 system-ui}
+.bd-vs{font:900 26px/1 "Barlow Condensed",system-ui;color:var(--aqua);letter-spacing:3px}
+.bd-fearless{font-size:10px;letter-spacing:2px;color:#ffd166}
+.bd-phase{font:900 20px/1 "Barlow Condensed",system-ui;letter-spacing:3px;padding:6px 14px;border-radius:8px;background:#0b1a14;border:1px solid var(--dom-border-muted)}
+.bd-phase.blue{box-shadow:0 0 18px rgba(74,163,255,.25)}.bd-phase.red{box-shadow:0 0 18px rgba(255,93,108,.25)}
+.bd-timer{position:relative;width:46px;height:46px}
+.bd-timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.bd-timer circle{fill:none;stroke:#1a2f27;stroke-width:3}
+.bd-timer #bdTimerArc{stroke:var(--aqua);transition:stroke-dashoffset .25s linear}
+.bd-timer b{position:absolute;inset:0;display:grid;place-items:center;font:800 15px ui-monospace,monospace}
+.bd-timer.low #bdTimerArc{stroke:var(--red)}.bd-timer.low b{color:var(--red);animation:bdPulse .5s infinite alternate}
+.bd-timer.idle{opacity:.35}
+@keyframes bdPulse{to{transform:scale(1.15)}}
+.bd-progress{width:220px;height:4px;background:#1a2f27;border-radius:2px;overflow:hidden}
+.bd-progress div{height:100%;background:var(--aqua);transition:width .3s}
+.bd-bans{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:10px 4px}
+.bd-bans>small{color:#6f8597;letter-spacing:3px;font-size:10px}
+.bd-banrow{display:flex;gap:6px}.bd-banrow.red{justify-content:flex-end}
+.bd-ban{width:40px;height:40px;border-radius:8px;background:#0b1a14;border:1px dashed var(--dom-border-muted);position:relative;overflow:hidden}
+.bd-ban.on{border-style:solid}
+.bd-ban.on::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 46%,var(--red) 47%,var(--red) 53%,transparent 54%)}
+.bd-ban .bd-por{width:100%;height:100%;filter:grayscale(1) brightness(.7)}
+.bd-main{display:grid;grid-template-columns:minmax(200px,260px) 1fr minmax(200px,260px);gap:14px}
+.bd-team{display:grid;gap:8px;align-content:start}
+.bd-slot{position:relative;display:flex;align-items:center;gap:10px;min-height:78px;padding:10px;border-radius:12px;background:#0b1a14;border:1px solid var(--dom-border-arena);overflow:hidden;transition:transform .25s,box-shadow .25s}
+.bd-slot.blue{border-left:3px solid var(--blue)}
+.bd-slot.red{border-right:3px solid var(--red);flex-direction:row-reverse;text-align:right}
+.bd-slot.locked{background:linear-gradient(90deg,rgba(4,10,8,.92) 30%,rgba(4,10,8,.35)),var(--splash) center 18%/cover;animation:bdLock .45s ease}
+.bd-slot.red.locked{background:linear-gradient(270deg,rgba(4,10,8,.92) 30%,rgba(4,10,8,.35)),var(--splash) center 18%/cover}
+.bd-slot.active{box-shadow:0 0 0 2px var(--aqua),0 0 24px rgba(83,225,195,.35);animation:bdGlow 1.2s infinite alternate}
+@keyframes bdGlow{to{box-shadow:0 0 0 2px var(--aqua),0 0 36px rgba(83,225,195,.55)}}
+@keyframes bdLock{from{transform:scale(.97);filter:brightness(1.8)}to{transform:none;filter:none}}
+.bd-photo{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;border:1px solid var(--dom-border-muted);background:#0d1b16}
+.bd-nophoto{display:grid;place-items:center;font:800 18px system-ui;color:#6f8597}
+.bd-sinfo{display:grid;min-width:0}
+.bd-sinfo small{font-size:10px;letter-spacing:2px;color:#9fb3c8;text-transform:uppercase}
+.bd-sinfo b{font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-sinfo em{font-style:normal;font:800 18px "Barlow Condensed",system-ui;color:#ffd166;letter-spacing:.5px}
+.bd-center{min-width:0}
+.bd-tools{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.bd-tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}.bd-tabs button{padding:6px 10px;font-size:12px}
+.bd-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))!important;max-height:470px;gap:8px!important}
+.bd-tile{display:grid!important;justify-items:center;gap:4px;padding:6px 4px!important;background:#0b1a14!important;border:1px solid var(--dom-border-arena)!important}
+.bd-tile span:last-child{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bd-tile:not(:disabled):hover{transform:translateY(-2px);border-color:var(--aqua)!important}
+.bd-tile.off{opacity:.25;filter:grayscale(1)}
+.bd-tile.sug{border-color:var(--aqua)!important;box-shadow:0 0 14px rgba(83,225,195,.4)}
+.bd-por{position:relative;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#13261f;display:grid;place-items:center;flex:none}
+.bd-por img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bd-por b{font-size:var(--fs-sm);color:#6f8597}.bd-por.lg{width:64px;height:64px}
+.bd-bottom{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-top:14px}
+.bd-box{background:#06100c;border:1px solid var(--dom-border-arena);border-radius:12px;padding:12px;min-height:150px}
+.bd-rec{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #12241d}
+.bd-rec small{display:block;color:#9fb3c8;font-size:var(--fs-xs)}.bd-rec .bd-por{width:40px;height:40px}
+.bd-an-head{display:flex;gap:10px;align-items:center;margin-bottom:8px}.bd-an-head small{display:block;color:#9fb3c8}
+.bd-an-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bd-an-cols p{margin:3px 0;font-size:12px;display:flex;justify-content:space-between}
+.bd-an-cols small{color:#6f8597;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.bd-an-cols b.up{color:var(--aqua)}.bd-an-cols b.down{color:var(--red)}
+.bd-hist{max-height:220px;overflow:auto}.bd-hist p{margin:3px 0;font-size:12px}
+.bd-hist em{font:600 10px ui-monospace,monospace;font-style:normal;color:#6f8597;margin-right:6px}
+.bd-done{text-align:center;padding:60px 10px}.bd-done h2{font:900 34px "Barlow Condensed",system-ui;letter-spacing:2px}
+.bd-lobbygrid{display:grid;grid-template-columns:minmax(200px,260px) 1fr minmax(200px,260px);gap:14px;margin-top:14px}
+.bd-lcard{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:#0b1a14;border:1px solid var(--dom-border-arena);margin-bottom:8px}
+.bd-lcard small{display:block;font-size:10px;letter-spacing:2px;color:#9fb3c8;text-transform:uppercase}
+.bd-start{text-align:center;padding:30px 10px}.bd-start h2{font:900 36px "Barlow Condensed",system-ui;letter-spacing:2px;margin:0 0 8px}
+@media (max-width:1100px){.bd-main,.bd-lobbygrid{grid-template-columns:1fr}.bd-bottom{grid-template-columns:1fr}.bd-top{grid-template-columns:auto 1fr auto}.bd-center-top{grid-column:1/-1;order:3}}
+
+.da-items .da-it{width:18px;height:18px;border-radius:4px;background:#0f2219;border:1px solid var(--dom-border-muted);display:grid;place-items:center}
+.da-items .da-it svg{width:13px;height:13px}
+
+.bd-roster{display:flex;gap:6px;justify-content:space-between;padding:6px 4px 8px;border-bottom:1px solid #ffffff14;margin-bottom:4px}
+.bd-roster span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;flex:1}
+.bd-roster .bd-photo{width:38px;height:38px;border-radius:50%}
+.bd-roster b{font-size:10px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f3d6db}
+
+/* Match flow steps and arena mode tag */
+.mf-steps{display:flex;gap:6px;list-style:none;margin:0 0 12px;padding:0;flex-wrap:wrap}
+.mf-steps li{padding:5px 12px;border-radius:16px;font-size:12px;background:var(--dom-surface-green);border:1px solid var(--dom-border);color:#8fa79a;letter-spacing:.4px}
+.mf-steps li.done{color:#bff36a;border-color:var(--dom-border-strong)}
+.mf-steps li.on{background:var(--mint);color:#0b1606;font-weight:800;border-color:var(--mint)}
+.da-mode{margin-left:14px;font-size:var(--fs-xs);letter-spacing:1px;padding:4px 10px;border-radius:12px;background:var(--dom-surface-green);border:1px solid var(--dom-border-strong);color:var(--dom-text-sage);align-self:center}
+.da-mode.live{color:#ff8a8a;border-color:#ff8a8a66}
+.mf-post h2{margin:4px 0}
+
+/* Pre-game in the pilot language: condensed caps, gold primary, angled buttons */
+.mf-steps li{border-radius:3px;font:700 12px var(--dm-cond,system-ui);letter-spacing:1.5px;text-transform:uppercase;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);padding:6px 16px}
+.mf-steps li.on{background:linear-gradient(180deg,#ffe08a,#e2b13f);border-color:#e2b13f;color:#1d1503}
+.bd-start h2{font:900 34px/1 var(--dm-cond,system-ui);letter-spacing:3px;text-transform:uppercase}
+.bd-start .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px;margin:6px auto 0}
+.bd-start .actions button{height:50px;border:0;border-radius:3px;font:800 15px var(--dm-cond,system-ui);letter-spacing:2.5px;text-transform:uppercase;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
+.bd-start [data-a=pbstart][data-id=blue]{background:linear-gradient(180deg,#5fb0ff,#2f7fd6);color:#04111f}
+.bd-start [data-a=pbstart][data-id=red]{background:linear-gradient(180deg,#ff7d89,#d8505c);color:#1f0407}
+.bd-start [data-a=pbquick]{grid-column:1/-1;height:42px!important;background:#13261c;color:#d9e6de;font-size:var(--fs-sm) !important}
+.bd-tname{font-family:var(--dm-cond,system-ui);letter-spacing:2px}
+
+/* Pre-game lobby in the V4 language (approved direction): night stage with side glows and diagonal stripes,
+   crest duel in the centre, lane cards in the same style. CSS only; no extra requests. */
+.bd-lobby{position:relative;isolation:isolate;overflow:hidden;border-color:#ffffff14;background:radial-gradient(ellipse 45% 60% at 0 55%,#1d4f9a55,transparent 70%),radial-gradient(ellipse 45% 60% at 100% 55%,#9a1d3a55,transparent 70%),radial-gradient(ellipse 40% 50% at 50% 70%,#ffb34722,transparent 70%),linear-gradient(180deg,var(--dom-night-1),var(--dom-night-0))}
+.bd-lobby:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 38%,#ff3d8b1c 38% 41%,transparent 41% 44%,#ff3d8b12 44% 45%,transparent 45%),linear-gradient(115deg,transparent 64%,#19d3c514 64% 66%,transparent 66%);pointer-events:none}
+.bd-lobby .bd-top{border-bottom-color:#ffffff12}
+.bd-lobby .bd-tname{font:900 30px var(--dm-cond,system-ui);letter-spacing:2px;text-transform:uppercase}
+.bd-lobby .bd-vs{font:italic 900 34px var(--dm-cond,system-ui);background:linear-gradient(180deg,var(--white),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bd-lobby .bd-lcard{border-color:#ffffff14;background:#0d1426d9;border-radius:4px;clip-path:polygon(0 0,96% 0,100% 18%,100% 100%,0 100%)}
+.bd-lobby .bd-lcard small{color:var(--teal);font-family:var(--dm-cond,system-ui);letter-spacing:2px}
+.bd-lobby .bd-lcard b{font:800 16px var(--dm-cond,system-ui);letter-spacing:.5px;text-transform:uppercase}
+.bd-duel{display:flex;align-items:center;justify-content:center;gap:22px;margin:0 0 14px}
+.bd-duel .bd-crest{width:92px;height:92px;font-size:28px;border-radius:50%;box-shadow:0 0 0 3px #ffffff14,0 18px 36px #000a}
+.bd-duel .bd-crest:first-child{box-shadow:0 0 0 3px #5fb0ff88,0 0 40px #2f7fd655}
+.bd-duel .bd-crest:last-child{box-shadow:0 0 0 3px #ff7d8988,0 0 40px #d8505c55}
+.bd-duel span{font:italic 900 40px var(--dm-cond,system-ui);color:var(--gold);text-shadow:0 0 24px #ff9f1c66}
+.bd-start p{color:#c3cede}
+.bd-start [data-a=pbquick]{background:#ffffff16!important}
+@media (max-width:760px){.bd-duel .bd-crest{width:64px;height:64px;font-size:20px}.bd-duel span{font-size:28px}.bd-lobby .bd-tname{font-size:20px}}
+.mf-steps li:not(.on){background:var(--dom-surface-ink);border-color:#ffffff1a;color:var(--dom-text-cool)}
+
+/* V4 night palette for every broadcast shell (draft, live, post-game), not only the lobby. Same structure. */
+.bd-shell{background:radial-gradient(ellipse 45% 50% at 0 30%,#1d4f9a33,transparent 70%),radial-gradient(ellipse 45% 50% at 100% 30%,#9a1d3a33,transparent 70%),radial-gradient(ellipse 50% 40% at 50% 0,#ffb3471a,transparent 70%),linear-gradient(180deg,var(--dom-night-1),var(--dom-night-0));border-color:#ffffff14;border-radius:8px}
+.bd-crest,.bd-photo{background:var(--dom-surface-ink);border-color:#ffffff1f}
+.bd-phase{background:var(--dom-surface-ink);border-color:#ffffff22}
+.bd-ban{background:var(--dom-surface-ink);border-color:#ffffff2a}
+.bd-slot,.bd-lcard{background:#0d1426d9;border-color:#ffffff14}
+.bd-slot.active{box-shadow:0 0 0 2px var(--gold),0 0 24px #ffc94d55}
+.bd-tile{background:var(--dom-surface-ink)!important;border-color:#ffffff14!important}
+.bd-tile:hover{border-color:#ffc94d88!important}
+.bd-tile.sug{border-color:var(--gold)!important;box-shadow:0 0 14px #ffc94d55}
+/* Narrow screens: the ten ban slots wrap instead of pushing the page sideways. */
+@media (max-width:760px){.bd-bans{grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px}.bd-banrow{flex-wrap:wrap;justify-content:center!important}.bd-ban{width:34px;height:34px}}
+.bd-tabs .primary{background:var(--gold)!important;border-color:var(--gold)!important;color:var(--dom-on-gold)!important}
+.da-mode.ext{color:var(--accent);border-color:currentColor}

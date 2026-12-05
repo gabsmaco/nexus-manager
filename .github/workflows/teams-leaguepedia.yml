@@ -1,0 +1,35 @@
+name: Team organisation and status (Leaguepedia, unverified)
+# Runs only on request: a commit that changes teams-request.json on the experimental branch. Asks Leaguepedia Teams
+# for every catalogue team in batches of 50 (12 s apart). Shares the Leaguepedia concurrency group.
+on:
+  push:
+    branches: [v0.4.2-match-engine]
+    paths: [teams-request.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: leaguepedia-pilot
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/v0.4.2-match-engine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the transforms, then collect all catalogue teams
+        run: |
+          node tests/teams-sync.test.mjs
+          node tools/sync-teams.mjs --write
+          node tests/teams-sync.test.mjs
+      - name: Commit the team organisation data only
+        run: |
+          git add -N team-org-data.js 2>/dev/null || true
+          git diff --quiet -- team-org-data.js && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add team-org-data.js
+          git commit -m 'Team organisation data: one Leaguepedia request (unverified)'
+          git pull --rebase origin v0.4.2-match-engine
+          git push origin HEAD:refs/heads/v0.4.2-match-engine

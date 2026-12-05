@@ -1,0 +1,1242 @@
+{
+ "version": 1,
+ "note": "Fila persistente de pequenas entregas (CHATGPT-REVIEW 7366044296). tools/dev-queue.mjs escolhe a próxima tarefa segura já autorizada: maior prioridade, dependências feitas, sem bloqueio externo. Prioridade 1 = mais alta.",
+ "tasks": [
+  {
+   "id": "wpp-diagnostico",
+   "title": "WhatsApp: diagnóstico offline das reconexões sem QR e correção (classificação sanitizada, versão web atual, regra do 9º dígito, recusa em terminal elevado)",
+   "prio": 1,
+   "deps": [],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "causa provável classificada por revisão estática; testes de classificação e identidade; nenhuma conexão real feita pelo Claude",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-03T04:02:49.024Z"
+  },
+  {
+   "id": "wpp-canal-issue2",
+   "title": "WhatsApp: sincronizar a fila com o canal privado (issue #2) — pedido, ack/lease, resposta e entrega idempotente",
+   "prio": 1,
+   "deps": [
+    "wpp-diagnostico"
+   ],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "teste simulado com comentários fictícios; sem telefone/QR/sessão no GitHub; autoria e lease verificados",
+   "rollback": "reverter; a ponte continua com --reply local",
+   "changedAt": "2026-12-03T04:11:07.405Z"
+  },
+  {
+   "id": "wpp-sessao",
+   "title": "WhatsApp: sessão extraída e testada com socket falso; LID do próprio chat e mensagens append",
+   "prio": 1,
+   "deps": [
+    "wpp-diagnostico"
+   ],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "bridge-session.test cobre 405, rede, 515, identidade, LID, histórico, entrega e eco",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-03T04:25:05.608Z"
+  },
+  {
+   "id": "turbo-fila",
+   "title": "DOM Turbo: fila priorizada, histórico de testes e relatório a cada 3 ciclos",
+   "prio": 1,
+   "deps": [],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "dev-queue next/done/block testados; regressão registra hit/miss; cycle-report gera métricas reais",
+   "rollback": "reverter o commit; nada de jogo muda",
+   "changedAt": "2026-12-03T03:28:01.428Z"
+  },
+  {
+   "id": "peneiras",
+   "title": "P1 peneiras de talentos (fictícios e rotulados)",
+   "prio": 2,
+   "deps": [],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "migração idempotente, determinístico por rng, rótulo 'simulado' na UI, teste novo, passo na Live Demo",
+   "rollback": "reverter; a migração só adiciona campo opcional",
+   "changedAt": "2026-12-03T03:58:49.145Z"
+  },
+  {
+   "id": "arena-v5",
+   "title": "Piloto V5 da DOM Arena (Complexo)",
+   "prio": 4,
+   "deps": [
+    "bridge-pareamento"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "animações só de eventos do motor, sem movimento aleatório; Live Demo 0 erros; capturas",
+   "rollback": "reverter; atrás de opção de visualização",
+   "changedAt": "2026-12-04T16:55:30.972Z",
+   "note": "lote 1: linha do tempo (718dc14, a906bb7); lote 2: placar de transmissão com vantagem de ouro, objetivos e bônus ativos do motor. Próximos: relógio extraído para teste isolado; terreno | 2026-12-04 (7412837270): o titular pediu topologia mais fiel (três lanes, rio, jungle, bases) no mapa da partida, sempre a partir de eventos reais do motor"
+  },
+  {
+   "id": "watchdog",
+   "title": "Watchdog do monitor: heartbeat parado, timeout e alerta local",
+   "prio": 4,
+   "deps": [
+    "turbo-fila",
+    "bridge-pareamento"
+   ],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "alerta quando o heartbeat fica velho; sem retry infinito; teste",
+   "rollback": "reverter"
+  },
+  {
+   "id": "aposentadoria",
+   "title": "Narrativas de aposentadoria (ficção rotulada)",
+   "prio": 5,
+   "deps": [
+    "bridge-pareamento"
+   ],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "nenhuma declaração atribuída a pessoa real; teste; Live Demo",
+   "rollback": "reverter"
+  },
+  {
+   "id": "staff-dup",
+   "title": "Verificar possíveis duplicatas de staff (Shaquinn/ShaQuinn, lanterninho/Lanterninho) e ComaRoX",
+   "prio": 6,
+   "deps": [
+    "bridge-pareamento"
+   ],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "auditoria sem erros; nenhum fato inventado",
+   "rollback": "reverter"
+  },
+  {
+   "id": "bridge-pareamento",
+   "title": "Homologar o WhatsApp: pareamento real e teste consentido de envio e recebimento",
+   "prio": 1,
+   "deps": [],
+   "state": "feito",
+   "risk": "alto",
+   "accept": "autoteste executado com permissão; QR local; uma mensagem consentida",
+   "rollback": "--kill e --revoke",
+   "changedAt": "2026-12-03T05:18:15.617Z",
+   "note": "etapa 1 local OK (c0043d4); etapa 2 canal pendente de token estreito"
+  },
+  {
+   "id": "monitor-iphone",
+   "title": "Acesso do iPhone ao monitor (VPN privada)",
+   "prio": 7,
+   "deps": [],
+   "state": "substituido",
+   "risk": "médio",
+   "accept": "sem porta pública; HTTPS autenticado",
+   "rollback": "desinstalar/remover nó",
+   "note": "Cancelado pelo titular (7366731054): o WhatsApp é o canal móvel único. Componentes existentes preservados.",
+   "changedAt": "2026-12-03T04:02:49.024Z"
+  },
+  {
+   "id": "peneiras-promocao",
+   "title": "Promover prospecto da peneira ao elenco principal (jogador fictício jogável)",
+   "prio": 4,
+   "deps": [
+    "peneiras",
+    "bridge-pareamento"
+   ],
+   "state": "pendente",
+   "risk": "alto",
+   "accept": "jogador fictício entra no motor sem alterar IDs reais; rótulo fictício em todas as telas; migração; determinismo; Live Demo",
+   "rollback": "reverter; prospecto volta à base"
+  },
+  {
+   "id": "responsividade",
+   "title": "Responsividade global: sem barra horizontal em 360–1920 px e zoom 125%, sem overflow-x:hidden global",
+   "prio": 2,
+   "deps": [
+    "bridge-pareamento"
+   ],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "scrollWidth<=clientWidth+1 em todas as telas e viewports; capturas antes/depois; Live Demo",
+   "rollback": "reverter; V4 preservada",
+   "changedAt": "2026-12-03T15:18:14.538Z",
+   "note": "auditoria de telas: 91 combinações, 0 vazamentos; Live Demo --viewport: 360x740 e 390x844 28/28, 1366x768@125% e padrão 29/29, 0 vazamentos; sem overflow-x global. Teclado/toque: pendente de validação manual"
+  },
+  {
+   "id": "redesign",
+   "title": "Redesign incremental dos módulos com o acervo docs/design/referencias (210 arquivos, local, fora do Git)",
+   "prio": 3,
+   "deps": [
+    "responsividade"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "antes/depois por lote; regressão e Live Demo; acervo nunca versionado",
+   "rollback": "reverter por lote"
+  },
+  {
+   "id": "pr-reviews-cursor",
+   "title": "Leitura de revisões do PR #1 com paginação completa (Link rel=next), dedup por ID e cursor persistente",
+   "prio": 1,
+   "deps": [],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "tools/pr-reviews.mjs lista as 8 revisões perdidas; teste de paginação",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T04:33:00.777Z"
+  },
+  {
+   "id": "wpp-gate",
+   "title": "Gate pré-pareamento (7367463740): classificador fechado, identidade por ID, token estreito, segredos retidos, horário estrito, docs coerentes",
+   "prio": 1,
+   "deps": [
+    "wpp-sessao"
+   ],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "testes offline; liberação depende de auditoria",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T04:33:00.777Z"
+  },
+  {
+   "id": "handoff",
+   "title": "Pacote de continuidade docs/handoff (7367434558): retomada, arquitetura, decisões, protocolo WPP, janela de auditoria, backup git bundle testado",
+   "prio": 2,
+   "deps": [],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "README de retomada; restauração de git bundle testada fora do repo; nada de .cache, credenciais, telefone ou conversas",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T04:54:27.765Z"
+  },
+  {
+   "id": "gate-visual",
+   "title": "Gate visual permanente (7367335257): cobertura de ícones, fotos, escudos, campeões e cartas por módulo",
+   "prio": 3,
+   "deps": [
+    "responsividade"
+   ],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "inventário e cobertura medidos; fallbacks dignos; sem retratos inventados",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T15:26:06.754Z",
+   "note": "tools/visual-gate.mjs: 13 telas a 1366, 63 fotos ok, 0 quebradas do site; substitutos rotulados (nophoto/bd-nophoto/vagas). Escudos hoje são siglas em texto; arte de campeões via Data Dragon medida à parte"
+  },
+  {
+   "id": "negocios",
+   "title": "Hipóteses de negócio e crescimento frugal (7367617875) documentadas no handoff/roadmap, sem publicar nem criar contas",
+   "prio": 5,
+   "deps": [
+    "handoff"
+   ],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "documento de hipóteses e métricas; nada publicado",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T04:54:39.672Z"
+  },
+  {
+   "id": "wpp-qr-auto",
+   "title": "Abrir o QR automaticamente (7367688173): página local fixa, uma janela, removida ao conectar ou parar",
+   "prio": 1,
+   "deps": [
+    "wpp-gate"
+   ],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "bridge-qr.test com QR fictício e abertura simulada",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T04:40:37.652Z"
+  },
+  {
+   "id": "pi-gate",
+   "title": "Gate jurídico/PI (7367775701, 7367836529): playbook privado, inventário de proveniência, recomendação ao titular sobre a produção",
+   "prio": 1,
+   "deps": [],
+   "state": "pendente",
+   "risk": "alto",
+   "accept": "RIOT-PLAYBOOK.md; inventário completo por ativo; decisão do titular sobre acesso público; nada publicado nem contatado",
+   "rollback": "n/a (documentação)",
+   "blockedBy": "titular: (1) origem e autorização do pacote de retratos V12 e dos escudos; (2) decisão, com orientação jurídica, sobre o acesso público à produção que usa PI da Riot",
+   "changedAt": "2026-12-05T12:40:21.631Z",
+   "note": " | 2026-12-04 10:44 (Bahia), CHATGPT-REVIEW 7413303454: o titular respondeu \"autorizo\" à pendência de origem/autorização do pacote V12 = DECLARAÇÃO do titular de autorização de uso do acervo V12 no projeto (não é verificação independente de direitos). Não cobre origem documental, licença de terceiros, edição de retratos/uniformes, escudos, outros ativos Riot nem publicação pública: esses gates continuam separados. Não pedir de novo a mesma autorização.",
+   "needsOwner": {
+    "decidir": "Qual versão do jogo os convidados do piloto fechado vão receber?",
+    "porque": "O jogo principal usa nomes e imagens de campeões da Riot, fotos de jogadores e escudos de clubes sem autorização documentada. Mostrar isso a pessoas de fora é decisão de direitos, que é sua.",
+    "recomendacao": "Piloto com a versão neutra (--pi-neutro): mesmo jogo, sem fotos de jogadores, escudos e imagens de campeões (ficam monogramas próprios). Reduz o risco, mas não o elimina: nomes de campeões, jogadores e clubes continuam. É reversível; o jogo completo continua na sua demo privada.",
+    "opcoes": [
+     "Versão neutra para os convidados, com orientação jurídica sobre os nomes (recomendado)",
+     "Jogo completo, só depois de orientação jurídica",
+     "Por enquanto, só a demo privada (sem convidados)"
+    ],
+    "impacto": "Sem decisão, o BETA fica interno: você joga a versão completa na demo privada e ninguém de fora recebe nada."
+   }
+  },
+  {
+   "id": "contato-institucional",
+   "title": "Contato institucional com notificação ao titular (7368009212): backend seguro ou mailto institucional autorizado",
+   "prio": 6,
+   "deps": [
+    "pi-gate"
+   ],
+   "state": "bloqueado",
+   "blockedBy": "titular: endereço institucional público autorizado, ou autorização de serviço de envio/SMTP com escopo mínimo; publicação só após gate de PI",
+   "risk": "médio",
+   "accept": "testes fictícios de injeção/flood; destinatário só no servidor; nada publicado sem aprovação",
+   "rollback": "reverter"
+  },
+  {
+   "id": "wpp-gate2",
+   "title": "Ajustes WPP de 7368164796: identidade por geração, destino self-chat, single-flight, lock, escopo do token",
+   "prio": 1,
+   "deps": [
+    "wpp-gate"
+   ],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "bridge-session/bridge-qr/bridge-channel com casos pré-open, pós-close, conversa alheia, lock e escopo",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T05:02:31.146Z"
+  },
+  {
+   "id": "wpp-canal-e2e",
+   "title": "Etapa 2: canal issue #2 ponta a ponta com token fine-grained",
+   "prio": 1,
+   "deps": [
+    "bridge-pareamento"
+   ],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "pedido postado na issue #2, resposta aplicada e entregue no WhatsApp",
+   "rollback": "--forget-channel-token",
+   "note": "homologada em teste manual real (7381143939): pedido 3A47518A, resposta ChatGPT entregue 14:14 UTC",
+   "changedAt": "2026-12-03T14:35:13.526Z"
+  },
+  {
+   "id": "wpp-failover",
+   "title": "Failover rápido para o Claude (7381320637)",
+   "prio": 1,
+   "deps": [
+    "wpp-canal-e2e"
+   ],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "bridge/bridge-channel/bridge-e2e",
+   "rollback": "reverter 707e61c",
+   "changedAt": "2026-12-03T14:35:13.526Z"
+  },
+  {
+   "id": "wpp-fast",
+   "title": "DOM Bridge Fast (7381211340): sync ao enfileirar, polling 30s com pendência/120s ocioso, backoff/Retry-After, comandos locais /status /progresso /testes",
+   "prio": 2,
+   "deps": [
+    "wpp-canal-e2e"
+   ],
+   "state": "feito",
+   "risk": "médio",
+   "accept": "testes offline de cadência, backoff e comandos sem LLM; nenhuma chamada de modelo por polling",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T15:21:06.135Z",
+   "note": "ativo só após reinício da ponte pelo titular"
+  },
+  {
+   "id": "wpp-dba",
+   "title": "Fila DBA (7381242057): EXPLAIN/benchmark, índices compostos, lotes LIMIT, transações curtas, retry_at, cursor da issue, paginação completa",
+   "prio": 3,
+   "deps": [
+    "wpp-canal-e2e"
+   ],
+   "state": "substituido",
+   "risk": "médio",
+   "accept": "benchmark antes/depois com dados fictícios; teste de dois processos",
+   "rollback": "reverter",
+   "blockedBy": "WhatsApp suspenso pelo titular (7384690065) até nova autorização explícita; sessão exposta não deve ser reutilizada",
+   "changedAt": "2026-12-04T17:26:58.631Z",
+   "needsOwner": null,
+   "aiWorking": null,
+   "note": "2026-12-04: WhatsApp cancelado em definitivo pelo titular (CHATGPT-REVIEW 7418559334); pedidos passam ao Notion com o Muse. Código da ponte removido do repositório (recuperável pelo histórico)"
+  },
+  {
+   "id": "wpp-escopo-ttl",
+   "title": "Revalidação periódica do escopo aprovado (TTL) e ID estável do repo (7380486461)",
+   "prio": 2,
+   "deps": [
+    "wpp-canal-e2e"
+   ],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "teste: escopo aprovado reavaliado após TTL; ID 1478461178 conferido",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T14:46:36.858Z"
+  },
+  {
+   "id": "wpp-visao",
+   "title": "Imagens do titular no chat próprio para o Claude (7380537292), opt-in, JPEG/PNG/WebP, limites, armazenamento temporário",
+   "prio": 4,
+   "deps": [
+    "wpp-canal-e2e"
+   ],
+   "state": "substituido",
+   "risk": "médio",
+   "accept": "testes offline de tipo/tamanho/assinatura; nada enviado a terceiros",
+   "rollback": "reverter",
+   "blockedBy": "WhatsApp suspenso pelo titular (7384690065) até nova autorização explícita; sessão exposta não deve ser reutilizada",
+   "changedAt": "2026-12-04T17:26:58.631Z",
+   "needsOwner": null,
+   "aiWorking": null,
+   "note": "2026-12-04: WhatsApp cancelado em definitivo pelo titular (CHATGPT-REVIEW 7418559334); pedidos passam ao Notion com o Muse. Código da ponte removido do repositório (recuperável pelo histórico)"
+  },
+  {
+   "id": "server-lite",
+   "title": "DOM Server Lite e Client Engine (7380607927, 7380631957): só planejamento no roadmap, local-first",
+   "prio": 7,
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "documento de arquitetura; nada instalado ou exposto",
+   "rollback": "n/a"
+  },
+  {
+   "id": "wpp-entrega-estados",
+   "title": "Distinguir envio aceito / recibo / erro / pedido de reenvio nos registros da ponte; agrupar mensagens consecutivas com debounce curto (7382353355, ideia do ZapFlow, sem copiar código)",
+   "prio": 3,
+   "deps": [],
+   "state": "feito",
+   "risk": "baixo",
+   "accept": "testes offline; nada de material criptográfico nos logs",
+   "rollback": "reverter",
+   "changedAt": "2026-12-03T15:23:09.422Z",
+   "note": "estados e reenvios; debounce de 3 s no canal (ae93721). Prova no celular após reinício"
+  },
+  {
+   "id": "scouting-mapa",
+   "title": "DOM Scouting: mapa de oportunidades por região/posição/potencial/orçamento ligado a shortlist e peneiras (7382353355, inspirado no Garimpo, dados próprios rotulados)",
+   "prio": 5,
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio",
+   "accept": "teste determinístico; fatos, rumores e ficção separados; Live Demo",
+   "rollback": "reverter"
+  },
+  {
+   "id": "boot-shell",
+   "title": "P1 (7384436069): eliminar flash da interface legada no primeiro carregamento: shell definitivo no HTML, bootstrap único com um render, CSS por responsabilidade; evidência por filmstrip com throttle",
+   "prio": 1,
+   "deps": [],
+   "state": "feito",
+   "risk": "alto",
+   "accept": "zero frames da UI legada (filmstrip frio/quente, mobile/zoom), um render inicial, listeners não multiplicados, FCP/LCP/CLS antes/depois, regressão e Live Demo",
+   "rollback": "reverter por etapa",
+   "changedAt": "2026-12-03T17:08:03.369Z",
+   "note": "cc19021+633784c: 0 quadros legados, 1 render, CLS<0.06 em 5 cenários; consolidação de CSS segue em design-tokens"
+  },
+  {
+   "id": "wpp-p0-logs",
+   "title": "P0 (7384649453): material de sessão Signal impresso no terminal da ponte; sanitizar stdout/stderr do filho por allowlist, testes com segredos fictícios. Titular encerrou a ponte e desvinculou o aparelho",
+   "prio": 1,
+   "deps": [],
+   "state": "substituido",
+   "risk": "alto",
+   "accept": "zero exposição em testes offline com segredos fictícios (console, stdio, multiline, exceções); diagnóstico por códigos fechados",
+   "rollback": "reverter",
+   "blockedBy": "WhatsApp suspenso pelo titular (7384690065) até nova autorização explícita; sessão exposta não deve ser reutilizada",
+   "changedAt": "2026-12-04T17:26:58.631Z",
+   "needsOwner": null,
+   "aiWorking": null,
+   "note": "2026-12-04: WhatsApp cancelado em definitivo pelo titular (CHATGPT-REVIEW 7418559334); pedidos passam ao Notion com o Muse. Código da ponte removido do repositório (recuperável pelo histórico)"
+  },
+  {
+   "id": "design-tokens",
+   "title": "DESIGN.md original + tokens.css nativos + token-lint com linha de base + catálogo local (7385121579/7385149132)",
+   "prio": 2,
+   "deps": [],
+   "state": "em-andamento",
+   "risk": "médio",
+   "accept": "token-lint com meta decrescente; responsive-audit, visual-gate, boot-filmstrip e Live Demo antes/depois; licenças no IP-INVENTORY",
+   "rollback": "reverter por tela"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "demo-privada",
+   "title": "Demo privada offline do titular: promoção com gates, launcher loopback, atalho na Área de Trabalho",
+   "prio": 1,
+   "state": "feito",
+   "accept": "atalho abre a última versão validada sem terminal nem internet; gates por código de saída; sessão aberta nunca muda; rollback; testes private-demo",
+   "note": "7388055807, 7388086599"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "ut-contratos",
+   "title": "UT: fronteiras de domínio e contratos versionados (conta, coleção/inventário, elenco, partida, recompensa, moedas, mercado) com fixtures; protótipo offline isolado, nunca migra para economia oficial",
+   "prio": 1,
+   "state": "feito",
+   "accept": "esquemas versionados validados em teste; adaptador local implementa os contratos; save/economia do protótipo em namespace próprio; nenhum dado do cliente tratado como oficial",
+   "note": "7387779684, 7387814782: UT é pilar e destaque; produto final 100% online; v1 em ut-contracts.js + E.squadMatch (motor comum), veredito 7396740069"
+  },
+  {
+   "deps": [
+    "ut-contratos"
+   ],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "ut-lote-alto-impacto",
+   "title": "UT: química por posição e sinergia com explicação, competição offline contra IA no motor da carreira, recompensa única por jogo",
+   "prio": 1,
+   "state": "feito",
+   "accept": "partidas reais no motor; recompensa idempotente ao recarregar; inventário íntegro; testes de determinismo e migração; passo na Live Demo",
+   "note": "7387779684; GEMINI-UT-01: reciclagem de repetidas com valor antes de confirmar, sinergia no squad (chem, teto baixo), tabela de probabilidade calculada do sorteio real | Feito 2026-12-04: ut-cup.js (química com explicação, teto +3; copa offline de 3 etapas no E.squadMatch, rng por hash; recompensa única por etapa), painéis no lobby, tests/ut-cup.test.mjs, passo na Live Demo. Reciclagem de repetidas (valor antes de confirmar) e tabela de probabilidade do sorteio real também feitas."
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "v1-temporada",
+   "title": "Primeira versão privada: temporada completa em 3 seeds × 3 times sem bloqueio",
+   "prio": 1,
+   "state": "feito",
+   "accept": "teste automatizado percorre pré-temporada→liga→playoffs→mercado→nova temporada nas 9 combinações sem erro",
+   "note": "7387754304; tests/v1-season.test.mjs: 9 temporadas (LOUD, 1TAP Dino, 3BL Esports x seeds 11/22/33), ~83 s"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "v1-decisoes",
+   "title": "Primeira versão privada: decisões com efeito verificável (comparações pareadas por seed)",
+   "prio": 2,
+   "state": "feito",
+   "accept": "escalação, draft, treino e contratação comparados em pares com as mesmas seeds; efeito e intervalo registrados, sem limiar arbitrário",
+   "note": "7387754304",
+   "changedAt": "2026-12-04T21:11:41.332Z",
+   "evidence": "docs/dev/DECISION-EFFECTS.md (200 pares por decisão, mesmas seeds): escalação +20,5 p.p. [12; 29], contratação +17,5 [10; 25], draft +51 [42; 60], treino +2,5 [-2,2; 7,2] não demonstrado; tools/decision-effects.mjs + tests/decision-effects.test.mjs; integrado ao DOM MAP LAB (evidence --decisions)."
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "v1-roteiro-30min",
+   "title": "Primeira versão privada: roteiro de 30 min sem beco sem saída (Live Demo)",
+   "prio": 2,
+   "state": "feito",
+   "accept": "roteiro na Live Demo sem tela sem próxima ação, estado vazio explicado, nenhum botão sem efeito; não equivale a retenção comprovada",
+   "note": "7387754304",
+   "changedAt": "2026-12-04T19:09:29.744Z",
+   "evidence": "762a5ff (passo da Live Demo + tests/action-audit.test.mjs); aprovado na Live Demo 2026-12-04T18-56-36 (7b22234); 9326a0f/710deb7 acrescentam título único e saldo único ao mesmo passo. Não equivale a retenção comprovada."
+  },
+  {
+   "deps": [
+    "v1-temporada"
+   ],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "desafios-semanais",
+   "title": "Desafios semanais offline: cenário versionado determinístico, compartilha seed/versão/decisões, save separado",
+   "prio": 2,
+   "state": "feito",
+   "accept": "reprodução local idêntica; sem dados pessoais, servidor, ranking oficial, prêmio ou alegação de anti-cheat",
+   "note": "7387754304 | 2026-12-05: challenges.js (cenário por semana ISO, versão 1, só ligas Tier 1, azarão contra time mais forte; rng por hash de versão+semana+tática) e ui-challenges.js (menu \"Desafio semanal\", código v.semana.tática, reprodução idêntica, replay na DOM Arena, save separado nexus-desafios-v1). Sem servidor, ranking, prêmio ou alegação de anti-cheat. tests/challenges.test.mjs e passo na Live Demo.",
+   "changedAt": "2026-12-05T19:11:47.256Z"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "id": "universo-dom",
+   "title": "Universo DOM original (dados e arte neutros)",
+   "prio": 3,
+   "state": "bloqueado",
+   "accept": "adiado por decisão do titular; não iniciar",
+   "note": "7387754304: DEPOIS; adiamento não autoriza distribuir PI de terceiros",
+   "blockedBy": "titular: adiado (DEPOIS) em 7387754304"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "store-abas",
+   "title": "Store: concorrência entre abas e envelope state+meta por revisão (pendente da auditoria DBA)",
+   "prio": 1,
+   "state": "feito",
+   "accept": "teste com duas abas/instâncias e falha entre writes; Web Locks ou BroadcastChannel se justificado; sem quebrar saves antigos",
+   "note": "7388390662 B (restante); feito: conflito entre abas (sem sobrescrever, cópia em vaga única), espelho setIfNewer, meta com hash/autor (save rasgado detectado), cópias em fila; teste de 2 instâncias e de falha entre writes; Live Demo com 2 abas reais"
+  },
+  {
+   "deps": [
+    "store-abas"
+   ],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "backup-externo",
+   "title": "Backup FULL local verificável + export lógico versionado + catálogo/retenção protegida + restore em cópia isolada",
+   "prio": 2,
+   "state": "pendente",
+   "accept": "manifest com id/pai/build/schema/SHA-256/tamanho; promoção atômica; nunca apaga o último bom; drill de restore medido (RTO); incremental só com ganho medido",
+   "note": "7388339101, 7388390662"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "session-trace",
+   "title": "DOM Session Trace na demo privada: eventos semânticos NDJSON versionados, allowlist, pausar/limpar/exportar, replay em fixture",
+   "prio": 2,
+   "state": "feito",
+   "accept": "sem teclas brutas/campos livres/dados pessoais; logger nunca trava o jogo nem altera RNG; gravação visível; local, fora do Git e dos saves; vira teste de regressão por cenário novo",
+   "note": "7388250424, 7388271868; v1 ce15b6e: logger allowlist, chip REC, NDJSON, parse/replaySteps com fixture; falta: executor de replay no navegador a partir de um trace real do titular"
+  },
+  {
+   "deps": [
+    "session-trace"
+   ],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "diag-local",
+   "title": "Painel de diagnóstico local na demo (versão, sessões, backups, testes, desempenho via PerformanceObserver/LoAF)",
+   "prio": 3,
+   "state": "pendente",
+   "accept": "sem serviço novo nem instalação; amostragem limitada; baseline comparável",
+   "note": "7388612965"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "mercado-filtros-2",
+   "title": "Mercado lote 2: idade, overall/potencial, salário/taxa, contrato a expirar, ordenação; componente de filtro reaproveitado nas outras telas",
+   "prio": 2,
+   "state": "feito",
+   "accept": "filtros AND testados na Live Demo; sem rerender destrutivo; total real",
+   "note": "7389087781 (lote 1 feito em 18fbab7)",
+   "changedAt": "2026-12-04T15:49:14.379Z"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "clube-ficha",
+   "title": "Ficha de clube reutilizável (visão geral, diretoria real×simulada, elenco/staff, história/museu, notícias) e auditoria do menu por jornadas",
+   "prio": 2,
+   "state": "feito",
+   "accept": "acessível pelo header, classificação e mercado sem assumir o clube; fatos reais com fonte, ausentes em branco; diagnóstico do menu no PR antes de mudar",
+   "note": "7389625476; seletor de nova carreira (ed532e0) é o primeiro uso | 2026-12-05: ficha reutilizável, só leitura, aberta pelo nome do clube na classificação e no mercado (tests/club-sheet, passo na Live Demo); menu não alterado (diagnóstico em docs/dev/UX-NAV-INVENTORY.md). Falta: acesso pelo header. | 2026-12-05: acesso pelo header (nome do clube no topo). Concluída.",
+   "changedAt": "2026-12-05T18:38:28.125Z"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "carreira-mundial",
+   "title": "Carreira por região com Tier 2 jogável, regras versionadas por liga/temporada, ofertas de emprego",
+   "prio": 2,
+   "state": "pendente",
+   "accept": "regras só onde existem (fontes oficiais); IDs estáveis; saves antigos migrados",
+   "note": "7389062039"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "uniformes",
+   "title": "Retrato com o uniforme do clube atual após transferência (máscara por foto, cache versionado)",
+   "prio": 3,
+   "state": "bloqueado",
+   "blockedBy": "gate PI: licença para editar e distribuir retratos; fallback = retrato original com escudo atual",
+   "accept": "cartas UT históricas preservam a edição",
+   "note": "7389240308.1"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "staff-mundial",
+   "title": "Staff de todas as ligas e Tier 2/Academy com auditoria de cobertura",
+   "prio": 3,
+   "state": "pendente",
+   "accept": "cobertura por clube/liga/função medida; ausência não vira agente livre; Leaguepedia com rate limit",
+   "note": "7389240308.2"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "evolucao-dados",
+   "title": "Evolução por estatísticas reais: ETL offline versionado com proveniência, normalização por posição/liga",
+   "prio": 3,
+   "state": "pendente",
+   "accept": "licença das fontes verificada antes; dataset pequeno de teste; sem previsão real prometida",
+   "note": "7389240308.3"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "gemini-piloto",
+   "title": "Piloto Gemini (Antigravity CLI) para pesquisa pública/UX, isolado fora do repo",
+   "prio": 1,
+   "state": "feito",
+   "accept": "isolamento demonstrado (--mode plan, --sandbox, workspace DOM-Research, sem segredos/repo); A/B pequeno; relatórios verificados por Claude/ChatGPT",
+   "note": "isolamento: GEMINI.md carregado, isca negada, sem escrita, comando negado; parecer 7392904430"
+  },
+  {
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "acervo-referencias",
+   "title": "Acervo local de referências visuais/audiovisuais (teto agregado 20 GB, fontes legais, inventário)",
+   "prio": 3,
+   "state": "pendente",
+   "accept": "medir espaço antes; nunca exceder teto; fora do Git; licença registrada por item",
+   "note": "7389436344, 7389394486"
+  },
+  {
+   "id": "agentes-integracao",
+   "title": "Integração operacional dos quatro agentes (ChatGPT, Claude, Gemini, Muse) pelo PR #1",
+   "prio": 1,
+   "deps": [],
+   "state": "feito",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "accept": "leitor com GEMINI/MUSE (feito, 7105ec3); protocolo em DECISOES.md; ack do MUSE-REVIEW; parecer real do Gemini no PR (bloqueado: gemini-piloto); relatório único de homologação; status PARCIAL até troca real das quatro partes",
+   "note": "7391510331, 7392229487, 7392291455, 7392338999, 7392409634; Gemini 7392904430; revisão recíproca do Claude; falta auditoria ChatGPT e confirmação Muse | concluída 2026-12-05: Muse ACKs 7429094254/7429160638 e entregas 7431809310; parecer do Gemini encaminhado pelo titular e auditado (7431866784); ChatGPT auditando por SHA (7431920411); relatório único de homologação 7431192656"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "feito",
+   "id": "beta-menu-lobby",
+   "prio": 1,
+   "title": "BETA: menu inicial unificado (Carreira / Modo de Cartas / Salas) e lobby em tela única sobre ut-contracts (público, privado por código, convite, Pronto, cancelar, estados)",
+   "accept": "fluxo navegável; passo na Live Demo; nome do modo configurável (neutro até decisão do titular)",
+   "note": "7397457042, 7396740069 | lobby e 7 estados da sala feitos (ui-rooms.js, rooms-ui.test, Live Demo); falta o menu unificado de 3 modos com navegação sem corte em 1280x720 (Gemini 7397934619, Muse 7398544931) | Feito 2026-12-04: ui-startmenu.js (Carreira / Modo de Cartas / Salas), uma vez por sessão com save, pela marca DOM, nunca com ?start; nome do modo de cartas configurável (NEXUS_MODE_NAMES.cards); passo na Live Demo; 1280x720 conferido."
+  },
+  {
+   "deps": [
+    "beta-menu-lobby"
+   ],
+   "risk": "alto",
+   "rollback": "reverter o commit",
+   "state": "feito",
+   "id": "beta-servidor-poc",
+   "prio": 1,
+   "title": "BETA: prova de conceito do servidor autoritativo no provedor escolhido pelo titular (contas, salas, partida única, replay)",
+   "accept": "dois clientes independentes; terceiro sem acesso; resultado forjado rejeitado; idempotência; capacidade medida",
+   "note": "bloqueado até decisão do titular: provedor/conta/identidade | PoC localhost (node:sqlite, sem instalação) + laboratório Linux no CI (7399997911); provedor/identidade oficiais seguem com o titular | 2026-12-04: capacidade medida (docs/dev/ROOMS-CAPACITY.md: 50/50 pares simultâneos, ~170 partidas/min, partida síncrona serializa; próximo: pool de worker threads), ECONNRESET sob carga corrigido (keepAliveTimeout), logs sanitizados (sanitize); falta: provedor/identidade oficiais (titular) e laboratório Linux na VM | 2026-12-04 ciclo 112: pool de workers (server/match-pool.mjs) medido: 50 pares 173 -> 409 partidas/min, mediana 16,6 s -> 3,9 s, zero falhas; falta: provedor/identidade oficiais (titular) e laboratório Linux na VM | 2026-12-04 (7e8cb95): os 5 critérios técnicos estão provados no PoC localhost, no CI e na VM Linux — dois clientes independentes e terceiro sem acesso (rooms-server.test), resultado forjado rejeitado (anti-tamper.test), idempotência (jogadas concorrentes → um resultado; migração v1→v2 idempotente), capacidade medida (ROOMS-CAPACITY.md: 409 partidas/min com 50 pares no pool). Falta só o provedor/conta oficiais, que são decisão do titular (credencial/custo). | 2026-12-04 ~19:20 -03: o titular ADIOU a escolha do provedor oficial (\"não contrate nada; continue com a infraestrutura local\"). PoC segue local + VM DOM-HOMOLOG + CI; nada contratado. Volta à pauta só por pedido do titular. | 2026-12-05: titular, na conversa, mandou priorizar o servidor multiplayer \"que já autorizei\" (opção recomendada: este PC + Tailscale, custo zero). Feito: login do piloto pela identidade do Tailscale Serve (e61c71e, 01bcc61; tests/rooms-tailnet.test.mjs no CI), servidor ligado neste PC em 127.0.0.1 com Serve https:8443 só na tailnet; verificado de ponta a ponta no navegador real (login, pacote inicial 5 cartas, 0 erros). Convidar terceiros depende do pi-gate (qual build) e o convite é ato do titular no Tailscale. | 2026-12-05 (7440028996): login pela tailnet revertido (181ca7d) e Serve removido; próximo: piloto por navegador sem VPN com autenticação própria (7439273530/7439290852), só em laboratório até os gates. | 2026-12-05: aceite comprovado no laboratório deste PC (provedor escolhido pelo titular): dois clientes independentes, terceiro sem acesso, snapshot forjado ignorado, partida única sob concorrência, migração idempotente (tests/rooms-server), capacidade (tests/rooms-capacity), login por convite e sugestões (tests/rooms-invite); homologado em c64ae10 (regressão 94/94, CI verde, Live Demo 52/52). Exposição aos convidados segue em beta-acesso-navegador.",
+   "changedAt": "2026-12-05T17:45:28.746Z"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "feito",
+   "id": "pi-neutro",
+   "prio": 1,
+   "title": "BETA: build neutra a PI (monogramas e paletas geradas em código, sem retratos/escudos de terceiros quando ativada)",
+   "accept": "opção de build/flag; zero ativo de terceiros na UI com a opção ativa; nada removido do modo atual",
+   "note": "consenso BETA-2012 7397457042; mitigação, não aprovação do gate"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "feito",
+   "id": "video-montador",
+   "prio": 3,
+   "title": "Marketing: montador de vídeo no navegador (canvas + MediaRecorder via Playwright) a partir de lista de cortes do Muse; 16:9 e 9:16, legendas",
+   "accept": "webm gerado de capturas reais sem instalar nada; nenhum gameplay generativo",
+   "note": "7397281989; FFmpeg ausente, instalação depende do titular | Feito 2026-12-04: tools/teaser.mjs (captura real + canvas + MediaRecorder + WebAudio, manifesto), commits 263c084/c57724c."
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "em-andamento",
+   "id": "redesign-handoff",
+   "prio": 2,
+   "title": "DOM-REDESIGN-01: briefing com capturas reais para Gemini e Muse, réplica cruzada, handoff local (tools/pr-assets.mjs), implementar só aprovados de alto impacto e baixo risco",
+   "accept": "manifesto versionado; APROVADOS.md; nada fora do fluxo do beta antes de 20/12",
+   "note": "7397204595, 7397231289"
+  },
+  {
+   "id": "store-v2",
+   "prio": 2,
+   "state": "pendente",
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "title": "STORE-V2: IndexedDB primário transacional (CAS por revisão), namespace novo, localStorage só para preferências e aviso entre abas",
+   "accept": "duas páginas concorrentes, fechamento durante gravação, cota, falha de cópia, recuperação; sem apagar dados de terceiros",
+   "note": "gatilho: nova falha de save sem causa corrigida, perda reproduzida ou carreira offline como save oficial (7397858247, 7397892141)"
+  },
+  {
+   "id": "arena-replay-amistoso",
+   "prio": 2,
+   "state": "feito",
+   "deps": [
+    "beta-menu-lobby"
+   ],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "title": "DOM Arena aceita relatório externo: replay do amistoso de sala sem gravar no histórico da carreira",
+   "accept": "botão Ver replay na sala concluída; replay idêntico ao resultado; save da carreira intacto",
+   "note": " | Feito 2026-12-04: NexusArena.openExternal/closeExternal; botão na sala concluída; rótulo amistoso sem efeito na carreira; Live Demo confere abates iguais ao resultado e s.history intacto."
+  },
+  {
+   "state": "feito",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "elenco-0-dados",
+   "prio": 1,
+   "deps": [],
+   "title": "Etapa 0: elencos datados 2026 das ligas Tier 1 a partir de history (Leaguepedia) + coleta incremental dos jogadores ausentes do catálogo (TournamentPlayers, rate limit)",
+   "accept": "snapshot datado por liga com fonte e data; relatório de vagas restantes; nada inferido",
+   "note": "veredito 7399543277",
+   "changedAt": "2026-12-04T11:00:34.268Z"
+  },
+  {
+   "state": "feito",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "elenco-1-janela-ia",
+   "prio": 1,
+   "deps": [
+    "elenco-0-dados"
+   ],
+   "title": "Pré-temporada: janela de mercado da IA (Academy documentada, depois agentes livres com saída documentada), regras de contrato do usuário, determinística por seed, notícia SIMULADO",
+   "accept": "testes de orçamento/recusa/janela, Academy sem elegível, disputa entre clubes, unicidade de vínculo",
+   "changedAt": "2026-12-04T11:31:07.211Z"
+  },
+  {
+   "state": "feito",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "id": "elenco-2-sem-reserva-ia",
+   "prio": 1,
+   "deps": [
+    "elenco-1-janela-ia"
+   ],
+   "title": "Remover Reserva IA do motor; partida sem elenco é adiada (janela finita), sem resultado/pontos; avanço dependente pausado com ação",
+   "accept": "nenhum id ai- no motor; tabela e playoffs íntegros; adiamento repetido com limite; v1-season sem Reserva IA",
+   "note": " | 2026-12-04 (3ad55f0): vaga de adversário já é coberta por agente livre real (E.coverVacancies); Reserva IA só sobraria sem nenhum livre ativo da posição. Falta: adiamento quando nem isso existir e remoção do id sintético.",
+   "changedAt": "2026-12-04T12:11:07.608Z"
+  },
+  {
+   "id": "capturas-limpas",
+   "prio": 2,
+   "state": "pendente",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "title": "Pacote de capturas PI-neutro com HUD limpo: Live Demo --capture oculta o painel da demo; build --pi-neutro; manifesto com commit e tela visível",
+   "accept": "nenhum painel NEXUS LIVE DEMO nas imagens; zero retratos/escudos; manifesto válido",
+   "note": "pedido Muse 7399413594 / ChatGPT 7399085826"
+  },
+  {
+   "id": "lab-vm-homolog",
+   "prio": 2,
+   "state": "em-andamento",
+   "deps": [
+    "beta-servidor-poc"
+   ],
+   "risk": "médio",
+   "rollback": "VBoxManage unregistervm --delete da VM DOM-HOMOLOG (só ela)",
+   "title": "VM DOM-HOMOLOG (VirtualBox 7.2 existente): Ubuntu Server 24.04 LTS, 2 vCPU, 2 GB, NAT + encaminhamento só em 127.0.0.1; provisionamento idempotente com ISO oficial e hash",
+   "accept": "mem-guard >= 1 GB durante a execução; VM desligada quando ociosa; nenhuma porta pública; nada instalado no Windows",
+   "note": "inventário 2026-12-04: VBox 7.2.22, nenhuma VM, Hyper-V ativo, 4,6 GB livres | tools/lab-vm.mjs (plan/iso/create/status/start/stop/node/deploy/destroy), plano testado em tests/lab-vm.test.mjs | 2026-12-04: instalada e comprovada (Ubuntu 24.04.3, kernel 6.8, Node 24.23); rooms-server e rooms-pool verdes DENTRO da VM; portas só em 127.0.0.1 (netstat), VM desligada ao fim, mem-guard >= 3,7 GB; correção do pós-instalação em 791ab16 (curtin dentro do alvo)",
+   "changedAt": "2026-12-04T16:50:00.376Z"
+  },
+  {
+   "id": "rumores-elenco-2027",
+   "prio": 2,
+   "state": "em-andamento",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "git revert do commit",
+   "title": "Elencos 2027 por fonte de imprensa confiável: o titular (2026-12-04) declarou Luis Showtana fonte confiável. Os relatos dele entram como NOTÍCIA DE IMPRENSA (categoria própria, entre rumor e fato da Leaguepedia), com fonte e data, e podem definir o elenco da próxima temporada. Primeiro caso: paiN 2027 com Boal, STEPZ, Namiru, Rabelo e Tymbri",
+   "accept": "categoria e fonte visíveis (\"imprensa: Luis Showtana, via titular\"); o registro da Leaguepedia prevalece quando existir; Tymbri importado da Leaguepedia (Players) sem inventar dados; idade só de birthdate; migração idempotente; teste; passo na Live Demo",
+   "note": "API Leaguepedia 2026-12-04: Rabelo saiu da LOUD em 2026-12-02; sem registro de entrada de STEPZ, Rabelo ou Tymbri na paiN; Tymbri não está no catálogo. Fonte jornalística só por leitura pública autorizada, sem automatizar contas de terceiros. | Titular: \"o Luis Showtana só posta verdade, pode confiar nele\". Não temos leitura direta da página dele (rede social, sem automação de contas de terceiros): a fonte registrada é o titular citando o jornalista. | 2026-12-04: relatos registrados como RUMOR em roster-data.js (STEPZ, Rabelo, Tymbri entrando na paiN; fonte nomeada, sem URL). Radar mostra fonte e rótulo; passo na Live Demo. Para virar REPORTADO falta a URL das postagens; só CONFIRMADO (anúncio oficial) muda elenco inicial pela regra 7356655205, salvo nova decisão do titular. | 2026-12-04 (7412804513): titular deu à imprensa de confiança (Showtana) o peso da Leaguepedia no elenco inicial; status IMPRENSA + roster-projection.js; paiN 2027 = Boal, STEPZ, Namiru, Rabelo, Trymbi (Tymbri = Trymbi do catálogo). Titular não precisa mais enviar URLs.",
+   "aiWorking": "Gemini pesquisa fontes públicas (anúncios oficiais, mídia especializada, Showtana) para todos os times, com URL, data e status; Claude integra (7412540176, 7412804513)",
+   "changedAt": "2026-12-04T13:30:08.829Z"
+  },
+  {
+   "id": "escudos-acervo",
+   "prio": 1,
+   "state": "em-andamento",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "remover arquivos de logos/",
+   "title": "Escudos reais: 212 times têm localLogoPath (logos/*.webp) e o código já os exibe automaticamente, mas nenhum arquivo existe no repositório nem nos pacotes locais",
+   "accept": "titular fornece o acervo de escudos com origem registrada; build valida; auditoria visual mostra crestFile por liga",
+   "note": "bloqueio: depende do titular (acervo + evidência de permissão; CHATGPT 7401299142 pede evidência, não nova coleta indiscriminada) | 2026-12-04: titular autorizou obter pela API da comunidade (Leaguepedia); tools/lp-media.mjs + lp-media-apply.mjs; uso privado, origem em docs/business/media-provenance.json. | 2026-12-04: pesquisa de fontes em docs/dev/MEDIA-SOURCES.md; tools/wikidata-media.mjs (licença PD/CC0/CC BY/BY-SA, identidade por nome exato + descrição de esports, para no HTTP 429). | 2026-12-04 (7416469565): resolver proativamente; o pacote V12 já tem declaração de autorização do titular (7413303454); escudos e comissão seguem sem fonte autorizada em escala | 2026-12-04 (7419093367): pesquisa ativa das IAs, sem pendência do titular. Fonte 2 lootmarket/esport-team-logos (sem licença declarada; descoberta e uso privado): commit 6dcc356a21, 55 escudos por nome exato baixados e validados (assinatura de imagem, sha256), 13 aproximados para revisão, 1 ambíguo, 142 sem correspondência. Próximas: PandaScore image_url (exige conta: opção separada), Wikidata/Commons em lotes, MediaWiki imageinfo/extmetadata; comissão segue em pesquisa",
+   "aiWorking": "claude",
+   "changedAt": "2026-12-04T17:46:51.295Z",
+   "needsOwner": null
+  },
+  {
+   "id": "adversario-incompleto",
+   "prio": 1,
+   "state": "feito",
+   "deps": [],
+   "risk": "médio",
+   "rollback": "git revert do commit",
+   "title": "Adversário com elenco incompleto no catálogo (ex.: paiN 3/5, FURIA 3/5 na entressafra): hoje o motor completa com \"Reserva IA\" (id sintético), o que conflita com a integridade de elenco (7398812487). Decidir e implementar regra explícita (adiamento sem resultado, W.O. rotulado ou reforço documentado), nunca jogador inventado",
+   "accept": "nenhum id ai-* em partida oficial; regra visível ao jogador; testes de elenco 0–4, adiamento, temporada e saves antigos (7401455598); migração idempotente; passo na Live Demo",
+   "note": "Diagnóstico 2026-12-04: a lista de elenco não resolve (0 jogadores de elenco com team nulo, 0 duplicados); o Reserva IA restante é de elencos realmente incompletos. | Feito 2026-12-04: E.coverVacancies (agente livre real e ativo, região do clube primeiro, regras do mercado IA, registrado como vaga/simulado), chamado antes de escalar o adversário; tests/vacancy.test.mjs; passo na Live Demo."
+  },
+  {
+   "id": "living-career-mvp",
+   "prio": 3,
+   "state": "pendente",
+   "deps": [],
+   "risk": "médio",
+   "rollback": "feature flag desligada + git revert",
+   "title": "DOM-LIVING-CAREER-01 (inclusão condicional, teto 8 h): diálogos por opções, palestra pré-jogo, coletiva simples e memória limitada de relacionamento, reaproveitando Caixa de entrada (consequências), moral, reputação e Nexus Feed já existentes; regras determinísticas locais; eventos sobre pessoas reais rotulados SIMULADO",
+   "accept": "feature flag desligável; migração idempotente; sem repetição de efeitos ao recarregar; testes de persistência, regressão e rollback; passo na Live Demo; só depois do caminho crítico do BETA",
+   "note": "Decisão provisória do Claude (2026-12-04): adiar até P0 e homologação; não desloca a meta 20/12. Referências externas (PES Remake, Pro Manager Simulator) apenas como ideia de produto: nada copiado. Microfone, diálogo generativo, vozes e 3D ficam pós-BETA."
+  },
+  {
+   "id": "arena-mk-flaky",
+   "prio": 2,
+   "state": "feito",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "git revert",
+   "title": "Live Demo: passo \"DOM Arena: partida visual\" falhou 1 vez em 2026-12-04 (alvo encoberto em .da-tl .da-mk) e passou na repetição; investigar sobreposição de marcadores vizinhos e a mira aleatória do clique",
+   "accept": "causa identificada; marcador clicável sempre livre ou seleção do alvo à prova de sobreposição; 3 rodadas seguidas verdes",
+   "note": "relatório 2026-12-04T08-30-27; passou em 2026-12-04T08-50-24 | 2026-12-04: clickOnce espera 450 ms antes de nova tentativa quando o alvo está encoberto e nomeia o elemento que cobre (diagnóstico). 3 rodadas seguidas 44/44 (08-58, 09-04, 09-11). Causa exata não reproduzida; se voltar, o erro dirá o elemento."
+  },
+  {
+   "id": "diretriz-continuidade",
+   "prio": 1,
+   "state": "em-andamento",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "git revert",
+   "title": "Diretriz permanente (CHATGPT-REVIEW 7411409583, ordem do titular): produção contínua; durante CI/regressão/promoção usar worktree separada para trabalho independente; nunca duplicar processos; o DOM MONITOR mostra atividade real e o que precisa do titular",
+   "accept": "monitor com faixa de atividade real e seção PRECISA DE VOCÊ; bloqueios com motivo; checkpoint e fila persistidos",
+   "changedAt": "2026-12-04T12:26:54.893Z"
+  },
+  {
+   "id": "decisao-playoff-adiamento",
+   "prio": 2,
+   "state": "pendente",
+   "deps": [
+    "elenco-2-sem-reserva-ia"
+   ],
+   "risk": "baixo",
+   "rollback": "git revert",
+   "title": "Playoffs: regra quando o adversário segue sem jogador elegível após o limite de adiamentos (hoje só adia; cancelar decidiria a série)",
+   "accept": "regra escolhida pelo titular implementada com teste",
+   "changedAt": "2026-12-04T13:30:08.829Z",
+   "aiWorking": "Claude e Gemini pesquisam os regulamentos oficiais por liga; regra configurável e finita, W.O. só onde o regulamento permitir; ao titular só se for preferência de produto (7412540176)"
+  },
+  {
+   "id": "trailer-v4-avaliacao",
+   "prio": 5,
+   "state": "bloqueado",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "nenhum",
+   "title": "Avaliação do DOM_TRAILER_V4_COMPLETO.mp4 pelo titular (marketing em segundo plano por BETA-ACCEL-01)",
+   "accept": "aprovado ou ajustes listados",
+   "changedAt": "2026-12-04T13:30:08.829Z",
+   "blockedBy": "decisão do titular",
+   "note": " | 7412540176: fora do caminho crítico do BETA; direitos de divulgação seguem como gate separado."
+  },
+  {
+   "id": "auditoria-git",
+   "title": "Auditoria completa do Git a cada 3 ciclos ou 4 h (ordem do titular 2026-12-04): redesign, ícones, fotos de jogadores, comissão e escudos, elencos, fila, revisões; lacunas resolvidas com o Gemini",
+   "prio": 1,
+   "deps": [],
+   "state": "em-andamento",
+   "risk": "baixo",
+   "accept": "node tools/git-audit.mjs --write gera docs/dev/GIT-AUDIT.md com status e responsável por lacuna; teste no CI; cadência registrada; lacunas delegáveis viram briefing do Gemini",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-04T13:30:08.829Z"
+  },
+  {
+   "id": "live-highlights",
+   "title": "NEXUS LIVE Highlights (7412749301): marcar melhores momentos por eventos reais dos testes, buffer curto, catálogo local, botão no painel",
+   "prio": 4,
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "accept": "só trechos de testes aprovados, falhas separadas, sem gravar a sessão inteira, catálogo fora do Git, sem publicação automática",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-04T16:55:30.972Z",
+   "note": "2026-12-04 (7412847547): usar a transmissão real e os Highlights também como insumo de QA visual para Claude e Gemini"
+  },
+  {
+   "deps": [],
+   "state": "em-andamento",
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-05T13:18:57.975Z",
+   "id": "gemini-relay",
+   "prio": 1,
+   "title": "Relay Gemini Developer API ↔ PR #1 (7417605873…7417919124): chave só na VM, token GitHub só no host, GEMINI-REVIEW declarado",
+   "accept": "chamada real mínima (models.list) com a chave na VM; geração só após confirmação do nível gratuito; resposta publicada como GEMINI-REVIEW via relay; 429 pausa; nenhum segredo em Git/logs",
+   "needsOwner": null,
+   "note": "2026-12-04: host key da VM conferida pelo console (SHA256:mFWf80mf…egQQ = known_hosts); chave AQ. provisionada da pasta (arquivo com 1 linha) na VM 0600/0700; chamada real: models.list 67 modelos + countTokens em gemini-3.8-flash = 11 tokens (custo zero); gemini-2.5-flash responde 404 no longer available (seleção corrigida) | 2026-12-04: titular confirmou diretamente o nível gratuito sem faturamento; marcador gravado na VM (0600); geração liberada. Real: 3.8-flash sem resposta >150 s, 3.5-flash 200 em 42 s (thinking consome outTokens) → limites e fallback ajustados | 2026-12-05 12:50 UTC: Gemini indisponível (429, cota individual; volta em ~128 h, depois do BETA). Sem upgrade; sem presumir parecer; briefing NAV-01 fica em ~/DOM-Research para quando a cota voltar."
+  },
+  {
+   "deps": [],
+   "state": "feito",
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-05T18:56:43.180Z",
+   "id": "ux-dedup-nav",
+   "prio": 2,
+   "title": "Navegação única da carreira (7412837270): inventário de rotas/menus/módulos, duplicidades reais e proposta carreira+partida no mesmo menu; UT e multiplayer com fluxo próprio",
+   "aiWorking": "Claude inventaria por script; Gemini revisa a proposta quando o relay estiver ativo",
+   "accept": "inventário gerado por script; nenhum módulo removido antes de mapear dependentes e testes; links, saves e Live Demo intactos; consolidação gradual",
+   "note": " | 2026-12-05: inventário gerado por script (tests/browser/nav-inventory.mjs) e proposta em docs/dev/UX-NAV-INVENTORY.md; próximo: revisão Gemini (hierarquia) e Muse (rótulos) antes de mudar a interface. | Gemini sem cota (429): revisão da hierarquia pedida ao Muse e ao ChatGPT no PR; nenhuma mudança de interface antes disso. | 2026-12-05: Partida × DOM Arena unificadas (8c9a50a, 7439052752); \"Simulação\" virou \"Delegar e avançar\"; menu já agrupado em blocos. Central × Complexo mantidos como escolha visual do produto (nenhum módulo removido). Concluída."
+  },
+  {
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-04T16:55:30.972Z",
+   "id": "icones-svg",
+   "prio": 2,
+   "title": "Iconografia SVG original (7412856080, 7416469565): inventário de ícones/emoji/placeholders de todas as telas e substituição dos genéricos por um conjunto próprio",
+   "aiWorking": "Claude inventaria por script; Gemini propõe o conjunto e revisa amostras do NEXUS LIVE",
+   "accept": "inventário por tela; grade, traço e tamanhos padronizados; rótulos acessíveis; sem biblioteca pesada nem ativo de concorrente; antes/depois na Live Demo"
+  },
+  {
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-04T16:55:30.972Z",
+   "id": "mediawiki-coletor",
+   "prio": 3,
+   "title": "Coletor MediaWiki (7416543172): evoluir sync_leaguepedia.py e tools/lp-media*.mjs em vez de criar outro",
+   "aiWorking": "Claude, reaproveitando os coletores existentes",
+   "accept": "lote ≤ 5, espera de 12 s, sem retry agressivo, 403/429 respeitados; manifesto com fonte e licença; testes offline; uso privado das imagens"
+  },
+  {
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-04T16:55:30.972Z",
+   "id": "narrador-resenha",
+   "prio": 4,
+   "title": "Narrador original estilo broadcast BR (7412900277), reaproveitando DOM Resenha: mesma camada de eventos para Arena, draft, mercado e UT",
+   "aiWorking": "Gemini pesquisa vozes PT-BR de uso permitido (Piper local, Web Speech localService) quando o relay estiver ativo",
+   "accept": "sem clonar voz, aparência ou bordões de pessoa real; sem falas atribuídas a pessoas reais; protótipo opcional, desligável; custo zero"
+  },
+  {
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "changedAt": "2026-12-04T16:55:30.972Z",
+   "id": "complexo-2027",
+   "prio": 4,
+   "title": "Complexo do clube ampliado (7412936719): ideias de instalações de fontes públicas, evoluindo ui-complex.js",
+   "aiWorking": "Gemini resume as fontes públicas; Claude evolui o módulo existente",
+   "accept": "sem copiar ativos ou marcas da Riot; efeitos verificáveis no motor; migração de save idempotente"
+  },
+  {
+   "id": "ut-quimica-fatos",
+   "prio": 1,
+   "state": "feito",
+   "title": "UT: química com fatos verificáveis (jogaram juntos só com períodos sobrepostos) e teto +3 alcançável",
+   "accept": "período sobreposto comprovado por from/to; sem data nunca afirma; teto +3 alcançável; testes",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | d3ee5eb, validação em curso",
+   "createdAt": "2026-12-04T23:42:40.731Z",
+   "changedAt": "2026-12-05T01:52:05.477Z",
+   "risk": "baixo: muda o bônus de química e, portanto, resultados de partidas do UT (não da carreira)",
+   "rollback": "reverter d3ee5eb"
+  },
+  {
+   "id": "ut-arena-copa",
+   "prio": 1,
+   "state": "feito",
+   "title": "UT: Quartas, Semifinal e Final jogadas numa arena visual alimentada pelo motor (DOM Arena), não só placar",
+   "accept": "3 fases visuais com o relatório real do motor; offline 1x/2x/4x/pular; resultado oculto até a revelação; recompensa exatamente uma vez (recarregar, voltar, replay não pagam nem rerrolam); derrota; migração de save testada; passo na Live Demo",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA)",
+   "createdAt": "2026-12-04T23:42:40.731Z",
+   "changedAt": "2026-12-05T01:52:05.593Z",
+   "risk": "médio: fluxo novo de recompensa; mitigado por credited idempotente, migração e testes de recarga",
+   "rollback": "reverter o commit; atenção: uma etapa pendente no momento da reversão fica marcada como disputada sem crédito (o código antigo ignora pending) — creditar com migração pontual que paga pending.res.reward uma vez"
+  },
+  {
+   "id": "ut-visual-cartas",
+   "prio": 1,
+   "state": "feito",
+   "title": "UT: identidade visual das cartas (5 raridades por contorno/ícone/textura, não só cor), coleção paginada, comparação, atributos por lane com fonte da nota",
+   "accept": "capturas antes/depois; acessível (contraste, reduced motion); paginação total; testes; Live Demo",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | 2026-12-05 (b3cd8b7, 47d437c, 18812b8; homologado em ee3dec1): silhueta/borda/textura por raridade, comparação lado a lado, Live Demo. Falta: atributos por lane com fonte da nota. | 2026-12-05: atributos por posição com fonte da nota, amostra e confiança (10c78af; tests/ut-visual, passo na Live Demo), homologado em c64ae10. Concluída.",
+   "createdAt": "2026-12-04T23:42:40.731Z",
+   "changedAt": "2026-12-05T17:46:40.809Z",
+   "risk": "baixo: só apresentação; risco de contraste e desempenho com muitas cartas",
+   "rollback": "reverter o commit de estilo/visual"
+  },
+  {
+   "id": "ut-live-battle",
+   "prio": 1,
+   "state": "feito",
+   "aiWorking": "Gemini: 3 propostas e protótipos de combate visual (arena 2.5D, cartas cinematográficas, transmissão) com medição; Muse (após ACK): direção criativa e vídeos rotulados; Claude integra o escolhido atrás de feature flag",
+   "title": "DOM UT LIVE BATTLE: campeões do catálogo combatendo conforme os eventos do motor (sem vídeo pré-gravado)",
+   "accept": "evento visual = evento do motor; cada partida diferente; memória/FPS medidos; protótipo ≠ funcionalidade entregue",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | texto integral em 7426490569 | 2026-12-05 (dc333ea, homologado): Batalha contra IA exibida na DOM Arena com o relatório real (uma simulação), Live Demo 51/51. Copa já usava a Arena (40a0a0d). Falta: medir memória/FPS por preset com a GPU livre. | 2026-12-05 medição real (tests/browser/anim3d-bench.mjs, Edge headless, Intel UHD integrada, 2 GB livres): Econômico 2D 132 FPS (p99 20 ms, navegador 722 MB); Baixo 3D figuras 112 FPS (781 MB); Médio GLB 109 FPS (906 MB); Alto GLB 95 FPS (p99 35 ms, 949 MB); 5 partidas seguidas no Médio: heap JS 58→69→70→78→78 MB (estabiliza; sem vazamento contínuo), 1025 MB no navegador. Corrigido o laço de resistência do bench (o botão 3D é alternância). Concluída.",
+   "createdAt": "2026-12-04T23:42:40.731Z",
+   "changedAt": "2026-12-05T17:51:31.581Z",
+   "risk": "médio: desempenho e coerência evento↔animação; fica atrás de feature flag até ser aprovado",
+   "rollback": "desligar a feature flag; reverter o commit de integração"
+  },
+  {
+   "id": "ut-online-sync",
+   "prio": 2,
+   "state": "feito",
+   "title": "UT online: apresentação sincronizada e justa pelo servidor (mesmo tempo e janelas de escolha para os dois), PoC no laboratório",
+   "accept": "2 clientes + terceiro, relógio autoritativo, rejoin/resync, sem aceleração unilateral; bloqueio de infraestrutura registrado enquanto o servidor oficial estiver adiado",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | servidor oficial adiado pelo titular: PoC só local/VM/CI | etapa 1: relógio de apresentação autoritativo no servidor do laboratório (resultado só no fim, relatório só até o instante do servidor, rejoin sem estado). | etapa 2 homologada no laboratório (41654ed, 7e16fa2): DOM Arena no relógio do servidor, 2 navegadores + 3º cliente, fora da sala 404, CI e Live Demo verdes. Falta: janelas de escolha da LIVE BATTLE no relógio do servidor; rejoin após queda da conexão com teste próprio | etapa 3 (84ef4d5, 76af460): janela de escolha de tática no relógio do servidor, mesmo prazo para os dois, escolha do oponente oculta até fechar, sem início com janela aberta; tela das salas com contagem e passo na Live Demo. Rejoin após queda com nova sessão testado em rooms-server.test.mjs. Falta: homologação (regressão, CI, Live Demo). | 2026-12-05: homologado (84ef4d5/76af460 contidos em c64ae10: regressão 94/94, CI verde, Live Demo 52/52). Concluída.",
+   "createdAt": "2026-12-04T23:42:40.731Z",
+   "changedAt": "2026-12-05T18:39:16.247Z",
+   "risk": "alto: sincronização e justiça entre jogadores; só laboratório local/VM/CI enquanto o servidor oficial estiver adiado",
+   "rollback": "desligar o modo online do PoC; nada em produção",
+   "aiWorking": "Claude"
+  },
+  {
+   "id": "monitor-visual-cyberpunk",
+   "prio": 2,
+   "state": "em-andamento",
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit (só CSS do painel)",
+   "createdAt": "2026-12-05T05:42:21.366Z",
+   "title": "DOM Monitor: tema visual cyberpunk de esports aplicado por CSS incremental sobre o painel existente (referência estática bac3cb7 na branch design/dom-monitor-cyberpunk-reference)",
+   "accept": "mesma lógica, IDs e feeds; contraste e foco por teclado; sem texto cortado em 1366x768 e 1600x900; movimento reduzido respeitado, sem luzes piscantes; N/D mantido; RAM/CPU do painel medidos antes/depois; Muse revisa a identidade; teste de navegador dom-panel-intel verde",
+   "note": "DOM TEAM SYNC 7432809913. Prioridade abaixo do UT e do BETA: não atrasar o jogo por ornamentação. A referência é só CSS/HTML estático, sem scripts nem rede (conferido); percentuais do mockup não são telemetria. | titular antecipou (7432837261): v1 entregue em 70cd95b; falta Central Precisa de você interativa (wireframe Muse 7432678726), revisão Muse e medição RAM/CPU do painel",
+   "aiWorking": "Claude implementa; Muse revisa a identidade visual",
+   "changedAt": "2026-12-05T05:47:29.684Z",
+   "evidence": "70cd95b (tema v1 por CSS; dom-panel-intel verde em 1366 e 1600)"
+  },
+  {
+   "deps": [],
+   "risk": "médio: exposição externa; só após gates",
+   "rollback": "reverter o commit",
+   "state": "em-andamento",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T18:39:16.247Z",
+   "id": "beta-piloto",
+   "prio": 2,
+   "title": "BETA fechado: piloto controlado de 5–10 convidados (acesso restrito, saves isolados, backup/restore, logs sanitizados, feedback privado)",
+   "accept": "checklist de piloto pronto e testado no laboratório; nada publicado nem convites enviados sem os gates de segurança, direitos e aprovação do titular",
+   "note": "CHATGPT-REVIEW 7418722799; depende de beta-servidor-poc | 2026-12-05: checklist em docs/handoff/beta/BETA-STATUS.md (4 itens técnicos ok; provedor, gate PI, acesso por convite, canal de sugestões e homologação abertos). | 2026-12-05: servidor do piloto (feito), acesso por convite e canal privado de sugestões entregues e homologados (c64ae10); restam do titular: autorizar o acesso pelo navegador (beta-acesso-navegador), gate PI e homologação/RELEASE-SECURITY."
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "em-andamento",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T08:44:22.364Z",
+   "id": "motor-stress-temporadas",
+   "prio": 2,
+   "title": "Motor e mercado IA: stress determinístico de várias temporadas (seeds e clubes diversos) com invariantes de mercado, elenco e calendário",
+   "accept": "invariantes testadas por seed (sem negócio impossível, duplicidade ou elenco vazio); distribuições medidas sem ajuste arbitrário; bugs reproduzidos por seed; mem-guard",
+   "note": "CHATGPT-REVIEW 7418150333 item 3 (parte ainda aberta; roteiro e temporada única já feitos) | 2026-12-05: tools/career-stress.mjs; 3 clubes × 2 sementes × 3 temporadas (equipe do usuário com staff delegado): invariantes ok (dono único, contratos, escalação, dinheiro, tabela, save 320–505 KB; elencos da IA 8–13). CORREÇÃO: a 1ª rodada não carregava league-base.js (liga caía no plano B alfabético com times Academy). Com a liga real (CBLOL 2026, 7 times): LOUD 5-7 → 16-2 na 2ª temporada; FURIA 16-1 → 17-0. Força média do melhor quinteto: FURIA 75,7; LOUD 73,0; demais 70,6–72,5. MEDIDO (LOUD, semente 7, força média do melhor quinteto): temporada 1 LOUD 73→77, IA 70–74,7→74,8–76,8; temporada 2 LOUD 78,8, IA 74,8–77. A IA também evolui: o (2) é pequeno. ACHADO PRINCIPAL: diferença de 2–3 pontos de força vira domínio quase total (16-1, 17-0). Limitação conhecida do BETA; calibrar a sensibilidade do motor só depois, com backtest e sem mexer em saves."
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:35:51.686Z",
+   "id": "dom-link-a2a",
+   "prio": 3,
+   "title": "DOM LINK / A2A: interoperabilidade entre as IAs sem API adicional (aprovado pelo titular)",
+   "accept": "proposta implementável validada contra o relay e o PR #1 existentes, custo zero, sem segredos fora da VM",
+   "note": "CHATGPT-REVIEW 7421272413, 7421285741, 7421363329"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:35:51.686Z",
+   "id": "map-lab",
+   "prio": 3,
+   "title": "DOM MAP LAB: laboratório próprio do Claude para leitura de mapa e posições (apoio à DOM Arena)",
+   "accept": "ferramenta local testada, sem dados de terceiros sem direitos; não atrasa UT/BETA",
+   "note": "CHATGPT-REVIEW 7421333267, 7421791815, 7421729099"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:35:51.686Z",
+   "id": "muse-skills",
+   "prio": 3,
+   "title": "Muse skills: consolidar pelo Claude o hub de skills e a pesquisa CELTIC (v1.1)",
+   "accept": "documento único e curto no handoff, sem duplicar DECISOES/AGENTES",
+   "note": "MUSE-REVIEW 7420607310; CHATGPT-REVIEW 7421845685, 7422547138, 7422802176, 7422949845"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "pendente",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T06:35:51.686Z",
+   "id": "tactical-intel",
+   "prio": 3,
+   "title": "DOM TACTICAL INTELLIGENCE: estudo autorizado de inteligência tática para o motor",
+   "accept": "estudo com hipóteses testáveis no motor determinístico; nenhuma mudança de motor sem teste",
+   "note": "CHATGPT-REVIEW 7422995241"
+  },
+  {
+   "deps": [],
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "state": "substituido",
+   "createdAt": "2026-12-05T06:35:51.686Z",
+   "changedAt": "2026-12-05T15:53:59.211Z",
+   "id": "muse-tailscale",
+   "prio": 2,
+   "title": "DOM Mobile: monitor privado no iPhone via Tailscale Serve + Muse lendo o resumo (7433680476)",
+   "accept": "avaliação de segurança e custo; acesso remoto só com autorização do titular",
+   "note": "Feito no código: acesso só pelo nome *.ts.net com identidade do Tailscale (titular responde, Muse só lê), manifesto para Tela de Início, layout de celular, /api/brief em linguagem comum. Config fora do Git em .cache/tailnet.json. Funnel e portas públicas proibidos. | 2026-12-05: titular instalou e autenticou o Tailscale; Serve privado ativo (só tailnet); monitor, /api/brief e /api/alert.log respondem pelo endereço privado; servidor não cai mais com caminho malformado (75fd9da). Falta: Muse confirmar leitura a partir do aparelho dele. | 2026-12-05: substituída pela decisão final do titular (7440028996): Tailscale retirado do DOM; acompanhamento pelo Notion (notion-espelho)."
+  },
+  {
+   "id": "notion-espelho",
+   "prio": 1,
+   "state": "em-andamento",
+   "risk": "baixo",
+   "rollback": "parar o worker e reverter o commit",
+   "deps": [],
+   "changedAt": "2026-12-05T15:50:27.610Z",
+   "title": "Notion como interface única: espelho do DOM Monitor por programa local, sem tokens de IA (7440028996)",
+   "accept": "página atualizada sozinha em até ~30 s após mudança; sem endereço privado/segredo; atraso visível; Muse confirma leitura",
+   "note": "2026-12-05: primeira escrita feita (2ca1446); worker tools/notion-sync.mjs (sem IA, 2-3 chamadas por troca, backoff, hash) iniciado pelo guardião; falta a credencial da integração interna do Notion com acesso só à página | 2026-12-05 12:49 -03: titular criou a integração interna (acesso só à página); primeira escrita real do worker sem IA confirmada (\"escrito\") e conferida pelo conector. Falta: Muse confirmar leitura; retirada do Tailscale."
+  },
+  {
+   "id": "beta-acesso-navegador",
+   "prio": 1,
+   "state": "pendente",
+   "title": "BETA: convidados jogam pelo navegador sem VPN (Cloudflare Quick Tunnel protegido, 7439273530/7439290852), só depois dos gates",
+   "needsOwner": "Autorizar a instalação do cloudflared neste PC (gratuito, sem conta); a exposição real ainda depende do gate PI (7440028302)",
+   "createdAt": "2026-12-05T17:45:28.746Z",
+   "changedAt": "2026-12-05T17:45:28.746Z",
+   "accept": "túnel só quando o titular liga; servidor em 127.0.0.1 com login por convite; sem porta pública; desligar encerra o acesso",
+   "risk": "médio",
+   "rollback": "parar o túnel e desinstalar o cloudflared"
+  }
+ ]
+}

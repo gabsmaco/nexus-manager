@@ -1,0 +1,42 @@
+/* DOM design tokens: the single source of truth (docs/design/DESIGN.md). Loaded first.
+   Colour values are the ones the game already showed (premium.css won over style.css), so this change is visual-neutral.
+   New screens and refactors use these names; tools/token-lint.mjs keeps raw values from growing. */
+:root{
+ color-scheme:dark;
+ /* primitives (raw palette; components use the semantic names below when one fits) */
+ --white:#fff;--black:#000;--red:#ff5d6c;--blue:#4aa3ff;--aqua:#53e1c3;
+ /* surfaces */
+ --bg:#090e14;--panel:#101a20;--line:#293740;
+ --surface-0:var(--bg);--surface-1:var(--panel);--surface-2:#16232b;--surface-3:#1d2d36;
+ /* text */
+ --text:#edf4f8;--muted:#96a7b5;--text-strong:var(--white);--text-dim:#8ea0b2;
+ /* brand and accents */
+ --accent:#c8f86a;--mint:#d2fb76;--lime:#d2fb76;--gold:#ffc94d;--teal:#19d3c5;
+ /* sides and states (blue/red only for teams and alerts) */
+ --side-blue:var(--blue);--side-red:var(--red);--ok:#5fe0a0;--warn:var(--gold);--danger:var(--red);--info:var(--blue);
+ /* focus */
+ --focus-ring:0 0 0 2px var(--bg),0 0 0 4px var(--accent);
+ /* type */
+ --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --font-display:"Bahnschrift SemiCondensed","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+ --fs-xs:11px;--fs-sm:13px;--fs-md:15px;--fs-lg:18px;--fs-xl:24px;--fs-2xl:32px;--fs-3xl:48px;
+ /* spacing (4 px grid), radius, elevation */
+ --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;
+ --r-sm:6px;--r-md:10px;--r-lg:16px;--r-pill:999px;
+ --shadow-1:0 2px 6px #0006;--shadow-2:0 8px 24px #0008;--shadow-glow:0 0 24px #c8f86a33;
+ /* motion */
+ --ease-out:cubic-bezier(.2,.8,.2,1);--dur-fast:.12s;--dur-med:.24s;--dur-slow:.48s;
+ /* layering */
+ --z-nav:20;--z-toast:50;--z-modal:60;
+}
+:root{/* DOM green identity: exact values already used by the components (2026-12-04), named by role; same rendering */
+ --dom-border:#1f3a2c;--dom-border-strong:#2f5a46;--dom-border-muted:#2a4a3e;--dom-border-arena:#1f3a30;
+ --dom-surface-ink:#0d1426;--dom-surface-green:#0b1a13;--dom-panel-night:#0b1122;--dom-night-0:#070b16;--dom-night-1:#0a1230;
+ --dom-on-gold:#1b1100;--dom-gold-soft:#e7c46d;--dom-gold-bright:#ffd970;--dom-alert-pink:#ff8fb8;
+ --dom-text-cool:#a9b6c9;--dom-text-sage:#b9cbc1;--dom-text-bright:#f5f7fb;
+}
+@media (prefers-reduced-motion:reduce){:root{--dur-fast:0s;--dur-med:0s;--dur-slow:0s}}
+/* keyboard focus always visible (zero specificity: components may refine it, never remove it) */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* crest outline on the dark UI (ui-shell.css: dark crests such as paiN stay readable) */
+:root{--dom-crest-edge:rgba(255,255,255,.6);--dom-crest-halo:rgba(255,255,255,.16)}

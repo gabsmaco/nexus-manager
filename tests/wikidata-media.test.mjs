@@ -1,0 +1,20 @@
+// Wikidata/Commons media (tools/wikidata-media.mjs): identity by exact name + esports description; licence allowlist.
+import assert from 'node:assert/strict';
+import {pick,licenceOf,LICENCE_OK,TEAM_DESC,PERSON_DESC,realNameCheck} from '../tools/wikidata-media.mjs';
+assert.equal(realNameCheck({kind:'staff',name:'Godv (Matías Cesaretti)'},{label:'GodV',description:'Chinese professional League of Legends player'}),'nome real não confere com o item','same nickname, different person');
+assert.equal(realNameCheck({kind:'staff',name:'Kami (Brandão Gadelha)'},{label:'Kami',aliases:['Bruno Brandão Gadelha'],description:'Brazilian League of Legends player'}),null,'real name confirmed by aliases');
+assert.equal(realNameCheck({kind:'staff',name:'Tockers'},{label:'Tockers'}),null,'no real name recorded: nickname rules apply');
+const R=[{id:'Q1',label:'LOUD',description:'Brazilian esports organization'},{id:'Q2',label:'Loud',description:'band from Japan'},{id:'Q3',label:'LOUD (album)',description:'album'}];
+assert.deepEqual(pick(R,'LOUD',TEAM_DESC),{id:'Q1',desc:'Brazilian esports organization'},'exact name + esports description');
+assert.equal(pick([{id:'Q9',label:'Tockers',description:'Brazilian band'}],'Tockers',PERSON_DESC).skip,'item sem descrição de esports','never guessed');
+assert.equal(pick([{id:'A',label:'Kami',description:'esports coach'},{id:'B',label:'Kami',description:'League of Legends player'}],'Kami',PERSON_DESC).skip,'mais de um item com esse nome');
+assert.equal(pick([{id:'A',label:'Kamikaze',description:'esports'}],'Kami',PERSON_DESC).skip,'nenhum item com esse nome exato','prefix is not identity');
+assert.equal(pick([{id:'Q12443870',label:'BvP',description:'Indian right-wing organisation'}],'BvP',TEAM_DESC).skip,'item sem descrição de esports','a generic organisation is not an esports team');
+assert.equal(pick([{id:'Q2',label:'Team X',description:'football team'}],'Team X',TEAM_DESC).skip,'item sem descrição de esports');
+assert.equal(pick([{id:'A',label:'Some Org',aliases:['paiN'],description:'esports club'}],'pain',TEAM_DESC).id,'A','alias counts as the exact name');
+for(const ok of ['Public domain','CC0','CC BY 4.0','CC BY-SA 3.0','CC-BY-SA-4.0','PD-textlogo'])assert.ok(LICENCE_OK.test(ok),ok);
+for(const no of ['Fair use','Non-free','CC BY-NC 4.0','CC BY-ND 4.0','All rights reserved',''])assert.ok(!LICENCE_OK.test(no),no);
+const L=licenceOf({LicenseShortName:{value:'Public domain'},Artist:{value:'<a href="x">Someone</a>'},Restrictions:{value:'trademarked'}});
+assert.equal(L.ok,true);assert.equal(L.author,'Someone','HTML stripped');assert.equal(L.trademark,true,'trademark flag kept');
+assert.equal(licenceOf({LicenseShortName:{value:'CC BY-NC 2.0'}}).ok,false);
+console.log('wikidata-media ok');

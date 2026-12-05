@@ -1,0 +1,38 @@
+// DOM Session Trace (queue: session-trace): allowlist only, never throws, bounded, NDJSON round trip, replay steps.
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const ctx=vm.createContext({console});vm.runInContext(readFileSync('session-trace.js','utf8'),ctx,{filename:'session-trace.js'});
+const {createTrace,parse,replaySteps}=ctx.NexusTraceLib;
+let clock=1000;const tr=createTrace({now:()=>clock,max:5});
+// allowed events keep only allowlisted fields
+assert.equal(tr.record('nav',{page:'market',name:'Fulano',email:'x'}),true);
+assert.deepEqual(JSON.parse(JSON.stringify(tr.list()[0])),{v:1,t:0,type:'nav',page:'market'});
+// forbidden content is dropped: free text, keys, ids with spaces/accents, error messages, unknown types
+const before=tr.size;
+for(const [type,f] of [['key',{code:'KeyA'}],['input',{value:'senha'}],['nav',{page:'Página com espaço'}],['action',{a:'go"><script>'}],['error',{kind:'TypeError: Cannot read player Fulano'}],['save',{ok:'yes',where:'x'}]])tr.record(type,f);
+assert.equal(tr.size,before,'events whose main field was rejected are dropped, not kept empty');
+const types=tr.list().map(e=>e.type);assert.ok(!types.includes('key')&&!types.includes('input'));
+for(const e of tr.list())for(const v of Object.values(e))if(typeof v==='string')assert.ok(!/\s|Fulano|senha|script/.test(v),'no free text: '+v);
+// never throws, even with hostile input
+for(const x of [null,undefined,42,{toString(){throw 1}},Object.create(null)])assert.doesNotThrow(()=>tr.record('nav',x));
+assert.doesNotThrow(()=>tr.record({},{}));
+// bounded ring
+for(let i=0;i<20;i++){clock+=10;tr.record('mark',{label:'m'+i})}
+assert.equal(tr.size,5);assert.equal(tr.list().at(-1).label,'m19');
+// pause / clear
+tr.pause();assert.equal(tr.record('mark',{label:'x'}),false);tr.resume();tr.clear();assert.equal(tr.size,0);assert.equal(tr.ndjson(),'');
+// NDJSON round trip + fixture: valid lines accepted, tampered lines rejected (not repaired)
+const fx=readFileSync('tests/fixtures/trace-sample.ndjson','utf8');const p=parse(fx);
+assert.equal(p.events.length,7);assert.deepEqual([...p.bad],[]);
+const t2=createTrace({now:()=>0});for(const e of p.events){const {v,t,type,...f}=e;t2.record(type,f)}
+assert.equal(parse(t2.ndjson()).events.length,7);
+const tampered=fx+'{"v":1,"t":9,"type":"nav","page":"ut","note":"texto livre"}\n{"v":2,"t":1,"type":"nav","page":"ut"}\nnão é json\n';
+assert.deepEqual([...parse(tampered).bad],[8,9,10]);
+// replay steps: deterministic sequence of clicks and checkpoints from the fixture
+assert.deepEqual(JSON.parse(JSON.stringify(replaySteps(p.events))),[
+ {click:'#nav button[data-id="market"]',expect:{page:'market'}},{click:'[data-a="mkclear"]',on:'market'},
+ {click:'#nav button[data-id="ut"]',expect:{page:'ut'}},{click:'[data-a="pack"]',on:'ut'},{checkpoint:'pacote-aberto'}]);
+// the trace module never touches game randomness or state
+const src=readFileSync('session-trace.js','utf8');assert.ok(!/Math\.random|E\.simulate|localStorage\.setItem|NexusEngine/.test(src));
+console.log('session-trace ok');

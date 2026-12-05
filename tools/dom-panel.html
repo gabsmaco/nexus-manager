@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DOM"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07090a"><link rel="manifest" href="/manifest.webmanifest">
+<title>DOM MONITOR 3.6</title>
+<style>
+:root{--bg:#060d0b;--panel:#0d1a16;--panel2:#112620;--line:#1f3d33;--ink:#eef6f1;--mute:#93ada3;--gold:#e8b54a;--teal:#4ee6d0;
+ --green:#3ddc84;--yellow:#ffc845;--red:#ff5d5d;--blue:#6aa8ff;--r:14px;--gap:clamp(8px,1.1vh,14px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1200px 700px at 15% -10%,#123a2e 0,transparent 60%),var(--bg);color:var(--ink);
+ font:clamp(13px,1.55vh,17px)/1.38 "Segoe UI",system-ui,sans-serif}
+/* the whole dashboard fits the window: header, two columns, agents row, footer */
+main{height:100vh;padding:var(--gap) calc(var(--gap)*1.6);display:grid;gap:var(--gap);grid-template-rows:auto minmax(0,1fr) auto auto}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:clamp(9px,1.3vh,16px) clamp(12px,1.2vw,18px);min-height:0;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 clamp(12px,1.4vh,15px)/1 "Segoe UI";letter-spacing:.3em;color:var(--gold)}.brand small{color:var(--mute);letter-spacing:.06em;font-weight:500;margin-left:10px}
+.clock{color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:var(--gap);min-height:0}
+.col{display:grid;gap:var(--gap);min-height:0}
+.left{grid-template-rows:auto auto auto minmax(150px,1fr) auto}.right{grid-template-rows:minmax(0,1fr) auto}
+h3{margin:0 0 6px;font-size:.78em;letter-spacing:.2em;color:var(--mute);font-weight:700}
+/* hero */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;border-width:2px}
+.dot{width:clamp(22px,3vh,32px);height:clamp(22px,3vh,32px);border-radius:50%;background:var(--c)}
+.dot.live{animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+.state{font:900 clamp(26px,4.4vh,46px)/1 "Segoe UI";letter-spacing:.04em;color:var(--c)}
+.why{font-size:1.15em;margin-top:4px;overflow-wrap:anywhere}.meta{color:var(--mute);margin-top:3px}
+.s-github{--c:var(--blue)}.hero.s-github{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}.s-produzindo{--c:var(--green)}.s-testando{--c:var(--teal)}.s-aguardando{--c:var(--yellow)}.s-ocioso{--c:#8aa39a}.s-contingencia{--c:#ff9f43}.s-bloqueado{--c:var(--red)}.s-concluido{--c:var(--blue)}
+.hero.s-produzindo,.hero.s-testando{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+/* alerts */
+.alert{border:2px solid var(--yellow);background:linear-gradient(180deg,#2b2410,#1c180b)}
+.alert b.h{color:var(--yellow);font-size:1.08em}.alert ul{margin:4px 0 0;padding-left:20px}.alert li{margin:2px 0;overflow-wrap:anywhere}.alert .id{color:var(--mute);font-size:.8em;margin-left:6px}
+.ok{color:var(--green)}
+.aiw{border-color:color-mix(in srgb,var(--teal) 45%,var(--line))}.aiw b.h{color:var(--teal)}.aiw ul{margin:4px 0 0;padding-left:20px;font-size:.88em}.aiw li{margin:2px 0;overflow-wrap:anywhere}
+/* progress */
+.prow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.big{font:800 clamp(22px,3.4vh,32px)/1 "Segoe UI"}.sub{color:var(--mute);font-size:.88em}
+.bar{height:clamp(14px,2.4vh,24px);border-radius:12px;background:#0a1512;border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#1f9e6e,var(--green),var(--teal));transition:width .8s ease}
+/* tasks */
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);min-height:0}
+.v{overflow-wrap:anywhere}.v small{display:block;color:var(--mute);font-size:.82em;margin-top:3px}
+/* NEXUS LIVE */
+.live{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lname{font:800 1.05em "Segoe UI";letter-spacing:.14em;color:var(--teal)}.lname small{color:var(--mute);letter-spacing:.04em;font-weight:500;margin-left:8px}
+.tag{font:800 .78em "Segoe UI";letter-spacing:.12em;padding:4px 10px;border-radius:99px;border:1px solid currentColor}
+.tag.on{color:#ff6b6b;background:rgba(255,80,80,.1)}.tag.on::before{content:"● ";animation:blink 1.6s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
+.tag.reg{color:var(--teal)}.tag.old{color:var(--mute)}.tag.wait{color:var(--yellow)}
+.screen{position:relative;background:#030806;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid;place-items:center;min-height:0;cursor:zoom-in}
+.screen img{width:100%;height:100%;object-fit:contain;display:block}
+.screen .msg{color:var(--mute);text-align:center;padding:20px;max-width:80%}
+.screen.dim img{opacity:.72;filter:saturate(.7)}
+.lfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:.9em}
+.lfoot b{color:var(--ink);font-weight:600}
+.btn{background:#173a30;color:var(--ink);border:1px solid #2c5a4b;border-radius:9px;padding:5px 12px;font:600 .9em "Segoe UI";cursor:pointer}.btn:hover{background:#1f4a3d}
+/* gauges */
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.gauge{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.ring{--s:clamp(54px,8vh,78px);width:var(--s);height:var(--s);border-radius:50%;background:conic-gradient(var(--gc) calc(var(--p)*1%),#14271f 0);display:grid;place-items:center}
+.ring>b{width:calc(var(--s) - 16px);height:calc(var(--s) - 16px);border-radius:50%;background:var(--panel);display:grid;place-items:center;font:800 .95em "Segoe UI"}
+.gauge .t{font-size:clamp(11px,1.45vh,15px);overflow-wrap:normal;word-break:keep-all;min-width:0}.gauge .t small{display:block;color:var(--mute);font-size:.8em}
+/* agents */
+.agents{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap)}
+.agent{display:flex;flex-direction:column;gap:2px;min-height:clamp(92px,15vh,150px)}
+.agent>*{flex-shrink:0;min-width:0}.agent .nm small{display:block;margin-left:0;overflow-wrap:anywhere}
+.agent .st,.agent .ago{overflow-wrap:anywhere}.agent .ago.old{color:var(--yellow)}
+.agent .sig{overflow-wrap:anywhere;line-height:1.3}
+/* 3.5: frozen screen while disconnected, problems, projects */
+body.frozen #app{filter:saturate(.35);opacity:.8}body.frozen .hero .state:after{content:" · DADOS CONGELADOS";color:var(--yellow);font-size:.55em;letter-spacing:.05em}
+.incs{max-height:18vh;overflow:auto}.incs h3{margin-bottom:4px}.inc{border-left:3px solid var(--c,var(--yellow));padding:2px 8px;margin:4px 0;font-size:.88em}.inc .h{color:var(--c);font-weight:700;font-size:.85em}.inc details summary{color:var(--mute);cursor:pointer}
+.inc.e-resolvido{--c:var(--green)}.inc.e-em-validacao{--c:var(--teal)}.inc.e-aberto{--c:var(--red)}
+.projs{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}.proj summary{list-style:none;cursor:pointer}.proj summary::-webkit-details-marker{display:none}.proj .l1{font-size:.86em}.proj[open]{grid-column:1/-1}.proj .l1{display:flex;justify-content:space-between;gap:8px;font-weight:600}.steps2{margin:4px 0 0;padding-left:18px;font-size:.88em}.steps2 li.e-feito{color:var(--green)}.steps2 li.e-atual{color:var(--teal);font-weight:600}.steps2 li.e-bloqueado{color:var(--yellow)}
+.you.free{display:none}.hero .okyou{color:var(--green);font-weight:600}
+.bnote{color:var(--yellow);font-size:.85em;margin-top:4px}
+.agent .st{color:var(--teal);font-size:.86em;font-weight:600}
+/* you / activities (3.3) */
+.you{display:flex;align-items:center;gap:10px;font-weight:600}.you.need{border:2px solid var(--yellow);background:linear-gradient(180deg,#2b2410,#1c180b)}.you.free{color:var(--green)}
+.you ul{margin:4px 0 0;padding-left:20px;font-weight:400}
+.acts{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}.acts .list{overflow:auto;min-height:0;display:grid;align-content:start;gap:7px;padding-right:4px}
+.job{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#0a1612}
+.job .l1{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.job .w{font-weight:600;overflow-wrap:anywhere}
+.job .l2{color:var(--mute);font-size:.84em;margin-top:2px;overflow-wrap:anywhere}
+.chip{font:800 .7em "Segoe UI";letter-spacing:.08em;padding:2px 8px;border-radius:99px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
+.mini{height:6px;border-radius:4px;background:#0a1512;border:1px solid var(--line);overflow:hidden;margin-top:5px}.mini>i{display:block;height:100%;background:var(--teal)}
+details{margin-top:2px}details summary{cursor:pointer;color:var(--mute);font-size:.86em}details ul{margin:4px 0 0;padding-left:18px;font-size:.85em}
+.gitline b{color:var(--ink)}.warnc{color:var(--yellow)}
+.agent .nm{font:800 1.12em/1.1 "Segoe UI"}.agent .nm small{color:var(--mute);font:500 .72em "Segoe UI";margin-left:6px}
+.agent .sig{margin-top:4px;overflow-wrap:anywhere}
+.agent .ago{font-size:.85em;color:var(--mute);margin-top:3px}.agent.fresh{border-color:color-mix(in srgb,var(--green) 50%,var(--line))}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:.85em}
+.err{color:var(--red)}
+/* full screen simulation */
+#full{position:fixed;inset:0;background:#000;display:none;grid-template-rows:auto minmax(0,1fr);z-index:10}
+#full.open{display:grid}#full header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;background:#071310;border-bottom:1px solid var(--line)}
+#full .fimg{display:grid;place-items:center;min-height:0}#full img{max-width:100%;max-height:100%;object-fit:contain}
+/* technical details: a drawer, hidden by default */
+#drawer{position:fixed;right:0;top:0;bottom:0;width:min(560px,92vw);background:#08130f;border-left:1px solid var(--line);padding:16px 18px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:9}
+#drawer.open{transform:none}.log{font:13px/1.5 Consolas,monospace;display:grid;gap:3px}.log span{color:var(--mute)}
+/* 3.4: expandable agent cards and connection state */
+.agent{cursor:pointer;position:relative}.agent:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.agent .more{display:none}.agent.open{overflow:visible;border-color:var(--teal)}
+.agent.open .more{display:block;position:absolute;left:-1px;right:-1px;bottom:calc(100% + 6px);max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--teal);border-radius:10px;padding:10px 12px;z-index:6;font-size:.88em;overflow-wrap:anywhere}
+.agent .more .steps{margin:2px 0 0;padding-left:2px;list-style:none}.agent .more .steps li{margin:2px 0}.e-feito{color:var(--green)}.e-atual{color:var(--teal);font-weight:700}.e-pendente{color:var(--mute)}.e-bloqueado{color:var(--red)}
+.agent .more dt{color:var(--mute);font-size:.82em;margin-top:6px}.agent .more dd{margin:1px 0 0}
+#conn{max-width:46vw;position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:8;display:flex;gap:8px;align-items:center;font-size:.8em;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 12px}
+#conn .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#conn.bad{color:var(--yellow);border-color:var(--yellow)}#conn.paused{color:var(--teal);border-color:var(--teal)}#conn .btn{padding:1px 10px;font-size:.95em}
+.lv-ok{color:var(--green)}.lv-warn{color:var(--yellow)}.lv-erro{color:var(--red)}
+/* 3.6 INTELLIGENCE VIEW: one scrolling column ordered by importance; reading position kept across refreshes */
+.tabs{display:flex;gap:6px;align-items:center}.tab{background:#0b1d17;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 14px;font:600 .9em "Segoe UI";cursor:pointer}
+.tab[aria-selected="true"]{background:#14382b;color:var(--ink);border-color:var(--green)}.tab:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.intel{overflow:auto;min-height:0;display:grid;gap:var(--gap);align-content:start;grid-auto-rows:max-content;padding-right:6px}.kpil{margin:8px 0;padding-left:18px}.kpil li{margin:3px 0}.intel>*,.irow>*{min-height:auto;overflow:visible}
+.irow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--gap);align-items:start}
+.sum dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:6px 0 0}.sum dt{color:var(--mute);font-weight:700}.sum dd{margin:0;overflow-wrap:anywhere}
+.sum dd small,.chg small,.pj small,.ai small{color:var(--mute)}.sum .al dd,.sum .al dt{color:var(--yellow)}
+.chg ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.chg li{border-left:3px solid var(--line);padding:2px 0 2px 9px;overflow-wrap:anywhere}
+.chg li.new{border-color:var(--green)}.chg li.prob{border-color:var(--red)}.badge{display:inline-block;font:800 .7em "Segoe UI";letter-spacing:.05em;padding:1px 6px;border-radius:6px;background:var(--green);color:#03140d;margin-right:6px}
+.badge.r{background:var(--red);color:#fff}.badge.y{background:var(--yellow);color:#1b1400}.badge.g{background:#2a3f37;color:var(--ink)}
+.away{border:2px solid var(--green)}.pjs,.ais{align-items:start}.irow>.sum{position:sticky;top:0;z-index:1}.pjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.pj{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#08150f}.pj summary{cursor:pointer;list-style:none}.pj summary::-webkit-details-marker{display:none}
+.pj .l1{display:flex;justify-content:space-between;gap:8px;font-weight:700}.seg{display:flex;height:9px;border-radius:5px;overflow:hidden;background:#14271f;margin:6px 0 4px}
+.seg i{display:block}.seg .f{background:var(--green)}.seg .a{background:var(--teal)}.seg .p{background:#2a3f37}.seg .b{background:var(--red)}
+.pj ul{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:3px;font-size:.9em}.pj li{overflow-wrap:anywhere}
+.ais{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}.ai{border:1px solid var(--line);border-radius:10px;padding:10px;background:#08150f}
+.ai.work{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}.ai h4{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ai dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;margin:6px 0 0;font-size:.92em}.ai dt{color:var(--mute)}.ai dd{margin:0;overflow-wrap:anywhere}
+.ai a,.chg a{color:var(--teal)}.warnbox{color:var(--yellow);font-size:.9em;margin-top:4px}
+.intel .incs{max-height:none}.btab{border-collapse:collapse;font-size:.9em;margin-top:6px}.btab td,.btab th{border-bottom:1px solid var(--line);padding:3px 10px;text-align:left}
+@media (max-width:1400px){.irow{grid-template-columns:1fr}}
+
+/* CYBERPUNK COCKPIT v2 (DOM TEAM SYNC 7432837261 + 7432889258). Graphite/black, tech lime, cyan secondary, amber and
+   magenta only for alerts; circular "device" motifs; no blinking; reduced motion respected. Rollback: git revert. */
+:root{--bg:#07090a;--panel:#0e1312;--panel2:#141c1a;--line:#2a3a33;--ink:#eefbea;--mute:#a9bcb0;--lime:#a6ff3c;--teal:#3fe0d6;--green:#a6ff3c;--yellow:#ffc857;--red:#ff5fa8;--gold:#a6ff3c;--blue:#9fc3ff}
+body{background:radial-gradient(ellipse at 75% -10%,#1d3a12 0,transparent 50%),radial-gradient(circle at 10% 110%,#0d2b2a 0,transparent 40%),linear-gradient(160deg,#050607,var(--bg)) fixed;color:var(--ink)}
+.card{position:relative;background:linear-gradient(150deg,#16201c,var(--panel) 55%);border:1px solid var(--line);border-top:2px solid var(--lime);border-radius:4px 16px 4px 16px;box-shadow:0 8px 28px #0006}
+.card:after{content:"";position:absolute;right:0;top:0;width:30px;height:2px;background:var(--lime);pointer-events:none}
+.brand{color:var(--lime);letter-spacing:.09em;font-weight:900}.brand:before{content:"◉ ";color:var(--lime)}
+h3{letter-spacing:.08em;text-transform:uppercase;font-size:13px}.kicker{margin:0 0 6px;font:800 11px/1.2 system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
+a{color:var(--teal)}a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.ck-top{gap:10px}.pill{border:1px solid var(--lime);color:var(--lime);border-radius:999px;padding:3px 12px;font:800 12px system-ui;letter-spacing:.08em}
+.intel.ck{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-content:start;grid-auto-rows:max-content}
+.ck>*{min-width:0}.ck-wide{grid-column:1/-1}
+.ck-hero{display:block;grid-column:span 8;overflow:hidden;background:radial-gradient(circle at 88% 40%,#2c5a1655,transparent 42%),linear-gradient(120deg,#13240f,#0d1513)}
+.ck-hero .state{font:900 clamp(26px,3.2vw,46px)/1.1 system-ui;letter-spacing:.02em}.ck-hero .why{color:var(--mute);margin:4px 0 8px}
+.holo{position:absolute;right:10px;top:50%;width:200px;height:200px;transform:translateY(-50%);border-radius:50%;pointer-events:none;opacity:.55;
+ background:radial-gradient(circle,transparent 38%,#a6ff3c33 39%,transparent 41%,transparent 52%,#3fe0d633 53%,transparent 55%),conic-gradient(from 0deg,#a6ff3c55 0 10%,transparent 10% 25%,#a6ff3c55 25% 35%,transparent 35% 50%,#a6ff3c55 50% 60%,transparent 60% 75%,#a6ff3c55 75% 85%,transparent 85%);
+ -webkit-mask:radial-gradient(circle,transparent 30%,#000 31%);mask:radial-gradient(circle,transparent 30%,#000 31%)}
+.mascot{position:absolute;right:46px;top:50%;width:130px;height:140px;transform:translateY(-50%);pointer-events:none}
+.mascot polygon{fill:none;stroke:#3fe0d6;stroke-width:3}
+.mascot .aura{fill:#a6ff3c22;stroke:#a6ff3c88;stroke-width:2;transform-origin:60px 96px;animation:aura 1.8s ease-in-out infinite}
+.mascot .orb{fill:#3fe0d6;transform-origin:106px 104px;animation:orb 3.6s ease-in-out infinite}
+@keyframes aura{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.04);opacity:.9}}
+@keyframes orb{0%{transform:scale(.3);opacity:.4}70%{transform:scale(1.25);opacity:1}85%{transform:translateX(10px) scale(.6);opacity:.3}100%{transform:scale(.3);opacity:.4}}
+.mascot .bod{transform-origin:60px 134px;animation:squash 1.8s ease-in-out infinite}
+.mascot .h1{animation:jug 1.8s ease-in-out infinite}.mascot .h2{animation:jug 1.8s ease-in-out -.6s infinite}.mascot .h3{animation:jug 1.8s ease-in-out -1.2s infinite}
+.mascot .eyes{transform-origin:60px 88px;animation:blink 4s steps(1) infinite}
+@keyframes squash{0%,100%{transform:scale(1,1)}25%{transform:scale(1.08,.9)}50%{transform:scale(.95,1.06) translateY(-4px)}75%{transform:scale(1.04,.96)}}
+@keyframes jug{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px) rotate(30deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.ck-now{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;position:relative;max-width:78%}.ck-now dt{color:var(--lime);font-weight:800}.ck-now dd{margin:0}
+.ck-att{grid-column:span 4;border-top-color:var(--yellow)}.ck-att:after{background:var(--yellow)}.ck-att .kicker{color:var(--yellow)}.ex{color:var(--mute);font:500 12px/1.35 system-ui;letter-spacing:0;text-transform:none;margin:0 0 6px}.own{border-top:1px solid var(--line);padding:8px 0}.own dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:6px 0;font-size:13px}.own dt{color:var(--yellow);font-weight:700}.own dd{margin:0}.opts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rcv{color:var(--lime);margin:4px 0}
+.bld{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.bc{border:1px solid var(--line);border-left:3px solid var(--lime);border-radius:4px 12px 4px 12px;padding:10px;background:var(--panel)}.bc.blk{border-left-color:var(--yellow)}.bc p{margin:4px 0;font-size:13px}.bc span{color:var(--lime);font-weight:700}
+.none{font-weight:700;font-size:16px;margin:4px 0}
+.ck-beta .l1{display:flex;justify-content:space-between;align-items:center}.tag{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font:700 12px system-ui}
+.ck-prog{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}.ck-prog strong{font:900 30px system-ui;color:var(--lime);font-variant-numeric:tabular-nums}
+.segs{display:flex;gap:3px;height:16px}.segs i{flex:1;background:#1b2622;border:1px solid #2c3d35;border-radius:2px}.segs i.d{background:var(--lime);border-color:var(--lime)}
+.ck-feed{grid-column:span 5}.ck-feed ul{max-height:340px;overflow:auto}
+.ck-mid{grid-column:span 4;display:grid;gap:12px;align-content:start}.ck-mid ul{margin:0;padding-left:18px}.lf{width:100%;border-radius:8px;border:1px solid var(--line);display:block;margin:4px 0}
+.ck-hw{grid-column:span 3}.ggs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.gg{aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(circle,var(--panel) 58%,transparent 59%),conic-gradient(var(--lime) calc(var(--v)*1%),#24312b 0)}
+.gg b{font:900 15px system-ui}.gg small{color:var(--mute);font-size:11px}.gg em{font-style:normal;font-size:9px;color:var(--mute)}
+.metric{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.ck-team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}.hubc{border:1px solid var(--line);border-top:2px solid var(--teal);border-radius:4px 12px 4px 12px;padding:10px;background:var(--panel)}
+[data-k="ais"] .l1{display:flex;justify-content:space-between;align-items:baseline}
+details.ai,details.pj{border-radius:4px 12px 4px 12px}details.ai.work{border-top:2px solid var(--lime)}
+.btab th{color:var(--lime)}
+@media (max-width:1250px){.ck-team{grid-template-columns:repeat(3,minmax(0,1fr))}.ck-hw{grid-column:span 6}.ck-mid{grid-column:span 6}.ck-feed{grid-column:1/-1}}
+@media (max-width:700px){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:hidden}
+ .intel.ck{grid-template-columns:1fr;gap:10px}.intel.ck>*{grid-column:1/-1!important}.ck-att{order:-2}.ck-hero{order:-1}
+ .ck-hero .state{font-size:28px}.mascot,.holo{display:none}.ck-now{max-width:100%}.ck-team{grid-template-columns:1fr}.bld{grid-template-columns:1fr}
+ .btn,button,summary{min-height:44px}.ck-top{flex-wrap:wrap}.ck-feed ul{max-height:none}.ggs{max-width:320px}.foot{position:static}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head>
+<body>
+<main id="app"><div class="card">Carregando dados locais…</div></main>
+<div id="full"><header><div><span class="lname">NEXUS LIVE<small id="fsub"></small></span></div><button class="btn" id="fclose">Voltar ao painel (Esc)</button></header><div class="fimg" id="fimg"></div></div>
+<aside id="drawer"></aside>
+<div id="conn"><span id="conntext">conectando…</span><span id="connalert" class="sr" role="status" aria-live="polite"></span><button class="btn" id="pause" aria-pressed="false">Pausar atualização visual</button></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ago=t=>{if(!t)return 'sem sinal registrado';const s=Math.max(0,(Date.now()-(typeof t==='number'?t:Date.parse(t)))/1000);return s<60?`há ${Math.round(s)} s`:s<3600?`há ${Math.round(s/60)} min`:s<86400?`há ${(s/3600).toFixed(1)} h`:`há ${Math.round(s/86400)} dias`};
+const hm=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
+const dur=t=>{if(!t)return '—';const s=Math.max(0,(Date.now()-Date.parse(t))/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')} min`:`${m} min`};
+const ring=(p,c,label,sub,val)=>`<div class="gauge"><div class="ring" style="--p:${Math.max(0,Math.min(100,p??0))};--gc:${c}"><b>${val}</b></div><div class="t">${label}<small>${sub}</small></div></div>`;
+let full=false,drawer=false,last=null;
+// 3.4 (CHATGPT-REVIEW 7423215550): the page is no longer rebuilt every 3 s. paint() reconciles the new markup into the
+// live DOM in place: nodes keep their identity, so <details> stay open, scroll, focus and the drawer survive the refresh.
+// Children with data-k are matched by key; data-keep marks nodes whose children the script owns (the live stream).
+function morph(a,b){
+ if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
+ if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+ for(const at of [...a.attributes])if(!b.hasAttribute(at.name)&&!(at.name==='open'&&a.nodeName==='DETAILS'))a.removeAttribute(at.name);
+ for(const at of [...b.attributes])if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
+ if(!a.hasAttribute('data-keep'))morphChildren(a,b)}
+function morphChildren(a,b){const bc=[...b.childNodes],keep=new Set([...b.children].map(c=>c.getAttribute('data-k')).filter(Boolean)),used=new Set();
+ for(const c of [...a.children]){const k=c.getAttribute('data-k');if(k&&!keep.has(k))c.remove()}// GEMINI-REVIEW 7684b5e6: stale keyed nodes go first
+ for(let i=0;i<bc.length;i++){const nb=bc[i],k=nb.nodeType===1?nb.getAttribute('data-k'):null,cur=a.childNodes[i]||null;
+  if(k){const found=[...a.children].find(c=>c.getAttribute('data-k')===k&&!used.has(c));if(found)used.add(found);if(found){if(found!==cur)a.insertBefore(found,cur);morph(found,nb)}else{a.insertBefore(nb,cur);used.add(nb)}continue}
+  if(!cur)a.appendChild(nb);else if(cur.nodeType===1&&cur.hasAttribute('data-k'))a.insertBefore(nb,cur);else morph(cur,nb)}
+ while(a.childNodes.length>bc.length)a.lastChild.remove()}
+function paint(el,html){const t=document.createElement(el.tagName);t.innerHTML=html;morphChildren(el,t)}
+const openAgents=new Set();let panelVersion=null,paused=false,inflight=false,seq=0,lastOkAt=0,failSince=0,failMsg='',pending=null;
+// ONE persistent <img> carries the stream: it is moved between the mini screen and full screen (never re-created on the
+// 3 s refresh, which would reconnect), and disconnected while the window is hidden so the screencast stops.
+const vid=new Image();vid.alt='Transmissão real da Live Demo';vid.decoding='async';let vidSrc='';
+const wantSrc=l=>document.hidden?'':l.stream?'/api/live/stream':l.mode==='ultima'?`/api/live/last.jpg?t=${Math.round(l.lastFrameAt||0)}`:'';
+function syncVid(l){const w=wantSrc(l);if(w!==vidSrc){vidSrc=w;if(w)vid.src=w;else vid.removeAttribute('src')}}
+const hasImg=l=>!!wantSrc(l)||(!!l.stream&&document.hidden);
+function placeVid(l){const host=full?$('#fimg'):$('#screen');if(!host)return;
+ if(hasImg(l)){if(vid.parentNode!==host){host.innerHTML='';host.appendChild(vid)}host.classList.toggle('dim',l.mode==='ultima')}
+ else{host.innerHTML=`<div class="msg">${esc(l.note||'sem imagem')}</div>`}}
+function liveTag(l){const cls={'ao-vivo':'on','ao-vivo-fallback':'on',pausado:'wait',iniciando:'reg',regressao:'reg',ultima:'old',espera:'wait'}[l.mode]||'old';return `<span class="tag ${cls}">${esc(l.label)}</span>`}
+function liveFoot(l){const parts=[];
+ if(l.feature)parts.push(`${l.mode==='regressao'?'Teste':'Funcionalidade'}: <b>${esc(l.feature)}</b>`);
+ if(l.progress){const p=l.progress;parts.push(p.total?`${p.done} de ${p.total} testes`:`${p.done} concluídas · ${p.ok} ok · ${p.fail} falhas`)}
+ if(l.stream&&l.mode!=='pausado'){parts.push(`<b>${l.fps}</b> quadros/s medidos${l.fps===0?' (tela parada: o navegador só envia quadros quando algo muda)':''}`);
+  if(l.latencyMs!=null)parts.push(`atraso ${l.latencyMs} ms`);parts.push(`qualidade ${l.quality} · ${l.width}px`)}
+ if(l.mode==='ultima'&&l.lastFrameAt)parts.push(`imagem de ${hm(l.lastFrameAt)} (${ago(l.lastFrameAt)})`);
+ if(l.mode==='ultima'&&l.summary)parts.push(`resultado: ${esc(l.summary)} aprovadas`);
+ if(l.note&&hasImg(l))parts.push(esc(l.note));
+ return parts.map(p=>`<span>${p}</span>`).join('')||'<span>—</span>'}
+function renderFull(){if(!last)return;const l=last.live;$('#fsub').innerHTML=` · ${esc(l.label)}${l.feature?' · '+esc(l.feature):''}${l.stream&&l.mode!=='pausado'?' · '+l.fps+' quadros/s':''}`;placeVid(l)}
+const openFull=()=>{if(!last||!hasImg(last.live))return;full=true;$('#full').classList.add('open');renderFull()};
+document.addEventListener('visibilitychange',()=>{if(last){syncVid(last.live);placeVid(last.live)}});
+function renderDrawer(x){paint($('#drawer'),`<div class="top"><b>Detalhes técnicos</b><button class="btn" id="dclose">Fechar</button></div>
+ <h3 style="margin-top:14px">BLOQUEIOS TÉCNICOS (não dependem de você)</h3>${x.blocked.map(b=>`<div class="v" style="margin:6px 0">${esc(b.id)}<small>motivo: ${esc(b.why)}</small></div>`).join('')||'<div class="sub">nenhum</div>'}
+ <h3 style="margin-top:14px">TESTES</h3><div class="v">${x.tests.regression?`Regressão: ${x.tests.regression.passed}/${x.tests.regression.total} ${x.tests.regression.ok?'aprovados':'com falha'} (${ago(x.tests.regression.at)})`:'Regressão: sem registro'}</div>
+ <div class="v">${x.tests.liveDemo?`Live Demo: ${x.tests.liveDemo.done?esc(x.tests.liveDemo.summary||'?')+' aprovadas':'em andamento'} · ${esc(x.tests.liveDemo.id)}`:'Live Demo: sem registro'}</div>
+ <h3 style="margin-top:14px">EVENTOS</h3><div class="log">${x.log.map(e=>`<div><span>${hm(e.at)}</span> <b class="lv-${esc(e.level)}">${esc(e.level)}</b> ${esc(e.msg)}</div>`).join('')||'<div>nenhum evento</div>'}</div>
+ <h3 style="margin-top:14px">ARQUIVOS ALTERADOS</h3><div class="log">${x.edits.map(e=>`<div>${esc(e.f)} <span>${ago(e.at)}</span></div>`).join('')}</div>`)}
+const incRow=i=>`<div class="inc e-${i.estado}" data-k="inc:${esc(i.id)}"><div class="h">${{aberto:'⚠ ABERTO',['em-validacao']:'◐ CORRIGIDO, EM VALIDAÇÃO',resolvido:'✓ RESOLVIDO'}[i.estado]} · ${i.at?hm(Date.parse(i.at)):''}</div><div><b>Erro:</b> ${esc(i.erro)}</div><div><b>Correção:</b> ${esc(i.correcao)}</div><details data-k="incd:${esc(i.id)}"><summary>causa e evidência</summary><div><b>Causa:</b> ${esc(i.causa)}</div>${i.evidencia?`<div class="sub">Evidência: ${esc(i.evidencia)}</div>`:''}</details></div>`;
+function incidentsHtml(x){const I=x.incidents||{atuais:[],anteriores:[]};
+ return `<section class="card incs" data-k="incidents"><h3>PROBLEMAS ${I.atuais.length?`· ${I.atuais.length} atual(is)`:'· nenhum atual'}</h3>${I.atuais.map(incRow).join('')}
+  ${I.anteriores.length?`<details data-k="incprev"><summary>Falhas anteriores, já resolvidas (${I.anteriores.length})</summary>${I.anteriores.map(incRow).join('')}</details>`:''}</section>`}
+function projectsHtml(x){const P=x.projects||[];if(!P.length)return '';
+ return `<div class="projs" data-k="projects">${P.map(p=>`<details class="proj" data-k="proj:${esc(p.nome)}" title="${esc(p.porque)} · clique para ver as etapas"><summary><div class="l1"><span>${esc(p.nome)}</span><span>${p.pct==null?'sem etapas':p.feitas+'/'+p.total+' · '+p.pct+'%'}</span></div><div class="mini"><i style="width:${p.pct||0}%"></i></div></summary><ul class="steps2">${p.etapas.map(e=>`<li class="e-${e.estado}">${{feito:'✓',atual:'▶',pendente:'○',bloqueado:'⛔'}[e.estado]} ${esc(e.nome)}${e.estado==='bloqueado'?' (bloqueado)':''}</li>`).join('')}</ul></details>`).join('')}</div>`}
+// ---- 3.6 INTELLIGENCE VIEW ----
+let view=localStorage.getItem('dom.view')||'intel';
+// "since your last visit": the time the owner last marked as seen; returning after 10+ min away keeps the markers
+let seenAt=Number(localStorage.getItem('dom.seenAt'))||0,awaySince=0,awayBanner=null;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)awaySince=Date.now();else if(awaySince&&Date.now()-awaySince>10*60e3){awayBanner=awaySince;awaySince=0;if(last)render(last)}else awaySince=0});
+const tabsHtml=()=>`<div class="tabs" role="tablist" data-k="tabs"><button class="tab" role="tab" data-view="intel" aria-selected="${view==='intel'}">Entender (resumo)</button><button class="tab" role="tab" data-view="ops" aria-selected="${view==='ops'}">Operação ao vivo</button></div>`;
+const ESTN={feito:'concluída',atual:'em andamento',pendente:'pendente',bloqueado:'bloqueada'},ICO={feito:'✓',atual:'▶',pendente:'○',bloqueado:'⛔'};
+const isNew=t=>seenAt&&Date.parse(t)>seenAt;
+function seg(n,total){if(!total)return '<div class="seg"></div>';const w=k=>(100*n[k]/total).toFixed(2);return `<div class="seg" role="img" aria-label="${n.feito} concluídas, ${n.atual} em andamento, ${n.pendente} pendentes, ${n.bloqueado} bloqueadas"><i class="f" style="width:${w('feito')}%"></i><i class="a" style="width:${w('atual')}%"></i><i class="p" style="width:${w('pendente')}%"></i><i class="b" style="width:${w('bloqueado')}%"></i></div>`}
+// DOM AI Performance Tuning (7431964477): indicators measured from existing evidence only; N/D = no data, never zero
+function kpiHtml(K){if(!K)return '';const yn=v=>v===true?'<span style="color:var(--green)">sim</span>':v===false?'<b class="warnc">não</b>':'N/D';
+ const row=a=>`<tr><td><b>${esc(a.name)}</b></td><td>${a.entregas.n}${a.commits?` <small>· ${esc(a.commits.txt)}</small>`:''}</td><td>${a.ultima?hm(a.ultima.at)+' <small>('+ago(a.ultima.at)+')</small>':'N/D'}</td>
+  <td>${a.intervaloMedianoH!=null?a.intervaloMedianoH+' h':'N/D'}</td><td>${a.fila.atribuidas?`${a.fila.feitas} feita(s) · ${a.fila.andamento} em andamento · ${a.fila.pendentes} pendente(s)${a.fila.bloqueadas?' · <b class="warnc">'+a.fila.bloqueadas+' bloqueada(s)</b>':''}`:'<small>nenhuma atribuída</small>'}</td>
+  <td>${yn(a.missaoSincronizada)}</td><td><small>N/D</small></td></tr>`;
+ const cl=K.agentes.find(a=>a.ci);
+ return `<section class="card" data-k="kpi"><details data-k="kpid" open><summary><b>INDICADORES DAS IAs · medir primeiro, otimizar depois</b> <small>· janela de ${K.janela.dias} dias${K.janela.nota?' · '+esc(K.janela.nota):''}</small></summary>
+  <table class="btab"><tr><th>IA</th><th>entregas no PR</th><th>última evidência</th><th>intervalo mediano</th><th>tarefas atribuídas na fila</th><th>missão em dia</th><th>aceite · retrabalho · duplicação</th></tr>${K.agentes.map(row).join('')}</table>
+  <ul class="kpil"><li>Registros em dia: <b>${esc(K.sincronizacao.txt)}</b>${K.sincronizacao.desatualizados.length?' · desatualizado(s): '+esc(K.sincronizacao.desatualizados.join(', ')):''} <small>(meta 100%)</small></li>
+   <li>Concluídas com evidência citada: <b>${esc(K.coberturaEvidencias.txt)}</b> <small>(${esc(K.coberturaEvidencias.base)}; meta 100%)</small></li>
+   <li>CI verde: <b>${esc(cl?.ci?.txt||'N/D')}</b> <small>(${esc(cl?.ci?.base||'')})</small> · regressão local: <b>${esc(K.regressoes.local)}</b></li>
+   <li>Incidentes: ${K.incidentes.abertos} aberto(s) · ${K.incidentes.emValidacao} em validação · ${K.incidentes.resolvidos} resolvido(s)</li>
+   <li>Esperas atuais: ${K.esperas.length?K.esperas.map(e=>e.n+' por '+esc(e.tipo)).join(' · ')+(K.esperaMaisAntigaDias!=null?' · a mais antiga há '+K.esperaMaisAntigaDias+' dia(s)':''):'nenhuma tarefa bloqueada'}</li>
+   <li>Custo adicional: ${esc(K.custo)}</li></ul>
+  <small>"Entregas no PR" conta só comentários com o cabeçalho do agente; trabalho entregue por outro canal (por exemplo, parecer encaminhado pelo titular) não entra. Aceite, retrabalho e duplicação ficam N/D até existir registro estruturado de revisão. Nenhum índice composto ou percentual de capacidade é calculado. Metas: aceite ${esc(K.metas.aceite)}, duplicação ${esc(K.metas.duplicacao)}, retrabalho ${esc(K.metas.retrabalho)}.</small></details></section>`}
+// process tuning, the DBA way (7432414647, 7432589601): baseline, heaviest tests, regressed tests, waits per phase, DOP
+function tuningHtml(T){if(!T)return '';const B=T.baseline,nd=v=>v==null?'N/D':v;
+ return `<section class="card" data-k="tun"><details data-k="tund"><summary><b>DESEMPENHO DO PROCESSO · estilo AWR / Query Store</b> <small>· ${esc(T.principio)}</small></summary>
+  <ul class="kpil"><li>Regressão completa: última <b>${B?nd(B.ultima.min)+' min':'N/D'}</b>${B?` (${B.ultima.testes} testes, DOP ${B.ultima.dop}${B.ultima.minFreeGB!=null?', menor RAM livre '+B.ultima.minFreeGB+' GB':''})`:''} · base anterior p50 <b>${B?nd(B.p50min)+' min':'N/D'}</b>, p95 ${B?nd(B.p95min)+' min':'N/D'} <small>(${B?B.execucoes:0} execuções${B?.delta!=null?'; diferença '+(B.delta>0?'+':'')+B.delta+'%':''})${B?.nota?' · '+esc(B.nota):''}</small></li>
+   <li>Por grau de paralelismo: ${(T.porDop||[]).map(d=>`DOP ${d.dop}: ${d.n} execução(ões), p50 ${nd(d.p50min)} min${d.p95min!=null?', p95 '+d.p95min+' min':''}${d.menorRamLivreGB!=null?', menor RAM livre '+d.menorRamLivreGB+' GB':''}`).join(' · ')||'N/D'}</li>
+   <li>Testes mais pesados (mediana): ${T.topo.length?T.topo.map(t=>esc(t.teste)+' '+t.medianaS+' s').join(' · '):'N/D <small>('+esc(T.cobertura.nota||'')+')</small>'}</li>
+   <li>Testes que ficaram mais lentos que o próprio histórico: ${T.regressoes.length?'<b class="warnc">'+T.regressoes.map(t=>esc(t.teste)+' '+t.agoraS+' s ('+t.vezes+'× a mediana)').join(' · ')+'</b>':T.topo.length?'nenhum':'N/D'}</li>
+   <li>Eventos de espera por etapa da validação: ${T.espera.length?T.espera.map(e=>esc(e.classe)+': mediana '+e.p50min+' min, máx. '+e.maxMin+' min ('+e.n+')').join(' · '):'N/D'} <small>(cada etapa medida separadamente; não são somadas)</small></li></ul></details></section>`}
+function renderIntel(x){if(vidSrc){vidSrc='';vid.removeAttribute('src')}// no stream while the summary tab is shown
+ const I=x.intel||{},C=I.changes||{itens:[],inventario:[]},st=x.status;
+ const EV=(I.explain?.events||[]).map(([re,to])=>{try{return [new RegExp(re),to]}catch{return null}}).filter(Boolean),plain=t=>{let o=String(t||'');for(const [re,to] of EV)o=o.replace(re,to);return o};
+ for(const i of C.itens){if(i.orig===undefined){i.orig=i.texto;i.texto=plain(i.texto)}}
+ const BLD=I.explain?.building||[];
+ const human=C.itens.filter(i=>!i.tecnico),tech=C.itens.filter(i=>i.tecnico),nNew=human.filter(i=>isNew(i.at)).length;
+ const li=i=>`<li class="${isNew(i.at)?'new':''} ${i.problema?'prob':''}">${isNew(i.at)?'<span class="badge">NOVO</span>':''}${i.problema?'<span class="badge r">PROBLEMA</span>':''}${esc(i.texto)}<br><small>${hm(i.at)} (${ago(i.at)}) · fonte: ${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.fonte)}</a>`:esc(i.fonte)}</small></li>`;
+ const byName=Object.fromEntries((x.agents||[]).map(a=>[a.name,a]));
+ const aiCard=a=>{const M=byName[a.name]?.mission,mi=a.missao,e=a.entrega;const chip=a.trabalhando?'<span class="badge">TRABALHANDO AGORA</span>':a.situacao==='bloqueado'?'<span class="badge r">BLOQUEADO</span>':a.situacao==='entregou recentemente'?'<span class="badge y">ENTREGOU</span>':'<span class="badge g">'+esc(a.situacao.toUpperCase())+'</span>';
+  return `<details class="ai ${a.trabalhando?'work':''}" data-k="ai:${esc(a.name)}"><summary><h4><span>${esc(a.name)} <small>${esc(byName[a.name]?.role||'')}</small></span>${chip}</h4>
+   <div>${esc(mi?.agora||mi?.texto||'nenhuma missão registrada')}</div>${a.missaoDesatualizada?'<div class="warnbox">⚠ missão aguardando atualização: há entrega mais recente no GitHub (abaixo)</div>':''}
+   <div><small>Última entrega comprovada: ${e?esc(e.texto.slice(0,140))+' · '+ago(e.at):'nenhuma registrada'}</small></div></summary>
+   <dl><dt>Missão</dt><dd>${esc(M?.missao||'—')}${mi?.at?` <small>(registro de ${hm(mi.at)})</small>`:''}</dd><dt>Objetivo</dt><dd>${esc(mi?.objetivo||'—')}</dd><dt>Por que importa</dt><dd>${esc(mi?.porque||'—')}</dd>
+   <dt>Última entrega</dt><dd>${e?`${esc(e.texto)} <small>· ${hm(e.at)} · ${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.fonte)}</a>`:esc(e.fonte)}</small>`:'nenhuma registrada'}</dd>
+   <dt>Próxima tarefa</dt><dd>${esc(mi?.proximo||'—')}</dd><dt>Depende de</dt><dd>${esc(mi?.dependencias||'nada registrado')}</dd><dt>Precisa de você?</dt><dd>${mi?.dependeDoTitular?'<b class="warnc">sim</b>':'não'}</dd>
+   ${M?.etapas?.length?`<dt>Etapas</dt><dd><ul style="margin:0;padding-left:0;list-style:none">${M.etapas.map(s=>`<li>${ICO[s.estado]||'○'} ${esc(s.nome)}</li>`).join('')}</ul></dd>`:''}
+   ${byName[a.name]?.error?`<dt>Último erro</dt><dd>${esc(byName[a.name].error)}</dd>`:''}</dl></details>`};
+ const pj=p=>`<details class="pj" data-k="pj:${esc(p.id)}"><summary><div class="l1"><span>${esc(p.nome)}</span><span>${p.total?p.n.feito+' de '+p.total:'—'}</span></div>${seg(p.n,p.total)}
+  <small>${p.n.feito} concluída(s) · ${p.n.atual} em andamento · ${p.n.pendente} pendente(s)${p.n.bloqueado?` · <b style="color:var(--red)">${p.n.bloqueado} bloqueada(s)</b>`:''}</small></summary>
+  <div style="margin-top:6px"><small>${esc(p.porque)} · base: ${esc(p.base)}</small></div><ul>${p.etapas.map(e=>`<li>${ICO[e.estado]} ${esc(e.nome)} <small>· ${ESTN[e.estado]} · ${esc(e.fonte)}${e.evidencia?' · '+esc(e.evidencia):''}</small></li>`).join('')||'<li><small>sem etapas abertas</small></li>'}</ul></details>`;
+ const B=I.bench;
+ // COCKPIT layout (DOM TEAM SYNC 7432889258): top bar, cinematic hero + "Precisa de você", segmented BETA progress,
+ // feed | incidents + real last frame | gauges, five cards (4 AIs + Creative Hub), details below. Real data only.
+ const Sm=Object.fromEntries((I.summary||[]).map(l=>[l.k,l])),P=x.progress||{done:0,total:0},m=x.machine||{},own=x.owner||[];
+ const segs=P.total?Array.from({length:P.total},(_,i)=>'<i class="'+(i<P.done?'d':'')+'"></i>').join(''):'';
+ const ram=m.totalGB?Math.round(100*(1-m.freeGB/m.totalGB)):null,gauge=(v,l,sub)=>'<div class="gg" style="--v:'+(v??0)+'"><b>'+(v==null?'N/D':v+'%')+'</b><small>'+l+'</small>'+(sub?'<em>'+sub+'</em>':'')+'</div>';
+ const cur=(x.incidents?.atuais||[]),L=x.live||{},H=x.hub||null;
+ const lastImg=L.mode==='ultima'&&L.lastFrameAt?'<img class="lf" alt="Última imagem real da Live Demo" src="/api/live/last.jpg?t='+Math.round(L.lastFrameAt)+'">':'';
+ paint($('#app'),`
+ <div class="top ck-top"><div title="somente leitura · dados reais · nenhuma IA consultada para montar esta tela" class="brand">DOM MONITOR 3.6</div>${tabsHtml()}<span style="flex:1"></span><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
+ <div class="intel ck" data-k="intel">
+  ${awayBanner?`<section class="card away ck-wide" data-k="away"><b>Enquanto você esteve fora (desde ${hm(awayBanner)}):</b> ${C.itens.filter(i=>Date.parse(i.at)>awayBanner).length} novidade(s) marcadas com NOVO. <button class="btn" data-a="seen">Marquei como visto</button></section>`:''}
+  <section class="card ck-hero hero s-${st.key}" data-k="ihero"><div class="holo" aria-hidden="true"></div><svg class="mascot" viewBox="0 0 130 140" aria-hidden="true"><g class="jug"><polygon class="h1" points="30,20 38,15 46,20 46,30 38,35 30,30"/><polygon class="h2" points="52,10 60,5 68,10 68,20 60,25 52,20"/><polygon class="h3" points="74,20 82,15 90,20 90,30 82,35 74,30"/></g><polygon class="aura" points="60,40 70,62 92,52 86,76 108,86 88,100 100,124 76,120 60,138 44,120 20,124 32,100 12,86 34,76 28,52 50,62"/><g class="bod"><line x1="60" y1="62" x2="60" y2="48" stroke="#a6ff3c" stroke-width="3"/><circle cx="60" cy="46" r="4" fill="#3fe0d6"/><ellipse cx="60" cy="98" rx="34" ry="36" fill="#a6ff3c"/><ellipse cx="60" cy="104" rx="20" ry="18" fill="#d8ffb0" opacity=".5"/><g class="eyes"><circle cx="48" cy="88" r="7" fill="#07090a"/><circle cx="72" cy="88" r="7" fill="#07090a"/><circle cx="50" cy="86" r="2" fill="#fff"/><circle cx="74" cy="86" r="2" fill="#fff"/></g><path d="M50 108 Q60 118 70 108" stroke="#07090a" stroke-width="3" fill="none"/><rect x="84" y="100" width="12" height="8" rx="3" fill="#3fe0d6"/></g><circle class="orb" cx="106" cy="104" r="7"/></svg><p class="kicker">01 · Estado do projeto <span class="ex">· o que está acontecendo agora, em uma frase</span></p><div class="state">${esc(st.label)}</div><div class="why">${esc(st.why)}</div>
+   <dl class="ck-now"><dt>Agora</dt><dd>${esc(Sm['Agora']?.v||'N/D')}</dd>${I.tuning?.eta?`<dt>Previsão</dt><dd>${esc(I.tuning.eta.texto)} <small title="leitura técnica, estilo monitoramento de banco de dados">· ${esc(I.tuning.eta.dba)}</small></dd>`:""}<dt>Próximo</dt><dd>${esc(Sm['Próxima atividade']?.v||'N/D')}</dd><dt>Produzido</dt><dd>${esc(Sm['Produzido']?.v||'N/D')}</dd></dl></section>
+  <section class="card ck-att" data-k="att"><p class="kicker">02 · Precisa de você</p>${own.length?own.map(o=>{const nd=v=>v?esc(v):'<small>não informado</small>';return `<div class="own"><b>${esc(o.ask||o.id)}</b><dl><dt>Por que você</dt><dd>${nd(o.porque)}</dd><dt>As IAs recomendam</dt><dd>${nd(o.recomendacao)}</dd><dt>Se não responder</dt><dd>${nd(o.impacto)}</dd>${o.prazo?`<dt>Prazo</dt><dd>${esc(o.prazo)}</dd>`:''}</dl>${o.answer?`<p class="rcv">✓ Resposta recebida: <b>${esc(o.answer.option)}</b>${o.answer.at?' às '+hm(o.answer.at):''}. O Claude aplica no próximo ciclo.</p>`:''}<div class="opts">${(o.opcoes||[]).map(op=>`<button class="btn" data-a="ans" data-id="${esc(o.id)}" data-o="${esc(op)}">${esc(op)}</button>`).join('')}</div><small>Pode responder depois: fica aqui até ser resolvida.</small></div>`}).join(''):'<div class="none">Você não precisa fazer nada agora. A equipe está trabalhando autonomamente.</div><small>Fonte: fila (campo needsOwner). Decisões técnicas ficam com as IAs.</small>'}</section>
+  <section class="card ck-wide ck-beta" data-k="beta"><div class="l1"><p class="kicker">03 · Progresso do BETA <span class="ex">· cada quadrado é uma tarefa importante; verde = concluída</span></p><span class="tag">meta 20/12</span></div><div class="ck-prog"><strong>${P.done}/${P.total}</strong><div class="segs" role="img" aria-label="${P.done} de ${P.total} tarefas">${segs}</div></div><small>${esc(P.basis||'')}${P.change?.note?' · '+esc(P.change.note):''}</small></section>
+  <section class="card ck-feed chg" data-k="chg"><h3 title="tudo o que aconteceu, com a fonte de cada informação">04 · O que mudou · ${C.janelaHoras} h ${nNew?`<span class="badge">${nNew} NOVO(S)</span>`:''} <button class="btn" data-a="seen" title="as novidades a partir de agora ficam marcadas com NOVO">Marquei como visto</button></h3>
+   <ul>${human.slice(0,8).map(li).join('')||'<li><small>nada registrado nas últimas horas</small></li>'}</ul>${human.length>8?`<details data-k="more"><summary>ver mais ${human.length-8} novidade(s)</summary><ul>${human.slice(8).map(li).join('')}</ul></details>`:''}</section>
+  <div class="ck-mid">
+   <section class="card" data-k="ckinc"><h3>05 · Problemas atuais</h3><p class="ex">O que ainda está sendo corrigido. Some daqui quando a correção é comprovada.</p>${cur.length?`<ul>${cur.slice(0,3).map(i=>`<li><b>${esc(i.erro.slice(0,140))}</b><br><small>${esc(i.estado)} · ${hm(i.at)}</small></li>`).join('')}</ul>`:'<div class="none">Nenhum problema aberto.</div>'}</section>
+   <section class="card" data-k="cklive"><h3>06 · NEXUS LIVE</h3><p class="ex">Imagem real do último teste automático do jogo.</p>${lastImg?lastImg+'<small>'+esc(L.label||'')+' · '+esc(L.feature||'')+'</small>':`<div class="none">${L.stream?'Transmissão ao vivo na aba Operação ao vivo.':'Sem transmissão agora.'}</div>`}</section>
+  </div>
+  <section class="card ck-hw" data-k="hw"><h3>07 · Recursos do PC</h3><p class="ex">Quanto do seu computador está em uso agora. Abaixo do piso de RAM, os testes pesados esperam para não travar o Windows.</p><div class="ggs">${gauge(m.cpu??null,'CPU')}${gauge(ram,'RAM',m.freeGB!=null?m.freeGB.toFixed(1)+' GB livres':'')}${gauge(null,'GPU','sem leitura')}</div>
+   <div class="metric"><span>Piso de RAM</span><b>${m.floorGB??'N/D'} GB</b></div><div class="metric"><span>CI</span><b>${esc(x.remote?.ci?.label||'N/D')}</b></div></section>
+  <section class="card ck-wide" data-k="bld"><h3>09 · O que a equipe está construindo</h3><p class="ex">Cada frente do BETA explicada sem termos técnicos: o que é, por que importa e o que melhora no seu jogo. O estado vem da fila de tarefas.</p>
+   <div class="bld">${BLD.length?BLD.map(b=>`<div class="bc ${b.estado==='bloqueado'?'blk':''}"><b>${esc(b.faz)}</b>${b.porque?`<p><span>Por quê:</span> ${esc(b.porque)}</p>`:''}${b.melhora?`<p><span>Melhora no jogo:</span> ${esc(b.melhora)}</p>`:''}<p><span>Quem:</span> ${esc(b.quem)}</p><p><span>Situação:</span> ${b.estado==='bloqueado'?'parado: '+esc(b.bloqueio):'em andamento'}${b.precisaDeVoce?' · <b>precisa de você</b>':''}</p></div>`).join(''):'<div class="none">Nenhuma frente em andamento registrada agora.</div>'}</div></section>
+  <section class="ck-wide" data-k="ais"><div class="l1"><h3>08 · Equipe</h3><small>"trabalhando agora" só com execução comprovada</small></div><div class="ais ck-team">${(I.agents||[]).map(aiCard).join('')}
+   <details class="hubc" data-k="hubc"><summary><h4><span>Creative Hub <small>entregas e referências</small></span></h4><div>${H?`${H.files} arquivo(s) · ${H.mb} MB na cópia local do Drive`:'N/D'}</div></summary>${H?`<dl><dt>Sincronização</dt><dd>${esc(H.sync)}</dd><dt>Notion</dt><dd>${esc(H.notion)}</dd></dl>`:''}</details></div></section>
+  <details class="card ck-wide" data-k="mais"><summary><b>Resumo completo, projetos, indicadores e detalhes</b></summary>
+   <section class="card sum" data-k="sum"><h3>RESUMO EM 10 SEGUNDOS</h3><dl>${(I.summary||[]).map(l=>`<div class="${l.alerta?'al':''}" style="display:contents"><dt>${esc(l.k)}</dt><dd>${esc(l.v)}${l.fonte?` <small>· ${esc(l.fonte)}</small>`:''}</dd></div>`).join('')}</dl></section>
+   <section class="card" data-k="pjs"><h3>PROJETOS <small>(contagem de etapas registradas, não estimativa de esforço)</small></h3><div class="pjs">${(I.projects||[]).map(pj).join('')}</div></section>
+   ${kpiHtml(I.kpi)}
+   ${tuningHtml(I.tuning)}
+   ${incidentsHtml(x)}
+   ${B?`<section class="card" data-k="bench"><details data-k="benchd"><summary><b>Medição real 2D × 3D</b> <small>· ${hm(B.at)} · ${esc(B.nota||'')}</small></summary><table class="btab"><tr><th>cenário</th><th>FPS</th><th>carga</th></tr>${B.results.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.fps}</td><td>${r.loadMs==null?'—':r.loadMs+' ms'}</td></tr>`).join('')}</table></details></section>`:''}
+   ${C.inventario.length?`<section class="card" data-k="inv"><h3>INVENTÁRIO</h3><ul>${C.inventario.map(i=>`<li>${esc(i.texto)} <small>· ${esc(i.fonte)}</small></li>`).join('')}</ul></section>`:''}
+   ${tech.length?`<section class="card" data-k="techc"><details data-k="tech"><summary>Detalhes técnicos: ${tech.length} commit(s) recentes</summary><ul>${tech.map(li).join('')}</ul></details></section>`:''}
+   <section class="card" data-k="fontes"><small>Fontes: GitHub lido ${I.fontes?.github?ago(I.fontes.github):'ainda não'}${I.fontes?.erroGithub?' (⚠ '+esc(I.fontes.erroGithub)+')':''} · CI lido ${I.fontes?.ci?ago(I.fontes.ci):'ainda não'} · missões registradas ${I.fontes?.missoes?ago(I.fontes.missoes):'—'}</small></section>
+  </details>
+ </div>
+ <div class="foot"><span class="gitline">Atualiza a cada 3 s sem mudar sua posição de leitura · nada aqui é simulado</span><button class="btn" id="dopen">Detalhes técnicos</button></div>`);
+}
+function render(x){
+ if(x.error){if(!last)paint($('#app'),`<div class="card err">Erro ao ler os dados locais: ${esc(x.error)}. Nova tentativa em 3 s.</div>`);return}
+ last=x;if(view==='intel'){renderIntel(x);renderDrawer(x);if(full)renderFull();return}
+ const st=x.status,pct=x.progress.total?Math.round(100*x.progress.done/x.progress.total):0,m=x.machine,l=x.live;
+ const used=100*(1-m.freeGB/m.totalGB),ramC=m.freeGB<m.floorGB?'var(--red)':m.freeGB<m.floorGB+m.marginGB?'var(--yellow)':'var(--green)',cpuC=m.cpu>85?'var(--red)':m.cpu>60?'var(--yellow)':'var(--teal)';
+ const vmRun=m.vm.state==='running',vmLabel={running:'ligada',saved:'salva (pausada)',poweroff:'desligada',aborted:'interrompida'}[m.vm.state]||m.vm.state;
+ const stChip=k=>({produzindo:'s-produzindo',testando:'s-testando',aguardando:'s-aguardando',github:'s-github'}[k]||'s-ocioso');
+ const ci=x.remote?.ci,ciRun=!!ci?.running;
+ // a job waiting for the CI is remote work: while the CI runs it is "TESTANDO NO GITHUB", never "sem processo"
+ const stName=k=>({produzindo:'PRODUZINDO',testando:'TESTANDO NESTA MÁQUINA',aguardando:'AGUARDANDO',github:'TESTANDO NO GITHUB'}[k]||k.toUpperCase());
+ const isCiJob=j=>/ci-wait/.test(j.match||'')||/\bCI\b/.test(j.waits||'');
+ const agents=x.agents.map(a=>{const fresh=a.at&&(Date.now()-Date.parse(a.at))<15*60e3;const op=openAgents.has(a.name),M=a.mission;return `<div class="card agent ${fresh?'fresh':''} ${op?'open':''}" data-k="agent:${esc(a.name)}" role="button" tabindex="0" aria-expanded="${op}" title="fonte: ${esc(a.src)} · clique para detalhes"><div class="nm">${esc(a.name)}<small>${esc(a.role)}</small></div>
+  ${a.status?`<div class="st" title="${esc(a.status)}">${esc(a.status)}</div>`:''}<div class="sig">${M?esc(M.agora||M.objetivo):a.title?esc(a.title):'<span class="sub">nenhum sinal registrado</span>'}</div>${M?(M.progresso?`<div class="mini" title="${M.progresso.feitas} de ${M.progresso.total} etapas"><i style="width:${M.progresso.pct}%"></i></div>`:'<div class="ago">sem estimativa de progresso</div>'):''}<div class="ago ${a.at&&Date.now()-Date.parse(a.at)>30*60e3?'old':''}">${a.at?`último sinal ${ago(a.at)} · ${hm(a.at)}${Date.now()-Date.parse(a.at)>30*60e3?' · não é atividade ao vivo':''}`:'—'}${a.error?` · último erro: ${esc(a.error)}`:''}</div>
+  <dl class="more">${M?`<dt>Missão</dt><dd><b>${esc(M.missao)}</b>${M.revisao?' · '+esc(M.revisao):''}</dd><dt>Agora</dt><dd>${esc(M.agora)}</dd><dt>Objetivo</dt><dd>${esc(M.objetivo)}</dd><dt>Por que importa</dt><dd>${esc(M.porque)}</dd>${M.etapas.length?`<dt>Etapas (${M.progresso.feitas} de ${M.progresso.total} feitas)</dt><dd><ul class="steps">${M.etapas.map(e=>`<li class="e-${e.estado}">${{feito:'✓',atual:'▶',bloqueado:'⛔'}[e.estado]||'○'} ${esc(e.nome)}</li>`).join('')}</ul></dd>`:'<dt>Progresso</dt><dd>sem estimativa (trabalho contínuo, sem etapas mensuráveis)</dd>'}<dt>Próximo passo</dt><dd>${esc(M.proximo||'—')}</dd><dt>Depende de</dt><dd>${esc(M.dependencias||'nada registrado')}</dd><dt>Depende de você?</dt><dd>${M.dependeDoTitular?'<b class="warnc">sim</b>':'não'}</dd>`:'<dt>Missão</dt><dd>nenhuma missão registrada</dd>'}<dt>Papel</dt><dd>${esc(a.role)}</dd>${a.status?`<dt>Estado</dt><dd>${esc(a.status)}</dd>`:''}<dt>Último sinal observado</dt><dd>${a.at?`${hm(a.at)} (${ago(a.at)})`:'nenhum'}${a.title?' · '+esc(a.title):''}</dd>${a.attempts?`<dt>Tentativas na rodada</dt><dd>${esc(a.attempts)}</dd>`:''}${a.error?`<dt>Último erro</dt><dd>${esc(a.error)}</dd>`:''}<dt>Fonte</dt><dd>${esc(a.src)}</dd><dt>Atenção</dt><dd>sinal recente não prova trabalho atual, e sinal antigo não prova inatividade</dd></dl></div>`}).join('');
+ const hb=x.hub||{},hubCard=`<div class="card agent" data-k="agent:hub" title="Google Drive: ${esc(hb.sync||'')}"><div class="nm">Creative Hub<small>Drive · Notion</small></div>
+  <div class="st">${hb.files!=null?`Drive: ${hb.files} arquivos · ${hb.mb} MB · ${hb.zips} ZIPs`:hb.drive?'Drive montado; pasta do Hub não encontrada':'Google Drive não montado'}</div>
+  <div class="sig">${hb.manifest?'manifesto presente · ':''}envio à nuvem: feito pelo app do Drive (não verificável daqui)</div><div class="ago">Notion: ${esc(hb.notion||'—')}</div></div>`;
+ const allJobs=x.jobs||[],jobs=allJobs.filter(j=>j.alive!==false||(isCiJob(j)&&ciRun)),stale=allJobs.filter(j=>!jobs.includes(j)),procs=(x.processes||[]).filter(p=>!p.job);
+ const jobRow=j=>`<div class="job" data-k="job:${esc(j.id||(j.what+"@"+(j.startedAt||"")))}"><div class="l1"><span class="w">${esc(j.what)}</span><span class="chip ${isCiJob(j)&&ciRun?'s-github':j.alive===false?'s-bloqueado':stChip(j.state)}">${isCiJob(j)&&ciRun?'TESTANDO NO GITHUB':j.alive===false?'INTERROMPIDO':stName(j.state)}</span></div>
+  <div class="l2">${esc(j.owner)} · há ${dur(j.startedAt)}${j.waits?` · <b class="warnc">aguardando:</b> ${esc(j.waits)}`:''}${j.next?` · depois: ${esc(j.next)}`:''}${j.alive===false&&!(isCiJob(j)&&ciRun)?' · o processo declarado não está mais rodando (registro antigo, não é trabalho atual)':''}</div>
+  ${j.pct!=null?`<div class="mini"><i style="width:${j.pct}%"></i></div><div class="l2">${j.pct}% · ${esc(j.progressText)}</div>`:j.progressText?`<div class="l2">${esc(j.progressText)}</div>`:''}</div>`;
+ const g=x.git;
+ paint($('#app'),`
+ <div class="top"><div title="somente leitura · dados reais desta máquina" class="brand">DOM MONITOR 3.6</div>${tabsHtml()}<span style="flex:1"></span><div class="clock">${new Date(x.now).toLocaleString('pt-BR')}</div></div>
+ <div class="cols">
+  <div class="col left">
+   <section class="card hero s-${st.key}"><div class="dot ${x.proven?'live':''}"></div><div><div class="state">${st.label}</div><div class="why">${esc(st.why)}</div>
+    <div class="meta">Última atividade ${ago(x.pulse.ago!=null?Date.now()-x.pulse.ago*1000:null)} · ${x.goal?`em produção há ${dur(x.goal.since)}`:'sem /goal registrado'}${x.you.need?'':` · <span class="okyou">✓ ${esc(x.you.line)}</span>`}</div></div></section>
+   <section class="card you ${x.you.need?'need':'free'}">${x.you.need?`<div><b>⚠ ${esc(x.you.line)}</b><ul>${x.owner.map(o=>`<li>${esc(o.ask)} <span class="sub">${esc(o.id)}</span></li>`).join('')}</ul></div>`:`✓ ${esc(x.you.line)}`}</section>
+   <section class="card"><div class="prow"><div><h3>PROGRESSO DO BETA</h3><span class="big">${pct}%</span> <span class="sub">${x.progress.done} de ${x.progress.total} tarefas</span></div><div class="sub">${esc(x.progress.basis)}</div></div><div class="bar"><i style="width:${pct}%"></i></div>${x.progress.change?`<div class="bnote">ℹ ${esc(x.progress.change.note)} <span class="sub">(${ago(x.progress.change.at)})</span></div>`:''}${projectsHtml(x)}</section>
+   <section class="card acts"><h3>ATIVIDADES AGORA</h3><div class="list">
+    <div class="job" data-k="claude"><div class="l1"><span class="w">Claude: ${x.task?esc(x.task):'nenhuma tarefa declarada'}</span><span class="chip s-${st.key==='aguardando'?'aguardando':st.key==='testando'?'testando':st.key==='ocioso'?'ocioso':'produzindo'}">${st.label}</span></div>${x.next?`<div class="l2">próxima: ${esc(x.next)}</div>`:''}</div>
+    ${ci?`<div class="job" data-k="ci"><div class="l1"><span class="w">GitHub: CI do commit ${esc(ci.sha)}</span><span class="chip ${ciRun?'s-github':ci.conclusion==='success'?'s-produzindo':'s-bloqueado'}">${esc(ci.label)}</span></div><div class="l2">${ciRun?'em execução há '+(ci.minutes??'?')+' min · roda nos servidores do GitHub, não nesta máquina':'terminou '+ago(ci.updatedAt)} · lido do GitHub ${ago(x.remote.ciAt)}${x.remote.error?' · ⚠ '+esc(x.remote.error):''}</div></div>`:''}
+    ${jobs.map(jobRow).join('')}
+    ${stale.length?`<details data-k="stale"><summary>Registros interrompidos (${stale.length}) · não estão rodando</summary>${stale.map(jobRow).join('')}</details>`:''}
+    ${(x.audits||[]).map(a=>`<div class="job" data-k="audit:${esc(a.id||a.title)}"><div class="l1"><span class="w">${esc(a.title)}</span><span class="chip" style="--c:var(--teal)">${a.stagesDone}/${a.stages} etapas</span></div><div class="mini"><i style="width:${a.pct}%"></i></div><div class="l2">${a.pct}% real · ${a.current?"agora: "+esc(a.current)+" · ":""}${a.files} arquivos analisados · ${a.found.length} melhorias identificadas · ${a.done.length} implementadas · ${a.tests.length} testes</div>${a.blocked.length||a.blocks.length?`<div class="l2 warnc">bloqueios: ${esc([...a.blocked,...a.blocks].join(" · "))}</div>`:""}<details><summary>Etapas e detalhes</summary><ul>${a.list.map(s=>`<li>${s.state==="done"?"✓":s.state==="running"?"▶":s.state==="blocked"?"⛔":"·"} ${esc(s.name)}${s.note?" — "+esc(s.note):""}</li>`).join("")}${a.found.map(t=>`<li>💡 ${esc(t)}</li>`).join("")}${a.done.map(t=>`<li>✅ ${esc(t)}</li>`).join("")}${a.tests.map(t=>`<li>🧪 ${esc(t)}</li>`).join("")}</ul></details></div>`).join("")}
+    ${x.crests?`<div class="job" data-k="crests"><div class="l1"><span class="w">Escudos dos clubes: ${x.crests.integrados} de ${x.crests.alvosEscudo} no jogo</span><span class="chip" style="--c:var(--teal)">${x.crests.pct}%</span></div><div class="mini"><i style="width:${x.crests.pct}%"></i></div><div class="l2">Leaguepedia: ${x.crests.descobertos} escudos catalogados${x.crests.completo?"":" (catálogo em andamento)"} · ${x.crests.comUrl} com endereço original · ${x.crests.timesComEscudoAtual} times do NEXUS com escudo atual · ${x.crests.timesComVersaoAntiga} com versão antiga</div><div class="l2">baixados ${x.crests.baixados} · integrados ${x.crests.integrados} · pendentes ${x.crests.pendentes} · fase: ${esc(x.crests.fase||"")}</div><details><summary>Por que faltam escudos</summary><ul><li>${esc(x.crests.bloqueio)}</li><li>Os baixados vêm de fonte que permite download automático; uso privado, fora da produção.</li></ul></details></div>`:""}
+    ${procs.length?`<div class="job" data-k="procs"><div class="l1"><span class="w">Outros processos nesta máquina (${procs.length})</span></div><div class="l2">${procs.map(p=>`${esc(p.kind)}: ${esc(p.does)} · há ${dur(p.since)}`).join('<br>')}</div></div>`:''}
+    ${(x.aiWork||[]).length?`<details data-k="aiwork"><summary>🤖 IAs resolvendo por você (${x.aiWork.length})</summary><ul>${x.aiWork.map(o=>`<li><b>${esc(o.id)}</b>: ${esc(o.what)}</li>`).join('')}</ul></details>`:''}
+    ${(x.recentJobs||[]).length?`<details data-k="recent"><summary>Concluídos recentemente (${x.recentJobs.length})</summary><ul>${x.recentJobs.map(j=>`<li>${esc(j.what)}${j.result?' · '+esc(j.result):''} <span class="sub">${ago(j.endedAt)}</span></li>`).join('')}</ul></details>`:''}
+   </div></section>
+   ${incidentsHtml(x)}
+  </div>
+  <div class="col right">
+   <section class="card live"><div class="lhead"><span class="lname">NEXUS LIVE<small>transmissão real dos testes</small></span><span>${liveTag(l)} <button class="btn" id="expand" ${hasImg(l)?'':'disabled'}>⤢ Ampliar</button></span></div>
+    <div class="screen" id="screen" data-keep></div><div class="lfoot">${liveFoot(l)}</div></section>
+   <section class="gauges">
+    <div class="card">${ring(m.cpu,cpuC,'Processador','uso da máquina',m.cpu==null?'?':m.cpu+'%')}</div>
+    <div class="card">${ring(used,ramC,'Memória',`${m.freeGB.toFixed(1)} de ${m.totalGB.toFixed(1)} GB livres`,Math.round(used)+'%')}</div>
+    <div class="card">${ring(vmRun?100:0,vmRun?'var(--teal)':'#2a3f37','VM',`${esc(vmLabel)}${m.vm.memGB?' · '+m.vm.memGB.toFixed(0)+' GB':''}`,vmRun?'ON':'OFF')}</div>
+    <div class="card">${ring(Math.min(100,100*m.headroomGB/Math.max(1,m.totalGB-m.floorGB-m.marginGB)),m.headroomGB>=2?'var(--green)':m.headroomGB>0?'var(--yellow)':'var(--red)','Folga',`livre − piso ${m.floorGB} − margem ${m.marginGB} GB`,m.headroomGB.toFixed(1)+' GB')}</div>
+   </section>
+  </div>
+ </div>
+ <section class="agents">${agents}${hubCard}</section>
+ <div class="foot"><span class="gitline">${g?`Código: <b>${esc(g.hash)}</b> (${esc(g.branch||'')}) · ${g.dirty?`<span class="warnc">${g.dirty} alteração(ões) local(is) ainda não salvas em commit</span>`:'sem alterações locais'} · ${g.ahead>0?`<span class="warnc">${g.ahead} commit(s) ainda não enviados ao GitHub</span>`:g.pushed?'tudo publicado no GitHub':'estado do GitHub desconhecido'}`:'Git: sem leitura'} · atualiza a cada 3 s · nada aqui é simulado</span><button class="btn" id="dopen">Detalhes técnicos (${x.blocked.length} bloqueios técnicos)</button></div>`); syncVid(l);if(!full)placeVid(l);
+ renderDrawer(x);if(full)renderFull();
+}
+const closeFull=()=>{if(!full)return;full=false;$('#full').classList.remove('open');if(last)placeVid(last.live)};
+$('#fclose').onclick=closeFull;addEventListener('keydown',e=>{if(e.key==='Escape'){closeFull();drawer=false;$('#drawer').classList.remove('open')}});
+let connState='',tries=0;function connLine(){const c=$('#conn'),t=$('#conntext'),st=paused?'pausado':failSince?'falha':'ok';
+ if(st!==connState){if(connState||st!=='ok')$('#connalert').textContent=st==='pausado'?'Atualização visual pausada':st==='falha'?'Sem conexão com o servidor local':'Conexão restabelecida';connState=st}c.classList.toggle('bad',!!failSince);c.classList.toggle('paused',paused);
+ const okTxt=lastOkAt?`última leitura boa ${hm(lastOkAt)}`:'nenhuma leitura ainda';document.body.classList.toggle('frozen',!!failSince&&!!last);
+ if(failSince&&last){const y=document.querySelector('.you');if(y){y.className='card you need';y.innerHTML=`<div><b>⚠ Painel desconectado desde ${hm(failSince)}: tudo nesta tela está congelado na ${okTxt}.</b><br>O trabalho e os testes continuam fora do painel. O guardião religa o servidor sozinho; a tela volta sem você recarregar (tentativa ${tries}). Se passar de 3 minutos, abra o atalho DOM MONITOR.</div>`}}
+ t.textContent=paused?`⏸ atualização visual pausada (o Claude e os testes continuam) · ${okTxt}`:failSince?`⚠ sem conexão desde ${hm(failSince)} (${failMsg}) · tentando reconectar (tentativa ${tries}) · tela congelada na ${okTxt}`:`● ao vivo · ${okTxt}`;
+ const b=$('#pause');b.textContent=paused?'Retomar':'Pausar atualização visual';b.setAttribute('aria-pressed',String(paused))}
+async function tick(){if(inflight)return;inflight=true;const my=++seq,ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+ try{const r=await fetch('/api/state',{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);const x=await r.json();
+  if(my!==seq)return;// an older response never overwrites a newer one
+  if(x.error){failSince=failSince||Date.now();failMsg='erro ao ler os dados locais';if(!paused)render(x)}
+  else{failSince=0;tries=0;lastOkAt=Date.now();if(x.panelVersion){if(panelVersion&&x.panelVersion!==panelVersion){location.reload();return}panelVersion=x.panelVersion}if(paused)pending=x;else render(x)}}
+ catch(e){failSince=failSince||Date.now();tries++;failMsg=e.name==='AbortError'?'resposta acima de 8 s':'servidor indisponível';
+  if(!last)paint($('#app'),'<div class="card err">Painel sem conexão com o servidor local (node tools/dom-panel.mjs). Nova tentativa em 3 s.</div>')}
+ finally{clearTimeout(to);inflight=false;connLine()}}
+// one delegated listener for everything inside the repainted areas (nodes are kept, so per-render listeners would pile up)
+document.addEventListener('click',e=>{const tb=e.target.closest('[data-view]');if(tb){view=tb.dataset.view;localStorage.setItem('dom.view',view);if(last){render(last);if(view==='ops')placeVid(last.live)}return}
+ {const ab=e.target.closest('[data-a="ans"]');if(ab){ab.disabled=true;fetch('/api/owner/answer',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:ab.dataset.id,option:ab.dataset.o})}).then(r=>r.json()).then(j=>{ab.textContent=j.ok?'✓ recebido':'erro: '+(j.error||'tente de novo');if(!j.ok)ab.disabled=false}).catch(()=>{ab.disabled=false;ab.textContent='erro: tente de novo'});return}}
+ if(e.target.closest('[data-a="seen"]')){seenAt=Date.now();localStorage.setItem('dom.seenAt',String(seenAt));awayBanner=null;if(last)render(last);return}
+ if(e.target.closest('.agent .more'))return;const t=e.target.closest('#expand,#screen,#dopen,#dclose,#pause,.agent[data-k]');if(!t)return;
+ if(t.id==='expand'||t.id==='screen')openFull();
+ else if(t.id==='dopen'){drawer=true;$('#drawer').classList.add('open')}
+ else if(t.id==='dclose'){drawer=false;$('#drawer').classList.remove('open')}
+ else if(t.id==='pause'){paused=!paused;if(!paused&&pending){render(pending);pending=null}connLine()}
+ else if(t.dataset.k!=='agent:hub'){const k=t.dataset.k.slice(6);openAgents.has(k)?openAgents.delete(k):openAgents.add(k);if(last)render(last)}});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.matches?.('.agent[data-k]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
+tick();setInterval(tick,3000);
+// a window left in the background may have its timers slowed by the browser: read at once when it is seen again
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});window.addEventListener('focus',tick);window.addEventListener('online',tick);
+</script></body></html>

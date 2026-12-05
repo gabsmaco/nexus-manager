@@ -109,6 +109,22 @@
    "estado": "observando",
    "regra": "reexecutar só o job falho uma vez; se repetir, aumentar a espera do passo com evidência e investigar a carga do runner",
    "evidencia": "reexecução do job verde (fc69b4a)"
+  },
+  {
+   "id": "ci-28ace82-explain-faltando",
+   "data": "2026-12-05",
+   "erro": "tarefa marcada em-andamento sem explicação em docs/dev/explain.json; regressão local pulada (reaper de memória) e o CI pegou em dom-panel-owner",
+   "estado": "resolvido",
+   "regra": "ao mudar o estado de uma tarefa na fila, rodar tests/dom-panel-owner.test.mjs e tests/dev-turbo.test.mjs antes do commit; sem a regressão local, o CI é a prova e nada é dado como homologado antes dele",
+   "evidencia": "44fffe7 (CI verde)"
+  },
+  {
+   "id": "ld-1512d85-pacote-no-saguao",
+   "data": "2026-12-05",
+   "erro": "passo novo da Live Demo clicava num botão que só existe dentro de uma sala completa (50/51)",
+   "estado": "resolvido",
+   "regra": "passo novo da Live Demo segue o fluxo real da tela; conferir onde o botão é renderizado antes de clicar",
+   "evidencia": "c64ae10 (CI e Live Demo 52/52)"
   }
  ]
 }

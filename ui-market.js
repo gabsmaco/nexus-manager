@@ -47,7 +47,7 @@ function aiMoves(){
 }
 function row(p){
  const fee=E.quote(s,p.id)?.fee||0,club=E.clubOf(s,p.id);
- return `<li class="mk-row"><span class="mk-ph">${avatar(p)}</span><div class="mk-id"><b>${h(p.name)}</b><small>${rn(p.role)} · ${club?team(club):'Agente livre'}</small></div><span class="mk-ovr">${E.rating(p)}</span><span class="mk-fee"><small>Custo simulado</small>${fee?money(fee):'Sem taxa'}</span><span class="mk-act">${btn('Perfil','profile',p.id)}${btn('Negociar','sign',p.id,'mk-go')}</span></li>`;
+ return `<li class="mk-row"><span class="mk-ph">${avatar(p)}</span><div class="mk-id"><b>${h(p.name)}</b><small>${rn(p.role)} · ${club?`<button class="club-link" data-a="clubsheet" data-id="${h(club)}" title="Ficha do clube">${team(club)}</button>`:'Agente livre'}</small></div><span class="mk-ovr">${E.rating(p)}</span><span class="mk-fee"><small>Custo simulado</small>${fee?money(fee):'Sem taxa'}</span><span class="mk-act">${btn('Perfil','profile',p.id)}${btn('Negociar','sign',p.id,'mk-go')}</span></li>`;
 }
 V.market=function(){window.__mkResults=resultsAll;
  const a=resultsAll();

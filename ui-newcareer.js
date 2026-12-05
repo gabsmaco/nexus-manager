@@ -24,7 +24,7 @@
  const age=p=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)?a:null}catch(e){return null}};
  function difficulty(x){const same=teams().filter(y=>y.league===x.league&&y.str);if(!x.str||same.length<2)return null;
   const rank=same.filter(y=>y.str>x.str).length+1;return {rank,of:same.length,label:rank<=Math.ceil(same.length/3)?'Favorito':rank>same.length*2/3?'Desafio alto':'Intermediário'}}
- function sheet(x){const t=x.t,m=members(t.id),play=m.filter(p=>R.includes(p.role)).sort((a,b)=>R.indexOf(a.role)-R.indexOf(b.role)||E.rating(b)-E.rating(a)),coaches=m.filter(p=>p.role==='coach'),st=staffOf(t.id),d=difficulty(x);
+ function sheet(x,ro=false){const t=x.t,m=members(t.id),play=m.filter(p=>R.includes(p.role)).sort((a,b)=>R.indexOf(a.role)-R.indexOf(b.role)||E.rating(b)-E.rating(a)),coaches=m.filter(p=>p.role==='coach'),st=staffOf(t.id),d=difficulty(x);
   return `<section class="nc-sheet" aria-label="Ficha do clube">
   <header class="nc-sh">${logo(t.id)}<div><h2>${h(t.name)}</h2><small>${h(t.region||'Região não informada')} · ${x.league?h(x.league)+(TIER1.has(x.league)?' · Tier 1':''):'Liga não informada nos dados'}</small></div></header>
   <div class="nc-kv"><div><small>Força do elenco <em>simulada</em></small><b>${x.str??'—'}</b></div><div><small>Dificuldade <em>simulada</em></small><b>${d?`${d.label} (${d.rank}º de ${d.of})`:'—'}</b></div><div><small>Títulos (dados reais)</small><b>${(t.titles||[]).length}</b></div></div>
@@ -32,7 +32,13 @@
   <h3>Elenco</h3>${x.roles<5?`<p class="muted">Os dados atuais têm ${x.roles} de 5 posições preenchidas (período de transferências). As vagas abertas são preenchidas no Mercado depois de começar.</p>`:''}<ul class="nc-roster">${play.map(p=>`<li>${avatar(p)}<b>${h(p.name)}</b><span>${ROLE[p.role]||h(p.role)}</span><span>${age(p)??'—'}${age(p)!=null?' anos':''}</span><span title="Nota simulada">${E.rating(p)}</span></li>`).join('')}</ul>
   <h3>Comissão técnica</h3>${coaches.length||st.length?`<ul class="nc-staff">${coaches.map(p=>`<li><b>${h(p.name)}</b><span>Técnico</span></li>`).join('')}${st.filter(p=>!coaches.some(c=>fold(c.name)===fold(p.nick))).map(p=>`<li><b>${h(p.nick)}</b><span>${h((p.roles||[]).join(', ')||'função não informada')}</span></li>`).join('')}</ul>`:'<p class="muted">Sem comissão técnica registrada nos dados. Isso não significa que o clube não tenha técnico.</p>'}
   <p class="nc-note">Notas, força e dificuldade são simulações do jogo. Elenco, idades, comissão e títulos vêm dos dados reais incluídos (Leaguepedia, CC BY-SA); campos ausentes ficam em branco.</p>
-  <div class="nc-act">${btn('Voltar','ncback','','ghost')}${btn('Começar carreira no '+(t.short||t.name),'ncgo',t.id,'primary')}</div></section>`}
+  <div class="nc-act">${ro?btn('Fechar','close','','primary'):btn('Voltar','ncback','','ghost')+btn('Começar carreira no '+(t.short||t.name),'ncgo',t.id,'primary')}</div></section>`}
+ // clube-ficha (7389625476): the same sheet, read-only, from the standings and the market; it never changes the career
+ function openSheet(id){const m=document.getElementById('modal');if(!m||!T[id])return false;
+  const x=teams().find(y=>y.t.id===id)||{t:T[id],league:leagueOf(id),players:0,roles:0,str:null};
+  m.innerHTML=sheet(x,true);if(!m.open)m.showModal();m.querySelector('[data-a="close"]')?.focus();return true}
+ window.NexusClubSheet={open:openSheet};
+ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-a="clubsheet"]');if(!b||on())return;e.stopImmediatePropagation();e.preventDefault();openSheet(b.dataset.id)},true);
  function list(){const all=teams(),regs=[...new Set(all.map(x=>x.t.region).filter(Boolean))].sort(),inReg=all.filter(x=>!region||x.t.region===region),leagues=[...new Set(inReg.map(x=>x.league).filter(Boolean))].sort();
   const f=fold(q),shown=inReg.filter(x=>(!league||x.league===league)&&(!f||fold(x.t.name+' '+(x.t.short||'')).includes(f))).sort((a,b)=>(TIER1.has(b.league)-TIER1.has(a.league))||String(a.league).localeCompare(String(b.league))||(b.str||0)-(a.str||0));
   return `<section class="nc-pick"><div class="nc-filters"><select id="ncregion" aria-label="Região"><option value="">Todas as regiões</option>${regs.map(r=>`<option ${r===region?'selected':''}>${h(r)}</option>`).join('')}</select>

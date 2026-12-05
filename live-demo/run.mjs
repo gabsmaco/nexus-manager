@@ -1073,6 +1073,10 @@ async function playMatch(){
   const q=await game(()=>{const q=E.seasonInfo(s);return {finished:q.finished,phase:q.phase,w:q.standings.reduce((n,x)=>n+x.wins,0),l:q.standings.reduce((n,x)=>n+x.losses,0)}});
   // V4 view: one row per team, our row highlighted, results listed after a played match.
   const v=await page.evaluate(()=>({rows:document.querySelectorAll('.lg-table tbody tr').length,me:document.querySelectorAll('.lg-table tr.me').length,res:document.querySelectorAll('.lg-res li').length,n:E.seasonInfo(s).standings.length}));
+  // clube-ficha: another club's name opens its read-only sheet; the career's club never changes
+  const t0=await game(()=>s.team);await page.click('.lg-table tr:not(.me) [data-a="clubsheet"]');await page.waitForSelector('#modal .nc-sheet .nc-roster');
+  const ro=await page.evaluate(()=>({go:document.querySelectorAll('#modal [data-a="ncgo"]').length,name:document.querySelector('#modal .nc-sh h2')?.textContent||''}));
+  await page.click('#modal [data-a="close"]');if(ro.go||!ro.name||await game(()=>s.team)!==t0){console.log('  ficha do clube: '+JSON.stringify(ro));return false}
   return q.w===q.l&&v.rows===v.n&&v.me===1&&v.res>0;
  });
  const fin=await game(()=>E.seasonInfo(s).finished).catch(()=>false);

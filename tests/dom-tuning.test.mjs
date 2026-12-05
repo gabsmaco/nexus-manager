@@ -24,3 +24,12 @@ const run=(ms,o={})=>({cache:'miss',ok:true,ms,tests:84,passed:84,at:'2026-12-05
  assert.deepEqual(E.map(e=>[e.classe,e.n,e.p50min]),[['Live Demo e promoção da demo',1,9],['aguardando o CI do GitHub',2,8],['regressão local',1,0]])}
 assert.equal(pct([1,2,3,4],.5),2.5);assert.equal(pct([],.5),null);
 console.log('dom-tuning ok: baseline comparável e anterior, N/D sem dados, regressão por teste, esperas por etapa, tempo por DOP');
+// 5. end-time estimate: N/D below 3 samples, refined by progress, above p95 said plainly, never a negative remainder
+{const {eta}=await import('../tools/dom-tuning.mjs');const now=Date.parse('2026-12-05T02:00:00Z');
+ const job={alive:true,match:'regress.mjs',startedAt:'2026-12-05T01:55:00Z'};
+ assert.equal(eta({job,hist:[run(600e3)],now}).restanteMin,null,'1 sample: N/D');
+ const hist=[run(600e3),run(600e3),run(600e3)];const E=eta({job,hist,now});assert.equal(E.restanteMin,5,'10 min median, 5 elapsed');assert.match(E.texto,/cerca de 5 min/);
+ const P=eta({job:{...job,progressText:'60/80 · x'},hist,now});assert.equal(P.restanteMin,3.3,'(5/0.75 + 10)/2 - 5 = 3.3');
+ const A=eta({job:{...job,startedAt:'2026-12-05T01:40:00Z'},hist,now});assert.equal(A.acima,true);assert.match(A.texto,/passou do tempo normal/);
+ assert.equal(eta({job:{...job,alive:false},hist,now}),null);assert.equal(eta({job:{alive:true,match:'x',startedAt:job.startedAt},hist,now}),null);
+ console.log('dom-tuning ok: previsão de término comparável, N/D sem histórico, acima do p95 explicado')}

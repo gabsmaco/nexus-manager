@@ -43,3 +43,26 @@ export function tuningIntel({hist=[],recent=[],now=Date.now(),baselineRuns=10,mi
  return {baseline,topo,regressoes,cobertura,espera,porDop,
   principio:'medir primeiro, otimizar depois; uma mudança pequena por vez, antes/depois em condições equivalentes, reverter se piorar'};
 }
+// END-TIME ESTIMATE for the phase running now (owner: "quando pode terminar, estima pelo processamento"). Same rules:
+// only comparable history (full green runs at the same DOP for the regression; the same phase class otherwise),
+// never invented. Explained in plain words, with the DBA reading (percentiles of the baseline) as a second line.
+export function eta({job,hist=[],recent=[],now=Date.now(),dop=1}={}){
+ if(!job||!job.alive)return null;const c=waitClass(job),t0=at(job.startedAt);if(!c||t0==null)return null;
+ const el=Math.max(0,now-t0);let v=[];
+ if(c==='regressão local')v=hist.filter(h=>h&&h.cache==='miss'&&h.ok&&Number.isFinite(h.ms)&&h.tests&&h.passed===h.tests&&(h.jobs||1)===dop).slice(-10).map(h=>h.ms);
+ else v=(recent||[]).filter(j=>waitClass(j)===c&&at(j.endedAt)!=null&&at(j.startedAt)!=null).map(j=>at(j.endedAt)-at(j.startedAt)).filter(x=>x>=0).slice(-10);
+ const base={fase:c,decorridoMin:min(el),amostras:v.length};
+ if(v.length<3)return {...base,restanteMin:null,texto:`${c}: sem histórico suficiente para prever (${v.length} de 3 execuções comparáveis). N/D`,dba:'baseline insuficiente: menos de 3 amostras comparáveis'};
+ const p50=med(v),p95=pct(v,.95);
+ // a progress counter (e.g. 40/85 tests) refines the median estimate: elapsed / fraction done
+ const m=String(job.progressText||'').match(/^(\d+)\/(\d+)/),frac=m&&+m[2]?+m[1]/+m[2]:null;
+ const byProgress=frac&&frac>=.15?el/frac:null,total=byProgress?(byProgress+p50)/2:p50;
+ const rest=Math.max(0,total-el),fim=new Date(now+rest);
+ const hhmm=d=>d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
+ if(el>p95)return {...base,restanteMin:null,acima:true,p50min:min(p50),p95min:min(p95),
+  texto:`${c}: já passou do tempo normal (costuma levar ${min(p50)} min; está em ${min(el)} min). Pode ser máquina ocupada ou um teste lento; o processo segue sendo acompanhado.`,
+  dba:`acima do p95 do baseline (${min(p95)} min, ${v.length} amostras): investigar espera, como num evento de espera no AWR`};
+ return {...base,restanteMin:min(rest),p50min:min(p50),p95min:min(p95),fim:fim.toISOString(),
+  texto:`${c}: deve terminar em cerca de ${Math.max(1,Math.round(rest/6e4))} min (por volta de ${hhmm(fim)}).`,
+  dba:`mediana (p50) ${min(p50)} min e p95 ${min(p95)} min em ${v.length} execuções comparáveis${byProgress?`; ajustado pelo progresso ${m[1]}/${m[2]}`:''}`};
+}

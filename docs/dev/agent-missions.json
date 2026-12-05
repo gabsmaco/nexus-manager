@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "note": "Fonte única das missões das quatro IAs (DOM TEAM SYNC 7423124948, DOM MONITOR 3.4 7423215550). Mantida pelo Claude (integrador); estados só com evidência. 'etapas' é o único progresso mensurável; sem etapas = sem estimativa. Último sinal observado não prova trabalho atual.",
- "updatedAt": "2026-12-05T02:20:19.470Z",
+ "updatedAt": "2026-12-05T04:39:04.088Z",
  "agents": {
   "Claude": {
-   "missao": "animation-engine + monitor 3.6",
-   "revisao": "7426378831, 7426490569, 7426507785",
-   "agora": "validação completa do monitor 3.6 e da correção do CI da animação (25b5c2c); configurações gráficas Auto/Econômico/Baixo/Médio/Alto (pedido do titular, 7429870876) implementadas no worktree, aguardando Live Demo",
+   "missao": "estabilização (monitor 3.6, presets gráficos, UT online) + reconciliação documental + DOM AI Performance Tuning",
+   "revisao": "7431920411, 7431937971, 7431964477, 7431866784",
+   "agora": "homologação de f74f0a5 (regressão 84/84 e CI verdes; promoção da demo em curso) e patch documental aprovado (7431920411): checkpoint, missões, fila, incidentes e indicadores das IAs no monitor",
    "objetivo": "Campeões identificáveis lutando conforme o motor no UT e na DOM Arena; monitor que explica o desenvolvimento sem capturas.",
    "porque": "UT é obrigatório no BETA; o titular precisa acompanhar sem intérprete.",
    "etapas": [
@@ -27,26 +27,50 @@
      "estado": "feito"
     },
     {
-     "nome": "DOM ANIMATION ENGINE etapa 1: visão 3D com modelos animados (d883254, em validação)",
+     "nome": "DOM ANIMATION ENGINE etapa 1: visão 3D ligada aos eventos (d883254; CI verde em 7e16fa2)",
+     "estado": "feito"
+    },
+    {
+     "nome": "DOM MONITOR 3.6 INTELLIGENCE VIEW (114dd16, df52107; homologado em 7e16fa2)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Configurações gráficas Auto/Econômico/Baixo/Médio/Alto (bb4f29c, 7e16fa2)",
+     "estado": "feito"
+    },
+    {
+     "nome": "UT online etapa 2: assistir sincronizado na DOM Arena + 3º cliente (41654ed, 7e16fa2)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Desempenho: arena não redesenha quadro parado; WebGL detectado uma vez (f74f0a5)",
      "estado": "atual"
     },
     {
-     "nome": "DOM MONITOR 3.6 INTELLIGENCE VIEW",
+     "nome": "Patch documental + indicadores das IAs (7431920411, 7431964477)",
      "estado": "atual"
     },
     {
-     "nome": "UT online etapa 2: assistir a partida sincronizada na DOM Arena",
+     "nome": "Visão 3D: montagem cancelável e posse de recursos no descarte (achados 7431866784)",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Medição p50/p95/p99 e 5 partidas por preset",
+     "estado": "pendente"
+    },
+    {
+     "nome": "PoC sprites 2.5D com pacotes CC0 verificados",
      "estado": "pendente"
     }
    ],
-   "proximo": "validar as configurações gráficas; UT online etapa 2; câmera de destaque",
+   "proximo": "concluir o patch documental; corrigir montagem/descarte da visão 3D antes de ampliar o catálogo; medir p95/p99 por preset; PoC 2.5D CC0",
    "dependencias": "CI do commit; memória ≥ 1 GB; um processo pesado por vez",
    "dependeDoTitular": false
   },
   "Gemini": {
    "missao": "ut-live-battle-gemini",
    "revisao": "7426490569",
-   "agora": "sem tarefa em execução comprovada; próxima consulta: pesquisa de conversão de modelos (glTF) a partir de arquivos públicos e revisão de UX do monitor",
+   "agora": "parecer entregue ao titular (conversores, pacotes CC0, sprites 2.5D, Three.js) e auditado pelo ChatGPT em 7431866784; sem tarefa em execução comprovada agora",
    "objetivo": "Três propostas executáveis de combate visual (arena 2.5D, cartas cinematográficas, transmissão) alimentadas pelos eventos do motor, com memória e FPS medidos.",
    "porque": "Mostrar campeões lutando é o diferencial pedido para o UT; escolher com evidência evita retrabalho.",
    "etapas": [
@@ -72,32 +96,34 @@
     },
     {
      "nome": "Pesquisa: conversão de modelos de fontes públicas e revisão de código da visão 3D",
-     "estado": "pendente"
+     "estado": "feito",
+     "evidencia": "CHATGPT-REVIEW 7431866784 (parecer encaminhado pelo titular; sem token de escrita)",
+     "at": "2026-12-05T04:28:51Z"
     },
     {
      "nome": "Revisão de UX do monitor 3.6 (até 3 melhorias de baixa carga cognitiva)",
      "estado": "pendente"
     }
    ],
-   "proximo": "receber o briefing sanitizado da animação e do monitor pelo relay",
+   "proximo": "revisão de UX do monitor 3.6 (até 3 melhorias); não repetir a pesquisa de conversores",
    "dependencias": "VM DOM-HOMOLOG ligada; cota gratuita da API",
    "dependeDoTitular": false
   },
   "ChatGPT": {
    "missao": "auditoria-continua",
-   "revisao": "7428811148",
-   "agora": "últimas auditorias: 7429540827 (INTELLIGENCE VIEW) e 7429870876 (configurações gráficas obrigatórias no BETA); aguardando as entregas para auditar métricas, integridade e justiça",
+   "revisao": "7431866784, 7431920411, 7431964477",
+   "agora": "últimas auditorias: 7431866784 (parecer do Gemini, achados na visão 3D), 7431920411 (reorganização documental), 7431964477 (DOM AI Performance Tuning)",
    "objetivo": "Auditar commits, CI, fila, segurança, saves e critérios de aceite sem implementar código.",
    "porque": "Evita que o integrador valide o próprio trabalho sozinho.",
    "etapas": [],
-   "proximo": "auditar o monitor 3.6 e a etapa 1 da animação",
+   "proximo": "auditar o patch documental e os indicadores das IAs por SHA",
    "dependencias": "comentários publicados no PR #1",
    "dependeDoTitular": false
   },
   "Muse": {
    "missao": "muse-v2 / ut-live-battle",
    "revisao": "7429094254, 7429160638, 7429771493",
-   "agora": "Vídeo 1 \"A carta vira campeão\" (10 s, CONCEITO) entregue no Creative Hub (04-TRAILERS-E-VIDEOS/trailers, arquivo conferido pelo Claude na cópia local do Drive); vídeos 2 e 3 pendentes. Regra do titular: fotos e vídeos sempre no Hub, não no PR",
+   "agora": "3 vídeos conceituais (CONCEITO, 10 s) aprovados pelo titular em primeira versão (7431809310); estudo visual KayKit × Quaternius e presets (7431734801, 7431755535)",
    "objetivo": "Assumir product ops, QA por evidência, textos da interface, roteiros do BETA fechado e continuidade no Notion/Drive.",
    "porque": "Tira do Claude trabalho de texto, organização e QA documental, sem sobrepor Gemini e ChatGPT.",
    "etapas": [
@@ -122,15 +148,23 @@
      "estado": "feito"
     },
     {
-     "nome": "Produção dos 3 vídeos conceituais rotulados (1 de 3: vídeo 1 no Hub)",
-     "estado": "atual"
+     "nome": "Produção dos 3 vídeos conceituais rotulados (3 de 3 aprovados em 1ª versão)",
+     "estado": "feito",
+     "evidencia": "MUSE-REVIEW 7431809310",
+     "at": "2026-12-05T04:24:12Z"
     },
     {
      "nome": "Revisão dos textos do monitor 3.6",
      "estado": "pendente"
+    },
+    {
+     "nome": "Estudo visual KayKit × Quaternius e avaliação dos presets",
+     "estado": "feito",
+     "evidencia": "MUSE-REVIEW 7431734801, 7431755535",
+     "at": "2026-12-05T04:19:53Z"
     }
    ],
-   "proximo": "produzir o vídeo 1 (\"A carta vira campeão\") rotulado CONCEITO; revisar textos do monitor",
+   "proximo": "revisar os textos do monitor 3.6; avaliar visualmente o protótipo e gravar partida real após validação (sem novos trailers)",
    "dependencias": "mapeamento campeão↔jogador do Claude (respondido no PR); aprovação de upload ao Drive se necessário",
    "dependeDoTitular": false
   }
@@ -163,7 +197,7 @@
     {
      "nome": "Online sincronizado",
      "fila": "ut-online-sync",
-     "evidencia": "0b87f18"
+     "evidencia": "0b87f18, 41654ed"
     },
     {
      "nome": "Servidor oficial do BETA (adiado pelo titular)",
@@ -193,15 +227,21 @@
     },
     {
      "nome": "Campeões 3D animados ligados aos eventos (etapa 1)",
-     "estado": "atual",
-     "evidencia": "d883254",
+     "estado": "feito",
+     "evidencia": "d883254; CI verde em 7e16fa2",
      "at": "2026-12-05T01:47:00Z"
     },
     {
      "nome": "Configurações gráficas Auto/Econômico/Baixo/Médio/Alto (só apresentação)",
+     "estado": "feito",
+     "at": "2026-12-05T03:50:00Z",
+     "evidencia": "bb4f29c, 7e16fa2 (CI e Live Demo verdes)"
+    },
+    {
+     "nome": "Arena sem redesenho de quadro parado (2D e 3D)",
      "estado": "atual",
-     "at": "2026-12-05T02:20:19.470Z",
-     "evidencia": "pedido do titular via CHATGPT-REVIEW 7429870876"
+     "evidencia": "f74f0a5",
+     "at": "2026-12-05T04:39:04.088Z"
     },
     {
      "nome": "Câmera de destaque e replay do momento decisivo",
@@ -243,11 +283,21 @@
      "evidencia": "docs/dev/anim3d-bench.json"
     },
     {
+     "nome": "Avaliação de conversores e pacotes CC0 (Gemini, auditado)",
+     "estado": "feito",
+     "evidencia": "CHATGPT-REVIEW 7431866784",
+     "at": "2026-12-05T04:28:51Z"
+    },
+    {
+     "nome": "Montagem cancelável e posse de recursos na visão 3D (antes de ampliar o catálogo)",
+     "estado": "pendente"
+    },
+    {
      "nome": "Comparação com sprites 2.5D e modo híbrido",
      "estado": "pendente"
     },
     {
-     "nome": "Mais campeões: conversor próprio de arquivos públicos",
+     "nome": "Mais campeões: lol2gltf como ferramenta externa isolada ou conversor próprio (só entradas autorizadas)",
      "estado": "pendente"
     },
     {
@@ -272,7 +322,9 @@
     },
     {
      "nome": "Assistir a partida sincronizada na DOM Arena + 3º cliente",
-     "estado": "pendente"
+     "estado": "feito",
+     "evidencia": "41654ed, 7e16fa2 (Live Demo: 2 navegadores + 3º cliente; fora da sala 404)",
+     "at": "2026-12-05T03:50:00Z"
     },
     {
      "nome": "Servidor do BETA (provedor adiado)",
@@ -390,10 +442,10 @@
      "estado": "feito"
     },
     {
-     "nome": "Muse: 3 vídeos conceituais rotulados (1 de 3 no Creative Hub)",
-     "estado": "atual",
-     "at": "2026-12-05T01:57:05Z",
-     "evidencia": "MUSE-REVIEW 7429771493"
+     "nome": "Muse: 3 vídeos conceituais rotulados (3 de 3 aprovados em 1ª versão)",
+     "estado": "feito",
+     "at": "2026-12-05T04:24:12Z",
+     "evidencia": "MUSE-REVIEW 7431809310"
     },
     {
      "nome": "Capturas limpas PI-neutro",

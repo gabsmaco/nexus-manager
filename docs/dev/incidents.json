@@ -8,8 +8,8 @@
    "erro": "DOM MONITOR sem conexão desde 21:43 (última leitura boa 21:42); só voltou quando o titular reabriu o servidor às 22:01",
    "causa": "o servidor do painel rodava dentro da sessão do Claude Code, que o encerrou por pouca memória no sistema enquanto a sessão estava ociosa; a página continuava tentando, mas não havia servidor",
    "correcao": "guardião (tools/dom-panel-keeper.mjs) fora da sessão do Claude, que religa só o servidor do painel quando ele cai (instância única, nunca encerra outros processos); a página mostra a tentativa de reconexão, congela e rotula os dados com o horário da última leitura e se atualiza sozinha quando o servidor volta",
-   "evidencia": "notificação de encerramento por memória (tarefa bxxmgxb2c); CHATGPT-REVIEW 7428811148; teste de queda real do serviço em tests/browser/dom-panel-ui.mjs",
-   "estado": "em-validacao"
+   "evidencia": "notificação de encerramento por memória (tarefa bxxmgxb2c); CHATGPT-REVIEW 7428811148; teste de queda real do serviço em tests/browser/dom-panel-ui.mjs; em produção: o guardião religou o servidor do painel sozinho após o reinício para a versão 3.6 (05/12)",
+   "estado": "resolvido"
   },
   {
    "id": "monitor-sem-processo-falso",
@@ -50,20 +50,29 @@
   {
    "id": "ci-e4a5d8b-salas",
    "at": "2026-12-05T01:38:42Z",
-   "estado": "em-validacao",
+   "estado": "resolvido",
    "erro": "CI de e4a5d8b falhou: Live Demo no passo Salas online (47/48), \"Cannot read properties of null (reading kills)\"",
    "causa": "o UT online etapa 1 (0b87f18) passou a esconder o resultado até o fim da transmissão sincronizada; o passo da Live Demo lia o resultado logo após o Jogar (a regressão local não roda esse passo)",
    "correcao": "b5e7219: o passo usa um relógio real e rápido (120x), confere que os dois navegadores primeiro mostram a transmissão sem resultado e depois o mesmo resultado final",
-   "evidencia": "job 145490748275 do GitHub Actions; validação de b5e7219+d883254 em curso"
+   "evidencia": "job 145490748275 do GitHub Actions; CI verde em 7e16fa2 (run 47472260703) e f74f0a5"
   },
   {
    "id": "pipeline-25b5c2c-memoria",
    "at": "2026-12-05T02:21:21.668Z",
-   "estado": "aberto",
+   "estado": "resolvido",
    "erro": "validação completa de 25b5c2c (monitor 3.6 + correção do CI da animação) interrompida pelo Claude Code por pouca memória no sistema",
    "causa": "encerramento automático de processos em segundo plano da sessão quando o sistema fica com pouca memória; não é falha de teste",
-   "correcao": "nada publicado; o commit continua local (4 à frente do GitHub). Reinício da validação aguarda autorização do titular, conforme o aviso do Claude Code",
+   "correcao": "nada foi publicado com a validação interrompida; ela foi reiniciada sob a diretriz permanente do titular (goal) e 7e16fa2 foi homologado: regressão 83/83, CI verde, Live Demo 49/49, demo promovida (CLAUDE-REVIEW 7431192656)",
    "evidencia": "tarefa b83xy0cyy (killed); mem-guard depois: 5,2 GB livres"
+  },
+  {
+   "id": "build-lento-f74f0a5",
+   "at": "2026-12-05T04:05:00Z",
+   "estado": "em-validacao",
+   "erro": "build local antes da Live Demo de f74f0a5 levou ~1 h (normal: segundos)",
+   "causa": "em investigação: build com tempos por fase (CHATGPT-REVIEW 7431685249)",
+   "correcao": "medir as fases do build.mjs sem processo pesado em paralelo",
+   "evidencia": "processo da Live Demo criado às 01:05:19, ~1 h após o início da etapa"
   }
  ]
 }

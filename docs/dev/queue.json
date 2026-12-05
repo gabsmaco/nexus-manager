@@ -686,11 +686,11 @@
    "title": "Integração operacional dos quatro agentes (ChatGPT, Claude, Gemini, Muse) pelo PR #1",
    "prio": 1,
    "deps": [],
-   "state": "em-andamento",
+   "state": "feito",
    "risk": "médio",
    "rollback": "reverter o commit",
    "accept": "leitor com GEMINI/MUSE (feito, 7105ec3); protocolo em DECISOES.md; ack do MUSE-REVIEW; parecer real do Gemini no PR (bloqueado: gemini-piloto); relatório único de homologação; status PARCIAL até troca real das quatro partes",
-   "note": "7391510331, 7392229487, 7392291455, 7392338999, 7392409634; Gemini 7392904430; revisão recíproca do Claude; falta auditoria ChatGPT e confirmação Muse"
+   "note": "7391510331, 7392229487, 7392291455, 7392338999, 7392409634; Gemini 7392904430; revisão recíproca do Claude; falta auditoria ChatGPT e confirmação Muse | concluída 2026-12-05: Muse ACKs 7429094254/7429160638 e entregas 7431809310; parecer do Gemini encaminhado pelo titular e auditado (7431866784); ChatGPT auditando por SHA (7431920411); relatório único de homologação 7431192656"
   },
   {
    "deps": [],
@@ -1087,7 +1087,7 @@
    "state": "em-andamento",
    "title": "UT online: apresentação sincronizada e justa pelo servidor (mesmo tempo e janelas de escolha para os dois), PoC no laboratório",
    "accept": "2 clientes + terceiro, relógio autoritativo, rejoin/resync, sem aceleração unilateral; bloqueio de infraestrutura registrado enquanto o servidor oficial estiver adiado",
-   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | servidor oficial adiado pelo titular: PoC só local/VM/CI | etapa 1: relógio de apresentação autoritativo no servidor do laboratório (resultado só no fim, relatório só até o instante do servidor, rejoin sem estado). Falta: tela online assistindo na DOM Arena sincronizada e teste com 3º cliente",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | servidor oficial adiado pelo titular: PoC só local/VM/CI | etapa 1: relógio de apresentação autoritativo no servidor do laboratório (resultado só no fim, relatório só até o instante do servidor, rejoin sem estado). | etapa 2 homologada no laboratório (41654ed, 7e16fa2): DOM Arena no relógio do servidor, 2 navegadores + 3º cliente, fora da sala 404, CI e Live Demo verdes. Falta: janelas de escolha da LIVE BATTLE no relógio do servidor; rejoin após queda da conexão com teste próprio",
    "createdAt": "2026-12-04T23:42:40.731Z",
    "changedAt": "2026-12-05T00:48:42.618Z",
    "risk": "alto: sincronização e justiça entre jogadores; só laboratório local/VM/CI enquanto o servidor oficial estiver adiado",

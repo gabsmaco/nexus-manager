@@ -5,7 +5,10 @@ Pacote de continuidade (CHATGPT-REVIEW 7367434558) para quem retomar o DOM Espor
 ## 1. Onde está o quê
 | Assunto | Arquivo |
 |---|---|
-| Estado real e próximo passo | `CHECKPOINT.md` |
+| Estado real e próximo passo | `CHECKPOINT.md` (curto); ciclos anteriores preservados em `docs/history/CHECKPOINT-HISTORY.md` |
+| Estado vigente de cada agente e dos 10 projetos (lido pelo DOM MONITOR) | `docs/dev/agent-missions.json` |
+| Incidentes (atuais e resolvidos, com causa e evidência) | `docs/dev/incidents.json` |
+| Quem faz o quê entre os quatro agentes | `docs/handoff/COORDENACAO.md` |
 | Fila priorizada de entregas (dependências, aceite, risco, rollback) | `docs/dev/queue.json` (`node tools/dev-queue.mjs list` / `next`) |
 | Mapa de arquivos e símbolos | `docs/dev/INDEX.md` (`node tools/dev-index.mjs`) |
 | Arquitetura | `ARCHITECTURE.md` |

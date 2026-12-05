@@ -105,3 +105,30 @@ Instruções vigentes: `docs/handoff/AGENTES.md` **v2.3**, atualizada em 2026-12
   - Claude: integração atrás de feature flag;
   - ChatGPT: audita.
 - **Protótipo ou vídeo não é funcionalidade entregue.** O BETA não é marcado pronto com UT pendente.
+
+## DOM Animation Engine: alternativas ao Khada (titular, 2026-12-05; 7431631323, aprovada em 7431661178)
+- **Antes de um conversor próprio,** avaliar LeagueConvert, lol2gltf, LoL Blender Tools e LeagueToolkit.
+  - Parecer do Gemini auditado em 7431866784: lol2gltf como ferramenta externa isolada; LeagueToolkit só como referência de formatos.
+- **Protótipos e testes de desempenho:** pacotes CC0 de licença conferida (KayKit, Quaternius).
+  - Sem presumir retarget entre famílias de esqueleto; mapa de clipes explícito por pacote.
+- **Licença:** a aprovação de pesquisa não é licença.
+  - A licença de uma ferramenta (GPL) não licencia as entradas nem as saídas.
+  - Código GPL não é incorporado sem análise.
+- **Ordem:** antes de ampliar o catálogo, corrigir a montagem cancelável e a posse de recursos da visão 3D (achados 7431866784).
+- **Pendente do titular** (direitos): manter ou não os modelos da Riot na demo privada local. Conflito apontado em 7431866784 e 7431734801 com o isolamento de 7429847783. Até a decisão, nada de uso público.
+- **Preservar:** os cinco presets gráficos, o determinismo, os saves e os gates de CI e Live Demo; custo adicional zero.
+
+## DOM AI Performance Tuning (titular, 2026-12-05; 7431964477)
+- **Princípio, como um DBA em produção:** medir primeiro, otimizar depois, nunca trocar estabilidade por desempenho.
+- **Indicadores:** só com evidências existentes (PR, commits, CI, fila, incidentes, timestamps).
+  - Dado ausente aparece como N/D, com denominador e janela.
+  - Ausência de atividade não é incapacidade.
+  - Nenhum índice composto ou percentual sem pesos, denominadores e cobertura definidos.
+  - As estimativas antigas (85/80/55/45) não são baseline.
+- **Implementação:** incremental, dentro do monitor e do relatório existentes, sem novo serviço, custo nem mudança de gameplay.
+  - Atacar um gargalo por vez, medir antes e depois, reverter se piorar.
+- **Papéis:**
+  - Claude: integrador único;
+  - Gemini: pesquisa e auditoria;
+  - Muse: avaliação de UX, arte e animação;
+  - ChatGPT: auditoria e coordenação pelo GitHub.

@@ -1,6 +1,14 @@
 # Coordenação dos agentes: BETA 20/12/2026
 Definida pelo titular em 2026-12-04: o Claude Code coordena a operação e a parte técnica dos quatro agentes. Este arquivo diz quem faz o quê, por qual canal e com qual evidência. Papéis base e limites: `DECISOES.md` e `AGENTES.md` (v2.2).
 
+**Atualização 2026-12-05** (7431920411, 7431937971, 7431964477): estado vigente de cada agente em `docs/dev/agent-missions.json` (o DOM MONITOR lê dali). Divisão vigente:
+- **Claude:** integrador único;
+- **Gemini:** pesquisa e auditoria (parecer de animação já entregue em 7431866784; não repetir);
+- **Muse:** avaliação de UX, arte e animação (3/3 vídeos conceituais aprovados; sem novos trailers sem necessidade);
+- **ChatGPT:** auditoria por SHA e coordenação pelo GitHub.
+
+Indicadores de desempenho dos agentes: seção "DOM AI Performance Tuning" de `DECISOES.md`.
+
 Regras que valem para todos:
 - Nenhum agente concorda automaticamente: cada parecer questiona, aponta erros e propõe alternativas.
 - O ChatGPT dá o veredito técnico final quando houver divergência.

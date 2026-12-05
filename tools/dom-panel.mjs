@@ -230,7 +230,7 @@ function serve(){
    up.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end()});req.on('close',()=>up.destroy());return}
   {const m=/^\/extras\/([a-z0-9-]{1,40})\/([a-z0-9._-]{0,60})$/.exec(u.pathname);if(m){const file=m[2]||'index.html',ext=(file.match(/\.[a-z0-9]+$/)||[''])[0];
    if(file.includes('..')||!XM[ext]||!listExtras().includes(m[1])){res.writeHead(404);res.end();return}
-   try{const b=readFileSync(join(EXTRAS,m[1],file));res.writeHead(200,{'content-type':XM[ext],'cache-control':'no-store'});res.end(b)}catch{res.writeHead(404);res.end()}return}}
+   try{const b=readFileSync(join(EXTRAS,m[1],file));res.writeHead(200,{'content-type':XM[ext],'cache-control':'no-store','x-frame-options':'SAMEORIGIN'});res.end(b)}catch{res.writeHead(404);res.end()}return}}
   // the owner's answer to an attention item: loopback only (hostOk), JSON body (cross-site forms cannot send it), only an
   // open item, one short option; recorded with the time so the panel confirms receipt and Claude applies it next cycle
   if(u.pathname==='/api/owner/answer'&&req.method==='POST'){if(!/^application\/json/.test(req.headers['content-type']||'')){res.writeHead(415);res.end();return}

@@ -50,14 +50,17 @@
   const sc=getScene&&getScene();if(!sc||!A()){return {error:'partida indisponível para a visão 3D'}}
   if(!document.getElementById('an3d-css')){const c=document.createElement('style');c.id='an3d-css';c.textContent='.da-map{position:relative}.an3d{position:absolute;inset:0;z-index:3;background:var(--bg,#06110d)}.an3d canvas{width:100%;height:100%;display:block}.an3d-msg{display:grid;place-items:center;height:100%;color:var(--mute,#9fb8ae)}.an3d-tag{position:absolute;left:8px;bottom:8px;right:8px;font:600 11px system-ui;color:#d9efe6;background:rgba(4,12,9,.72);padding:4px 8px;border-radius:6px;pointer-events:none}';document.head.appendChild(c)}
   const root=document.createElement('div');root.className='an3d';root.innerHTML='<div class="an3d-msg">Carregando a visão 3D…</div>';host.appendChild(root);
-  st={host,root,getScene,actors:[],raf:0,stats:{models:0,original:0,loadMs:0}};const me=st,t0=performance.now();
+  // graphics settings (graphics-settings.js): presentation only; Econômico never loads the 3D view at all
+  const G=window.NexusGfx?.current()||{preset:'auto',effective:'medio',label:'padrão',three:true,models:true,dprMax:1.5,antialias:true,fpsCap:0};
+  if(!G.three){root.innerHTML='<div class="an3d-msg">Gráficos em '+G.label+': a visão 3D fica desligada e o mapa 2D continua. Mude em "Gráficos".</div>';st={host,root,getScene,actors:[],raf:0,G,stats:{models:0,original:0,loadMs:0}};window.__anim3d=()=>({off:'economico',preset:G.effective,models:0,original:0,loadMs:0,fps:null,actors:[]});return {error:'economico'}}
+  st={host,root,getScene,actors:[],raf:0,G,stats:{models:0,original:0,loadMs:0}};const me=st,t0=performance.now();
   let L;try{L=await libs()}catch(e){root.innerHTML='<div class="an3d-msg">Visão 3D indisponível neste navegador; o mapa 2D continua.</div>';return {error:'three'}}
   if(st!==me)return {error:'fechada'};
-  await loadManifest();
+  if(G.models)await loadManifest();
   const {THREE}=L;let renderer;
-  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})}
+  try{renderer=new THREE.WebGLRenderer({antialias:!!G.antialias,alpha:true,powerPreference:'low-power'})}
   catch(e){root.innerHTML='<div class="an3d-msg">Este navegador não oferece WebGL: a visão 3D fica indisponível e o mapa 2D continua.</div>';window.__anim3d=()=>({unavailable:'webgl',models:0,original:0,loadMs:0,fps:null,actors:[]});return {error:'webgl'}}
-  renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.setPixelRatio(Math.min(G.dprMax||1,window.devicePixelRatio||1));renderer.outputColorSpace=THREE.SRGBColorSpace;
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.1,200);camera.position.set(0,17,15);camera.lookAt(0,0,0);
   scene.add(new THREE.HemisphereLight(0xdfffee,0x0b2018,1.6));const sun=new THREE.DirectionalLight(0xffffff,1.4);sun.position.set(6,14,8);scene.add(sun);
   // ground: the map as a plane with the three lanes and the river (own drawing)
@@ -68,7 +71,7 @@
   st.T=A().build(sc.report);st.report=sc.report;
   // performance test only (labelled): nexus.anim3d.only=2 draws just the two top laners
   const only=Number(localStorage.getItem('nexus.anim3d.only'))||0;
-  for(let i=0;i<2;i++)for(let j=0;j<5;j++){if(only===2&&j>0)continue;const n=sc.names[i][j],m=A().resolve(n.champion);let obj,mixer=null,clips={},src=m.source;
+  for(let i=0;i<2;i++)for(let j=0;j<5;j++){if(only===2&&j>0)continue;const n=sc.names[i][j],m=G.models?A().resolve(n.champion):{kind:'original',source:'original'};let obj,mixer=null,clips={},src=m.source;
    if(m.kind==='glb'){try{const gl=await loadGlb(L,m.url);obj=L.SK.clone(gl.scene);
      // fit the model to ~1.6 units tall whatever its native scale
      const box=new THREE.Box3().setFromObject(obj),hgt=box.max.y-box.min.y||1;obj.scale.setScalar(1.6/hgt);
@@ -83,12 +86,14 @@
   st.renderer=renderer;st.scene=scene;st.camera=camera;st.THREE=THREE;
   root.innerHTML='';root.appendChild(renderer.domElement);
   const tag=document.createElement('div');tag.className='an3d-tag';
-  tag.textContent=`VISÃO 3D · PROTÓTIPO · ${st.stats.models} modelo(s) autorizado(s) em uso privado · ${st.stats.original} figura(s) original(is) · movimento entre zonas interpolado; habilidade ilustrativa`;root.appendChild(tag);
+  tag.textContent=`VISÃO 3D · PROTÓTIPO · gráficos: ${G.label} · ${st.stats.models} modelo(s) autorizado(s) em uso privado · ${st.stats.original} figura(s) original(is) · movimento entre zonas interpolado; habilidade ilustrativa`;root.appendChild(tag);
   const resize=()=>{const r=host.getBoundingClientRect();renderer.setSize(Math.max(200,r.width),Math.max(200,r.height),false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()};resize();st.resize=resize;window.addEventListener('resize',resize);
-  let prev=performance.now(),frames=0,fpsAt=prev;st.stats.fps=null;
+  let prev=performance.now(),frames=0,fpsAt=prev,lastDraw=0;st.stats.fps=null;const minGap=G.fpsCap?1000/G.fpsCap-1:0;
   const loop=now=>{if(st!==me)return;st.raf=requestAnimationFrame(loop);if(document.hidden)return;
    // the arena may redraw its markup: follow the new map container, or close when the arena is gone
-   if(!root.isConnected){const h=document.querySelector('.da-map');if(h){h.appendChild(root);st.host=h;resize()}else{unmount();return}}const dt=Math.min(.1,(now-prev)/1000);prev=now;
+   if(!root.isConnected){const h=document.querySelector('.da-map');if(h){h.appendChild(root);st.host=h;resize()}else{unmount();return}}
+   // FPS cap of the preset: skip the frame (the arena clock is not ours, so nothing is delayed)
+   if(minGap&&now-lastDraw<minGap)return;lastDraw=now;const dt=Math.min(.1,(now-prev)/1000);prev=now;
    frames++;if(now-fpsAt>=1000){st.stats.fps=frames;frames=0;fpsAt=now}
    const s=getScene();if(!s)return;
    for(const a of st.actors){const p=s.pos(a.i,a.j,s.t),x=wx(p.x),z=wz(p.y);const moved=Math.hypot(x-a.last.x,z-a.last.z);
@@ -100,12 +105,14 @@
     const age=Math.max(0,s.t-a.cur.since);if(a.mixer)a.mixer.update(dt*(s.playing?Math.max(.25,Math.min(4,s.speed||1)):0));else animateOriginal(a.obj,clip,dt,age)}
    renderer.render(scene,camera)};
   st.raf=requestAnimationFrame(loop);
-  window.__anim3d=()=>st&&{models:st.stats.models,original:st.stats.original,loadMs:st.stats.loadMs,fps:st.stats.fps,actors:st.actors.map(a=>({champion:a.champion,src:a.src,clip:a.cur?.clip||null}))};
+  window.__anim3d=()=>st&&{preset:G.effective,dpr:renderer.getPixelRatio(),fpsCap:G.fpsCap,models:st.stats.models,original:st.stats.original,loadMs:st.stats.loadMs,fps:st.stats.fps,actors:st.actors.map(a=>({champion:a.champion,src:a.src,clip:a.cur?.clip||null}))};
   return {ok:true,stats:st.stats};
  }
- function unmount(){if(!st)return;const s=st;st=null;cancelAnimationFrame(s.raf);window.removeEventListener('resize',s.resize||(()=>{}));
+ function unmount(){if(!st)return;const s=st;st=null;cancelAnimationFrame(s.raf);if(!s.renderer){s.root.remove();window.__anim3d=()=>null;return}window.removeEventListener('resize',s.resize||(()=>{}));
   try{s.scene?.traverse(o=>{o.geometry?.dispose?.();const m=o.material;for(const x of [].concat(m||[])){x.map?.dispose?.();x.dispose?.()}});s.renderer?.dispose();s.renderer?.forceContextLoss?.()}catch{}
   s.root.remove();window.__anim3d=()=>null}
  function toggle(host,getScene){if(st){unmount();return false}mount(host,getScene);return true}
+ // changing the preset while the 3D view is open rebuilds it with the new settings (the match keeps its clock)
+ window.addEventListener('nexus-gfx',()=>{if(!st)return;const h=st.host,g=st.getScene;unmount();mount(h,g)});
  window.NexusAnim3D={mount,unmount,toggle,active,stats:()=>window.__anim3d?.()||null};
 })();

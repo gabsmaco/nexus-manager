@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "note": "Fonte única das missões das quatro IAs (DOM TEAM SYNC 7423124948, DOM MONITOR 3.4 7423215550). Mantida pelo Claude (integrador); estados só com evidência. 'etapas' é o único progresso mensurável; sem etapas = sem estimativa. Último sinal observado não prova trabalho atual.",
- "updatedAt": "2026-12-05T01:51:43.299Z",
+ "updatedAt": "2026-12-05T02:20:19.470Z",
  "agents": {
   "Claude": {
    "missao": "animation-engine + monitor 3.6",
    "revisao": "7426378831, 7426490569, 7426507785",
-   "agora": "DOM ANIMATION ENGINE etapa 1 (d883254) e correção da Live Demo das salas (b5e7219) em validação; DOM MONITOR 3.6 INTELLIGENCE VIEW em implementação no worktree",
+   "agora": "validação completa do monitor 3.6 e da correção do CI da animação (25b5c2c); configurações gráficas Auto/Econômico/Baixo/Médio/Alto (pedido do titular, 7429870876) implementadas no worktree, aguardando Live Demo",
    "objetivo": "Campeões identificáveis lutando conforme o motor no UT e na DOM Arena; monitor que explica o desenvolvimento sem capturas.",
    "porque": "UT é obrigatório no BETA; o titular precisa acompanhar sem intérprete.",
    "etapas": [
@@ -39,7 +39,7 @@
      "estado": "pendente"
     }
    ],
-   "proximo": "publicar o monitor 3.6; depois mais campeões (conversor próprio) e câmera de destaque",
+   "proximo": "validar as configurações gráficas; UT online etapa 2; câmera de destaque",
    "dependencias": "CI do commit; memória ≥ 1 GB; um processo pesado por vez",
    "dependeDoTitular": false
   },
@@ -86,7 +86,7 @@
   "ChatGPT": {
    "missao": "auditoria-continua",
    "revisao": "7428811148",
-   "agora": "última auditoria (7429540827): INTELLIGENCE VIEW do monitor, aprovada pelo titular; aguardando a entrega para auditar fontes e aceite",
+   "agora": "últimas auditorias: 7429540827 (INTELLIGENCE VIEW) e 7429870876 (configurações gráficas obrigatórias no BETA); aguardando as entregas para auditar métricas, integridade e justiça",
    "objetivo": "Auditar commits, CI, fila, segurança, saves e critérios de aceite sem implementar código.",
    "porque": "Evita que o integrador valide o próprio trabalho sozinho.",
    "etapas": [],
@@ -96,8 +96,8 @@
   },
   "Muse": {
    "missao": "muse-v2 / ut-live-battle",
-   "revisao": "7429094254, 7429160638",
-   "agora": "ACK V2 publicado (7429094254, teste 5/5) e ACK da LIVE BATTLE (7429160638): 3 roteiros prontos no Creative Hub; vídeos produzidos: 0 de 3 (relatado pelo Muse)",
+   "revisao": "7429094254, 7429160638, 7429771493",
+   "agora": "Vídeo 1 \"A carta vira campeão\" (10 s, CONCEITO) entregue no Creative Hub (04-TRAILERS-E-VIDEOS/trailers, arquivo conferido pelo Claude na cópia local do Drive); vídeos 2 e 3 pendentes. Regra do titular: fotos e vídeos sempre no Hub, não no PR",
    "objetivo": "Assumir product ops, QA por evidência, textos da interface, roteiros do BETA fechado e continuidade no Notion/Drive.",
    "porque": "Tira do Claude trabalho de texto, organização e QA documental, sem sobrepor Gemini e ChatGPT.",
    "etapas": [
@@ -122,7 +122,7 @@
      "estado": "feito"
     },
     {
-     "nome": "Produção dos 3 vídeos conceituais rotulados",
+     "nome": "Produção dos 3 vídeos conceituais rotulados (1 de 3: vídeo 1 no Hub)",
      "estado": "atual"
     },
     {
@@ -196,6 +196,12 @@
      "estado": "atual",
      "evidencia": "d883254",
      "at": "2026-12-05T01:47:00Z"
+    },
+    {
+     "nome": "Configurações gráficas Auto/Econômico/Baixo/Médio/Alto (só apresentação)",
+     "estado": "atual",
+     "at": "2026-12-05T02:20:19.470Z",
+     "evidencia": "pedido do titular via CHATGPT-REVIEW 7429870876"
     },
     {
      "nome": "Câmera de destaque e replay do momento decisivo",
@@ -384,8 +390,10 @@
      "estado": "feito"
     },
     {
-     "nome": "Muse: 3 vídeos conceituais rotulados (0 de 3)",
-     "estado": "atual"
+     "nome": "Muse: 3 vídeos conceituais rotulados (1 de 3 no Creative Hub)",
+     "estado": "atual",
+     "at": "2026-12-05T01:57:05Z",
+     "evidencia": "MUSE-REVIEW 7429771493"
     },
     {
      "nome": "Capturas limpas PI-neutro",

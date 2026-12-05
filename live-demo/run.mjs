@@ -937,6 +937,20 @@ async function playMatch(){
       await click('[data-a="da3d"]');await pace(300);
       if(!ok3d||await page.locator('.an3d').count()){console.log('  arena 3D: '+JSON.stringify(v));return false}
       report.perf.anim3d=v.a.unavailable?'sem WebGL':v.a.models+' modelos, '+v.a.original+' figuras originais, '+v.a.loadMs+' ms'}
+     // graphics presets (presentation only): Econômico removes the 3D view; Baixo opens it at 30 FPS and 1x resolution;
+     // the match clock and kills shown are the same before and after; back to Auto
+     if(await page.locator('#domArenaGfx').count()){const k0=await page.evaluate(()=>window.__domArena?.shownKills);
+      await page.selectOption('#domArenaGfx','economico');await pace(400);
+      const eco=await page.evaluate(()=>({btn:!!document.querySelector('[data-a="da3d"]'),open:!!document.querySelector('.an3d'),gfx:JSON.parse(localStorage.getItem('nexus.gfx')||'{}').preset}));
+      if(eco.btn||eco.open||eco.gfx!=='economico'){console.log('  gráficos Econômico: '+JSON.stringify(eco));return false}
+      await page.selectOption('#domArenaGfx','baixo');await pace(400);
+      if(await page.locator('[data-a="da3d"]').count()){await click('[data-a="da3d"]');
+       await page.waitForFunction(()=>window.__anim3d&&window.__anim3d()&&(window.__anim3d().loadMs!=null||window.__anim3d().unavailable),null,{timeout:30000}).catch(()=>{});
+       const lo=await page.evaluate(()=>window.__anim3d?.()||null);await click('[data-a="da3d"]');await pace(300);
+       if(lo&&!lo.unavailable&&(lo.preset!=='baixo'||lo.fpsCap!==30||lo.dpr>1||lo.models!==0)){console.log('  gráficos Baixo: '+JSON.stringify(lo));return false}
+       report.perf.gfxBaixo=lo?.unavailable?'sem WebGL':'baixo: '+lo.original+' figuras, '+lo.fpsCap+' FPS máx., resolução '+lo.dpr+'x'}
+      await page.selectOption('#domArenaGfx','auto');await pace(300);
+      const k1=await page.evaluate(()=>window.__domArena?.shownKills);if(k1<k0){console.log('  gráficos: abates exibidos mudaram '+k0+' → '+k1);return false}}
     // V5 timeline: markers exist, all inside the bar, and a click on one jumps the replay to just before that moment
     const mk=await page.$$eval('.da-tl .da-mk',b=>b.map(x=>({t:+x.dataset.id,l:parseFloat(x.style.left)})));if(!mk.length||mk.some(x=>!(x.l>=0&&x.l<=100))){console.log('  arena: marcadores ausentes ou fora da barra ('+mk.length+')');return false}
     await page.evaluate(()=>document.querySelector('.da-tl')?.scrollIntoView({block:'center'}));// elementFromPoint is null off-screen

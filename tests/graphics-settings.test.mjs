@@ -1,0 +1,53 @@
+// Graphics settings (CHATGPT-REVIEW 7429870876, owner request): presets, conservative Auto, kept apart from the save,
+// tolerant to corrupt values, and PRESENTATION ONLY (the module never touches the engine, RNG, clock or result).
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const mem=()=>{const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),m}};
+globalThis.localStorage=mem();
+const G=require('../graphics-settings.js');
+
+// 1. presets as they exist today
+assert.deepEqual(G.PRESETS,['auto','economico','baixo','medio','alto']);
+assert.equal(G.DEF.economico.three,false,'Econômico = 2D only, Three.js never loaded');
+assert.equal(G.DEF.baixo.models,false,'Baixo = original figures, no model download');
+assert.ok(G.DEF.baixo.dprMax<=1&&!G.DEF.baixo.antialias&&G.DEF.baixo.fpsCap===30);
+assert.ok(G.DEF.alto.dprMax>G.DEF.medio.dprMax&&G.DEF.alto.antialias);
+
+// 2. Auto is conservative: no WebGL -> 2D; unknown capabilities never raise it above Médio
+assert.equal(G.autoPick({webgl:false,memoryGB:32,cores:16}),'economico');
+assert.equal(G.autoPick({webgl:true}),'medio');
+assert.equal(G.autoPick({webgl:true,memoryGB:4,cores:8}),'baixo');
+assert.equal(G.autoPick({webgl:true,cores:2}),'baixo');
+assert.equal(G.autoPick({webgl:true,reducedMotion:true,memoryGB:16,cores:16}),'baixo');
+assert.equal(G.autoPick({webgl:true,memoryGB:8,cores:8}),'alto');
+assert.equal(G.autoPick({webgl:true,memoryGB:16}),'medio','cores unknown: not Alto');
+
+// 3. stored apart from the save, corrupt values fall back to Auto, overrides are kept
+const st=mem();assert.equal(G.read(st).preset,'auto');
+st.setItem(G.KEY,'{nao é json');assert.equal(G.read(st).preset,'auto');
+st.setItem(G.KEY,JSON.stringify({preset:'ultra',fpsCap:144}));assert.deepEqual(G.read(st),{preset:'auto',fpsCap:null,reducedMotion:null});
+const r=G.save({preset:'baixo'},st);assert.equal(r.effective,'baixo');assert.equal(JSON.parse(st.getItem('nexus.gfx')).preset,'baixo');
+assert.equal(G.resolve({preset:'baixo',fpsCap:60,reducedMotion:null},{webgl:true}).fpsCap,60,'owner override of the FPS cap');
+assert.equal(G.resolve({preset:'auto',fpsCap:null,reducedMotion:null},{webgl:false}).label,'Auto → Econômico (mapa 2D leve)');
+assert.deepEqual([...st.m.keys()],['nexus.gfx'],'only its own key: the save is never written');
+
+// 4. presentation only: the module has no reference to the engine, RNG, clock or saves
+const src=readFileSync(new URL('../graphics-settings.js',import.meta.url),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+for(const w of ['NexusEngine','Math.random','squadMatch','simulate','nexus-save','rng'])assert.ok(!src.includes(w),'graphics-settings.js must not touch '+w);
+
+// 5. the same match is shown at every preset: the animation timeline depends only on the report
+const ctx={};globalThis.window=undefined;
+const AM={deaths:(feed)=>Array.from({length:10},()=>[]),objectiveOf:()=>null};globalThis.NexusArenaModel=AM;
+const A=require('../anim-timeline.js');
+const report={feed:[{type:'kill',t:300,side:0,killer:1,victim:2,assists:[0],kind:'skirmish'},{type:'kill',t:900,side:1,killer:3,victim:4,assists:[],kind:'teamfight',zone:'drag'}],snapshots:[]};
+const before=JSON.stringify(report),t1=JSON.stringify(A.build(report));
+for(const p of G.PRESETS){G.save({preset:p},st);assert.equal(JSON.stringify(A.build(report)),t1,'timeline identical at '+p)}
+assert.equal(JSON.stringify(report),before,'report never modified');
+
+// 6. the UI wiring: Econômico hides the 3D button and closes an open 3D view; the 3D view honours the preset
+const arena=readFileSync(new URL('../dom-arena.js',import.meta.url),'utf8'),v3=readFileSync(new URL('../ui-anim3d.js',import.meta.url),'utf8');
+assert.match(arena,/window\.NexusGfx\.current\(\)\.three\)\?btn\('Visão 3D \(protótipo\)','da3d'\)/);assert.match(arena,/if\(!g\.three&&window\.NexusAnim3D\?\.active\(\)\)window\.NexusAnim3D\.unmount\(\)/);
+assert.match(v3,/if\(!G\.three\)/);assert.match(v3,/if\(G\.models\)await loadManifest\(\)/);assert.match(v3,/antialias:!!G\.antialias/);assert.match(v3,/Math\.min\(G\.dprMax\|\|1/);
+console.log('graphics-settings ok: 5 presets, Auto conservador, guardado fora do save, valores corrompidos tolerados, só apresentação (mesma partida em todos)');

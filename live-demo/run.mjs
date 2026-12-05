@@ -915,6 +915,8 @@ async function playMatch(){
     // V5 scoreboard: gold split bar and both objective rows come from the engine snapshot
     if(!await page.locator('#domArenaScore .da-goldbar i').count()||await page.locator('#domArenaScore .da-objs .da-o').count()!==8){console.log('  arena: placar V5 incompleto');return false}}
    if(st.done){report.perf.arenaWatchMs=Date.now()-t0;if(!(st.shownKills===st.totalKills&&st.narration>0)){console.log('  arena: abates mostrados '+st.shownKills+'/'+st.totalKills+', narração '+st.narration);return false}
+     // LIVE BATTLE step 1: one ability effect per real engine kill, never more, never decorative
+     if(st.abilities!==st.shownKills){console.log('  arena: efeitos de habilidade '+st.abilities+' para '+st.shownKills+' abates');return false}
     // V5 timeline: markers exist, all inside the bar, and a click on one jumps the replay to just before that moment
     const mk=await page.$$eval('.da-tl .da-mk',b=>b.map(x=>({t:+x.dataset.id,l:parseFloat(x.style.left)})));if(!mk.length||mk.some(x=>!(x.l>=0&&x.l<=100))){console.log('  arena: marcadores ausentes ou fora da barra ('+mk.length+')');return false}
     await page.evaluate(()=>document.querySelector('.da-tl')?.scrollIntoView({block:'center'}));// elementFromPoint is null off-screen

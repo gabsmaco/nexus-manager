@@ -36,7 +36,7 @@
  }
 
  /* ---------- Match model built from the report ---------- */
- let M=null,clock=0,playing=false,speed=1,highlight=true,sound=false,lastFrame=0,loopOn=false,shown=0;
+ let M=null,clock=0,playing=false,speed=1,highlight=true,sound=false,archFx=true,lastFrame=0,loopOn=false,shown=0;
  const fx=[],banners=[],narration=[];
  const sideName=i=>i?'Vermelho':'Azul';
  function build(r){
@@ -89,6 +89,8 @@
    say(e.t,first?`PRIMEIRO SANGUE! ${killer} (${champ}) abate ${victim} ${IN_ZONE(zone)}${help}.`:pick([`${killer} encontra ${victim} ${IN_ZONE(zone)} e não perdoa${help}.`,`${champ} de ${killer} derruba ${victim}${help}!`,`Abate para o ${sideName(e.side)}: ${killer} elimina ${victim} ${IN_ZONE(zone)}.`],e.t+e.victim),first?'big':'');
    const A=playerState(e.side,e.killer,e.t),V=playerState(1-e.side,e.victim,e.t-0.01);
    fx.push({type:'kill',t:e.t,ax:A.x,ay:A.y,x:V.x,y:V.y,side:e.side});
+   M.abilities=(M.abilities||0)+1;fx.push({type:'arch',arch:ARCH[e.killer]||'marksman',t:e.t,ax:A.x,ay:A.y,x:V.x,y:V.y,side:e.side});
+   if(e.kind==='teamfight'&&!fx.some(f=>f.type==='clash'&&f.zone===e.zone&&e.t-f.t<8)){const p=ANCHOR[e.zone];if(p)fx.push({type:'clash',zone:e.zone,t:e.t,x:p[0],y:p[1]})}
    for(const j of e.assists){const S=playerState(e.side,j,e.t);fx.push({type:'assist',t:e.t,ax:S.x,ay:S.y,x:V.x,y:V.y,side:e.side})}
    // Multi-kills and team fights from the real kill sequence.
    M.lastKill=M.lastKill.filter(k=>e.t-k.t<=12);M.lastKill.push(e);
@@ -128,6 +130,17 @@
 
  /* ---------- Rendering ---------- */
  const COL=['#4aa3ff','#ff5d6c'];
+ // slot order of the engine (top, jungle, mid, adc, sup) -> archetype of the ability effect
+ const ARCH=['vanguard','duelist','arcanist','marksman','protector'];
+ const reducedMotion=()=>!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ function poly(g,x,y,r,n,rot=0){g.beginPath();for(let i=0;i<=n;i++){const a=rot+i*2*Math.PI/n;g[i?'lineTo':'moveTo'](x+r*Math.cos(a),y+r*Math.sin(a))}g.stroke()}
+ function archDraw(g,S,e,age){const x=e.x*S,y=e.y*S,c=COL[e.side];g.strokeStyle=c;g.shadowColor=c;g.shadowBlur=12;
+  if(e.arch==='vanguard'){g.lineWidth=4*(1-age/1.6)+1;poly(g,x,y,S*(.015+age*.05),8,Math.PI/8)}// shockwave
+  else if(e.arch==='duelist'){const r=S*.03*Math.min(1,age*4);g.lineWidth=3;g.beginPath();g.moveTo(x-r,y-r);g.lineTo(x+r,y+r);g.moveTo(x+r,y-r);g.lineTo(x-r,y+r);g.stroke()}// cross slash
+  else if(e.arch==='arcanist'){g.lineWidth=2;const r=S*(.02+age*.025);g.beginPath();g.arc(x,y,r,0,7);g.stroke();for(let k=0;k<3;k++){const a=age*4+k*2.094;g.beginPath();g.arc(x+r*Math.cos(a),y+r*Math.sin(a),S*.006,0,7);g.stroke()}}// rune vortex
+  else if(e.arch==='protector'){g.lineWidth=2.5;g.globalAlpha*=.9;poly(g,e.ax*S,e.ay*S,S*(.025+age*.01),6,Math.PI/6)}// shield on the killer
+  else{const u=Math.min(1,age/.45),px=e.ax*S+(x-e.ax*S)*u,py=e.ay*S+(y-e.ay*S)*u;g.lineWidth=3;g.beginPath();g.moveTo(px,py);g.lineTo(px-(x-e.ax*S)*.15,py-(y-e.ay*S)*.15);g.stroke()}// projectile with trail
+ }
  function seeded(n){return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
  let terrain=null;
  function drawTerrain(S){
@@ -217,6 +230,8 @@
    const a=Math.max(0,1-age/(e.type==='pit'?4:e.type==='boom'?2.5:1.6));g.save();g.globalAlpha=a;
    if(e.type==='kill'||e.type==='assist'){g.strokeStyle=COL[e.side];g.lineWidth=e.type==='kill'?3:1.5;g.setLineDash(e.type==='assist'?[4,4]:[]);g.beginPath();g.moveTo(e.ax*S,e.ay*S);g.lineTo(e.x*S,e.y*S);g.stroke();
     if(e.type==='kill'){g.setLineDash([]);g.strokeStyle='#fff';g.beginPath();g.arc(e.x*S,e.y*S,S*.02+age*S*.03,0,7);g.stroke();g.fillStyle='#ffd166';g.font=`800 ${S*.022}px system-ui`;g.textAlign='center';g.fillText('+300',e.x*S,e.y*S-S*.04-age*12)}}
+   else if(e.type==='arch'){if(archFx&&!reducedMotion())archDraw(g,S,e,age)}
+   else if(e.type==='clash'){if(archFx&&!reducedMotion()){g.strokeStyle='#ffd166';g.lineWidth=3;g.setLineDash([6,5]);g.beginPath();g.arc(e.x*S,e.y*S,S*(.09-Math.min(age,1.2)*.05),0,7);g.stroke();g.setLineDash([])}}
    else if(e.type==='boom'){for(let r=0;r<3;r++){g.strokeStyle=r?'#ffb347':'#fff';g.lineWidth=3-r;g.beginPath();g.arc(e.x*S,e.y*S,S*(.01+age*.03+r*.01),0,7);g.stroke()}}
    else if(e.type==='pit'){g.strokeStyle=e.color;g.lineWidth=4;g.shadowColor=e.color;g.shadowBlur=20;g.beginPath();g.arc(e.x*S,e.y*S,S*(.03+age*.015),0,7);g.stroke()}
    g.restore()}
@@ -247,7 +262,7 @@
   effects(g,S);g.restore();bannersDraw(g,S);
   if(clock>=M.duration){g.fillStyle='rgba(4,12,9,.78)';g.fillRect(0,S*.38,S,S*.2);g.fillStyle=M.winner===0?'#53e1c3':'#ff5d6c';g.font=`900 ${S*.07}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(M.r.win?'VITÓRIA':'DERROTA',S/2,S*.46);g.fillStyle='#e9eef9';g.font=`600 ${S*.025}px system-ui`;g.fillText(`${M.outcome.label} · ${M.r.kills} × ${M.r.enemy} · MVP ${M.rep.mvp||''}`,S/2,S*.53)}
   if(now-(frame.hud||0)>200){frame.hud=now;hud()}
-  window.__domArena={t:clock,duration:M.duration,playing,speed,shownKills:shown,totalKills:M.events.filter(e=>e.type==='kill').length,narration:narration.length,done:clock>=M.duration};
+  window.__domArena={t:clock,duration:M.duration,playing,speed,shownKills:shown,totalKills:M.events.filter(e=>e.type==='kill').length,narration:narration.length,abilities:M.abilities||0,done:clock>=M.duration};
   requestAnimationFrame(frame);
  }
  function advanceEvents(){
@@ -257,7 +272,7 @@
  function finish(){if(!M.finished){M.finished=true;if(external&&typeof external.onEnd==='function'&&!external.ended){external.ended=true;try{external.onEnd()}catch(e){}}say(M.duration,`FIM DE JOGO! ${M.r.win?team(s.team)+' vence':'Vitória do adversário'} em ${M.r.minutes} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
  function seek(t){
   // Replay: rebuild derived state up to t without skipping any real event.
-  clock=Math.max(0,Math.min(M.duration,t));M.ev=0;M.fallIdx=0;M.lastKill=[];M.focus=null;M.finished=false;shown=0;fx.length=0;banners.length=0;narration.length=0;
+  clock=Math.max(0,Math.min(M.duration,t));M.ev=0;M.fallIdx=0;M.lastKill=[];M.focus=null;M.finished=false;shown=0;M.abilities=0;fx.length=0;banners.length=0;narration.length=0;
   for(const d of M.deaths.flat())delete d.deathPos;
   const keep=sound;sound=false;advanceEvents();sound=keep;
   fx.length=0;banners.length=0;if(clock>=M.duration)finish();
@@ -300,7 +315,7 @@
   const sl=document.getElementById('domArenaSeek');if(sl&&document.activeElement!==sl){sl.max=M.duration;sl.value=Math.floor(clock)}
   document.querySelectorAll('[data-a="daplay"]').forEach(b=>b.textContent=playing?'⏸ Pausar':clock>=M.duration?'↺ Rever':'▶ Assistir');
   document.querySelectorAll('[data-a="daspeed"]').forEach(b=>b.classList.toggle('on',Number(b.dataset.id)===speed));
-  const hl=document.querySelector('[data-a="dahl"]');if(hl)hl.classList.toggle('on',highlight);const sn=document.querySelector('[data-a="dasound"]');if(sn)sn.classList.toggle('on',sound);
+  const hl=document.querySelector('[data-a="dahl"]');if(hl)hl.classList.toggle('on',highlight);const sn=document.querySelector('[data-a="dasound"]');if(sn)sn.classList.toggle('on',sound);const fxb=document.querySelector('[data-a="dafx"]');if(fxb)fxb.classList.toggle('on',archFx&&!reducedMotion());
  }
 
  /* ---------- View ---------- */
@@ -325,7 +340,7 @@
   return `<section class="da-shell">${head}
    <div class="da-score" id="domArenaScore"></div>
    <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
-   <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%;--row:${x.row}" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span> ${btn('Câmera de destaque','dahl')} ${btn('Som','dasound')} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):btn('Nova partida','go','pickban')}</div>
+   <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%;--row:${x.row}" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span> ${btn('Câmera de destaque','dahl')} ${btn('Som','dasound')} ${btn('Habilidades','dafx')} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):btn('Nova partida','go','pickban')}</div>
    <ul class="da-legend" aria-label="Legenda do mapa"><li><i class="b"></i>${r.external?'Anfitrião':'Seu time'} (azul)</li><li><i class="r"></i>${r.external?'Convidado':'Adversário'} (vermelho)</li><li><b>▲</b>Torre</li><li><b>○</b>Inibidor</li><li><b>◆</b>Nexus</li><li><i class="baron"></i>Barão</li><li><i class="drag"></i>Dragão</li><li>Personagem = campeão com o retrato; caído = morto até renascer</li><li>Cinza = estrutura destruída</li></ul>
    <div class="da-feed" id="domArenaFeed"></div>
    <small class="da-legal">Retratos de campeões: Riot Games Data Dragon, conforme a política de conteúdo de fãs de League of Legends. DOM Esports Manager não é endossado pela Riot Games. Trajetórias entre zonas são interpoladas; posições por minuto e eventos vêm do motor. Fotos de jogadores: acervo autorizado do projeto.</small></section>`;
@@ -345,6 +360,7 @@
   else if(a==='daseek'){const j=window.NexusArenaModel.jumpTo(b.dataset.id,{clock,duration:M.duration,playing});if(j){seek(j.clock);playing=j.playing;if(window.__domArena)Object.assign(window.__domArena,{t:clock,done:j.done,playing})}}// timeline marker: jump to 4 s before the moment (paused stays paused)
   else if(a==='dahl')highlight=!highlight;
   else if(a==='dasound'){sound=!sound;if(sound)blip(660,.05)}
+  else if(a==='dafx')archFx=!archFx;
   hud();
  },true);
  document.addEventListener('input',e=>{if(e.target.id==='domArenaSeek'&&M){seek(Number(e.target.value));hud()}});

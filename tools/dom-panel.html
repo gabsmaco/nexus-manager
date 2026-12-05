@@ -109,7 +109,7 @@ details{margin-top:2px}details summary{cursor:pointer;color:var(--mute);font-siz
 /* 3.6 INTELLIGENCE VIEW: one scrolling column ordered by importance; reading position kept across refreshes */
 .tabs{display:flex;gap:6px;align-items:center}.tab{background:#0b1d17;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 14px;font:600 .9em "Segoe UI";cursor:pointer}
 .tab[aria-selected="true"]{background:#14382b;color:var(--ink);border-color:var(--green)}.tab:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.intel{overflow:auto;min-height:0;display:grid;gap:var(--gap);align-content:start;grid-auto-rows:max-content;padding-right:6px}.intel>*,.irow>*{min-height:auto;overflow:visible}
+.intel{overflow:auto;min-height:0;display:grid;gap:var(--gap);align-content:start;grid-auto-rows:max-content;padding-right:6px}.kpil{margin:8px 0;padding-left:18px}.kpil li{margin:3px 0}.intel>*,.irow>*{min-height:auto;overflow:visible}
 .irow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--gap);align-items:start}
 .sum dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:6px 0 0}.sum dt{color:var(--mute);font-weight:700}.sum dd{margin:0;overflow-wrap:anywhere}
 .sum dd small,.chg small,.pj small,.ai small{color:var(--mute)}.sum .al dd,.sum .al dt{color:var(--yellow)}
@@ -200,6 +200,21 @@ const tabsHtml=()=>`<div class="tabs" role="tablist" data-k="tabs"><button class
 const ESTN={feito:'concluída',atual:'em andamento',pendente:'pendente',bloqueado:'bloqueada'},ICO={feito:'✓',atual:'▶',pendente:'○',bloqueado:'⛔'};
 const isNew=t=>seenAt&&Date.parse(t)>seenAt;
 function seg(n,total){if(!total)return '<div class="seg"></div>';const w=k=>(100*n[k]/total).toFixed(2);return `<div class="seg" role="img" aria-label="${n.feito} concluídas, ${n.atual} em andamento, ${n.pendente} pendentes, ${n.bloqueado} bloqueadas"><i class="f" style="width:${w('feito')}%"></i><i class="a" style="width:${w('atual')}%"></i><i class="p" style="width:${w('pendente')}%"></i><i class="b" style="width:${w('bloqueado')}%"></i></div>`}
+// DOM AI Performance Tuning (7431964477): indicators measured from existing evidence only; N/D = no data, never zero
+function kpiHtml(K){if(!K)return '';const yn=v=>v===true?'<span style="color:var(--green)">sim</span>':v===false?'<b class="warnc">não</b>':'N/D';
+ const row=a=>`<tr><td><b>${esc(a.name)}</b></td><td>${a.entregas.n}${a.commits?` <small>· ${esc(a.commits.txt)}</small>`:''}</td><td>${a.ultima?hm(a.ultima.at)+' <small>('+ago(a.ultima.at)+')</small>':'N/D'}</td>
+  <td>${a.intervaloMedianoH!=null?a.intervaloMedianoH+' h':'N/D'}</td><td>${a.fila.atribuidas?`${a.fila.feitas} feita(s) · ${a.fila.andamento} em andamento · ${a.fila.pendentes} pendente(s)${a.fila.bloqueadas?' · <b class="warnc">'+a.fila.bloqueadas+' bloqueada(s)</b>':''}`:'<small>nenhuma atribuída</small>'}</td>
+  <td>${yn(a.missaoSincronizada)}</td><td><small>N/D</small></td></tr>`;
+ const cl=K.agentes.find(a=>a.ci);
+ return `<section class="card" data-k="kpi"><details data-k="kpid" open><summary><b>INDICADORES DAS IAs · medir primeiro, otimizar depois</b> <small>· janela de ${K.janela.dias} dias${K.janela.nota?' · '+esc(K.janela.nota):''}</small></summary>
+  <table class="btab"><tr><th>IA</th><th>entregas no PR</th><th>última evidência</th><th>intervalo mediano</th><th>tarefas atribuídas na fila</th><th>missão em dia</th><th>aceite · retrabalho · duplicação</th></tr>${K.agentes.map(row).join('')}</table>
+  <ul class="kpil"><li>Registros em dia: <b>${esc(K.sincronizacao.txt)}</b>${K.sincronizacao.desatualizados.length?' · desatualizado(s): '+esc(K.sincronizacao.desatualizados.join(', ')):''} <small>(meta 100%)</small></li>
+   <li>Concluídas com evidência citada: <b>${esc(K.coberturaEvidencias.txt)}</b> <small>(${esc(K.coberturaEvidencias.base)}; meta 100%)</small></li>
+   <li>CI verde: <b>${esc(cl?.ci?.txt||'N/D')}</b> <small>(${esc(cl?.ci?.base||'')})</small> · regressão local: <b>${esc(K.regressoes.local)}</b></li>
+   <li>Incidentes: ${K.incidentes.abertos} aberto(s) · ${K.incidentes.emValidacao} em validação · ${K.incidentes.resolvidos} resolvido(s)</li>
+   <li>Esperas atuais: ${K.esperas.length?K.esperas.map(e=>e.n+' por '+esc(e.tipo)).join(' · ')+(K.esperaMaisAntigaDias!=null?' · a mais antiga há '+K.esperaMaisAntigaDias+' dia(s)':''):'nenhuma tarefa bloqueada'}</li>
+   <li>Custo adicional: ${esc(K.custo)}</li></ul>
+  <small>"Entregas no PR" conta só comentários com o cabeçalho do agente; trabalho entregue por outro canal (por exemplo, parecer encaminhado pelo titular) não entra. Aceite, retrabalho e duplicação ficam N/D até existir registro estruturado de revisão. Nenhum índice composto ou percentual de capacidade é calculado. Metas: aceite ${esc(K.metas.aceite)}, duplicação ${esc(K.metas.duplicacao)}, retrabalho ${esc(K.metas.retrabalho)}.</small></details></section>`}
 function renderIntel(x){if(vidSrc){vidSrc='';vid.removeAttribute('src')}// no stream while the summary tab is shown
  const I=x.intel||{},C=I.changes||{itens:[],inventario:[]},st=x.status;
  const human=C.itens.filter(i=>!i.tecnico),tech=C.itens.filter(i=>i.tecnico),nNew=human.filter(i=>isNew(i.at)).length;
@@ -232,6 +247,7 @@ function renderIntel(x){if(vidSrc){vidSrc='';vid.removeAttribute('src')}// no st
   </div>
   <section class="card" data-k="pjs"><h3>PROJETOS · etapas concluídas, em andamento, pendentes e bloqueadas <small>(contagem de etapas registradas, não estimativa de esforço)</small></h3><div class="pjs">${(I.projects||[]).map(pj).join('')}</div></section>
   <section class="card" data-k="ais"><h3>AS QUATRO IAs · <small>"trabalhando agora" só com execução comprovada; as demais estão disponíveis ou aguardando</small></h3><div class="ais">${(I.agents||[]).map(aiCard).join('')}</div></section>
+  ${kpiHtml(I.kpi)}
   ${incidentsHtml(x)}
   ${B?`<section class="card" data-k="bench"><details data-k="benchd"><summary><b>Medição real 2D × 3D</b> <small>· ${hm(B.at)} · ${esc(B.nota||'')}</small></summary><table class="btab"><tr><th>cenário</th><th>FPS</th><th>carga</th><th>memória JS</th><th>navegador</th></tr>${B.results.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.fps}</td><td>${r.loadMs==null?'—':r.loadMs+' ms'}</td><td>${r.heapMB} MB</td><td>${r.browserMB??'?'} MB</td></tr>`).join('')}</table></details></section>`:''}
   <section class="card" data-k="fontes"><small>Fontes: GitHub lido ${I.fontes?.github?ago(I.fontes.github):'ainda não'}${I.fontes?.erroGithub?' (⚠ '+esc(I.fontes.erroGithub)+')':''} · CI lido ${I.fontes?.ci?ago(I.fontes.ci):'ainda não'}${I.fontes?.erroCi?' (⚠ '+esc(I.fontes.erroCi)+')':''} · missões registradas ${I.fontes?.missoes?ago(I.fontes.missoes):'—'} · fila, incidentes e git locais a cada 3 s</small></section>

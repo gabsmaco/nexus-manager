@@ -72,3 +72,55 @@ export function summaryIntel({status,task,next,delivery,projects=[],owner=[],cha
  if(ci&&!ci.running&&ci.conclusion&&ci.conclusion!=='success')linhas.splice(1,0,{k:'Atenção',v:'Os testes no GitHub falharam no commit '+ci.sha+': o Claude corrige antes de seguir',fonte:'GitHub Actions',alerta:true});
  return linhas;
 }
+
+// DOM AI Performance Tuning (CHATGPT-REVIEW 7431964477, approved by the owner): indicators measured ONLY from evidence
+// that exists (PR comments with an agent header, commits, CI runs, queue, incidents, missions, checkpoint). Every value
+// carries its numerator, denominator and window; missing data is N/D, never a guess, and no composite index or
+// percentage of "capability" is computed (the old 85/80/55/45 were subjective estimates, not a baseline).
+// Acceptance, rework and duplication need a structured review record that does not exist yet: they stay N/D.
+const AGK={Claude:'CLAUDE',ChatGPT:'CHATGPT',Gemini:'GEMINI',Muse:'MUSE'};
+const ratio=(n,d)=>d?{n,d,txt:n+' de '+d}:{n:0,d:0,txt:'N/D'};
+const EVID=/\b[0-9a-f]{7,40}\b|\b\d{10}\b|\.(json|md|mjs|js)\b/i;
+export function kpiIntel({log=[],queue=[],incidents=null,ciRuns=[],commits=[],missions={},checkpoint='',reg=null,now=Date.now(),days=7}){
+ const from=now-days*864e5,inWin=x=>{const t=at(x);return t!=null&&t>=from&&t<=now+6e4};
+ const logStart=log.length?log[0].at:null,cover=logStart?Math.min(days,Math.max(0,(now-at(logStart))/864e5)):0;
+ const janela={dias:days,desde:new Date(Math.max(from,at(logStart)??now)).toISOString(),registroDesde:logStart,
+  nota:logStart&&at(logStart)>from?'o registro de comentários começou depois do início da janela: contagens cobrem '+cover.toFixed(1)+' de '+days+' dia(s)':null};
+ const MA=missions?.agents||{},updated=at(missions?.updatedAt);
+ const agentes=Object.entries(AGK).map(([name,k])=>{
+  const mine=log.filter(e=>e.agent===k),win=mine.filter(e=>inWin(e.at)),last=mine[mine.length-1]||null;
+  const gaps=win.slice(1).map((e,i)=>(at(e.at)-at(win[i].at))/36e5).sort((a,b)=>a-b);
+  const mid=gaps.length>>1,med=gaps.length?Math.round((gaps.length%2?gaps[mid]:(gaps[mid-1]+gaps[mid])/2)*10)/10:null;
+  const tasks=(queue||[]).filter(t=>new RegExp('\\b'+name+'\\b','i').test(String(t.aiWorking||'')));
+  const cnt=st=>tasks.filter(t=>t.state===st).length;
+  // the mission record is in sync when it cites the agent's latest PR comment or was updated after it
+  const m=MA[name],txt=JSON.stringify(m||{});
+  const sync=!last?null:txt.includes(String(last.id))||(updated!=null&&updated>=at(last.at));
+  const row={name,entregas:{n:win.length,txt:win.length+' comentário(s) com cabeçalho '+k+'-REVIEW'},ultima:last?{id:last.id,at:last.at}:null,
+   intervaloMedianoH:med,fila:{atribuidas:tasks.length,feitas:cnt('feito'),andamento:cnt('em-andamento'),bloqueadas:cnt('bloqueado'),pendentes:cnt('pendente')},
+   missaoSincronizada:sync,aceite:'N/D',retrabalho:'N/D',duplicacao:'N/D'};
+  if(name==='Claude'){const c=(commits||[]).filter(x=>inWin(x.at));row.commits={n:c.length,txt:c.length+' commit(s)'+((commits||[]).length>=60&&c.length>=60?' (ou mais)':'')};
+   const done=(ciRuns||[]).filter(r=>r.status==='completed'&&r.conclusion);row.ci=ratio(done.filter(r=>r.conclusion==='success').length,done.length);row.ci.base='últimas execuções lidas do GitHub (até 10)'}
+  return row});
+ // records: one mission per agent plus the checkpoint citing one of the last 5 commits
+ const recent=(commits||[]).slice(0,5).map(c=>c.hash).filter(Boolean);
+ const cpOk=recent.length?recent.some(h=>checkpoint.includes(h)):null;
+ const recs=[...agentes.map(a=>a.missaoSincronizada),cpOk].filter(v=>v!==null);
+ const desatualizados=[...agentes.filter(a=>a.missaoSincronizada===false).map(a=>'missão do '+a.name),...(cpOk===false?['topo do CHECKPOINT']:[])];
+ const feitos=(queue||[]).filter(t=>t.state==='feito'),comEv=feitos.filter(t=>EVID.test([t.evidence,t.note,t.accept].map(x=>typeof x==='string'?x:JSON.stringify(x||'')).join(' ')));
+ const inc=Array.isArray(incidents)?incidents:Array.isArray(incidents?.incidents)?incidents.incidents:[...(incidents?.atuais||[]),...(incidents?.anteriores||[])],by=st=>inc.filter(i=>i.estado===st).length;
+ const blocked=(queue||[]).filter(t=>t.state==='bloqueado'),esperas=[];
+ const tit=blocked.filter(t=>t.needsOwner).length,dep=blocked.filter(t=>!t.needsOwner).length;
+ if(tit)esperas.push({tipo:'decisão do titular',n:tit});if(dep)esperas.push({tipo:'dependência externa ou técnica',n:dep});
+ const oldest=blocked.map(t=>at(t.changedAt||t.createdAt)).filter(x=>x!=null).sort((a,b)=>a-b)[0];
+ const ciDone=(ciRuns||[]).filter(r=>r.status==='completed'&&r.conclusion),ciFail=ciDone.filter(r=>r.conclusion!=='success').length;
+ return {janela,agentes,
+  sincronizacao:{...ratio(recs.filter(Boolean).length,recs.length),desatualizados},
+  coberturaEvidencias:{...ratio(comEv.length,feitos.length),base:'tarefas concluídas da fila com commit, comentário ou arquivo citado'},
+  incidentes:{abertos:by('aberto'),emValidacao:by('em-validacao'),resolvidos:by('resolvido')},
+  esperas,esperaMaisAntigaDias:oldest!=null?Math.round((now-oldest)/864e5*10)/10:null,
+  regressoes:{local:reg?(reg.ok?'verde':'falhou')+(reg.total?' ('+(reg.passed??reg.total)+'/'+reg.total+')':''):'N/D',ciFalhas:ratio(ciFail,ciDone.length)},
+  custo:'regra: zero (nenhum serviço pago autorizado); faturamento não é medido aqui',
+  metas:{aceite:'≥ 90%',duplicacao:'0%',retrabalho:'≤ 10%',cobertura:'100%',sincronizacao:'100%',regressoesCriticas:'0'},
+  pendenteDeDados:['aceite na 1ª revisão','retrabalho','duplicação']};
+}

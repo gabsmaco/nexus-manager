@@ -73,7 +73,7 @@ let git={},gitAt=0;
 function scanGitExtra(){execFile('git',['status','--porcelain'],{cwd:ROOT,timeout:5000,windowsHide:true},(e,out)=>{if(!e)git.dirty=String(out).split('\n').filter(Boolean).length});
  execFile('git',['rev-list','--count','@{u}..HEAD'],{cwd:ROOT,timeout:5000,windowsHide:true},(e,out)=>{git.ahead=e?null:Number(String(out).trim())});
  // last commits for the INTELLIGENCE VIEW (what changed), subject only
- execFile('git',['log','-12','--format=%h|%cI|%s'],{cwd:ROOT,timeout:5000,windowsHide:true},(e,out)=>{if(!e)git.recent=String(out).trim().split(/\r?\n/).filter(Boolean).map(l=>{const [hash,at,...x]=l.split('|');return {hash,at,subject:clean(x.join('|'),140)}})})}
+ execFile('git',['log','-60','--format=%h|%cI|%s'],{cwd:ROOT,timeout:5000,windowsHide:true},(e,out)=>{if(!e)git.log=String(out).trim().split(/\r?\n/).filter(Boolean).map(l=>{const [hash,at,...x]=l.split('|');return {hash,at,subject:clean(x.join('|'),140)}});git.recent=git.log.slice(0,12)})}
 export function scanGit(){scanGitExtra();execFile('git',['log','-1','--format=%h|%cI|%s'],{cwd:ROOT,timeout:5000,windowsHide:true},(e,out)=>{if(e)return;const [h,at,...s]=String(out).trim().split('|');
  let pushed=null;try{const br=readFileSync(join(ROOT,'.git','HEAD'),'utf8').trim().replace('ref: refs/heads/','');const r=join(ROOT,'.git','refs','remotes','origin',br);
   const remote=existsSync(r)?readFileSync(r,'utf8').trim():(readFileSync(join(ROOT,'.git','packed-refs'),'utf8').split('\n').find(l=>l.endsWith('refs/remotes/origin/'+br))||'').split(' ')[0];pushed=!!remote&&remote.startsWith(h);git.branch=br}catch{}

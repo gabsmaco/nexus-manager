@@ -1,7 +1,7 @@
 // DOM MONITOR 3.6 INTELLIGENCE VIEW: acceptance from CHATGPT-REVIEW 7429540827 (owner-approved), offline and pure.
 import assert from 'node:assert/strict';
-import {headerOf,latestByAgent,ciView,errorText} from '../tools/dom-remote.mjs';
-import {projectsIntel,betaIntel,changesIntel,agentIntel,summaryIntel} from '../tools/dom-intel.mjs';
+import {headerOf,latestByAgent,ciView,errorText,activityLog} from '../tools/dom-remote.mjs';
+import {projectsIntel,betaIntel,changesIntel,agentIntel,summaryIntel,kpiIntel} from '../tools/dom-intel.mjs';
 import {betaNote} from '../tools/dom-panel.mjs';
 
 // 1. Muse's ACK starts with a preamble (7429094254): its header is still found; a header quoted inside an audit is not
@@ -57,4 +57,28 @@ assert.ok(S.find(l=>l.k==='Precisa de você?').alerta);assert.match(S.find(l=>l.
 // 7. BETA note: a drop in done tasks is never described as "nenhuma concluída foi perdida"
 const bn=betaNote({done:36,total:60},{done:35,total:62});assert.doesNotMatch(bn.note,/nenhuma tarefa concluída foi perdida/);assert.match(bn.note,/1 tarefa\(s\) deixaram de contar/);
 assert.match(betaNote({done:35,total:55},{done:35,total:60}).note,/nenhuma tarefa concluída foi perdida/);
-console.log('dom-intel ok: cabeçalho com preâmbulo, último sinal preservado, CI por commit, etapas pela fila, novidades com fonte, missão desatualizada sinalizada, BETA sem falsa garantia');
+// 8. DOM AI Performance Tuning (7431964477): indicators from evidence only, N/D without data, no composite index
+{const NOW=Date.parse('2026-12-05T06:00:00Z'),c=(id,h,agent,body)=>({id,created_at:'2026-12-0'+h,body:body||'## '+agent+'-REVIEW — x'});
+ const log=activityLog([c(1,'4T10:00:00Z','CHATGPT'),c(2,'4T12:00:00Z','CHATGPT'),c(3,'5T05:30:00Z','CHATGPT'),c(4,'5T05:00:00Z','MUSE'),c(5,'5T05:10:00Z','X','sem cabeçalho'),c(6,'5T05:20:00Z','X','> ## GEMINI-REVIEW citado')]);
+ assert.deepEqual(log.map(e=>e.id),[1,2,4,3],'only real agent headers enter the log, in time order');
+ assert.equal(activityLog([c(1,'4T10:00:00Z','CHATGPT')],log).length,4,'deduplicated by id');
+ const missions={updatedAt:'2026-12-05T04:30:00Z',agents:{Muse:{revisao:'4'},ChatGPT:{}}};
+ const queue=[{id:'a',state:'feito',note:'commit f74f0a5'},{id:'b',state:'feito',note:'sem prova'},{id:'c',state:'bloqueado',needsOwner:true,changedAt:'2026-12-03T06:00:00Z'},{id:'d',state:'em-andamento',aiWorking:'Gemini pesquisa'}];
+ const K=kpiIntel({log,queue,incidents:{incidents:[{estado:'aberto'},{estado:'resolvido'},{estado:'resolvido'}]},ciRuns:[{status:'completed',conclusion:'success'},{status:'completed',conclusion:'failure'},{status:'in_progress',conclusion:null}],
+  commits:[{hash:'f74f0a5',at:'2026-12-05T04:00:00Z'},{hash:'aaaaaaa',at:'2026-11-20T00:00:00Z'}],missions,checkpoint:'… f74f0a5 …',reg:{ok:true,passed:84,total:84},now:NOW});
+ const A=n=>K.agentes.find(a=>a.name===n);
+ assert.equal(A('ChatGPT').entregas.n,3);assert.equal(A('ChatGPT').intervaloMedianoH,9.8,'median of the 2 h and 17.5 h gaps');
+ assert.equal(A('Gemini').entregas.n,0);assert.equal(A('Gemini').ultima,null);assert.equal(A('Gemini').missaoSincronizada,null,'no delivery: N/D, not "behind"');
+ assert.equal(A('Gemini').fila.andamento,1,'queue attribution by name');
+ assert.equal(A('Muse').missaoSincronizada,true,'mission cites the latest comment');
+ assert.equal(A('ChatGPT').missaoSincronizada,false,'a comment newer than the mission record = behind');
+ assert.deepEqual(K.sincronizacao.desatualizados,['missão do ChatGPT']);
+ assert.equal(A('Claude').commits.n,1,'commits counted inside the window only');
+ assert.equal(A('Claude').ci.txt,'1 de 2','running CI not counted');
+ assert.equal(K.coberturaEvidencias.txt,'1 de 2');assert.deepEqual(K.incidentes,{abertos:1,emValidacao:0,resolvidos:2});
+ assert.deepEqual(K.esperas,[{tipo:'decisão do titular',n:1}]);assert.equal(K.esperaMaisAntigaDias,2);
+ for(const a of K.agentes)for(const k of ['aceite','retrabalho','duplicacao'])assert.equal(a[k],'N/D','no review record: '+k+' stays N/D');
+ assert.ok(!JSON.stringify(K).match(/indice|índice composto"|score/i),'no composite index');
+ assert.equal(kpiIntel({now:NOW}).sincronizacao.txt,'N/D','empty data = N/D, never 0%');
+ assert.match(kpiIntel({log:[{id:9,at:'2026-12-05T05:00:00Z',agent:'MUSE'}],now:NOW}).janela.nota,/cobrem 0\.\d de 7/,'a short log says how much of the window it covers')}
+console.log('dom-intel ok: indicadores das IAs só com evidência (N/D sem dados), cabeçalho com preâmbulo, último sinal preservado, CI por commit, etapas pela fila, novidades com fonte, missão desatualizada sinalizada, BETA sem falsa garantia');

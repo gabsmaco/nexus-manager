@@ -187,6 +187,8 @@ export function state(now=Date.now()){
 }
 // DOM MONITOR 3.6 INTELLIGENCE VIEW: summary, what changed, projects and agent cards from existing sources only
 const readJson=p=>{try{return JSON.parse(readFileSync(p,'utf8'))}catch{return null}};
+// the top of CHECKPOINT.md (first 3000 characters): the sync indicator checks that it cites a recent commit
+function readTop(){try{return readFileSync(join(ROOT,'CHECKPOINT.md'),'utf8').slice(0,3000)}catch{return ''}}
 function intel(d,{status,cs,now,owner,RM}){
  const raw=readJson(join(ROOT,'docs','dev','agent-missions.json'))||{},projects=[INT.betaIntel(d.q),...INT.projectsIntel(raw,d.q)];
  const incidents=readIncidents(),models=readJson(join(ROOT,'.cache','models','manifest.json')),bench=readJson(join(ROOT,'docs','dev','anim3d-bench.json'));
@@ -196,6 +198,7 @@ function intel(d,{status,cs,now,owner,RM}){
  const agentsI=Object.entries(names).map(([n,k])=>{const r=RM.agents?.[k];const ev=n==='Claude'?(d.git?.hash?{title:'commit '+d.git.hash+': '+d.git.subject,at:d.git.at,fonte:'git'}:null):r?{title:r.title,at:r.at,url:r.url,fonte:'PR #1 · comentário '+r.id}:null;
   return INT.agentIntel({name:n,mission:MS.agents[n]||null,missionsAt:MS.updatedAt,evidence:ev,live:n==='Claude'&&['produzindo','testando','github'].includes(status.key),now})});
  return {summary:INT.summaryIntel({status,task:cs?.title||d.hb?.task||null,next:(d.hb?.at&&now-Date.parse(d.hb.at)<2*3600e3?(d.hb.next||[])[0]:null)||null,delivery:d.git?.hash?{hash:d.git.hash,subject:d.git.subject}:null,projects,owner,changes,ci:RM.ci}),
+  kpi:INT.kpiIntel({log:RM.log||[],queue:d.q,incidents:readJson(join(ROOT,'docs','dev','incidents.json')),ciRuns:RM.ciRuns||[],commits:d.git?.log||d.git?.recent||[],missions:raw,checkpoint:readTop(),reg,now}),
   changes,projects,agents:agentsI,bench:bench?{at:bench.at,results:bench.results,nota:bench.nota||null}:null,
   fontes:{github:RM.agentsAt?new Date(RM.agentsAt).toISOString():null,ci:RM.ciAt?new Date(RM.ciAt).toISOString():null,missoes:MS.updatedAt,erroGithub:RM.agentsError||null,erroCi:RM.ciError||null}};
 }

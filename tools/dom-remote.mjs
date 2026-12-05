@@ -39,13 +39,20 @@ export function latestByAgent(comments,prev={}){
   if(!cur||Date.parse(at)>Date.parse(cur.at))out[h.agent]={id:c.id,at,title:h.title||'(sem título)',url:c.html_url||null}}
  return out;
 }
+// activity log for the indicators: one entry per agent comment seen (id, time, agent), deduplicated, oldest first,
+// capped; it only grows from what was really read on the PR, so its start date is the measurement window's floor
+export function activityLog(comments,prev=[],cap=3000){
+ const byId=new Map((prev||[]).map(e=>[e.id,e]));
+ for(const c of comments||[]){if(!c?.id||byId.has(c.id))continue;const h=headerOf(c.body);if(h)byId.set(c.id,{id:c.id,at:c.created_at||null,agent:h.agent})}
+ return [...byId.values()].filter(e=>e.at).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-cap);
+}
 // last page number from a Link header (comments are listed oldest first)
 export function lastPage(link){const m=String(link||'').match(/[?&]page=(\d+)>;\s*rel="last"/);return m?Number(m[1]):1}
 export function errorText(status){return status===403?'GitHub recusou (403: limite de requisições ou permissão)':status===429?'limite de requisições do GitHub (429)':'GitHub respondeu HTTP '+status}
 
-const load=()=>{try{return JSON.parse(readFileSync(CACHE,'utf8'))}catch{return {agents:{},agentsAt:null}}};
+const load=()=>{try{return JSON.parse(readFileSync(CACHE,'utf8'))}catch{return {agents:{},agentsAt:null,log:[]}}};
 const persisted=load();
-const cache={ci:null,ciAt:0,ciError:null,agents:persisted.agents||{},agentsAt:persisted.agentsAt||null,agentsError:null,etag:{}};
+const cache={ci:null,ciAt:0,ciError:null,agents:persisted.agents||{},agentsAt:persisted.agentsAt||null,agentsError:null,etag:{},log:persisted.log||[],ciRuns:[]};
 let headOf=()=>null;
 async function get(url){
  const h={...UA};if(cache.etag[url])h['if-none-match']=cache.etag[url].tag;
@@ -54,12 +61,14 @@ async function get(url){
  if(!r.ok)throw new Error(errorText(r.status));
  const json=await r.json(),link=r.headers.get('link');const tag=r.headers.get('etag');if(tag)cache.etag[url]={tag,json,link};return {json,link};
 }
-export async function pollCi(){try{const {json}=await get(`${API}/actions/runs?branch=${BRANCH}&per_page=10`);cache.ci=ciView(json,Date.now(),headOf());cache.ciAt=Date.now();cache.ciError=null}catch(e){cache.ciError=String(e.message||e).slice(0,120)}}
+export async function pollCi(){try{const {json}=await get(`${API}/actions/runs?branch=${BRANCH}&per_page=10`);cache.ci=ciView(json,Date.now(),headOf());cache.ciRuns=(json?.workflow_runs||[]).map(r=>({sha:String(r.head_sha||'').slice(0,7),conclusion:r.conclusion||null,status:r.status,at:r.run_started_at||r.created_at||null}));cache.ciAt=Date.now();cache.ciError=null}catch(e){cache.ciError=String(e.message||e).slice(0,120)}}
 export async function pollAgents(){try{const first=await get(`${API}/issues/1/comments?per_page=100`);let items=first.json;const n=lastPage(first.link);
   if(n>1){const last=await get(`${API}/issues/1/comments?per_page=100&page=${n}`);items=last.json;
    if(n>2){const prev=await get(`${API}/issues/1/comments?per_page=100&page=${n-1}`);items=[...prev.json,...items]}}
-  cache.agents=latestByAgent(items,cache.agents);cache.agentsAt=Date.now();cache.agentsError=null;
-  try{mkdirSync(dirname(CACHE),{recursive:true});writeFileSync(CACHE,JSON.stringify({agents:cache.agents,agentsAt:cache.agentsAt}))}catch{}}
+  // first run with no activity log: read the older pages once (a bounded backfill, then only the last pages)
+  if(!cache.log.length&&n>3){let old=[...first.json];for(let p=2;p<=n-2;p++){try{old=old.concat((await get(API+'/issues/1/comments?per_page=100&page='+p)).json)}catch{break}}cache.log=activityLog(old,cache.log)}
+  cache.agents=latestByAgent(items,cache.agents);cache.log=activityLog(items,cache.log);cache.agentsAt=Date.now();cache.agentsError=null;
+  try{mkdirSync(dirname(CACHE),{recursive:true});writeFileSync(CACHE,JSON.stringify({agents:cache.agents,agentsAt:cache.agentsAt,log:cache.log}))}catch{}}
  catch(e){cache.agentsError=String(e.message||e).slice(0,120)}}
 export function startRemote(getHead){if(typeof getHead==='function')headOf=getHead;pollCi();pollAgents();setInterval(pollCi,180e3).unref();setInterval(pollAgents,600e3).unref()}
-export const remote=()=>({ci:cache.ci,ciAt:cache.ciAt||null,agents:cache.agents,agentsAt:cache.agentsAt||null,ciError:cache.ciError,agentsError:cache.agentsError,error:cache.ciError||cache.agentsError||null});
+export const remote=()=>({ci:cache.ci,ciAt:cache.ciAt||null,agents:cache.agents,agentsAt:cache.agentsAt||null,ciError:cache.ciError,agentsError:cache.agentsError,log:cache.log,ciRuns:cache.ciRuns,error:cache.ciError||cache.agentsError||null});

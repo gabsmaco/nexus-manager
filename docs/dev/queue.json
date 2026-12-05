@@ -260,8 +260,19 @@
    "accept": "RIOT-PLAYBOOK.md; inventário completo por ativo; decisão do titular sobre acesso público; nada publicado nem contatado",
    "rollback": "n/a (documentação)",
    "blockedBy": "titular: (1) origem e autorização do pacote de retratos V12 e dos escudos; (2) decisão, com orientação jurídica, sobre o acesso público à produção que usa PI da Riot",
-   "changedAt": "2026-12-04T16:54:35.294Z",
-   "note": " | 2026-12-04 10:44 (Bahia), CHATGPT-REVIEW 7413303454: o titular respondeu \"autorizo\" à pendência de origem/autorização do pacote V12 = DECLARAÇÃO do titular de autorização de uso do acervo V12 no projeto (não é verificação independente de direitos). Não cobre origem documental, licença de terceiros, edição de retratos/uniformes, escudos, outros ativos Riot nem publicação pública: esses gates continuam separados. Não pedir de novo a mesma autorização."
+   "changedAt": "2026-12-05T12:40:21.631Z",
+   "note": " | 2026-12-04 10:44 (Bahia), CHATGPT-REVIEW 7413303454: o titular respondeu \"autorizo\" à pendência de origem/autorização do pacote V12 = DECLARAÇÃO do titular de autorização de uso do acervo V12 no projeto (não é verificação independente de direitos). Não cobre origem documental, licença de terceiros, edição de retratos/uniformes, escudos, outros ativos Riot nem publicação pública: esses gates continuam separados. Não pedir de novo a mesma autorização.",
+   "needsOwner": {
+    "decidir": "Qual versão do jogo os convidados do piloto fechado vão receber?",
+    "porque": "O jogo principal usa nomes e imagens de campeões da Riot, fotos de jogadores e escudos de clubes sem autorização documentada. Mostrar isso a pessoas de fora é decisão de direitos, que é sua.",
+    "recomendacao": "Piloto com a versão neutra (--pi-neutro): mesmo jogo, sem fotos de jogadores, escudos e imagens de campeões (ficam monogramas próprios). Reduz o risco, mas não o elimina: nomes de campeões, jogadores e clubes continuam. É reversível; o jogo completo continua na sua demo privada.",
+    "opcoes": [
+     "Versão neutra para os convidados, com orientação jurídica sobre os nomes (recomendado)",
+     "Jogo completo, só depois de orientação jurídica",
+     "Por enquanto, só a demo privada (sem convidados)"
+    ],
+    "impacto": "Sem decisão, o BETA fica interno: você joga a versão completa na demo privada e ninguém de fora recebe nada."
+   }
   },
   {
    "id": "contato-institucional",

@@ -80,6 +80,11 @@
    "faz": "Deixamos o monitor acessível pelo seu iPhone e pelo Muse, só dentro da sua rede privada do Tailscale.",
    "porque": "Assim você acompanha o jogo de qualquer lugar sem abrir nada na internet.",
    "melhora": "Você sabe na hora se algo precisa de você, mesmo longe do PC."
+  },
+  "pi-gate": {
+   "faz": "Separamos o que é nosso (código, simulação) do que pertence a outros (Riot, clubes, fotos), para decidir o que pode ir a convidados.",
+   "porque": "Publicar marcas e imagens sem autorização pode gerar problema legal.",
+   "melhora": "Um BETA que pode ser mostrado sem risco."
   }
  },
  "events": [

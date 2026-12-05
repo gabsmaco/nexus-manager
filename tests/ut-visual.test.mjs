@@ -10,3 +10,13 @@ assert.equal(new Set(Object.values(sig)).size,R.length,'one non-colour signature
 assert.match(css,/var\(--ut-tex[^)]*\)[^;]*,var\(--ut-bg/,'face layers the texture over the background');assert.match(css,/clip-path:var\(--ut-cut,none\)/);
 const gem=js.match(/RGEM=\{([^}]*)\}/)[1];assert.equal(new Set([...gem.matchAll(/:'([^']+)'/g)].map(m=>m[1])).size,5,'five distinct gems');
 console.log('ut-visual ok: 5 raridades com recorte, borda e textura próprios (não só cor) e gema distinta');
+// comparison: better side marked, missing data '—' (never invented), rarity shown by name; wired to the sheet
+{const src=js.match(/ function compareRows\(a,b\)\{[\s\S]*?\n function compare\(/)[0].replace(/\n function compare\($/,'');
+ const ORDER=['FLASH','ELITE','OURO','PRATA','BRONZE'],RANK=Object.fromEntries(ORDER.map((r,i)=>[r,5-i])),RLABEL={FLASH:'Flash',ELITE:'Elite',OURO:'Ouro',PRATA:'Prata',BRONZE:'Bronze'};
+ const P={x:{stats:{kda:4.2,csm:9.1,gpm:420,dpm:610,games:20}},y:{stats:{kda:3.1}}};
+ const f=new Function('P','RANK','RLABEL','ORDER',src+';return compareRows')(P,RANK,RLABEL,ORDER);
+ const r=f({id:'x',rating:84,rarity:'OURO'},{id:'y',rating:88,rarity:'ELITE'}),by=k=>r.find(x=>x.k.startsWith(k));
+ assert.equal(by('Nota').best,'b');assert.equal(by('Raridade').a,'Ouro');assert.equal(by('Raridade').b,'Elite');assert.equal(by('KDA').best,'a');
+ assert.equal(by('CS/min').b,'—');assert.equal(by('CS/min').best,null,'missing data never wins');
+ assert.match(js,/a==='utcmp'/);assert.match(js,/a==='utcmpgo'\)\{compare\(cmp,id\)/);
+ console.log('ut-visual ok: comparação de cartas (melhor lado marcado, dado ausente fica —)')}

@@ -9,7 +9,7 @@
  // each rarity also has its own shape, so it never depends on colour alone (ut-visual-cartas)
  const RGEM={FLASH:'✦',ELITE:'⬢',OURO:'★',PRATA:'◆',BRONZE:'●'},PAGE=40;let cPage=0;
  const ROLEICON={top:'⛰',jungle:'❦',mid:'✦',adc:'➶',sup:'⛨'};
- let tab='lobby',fRole='',fRar='',shown=null,revealed=new Set(),pick=null;
+ let tab='lobby',fRole='',fRar='',shown=null,revealed=new Set(),pick=null,cmp=null;
  const reduce=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  const teamTag=p=>{const t=T[p?.team];return t?(t.short||t.name.split(' ').map(w=>w[0]).join('').slice(0,4).toUpperCase()):'LIVRE'};
  function card(c,{flip=false,idx=0,act=''}={}){
@@ -89,6 +89,19 @@
   m.innerHTML=`<div class="ut-sheet" role="document"><div class="row">${card(c)}<div class="ut-sheet-id"><h2>${h(p.name||c.id)}</h2><p>${h(role(c.role))} · ${RLABEL[rar]} · nota da carta <b>${c.rating}</b> <em class="muted">(simulada)</em></p>
    <p>${h(p.team?team(p.team):'Sem clube nos dados')} · ${h(p.country||'País não informado')}${age!=null?' · '+age+' anos':''}</p><p>${inSquad?'No seu squad':'Fora do squad'}</p></div><span class="spacer"></span>${btn('Fechar','close')}</div>
    ${st?`<h3>Desempenho real recente</h3><p class="ut-stats"><span>KDA ${fmt(st.kda,2)}</span><span>CS/min ${fmt(st.csm)}</span><span>Ouro/min ${fmt(st.gpm,0)}</span><span>Dano/min ${fmt(st.dpm,0)}</span><span>${st.games??'—'} jogos</span></p><small class="muted">Estatísticas reais (Leaguepedia, CC BY-SA). A nota da carta é uma simulação do jogo.</small>`:'<p class="muted">Sem estatísticas reais recentes nos dados.</p>'}</div>`;
+  // comparison (ut-visual-cartas): mark one card, open another and compare side by side
+  const other=cmp&&cmp!==uid?(s.cards||[]).find(x=>x.uid===cmp)||lastPack.find(x=>x.uid===cmp):null;
+  m.querySelector('.ut-sheet-id')?.insertAdjacentHTML('beforeend',`<p class="ut-cmpbar">${btn(cmp===uid?'Marcada para comparar':'Marcar para comparar','utcmp',uid,cmp===uid?'ghost':'')}${other?btn('Comparar com '+(P[other.id]?.name||other.id),'utcmpgo',uid,'primary'):''}</p>`);
+  if(!m.open)m.showModal();m.querySelector('[data-a="close"]')?.focus()}
+ // rows of a two-card comparison: card values and real recent stats; the better side is marked, missing data stays '—'
+ function compareRows(a,b){const pa=P[a.id]||{},pb=P[b.id]||{},sa=pa.stats||{},sb=pb.stats||{};
+  const rows=[['Nota da carta (simulada)',a.rating,b.rating,0],['Raridade',RANK[a.rarity]||0,RANK[b.rarity]||0,0,x=>RLABEL[ORDER[5-x]]||'—'],['KDA',sa.kda,sb.kda,2],['CS/min',sa.csm,sb.csm,1],['Ouro/min',sa.gpm,sb.gpm,0],['Dano/min',sa.dpm,sb.dpm,0],['Jogos na amostra',sa.games,sb.games,0]];
+  return rows.map(([k,x,y,d,f])=>{const ok=v=>Number.isFinite(v),fx=v=>ok(v)?(f?f(v):v.toFixed(d)):'—';return {k,a:fx(x),b:fx(y),best:ok(x)&&ok(y)&&x!==y?(x>y?'a':'b'):null}})}
+ function compare(ua,ub){const all=[...(s.cards||[]),...lastPack],a=all.find(x=>x.uid===ua),b=all.find(x=>x.uid===ub),m=document.getElementById('modal');if(!a||!b||!m)return;
+  const rows=compareRows(a,b),same=a.role===b.role?'':`<p class="muted">Posições diferentes (${h(role(a.role))} × ${h(role(b.role))}): compare com cautela.</p>`;
+  m.innerHTML=`<div class="ut-sheet ut-cmp" role="document"><div class="row">${card(a)}<span class="spacer"></span>${card(b)}</div>${same}
+   <table class="ut-cmpt"><thead><tr><th>${h(P[a.id]?.name||a.id)}</th><th></th><th>${h(P[b.id]?.name||b.id)}</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="${r.best==='a'?'best':''}">${r.a}</td><th>${h(r.k)}</th><td class="${r.best==='b'?'best':''}">${r.b}</td></tr>`).join('')}</tbody></table>
+   <small class="muted">Estatísticas reais (Leaguepedia, CC BY-SA) quando existem; a nota da carta é simulada. Destaque = valor maior.</small><p>${btn('Fechar','close')}</p></div>`;
   if(!m.open)m.showModal();m.querySelector('[data-a="close"]')?.focus()}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
   if(a==='pack'&&page==='cards'){tab='lobby';return} // app handles the pack; the view then shows the opening
@@ -98,6 +111,8 @@
   else if(a==='utreveal'){if(revealed.has(id)){detail(id);return}// 7389329074: a revealed card opens its sheet; nothing is drawn, charged or changed
    revealed.add(id);b.classList.add('open');b.setAttribute('aria-label','Ver ficha da carta');if(lastPack.every(c=>revealed.has(c.uid)))render();return}
   else if(a==='utdetail'){detail(id);return}
+  else if(a==='utcmp'){cmp=id;toast('Carta marcada: abra outra para comparar');detail(id);return}
+  else if(a==='utcmpgo'){compare(cmp,id);return}
   else if(a==='utrevealall'){for(const c of lastPack)revealed.add(c.uid)}
   else if(a==='utpick'){pick=id}
   else if(a==='utrole'){fRole=id;cPage=0}
@@ -106,7 +121,7 @@
   else if(a==='utauto'){s.squad=s.squad||{};for(const r of R){const c=s.cards.filter(x=>x.role===r).sort((x,y)=>y.rating-x.rating||RANK[y.rarity]-RANK[x.rarity])[0];if(c)s.squad[r]=c.uid}toast('Melhores cartas escaladas')}
   render();
  },true);
- window.DomUT={tab:()=>tab,revealedAll:()=>lastPack.every(c=>revealed.has(c.uid))};
+ window.DomUT={compareRows,tab:()=>tab,revealedAll:()=>lastPack.every(c=>revealed.has(c.uid))};
 })();
 
 // offline cup actions (capture phase, own handler)

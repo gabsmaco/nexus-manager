@@ -216,6 +216,13 @@ export function building(q,ex){const T=ex&&ex.tasks||{};const ord={'em-andamento
  return (q||[]).filter(t=>t.prio<=2&&['em-andamento','bloqueado'].includes(t.state)).sort((a,b)=>ord[a.state]-ord[b.state]||a.prio-b.prio).slice(0,8).map(t=>{const e=T[t.id]||{};
   return {id:t.id,faz:e.faz||t.title,porque:e.porque||null,melhora:e.melhora||null,quem:t.aiWorking?clean(t.aiWorking,160):'Claude',estado:t.state,
    bloqueio:t.state==='bloqueado'?clean(t.blockedBy||'não informado',160):null,precisaDeVoce:!!t.needsOwner,explicado:!!T[t.id]}})}
+// alert.log: error/warning events (newest 60), open incidents and decisions waiting for the owner; nothing else
+export function alertLog(jsonl,x={}){const L=[];for(const l of String(jsonl||'').split('
+').filter(Boolean).slice(-2000)){try{const e=JSON.parse(l);if(['erro','aviso','error','warn'].includes(e.level))L.push(`${e.at} [${e.level==='error'?'erro':e.level==='warn'?'aviso':e.level}] ${clean(e.msg,240)}`)}catch{}}
+ const out=L.slice(-60);for(const i of x.incidents?.atuais||[])out.push(`agora [incidente] ${clean(i.erro,200)} (${clean(i.estado||'',60)})`);
+ for(const o of x.owner||[])out.push(`agora [precisa do titular] ${clean(o.ask,200)}`);return (out.length?out.join('
+'):'sem alertas')+'
+'}
 function intel(d,{status,cs,now,owner,RM}){
  const raw=readJson(join(ROOT,'docs','dev','agent-missions.json'))||{},projects=[INT.betaIntel(d.q),...INT.projectsIntel(raw,d.q)];
  const incidents=readIncidents(),models=readJson(join(ROOT,'.cache','models','manifest.json')),bench=readJson(join(ROOT,'docs','dev','anim3d-bench.json'));
@@ -252,6 +259,10 @@ function serve(){
      res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({ok:true,at:a[t.id].at}))}catch(e){res.writeHead(400,{'content-type':'application/json'});res.end(JSON.stringify({error:clean(e.message,120)}))}});return}
   if(u.pathname==='/manifest.webmanifest'){res.writeHead(200,{'content-type':'application/manifest+json','cache-control':'no-store'});res.end(JSON.stringify({name:'DOM Monitor',short_name:'DOM',start_url:'/',display:'standalone',background_color:'#07090a',theme_color:'#07090a'}));return}
   // plain-language brief (read-only, sanitized): what the owner and the Muse need, nothing technical or personal
+  // alert.log for the Muse (MUSE-MAX 7434064641): real problems only, read-only, plain text, newest last
+  if(u.pathname==='/api/alert.log'){let out='';try{out=alertLog(readFileSync(join(ROOT,'.cache','dev-events.jsonl'),'utf8'),state())}catch(e){out='alert.log indisponível: '+clean(e.message,120)+'
+'}
+   res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});res.end(out);return}
   if(u.pathname==='/api/brief'){let b;try{const x=state(),I=x.intel||{};b={at:new Date(x.now).toISOString(),precisaDeVoce:(x.owner||[]).map(o=>({pergunta:o.ask,recomendacao:o.recomendacao,opcoes:o.opcoes,impacto:o.impacto,prazo:o.prazo,resposta:o.answer})),
     agora:{estado:x.status?.label||null,porque:x.status?.why||null},progresso:x.progress?{feitas:x.progress.done,total:x.progress.total,base:x.progress.basis}:null,construindo:(I.explain?.building||[]).map(({faz,porque,melhora,quem,estado})=>({faz,porque,melhora,quem,estado})),
     problemas:(x.incidents?.atuais||[]).map(i=>({o_que:clean(i.erro,200),situacao:i.estado}))}}catch(e){b={error:clean(e.message,120)}}

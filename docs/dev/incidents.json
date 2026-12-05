@@ -77,11 +77,22 @@
   {
    "id": "ci-9add154-pos-jogo",
    "at": "2026-12-05T05:08:06Z",
-   "estado": "em-validacao",
+   "estado": "resolvido",
    "erro": "CI de 9add154: Live Demo 46/48, \"Partida: notas e MVP\" (sem .nx-last) e \"Fluxo da partida: pós-jogo\" numa das 3 partidas",
    "causa": "regressão introduzida em f74f0a5 (quadro parado não redesenha): o quadro ocioso pulava também a reconstrução de window.__domArena. O clique num marcador escreve done:false e, antes de qualquer quadro, o salto ao fim devolve o relógio ao valor do último quadro desenhado; o estado ficava done:false e o fluxo nunca chegava ao pós-jogo. Dependente de tempo: passou localmente e no CI de f74f0a5",
    "correcao": "o quadro ocioso pula só o desenho do mapa; HUD e estado são atualizados em todo quadro. Reprodução determinística tests/browser/arena-idle-state.mjs (falha no código de f74f0a5, passa com a correção) no CI; guarda estática em tests/graphics-settings.test.mjs",
-   "evidencia": "run 47481848740, job 145554368723, artefato 15916542353 (captura 0036: mapa DERROTA 33:00 com a etapa ainda em 3 PARTIDA); CHATGPT-REVIEW 7432452571; Live Demo local 49/49"
+   "evidencia": "run 47481848740, job 145554368723, artefato 15916542353 (captura 0036: mapa DERROTA 33:00 com a etapa ainda em 3 PARTIDA); CHATGPT-REVIEW 7432452571; Live Demo local 49/49 | f06471a: CI verde e Live Demo aprovada nas homologações seguintes (24d0b62, b0e3cc2, 0ef16a8)"
+  },
+  {
+   "id": "salas-contagem-apaga-tatica",
+   "at": "2026-12-05T09:50:00Z",
+   "estado": "em-validacao",
+   "erro": "Live Demo 49/50 em 18812b8: \"Salas: janela de escolha\" sem tática final registrada",
+   "causa": "a contagem da janela redesenhava a tela inteira a cada 1 s; o menu de tática era recriado e voltava a \"Equilibrada\" antes da confirmação (reproduzido no navegador: escolha \"Escalonamento\", após 1,6 s o valor era \"balanced\")",
+   "correcao": "ee3dec1: a contagem atualiza só os segundos; a tela é redesenhada apenas quando a janela fecha",
+   "prevencao": "regra: atualização periódica nunca redesenha formulários em edição (atualizar só o texto que muda); teste em tests/rooms-ui.test.mjs",
+   "teste": "tests/rooms-ui.test.mjs",
+   "evidencia": "reprodução no navegador antes/depois (valor balanced → scaling); validação completa de ee3dec1 em curso"
   }
  ]
 }

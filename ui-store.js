@@ -52,10 +52,12 @@
     const ok=save();render();
     if(ok)toast('Save recuperado e gravado no armazenamento principal');
     else{recoveryIssue='Cópia recuperada, mas gravação principal não confirmada. Exporte o save em Configurações.';toast(recoveryIssue)}
-   }else if(r.torn||r.conflict){
-    // Keep the unconfirmed progress, and both verified recovery snapshots; only the next explicit save repairs metadata.
-    s=r.state;s.auto=false;recoveryIssue='Foram encontradas revisões divergentes; cópias preservadas. Confira o progresso antes de salvar.';render();toast(recoveryIssue)
-   }else if(r.mirrorError){recoveryIssue='Espelho indisponível: '+r.mirrorError;toast(recoveryIssue)}
+   }else if(r.from==='primary'){
+    // Adopt the exact recovered state (another tab may have saved since app.js read localStorage).
+    s=r.state;s.auto=false;render();
+    if(r.torn||r.conflict){recoveryIssue='Foram encontradas revisões divergentes; cópias preservadas. Confira o progresso antes de salvar.';toast(recoveryIssue)}
+    else if(r.mirrorError){recoveryIssue='Espelho indisponível: '+r.mirrorError;toast(recoveryIssue)}
+   }
   }catch(e){blocked=true;recoveryIssue=String(e?.message||e);toast('Recuperação bloqueada: '+recoveryIssue+'. Exporte o save em Configurações.')}
   finally{recovering=false;for(const name of ['click','change','keydown','submit'])window.removeEventListener(name,startupGuard,true);if(lastText===null)try{lastText=JSON.stringify(s)}catch(e){}await refresh()}
  })();// nothing played yet: the opened state is the reference

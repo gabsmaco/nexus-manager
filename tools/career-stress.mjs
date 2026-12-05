@@ -7,7 +7,9 @@ const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 export const seedRng=n=>()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
 export function loadEngine(){const ctx=vm.createContext({window:{},console:{log(){},warn(){},error(){}}});const run=f=>vm.runInContext(readFileSync(join(ROOT,f),'utf8'),ctx,{filename:f});
  run('data.js');run('real-base.js');for(let i=0;i<7;i++)run('real-players-'+i+'.js');ctx.window.NEXUS_DATA=ctx.window.NEXUS_REAL;
- for(const f of ['leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','career-growth.js','draft-phase.js','match-report.js','inbox.js','sim-long.js'])run(f);
+ // same engine-side files and order as index.html (league-base.js decides the real league; without it the engine
+ // falls back to the first 7 eligible clubs of the region, which is NOT what the game plays)
+ for(const f of ['leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','team-org-data.js','league-base.js','engine.js','career-growth.js','draft-phase.js','match-report.js','inbox.js','sim-long.js'])run(f);
  const E=ctx.window.NexusEngine;E.__ids=(ctx.window.NEXUS_DATA.players||[]).map(p=>p.id);return E}
 // invariants of one career state; returns the list of violations (empty = consistent) and the measured metrics
 export const lineupIds=L=>(L||[]).map(x=>Array.isArray(x)?(x[1]?.id??x[1]):x&&typeof x==='object'?x.id:x);
@@ -22,7 +24,7 @@ export function check(a,{lineup=null,clubSize=null}={}){const v=[],c=a.career||{
  for(const [id,club] of Object.entries(own))if(typeof club!=='string'||!club)v.push('dono inválido para '+id);
  const per=clubSize||{};if(!clubSize)for(const club of Object.values(own))per[club]=(per[club]||0)+1;const ai=teams.filter(t=>t!==a.team).map(t=>per[t]||0);
  const kb=Math.round(JSON.stringify(a).length/1024);if(kb>=900)v.push('save acima de 900 KB: '+kb);
- return {violations:v,metrics:{money:a.money,roster:a.roster.length,wins:a.wins,losses:a.losses,saveKB:kb,aiRosterMin:ai.length?Math.min(...ai):null,aiRosterMax:ai.length?Math.max(...ai):null,aiShort:ai.filter(n=>n<5).length}}}
+ return {violations:v,metrics:{league:a.season?.league?.name||null,tier:a.season?.league?.tier??null,teams:teams.length,money:a.money,roster:a.roster.length,wins:a.wins,losses:a.losses,saveKB:kb,aiRosterMin:ai.length?Math.min(...ai):null,aiRosterMax:ai.length?Math.max(...ai):null,aiShort:ai.filter(n=>n<5).length}}}
 export function runCareer(E,{club,seed,years}){let a=E.initial(club);if(!a||a.error)return {club,seed,error:'clube indisponível'};
  E.autoLine(a);E.delegate(a,'training','staff');E.delegate(a,'lineup','staff');for(const k of ['choices','sponsor','playoffs','seasonEnd'])E.setStop(a,k,false);
  const seasons=[],rng=seedRng(seed),t0=Date.now();

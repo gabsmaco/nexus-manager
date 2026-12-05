@@ -1128,12 +1128,12 @@
    "rollback": "reverter o commit",
    "state": "em-andamento",
    "createdAt": "2026-12-05T06:35:51.686Z",
-   "changedAt": "2026-12-05T08:40:22.604Z",
+   "changedAt": "2026-12-05T08:43:14.291Z",
    "id": "motor-stress-temporadas",
    "prio": 2,
    "title": "Motor e mercado IA: stress determinístico de várias temporadas (seeds e clubes diversos) com invariantes de mercado, elenco e calendário",
    "accept": "invariantes testadas por seed (sem negócio impossível, duplicidade ou elenco vazio); distribuições medidas sem ajuste arbitrário; bugs reproduzidos por seed; mem-guard",
-   "note": "CHATGPT-REVIEW 7418150333 item 3 (parte ainda aberta; roteiro e temporada única já feitos) | 2026-12-05: tools/career-stress.mjs; 3 clubes × 2 sementes × 3 temporadas (equipe do usuário com staff delegado): invariantes ok (dono único, contratos, escalação, dinheiro, tabela, save 320–505 KB; elencos da IA 8–13). ACHADO a investigar: equipe do usuário quase invicta (LOUD 17-1/34-1; FURIA 19-0/38-1/57-1) e caixa sobe ~2,2 M por temporada; a liga sorteada inclui times Academy/Tier 2 (ex.: LØS Academy, Juventus Gaming White). Verificar composição da liga e equilíbrio antes de qualquer ajuste; nada calibrado ainda."
+   "note": "CHATGPT-REVIEW 7418150333 item 3 (parte ainda aberta; roteiro e temporada única já feitos) | 2026-12-05: tools/career-stress.mjs; 3 clubes × 2 sementes × 3 temporadas (equipe do usuário com staff delegado): invariantes ok (dono único, contratos, escalação, dinheiro, tabela, save 320–505 KB; elencos da IA 8–13). CORREÇÃO: a 1ª rodada não carregava league-base.js (liga caía no plano B alfabético com times Academy). Com a liga real (CBLOL 2026, 7 times): LOUD 5-7 → 16-2 na 2ª temporada; FURIA 16-1 → 17-0. Força média do melhor quinteto: FURIA 75,7; LOUD 73,0; demais 70,6–72,5. ACHADOS a investigar (sem calibrar ainda): (1) diferença pequena de força vira domínio quase total; (2) o time do usuário melhora de uma temporada para outra mais que a IA (treino/crescimento só do usuário?). Próximo: medir a evolução de overall da IA × usuário por temporada."
   },
   {
    "deps": [],

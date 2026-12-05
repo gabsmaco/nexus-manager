@@ -23,8 +23,10 @@ try{
   const keys=await page.$$eval('[data-k="sum"] dt',d=>d.map(x=>x.textContent));
   for(const k of ['Produzido','Agora','Quem','Problema que resolve','Por que importa','Falta','Próxima atividade','Precisa de você?'])assert.ok(keys.includes(k),'resumo: '+k);
   assert.ok(await page.locator('.pj').count()>=10,'BETA + 9 projects');assert.equal(await page.locator('.ai').count(),4,'four AI cards');
+  // DOM AI Performance Tuning card: one row per AI, nothing presented as a composite score
+  assert.equal(await page.locator('[data-k="kpi"] tr').count(),5,'indicators: header + 4 AIs');assert.match(await page.textContent('[data-k="kpi"]'),/N\/D/);assert.doesNotMatch(await page.textContent('[data-k="kpi"]'),/índice composto:|pontuação/i);
   // no text cut: no element inside the summary view wider than its box (horizontal overflow)
-  const cut=await page.evaluate(()=>[...document.querySelectorAll('.intel .card, .intel .pj, .intel .ai, .intel dd, .intel li')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className+':'+e.textContent.slice(0,40)));
+  const cut=await page.evaluate(()=>[...document.querySelectorAll('.intel .card, .intel .pj, .intel .ai, .intel dd, .intel li, .intel td')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className+':'+e.textContent.slice(0,40)));
   assert.deepEqual(cut,[],'texto cortado em '+w+'x'+h);
   // open a project and an AI card, scroll down, wait two refreshes: position and open cards kept
   await page.click('.pj summary');await page.click('.ai summary');

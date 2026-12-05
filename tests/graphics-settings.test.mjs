@@ -61,3 +61,17 @@ console.log('graphics-settings ok: 5 presets, Auto conservador, guardado fora do
 {const a=readFileSync(new URL('../dom-arena.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');const i=a.indexOf('if(!idle){'),h=a.indexOf('if(now-(frame.hud||0)>200)'),close=a.lastIndexOf('\n  }\n',h);
  assert.ok(i>0&&h>i&&close>i,'HUD update after the idle-guarded draw block');assert.doesNotMatch(a.slice(a.indexOf('const idle='),h),/requestAnimationFrame\(frame\);return/,'no early return that skips the HUD');
  console.log('graphics-settings ok: quadro parado não desenha o mapa, mas o HUD e o estado continuam')}
+// 9. 3D view ownership (CHATGPT-REVIEW 7431866784): a mount writes only to its own instance after the first await, so a
+//    closed or rebuilt view never touches a newer one; a cancelled mount releases what it created; GLB clones share the
+//    loader cache and are never disposed; release runs once and disposes each owned resource once.
+{const a=readFileSync(new URL('../ui-anim3d.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+ const m=a.slice(a.indexOf('async function mount('),a.indexOf('\n function release('));const after=m.slice(m.indexOf('await libs()'));
+ assert.doesNotMatch(after,/\bst\.[a-zA-Z]/,'no write or read through the global st after the first await');
+ assert.ok((after.match(/if\(gone\(\)\)/g)||[]).length>=4,'cancellation checked after each await');
+ assert.match(after,/if\(gone\(\)\)\{release\(me\);return/,'a cancelled mount releases its own resources');
+ assert.match(m,/sharedResources=true/,'GLB clones are marked as sharing the cache');
+ const r=a.slice(a.indexOf('function release('),a.indexOf('\n function unmount('));
+ assert.match(r,/if\(!s\|\|s\.released\)return;s\.released=true/,'release is idempotent');
+ assert.match(r,/seen\.has\(r\)/,'each owned resource disposed once');assert.doesNotMatch(r,/traverse/,'no traversal disposing shared GLB geometry');
+ assert.match(a,/function figureKit\(/,'original figures share one geometry/material kit per mount');
+ console.log('graphics-settings ok: visão 3D com montagem cancelável e posse dos recursos')}

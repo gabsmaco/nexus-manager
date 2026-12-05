@@ -35,10 +35,12 @@
  const W=20,wx=x=>(x-.5)*W,wz=y=>(y-.5)*W;
  const COL=[0x4aa3ff,0xff5d6c];
  // ORIGINAL figure: own geometry and own motion (no third-party asset); used when no authorised model exists
- function originalFigure(THREE,side){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:COL[side],roughness:.5,metalness:.1});
-  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.6,4,8),m);body.position.y=.65;g.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),m);head.position.y=1.35;g.add(head);
-  const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.55,.12),m);arm.position.set(.38,.85,0);g.add(arm);g.userData.arm=arm;g.userData.body=body;return g}
+ // shared per mount (CHATGPT-REVIEW 7431866784): 3 geometries and 2 materials for all ten figures, disposed once at unmount
+ function figureKit(THREE){return {body:new THREE.CapsuleGeometry(.28,.6,4,8),head:new THREE.SphereGeometry(.22,12,10),arm:new THREE.BoxGeometry(.12,.55,.12),mat:COL.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:.1}))}}
+ function originalFigure(THREE,side,K){const g=new THREE.Group(),m=K.mat[side];
+  const body=new THREE.Mesh(K.body,m);body.position.y=.65;g.add(body);
+  const head=new THREE.Mesh(K.head,m);head.position.y=1.35;g.add(head);
+  const arm=new THREE.Mesh(K.arm,m);arm.position.set(.38,.85,0);g.add(arm);g.userData.arm=arm;g.userData.body=body;return g}
  function animateOriginal(o,clip,dt,age){const a=o.userData.arm,b=o.userData.body;if(!a)return;
   // simple own motions, driven by the same clip names as the real models
   a.rotation.x=clip.startsWith('spell')?-Math.min(2.4,age*6):clip.startsWith('attack')?-Math.sin(Math.min(1,age*3)*Math.PI)*1.6:clip==='run'?Math.sin(age*10)*.6:0;
@@ -53,14 +55,19 @@
   // graphics settings (graphics-settings.js): presentation only; Econômico never loads the 3D view at all
   const G=window.NexusGfx?.current()||{preset:'auto',effective:'medio',label:'padrão',three:true,models:true,dprMax:1.5,antialias:true,fpsCap:0};
   if(!G.three){root.innerHTML='<div class="an3d-msg">Gráficos em '+G.label+': a visão 3D fica desligada e o mapa 2D continua. Mude em "Gráficos".</div>';st={host,root,getScene,actors:[],raf:0,G,stats:{models:0,original:0,loadMs:0}};window.__anim3d=()=>({off:'economico',preset:G.effective,models:0,original:0,loadMs:0,fps:null,actors:[]});return {error:'economico'}}
-  st={host,root,getScene,actors:[],raf:0,G,stats:{models:0,original:0,loadMs:0}};const me=st,t0=performance.now();
-  let L;try{L=await libs()}catch(e){root.innerHTML='<div class="an3d-msg">Visão 3D indisponível neste navegador; o mapa 2D continua.</div>';return {error:'three'}}
-  if(st!==me)return {error:'fechada'};
+  // this mount's own state: every write below goes to `me`, never to the global `st`, so closing the arena or changing
+  // the preset while a model loads cannot touch a newer instance (CHATGPT-REVIEW 7431866784); after each await a
+  // cancelled mount releases what it created and stops
+  st={host,root,getScene,actors:[],raf:0,G,stats:{models:0,original:0,loadMs:0},own:[]};const me=st,t0=performance.now(),gone=()=>st!==me;
+  let L;try{L=await libs()}catch(e){if(!gone())root.innerHTML='<div class="an3d-msg">Visão 3D indisponível neste navegador; o mapa 2D continua.</div>';return {error:'three'}}
+  if(gone())return {error:'fechada'};
   if(G.models)await loadManifest();
-  const {THREE}=L;let renderer;
+  if(gone())return {error:'fechada'};
+  const {THREE}=L;let renderer;me.THREE=THREE;
   try{renderer=new THREE.WebGLRenderer({antialias:!!G.antialias,alpha:true,powerPreference:'low-power'})}
   catch(e){root.innerHTML='<div class="an3d-msg">Este navegador não oferece WebGL: a visão 3D fica indisponível e o mapa 2D continua.</div>';window.__anim3d=()=>({unavailable:'webgl',models:0,original:0,loadMs:0,fps:null,actors:[]});return {error:'webgl'}}
   renderer.setPixelRatio(Math.min(G.dprMax||1,window.devicePixelRatio||1));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  me.renderer=renderer;// owned from here: a cancelled mount disposes it
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.1,200);camera.position.set(0,17,15);camera.lookAt(0,0,0);
   scene.add(new THREE.HemisphereLight(0xdfffee,0x0b2018,1.6));const sun=new THREE.DirectionalLight(0xffffff,1.4);sun.position.set(6,14,8);scene.add(sun);
   // ground: the map as a plane with the three lanes and the river (own drawing)
@@ -68,52 +75,60 @@
   g.beginPath();g.moveTo(40,472);g.lineTo(40,40);g.lineTo(472,40);g.moveTo(40,472);g.lineTo(472,472);g.lineTo(472,40);g.moveTo(40,472);g.lineTo(472,40);g.stroke();
   g.strokeStyle='#1f5a6e';g.lineWidth=34;g.beginPath();g.moveTo(60,60);g.lineTo(452,452);g.stroke();
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(W,W),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(gc),roughness:1}));ground.rotation.x=-Math.PI/2;scene.add(ground);
-  st.T=A().build(sc.report);st.report=sc.report;
+  me.scene=scene;me.own.push(ground.geometry,ground.material,ground.material.map);const K=figureKit(THREE);me.own.push(K.body,K.head,K.arm,...K.mat);
+  me.T=A().build(sc.report);me.report=sc.report;
   // performance test only (labelled): nexus.anim3d.only=2 draws just the two top laners
   const only=Number(localStorage.getItem('nexus.anim3d.only'))||0;
   for(let i=0;i<2;i++)for(let j=0;j<5;j++){if(only===2&&j>0)continue;const n=sc.names[i][j],m=G.models?A().resolve(n.champion):{kind:'original',source:'original'};let obj,mixer=null,clips={},src=m.source;
-   if(m.kind==='glb'){try{const gl=await loadGlb(L,m.url);obj=L.SK.clone(gl.scene);
+   if(m.kind==='glb'){try{const gl=await loadGlb(L,m.url);if(gone()){release(me);return {error:'fechada'}}obj=L.SK.clone(gl.scene);obj.userData.sharedResources=true;// geometry/material belong to the cache
      // fit the model to ~1.6 units tall whatever its native scale
      const box=new THREE.Box3().setFromObject(obj),hgt=box.max.y-box.min.y||1;obj.scale.setScalar(1.6/hgt);
      mixer=new THREE.AnimationMixer(obj);const names=gl.animations.map(a=>a.name),map=A().mapClips(names);
-     for(const [k,name] of Object.entries(map)){const c=gl.animations.find(a=>a.name===name);if(c)clips[k]=mixer.clipAction(c)}st.stats.models++}
+     for(const [k,name] of Object.entries(map)){const c=gl.animations.find(a=>a.name===name);if(c)clips[k]=mixer.clipAction(c)}me.stats.models++}
     catch(e){obj=null;src='original (falha ao carregar o modelo)'}}
-   if(!obj){obj=originalFigure(THREE,i);st.stats.original++;if(src!=='original (falha ao carregar o modelo)')src='original'}
-   const holder=new THREE.Group();holder.add(obj);holder.add(label(THREE,n.name||n.champion,i));scene.add(holder);
-   st.actors.push({i,j,holder,obj,mixer,clips,cur:null,src,champion:n.champion,last:{x:0,z:0}})}
-  if(st!==me){renderer.dispose();return {error:'fechada'}}
-  st.stats.loadMs=Math.round(performance.now()-t0);
-  st.renderer=renderer;st.scene=scene;st.camera=camera;st.THREE=THREE;
+   if(gone()){release(me);return {error:'fechada'}}
+   if(!obj){obj=originalFigure(THREE,i,K);me.stats.original++;if(src!=='original (falha ao carregar o modelo)')src='original'}
+   const lb=label(THREE,n.name||n.champion,i);me.own.push(lb.material,lb.material.map);
+   const holder=new THREE.Group();holder.add(obj);holder.add(lb);scene.add(holder);
+   me.actors.push({i,j,holder,obj,mixer,clips,cur:null,src,champion:n.champion,last:{x:0,z:0}})}
+  if(gone()){release(me);return {error:'fechada'}}
+  me.stats.loadMs=Math.round(performance.now()-t0);
+  me.camera=camera;
   root.innerHTML='';root.appendChild(renderer.domElement);
   const tag=document.createElement('div');tag.className='an3d-tag';
-  tag.textContent=`VISÃO 3D · PROTÓTIPO · gráficos: ${G.label} · ${st.stats.models} modelo(s) autorizado(s) em uso privado · ${st.stats.original} figura(s) original(is) · movimento entre zonas interpolado; habilidade ilustrativa`;root.appendChild(tag);
-  const resize=()=>{const r=host.getBoundingClientRect();renderer.setSize(Math.max(200,r.width),Math.max(200,r.height),false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()};resize();st.resize=resize;window.addEventListener('resize',resize);
-  let prev=performance.now(),frames=0,fpsAt=prev,lastDraw=0;st.stats.fps=null;const minGap=G.fpsCap?1000/G.fpsCap-1:0;
-  const loop=now=>{if(st!==me)return;st.raf=requestAnimationFrame(loop);if(document.hidden)return;
+  tag.textContent=`VISÃO 3D · PROTÓTIPO · gráficos: ${G.label} · ${me.stats.models} modelo(s) do cache privado local · ${me.stats.original} figura(s) original(is) · movimento entre zonas interpolado; habilidade ilustrativa`;root.appendChild(tag);
+  const resize=()=>{const r=host.getBoundingClientRect();renderer.setSize(Math.max(200,r.width),Math.max(200,r.height),false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()};resize();me.resize=resize;window.addEventListener('resize',resize);
+  let prev=performance.now(),frames=0,fpsAt=prev,lastDraw=0;me.stats.fps=null;const minGap=G.fpsCap?1000/G.fpsCap-1:0;
+  const loop=now=>{if(st!==me)return;me.raf=requestAnimationFrame(loop);if(document.hidden)return;
    // the arena may redraw its markup: follow the new map container, or close when the arena is gone
-   if(!root.isConnected){const h=document.querySelector('.da-map');if(h){h.appendChild(root);st.host=h;resize()}else{unmount();return}}
+   if(!root.isConnected){const h=document.querySelector('.da-map');if(h){h.appendChild(root);me.host=h;resize()}else{unmount();return}}
    // FPS cap of the preset: skip the frame (the arena clock is not ours, so nothing is delayed)
    if(minGap&&now-lastDraw<minGap)return;lastDraw=now;const dt=Math.min(.1,(now-prev)/1000);prev=now;
-   frames++;if(now-fpsAt>=1000){st.stats.fps=frames;frames=0;fpsAt=now}
+   frames++;if(now-fpsAt>=1000){me.stats.fps=frames;frames=0;fpsAt=now}
    const s=getScene();if(!s)return;
-   for(const a of st.actors){const p=s.pos(a.i,a.j,s.t),x=wx(p.x),z=wz(p.y);const moved=Math.hypot(x-a.last.x,z-a.last.z);
+   for(const a of me.actors){const p=s.pos(a.i,a.j,s.t),x=wx(p.x),z=wz(p.y);const moved=Math.hypot(x-a.last.x,z-a.last.z);
     a.holder.position.set(x,0,z);if(moved>1e-4)a.obj.rotation.y=Math.atan2(x-a.last.x,z-a.last.z);a.last={x,z};
-    let c=A().clipAt(st.T,a.i,a.j,s.t);let clip=c.clip;if(clip==='idle'&&moved>.002&&s.playing)clip='run';
+    let c=A().clipAt(me.T,a.i,a.j,s.t);let clip=c.clip;if(clip==='idle'&&moved>.002&&s.playing)clip='run';
     a.cur=a.cur||{};if(a.cur.clip!==clip){a.cur={clip,since:s.t};
      if(a.mixer){const act=a.clips[clip]||a.clips.idle;if(act){for(const o of Object.values(a.clips))if(o!==act)o.fadeOut(.15);act.reset().fadeIn(.15).play();
       act.setLoop(clip==='death'?THREE.LoopOnce:THREE.LoopRepeat);act.clampWhenFinished=clip==='death'}}}
     const age=Math.max(0,s.t-a.cur.since);if(a.mixer)a.mixer.update(dt*(s.playing?Math.max(.25,Math.min(4,s.speed||1)):0));else animateOriginal(a.obj,clip,dt,age)}
    // paused on the same instant: the picture is already on screen, nothing to draw (keeps the GPU free)
-   const sig=s.t+'|'+s.playing+'|'+renderer.domElement.width+'x'+renderer.domElement.height;if(!s.playing&&st.lastSig===sig&&st.stillFrames>2)return;
-   st.stillFrames=st.lastSig===sig?(st.stillFrames||0)+1:0;st.lastSig=sig;
+   const sig=s.t+'|'+s.playing+'|'+renderer.domElement.width+'x'+renderer.domElement.height;if(!s.playing&&me.lastSig===sig&&me.stillFrames>2)return;
+   me.stillFrames=me.lastSig===sig?(me.stillFrames||0)+1:0;me.lastSig=sig;
    renderer.render(scene,camera)};
-  st.raf=requestAnimationFrame(loop);
-  window.__anim3d=()=>st&&{preset:G.effective,dpr:renderer.getPixelRatio(),fpsCap:G.fpsCap,models:st.stats.models,original:st.stats.original,loadMs:st.stats.loadMs,fps:st.stats.fps,actors:st.actors.map(a=>({champion:a.champion,src:a.src,clip:a.cur?.clip||null}))};
-  return {ok:true,stats:st.stats};
+  me.raf=requestAnimationFrame(loop);
+  window.__anim3d=()=>st===me&&{preset:G.effective,dpr:renderer.getPixelRatio(),fpsCap:G.fpsCap,models:me.stats.models,original:me.stats.original,loadMs:me.stats.loadMs,fps:me.stats.fps,actors:me.actors.map(a=>({champion:a.champion,src:a.src,clip:a.cur?.clip||null}))};
+  return {ok:true,stats:me.stats};
  }
- function unmount(){if(!st)return;const s=st;st=null;cancelAnimationFrame(s.raf);if(!s.renderer){s.root.remove();window.__anim3d=()=>null;return}window.removeEventListener('resize',s.resize||(()=>{}));
-  try{s.scene?.traverse(o=>{o.geometry?.dispose?.();const m=o.material;for(const x of [].concat(m||[])){x.map?.dispose?.();x.dispose?.()}});s.renderer?.dispose();s.renderer?.forceContextLoss?.()}catch{}
-  s.root.remove();window.__anim3d=()=>null}
+ // release what THIS mount owns, exactly once: its renderer, ground, figure kit and labels; the GLB clones share
+ // geometry and materials with the loader cache, so they are never disposed here (only their mixers are stopped)
+ function release(s){if(!s||s.released)return;s.released=true;cancelAnimationFrame(s.raf);if(s.resize)window.removeEventListener('resize',s.resize);
+  for(const a of s.actors||[]){try{a.mixer?.stopAllAction();a.mixer?.uncacheRoot(a.obj)}catch{}}
+  const seen=new Set();for(const r of s.own||[]){if(!r||seen.has(r))continue;seen.add(r);try{r.dispose()}catch{}}
+  try{s.scene?.clear?.();s.renderer?.dispose();s.renderer?.forceContextLoss?.()}catch{}
+  s.root?.remove();window.__anim3dReleased=(window.__anim3dReleased||0)+1}
+ function unmount(){if(!st)return;const s=st;st=null;release(s);window.__anim3d=()=>null}
  function toggle(host,getScene){if(st){unmount();return false}mount(host,getScene);return true}
  // changing the preset while the 3D view is open rebuilds it with the new settings (the match keeps its clock)
  window.addEventListener('nexus-gfx',()=>{if(!st)return;const h=st.host,g=st.getScene;unmount();mount(h,g)});

@@ -654,7 +654,7 @@ async function ultimateTeam(){
   }finally{if(c1)await c1.close();if(c2)await c2.close();if(lab)await new Promise(ok=>lab.close(ok));if(db)db.close()}
  });
  // closed pilot: invitation-code sign-in (replaces the removed Tailscale sign-in, 7440028996) and the one-time starter pack
- await feature('Salas do piloto: entrar com código de convite, receber o pacote inicial e enviar sugestão',async()=>{
+ await feature('Salas do piloto: entrar com código de convite e enviar sugestão',async()=>{
   let lab,db,c;
   try{
    const S=await import('../server/rooms-server.mjs');const {E:SE,K:SK}=S.loadEngine();db=S.openStore(':memory:');const code=S.createInvite(db,'convidado1');
@@ -664,7 +664,7 @@ async function ultimateTeam(){
    await p.click('#nav button[data-id="rooms"]');await p.waitForSelector('.rm-hero');
    if(await p.locator('#rmUser').count())return false;// invitation mode asks for the code only
    await p.fill('#rmPin',code.toLowerCase());await p.click('[data-a="rmlogin"]');await p.waitForSelector('.rm-banner >> text=conectado como');
-   await p.click('[data-a="rmstarter"]');await p.waitForFunction(()=>document.querySelectorAll('[data-rmpick] option[value]:not([value=""])').length>=5,null,{timeout:15000});
+   // (the starter pack is offered inside a full room, as in the lab flow above; its once-per-account rule is in rooms-invite)
    // private suggestion channel: the guest sends one; it stays on this PC (listFeedback)
    await p.selectOption('#rmFbCat','ideia');await p.fill('#rmFbText','Live Demo: sugestão de teste');await p.click('[data-a="rmfeedback"]');
    await p.waitForSelector('text=Sugestão enviada');return S.listFeedback(db).length===1;

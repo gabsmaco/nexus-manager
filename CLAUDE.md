@@ -106,6 +106,8 @@ O titular quer o mínimo de intervenção manual. Ele acompanha pelo DOM Monitor
 - **Boas práticas Oracle/SQL Server** aplicadas ao processo e ao jogo: baseline, gargalos, cache, paralelismo, concorrência, integridade, rastreabilidade, backup e recuperação. Medir antes e depois, sem métrica inventada (`tools/dom-tuning.mjs`).
 - **Aprender com erros:** todo problema recorrente vira regra preventiva e teste automatizado, e é registrado em `docs/dev/incidents.json`.
 - **DOM Monitor sempre atual:** o que cada IA faz, por quê, próximos passos, problemas e evidências. Nova versão homologada fecha o monitor antigo e abre o atualizado (`tools/open-after-release.mjs`); a demo do jogo nunca é fechada.
+- **"Precisa de você"** (o titular tem TDAH): só decisões que dependem dele. Cada uma mostra o que decidir, por que precisa dele, a recomendação das IAs, as opções, o impacto de não responder, o prazo (só se existir) e a confirmação de recebimento da resposta. Pendência respondível depois, sem se perder. Sem pendências: "Você não precisa fazer nada agora".
+- **Economia de tokens e GitHub:** documentação curta e indexada, histórico à parte, sem comentários repetitivos nem registro de conversas informais. Pedidos recreativos do titular ficam só na máquina local, fora do repositório e do PR.
 - **Preservar:** estabilidade do jogo, saves, histórico do Git, segurança do computador e rollback.
 - **Chamar o titular** só para decisão estratégica, autorização obrigatória, custo, risco relevante ou bloqueio realmente insolúvel.
 - **Prioridade:** Ultimate Team e o BETA até 20/12. Monitor e administração não podem atrasar o jogo.

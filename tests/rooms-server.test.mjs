@@ -64,7 +64,21 @@ try{
  const plays=await Promise.all([call(base,'POST',`/api/rooms/${priv.id}/play`,ana,{}),call(base,'POST',`/api/rooms/${priv.id}/play`,beto,{}),call(base,'POST',`/api/rooms/${priv.id}/play`,ana,{})]);
  assert.ok(plays.every(p=>p.status===200),JSON.stringify(plays.map(p=>p.status)));
  assert.equal(plays.filter(p=>!p.body.repeated).length,1,'executed once');
- const res=plays[0].body.room.result;assert.ok(plays.every(p=>JSON.stringify(p.body.room.result)===JSON.stringify(res)));
+ // ut-online-sync: during the shared presentation nobody gets the result, and both see the same server clock
+ assert.ok(plays.every(p=>p.body.room.result===null),'result hidden while the shared presentation runs');
+ const pr0=plays[0].body.room.presentation;assert.ok(pr0&&pr0.t===0&&!pr0.revealed&&pr0.speed===K.SHOW.speed,'presentation starts after the lead: '+JSON.stringify(pr0));
+ assert.ok(plays.every(p=>p.body.room.presentation.from===pr0.from),'one clock for everybody');
+ clock+=K.SHOW.lead+60e3;// one real minute into the presentation = speed match minutes
+ const mid=[await call(base,'GET',`/api/rooms/${priv.id}/replay`,ana),await call(base,'GET',`/api/rooms/${priv.id}/replay`,beto)];
+ assert.deepEqual(mid[0].body,mid[1].body,'same partial view for both players');
+ const pm=mid[0].body.presentation;assert.equal(pm.t,Math.min(pm.total,60*K.SHOW.speed),'server clock, not the client: '+pm.t);
+ assert.equal(mid[0].body.winner,undefined,'no winner before the end');assert.equal(mid[0].body.kills,undefined,'no score before the end');
+ assert.ok(mid[0].body.report.partial&&mid[0].body.report.feed.every(e=>e.t<=pm.t)&&mid[0].body.report.snapshots.every(x=>x.minute*60-5<=pm.t),'only what already happened');
+ // rejoin = ask again: a fresh request resyncs to the same instant (stateless)
+ assert.equal((await call(base,'GET',`/api/rooms/${priv.id}/replay`,ana)).body.presentation.t,pm.t,'rejoin resyncs');
+ clock=pr0.from+pm.total*1000/pm.speed;// the end of the shared presentation
+ const fin=(await call(base,'GET',`/api/rooms/${priv.id}`,ana)).body.room;assert.ok(fin.presentation.revealed&&fin.result,'result revealed at the end');
+ const res=fin.result;assert.deepEqual((await call(base,'GET',`/api/rooms/${priv.id}`,beto)).body.room.result,res,'same result for both');
  assert.ok(['ana','beto'].includes(res.winner));assert.equal(res.kills.length,2);
  // shared replay: both participants get the same report; third user cannot
  const ra=await call(base,'GET',`/api/rooms/${priv.id}/replay`,ana),rb=await call(base,'GET',`/api/rooms/${priv.id}/replay`,beto);

@@ -95,12 +95,12 @@
  }
  // runs once: a room already done returns its stored result (idempotent; replays never change the outcome)
  // seedOf: the server's keyed mix (HMAC) of the public seed; without it, the plain FNV mix of the local prototype
- function play(room,{E,P,now,secret='',seedOf=null}){
+ function play(room,{E,P,now,secret='',seedOf=null,show=SHOW}){
   if(room.state==='done')return {room,repeated:true};
   room=expire(room,now).room;if(room.state!=='ready')return {error:room.state==='expired'?'sala expirada':'sala não está pronta'};
   const seed=seedOf?seedOf(room.seed)>>>0:secret?fnv(room.seed+':'+secret):room.seed;
   const result=matchResult(room,{E,P,seed});if(result.error)return {error:result.error};
-  return finish(room,result,now);
+  return finish(room,result,now,show);
  }
  // the heavy, pure part of play(): same snapshots + same seed -> same result (the server may run it in a worker thread)
  function matchResult(room,{E,P,seed}){
@@ -109,12 +109,25 @@
   return {v:V,winner:g2.win?room.host:room.guest,kills:[g2.kills,g2.enemy],minutes:g2.minutes,draft:g2.draft,report:g2.report,events:g2.events,seed};
  }
  // the transition of play() with a result computed elsewhere: idempotent (done -> repeated), refuses rooms not ready
- function finish(room,result,now){
+ function finish(room,result,now,show=SHOW){
   if(room.state==='done')return {room,repeated:true};
   room=expire(room,now).room;if(room.state!=='ready')return {error:room.state==='expired'?'sala expirada':'sala não está pronta'};
   if(!result||result.v!==V||result.seed==null)return {error:'resultado inválido'};
-  return next(room,{state:'done',result},now);
+  // the clock is written into the room: every reader (both players, a rejoin, a restart) uses the same one
+  return next(room,{state:'done',result,show:{from:now+show.lead,speed:show.speed}},now);
  }
+ // ut-online-sync (CHATGPT-REVIEW 7426507785): ONE presentation clock, owned by the server. Both players watch the same
+ // match second at the same time (start = showFrom, fixed speed): nobody can speed up, skip or learn the result early,
+ // because the server only hands out what already happened on that clock. Rejoin = ask again (stateless, resyncs).
+ const SHOW={lead:4000,speed:8};
+ function presentation(room,now){if(!room||room.state!=='done'||!room.result)return null;
+  const sh=room.show||{},from=Number.isFinite(sh.from)?sh.from:room.updatedAt,speed=Number(sh.speed)>0?Number(sh.speed):SHOW.speed;// rooms finished before this field: finish time, default speed
+  const total=Math.max(1,Math.round((Number(room.result.minutes)||0)*60));
+  const t=Math.max(0,Math.min(total,(now-from)/1000*speed));
+  return {from,speed,total,t:Math.floor(t),revealed:now>=from+total*1000/speed}}
+ // the part of the report already shown at match second t: snapshots are taken at second 55 of each minute
+ function reportUntil(rep,t){if(!rep)return null;const at=e=>Number.isFinite(e?.t)&&e.t<=t;
+  return {...rep,snapshots:(rep.snapshots||[]).filter(s=>s.minute*60-5<=t),feed:(rep.feed||[]).filter(at),partial:true,until:t}}
  // tiny in-memory adapter with the same contract the server will expose (no UI, no persistence): used by tests
  function memoryRooms({now=()=>Date.now()}={}){
   const rooms=new Map();let n=0;
@@ -132,6 +145,6 @@
    play:(id,deps)=>apply(id,r=>play(r,{...deps,now:now()})),
   };
  }
- g.NexusCards={V,ROLES,RARITIES,STATES,TACTICS,TTL,fnv,rng,validateCard,validateSquad,snapshot,validateSnapshot,toPlayers,
+ g.NexusCards={V,ROLES,RARITIES,STATES,TACTICS,TTL,SHOW,presentation,reportUntil,fnv,rng,validateCard,validateSquad,snapshot,validateSnapshot,toPlayers,
   createRoom,invite,join,decline,leave,ready,play,matchResult,finish,expire,memoryRooms};
 })(typeof window!=='undefined'?window:globalThis);

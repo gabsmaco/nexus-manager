@@ -12,7 +12,10 @@ import {loadEngine,openStore,createServer} from '../server/rooms-server.mjs';
 const src=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const {E,K}=loadEngine();
 const dir=mkdtempSync(join(tmpdir(),'nexus-online-'));
-const db=openStore(join(dir,'lab.sqlite')),srv=createServer({db,E,K,testAuth:true});
+// this test drives the UI up to the result in real time: an instant presentation clock (the shared-clock rule itself
+// is covered with a controlled clock in rooms-server.test.mjs)
+const INSTANT={lead:0,speed:1e9};
+const db=openStore(join(dir,'lab.sqlite')),srv=createServer({db,E,K,testAuth:true,show:INSTANT});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const BASE='http://127.0.0.1:'+srv.address().port;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const tick=()=>new Promise(r=>setTimeout(r,0));

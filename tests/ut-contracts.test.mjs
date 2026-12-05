@@ -108,3 +108,14 @@ console.log('ut contratos: guardas do motor comum ok');
  const a=K.play(r,{E,P:E.P,now:t+130e3,seedOf:()=>7}).room,b=K.play(r,{E,P:E.P,now:t+130e3,seedOf:()=>7}).room;
  assert.equal(a.result.seed,7);assert.deepEqual(a.result.kills,b.result.kills,'keyed seed is deterministic');
  console.log('ut contratos: convite limpo, expiração em decline/play, seed com chave do servidor ok')}
+// ut-online-sync: one presentation clock stored in the room; rooms finished before the field still work
+{const room={state:'done',updatedAt:1000,result:{minutes:30},show:{from:5000,speed:10}};
+ const p=K.presentation(room,5000+60e3);assert.deepEqual({t:p.t,total:p.total,revealed:p.revealed},{t:600,total:1800,revealed:false});
+ assert.equal(K.presentation(room,4000).t,0,'nothing before the lead ends');
+ assert.ok(K.presentation(room,5000+180e3).revealed&&K.presentation(room,5000+180e3).t===1800,'revealed exactly at the end');
+ const old={state:'done',updatedAt:1000,result:{minutes:30}};assert.ok(K.presentation(old,1000+1800e3/K.SHOW.speed).revealed,'old room: finish time + default speed');
+ assert.equal(K.presentation({state:'ready',result:null},0),null);
+ const rep={snapshots:[{minute:1},{minute:2},{minute:3}],feed:[{t:50},{t:115},{t:200},{type:'text'}]};
+ const cut=K.reportUntil(rep,115);assert.deepEqual(K.reportUntil(rep,114).snapshots.map(s=>s.minute),[1],'minute 2 not before 115 s');assert.deepEqual(cut.snapshots.map(s=>s.minute),[1,2],'snapshot of minute 2 is taken at 115 s');
+ assert.deepEqual(K.reportUntil(rep,115).feed.map(e=>e.t),[50,115]);assert.ok(cut.partial&&cut.until===115);
+ console.log('ut contratos: relógio de apresentação compartilhado e corte do relatório ok')}

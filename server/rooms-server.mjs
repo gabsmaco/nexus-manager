@@ -94,7 +94,7 @@ export function starterPack(E,K,account){return K.ROLES.map((r,i)=>{const pool=E
  const p=pool[K.fnv('starter:'+account+':'+r)%pool.length];return {uid:'lab-'+account+'-'+i,id:p.id,role:r,rating:70+K.fnv(account+r)%9,rarity:'PRATA'}})}
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
 
-export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={perMin:120,loginPerMin:10},staticDir=null,pool=null}){
+export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=false,rate={perMin:120,loginPerMin:10},staticDir=null,pool=null}){
  const inflight=new Map();
  const secret=db.prepare('SELECT v FROM meta WHERE k=?').get('secret').v;
  const seedFor=room=>s=>createHmac('sha256',secret).update(room.id+':'+s).digest().readUInt32BE(0);
@@ -131,7 +131,9 @@ export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={per
   const both=room.state==='ready'||room.state==='done'||room.state==='playing';
   const snaps={};if(side)for(const k of ['host','guest'])if(room.snapshots[k])snaps[k]=(k===side||both)?room.snapshots[k]:{locked:true};
   return {id:room.id,code:side==='host'||pendingInvite(room,user)?room.code:undefined,visibility:room.visibility,host:room.host,guest:room.guest,invited:side==='host'?room.invited:undefined,
-   state:room.state,expiresAt:room.expiresAt,rev:room.rev,snapshots:snaps,reward:room.reward,result:side&&room.result?{winner:room.result.winner,kills:room.result.kills,minutes:room.result.minutes}:null};
+   state:room.state,expiresAt:room.expiresAt,rev:room.rev,snapshots:snaps,reward:room.reward,
+   // ut-online-sync: winner and score only once the shared presentation clock reaches the end
+   presentation:side?K.presentation(room,now()):null,result:side&&room.result&&K.presentation(room,now())?.revealed?{winner:room.result.winner,kills:room.result.kills,minutes:room.result.minutes}:null};
  };
  const tactic=b=>{if(b.tactic===undefined)return 'balanced';if(typeof b.tactic!=='string'||!K.TACTICS.includes(b.tactic))fail(422,'tática inválida');return b.tactic};
  const routes=[
@@ -187,7 +189,7 @@ export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={per
    const off=K.ROLES.filter(r=>!E.P[snap.lineup[r].id]);if(off.length)fail(422,'elenco inválido: jogador fora do catálogo em '+off.join(', '));
    const out=mutate(m[1],u,room=>K.ready(room,{user:u,snap,now:now()}));return {room:view(out.room,u)}}],
   ['POST',/^\/api\/rooms\/(r[0-9a-f]{16})\/play$/,(req,b,m)=>{const u=auth(req);
-   const inline=()=>{const out=mutate(m[1],u,room=>{if(!isPart(room,u))return {error:'usuário não está na sala'};return K.play(room,{E,P:E.P,now:now(),seedOf:seedFor(room)})});
+   const inline=()=>{const out=mutate(m[1],u,room=>{if(!isPart(room,u))return {error:'usuário não está na sala'};return K.play(room,{E,P:E.P,now:now(),seedOf:seedFor(room),show})});
     return {room:view(out.room,u),repeated:!!out.repeated}};
    const cur=pool&&getRoom(m[1]);if(!cur||!isPart(cur,u)||settle(cur).state!=='ready')return inline();
    // the heavy match runs in a worker; both players' requests for the same room share ONE computation
@@ -196,10 +198,13 @@ export function createServer({db,E,K,now=()=>Date.now(),testAuth=false,rate={per
    return job.then(result=>{if(result?.error)fail(409,result.error);
     const out=mutate(m[1],u,room=>{if(!isPart(room,u))return {error:'usuário não está na sala'};if(room.state==='done')return {room,repeated:true};
      // the room changed while the worker ran: fall back to the inline computation (same rules, same seed source)
-     if(room.rev!==cur.rev)return K.play(room,{E,P:E.P,now:now(),seedOf:seedFor(room)});return K.finish(room,result,now())});
+     if(room.rev!==cur.rev)return K.play(room,{E,P:E.P,now:now(),seedOf:seedFor(room),show});return K.finish(room,result,now(),show)});
     return {room:view(out.room,u),repeated:!!out.repeated}})}],
   ['GET',/^\/api\/rooms\/(r[0-9a-f]{16})\/replay$/,(req,b,m)=>{const u=auth(req);const room=getRoom(m[1]);if(!room||!isPart(room,u))fail(404,'sala inexistente');
-   if(room.state!=='done')fail(409,'partida ainda não jogada');const x=room.result;return {winner:x.winner,kills:x.kills,minutes:x.minutes,draft:x.draft,report:x.report,events:x.events}}],
+   if(room.state!=='done')fail(409,'partida ainda não jogada');const x=room.result,pr=K.presentation(room,now());
+   // during the shared presentation only what already happened on the server clock; everything once it ended
+   if(!pr.revealed)return {presentation:pr,minutes:x.minutes,draft:x.draft,report:K.reportUntil(x.report,pr.t),events:(x.events||[]).filter(e=>Number.isFinite(e?.t)&&e.t<=pr.t)};
+   return {presentation:pr,winner:x.winner,kills:x.kills,minutes:x.minutes,draft:x.draft,report:x.report,events:x.events}}],
  ];
  const server=http.createServer((req,res)=>{
   res.on('error',()=>{});

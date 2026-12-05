@@ -1084,14 +1084,15 @@
   {
    "id": "ut-online-sync",
    "prio": 2,
-   "state": "pendente",
+   "state": "em-andamento",
    "title": "UT online: apresentação sincronizada e justa pelo servidor (mesmo tempo e janelas de escolha para os dois), PoC no laboratório",
    "accept": "2 clientes + terceiro, relógio autoritativo, rejoin/resync, sem aceleração unilateral; bloqueio de infraestrutura registrado enquanto o servidor oficial estiver adiado",
-   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | servidor oficial adiado pelo titular: PoC só local/VM/CI",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | servidor oficial adiado pelo titular: PoC só local/VM/CI | etapa 1: relógio de apresentação autoritativo no servidor do laboratório (resultado só no fim, relatório só até o instante do servidor, rejoin sem estado). Falta: tela online assistindo na DOM Arena sincronizada e teste com 3º cliente",
    "createdAt": "2026-12-04T23:42:40.731Z",
-   "changedAt": "2026-12-04T23:42:40.731Z",
+   "changedAt": "2026-12-05T00:48:42.618Z",
    "risk": "alto: sincronização e justiça entre jogadores; só laboratório local/VM/CI enquanto o servidor oficial estiver adiado",
-   "rollback": "desligar o modo online do PoC; nada em produção"
+   "rollback": "desligar o modo online do PoC; nada em produção",
+   "aiWorking": "Claude"
   }
  ]
 }

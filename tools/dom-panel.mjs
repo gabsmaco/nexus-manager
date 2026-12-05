@@ -15,6 +15,7 @@ import {gather,pulse,classify,scanProcs,scanGit,scanEdits} from './dom-monitor.m
 import * as AUD from './audit-status.mjs';
 import {clean,readJobs} from './dev-status.mjs';
 import * as FO from './ai-failover.mjs';
+import {startRemote,remote} from './dom-remote.mjs';
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),C=join(ROOT,'.cache'),PORT=Number(process.env.DOM_PANEL_PORT)||47620;
 const VBOX=process.env.VBOXMANAGE||'C:\\Program Files\\Oracle\\VirtualBox\\VBoxManage.exe';
@@ -30,17 +31,19 @@ export function scanVm(){if(!existsSync(VBOX)){vm={state:'VirtualBox ausente',me
  execFile(VBOX,['showvminfo','DOM-HOMOLOG','--machinereadable'],{timeout:8000,windowsHide:true},(e,out)=>{if(e){vm={state:'sem VM',memMB:null,at:Date.now()};return}
   const g=k=>(String(out).match(new RegExp('^'+k+'="?([^"\\r\\n]*)','m'))||[])[1];vm={state:g('VMState')||'desconhecido',memMB:Number(g('memory'))||null,at:Date.now()}})}
 // main status for the owner, from evidence only
-export function mainStatus({pu,st,hb,goal,procs,now,jobs=[],fo=null}){
+export function mainStatus({pu,st,hb,goal,procs,now,jobs=[],fo=null,ci=null}){
  const run=procs.filter(p=>!['monitor','outro'].includes(p.kind)),testing=run.some(p=>['regressao','teste','live-demo'].includes(p.kind));
  const hbAge=hb?(now-ts(hb.at))/1000:null,waiting=jobs.filter(j=>j.alive!==false&&j.state==='aguardando');
  if(goal&&goal.state&&goal.state!=='ativo')return {key:'concluido',label:'CONCLUÍDO',why:'o /goal foi encerrado'};
  if(st.state==='bloqueado'||hb?.state==='erro')return {key:'bloqueado',label:'BLOQUEADO',why:st.why||hb?.task||'erro declarado'};
  const cont=fo&&fo.owner==='claude'&&fo.task?.by==='claude';
  if(cont&&(run.length||pu.level==='live'))return {key:'contingencia',label:'CONTINGÊNCIA',why:'Gemini indisponível: o Claude assumiu '+(fo.task.id||'a tarefa')};
- if(testing)return {key:'testando',label:'TESTANDO',why:'rodando '+[...new Set(run.map(p=>nameOf(p.kind)))].join(' + ')};
+ if(testing)return {key:'testando',label:'TESTANDO NESTA MÁQUINA',why:'rodando '+[...new Set(run.filter(p=>['regressao','teste','live-demo'].includes(p.kind)).map(p=>nameOf(p.kind)))].join(' + ')};
+ // the CI is remote: it is never 'sem processo' just because nothing runs here (owner request 2026-12-04 ~22:20)
+ if(ci?.running)return {key:'github',label:'TESTANDO NO GITHUB',why:`CI do commit ${ci.sha} em execução há ${ci.minutes??'?'} min (nenhum teste pesado nesta máquina agora)`};
  if(run.length||pu.level==='live')return {key:'produzindo',label:'PRODUZINDO',why:pu.line};
  if(waiting.length)return {key:'aguardando',label:'AGUARDANDO PROCESSO',why:'esperando: '+waiting.map(j=>j.waits||j.what).join(' · ')};
- if(hb?.state==='aguardando-ci'&&hbAge!=null&&hbAge<3600)return {key:'aguardando',label:'AGUARDANDO PROCESSO',why:'aguardando o CI no GitHub'};
+ if(hb?.state==='aguardando-ci'&&hbAge!=null&&hbAge<3600)return {key:'aguardando',label:'AGUARDANDO PROCESSO',why:'aguardando o CI no GitHub (estado do CI ainda não lido)'};
  if(hb&&['executando','testando'].includes(hb.state)&&hbAge>1800)return {key:'bloqueado',label:'BLOQUEADO',why:`heartbeat "${hb.state}" há ${Math.round(hbAge/60)} min sem nenhum sinal (possível sessão encerrada; não confirmado)`};
  if(pu.level==='think')return {key:'produzindo',label:'PRODUZINDO',why:pu.line};
  return {key:'ocioso',label:'OCIOSO',why:pu.line||'nenhum processo nem edição recente'};
@@ -91,7 +94,8 @@ export function missionsView(raw){const out={};const A=raw&&typeof raw==='object
 const readMissions=()=>{try{return missionsView(JSON.parse(readFileSync(join(ROOT,'docs','dev','agent-missions.json'),'utf8')))}catch{return {agents:{},updatedAt:null}}};
 function agents(d,now,fo,cs=null){
  const MS=readMissions();
- const by=d.reviews?.byAgent||{},card=(name,role,src,sig,extra={})=>({name,role,src,at:sig?.at||null,title:sig?.title?clean(sig.title,140):null,...extra});
+const R0=remote().agents||{},newer=(a,b)=>!a?b:!b?a:Date.parse(b.at)>Date.parse(a.at)?b:a;
+ const by=Object.fromEntries(['CHATGPT','GEMINI','MUSE'].map(k=>[k,newer(d.reviews?.byAgent?.[k],R0[k]&&{at:R0[k].at,title:R0[k].title,id:R0[k].id})])),card=(name,role,src,sig,extra={})=>({name,role,src,at:sig?.at||null,title:sig?.title?clean(sig.title,140):null,...extra});
  const claudeAt=Math.max(d.session||0,...(d.edits||[]).map(e=>e.t),ts(d.hb?.at)||0)||null;
  const gemSig=[by.GEMINI&&{at:by.GEMINI.at,title:by.GEMINI.title},fo?.lastSuccess&&{at:fo.lastSuccess.at,title:'resposta real da API ('+(fo.lastSuccess.model||'modelo ?')+')'}].filter(Boolean).sort((a,b)=>ts(b.at)-ts(a.at))[0];
  const gemState=!fo?null:fo.owner==='claude'?'contingência: o Claude assumiu '+(fo.task?.id||''):fo.state==='operacional'||fo.state==='recuperado'?(fo.lastSuccess?'API ativa (geração comprovada)':'API autenticada, sem geração registrada'):fo.state==='degradado'?`instável: ${fo.attempts}/${fo.max} tentativas na rodada`:fo.state==='pausado'?(fo.reason==='quota'?'pausado por cota (429) até '+hm2(fo.pausedUntil):fo.reason==='permanent'?'parado: erro permanente (chave/permissão)':'pausado: teto de '+fo.max+' tentativas'):fo.state==='sondagem'?'testando a volta (sondagem única)':fo.state;
@@ -101,6 +105,27 @@ function agents(d,now,fo,cs=null){
   card('Muse','Drive, Notion e documentação','último MUSE-REVIEW no PR #1',by.MUSE,{status:by.MUSE?null:'nenhum sinal real registrado no PR'})]
   .map(a=>({...a,mission:MS.agents[a.name]||null,missionsAt:MS.updatedAt}));
 }
+// problems the owner can follow: current vs previous, each with error, fix and state (docs/dev/incidents.json, kept by
+// the Claude with evidence; an unknown state counts as open, never as solved)
+export function incidentsView(raw){const list=Array.isArray(raw?.incidents)?raw.incidents:[];
+ const norm=i=>({id:String(i.id||''),at:i.at||null,erro:String(i.erro||''),causa:String(i.causa||''),correcao:String(i.correcao||''),evidencia:String(i.evidencia||''),
+  estado:['resolvido','em-validacao','aberto'].includes(i.estado)?i.estado:'aberto'});
+ const all=list.map(norm).sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0));
+ return {atuais:all.filter(i=>i.estado!=='resolvido'),anteriores:all.filter(i=>i.estado==='resolvido').slice(0,12)}}
+function readIncidents(){try{return incidentsView(JSON.parse(readFileSync(join(ROOT,'docs','dev','incidents.json'),'utf8')))}catch{return incidentsView(null)}}
+// projects with individual progress (Ultimate Team, LIVE BATTLE): stages from agent-missions.json 'projetos'
+export function projectsView(raw){return (Array.isArray(raw?.projetos)?raw.projetos:[]).map(p=>{const et=(Array.isArray(p.etapas)?p.etapas:[]).map(e=>({nome:String(e.nome||''),estado:['feito','atual','pendente','bloqueado'].includes(e.estado)?e.estado:'pendente'}));
+ const feitas=et.filter(e=>e.estado==='feito').length;return {nome:String(p.nome||''),porque:String(p.porque||''),etapas:et,feitas,total:et.length,pct:et.length?Math.round(100*feitas/et.length):null}})}
+// the BETA percentage can drop when tasks are added: remember the last count and explain the change
+export function betaNote(prev,cur){if(!prev||!Number.isFinite(prev.total)||!prev.total||(prev.done===cur.done&&prev.total===cur.total))return prev?.note?prev:null;
+ const p0=Math.round(100*prev.done/prev.total),p1=cur.total?Math.round(100*cur.done/cur.total):0,added=cur.total-prev.total,doneNew=cur.done-prev.done;
+ const why=added>0&&p1<p0?`caiu de ${p0}% para ${p1}% porque ${added} tarefa(s) nova(s) entraram no BETA (${prev.done}/${prev.total} → ${cur.done}/${cur.total}); nenhuma tarefa concluída foi perdida`
+  :doneNew>0?`subiu de ${p0}% para ${p1}%: ${doneNew} tarefa(s) concluída(s)`+(added>0?` e ${added} nova(s) incluída(s)`:'')
+  :added<0?`${-added} tarefa(s) saíram do BETA (substituídas ou reclassificadas): ${p0}% → ${p1}%`:`${p0}% → ${p1}%`;
+ return {done:cur.done,total:cur.total,note:why,at:new Date().toISOString()}}
+function betaHistory(cur){const fp=join(C,'beta-progress.json');let prev=null;try{prev=JSON.parse(readFileSync(fp,'utf8'))}catch{}
+ const n=betaNote(prev,cur);if(!prev||prev.done!==cur.done||prev.total!==cur.total){try{mkdirSync(C,{recursive:true});writeFileSync(fp,JSON.stringify(n||{...cur,note:null,at:new Date().toISOString()}))}catch{}}
+ return n?.note?{note:n.note,at:n.at}:null}
 const hm2=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'?';
 // NEXUS LIVE: what the mini screen may show, from evidence only (no animation is ever generated here)
 const DATA=process.env.DOM_DATA_ROOT||ROOT,LIVE=join(DATA,'.cache','live');
@@ -127,7 +152,7 @@ export const hostOk=(req,port)=>{const h=String(req.headers.host||'');return h==
 export function state(now=Date.now()){
  const d=gather(now),pu=pulse({now,session:d.session,edits:d.edits||[],hb:d.hb,progress:d.progress,events:d.events,procs:d.procs}),st=classify({hb:d.hb,procs:d.procs,progress:d.progress,now});
  const fo=FO.summary(FO.load(),now),J=readJobs(),jobs=jobsView({jobs:J.jobs,procs:d.procs,progress:d.progress,now});
- const status=mainStatus({pu,st,hb:d.hb,goal:d.goal,procs:d.procs,now,jobs,fo});
+ const RM=remote(),status=mainStatus({pu,st,hb:d.hb,goal:d.goal,procs:d.procs,now,jobs,fo,ci:RM.ci});
  const cs=claudeSignal({hb:d.hb,jobs,recent:J.recent,git:d.git});
  const beta=d.q.filter(t=>t.prio<=2&&t.state!=='substituido'),done=beta.filter(t=>t.state==='feito').length;
  const owner=d.q.filter(t=>t.needsOwner&&!['feito','substituido'].includes(t.state)).map(t=>({id:t.id,ask:t.needsOwner}));
@@ -137,7 +162,8 @@ export function state(now=Date.now()){
  return {now,status,proven:pu.level==='run'||pu.level==='live',pulse:{level:pu.level,line:pu.line,ago:pu.ago},
   task:cs?.title||d.hb?.task||null,taskState:d.hb?.state||null,next:(d.hb?.next||[])[0]||null,
   delivery:d.git?.hash?{hash:d.git.hash,subject:d.git.subject,at:d.git.at,pushed:d.git.pushed}:null,
-  progress:{done,total:beta.length,basis:'tarefas prioridade 1–2 da fila concluídas (contagem, não esforço)'},
+  progress:{done,total:beta.length,basis:'tarefas prioridade 1–2 da fila concluídas (contagem, não esforço)',change:betaHistory({done,total:beta.length})},
+  remote:RM,incidents:readIncidents(),projects:(()=>{try{return projectsView(JSON.parse(readFileSync(join(ROOT,'docs','dev','agent-missions.json'),'utf8')))}catch{return []}})(),
   goal:d.goal?{state:d.goal.state,since:d.goal.at}:null,
   machine:{cpu:d.cpu,freeGB,totalGB,floorGB:Number(process.env.NEXUS_MIN_FREE_GB)||1,marginGB:2,vm:{state:vm.state,memGB:vm.memMB?vm.memMB/1024:null},
    // headroom for new heavy work: free RAM minus the mem-guard floor and a 2 GB margin; a running VM is already in "used"
@@ -175,7 +201,8 @@ function openWindow(){const prof=join(C,'dom-panel-edge');mkdirSync(prof,{recurs
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  if(process.argv.includes('--state')){scanProcs();scanGit();scanEdits();scanVm();await new Promise(r=>setTimeout(r,2500));console.log(JSON.stringify(state(),null,1));process.exit(0)}
  const alive=await fetch(`http://127.0.0.1:${PORT}/api/state`).then(r=>r.ok,()=>false);
- if(alive){console.log('DOM MONITOR 3.0 já está rodando; abrindo a janela.');if(!process.argv.includes('--no-open'))openWindow();process.exit(0)}
+ if(alive){console.log('DOM MONITOR já está rodando; abrindo a janela.');if(!process.argv.includes('--no-open'))openWindow();process.exit(0)}
+ startRemote();
  let n=0;const tick=()=>{if(n%3===0)scanProcs();if(n%5===0){scanGit();scanVm()}scanEdits();n++};tick();setInterval(tick,3000);
- serve().listen(PORT,'127.0.0.1',()=>{console.log(`DOM MONITOR 3.3 em http://127.0.0.1:${PORT}/ (somente leitura; fechar esta janela encerra o painel, não o trabalho)`);if(!process.argv.includes('--no-open'))setTimeout(openWindow,600)});
+ serve().listen(PORT,'127.0.0.1',()=>{console.log(`DOM MONITOR 3.5 em http://127.0.0.1:${PORT}/ (somente leitura; fechar esta janela encerra o painel, não o trabalho)`);if(!process.argv.includes('--no-open'))setTimeout(openWindow,600)});
 }

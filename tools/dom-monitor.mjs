@@ -59,10 +59,14 @@ export function scanEdits(){const out=[];for(const dir of ['','tools','tests','d
 export const KINDS=[[/tools[\\/]lp-media(-apply)?\.mjs/,'coleta'],[/tools[\\/]regress\.mjs/,'regressao'],[/tests[\\/][^ ]+\.test\.mjs/,'teste'],[/live-demo[\\/]run\.mjs/,'live-demo'],[/tools[\\/]teaser\.mjs/,'teaser'],[/build\.mjs/,'build'],[/tools[\\/]dom-monitor\.mjs/,'monitor'],[/tools[\\/]dom-panel\.mjs/,'monitor'],[/tools[\\/]lab-vm\.mjs/,'lab-vm'],[/tools[\\/]private-demo\.mjs/,'promoção da demo'],[/tools[\\/]trailer\.mjs/,'trailer'],[/tools[\\/]rooms-capacity\.mjs/,'medição de capacidade']];
 export const kindOf=cmd=>{for(const [re,k] of KINDS)if(re.test(cmd||''))return k;return null};
 let procs=[],procAt=0,cpuPrev=os.cpus();
+// PowerShell started under a console (the owner's cmd window) wraps long lines at the console width even when
+// redirected: the command line lost its script name and a running job looked dead ('SEM PROCESSO'). The output goes
+// through [Console]::Out (no host formatting) and any continuation line is glued back to its record.
+export const joinWrapped=out=>{const rows=[];for(const l of String(out).split(/\r?\n/)){if(!l)continue;if(/^\d+\|/.test(l)||!rows.length)rows.push(l);else rows[rows.length-1]+=l}return rows};
 export function scanProcs(){
- const ps="Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { $_.ProcessId.ToString() + '|' + $_.CreationDate.ToString('o') + '|' + $_.CommandLine }";
+ const ps="Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { [Console]::Out.WriteLine($_.ProcessId.ToString() + '|' + $_.CreationDate.ToString('o') + '|' + $_.CommandLine) }";
  execFile('powershell',['-NoProfile','-NonInteractive','-Command',ps],{timeout:8000,windowsHide:true},(e,out)=>{if(e)return;
-  procs=String(out).split(/\r?\n/).filter(Boolean).map(l=>{const [pid,at,...cmd]=l.split('|');const c=cmd.join('|');return {pid:+pid,at,kind:kindOf(c)||'outro',cmd:clean(c.replace(/"/g,'').replace(/^(.*?[\\/])?node(\.exe)?\s+/i,'').replace(/[A-Za-z]:[\\/]\S*[\\/]/g,''),140)}}).filter(p=>p.pid!==process.pid);procAt=Date.now()});
+  procs=joinWrapped(out).map(l=>{const [pid,at,...cmd]=l.split('|');const c=cmd.join('|');return {pid:+pid,at,kind:kindOf(c)||'outro',cmd:clean(c.replace(/"/g,'').replace(/^(.*?[\\/])?node(\.exe)?\s+/i,'').replace(/[A-Za-z]:[\\/]\S*[\\/]/g,''),140)}}).filter(p=>p.pid!==process.pid);procAt=Date.now()});
 }
 function cpuPct(){const now=os.cpus();let idle=0,tot=0;now.forEach((c,i)=>{const p=cpuPrev[i]?.times||c.times;for(const k in c.times){const d=c.times[k]-p[k];tot+=d;if(k==='idle')idle+=d}});cpuPrev=now;return tot?Math.round(100*(1-idle/tot)):null}
 let git={},gitAt=0;

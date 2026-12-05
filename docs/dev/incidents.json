@@ -1,0 +1,51 @@
+{
+ "schema": 1,
+ "note": "Problemas acompanhados no DOM MONITOR (pedido do titular 2026-12-04 ~22:20). Mantido pelo Claude, só com evidência. estado: aberto | em-validacao | resolvido; desconhecido conta como aberto.",
+ "incidents": [
+  {
+   "id": "monitor-sem-conexao-2143",
+   "at": "2026-12-05T00:43:00Z",
+   "erro": "DOM MONITOR sem conexão desde 21:43 (última leitura boa 21:42); só voltou quando o titular reabriu o servidor às 22:01",
+   "causa": "o servidor do painel rodava dentro da sessão do Claude Code, que o encerrou por pouca memória no sistema enquanto a sessão estava ociosa; a página continuava tentando, mas não havia servidor",
+   "correcao": "guardião (tools/dom-panel-keeper.mjs) fora da sessão do Claude, que religa só o servidor do painel quando ele cai (instância única, nunca encerra outros processos); a página mostra a tentativa de reconexão, congela e rotula os dados com o horário da última leitura e se atualiza sozinha quando o servidor volta",
+   "evidencia": "notificação de encerramento por memória (tarefa bxxmgxb2c); CHATGPT-REVIEW 7428811148; teste de queda real do serviço em tests/browser/dom-panel-ui.mjs",
+   "estado": "em-validacao"
+  },
+  {
+   "id": "monitor-sem-processo-falso",
+   "at": "2026-12-05T01:05:00Z",
+   "erro": "job 'aguardando o CI' aparecia como SEM PROCESSO, ao mesmo tempo que PRODUZINDO",
+   "causa": "o PowerShell, aberto a partir de uma janela cmd, quebrava a linha de comando longa na largura do console; o nome do script (ci-wait.mjs) ia para uma linha descartada e o job parecia morto",
+   "correcao": "leitura dos processos sem formatação do console ([Console]::Out) e reagrupamento de linhas quebradas (joinWrapped); o CI no GitHub passou a ser lido diretamente e aparece como TESTANDO NO GITHUB",
+   "evidencia": "PID 44124 (ci-wait) vivo enquanto o painel dizia SEM PROCESSO; tests/dom-panel.test.mjs (joinWrapped, mainStatus com CI)",
+   "estado": "em-validacao"
+  },
+  {
+   "id": "regressao-5867bd6-interrompida",
+   "at": "2026-12-05T00:42:51Z",
+   "erro": "'regressão falhou: nada publicado' na validação de 5867bd6",
+   "causa": "não foi teste quebrado: o Claude Code encerrou a regressão por pouca memória no sistema",
+   "correcao": "regressão repetida com o mem-guard (4,2 GB livres): 79/79 em 978 s, publicada com fea489e",
+   "evidencia": "saída da validação: regressão 79/79; push de fea489e; CI em execução",
+   "estado": "resolvido"
+  },
+  {
+   "id": "preflight-fila-ut",
+   "at": "2026-12-05T00:05:00Z",
+   "erro": "preflight recusou a fila antes do push (tarefas do UT sem risco e rollback)",
+   "causa": "5 tarefas novas do UT foram criadas sem os campos obrigatórios risk/rollback",
+   "correcao": "risco e rollback preenchidos; fila validada (89 tarefas)",
+   "evidencia": "commit 65d034a; regressão 79/79, CI verde, Live Demo 49/49",
+   "estado": "resolvido"
+  },
+  {
+   "id": "live-demo-alvo-encoberto",
+   "at": "2026-12-04T20:30:00Z",
+   "erro": "Live Demo falhava às vezes em 'DOM Arena: alvo encoberto' (CI de 2aa88cc)",
+   "causa": "dois marcadores da linha do tempo no mesmo segundo; o clique ia para o marcador errado, encoberto",
+   "correcao": "só é escolhido o marcador que é o primeiro com o seu id",
+   "evidencia": "log do CI com dup:2; commit c2fb192; verde em todas as execuções desde então",
+   "estado": "resolvido"
+  }
+ ]
+}

@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "note": "Fonte única das missões das quatro IAs (DOM TEAM SYNC 7423124948, DOM MONITOR 3.4 7423215550). Mantida pelo Claude (integrador); estados só com evidência. 'etapas' é o único progresso mensurável; sem etapas = sem estimativa. Último sinal observado não prova trabalho atual.",
- "updatedAt": "2026-12-04T23:59:40.660Z",
+ "updatedAt": "2026-12-05T01:09:45.185Z",
  "agents": {
   "Claude": {
    "missao": "ut-beta",
    "revisao": "7426378831, 7426490569, 7426507785",
-   "agora": "validando a copa na DOM Arena; em seguida a Arena 2.5D por arquétipo (LIVE BATTLE, Proposta 1)",
+   "agora": "corrigindo o DOM MONITOR (3.5) no worktree enquanto fea489e roda no CI; em seguida o UT online na DOM Arena",
    "objetivo": "Deixar o Ultimate Team jogável, visual e testado no BETA: copa na arena, química e cartas corretas, recompensas sem duplicação.",
    "porque": "O titular definiu o UT como pilar comercial do DOM e critério de liberação do BETA.",
    "etapas": [
@@ -38,7 +38,7 @@
   "Gemini": {
    "missao": "ut-live-battle-gemini",
    "revisao": "7426490569",
-   "agora": "propostas da LIVE BATTLE entregues; Proposta 1 escolhida para integrar atrás de feature flag",
+   "agora": "entregou as 3 propostas da LIVE BATTLE (relay 6e58ab12); sem tarefa em execução agora: próxima consulta será a revisão do diff 2.5D e da medição",
    "objetivo": "Três propostas executáveis de combate visual (arena 2.5D, cartas cinematográficas, transmissão) alimentadas pelos eventos do motor, com memória e FPS medidos.",
    "porque": "Mostrar campeões lutando é o diferencial pedido para o UT; escolher com evidência evita retrabalho.",
    "etapas": [
@@ -69,19 +69,19 @@
   },
   "ChatGPT": {
    "missao": "auditoria-continua",
-   "revisao": "7424446914",
-   "agora": "auditoria independente pelo GitHub (último parecer: checkpoint 7e8cb95)",
+   "revisao": "7428811148",
+   "agora": "última auditoria (7428811148): monitor sem conexão e aceite parcial do UT; pede recuperação isolada do monitor e diz que os efeitos por arquétipo são só a etapa 1",
    "objetivo": "Auditar commits, CI, fila, segurança, saves e critérios de aceite sem implementar código.",
    "porque": "Evita que o integrador valide o próprio trabalho sozinho.",
    "etapas": [],
-   "proximo": "auditar 35d0b87 (MONITOR 3.4) e o prompt V2 do Muse quando publicados",
+   "proximo": "auditar a correção do monitor (3.5) e a validação de fea489e",
    "dependencias": "comentários publicados no PR #1",
    "dependeDoTitular": false
   },
   "Muse": {
    "missao": "muse-v2",
    "revisao": "7423124948, 7423149408, 7423172937",
-   "agora": "aguardando o ACK do prompt V2; depois a direção criativa da LIVE BATTLE (vídeos conceituais rotulados)",
+   "agora": "sem sinal desde 18:34 (último MUSE-REVIEW: DOM AI SKILLS HUB); o prompt V2 foi entregue e o ACK ainda não chegou — nada é presumido",
    "objetivo": "Assumir product ops, QA por evidência, textos da interface, roteiros do BETA fechado e continuidade no Notion/Drive.",
    "porque": "Tira do Claude trabalho de texto, organização e QA documental, sem sobrepor Gemini e ChatGPT.",
    "etapas": [
@@ -114,5 +114,67 @@
    "dependencias": "entrega do prompt V2; resposta do Muse no PR #1",
    "dependeDoTitular": false
   }
- }
+ },
+ "projetos": [
+  {
+   "nome": "Ultimate Team (obrigatório no BETA)",
+   "porque": "pilar do DOM definido pelo titular; critério de liberação do BETA",
+   "etapas": [
+    {
+     "nome": "Química com fatos verificáveis e teto +3 (d3ee5eb)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Copa Quartas/Semi/Final na DOM Arena, resultado oculto e recompensa única (40a0a0d)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Coleção paginada e forma própria por raridade (fea489e, em validação)",
+     "estado": "atual"
+    },
+    {
+     "nome": "Online: relógio de apresentação autoritativo no servidor do laboratório (0b87f18)",
+     "estado": "atual"
+    },
+    {
+     "nome": "Online: assistir a partida sincronizada na DOM Arena e teste com 3º cliente",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Online oficial: servidor do BETA (adiado pelo titular; só laboratório local)",
+     "estado": "bloqueado"
+    }
+   ]
+  },
+  {
+   "nome": "LIVE BATTLE (combate visual do UT)",
+   "porque": "ver os campeões lutando conforme o motor, em vez de placar ou vídeo fixo",
+   "etapas": [
+    {
+     "nome": "Gemini: 3 propostas técnicas recebidas (7427723033; FPS e memória são estimativas dele)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Etapa 1: efeitos geométricos por arquétipo no segundo exato de cada abate (5867bd6, em validação)",
+     "estado": "atual"
+    },
+    {
+     "nome": "Medir memória e FPS reais no Edge desta máquina",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Etapa 2: inclinação 2.5D sem prejudicar os rótulos do mapa",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Campeões identificáveis com habilidades próprias por campeão (asset autorizado, ligado aos eventos)",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Muse: direção criativa e vídeos conceituais rotulados",
+     "estado": "pendente"
+    }
+   ]
+  }
+ ]
 }

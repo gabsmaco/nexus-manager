@@ -40,7 +40,8 @@ const isUser=v=>typeof v==='string'&&USER.test(v);
 // Tailscale identity -> account id: only on a loopback connection (Serve's proxy) addressed to the tailnet host, with the
 // login header present. 'ts' + 12 hex of a hash: fits USER, stable per person, and the login is never stored or logged.
 export function tailnetAccount(req,ip,host){const lo=/^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/.test(String(ip));
- if(!lo||!host||String(req.headers.host||'').toLowerCase()!==String(host).toLowerCase())return null;
+ // the name is compared without the port: Serve on https:8443 forwards "host:8443"
+ const name=String(req.headers.host||'').toLowerCase().replace(/:\d+$/,'');if(!lo||!host||name!==String(host).toLowerCase())return null;
  const login=String(req.headers['tailscale-user-login']||'').trim().toLowerCase();if(!login||login.length>200)return null;
  return 'ts'+createHash('sha256').update('tailnet:'+login).digest('hex').slice(0,12)}
 

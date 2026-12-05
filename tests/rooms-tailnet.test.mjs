@@ -14,6 +14,8 @@ assert.match(tailnetAccount(req({host:H,'tailscale-user-login':'ana@example.com'
 assert.equal(tailnetAccount(req({host:H,'tailscale-user-login':'ANA@example.com'}),'::ffff:127.0.0.1',H),tailnetAccount(req({host:H,'tailscale-user-login':'ana@example.com'}),'127.0.0.1',H),'case-insensitive, stable');
 assert.notEqual(tailnetAccount(req({host:H,'tailscale-user-login':'beto@example.com'}),'127.0.0.1',H),tailnetAccount(req({host:H,'tailscale-user-login':'ana@example.com'}),'127.0.0.1',H));
 assert.equal(tailnetAccount(req({host:H,'tailscale-user-login':'ana@example.com'}),'192.168.0.9',H),null,'not through the local proxy: refused');
+assert.match(tailnetAccount(req({host:H+':8443','tailscale-user-login':'ana@example.com'}),'127.0.0.1',H),/^ts[0-9a-f]{12}$/,'Serve on another port keeps the name');
+assert.equal(tailnetAccount(req({host:'evil.example:8443','tailscale-user-login':'ana@example.com'}),'127.0.0.1',H),null);
 assert.equal(tailnetAccount(req({host:'127.0.0.1:8787','tailscale-user-login':'ana@example.com'}),'127.0.0.1',H),null,'wrong host: refused');
 assert.equal(tailnetAccount(req({host:H}),'127.0.0.1',H),null,'no identity header: refused');
 assert.equal(tailnetAccount(req({host:H,'tailscale-user-login':'ana@example.com'}),'127.0.0.1',null),null,'not configured: refused');

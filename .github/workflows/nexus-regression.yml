@@ -37,6 +37,7 @@ jobs:
           node tests/inbox-actions.test.mjs
           node tests/sim-long.test.mjs
           node tests/career-stress.test.mjs
+          node tests/home-stage.test.mjs
           node tests/determinism.test.mjs
           node tests/store.test.mjs
           node tests/staff.test.mjs

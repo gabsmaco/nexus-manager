@@ -51,7 +51,9 @@
  function squad(){
   // Order on stage: back-left, left, centre (best overall), right, back-right.
   const slots=R.map(r=>({r,id:s.lineup?.[r]||null,p:s.lineup?.[r]?E.player(s,s.lineup[r]):null}));
-  const filled=slots.filter(x=>x.p).sort((a,b)=>b.p.overall-a.p.overall),star=filled[0]?.r;
+  // Centre stage goes to the best starter WITH a real portrait (owner, CHATGPT-REVIEW 7433622947): a player without a photo
+  // keeps the same overall and chances, only a less prominent spot. Nobody with a photo -> the best overall, as before.
+  const filled=slots.filter(x=>x.p).sort((a,b)=>(!!b.p.photo)-(!!a.p.photo)||b.p.overall-a.p.overall),star=filled[0]?.r;
   // Filled starters stand next to the star; open slots go to the back (hidden on narrow screens).
   const rest=slots.filter(x=>x.r!==star).sort((a,b)=>(!!b.p)-(!!a.p)),order=star?[rest[2],rest[0],slots.find(x=>x.r===star),rest[1],rest[3]]:slots;
   const pos=['l2','l1','c','r1','r2'];

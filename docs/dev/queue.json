@@ -1071,12 +1071,12 @@
   {
    "id": "ut-visual-cartas",
    "prio": 1,
-   "state": "em-andamento",
+   "state": "feito",
    "title": "UT: identidade visual das cartas (5 raridades por contorno/ícone/textura, não só cor), coleção paginada, comparação, atributos por lane com fonte da nota",
    "accept": "capturas antes/depois; acessível (contraste, reduced motion); paginação total; testes; Live Demo",
-   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | 2026-12-05 (b3cd8b7, 47d437c, 18812b8; homologado em ee3dec1): silhueta/borda/textura por raridade, comparação lado a lado, Live Demo. Falta: atributos por lane com fonte da nota.",
+   "note": "CHATGPT-REVIEW 7426378831, 7426490569, 7426507785 (titular: UT obrigatório no BETA) | 2026-12-05 (b3cd8b7, 47d437c, 18812b8; homologado em ee3dec1): silhueta/borda/textura por raridade, comparação lado a lado, Live Demo. Falta: atributos por lane com fonte da nota. | 2026-12-05: atributos por posição com fonte da nota, amostra e confiança (10c78af; tests/ut-visual, passo na Live Demo), homologado em c64ae10. Concluída.",
    "createdAt": "2026-12-04T23:42:40.731Z",
-   "changedAt": "2026-12-05T11:28:12.979Z",
+   "changedAt": "2026-12-05T17:46:40.809Z",
    "risk": "baixo: só apresentação; risco de contraste e desempenho com muitas cartas",
    "rollback": "reverter o commit de estilo/visual"
   },

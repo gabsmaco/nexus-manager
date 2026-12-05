@@ -986,16 +986,16 @@
   },
   {
    "deps": [],
-   "state": "em-andamento",
+   "state": "feito",
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "changedAt": "2026-12-05T13:18:57.975Z",
+   "changedAt": "2026-12-05T18:56:43.180Z",
    "id": "ux-dedup-nav",
    "prio": 2,
    "title": "Navegação única da carreira (7412837270): inventário de rotas/menus/módulos, duplicidades reais e proposta carreira+partida no mesmo menu; UT e multiplayer com fluxo próprio",
    "aiWorking": "Claude inventaria por script; Gemini revisa a proposta quando o relay estiver ativo",
    "accept": "inventário gerado por script; nenhum módulo removido antes de mapear dependentes e testes; links, saves e Live Demo intactos; consolidação gradual",
-   "note": " | 2026-12-05: inventário gerado por script (tests/browser/nav-inventory.mjs) e proposta em docs/dev/UX-NAV-INVENTORY.md; próximo: revisão Gemini (hierarquia) e Muse (rótulos) antes de mudar a interface. | Gemini sem cota (429): revisão da hierarquia pedida ao Muse e ao ChatGPT no PR; nenhuma mudança de interface antes disso."
+   "note": " | 2026-12-05: inventário gerado por script (tests/browser/nav-inventory.mjs) e proposta em docs/dev/UX-NAV-INVENTORY.md; próximo: revisão Gemini (hierarquia) e Muse (rótulos) antes de mudar a interface. | Gemini sem cota (429): revisão da hierarquia pedida ao Muse e ao ChatGPT no PR; nenhuma mudança de interface antes disso. | 2026-12-05: Partida × DOM Arena unificadas (8c9a50a, 7439052752); \"Simulação\" virou \"Delegar e avançar\"; menu já agrupado em blocos. Central × Complexo mantidos como escolha visual do produto (nenhum módulo removido). Concluída."
   },
   {
    "deps": [],

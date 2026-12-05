@@ -32,6 +32,7 @@ Gerado em 2026-12-05 por `tests/browser/nav-inventory.mjs` sobre a build homolog
   - Modos: Ultimate Team, Salas;
   - Sistema: Central, Mensagens, Configurações.
   - Mesmos ids e telas: saves, links e Live Demo continuam válidos.
-- **Simulação:** passar a se chamar "Delegar e avançar". O resumo de custo vira um link para Comissão, em vez de repetir o dado.
+- **Simulação (feito, 2026-12-05):** o menu agora diz "Delegar e avançar" (mesmo id `staff`). O painel de comissão continua na tela porque tem ações próprias (dispensar, remover legado) usadas pela Live Demo; não é só repetição.
+- **Menu em blocos (já existia):** Carreira, Competição, Ultimate Team e Sistema (`ui-shell.js`, GROUPS).
 - **DOM Arena:** continua no menu (homenagem ao DOM, requisito permanente); sem partida, mostra a última partida assistida ou um convite único para jogar.
 - **Critério de aceite:** a Live Demo continua 51/51; nenhum id muda; capturas antes/depois; a Gemini revisa a hierarquia e o Muse, os rótulos.

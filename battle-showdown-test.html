@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOM — Teste Pokémon Showdown (protocolo de batalha)</title>
+<style>
+body{margin:0;background:#0a1410;color:#e8f5ee;font-family:system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:19px;margin:4px 0}.muted{color:#9db8a9;font-size:13px}
+.field{background:linear-gradient(180deg,#123324,#0c2016);border:1px solid #2b5741;border-radius:14px;padding:14px;min-height:340px;position:relative}
+.side{display:flex;justify-content:space-around;margin:10px 0;min-height:132px}
+.mon{width:44%;text-align:center;transition:transform .18s}
+.mon img{width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.mon .nm{font-weight:700;font-size:14px}.mon .sp{color:#9db8a9;font-size:12px}
+.hpbar{height:10px;background:#233;border-radius:6px;overflow:hidden;margin-top:4px}
+.hpfill{height:100%;background:#39d98a;width:100%;transition:width .35s}
+.mon.fainted{opacity:.25;filter:grayscale(1)}
+.mon.hit img{animation:hit .3s}
+@keyframes hit{25%{transform:translateX(6px)}50%{transform:translateX(-6px)}}
+.mon.lunge{transform:scale(1.12)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{background:#14231b;color:#e8f5ee;border:1px solid #2b5741;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+#feed{background:#08130f;border:1px solid #1e3a2b;border-radius:10px;padding:10px;height:150px;overflow:auto;font-size:13px;line-height:1.55}
+#turn{font-weight:800;font-size:16px}
+.bench{font-size:12px;color:#9db8a9}
+</style></head><body><div class="wrap">
+<h1>DOM — TESTE: motor Pokémon Showdown</h1>
+<p class="muted">Batalha REAL simulada pelo motor oficial do Pokémon Showdown (MIT), com seed fixa e replay pelo protocolo de eventos dele. Times de 5 com nomes dos campeões da sua partida de teste (espécies Pokémon como proxies). Isto é uma página de avaliação isolada — nada disto está no jogo.</p>
+<div id="turn">Pronto</div>
+<div class="field">
+  <div class="side" id="sideB"></div>
+  <div class="side" id="sideA"></div>
+</div>
+<div class="ctl">
+  <button id="play">▶ Assistir</button>
+  <button data-sp="1">1×</button><button data-sp="2">2×</button><button data-sp="4">4×</button>
+  <span class="muted" id="status"></span>
+</div>
+<div id="feed"></div>
+<p class="bench" id="bench"></p>
+<script>
+const LOG = "|t:|1796591648\n|gametype|doubles\n|player|p1|Azul||\n|player|p2|Vermelho||\n|teamsize|p1|5\n|teamsize|p2|5\n|gen|9\n|tier|[Gen 9] Doubles Custom Game\n|clearpoke\n|poke|p1|Froslass, F|\n|poke|p1|Shiftry, M|\n|poke|p1|Greninja-*, F|\n|poke|p1|Decidueye, F|\n|poke|p1|Metagross|\n|poke|p2|Dragonite, M|\n|poke|p2|Gengar, M|\n|poke|p2|Alakazam, F|\n|poke|p2|Tyranitar, F|\n|poke|p2|Gyarados, F|\n|teampreview\n|\n|t:|1796591648\n|start\n|switch|p1a: Aurora|Froslass, F|281/281\n|switch|p1b: Ivern|Shiftry, M|321/321\n|switch|p2a: Zest|Dragonite, M|323/323\n|switch|p2b: Disamis|Gengar, M|261/261\n|turn|1\n|\n|t:|1796591648\n|move|p1b: Ivern|Sucker Punch|p2b: Disamis\n|-supereffective|p2b: Disamis\n|-damage|p2b: Disamis|19/261\n|move|p1a: Aurora|Ice Beam|p2a: Zest\n|-supereffective|p2a: Zest\n|debug|Multiscale weaken\n|-damage|p2a: Zest|83/323\n|move|p2b: Disamis|Thunderbolt|p1b: Ivern\n|-resisted|p1b: Ivern\n|-damage|p1b: Ivern|222/321\n|-damage|p2b: Disamis|0 fnt|[from] item: Life Orb\n|faint|p2b: Disamis\n|move|p2a: Zest|Dragon Dance|p2a: Zest\n|-boost|p2a: Zest|atk|1\n|-boost|p2a: Zest|spe|1\n|\n|-heal|p2a: Zest|103/323|[from] item: Leftovers\n|-heal|p1b: Ivern|242/321|[from] item: Leftovers\n|upkeep\n|\n|t:|1796591648\n|switch|p2b: Morttheus|Tyranitar, F|404/404\n|-weather|Sandstorm|[from] ability: Sand Stream|[of] p2b: Morttheus\n|turn|2\n|\n|t:|1796591648\n|move|p1b: Ivern|Sucker Punch|p2b: Morttheus\n|-resisted|p2b: Morttheus\n|-damage|p2b: Morttheus|368/404\n|move|p2a: Zest|Dragon Dance|p2a: Zest\n|-boost|p2a: Zest|atk|1\n|-boost|p2a: Zest|spe|1\n|move|p1a: Aurora|Ice Beam|p2b: Morttheus\n|-damage|p2b: Morttheus|290/404\n|move|p2b: Morttheus|Crunch|p1b: Ivern\n|-resisted|p1b: Ivern\n|-damage|p1b: Ivern|121/321\n|\n|-weather|Sandstorm|[upkeep]\n|-damage|p2a: Zest|83/323|[from] Sandstorm\n|-damage|p1a: Aurora|264/281|[from] Sandstorm\n|-damage|p1b: Ivern|101/321|[from] Sandstorm\n|debug|natural status immunity\n|debug|weather immunity\n|-heal|p2a: Zest|103/323|[from] item: Leftovers\n|-heal|p1a: Aurora|281/281|[from] item: Leftovers\n|-heal|p1b: Ivern|121/321|[from] item: Leftovers\n|-heal|p2b: Morttheus|315/404|[from] item: Leftovers\n|upkeep\n|turn|3\n|\n|t:|1796591648\n|move|p2a: Zest|Extreme Speed|p1a: Aurora\n|-immune|p1a: Aurora\n|move|p1b: Ivern|Sucker Punch||[still]\n|-fail|p1b: Ivern\n|move|p1a: Aurora|Shadow Ball|p2a: Zest\n|-damage|p2a: Zest|0 fnt\n|faint|p2a: Zest\n|move|p2b: Morttheus|Earthquake|p1b: Ivern|[spread] p1a,p1b\n|debug|Spread modifier: 0.75\n|debug|Spread modifier: 0.75\n|-resisted|p1b: Ivern\n|-damage|p1a: Aurora|151/281\n|-damage|p1b: Ivern|44/321\n|\n|-weather|Sandstorm|[upkeep]\n|-damage|p1a: Aurora|134/281|[from] Sandstorm\n|-damage|p1b: Ivern|24/321|[from] Sandstorm\n|debug|natural status immunity\n|debug|weather immunity\n|-heal|p1a: Aurora|151/281|[from] item: Leftovers\n|-heal|p1b: Ivern|44/321|[from] item: Leftovers\n|-heal|p2b: Morttheus|340/404|[from] item: Leftovers\n|upkeep\n|\n|t:|1796591648\n|switch|p2a: Ackerman|Gyarados, F|331/331\n|-ability|p2a: Ackerman|Intimidate|boost\n|-unboost|p1a: Aurora|atk|1\n|-unboost|p1b: Ivern|atk|1\n|turn|4\n|\n|t:|1796591648\n|move|p1a: Aurora|Destiny Bond|p1a: Aurora\n|-singlemove|p1a: Aurora|Destiny Bond\n|move|p2a: Ackerman|Waterfall|p1a: Aurora\n|-damage|p1a: Aurora|0 fnt\n|debug|move failed because it did nothing\n|faint|p1a: Aurora\n|-activate|p1a: Aurora|move: Destiny Bond\n|faint|p2a: Ackerman\n|move|p1b: Ivern|Nasty Plot|p1b: Ivern\n|-boost|p1b: Ivern|spa|2\n|move|p2b: Morttheus|Earthquake|p1b: Ivern\n|-resisted|p1b: Ivern\n|-damage|p1b: Ivern|0 fnt\n|faint|p1b: Ivern\n|\n|-weather|Sandstorm|[upkeep]\n|debug|natural status immunity\n|debug|weather immunity\n|-heal|p2b: Morttheus|365/404|[from] item: Leftovers\n|upkeep\n|\n|t:|1796591648\n|switch|p1a: Ekko|Greninja, F|285/285\n|switch|p2a: Piqueos|Alakazam, F|251/251\n|switch|p1b: Galio|Metagross|364/364\n|turn|5\n|\n|t:|1796591648\n|move|p1a: Ekko|Dark Pulse|p2a: Piqueos\n|-start|p1a: Ekko|typechange|Dark|[from] ability: Protean\n|-supereffective|p2a: Piqueos\n|-enditem|p2a: Piqueos|Focus Sash\n|-damage|p2a: Piqueos|1/251\n|-damage|p1a: Ekko|257/285|[from] item: Life Orb\n|move|p2a: Piqueos|Focus Blast|p1a: Ekko|[miss]\n|-miss|p2a: Piqueos|p1a: Ekko\n|move|p1b: Galio|Zen Headbutt|p2b: Morttheus\n|-immune|p2b: Morttheus\n|move|p2b: Morttheus|Crunch|p1a: Ekko\n|-resisted|p1a: Ekko\n|-damage|p1a: Ekko|148/285\n|\n|-weather|Sandstorm|[upkeep]\n|-damage|p1a: Ekko|131/285|[from] Sandstorm\n|debug|damage event failed\n|debug|natural status immunity\n|debug|weather immunity\n|debug|natural status immunity\n|debug|weather immunity\n|-heal|p2b: Morttheus|390/404|[from] item: Leftovers\n|upkeep\n|turn|6\n|\n|t:|1796591648\n|move|p1a: Ekko|Ice Beam|p2a: Piqueos\n|-damage|p2a: Piqueos|0 fnt\n|faint|p2a: Piqueos\n|-damage|p1a: Ekko|103/285|[from] item: Life Orb\n|move|p1b: Galio|Earthquake|p2b: Morttheus|[spread] p1a,p2b\n|debug|Spread modifier: 0.75\n|debug|Spread modifier: 0.75\n|-supereffective|p2b: Morttheus\n|-damage|p1a: Ekko|0 fnt\n|-damage|p2b: Morttheus|202/404\n|faint|p1a: Ekko\n|move|p2b: Morttheus|Stone Edge|p1b: Galio|[miss]\n|-miss|p2b: Morttheus|p1b: Galio\n|\n|-weather|none\n|-heal|p2b: Morttheus|227/404|[from] item: Leftovers\n|upkeep\n|\n|t:|1796591648\n|switch|p1a: Aphelios|Decidueye, F|297/297\n|turn|7\n|\n|t:|1796591648\n|move|p1a: Aphelios|Swords Dance|p1a: Aphelios\n|-boost|p1a: Aphelios|atk|2\n|move|p1b: Galio|Zen Headbutt|p2b: Morttheus\n|-immune|p2b: Morttheus\n|move|p2b: Morttheus|Earthquake|p1a: Aphelios|[spread] p1a,p1b\n|debug|Spread modifier: 0.75\n|-resisted|p1a: Aphelios\n|debug|Spread modifier: 0.75\n|-supereffective|p1b: Galio\n|-damage|p1a: Aphelios|232/297\n|-damage|p1b: Galio|218/364\n|\n|-heal|p1a: Aphelios|250/297|[from] item: Leftovers\n|-heal|p1b: Galio|240/364|[from] item: Leftovers\n|-heal|p2b: Morttheus|252/404|[from] item: Leftovers\n|upkeep\n|turn|8\n|\n|t:|1796591648\n|move|p1a: Aphelios|Spirit Shackle|p2b: Morttheus\n|-resisted|p2b: Morttheus\n|-damage|p2b: Morttheus|135/404\n|-activate|p2b: Morttheus|trapped\n|move|p1b: Galio|Meteor Mash|p2b: Morttheus\n|-supereffective|p2b: Morttheus\n|-crit|p2b: Morttheus\n|-damage|p2b: Morttheus|0 fnt\n|faint|p2b: Morttheus\n|\n|win|Azul";
+const ART = {Froslass:478,Shiftry:275,Greninja:658,Decidueye:724,Metagross:376,Dragonite:149,Gengar:94,Alakazam:65,Tyranitar:248,Gyarados:130};
+const art = sp => 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/' + ART[sp] + '.png';
+const state = {A:{},B:{}}; // ident -> {species,name,hp,max,el}
+const feedEl = document.getElementById('feed');
+function say(t){const d=document.createElement('div');d.textContent=t;feedEl.appendChild(d);feedEl.scrollTop=feedEl.scrollHeight;}
+function slotEl(side, ident, species, name){
+  const wrap=document.getElementById(side==='A'?'sideA':'sideB');
+  const el=document.createElement('div');el.className='mon';el.id='mon-'+ident.replace(/[^a-z0-9]/gi,'');
+  el.innerHTML='<img src="'+art(species)+'" alt=""><div class="nm"></div><div class="sp"></div><div class="hpbar"><div class="hpfill"></div></div><div class="hpnum muted"></div>';
+  el.querySelector('.nm').textContent=name;el.querySelector('.sp').textContent=species;
+  wrap.appendChild(el);return el;
+}
+function parseHp(s){const m=String(s||'').match(/^(\d+)(?:\/(\d+))?/);return m?{cur:+m[1],max:m[2]?+m[2]:100}:null;}
+const steps=[];
+for(const line of LOG.split('\n')){
+  const p=line.split('|'); if(p[1]==null) continue;
+  const kind=p[1];
+  if(kind==='turn') steps.push({k:'say',t:'— Turno '+p[2]+' —',turn:p[2]});
+  else if(kind==='switch'||kind==='drag'){const side=p[2][0]==='p1'?'A':'B';const ident=p[2];const det=p[3];const sp=det.split(',')[0];const hp=parseHp(p[4]);steps.push({k:'switch',side,ident,sp,hp});}
+  else if(kind==='move'){const side=p[2][0]==='p1'?'A':'B';steps.push({k:'move',side,ident:p[2],move:p[3],target:p[4]});}
+  else if(kind==='-damage'||kind==='-heal'){const side=p[2][0]==='p1'?'A':'B';steps.push({k:'hp',side,ident:p[2],hp:parseHp(p[3]),dmg:kind==='-damage'});}
+  else if(kind==='faint'){const side=p[2][0]==='p1'?'A':'B';steps.push({k:'faint',side,ident:p[2]});}
+  else if(kind==='win') steps.push({k:'say',t:'🏆 Vencedor: '+p[2]});
+  else if(kind==='-status') steps.push({k:'say',t:'Status: '+p[3]});
+  else if(kind==='-supereffective') steps.push({k:'say',t:'Super efetivo!'});
+  else if(kind==='-resisted') steps.push({k:'say',t:'Pouco efetivo…'});
+  else if(kind==='-immune') steps.push({k:'say',t:'Sem efeito.'});
+  else if(kind==='-crit') steps.push({k:'say',t:'Acerto crítico!'});
+  else if(kind==='-miss') steps.push({k:'say',t:'Errou!'});
+}
+const names={}; // ident -> display name from team preview not in log; use species as fallback
+let idx=0, playing=false, speed=1, timer=null;
+function monEl(ident){return document.getElementById('mon-'+ident.replace(/[^a-z0-9]/gi,''));}
+function apply(s){
+  if(s.k==='say'){say(s.t);if(s.turn)document.getElementById('turn').textContent='Turno '+s.turn;}
+  else if(s.k==='switch'){
+    const old=state[s.side].cur; if(old&&monEl(old)) monEl(old).remove();
+    const prev=state[s.side][s.ident];
+    const el=slotEl(s.side,s.ident,s.sp,prev?prev.name:s.sp);
+    state[s.side][s.ident]={sp:s.sp,el}; state[s.side].cur=s.ident;
+    if(s.hp) setHp(s, s.hp);
+    say((s.side==='A'?'Azul':'Vermelho')+' envia '+s.sp+'!');
+  }
+  else if(s.k==='move'){const m=state[s.side][s.ident]; if(m&&m.el){m.el.classList.add('lunge'); setTimeout(()=>m.el.classList.remove('lunge'),200);} say((names[s.ident]||s.ident.split(': ')[1]||'Pokémon')+' usa '+s.move+'!');}
+  else if(s.k==='hp'){ if(s.hp) setHp(s,s.hp); }
+  else if(s.k==='faint'){const m=state[s.side][s.ident]; if(m&&m.el)m.el.classList.add('fainted'); say('Desmaiou!');}
+}
+function setHp(s,hp){const m=state[s.side][s.ident]; if(!m||!m.el)return; const pct=Math.max(0,Math.round(100*hp.cur/hp.max)); const f=m.el.querySelector('.hpfill'); f.style.width=pct+'%'; f.style.background=pct>50?'#39d98a':pct>20?'#f5c542':'#ff5d6c'; m.el.querySelector('.hpnum').textContent=hp.cur+'/'+hp.max+' HP';}
+function step(){ if(idx>=steps.length){playing=false;document.getElementById('status').textContent='Fim do replay ('+steps.length+' eventos)';return;} apply(steps[idx++]); timer=setTimeout(step, 620/speed); }
+document.getElementById('play').onclick=e=>{ if(playing){playing=false;clearTimeout(timer);e.target.textContent='▶ Assistir';} else { if(idx>=steps.length){idx=0;document.getElementById('sideA').innerHTML='';document.getElementById('sideB').innerHTML='';feedEl.innerHTML='';} playing=true;e.target.textContent='⏸ Pausar';step(); } };
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.getElementById('status').textContent='Velocidade '+speed+'×';});
+say('Replay pronto: '+steps.length+' eventos do protocolo Showdown.');
+</script></div></body></html>

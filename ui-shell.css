@@ -215,7 +215,7 @@ html[data-boot] #wallet{min-height:1.4em;min-width:8em}
 .nc-sheet{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-4)}.nc-empty{color:var(--muted)}
 .nc-sh{display:flex;gap:var(--sp-3);align-items:center}.nc-sh h2{margin:0}.nc-sh small{color:var(--muted)}.nc-sh .teamlogo{width:48px;height:48px;object-fit:contain}
 .nc-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);margin:var(--sp-3) 0}.nc-kv div{background:var(--surface-2);border-radius:var(--r-md);padding:8px}.nc-kv small{display:block;color:var(--muted)}.nc-kv em{font-style:normal;color:var(--gold)}
-.nc-roster,.nc-staff{list-style:none;margin:0;padding:0;display:grid;gap:4px}.nc-roster li{display:grid;grid-template-columns:32px 1fr 80px 64px 40px;gap:var(--sp-2);align-items:center}.nc-staff li{display:flex;justify-content:space-between;gap:var(--sp-2)}
+.nc-roster,.nc-staff{list-style:none;margin:0;padding:0;display:grid;gap:4px}.nc-roster li{display:grid;grid-template-columns:32px 1fr 80px 64px 40px;gap:var(--sp-2);align-items:center}.nc-roster .avatar{width:32px;height:32px;margin:0}.nc-staff li{display:flex;justify-content:space-between;gap:var(--sp-2)}
 .nc-roster span,.nc-staff span{color:var(--muted)}.nc-note{color:var(--muted);font-size:var(--fs-xs);margin-top:var(--sp-3)}.nc-act{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-3)}
 /* 1280-1499 px (GEMINI-REVIEW DOM-VISUAL-02, achado 3): every tab fully visible without horizontal cuts. Icons are
    dropped (labels stay, tooltips/aria unchanged), tighter padding; the strip still scrolls as a last resort. */
@@ -226,6 +226,16 @@ html[data-boot] #wallet{min-height:1.4em;min-width:8em}
  body.dm-h .dm-group{padding-left:3px}
  body.dm-h .dm-collapse span{display:none}
  body.dm-h .dm-collapse{padding:0 6px}
+}
+/* Playtest 2026-12-06 (1044 px): compact mode must keep its icons, and narrow strips switch to icon-only
+   instead of cutting Ultimate Team/Salas/Desafio/Configurações off the right edge. */
+body.dm-h.dm-collapsed .nav.dm-nav i{display:block;color:var(--dom-text-cool)}
+@media (max-width:1100px){
+ body.dm-h aside{padding:0 6px}
+ body.dm-h .nav.dm-nav{padding:0 10px}
+ body.dm-h .nav.dm-nav span{display:none}
+ body.dm-h .nav.dm-nav i{display:block}
+ body.dm-h .dm-group{padding-left:2px}
 }
 
 /* incomplete lineup: the call to action fixes the squad (amber outline, not the gold "play" fill) */

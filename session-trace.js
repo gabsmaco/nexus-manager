@@ -84,7 +84,7 @@
  // save status: recorded only when (ok, where) changes, never the content
  try{if(typeof save==='function'){const raw=save;let lastKey='';save=function(){const ok=raw.apply(this,arguments);try{const w=window.NexusStore?.status().where,k=ok+'|'+w;if(k!==lastKey){lastKey=k;tr.record('save',{ok:!!ok,where:w})}}catch(x){}return ok}}}catch(e){}
  const ui=()=>{if(chip||!document.body)return;chip=document.createElement('div');chip.id='dom-trace';chip.setAttribute('role','status');
-  chip.style.cssText='position:fixed;right:10px;bottom:10px;z-index:2147483001;display:flex;gap:6px;align-items:center;font:12px/1.2 system-ui,sans-serif;color:#edf4f8;background:rgba(9,14,20,.92);border:1px solid #ff5c7a;border-radius:8px;padding:6px 8px';
+  chip.style.cssText='position:fixed;right:10px;bottom:56px;z-index:2147483001;display:flex;gap:6px;align-items:center;font:12px/1.2 system-ui,sans-serif;color:#edf4f8;background:rgba(9,14,20,.92);border:1px solid #ff5c7a;border-radius:8px;padding:6px 8px';
   chip.innerHTML='<b data-tr="state" style="color:#ff8aa0">● REC</b><span data-tr="n"></span><button type="button" data-tr="toggle">Pausar</button><button type="button" data-tr="export">Exportar</button><button type="button" data-tr="clear">Limpar</button>';
   chip.title='Registro local da sessão (eventos de navegação e ações, sem textos nem dados pessoais). Fica só neste navegador.';
   chip.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.tr;if(!k)return;e.stopPropagation();

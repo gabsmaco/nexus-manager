@@ -153,25 +153,32 @@ const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.
  {const ui=readFileSync('ui-ut.js','utf8');
   assert.match(ui,/permanentCards=.*filter\(c=>c&&!c\.loan\)/,'collection excludes loans');
   assert.match(ui,/\.\.\.permanentCards\(\),\.\.\.\(s\.utLoans\|\|\[\]\)/,'squad displays loans');
-  assert.match(ui,/ok===false\)\{utRestore\(before\);return false\}/,'save failure rolls back');
-  assert.match(ui,/utSnapshot\(\).*utPersist\(before\)/s,'recovery/complete persist transactionally')}
+  assert.match(ui,/mirror-pending/,'mirror-pending outcome is awaited, not rolled back blindly');
+  assert.match(ui,/utRestore\(before\);return false/,'settled non-persistence rolls back');
+  assert.match(ui,/utSnapshot\(\).*await utPersist\(before\)/s,'recovery/complete persist transactionally')}
 // Runtime UI rollback: load the real ui-ut.js handler in vm; save()===false after mutation restores state.
 {const W=load(),U=W.DomUtCup,handlers=[];let renders=0;const toasts=[];
  const state={coins:0,cards:[],squad:{},utLoans:[],day:1,sandbox:false};
  const sandbox={console,window:{DomUtCup:U},document:{addEventListener:(type,fn)=>handlers.push(fn),getElementById:()=>null},
-  s:state,page:'cards',lastPack:[],R,save:()=>false,render:()=>{renders++},toast:m=>toasts.push(String(m))};
+  s:state,page:'cards',lastPack:[],R,role:r=>r.toUpperCase(),save:()=>false,render:()=>{renders++},toast:m=>toasts.push(String(m))};
  sandbox.window.window=sandbox.window;
  vm.runInContext(readFileSync('ui-ut.js','utf8'),vm.createContext(sandbox),{filename:'ui-ut.js'});
  const click=a=>{const button={dataset:{a,id:''}};
   const event={target:{closest:sel=>sel==='[data-a]'?button:null},preventDefault(){},stopImmediatePropagation(){}};
   for(const fn of handlers)fn(event)};
- const before=JSON.stringify(state);
- click('utrecovery');
+ const before=JSON.stringify(state);const tick=()=>new Promise(r=>setTimeout(r,0));
+ click('utrecovery');await tick();
  assert.equal(JSON.stringify(state),before,'utrecovery rollback restores coins/squad/loans/utRecovery');
  assert.equal(renders,1,'render called after utrecovery rollback');
  assert.match(toasts.at(-1),/Falha ao salvar/);
- click('utcomplete');
+ click('utcomplete');await tick();
  assert.equal(JSON.stringify(state),before,'utcomplete rollback restores squad/loans');
  assert.equal(renders,2,'render called after utcomplete rollback');
- assert.match(toasts.at(-1),/Falha ao salvar/)}
+ assert.match(toasts.at(-1),/Falha ao salvar/);
+ // save()=false but mirror confirms: persisted, so NO rollback (recover() would resurrect it otherwise)
+ let where='mirror-pending';sandbox.window.NexusStore={status:()=>({where}),pending:Promise.resolve().then(()=>{where='mirror'})};
+ click('utrecovery');await tick();await tick();
+ assert.notEqual(JSON.stringify(state),before,'mirror-confirmed recovery is kept, not rolled back');
+ assert.ok(state.coins>0&&state.utRecovery.paid.length===1,'reward credited exactly once');
+ assert.doesNotMatch(toasts.at(-1),/Falha ao salvar/)}
 console.log('ut-cup ok');

@@ -21,10 +21,19 @@
  }
  const permanentCards=()=>{window.DomUtCup?.migrateLoans?.(s);return (s.cards||[]).filter(c=>c&&!c.loan)};
  const squadCards=()=>{const all=[...permanentCards(),...(s.utLoans||[])];return R.map(r=>all.find(c=>c.uid===s.squad?.[r])||null)};
- // Persistence is part of the transaction: if save() reports failure, restore every UT field the action touched.
+ // Persistence is part of the transaction: restore every UT field the action touched only when the state was
+ // truly not persisted. save()=false with NexusStore where:'mirror-pending' is outcome-unknown (the IndexedDB
+ // mirror may still land and recover() would resurrect it after a rollback), so await the mirror settle first:
+ // confirmed in the mirror = persisted, no rollback; settled elsewhere = roll back.
  const utSnapshot=()=>JSON.parse(JSON.stringify({coins:s.coins,cards:s.cards||[],squad:s.squad||{},utLoans:s.utLoans||[],utRecovery:s.utRecovery||null}));
  const utRestore=x=>{s.coins=x.coins;s.cards=x.cards;s.squad=x.squad;s.utLoans=x.utLoans;if(x.utRecovery)s.utRecovery=x.utRecovery;else delete s.utRecovery};
- const utPersist=before=>{if(typeof save!=='function')return true;let ok;try{ok=save()}catch(e){ok=false}if(ok===false){utRestore(before);return false}return true};
+ let utBusy=false;
+ const utPersist=async before=>{if(typeof save!=='function')return true;let ok;try{ok=save()}catch(e){ok=false}
+  if(ok!==false)return true;
+  const st=window.NexusStore;
+  if(st&&st.status&&st.status().where==='mirror-pending'){try{await st.pending}catch(e){}
+   if(st.status().where==='mirror')return true}
+  utRestore(before);return false};
  const ovr=()=>{const xs=squadCards().filter(Boolean).map(c=>c.rating);return xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.length):0};
  function lobby(){
   const sq=squadCards(),cards=permanentCards(),recClaimed=!!s.utRecovery?.paid?.includes('rec-day-'+(Number.isSafeInteger(s.day)?s.day:1)),best=[...cards].sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity])[0];
@@ -127,12 +136,13 @@
   else if(a==='utrole'){fRole=id;cPage=0}
   else if(a==='utrar'){fRar=id;cPage=0}
   else if(a==='utpage'){cPage=Number(id)||0}
-  else if(a==='utcomplete'){const before=utSnapshot(),x=window.DomUtCup?.completeSquad(s);
-   if(!utPersist(before))toast('Falha ao salvar: elenco não foi alterado');
-   else{window.NexusTrace?.confirmOutcome?.(x?.complete?'ok':'error',x?.complete?'none':'unknown');toast(x?.complete?(()=>{const lr=R.filter(r=>(s.utLoans||[]).some(c=>c.uid===s.squad?.[r]));return lr.length?`Elenco completado: empréstimo 65 em ${lr.map(r=>role(r)).join(', ')}`:'Elenco completado gratuitamente'})():'Não foi possível completar o elenco')}}
-  else if(a==='utrecovery'){const before=utSnapshot(),x=window.DomUtCup?.recovery(s);
-   if(!utPersist(before))toast('Falha ao salvar: recuperação não foi creditada');
-   else{window.NexusTrace?.confirmOutcome?.(x&&!x.error?'ok':'error',x&&!x.error?'none':'unknown');toast(x?.error||`Recuperação: ${x.win?'vitória':'derrota'} ${x.kills}×${x.enemy} · +${x.reward} moedas${x.granted?.length?` · carta permanente: ${x.granted.map(r=>role(r)).join(', ')}`:''}`)}}
+  else if(a==='utcomplete'||a==='utrecovery'){if(utBusy)return;utBusy=true;
+   // render() saves: defer it until persistence settles, or it would write the pre-rollback state again
+   (async()=>{try{const before=utSnapshot(),x=a==='utcomplete'?window.DomUtCup?.completeSquad(s):window.DomUtCup?.recovery(s);
+    if(!await utPersist(before))toast(a==='utcomplete'?'Falha ao salvar: elenco não foi alterado':'Falha ao salvar: recuperação não foi creditada');
+    else if(a==='utcomplete'){window.NexusTrace?.confirmOutcome?.(x?.complete?'ok':'error',x?.complete?'none':'unknown');toast(x?.complete?(()=>{const lr=R.filter(r=>(s.utLoans||[]).some(c=>c.uid===s.squad?.[r]));return lr.length?`Elenco completado: empréstimo 65 em ${lr.map(r=>role(r)).join(', ')}`:'Elenco completado gratuitamente'})():'Não foi possível completar o elenco')}
+    else{window.NexusTrace?.confirmOutcome?.(x&&!x.error?'ok':'error',x&&!x.error?'none':'unknown');toast(x?.error||`Recuperação: ${x.win?'vitória':'derrota'} ${x.kills}×${x.enemy} · +${x.reward} moedas${x.granted?.length?` · carta permanente: ${x.granted.map(r=>role(r)).join(', ')}`:''}`)}}
+   finally{utBusy=false;render()}})();return}
   else if(a==='utauto'){s.squad=s.squad||{};for(const r of R){const c=permanentCards().filter(x=>x.role===r).sort((x,y)=>y.rating-x.rating||RANK[y.rarity]-RANK[x.rarity])[0];if(c)s.squad[r]=c.uid}toast('Melhores cartas escaladas')}
   render();
  },true);

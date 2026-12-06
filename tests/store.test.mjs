@@ -170,7 +170,8 @@ for(const point of ['between text and meta','after meta','inside A read']){
  assert.equal(fired,true,point);
  // who won now
  const winner=JSON.parse(p.get('k')).day===3?'B':'A',loser=winner==='A'?B:A,loserDay=winner==='A'?3:2;
- if(point==='between text and meta'){assert.equal([aOk,bOk,winner].join(),'false,true,B')}
+ // intent-meta lands before the text, so B already sees A's newer revision here and is refused (A wins)
+ if(point==='between text and meta'){assert.equal([aOk,bOk,winner].join(),'true,false,A')}
  if(point==='after meta'){assert.equal([aOk,bOk,winner].join(),'true,false,A')}
  if(point==='inside A read'){assert.equal([aOk,bOk,winner].join(),'true,true,A','B verified before A overwrote it');
   // B finds out on its next save (same seq, other writer): refused, progress kept
@@ -238,3 +239,40 @@ console.log('store intercalação ok');
  assert.match(ui,/\(\)=>toast\('Recuperação adiada/,'backup failure: nothing replaced');
  assert.doesNotMatch(ui,/Principal substituído na recuperação',raw\)\.catch\(\(\)=>\{\}\);s=r\.state/,'old fire-and-forget path gone');
  console.log('ui-store recuperação conferida ok')}
+
+// RCA persistência P0: intent-meta -> text -> final meta; save()=false nunca ressuscita estado com rollback.
+{
+ // final meta fails after text landed: primary holds the state (pending meta hash matches) -> save true, recover new
+ const p=memPrimary(),mi=memMirror(),st=createStore({primary:p,mirror:mi,now,valid,writer:'A'});
+ st.save('k',game(1));await st.pending;
+ const rawSet=p.set.bind(p);let metaWrites=0;
+ p.set=(k,v)=>{if(k==='k:meta'&&++metaWrites===2){const e=new Error('full');e.name='QuotaExceededError';throw e}rawSet(k,v)};
+ assert.equal(st.save('k',game(2)),true,'text + pending-meta hash match is persisted, not a false failure');
+ assert.equal(st.status().metaPending,true);p.set=rawSet;await st.pending;
+ const r=await createStore({primary:p,mirror:mi,valid,writer:'B'}).recover('k');
+ assert.equal(r.state.day,2);assert.equal(r.torn,false);
+}
+{
+ // text quota after intent meta, mirror lands: recover takes the mirror revision (seq above committed prevSeq)
+ const p=memPrimary(),mi=memMirror();mi.setIfNewer=async(k,v)=>{const c=mi.m.get(k);if(c&&c.meta.seq>=v.meta.seq)return false;mi.m.set(k,structuredClone(v));return true};
+ const st=createStore({primary:p,mirror:mi,now,valid,writer:'A'});
+ st.save('k',game(1));await st.pending;
+ const rawSet=p.set.bind(p);p.set=(k,v)=>{if(k==='k'){const e=new Error('full');e.name='QuotaExceededError';throw e}rawSet(k,v)};
+ assert.equal(st.save('k',game(2)),false);assert.equal(st.status().where,'mirror-pending');await st.pending;
+ assert.equal(st.status().where,'mirror','settled status distinguishes persisted-in-mirror from not persisted');
+ const r=await createStore({primary:p,mirror:mi,valid,writer:'B'}).recover('k');
+ assert.equal(r.from,'mirror');assert.equal(r.state.day,2);
+}
+{
+ // text quota after intent meta, mirror also fails: recover returns the OLD committed state, seq never reused
+ const p=memPrimary(),mi=memMirror();mi.fail=true;
+ const st=createStore({primary:p,mirror:mi,now,valid,writer:'A'});
+ st.save('k',game(1));await st.pending;
+ const rawSet=p.set.bind(p);p.set=(k,v)=>{if(k==='k'){const e=new Error('full');e.name='QuotaExceededError';throw e}rawSet(k,v)};
+ assert.equal(st.save('k',game(2)),false);await st.pending;assert.equal(st.status().where,'none');
+ const B=createStore({primary:p,mirror:mi,valid,writer:'B'});const r=await B.recover('k');
+ assert.equal(r.from,'primary');assert.equal(r.state.day,1,'uncommitted intent does not resurrect the rolled-back state');
+ assert.equal(r.torn,true);
+ p.set=rawSet;assert.equal(B.save('k',game(3)),true);assert.ok(JSON.parse(p.get('k:meta')).seq>2,'pending seq is not reused');
+}
+console.log('store intent-meta RCA ok');

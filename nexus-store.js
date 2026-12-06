@@ -9,7 +9,10 @@
    - several tabs on one save (store-abas, 7388390662 B): each instance remembers the revision it read or wrote; if
      another writer saved after that, a save does not overwrite it (status 'conflict') and this tab's state is kept
      as a backup instead. The meta records size, hash and writer of the text it describes, so a recovery can tell a
-     torn pair (text and meta from different writes). Mirror writes never replace a newer revision (setIfNewer).
+     torn pair (text and meta from different writes). Writes go intent-meta (pending+prevSeq+hash) -> text ->
+     final meta, so committed vs uncommitted is decidable by hash; save()=false with where:'mirror-pending'
+     means outcome unknown until store.pending settles, never "not persisted". Mirror writes never replace a
+     newer revision (setIfNewer).
    Adapters: primary {get(k),set(k,v),remove(k)} sync; mirror {get(k),set(k,v),del(k),keys(prefix)} returning promises.
    Future adapters (SQLite on Desktop, server for official modes) implement the same shape. */
 (function(g){
@@ -46,15 +49,27 @@
     if(cur.seq>0&&primary.get(k)===text){base.set(k,rev(cur));last={ok:true,where:'primary',error:null,unchanged:true};return true}
     backupErr=null;
     const meta={seq:(top=Math.max(top,cur.seq)+1),at:now(),size:text.length,hash:hash(text),writer},my=++gen;base.set(k,rev(meta));
-    let ok=true,error=null;
-    try{primary.set(k,text);primary.set(metaKey(k),JSON.stringify(meta))}catch(e){ok=false;error=e&&e.name==='QuotaExceededError'?'quota':String(e&&e.message||e)}
+    let ok=true,error=null,metaPending=false;
+    // Intent meta first (pending+prevSeq+hash): a failure before the text leaves the old pair readable as the
+    // committed revision; a failure after the text is distinguishable by hash match (committed, meta pending)
+    // from a text that never landed (hash mismatch, uncommitted). Without this, save()=false could still be
+    // resurrected by recover() from a torn pair, breaking caller rollback (UT recovery).
+    try{primary.set(metaKey(k),JSON.stringify({...meta,pending:true,prevSeq:cur.seq}))}catch(e){ok=false;error=e&&e.name==='QuotaExceededError'?'quota':String(e&&e.message||e)}
+    if(ok)try{primary.set(k,text)}catch(e){ok=false;error=e&&e.name==='QuotaExceededError'?'quota':String(e&&e.message||e)}
+    if(ok)try{primary.set(metaKey(k),JSON.stringify(meta))}catch(e){
+     // text landed and the pending meta describes it exactly: the primary does hold this state
+     const m2=readMeta(k);
+     if(primary.get(k)===text&&m2.seq===meta.seq&&m2.hash===meta.hash&&m2.size===meta.size)metaPending=true;
+     else{ok=false;error=e&&e.name==='QuotaExceededError'?'quota':String(e&&e.message||e)}}
     // two tabs can interleave between these calls (no cross-tab lock on localStorage): read back; if what stayed is
     // not exactly this write, this tab lost the race and keeps its progress through the conflict path
     if(ok){const m2=readMeta(k);if(m2.writer!==writer||m2.seq!==meta.seq||primary.get(k)!==text){base.set(k,{seq:m2.seq,writer:'(corrida perdida)'});return refuse(k,text,m2,'outra aba gravou ao mesmo tempo')}/* the meta may still name this tab (torn pair): mark the race as lost so later saves are refused until adoption */}
     // where:'mirror-pending' until the mirror confirms; callbacks of an older save never overwrite a newer status
-    last={ok,where:ok?'primary':mirror?'mirror-pending':'none',error};
-    // setIfNewer resolves false when the mirror already holds a newer or equal revision: never announced as kept
-    if(mirror)store.pending=(mirror.setIfNewer?mirror.setIfNewer(k,{meta,text}):mirror.set(k,{meta,text}).then(()=>true)).then(applied=>{if(my===gen&&!ok)last=applied===false?{ok:false,where:'none',error,mirrorStale:true}:{ok:false,where:'mirror',error}},e=>{if(my===gen)last={ok,where:ok?'primary':'none',error,mirrorError:String(e&&e.message||e)}});
+    last={ok,where:ok?'primary':mirror?'mirror-pending':'none',error,seq:meta.seq,...(metaPending?{metaPending:true}:{})};
+    // setIfNewer resolves false when the mirror already holds a newer or equal revision: never announced as kept.
+    // ok=false + where:'mirror-pending' is NOT "not persisted": callers that roll back must await store.pending
+    // and only roll back when the settled status is not where:'mirror'.
+    if(mirror)store.pending=(mirror.setIfNewer?mirror.setIfNewer(k,{meta,text}):mirror.set(k,{meta,text}).then(()=>true)).then(applied=>{if(my===gen&&!ok)last=applied===false?{ok:false,where:'none',error,seq:meta.seq,mirrorStale:true}:{ok:false,where:'mirror',error,seq:meta.seq}},e=>{if(my===gen)last={ok,where:ok?'primary':'none',error,seq:meta.seq,mirrorError:String(e&&e.message||e)}});
     return ok;
    },
    // Best state available: primary unless the mirror is newer or the primary is unreadable/invalid.
@@ -65,9 +80,12 @@
     top=Math.max(top,pm.seq,m?.meta?.seq||0);
     // torn: the meta describes another text (old saves have no hash and are never torn)
     const torn=!!(raw&&pm.hash&&(pm.size!==raw.length||pm.hash!==hash(raw)));
-    if(mirrorOk&&(!primaryOk||(m.meta?.seq||0)>pm.seq)){base.set(k,(m.meta?.seq||0)>pm.seq?rev(m.meta):rev(pm));return {state:mx,from:'mirror',reason:primaryOk?'primary behind mirror':raw?'primary corrupt':'primary missing',torn}}
+    // pending intent meta: hash match = text landed (committed at pm.seq); mismatch = text never landed, so the
+    // committed primary revision is prevSeq and a mirror at pm.seq is newer and must win
+    const committedSeq=pm.pending&&torn?(Number.isFinite(pm.prevSeq)?pm.prevSeq:Math.max(0,pm.seq-1)):pm.seq;
+    if(mirrorOk&&(!primaryOk||(m.meta?.seq||0)>committedSeq)){base.set(k,(m.meta?.seq||0)>committedSeq?rev(m.meta):rev(pm));return {state:mx,from:'mirror',reason:primaryOk?'primary behind mirror':raw?'primary corrupt':'primary missing',torn}}
     base.set(k,rev(pm));
-    return primaryOk?{state:cur,from:'primary',torn}:{state:null,from:'none',torn};
+    return primaryOk?{state:cur,from:'primary',torn,...(pm.pending&&!torn?{metaPending:true}:{})}:{state:null,from:'none',torn};
    },
    // Named backups live in the mirror when there is one (they are large), otherwise in the primary.
    // backups of one instance run one at a time, so pruning never works from a stale list

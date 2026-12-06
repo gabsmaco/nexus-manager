@@ -1,34 +1,23 @@
 import {createHash} from "node:crypto";
+import {spawnSync} from "node:child_process";
 import {mkdir,copyFile,rm,readdir,readFile,writeFile} from "node:fs/promises";
 const names=["index.html","tokens.css","style.css","premium.css","ui-broadcast.css","data.js","leaguepedia-data.js","leaguepedia-adapter.js","ratings.js","draft-planner.js","team-org-data.js","league-base.js","engine.js","career-growth.js","draft-phase.js","champion-art.js","match-report.js","ut-contracts.js","inbox.js","staff.js","transfer-talks.js","sim-long.js","app.js","ui-icons.js","premium.js","ui-career.js","ui-draft-phase.js","arena-model.js","anim-timeline.js","dom-arena.js","battle-events.js","report-adapter.js","renderer.js","battle-contract.js","battle-col-provider.js","battle-gate.js","graphics-settings.js","ui-anim3d.js","ui-inbox.js","ui-inbox.css","ui-complex.js","ui-complex.css","ui-sim.js","ui-sim.css","nexus-store.js","ui-store.js","ui-newcareer.js","session-trace.js","ui-store.css","ui-talks.js","ui-talks.css","ut-cup.js","ui-ut.js","rooms-config.js","rooms-http.js","ui-rooms.js","challenges.js","ui-challenges.js","ui-startmenu.js","ui-ut.css","ui-home.js","ui-home.css","ui-roster.js","ui-roster.css","roster-data.js","roster-base.js","roster-projection.js","market-filters.js","ui-market.js","ui-market.css","staff-data.js","staff-base.js","staff-market.js","staff-photos.js","ui-staff.js","academy.js","ai-window.js","ui-academy.js","trials.js","ui-trials.js","ui-staff.css","ui-league.js","ui-league.css","ui-shell.js","ui-shell.css","real-base.js","real-players-0.js","real-players-1.js","real-players-2.js","real-players-3.js","real-players-4.js","real-players-5.js","real-players-6.js","data-switch.js","DATA-CREDITS.md","photo-local.js","boot.js","photo-review.json","media-apply.js","battle-showdown-test.html"];
 await rm("dist",{recursive:true,force:true});
 await mkdir("dist",{recursive:true});
+const packTests=spawnSync(process.execPath,["--test","tests/col3d-pack.test.mjs"],{encoding:"utf8",maxBuffer:2*1024*1024});
+if(packTests.stdout)process.stdout.write(packTests.stdout);
+if(packTests.stderr)process.stderr.write(packTests.stderr);
+if(packTests.error||packTests.status!==0)throw new Error("NEXUS: testes do extrator COL 3D falharam");
+console.log("NEXUS: testes do extrator COL 3D aprovados.");
 for(const name of names) await copyFile(name,"dist/"+name);
 console.log("NEXUS: "+names.length+" arquivos de interface preparados.");
 // DOM ANIMATION ENGINE: Three.js r171 (MIT) and the Draco decoder (Apache-2.0), loaded on demand by ui-anim3d.js.
 // No champion model is ever copied here: Riot assets are private use only (IP-INVENTORY); see tools/anim-models.mjs.
 {const {cp}=await import("node:fs/promises");await cp("vendor/three","dist/vendor/three",{recursive:true});}
-{/* Motor 3D COL embutido: os binários viajam como ZIP em base64 partido (col3d-pack/),
-      porque a publicação no GitHub desta branch é só de texto. Extração com zlib puro. */
- const {readFile:rf2,writeFile:wf2,mkdir:mk2}=await import("node:fs/promises");
- const {inflateRawSync}=await import("node:zlib");
- const {join:jn2,dirname:dn2}=await import("node:path");
- const parts=[];for(let i=0;;i++){try{parts.push(await rf2("col3d-pack/part-"+String(i).padStart(2,"0")+".b64","utf8"))}catch{break}}
- if(parts.length){
-  const zip=Buffer.from(parts.join(""),"base64");
-  let eocd=-1;for(let i=zip.length-22;i>=0;i--){if(zip.readUInt32LE(i)===0x06054b50){eocd=i;break}}
-  const count=zip.readUInt16LE(eocd+10);let off=zip.readUInt32LE(eocd+16);let extracted=0;
-  for(let n=0;n<count;n++){
-   const method=zip.readUInt16LE(off+10),compSize=zip.readUInt32LE(off+20),nameLen=zip.readUInt16LE(off+28),extraLen=zip.readUInt16LE(off+30),commentLen=zip.readUInt16LE(off+32),localOff=zip.readUInt32LE(off+42);
-   const name=zip.toString("utf8",off+46,off+46+nameLen);off+=46+nameLen+extraLen+commentLen;
-   if(name.endsWith("/"))continue;
-   const lnLen=zip.readUInt16LE(localOff+26),leLen=zip.readUInt16LE(localOff+28),dataStart=localOff+30+lnLen+leLen;
-   const raw=zip.subarray(dataStart,dataStart+compSize);
-   const out=method===8?inflateRawSync(raw):Buffer.from(raw);
-   const dest=jn2("dist/col3d",name);await mk2(dn2(dest),{recursive:true});await wf2(dest,out);extracted++;
-  }
-  console.log("NEXUS: motor 3D COL extraído de col3d-pack ("+extracted+" arquivos).");
- }}
+{const {extractCol3dPack}=await import("./tools/extract-col3d-pack.mjs");
+ const extracted=await extractCol3dPack({repoRoot:process.cwd(),outputDirectory:"dist/col3d"});
+ console.log("NEXUS: motor 3D COL extraído e verificado ("+extracted.files+" arquivos; "+extracted.totalBytes+" bytes).");
+}
 
 const media=[];
 for(const dir of ["photos","logos"]){

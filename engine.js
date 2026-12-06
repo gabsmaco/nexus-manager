@@ -306,7 +306,10 @@ function match(s,x,rng){
   const armor=Math.max(0,resistance(defender,"armor",dc)-pen),mr=Math.max(0,resistance(defender,"magicResist",dc)-pen);
   return [Math.round(raw*mix*100/(100+armor)),Math.round(raw*(1-mix)*100/(100+mr))];
  }
- function pressure(m,extra=0){let phase=m<15?"early":m<26?"mid":"late";let vision=cap((scores[0].vision-scores[1].vision)*.018,-.3,.3);let form=mean(Object.values(x.own).map(p=>p.form||0))*.025;let pace=s.tactic==="scaling"?(m<15?-.12:.15):0;return cap(sig(x.diff*.75+(x.a[phase]-x.b[phase])*.15+cap((scores[0].gold-scores[1].gold)/10000,-.52,.52)+vision+form+pace+extra),.18,.82)}
+ // calibration (owner 7450186628, ChatGPT 7450261129): the team gap weighs .15 per fight (was .75). Dozens of fights per
+ // game turned a 2-3 point gap into 75% wins and 8 points into 98%; now the simulated rate follows the engine forecast
+ // (logistic, /9): 3 pts ~60%, 8 pts ~77%, 12 pts ~85% (96 games per gap, seeds fixed). Saves and stored results unchanged.
+ function pressure(m,extra=0){let phase=m<15?"early":m<26?"mid":"late";let vision=cap((scores[0].vision-scores[1].vision)*.018,-.3,.3);let form=mean(Object.values(x.own).map(p=>p.form||0))*.025;let pace=s.tactic==="scaling"?(m<15?-.12:.15):0;return cap(sig(x.diff*.15+(x.a[phase]-x.b[phase])*.15+cap((scores[0].gold-scores[1].gold)/10000,-.52,.52)+vision+form+pace+extra),.18,.82)}
  function fight(m,t,kind){
   let aa=alive(0,t),bb=alive(1,t);if(!aa.length||!bb.length)return;const areas=zones.filter(z=>!z.endsWith("Base")&&((aa.some(j=>rows[0][j].zone===z)&&bb.some(j=>near(rows[1][j].zone,z)&&!rows[1][j].zone.endsWith("Base")))||(bb.some(j=>rows[1][j].zone===z)&&aa.some(j=>near(rows[0][j].zone,z)&&!rows[0][j].zone.endsWith("Base")))));if(!areas.length)return;const zone=areas[Math.floor(rng()*areas.length)];aa=aa.filter(j=>near(rows[0][j].zone,zone)&&!rows[0][j].zone.endsWith("Base"));bb=bb.filter(j=>near(rows[1][j].zone,zone)&&!rows[1][j].zone.endsWith("Base"));if(!aa.length||!bb.length)return;
   let pool=[aa,bb],edge=pressure(m,Math.log(strat[0].fight)*.35+mean(R.map(r=>scaleAt(C.get(x.blue[r]),r,m)-scaleAt(C.get(x.red[r]),r,m)))*1.5);

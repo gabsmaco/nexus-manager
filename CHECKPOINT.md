@@ -3,6 +3,16 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Demo privada `a1703b6` (2026-12-05 23:35 -03), DOP medido
+- Promoção: regressão 96/96 com `NEXUS_REGRESS_JOBS=3` e piso de 3 GB.
+  - Tempo: **5,3 min**, contra ~17,5 min sequencial; mínimo de 7,3 GB livres.
+  - Live Demo 53/53, 0 erros. Promoção total: **14 min**. Rollback: `bdc25e6`.
+- Previsão:
+  - candidato local: entregue;
+  - cada nova validação: ~14 min;
+  - lançamento fechado: sem estimativa confiável, porque depende do gate PI e do RELEASE-SECURITY, sem data.
+- Pendente de decisão: calibrar a sensibilidade do motor (`motor-stress-temporadas`; 2–3 pontos de força viram 16-1).
+  - Muda resultados determinísticos, por isso ficou para depois do BETA.
 ### Promoção de a4fcbdd encerrada com erro (2026-12-06 01:21 UTC)
 - CI de `a4fcbdd` verde. O `promote` terminou com código 1: a Live Demo aprovou 7/7 e parou num erro de página.
   - Erro: `EPERM rename .cache/status/live-demo.json.tmp -> live-demo.json`.

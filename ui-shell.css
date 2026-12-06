@@ -272,3 +272,13 @@ img.teamlogo,img.bd-crest,.da-team>img{filter:drop-shadow(0 0 1px var(--dom-cres
 
 /* NEXUS icons (ui-icons.js): sit on the text baseline, never shrink in flex rows */
 .nx-ic{vertical-align:-.14em;flex:none}
+
+/* Responsivo 2026-12-06: nav fits without cutting items (compact, never hide), REC clears footer. */
+body.dm-h .nav.dm-nav{padding:0 6px;gap:4px;font-size:11px;letter-spacing:.4px}
+body.dm-h .nav.dm-nav i{width:15px;height:15px}
+body.dm-h aside{padding:0 10px;scrollbar-width:thin}
+@media (max-width:1500px){body.dm-h .nav.dm-nav{padding:0 6px;font-size:11px;letter-spacing:.4px}}
+@media (max-width:1100px){body.dm-h .nav.dm-nav{padding:0 5px}body.dm-h .dm-collapse{display:none}}
+@media (max-width:560px){body.dm-h aside{padding:0 2px}body.dm-h .nav.dm-nav{padding:0 2px;gap:0}body.dm-h .nav.dm-nav i{width:15px;height:15px}body.dm-h .dm-collapse{display:none}}
+#dom-trace{bottom:76px!important}
+@media (max-width:560px){#dom-trace{bottom:118px!important;right:6px!important;max-width:96vw!important}}

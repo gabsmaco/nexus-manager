@@ -46,3 +46,11 @@
 
 /* Playtest 1044px: side panel squeezes name/role/team into overlap; stack below 1180px. */
 @media (max-width:1180px){.cw-body{grid-template-columns:minmax(0,1fr)}.cw-side{position:static}}
+
+/* Responsivo 2026-12-06: staff row readable at 390px (status drops to its own line). */
+@media (max-width:760px){
+ .cw-row{grid-template-columns:40px minmax(0,1fr);column-gap:10px}
+ .cw-id b,.cw-id small{white-space:normal;overflow:visible;text-overflow:clip}
+ .cw-st{grid-column:2;justify-self:start}
+ .cw-act{grid-column:1/-1;flex-wrap:wrap}
+}

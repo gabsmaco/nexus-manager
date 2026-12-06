@@ -27,11 +27,11 @@
  const utPersist=before=>{if(typeof save!=='function')return true;let ok;try{ok=save()}catch(e){ok=false}if(ok===false){utRestore(before);return false}return true};
  const ovr=()=>{const xs=squadCards().filter(Boolean).map(c=>c.rating);return xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.length):0};
  function lobby(){
-  const sq=squadCards(),cards=permanentCards(),best=[...cards].sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity])[0];
+  const sq=squadCards(),cards=permanentCards(),recClaimed=!!s.utRecovery?.paid?.includes('rec-day-'+(Number.isSafeInteger(s.day)?s.day:1)),best=[...cards].sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity])[0];
   const counts=ORDER.map(r=>[r,cards.filter(c=>c.rarity===r).length]);
   return `<section class="ut-hero"><div class="ut-hero-txt"><div class="eyebrow">Ultimate Team · modo separado da carreira</div><h1>Seu time. Suas lendas.</h1>
    <p>Abra pacotes com moedas ganhas jogando, monte cinco titulares e desafie a IA. Sem compras reais.</p>
-   <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}${sq.filter(Boolean).length<5?btn('Completar elenco gratuitamente','utcomplete','','primary'):''}${sq.filter(Boolean).length<5||s.coins<500?btn('Partida de recuperação','utrecovery','',''):''}</div>${sq.filter(Boolean).length<5?'<p class="muted">Empréstimo temporário gratuito nas posições que faltam: não vendável, não reciclável e não usável online.</p>':''}</div>
+   <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}${sq.filter(Boolean).length<5?btn('Completar elenco gratuitamente','utcomplete','','primary'):''}${sq.filter(Boolean).length<5||s.coins<500?btn('Partida de recuperação','utrecovery','',''):''}</div>${sq.filter(Boolean).length<5?`<p class="muted" role="status">Elenco incompleto: faltam ${R.filter((r,i)=>!sq[i]).map(r=>role(r)).join(', ')}${s.coins<500?` e você tem ${num(s.coins)} moedas (pacote custa 500)`:''}.<br>${recClaimed?'Elenco temporário · Carta diária já resgatada':'Elenco temporário · Garante carta básica permanente das posições faltantes (1x/dia)'}</p>`:''}</div>
    <div class="ut-hero-card">${best?card(best):'<div class="ut-empty-card">Abra seu primeiro pacote</div>'}</div></section>
    <div class="ut-stats"><div><small>Overall do squad</small><b>${ovr()||'—'}</b></div><div><small>Coleção</small><b>${cards.length}</b></div><div><small>Batalhas</small><b>${s.cardWins||0}V · ${s.cardLosses||0}D</b></div><div><small>Moedas</small><b>${s.sandbox?'∞':num(s.coins)}</b></div></div>
    ${extras()}
@@ -129,10 +129,10 @@
   else if(a==='utpage'){cPage=Number(id)||0}
   else if(a==='utcomplete'){const before=utSnapshot(),x=window.DomUtCup?.completeSquad(s);
    if(!utPersist(before))toast('Falha ao salvar: elenco não foi alterado');
-   else{window.NexusTrace?.confirmOutcome?.(x?.complete?'ok':'error',x?.complete?'none':'unknown');toast(x?.complete?'Elenco completado gratuitamente':'Não foi possível completar o elenco')}}
+   else{window.NexusTrace?.confirmOutcome?.(x?.complete?'ok':'error',x?.complete?'none':'unknown');toast(x?.complete?(()=>{const lr=R.filter(r=>(s.utLoans||[]).some(c=>c.uid===s.squad?.[r]));return lr.length?`Elenco completado: empréstimo 65 em ${lr.map(r=>role(r)).join(', ')}`:'Elenco completado gratuitamente'})():'Não foi possível completar o elenco')}}
   else if(a==='utrecovery'){const before=utSnapshot(),x=window.DomUtCup?.recovery(s);
    if(!utPersist(before))toast('Falha ao salvar: recuperação não foi creditada');
-   else{window.NexusTrace?.confirmOutcome?.(x&&!x.error?'ok':'error',x&&!x.error?'none':'unknown');toast(x?.error||`Recuperação: ${x.win?'vitória':'derrota'} ${x.kills}×${x.enemy} · +${x.reward} moedas`)}}
+   else{window.NexusTrace?.confirmOutcome?.(x&&!x.error?'ok':'error',x&&!x.error?'none':'unknown');toast(x?.error||`Recuperação: ${x.win?'vitória':'derrota'} ${x.kills}×${x.enemy} · +${x.reward} moedas${x.granted?.length?` · carta permanente: ${x.granted.map(r=>role(r)).join(', ')}`:''}`)}}
   else if(a==='utauto'){s.squad=s.squad||{};for(const r of R){const c=permanentCards().filter(x=>x.role===r).sort((x,y)=>y.rating-x.rating||RANK[y.rarity]-RANK[x.rarity])[0];if(c)s.squad[r]=c.uid}toast('Melhores cartas escaladas')}
   render();
  },true);

@@ -228,6 +228,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  e.preventDefault();e.stopImmediatePropagation();
  if(window.__utCardBusy)return;window.__utCardBusy=true;const tok=window.NexusTrace?.lastToken?.()||null;
  try{
+  // Battle Gate (battle-gate.js): cobertura do elenco próprio ANTES da batalha. O cardplay legado
+  // não tem draft inimigo nem executor COL na UI — o gate só anuncia o fallback explícito e
+  // registra no trace; não simula nada e não substitui campeão. A partida continua sendo uma só:
+  // a da transação abaixo, com o resultado do motor legado.
+  try{
+   if(window.DomBattleGate){
+    const taken=new Set(),roster=[];
+    for(const r of R){const c=(s.cards||[]).find(x=>x.uid===s.squad?.[r]);if(!c)continue;
+     const champ=window.DomBattleGate.signatureChampion(P[c.id],E.D&&E.D.champions,r,taken);if(champ)taken.add(champ);
+     roster.push({side:'blue',role:r,playerId:r,championId:champ||'',overall:c.rating})}
+    window.DomBattleGate.announce(window.DomBattleGate.check({mode:'ut-offline',page:'cards',matchId:'ut-'+(s.day||1),seed:Number.isInteger(s.day)?s.day:1,roster,partial:true,E}));
+   }
+  }catch(err){}
   // cardplay pays coins: simulate on the transaction draft (Web Lock required), never mutate s directly
   const {x:r,persisted}=await window.DomUT.transact(d=>E.simulate(d,true));
   if(tok)window.NexusTrace?.confirmOutcome?.(tok,persisted&&r&&!r.error?'ok':'error',persisted&&r&&!r.error?'none':'unknown');

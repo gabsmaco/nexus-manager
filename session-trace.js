@@ -15,7 +15,7 @@
  const V=1,MAX=2000;
  const WORD=/^[a-z][a-z0-9-]{0,30}$/,NAME=/^[A-Za-z]{1,30}$/,WHERE=/^(primary|mirror|mirror-pending|none|conflict|refused|no-lock)$/;
  const POS=x=>Number.isInteger(x)&&x>0&&x<1e9?x:undefined;
- const RESULT=/^(ok|refused|error|unknown)$/,REASON=/^(none|insufficient-coins|insufficient-balance|incomplete-squad|invalid-draft|unavailable|refused-offer|debt|season-finished|postponed|cancelled|unknown)$/;
+ const RESULT=/^(ok|refused|error|unknown)$/,REASON=/^(none|insufficient-coins|insufficient-balance|incomplete-squad|invalid-draft|unavailable|refused-offer|debt|season-finished|postponed|cancelled|unknown|legacy-fallback|col-ready|col-unavailable)$/;
  // type -> field -> validator returning the clean value or undefined
  const SCHEMA={
   session:{build:x=>typeof x==='string'&&/^[0-9a-f]{7,12}$|^dev$/.test(x)?x:undefined,ua:x=>/^(desktop|mobile)$/.test(x)?x:undefined,mode:x=>/^(demo|real)$/.test(x)?x:undefined},

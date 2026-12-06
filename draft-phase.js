@@ -239,9 +239,40 @@
   return q.locked;
  }
  E.enemyDraft=function(s){return lockedEnemy(s)||baseEnemyDraft(s)};
+ // Battle Gate (battle-gate.js): coverage check on the FINAL draft before the match. It never
+ // runs a match, never changes the result and never blocks the legacy flow: an uncovered
+ // champion only produces the explicit legacy-fallback toast + trace outcome before kickoff.
+ function gateRoster(s,q){
+  try{
+   const ov=p=>p?(Number.isFinite(p.overall)?p.overall:(E.rating?E.rating(p):75)):75,roster=[];
+   if(q&&q.step>=ORDER.length){
+    for(const side of ["blue","red"]){const ps=players(s,side);
+     for(const p of q.picks[side])roster.push({side,role:p.role,playerId:p.role,championId:p.key,overall:ov(ps[p.role])})}
+   }else if(!q&&s.draft&&Object.keys(s.draft).length===5){
+    const own=Object.fromEntries(E.lineup(s)),red=E.enemyDraft(s),opp=tools.enemyPlayers(s);
+    for(const r of R){roster.push({side:"blue",role:r,playerId:r,championId:s.draft[r],overall:ov(own[r])});
+     roster.push({side:"red",role:r,playerId:r,championId:red[r],overall:ov(opp[r])})}
+   }else if(q){
+    for(const side of ["blue","red"])for(const p of q.picks[side])roster.push({side,role:p.role,playerId:p.role,championId:p.key,overall:75});
+   }else if(s.draft){
+    for(const r of Object.keys(s.draft))roster.push({side:"blue",role:r,playerId:r,championId:s.draft[r],overall:75});
+   }
+   return roster;
+  }catch(e){return []}
+ }
+ function battleGate(s,q){
+  try{
+   if(!g.DomBattleGate)return;
+   const res=g.DomBattleGate.check({mode:"career",page:"match",matchId:"career-"+(s.day||1),
+    seed:Number.isInteger(s.day)?s.day:1,roster:gateRoster(s,q),
+    blueTactic:s.tactic||"balanced",redTactic:"balanced",E});
+   g.DomBattleGate.announce(res);
+  }catch(e){}
+ }
  E.simulate=function(s,card=false,rng=Math.random){
   if(card)return baseSimulate(s,card,rng);
   const q=state(s);
+  battleGate(s,q);
   if(q&&q.step<ORDER.length)return {error:"Termine o draft alternado (ou cancele) antes de jogar."};
   const locked=lockedEnemy(s);
   if(locked){

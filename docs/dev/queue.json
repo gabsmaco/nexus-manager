@@ -575,9 +575,10 @@
    "id": "backup-externo",
    "title": "Backup FULL local verificável + export lógico versionado + catálogo/retenção protegida + restore em cópia isolada",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "accept": "manifest com id/pai/build/schema/SHA-256/tamanho; promoção atômica; nunca apaga o último bom; drill de restore medido (RTO); incremental só com ganho medido",
-   "note": "7388339101, 7388390662"
+   "note": "7388339101, 7388390662 | 2026-12-06: entregue para o banco autoritativo do multiplayer: tools/rooms-backup.mjs full|export|drill|list. FULL verificado em isolamento (integrity/fk/schema) com manifesto id/pai/build/schema/SHA-256/tamanho/linhas, promoção atômica (pasta temporária + rename), catálogo com retenção que nunca apaga a última cópia boa, export lógico sem sessões nem colunas de credencial (pin, hashes), drill de restore em cópia isolada com RTO medido (8 ms na base de teste). Incremental não feito: sem ganho medido (base pequena). tests/rooms-backup.test.mjs no CI.",
+   "changedAt": "2026-12-06T04:31:13.658Z"
   },
   {
    "deps": [],

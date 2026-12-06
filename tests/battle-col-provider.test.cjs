@@ -1,0 +1,12 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const C=require("../battle-contract.js"), P=require("../battle-col-provider.js");
+const roster=["blue","red"].flatMap(side=>C.ROLES.map((role,i)=>({side,role,playerId:side+i,championId:side+i,overall:70+i})));
+const req={matchId:"fixture-1",mode:"career",seed:123,roster,blueTactic:"balanced",redTactic:"balanced"};
+const config={orchard:{},champions:Object.fromEntries(roster.map(p=>[p.championId,{}])),sigils:{mend:{},riftstep:{}},bots:{laner:{},jungler:{}},policyVersion:"fixture",seatPolicy:p=>({bot:p.role==="jungle"?"jungler":"laner",sigils:["mend","riftstep"]}),runFastMatch(map,r){const unitIds=r.picks.map((_,i)=>i+1);return {winner:0,ticks:200,unitIds,score:r.picks.map((p,i)=>({unitId:unitIds[i],team:p.team,championId:p.championId,kills:0,deaths:0,assists:0})).reverse(),record:{version:10,seed:r.seed,picks:r.picks,content:"fixture",ticks:200,checks:[123],events:[]}}}};
+const run=(cfg=config)=>C.adapter(P.provider(cfg),id=>id);
+test("maps upstream shape by unit ID",async()=>{const out=await run()(req);assert.equal(out.winner,"blue");assert.equal(out.players.length,10);assert.equal(out.replay.picks.filter(p=>p.lanes[0]==="bot").length,4);assert.equal(out.replay.picks.filter(p=>p.bot==="jungler").length,2);assert.deepEqual(out,await run()(req));});
+test("reject invalid bot role",async()=>await assert.rejects(run({...config,seatPolicy:()=>({bot:"laner",sigils:["mend","riftstep"]})})(req),/COL_INVALID_POLICY/));
+test("reject scoreboard mismatch",async()=>await assert.rejects(run({...config,runFastMatch(m,r){const out=config.runFastMatch(m,r);out.score[0].team=0;return out;}})(req),/COL_SCORE_MISMATCH/));
+test("reject mismatched replay",async()=>await assert.rejects(run({...config,runFastMatch(m,r){const out=config.runFastMatch(m,r);out.record.seed++;return out;}})(req),/COL_INVALID_RESULT/));
+test("capped result never counted as loss",async()=>await assert.rejects(run({...config,runFastMatch(m,r){return {...config.runFastMatch(m,r),winner:null};}})(req),/MATCH_CAP_UNRESOLVED/));

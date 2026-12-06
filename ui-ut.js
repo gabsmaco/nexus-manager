@@ -63,9 +63,18 @@
  function lobby(){
   const sq=squadCards(),cards=permanentCards(),recClaimed=!!s.utRecovery?.paid?.includes('rec-day-'+(Number.isSafeInteger(s.day)?s.day:1)),best=[...cards].sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity])[0];
   const counts=ORDER.map(r=>[r,cards.filter(c=>c.rarity===r).length]);
+  // Softlock microcopy: ONE objective cause line ABOVE the CTAs, then the recovery subtitle in two states.
+  // Truthful split (3d6c51f): the permanent card for missing positions is ALWAYS guaranteed; only the
+  // recovery COINS are 1x/day — so the subtitle never claims the card itself is daily-limited.
+  const missing=R.filter((r,i)=>!sq[i]),hasLoan=sq.some(c=>c&&c.loan);
+  const cause=missing.length?`Elenco incompleto: faltam ${missing.map(r=>role(r)).join(', ')}${s.coins<500?` e você tem ${num(s.coins)} moedas (pacote custa 500)`:''}.`
+   :hasLoan?'Elenco temporário completo: jogue a partida de recuperação para converter os empréstimos em cartas permanentes.'
+   :s.coins<500?`Saldo insuficiente para um pacote: você tem ${num(s.coins)} moedas (pacote custa 500). A partida de recuperação rende moedas sem gastar nada.`:'';
+  const status=cause?`<p class="muted" role="status">${cause}<br>${recClaimed?'Elenco temporário · Moedas de recuperação já recebidas hoje (limite diário só das moedas); a carta permanente das posições faltantes continua garantida':'Elenco temporário · Garante carta básica permanente das posições faltantes; só as moedas têm limite diário'}</p>`:'';
   return `<section class="ut-hero"><div class="ut-hero-txt"><div class="eyebrow">Ultimate Team · modo separado da carreira</div><h1>Seu time. Suas lendas.</h1>
    <p>Abra pacotes com moedas ganhas jogando, monte cinco titulares e desafie a IA. Sem compras reais.</p>
-   <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}${sq.filter(Boolean).length<5?btn('Completar elenco gratuitamente','utcomplete','','primary'):''}${sq.filter(Boolean).length<5||s.coins<500||sq.some(c=>c&&c.loan)?btn('Partida de recuperação','utrecovery','',''):''}</div>${sq.filter(Boolean).length<5||sq.some(c=>c&&c.loan)?`<p class="muted" role="status">${sq.filter(Boolean).length<5?`Elenco incompleto: faltam ${R.filter((r,i)=>!sq[i]).map(r=>role(r)).join(', ')}${s.coins<500?` e você tem ${num(s.coins)} moedas (pacote custa 500)`:''}.<br>`:'Elenco temporário completo: jogue a partida de recuperação para converter os empréstimos em cartas permanentes.<br>'}${recClaimed?'Elenco temporário · Moedas de recuperação já recebidas hoje (limite diário só das moedas); a carta permanente das posições faltantes continua garantida':'Elenco temporário · Garante carta básica permanente das posições faltantes; só as moedas têm limite diário'}</p>`:''}</div>
+   ${status}
+   <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}${sq.filter(Boolean).length<5?btn('Completar elenco gratuitamente','utcomplete','','primary'):''}${sq.filter(Boolean).length<5||s.coins<500||sq.some(c=>c&&c.loan)?btn('Partida de recuperação','utrecovery','',''):''}</div></div>
    <div class="ut-hero-card">${best?card(best):'<div class="ut-empty-card">Abra seu primeiro pacote</div>'}</div></section>
    <div class="ut-stats"><div><small>Overall do squad</small><b>${ovr()||'—'}</b></div><div><small>Coleção</small><b>${cards.length}</b></div><div><small>Batalhas</small><b>${s.cardWins||0}V · ${s.cardLosses||0}D</b></div><div><small>Moedas</small><b>${s.sandbox?'∞':num(s.coins)}</b></div></div>
    ${extras()}

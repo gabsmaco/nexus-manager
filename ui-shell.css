@@ -282,3 +282,12 @@ body.dm-h aside{padding:0 10px;scrollbar-width:thin}
 @media (max-width:560px){body.dm-h aside{padding:0 2px}body.dm-h .nav.dm-nav{padding:0 2px;gap:0}body.dm-h .nav.dm-nav i{width:15px;height:15px}body.dm-h .dm-collapse{display:none}}
 #dom-trace{bottom:76px!important}
 @media (max-width:560px){#dom-trace{bottom:118px!important;right:6px!important;max-width:96vw!important}}
+
+/* Fechamento 2026-12-06: at 1280px the labelled strip still overflowed by ~59px (DESAFIO SEMANAL and
+   Configurações cut off). Tighten only the 561–1400 band: labels stay, nothing is hidden or cut. */
+@media (min-width:561px) and (max-width:1400px){
+ body.dm-h aside{padding:0 6px}
+ body.dm-h .nav.dm-nav{padding:0 4px;gap:2px;letter-spacing:.2px}
+ body.dm-h .dm-collapse{margin-right:4px;padding:0 6px}
+ body.dm-h .dm-collapse span{display:none}
+}

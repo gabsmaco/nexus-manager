@@ -3,6 +3,20 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Recuperação após desligamento inesperado (2026-12-05 ~22:00 -03)
+- **Interrompidos:**
+  - `private-demo promote` de `d9845c2`: parou na Live Demo, no passo "Salas online", com timeout na queda;
+  - o monitor dele.
+- **Demo instalada:** continua `c64ae10`, homologada; nada foi promovido pela metade.
+- **Git:** árvore limpa; HEAD `d9845c2` = origin, com CI verde. CI verde também em `f3d67db` e `79856b9`.
+- **Workers religados por `dom-panel-keeper --detach`:** guardião, painel e `notion-sync`.
+- **Bloqueio:** a sessão voltou com o usuário do Windows `ASUS`.
+  - Sem credencial do GitHub: `gh` deslogado, e o `git credential fill` pede interação.
+  - A demo fica em `%LOCALAPPDATA%` do usuário `alice`: usar `NEXUS_DEMO_HOME=C:/Users/alice/AppData/Local/DOM-Demo`.
+- **Para retomar:**
+  1. Titular: `gh auth login`, ou credencial do Git neste usuário.
+  2. `NEXUS_DEMO_HOME=… GH_TOKEN=… node tools/private-demo.mjs promote`.
+  3. Push deste checkpoint.
 ### DOM-RESUME-1820 (2026-12-05 noite, cota semanal ~95%; 7445237647)
 - **P1 da auditoria DBA 7444065409:**
   - P1.1 UT `f3d67db` (CI verde);

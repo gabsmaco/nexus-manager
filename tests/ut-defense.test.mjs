@@ -11,7 +11,7 @@ const {E,K}=loadEngine();
 const dir=mkdtempSync(join(tmpdir(),'nexus-def-')),file=join(dir,'lab.sqlite');
 let db=openStore(file);const codes={ana:createInvite(db,'ana'),beto:createInvite(db,'beto'),caio:createInvite(db,'caio')};
 let t=1_700_000_000_000;const clock=()=>t;
-const boot=async()=>{const srv=createServer({db,E,K,invites:true,now:clock});await new Promise(r=>srv.listen(0,'127.0.0.1',r));return {srv,base:'http://127.0.0.1:'+srv.address().port}};
+const boot=async()=>{const srv=createServer({db,E,K,invites:true,now:clock,rate:{perMin:1e6,loginPerMin:1e6}});await new Promise(r=>srv.listen(0,'127.0.0.1',r));return {srv,base:'http://127.0.0.1:'+srv.address().port}};
 let {srv,base}=await boot();
 const call=(m,p,body,token)=>fetch(base+p,{method:m,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)}).then(async r=>({status:r.status,body:await r.json().catch(()=>null)}));
 const login=async u=>(await call('POST','/api/invite/login',{code:codes[u]})).body.token;
@@ -61,6 +61,21 @@ try{
  const B2=await login('beto');const stored=await call('GET','/api/rooms/'+room.id+'/replay',undefined,B2);
  assert.equal(stored.status,200,'persisted across a restart');assert.equal(JSON.stringify(stored.body),JSON.stringify(rb.body),'the stored result never changes');void winner;
  assert.equal((await call('POST','/api/defense/challenge',{target:'ana',squad:lineup(cardsB)},B2)).body.repeated,true,'idempotent after the restart too');
- // hourly limit
+ // DBA 7452447108 P1: the hourly limit counts the time of the CHALLENGE, not the age of the defense. 31 defenses are left,
+ // then more than an hour passes (all of them are "old"); the challenger can still play only 30 in the next hour.
+ const defenders=[];for(let i=0;i<31;i++){const nm='d'+String(i).padStart(2,'0');codes[nm]=createInvite(db,nm);const tk=await login(nm);const cs=await starter(tk);
+  assert.equal((await call('POST','/api/defense',{squad:lineup(cs)},tk)).status,200);defenders.push(nm)}
+ t+=2*3600e3;const C2=await login('caio');
+ for(let i=0;i<30;i++){const r=await call('POST','/api/defense/challenge',{target:defenders[i],squad:lineup(cardsC)},C2);assert.equal(r.status,200,'challenge '+i+': '+JSON.stringify(r.body));assert.equal(r.body.repeated,false)}
+ assert.equal((await call('POST','/api/defense/challenge',{target:defenders[30],squad:lineup(cardsC)},C2)).status,429,'the 31st challenge in the hour is refused even though every defense is older than one hour');
+ const again30=await call('POST','/api/defense/challenge',{target:defenders[0],squad:lineup(cardsC)},C2);assert.equal(again30.status,200,'a retry of an existing challenge is idempotent, not limited');assert.equal(again30.body.repeated,true);
+ t+=3600e3+1;assert.equal((await call('POST','/api/defense/challenge',{target:defenders[30],squad:lineup(cardsC)},C2)).status,200,'the hour is over: allowed again');
+ // P2: two publications in the same millisecond never share a defense version
+ const v1=await call('POST','/api/defense',{squad:lineup(cardsB)},B2),v2=await call('POST','/api/defense',{squad:lineup(cardsB)},B2);
+ assert.ok(v2.body.defense.at>v1.body.defense.at,'defense version strictly increasing');
+ // additive migration: a database created before played_at gains the column and the index, keeping its rows
+ const old=join(dir,'legacy.sqlite');{const d0=openStore(old);d0.exec('DROP INDEX IF EXISTS challenges_by;DROP TABLE challenges;CREATE TABLE challenges(challenger TEXT NOT NULL,target TEXT NOT NULL,def_at INTEGER NOT NULL,room TEXT NOT NULL,PRIMARY KEY(challenger,target,def_at))');d0.prepare('INSERT INTO challenges VALUES(?,?,?,?)').run('a','b',1,'r0');d0.close()}
+ const d1=openStore(old);assert.ok(d1.prepare("SELECT 1 FROM pragma_table_info('challenges') WHERE name='played_at'").get(),'played_at added');assert.equal(d1.prepare('SELECT played_at FROM challenges').get().played_at,0,'old rows kept');
+ assert.ok(d1.prepare("SELECT 1 FROM pragma_index_list('challenges') WHERE name='challenges_by'").get(),'index created');d1.close();openStore(old).close();
  console.log('ut-defense ok · defesa fixada, desafio com o dono offline, resultado único, replay só dos participantes, persistente');
-}finally{srv.close();db.close();rmSync(dir,{recursive:true,force:true})}
+}finally{srv.close();db.close();try{rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100})}catch{/* Windows may hold the WAL briefly: never mask the real failure */}}

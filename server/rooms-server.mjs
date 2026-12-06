@@ -76,7 +76,10 @@ function initStore(db){
   CREATE TABLE IF NOT EXISTS invites(code_hash TEXT PRIMARY KEY,account TEXT NOT NULL,created INTEGER NOT NULL,revoked INTEGER);
   CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY,account TEXT NOT NULL,at INTEGER NOT NULL,cat TEXT NOT NULL,text TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS defenses(account TEXT PRIMARY KEY REFERENCES accounts(id),at INTEGER NOT NULL,snap TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS challenges(challenger TEXT NOT NULL,target TEXT NOT NULL,def_at INTEGER NOT NULL,room TEXT NOT NULL,PRIMARY KEY(challenger,target,def_at));`);// invites/feedback/defenses/challenges: additive, idempotent
+  CREATE TABLE IF NOT EXISTS challenges(challenger TEXT NOT NULL,target TEXT NOT NULL,def_at INTEGER NOT NULL,room TEXT NOT NULL,played_at INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(challenger,target,def_at));`);
+ // DBA 7452447108 P1: the hourly limit counts the time of the CHALLENGE (played_at), not the defense's publication time; additive and idempotent
+ if(!db.prepare("SELECT 1 FROM pragma_table_info('challenges') WHERE name='played_at'").get())db.exec('ALTER TABLE challenges ADD COLUMN played_at INTEGER NOT NULL DEFAULT 0');
+ db.exec('CREATE INDEX IF NOT EXISTS challenges_by ON challenges(challenger,played_at)');// invites/feedback/defenses/challenges: additive, idempotent
  if(fresh)db.prepare('INSERT INTO meta(k,v) VALUES(?,?)').run('schema',String(SCHEMA));
  else for(let v=cur;v<SCHEMA;v++){const m=MIGRATIONS[v];if(!m)throw new Error('sem migração '+v+'→'+(v+1));tx(db,()=>{m(db);db.prepare('UPDATE meta SET v=? WHERE k=?').run(String(v+1),'schema')})}
  // the match secret is generated once and kept in the database (never sent to clients, never in the repository)
@@ -264,7 +267,7 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
    const squad=Object.fromEntries(K.ROLES.map(r=>[r,typeof b.squad[r]==='string'?b.squad[r]:null]));
    const snap=K.snapshot(squad,cards,t);if(snap.error)fail(422,'elenco inválido: '+snap.error);
    const off=K.ROLES.filter(r=>!E.P[snap.lineup[r].id]);if(off.length)fail(422,'elenco inválido: jogador fora do catálogo em '+off.join(', '));
-   const at=now();db.prepare('INSERT INTO defenses(account,at,snap) VALUES(?,?,?) ON CONFLICT(account) DO UPDATE SET at=excluded.at,snap=excluded.snap').run(u,at,JSON.stringify(snap));
+   const before=db.prepare('SELECT at FROM defenses WHERE account=?').get(u),at=Math.max(now(),(before?before.at:0)+1);db.prepare('INSERT INTO defenses(account,at,snap) VALUES(?,?,?) ON CONFLICT(account) DO UPDATE SET at=excluded.at,snap=excluded.snap').run(u,at,JSON.stringify(snap));
    return {defense:{account:u,at,hash:snap.hash,tactic:snap.tactic}}}],
   ['GET',/^\/api\/defenses$/,req=>{const u=auth(req);return {defenses:db.prepare('SELECT account,at FROM defenses WHERE account<>? ORDER BY at DESC LIMIT 50').all(u)}}],
   ['POST',/^\/api\/defense\/challenge$/,(req,b)=>{const u=auth(req);b=b||{};const t=tactic(b);
@@ -274,7 +277,7 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
    // same defense, same challenger: the stored result is returned, never a second match
    const prev=db.prepare('SELECT room FROM challenges WHERE challenger=? AND target=? AND def_at=?').get(u,b.target,def.at);
    if(prev){const r=getRoom(prev.room);return {room:view(r,u),repeated:true}}
-   if(db.prepare("SELECT COUNT(*) n FROM challenges WHERE challenger=? AND def_at>?").get(u,now()-60*60e3).n>=30)fail(429,'limite de 30 desafios por hora');
+   if(db.prepare('SELECT COUNT(*) n FROM challenges WHERE challenger=? AND played_at>?').get(u,now()-60*60e3).n>=30)fail(429,'limite de 30 desafios por hora');
    const cards=db.prepare('SELECT uid,id,role,rating,rarity FROM cards WHERE account=?').all(u).map(c=>({...c}));
    const squad=Object.fromEntries(K.ROLES.map(r=>[r,typeof b.squad[r]==='string'?b.squad[r]:null]));
    const mineSnap=K.snapshot(squad,cards,t);if(mineSnap.error)fail(422,'elenco inválido: '+mineSnap.error);
@@ -288,8 +291,11 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
    let r2=K.ready(r1.room,{user:u,snap:mineSnap,now:t0});if(r2.error)fail(409,r2.error);
    const played=K.play(r2.room,{E,P:E.P,now:t0,seedOf:seedFor(r2.room),show});if(played.error)fail(409,played.error);
    const done=played.room;
-   tx(db,()=>{if(db.prepare('SELECT 1 FROM rooms WHERE code=?').get(done.code))fail(503,'colisão de código; tente de novo');
-    save(done,null);db.prepare('INSERT INTO challenges(challenger,target,def_at,room) VALUES(?,?,?,?)').run(u,b.target,def.at,done.id)});
+   const won=tx(db,()=>{const w=db.prepare('SELECT room FROM challenges WHERE challenger=? AND target=? AND def_at=?').get(u,b.target,def.at);if(w)return w.room;
+    if(db.prepare('SELECT COUNT(*) n FROM challenges WHERE challenger=? AND played_at>?').get(u,t0-60*60e3).n>=30)fail(429,'limite de 30 desafios por hora');
+    if(db.prepare('SELECT 1 FROM rooms WHERE code=?').get(done.code))fail(503,'colisão de código; tente de novo');
+    save(done,null);db.prepare('INSERT INTO challenges(challenger,target,def_at,room,played_at) VALUES(?,?,?,?,?)').run(u,b.target,def.at,done.id,t0);return null});
+   if(won)return {room:view(getRoom(won),u),repeated:true};
    return {room:view(done,u),repeated:false}}],
   ['GET',/^\/api\/rooms\/(r[0-9a-f]{16})\/replay$/,(req,b,m)=>{const u=auth(req);const room=getRoom(m[1]);if(!room||!isPart(room,u))fail(404,'sala inexistente');
    if(room.state!=='done')fail(409,'partida ainda não jogada');const x=room.result,pr=K.presentation(room,now());

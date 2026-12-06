@@ -19,16 +19,21 @@
   return flip?`<button class="ut-card ut-${rar} ut-flip ${revealed.has(c.uid)?'open':''}" data-a="utreveal" data-id="${h(c.uid)}" style="--i:${idx}"><div class="ut-inner"><div class="ut-back"><span>DOM</span></div>${face}</div></button>`
    :`<div class="ut-card ut-${rar}">${face}</div>`;
  }
- const squadCards=()=>R.map(r=>s.cards.find(c=>c.uid===s.squad?.[r])||null);
+ const permanentCards=()=>{window.DomUtCup?.migrateLoans?.(s);return (s.cards||[]).filter(c=>c&&!c.loan)};
+ const squadCards=()=>{const all=[...permanentCards(),...(s.utLoans||[])];return R.map(r=>all.find(c=>c.uid===s.squad?.[r])||null)};
+ // Persistence is part of the transaction: if save() reports failure, restore every UT field the action touched.
+ const utSnapshot=()=>JSON.parse(JSON.stringify({coins:s.coins,cards:s.cards||[],squad:s.squad||{},utLoans:s.utLoans||[],utRecovery:s.utRecovery||null}));
+ const utRestore=x=>{s.coins=x.coins;s.cards=x.cards;s.squad=x.squad;s.utLoans=x.utLoans;if(x.utRecovery)s.utRecovery=x.utRecovery;else delete s.utRecovery};
+ const utPersist=before=>{if(typeof save!=='function')return true;let ok;try{ok=save()}catch(e){ok=false}if(ok===false){utRestore(before);return false}return true};
  const ovr=()=>{const xs=squadCards().filter(Boolean).map(c=>c.rating);return xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.length):0};
  function lobby(){
-  const sq=squadCards(),best=[...s.cards].sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity])[0];
-  const counts=ORDER.map(r=>[r,s.cards.filter(c=>c.rarity===r).length]);
+  const sq=squadCards(),cards=permanentCards(),best=[...cards].sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity])[0];
+  const counts=ORDER.map(r=>[r,cards.filter(c=>c.rarity===r).length]);
   return `<section class="ut-hero"><div class="ut-hero-txt"><div class="eyebrow">Ultimate Team · modo separado da carreira</div><h1>Seu time. Suas lendas.</h1>
    <p>Abra pacotes com moedas ganhas jogando, monte cinco titulares e desafie a IA. Sem compras reais.</p>
    <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}${sq.filter(Boolean).length<5?btn('Completar elenco gratuitamente','utcomplete','','primary'):''}${sq.filter(Boolean).length<5||s.coins<500?btn('Partida de recuperação','utrecovery','',''):''}</div>${sq.filter(Boolean).length<5?'<p class="muted">Empréstimo temporário gratuito nas posições que faltam: não vendável, não reciclável e não usável online.</p>':''}</div>
    <div class="ut-hero-card">${best?card(best):'<div class="ut-empty-card">Abra seu primeiro pacote</div>'}</div></section>
-   <div class="ut-stats"><div><small>Overall do squad</small><b>${ovr()||'—'}</b></div><div><small>Coleção</small><b>${s.cards.length}</b></div><div><small>Batalhas</small><b>${s.cardWins||0}V · ${s.cardLosses||0}D</b></div><div><small>Moedas</small><b>${s.sandbox?'∞':num(s.coins)}</b></div></div>
+   <div class="ut-stats"><div><small>Overall do squad</small><b>${ovr()||'—'}</b></div><div><small>Coleção</small><b>${cards.length}</b></div><div><small>Batalhas</small><b>${s.cardWins||0}V · ${s.cardLosses||0}D</b></div><div><small>Moedas</small><b>${s.sandbox?'∞':num(s.coins)}</b></div></div>
    ${extras()}
    <section class="panel ut-rar"><h3>Raridades</h3><div class="ut-rar-row">${counts.map(([r,n])=>`<div class="ut-chip ut-${r}"><b>${RLABEL[r]}</b><span>${n}</span></div>`).join('')}</div>
    <p class="muted">Flash: versão especial (+8 sobre a avaliação simulada, 3,5% por carta). Elite ≥ 85, Ouro ≥ 75, Prata ≥ 65, Bronze abaixo disso. Avaliações são simuladas.</p></section>`;
@@ -55,7 +60,7 @@
  }
  function squad(){
   const sq=squadCards(),pos={top:[16,22],jungle:[30,60],mid:[52,40],adc:[83,74],sup:[62,76]};
-  const options=pick?s.cards.filter(c=>c.role===pick).sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity]).slice(0,18):[];
+  const options=pick?permanentCards().filter(c=>c.role===pick).sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity]).slice(0,18):[];
   return `<div class="ut-squad"><section class="ut-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 92 L8 8 L92 8" class="lane"/><path d="M8 92 L92 8" class="lane"/><path d="M8 92 L92 92 L92 8" class="lane"/><path d="M20 30 Q35 55 50 50 T80 70" class="river"/></svg>
    ${R.map((r,i)=>{const c=sq[i],[x,y]=pos[r]||[50,50];return `<div class="ut-slot ${pick===r?'on':''}" style="left:${x}%;top:${y}%"><button data-a="utpick" data-id="${r}" title="Escolher ${h(role(r))}">${c?card(c):`<div class="ut-empty">${ROLEICON[r]}<small>${h(role(r))}</small></div>`}</button></div>`}).join('')}
    <div class="ut-ovr-badge"><small>Overall</small><b>${ovr()||'—'}</b></div></section>
@@ -63,12 +68,12 @@
    <div class="ut-grid small">${options.map(c=>card(c,{act:btn(s.squad?.[c.role]===c.uid?'Titular':'Escalar','cardassign',c.uid,s.squad?.[c.role]===c.uid?'ghost':'')})).join('')||(pick?'<p class="muted">Nenhuma carta desta posição. Abra pacotes.</p>':'')}</div></section></div>`;
  }
  function collection(){
-  const list=s.cards.filter(c=>(!fRole||c.role===fRole)&&(!fRar||c.rarity===fRar)).sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity]);
-  const dup={};for(const c of s.cards)dup[c.id]=(dup[c.id]||0)+1;
+  const cards=permanentCards(),list=cards.filter(c=>(!fRole||c.role===fRole)&&(!fRar||c.rarity===fRar)).sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity]);
+  const dup={};for(const c of cards)dup[c.id]=(dup[c.id]||0)+1;
   const chip=(k,v,cur,l)=>`<button class="ut-f ${cur===v?'on':''}" data-a="${k}" data-id="${v}">${l}</button>`;
   return `<section class="panel"><div class="ut-filters">${chip('utrole','',fRole,'Todas')}${R.map(r=>chip('utrole',r,fRole,role(r))).join('')}<span class="spacer"></span>${chip('utrar','',fRar,'Todas')}${ORDER.map(r=>chip('utrar',r,fRar,RLABEL[r])).join('')}</div>
    ${(()=>{const pages=Math.max(1,Math.ceil(list.length/PAGE));cPage=Math.min(Math.max(0,cPage),pages-1);const a=cPage*PAGE;
-    return `<div class="ut-pager"><p class="muted">${list.length} de ${s.cards.length} cartas${list.length>PAGE?` · mostrando ${a+1}–${Math.min(a+PAGE,list.length)}`:''}</p>${pages>1?`${btn('‹ Anterior','utpage',String(cPage-1),cPage?'':'ghost')}<span class="ut-pg">página ${cPage+1} de ${pages}</span>${btn('Próxima ›','utpage',String(cPage+1),cPage<pages-1?'':'ghost')}`:''}</div>`})()}<div class="ut-grid">${list.slice(cPage*PAGE,cPage*PAGE+PAGE).map(c=>card(c,{act:`${dup[c.id]>1?`<i class="ut-dup">×${dup[c.id]}</i>`:''}${btn(s.squad?.[c.role]===c.uid?'Titular':'Escalar','cardassign',c.uid,s.squad?.[c.role]===c.uid?'ghost':'')}`})).join('')||'<p class="muted">Nenhuma carta com esses filtros.</p>'}</div></section>`;
+    return `<div class="ut-pager"><p class="muted">${list.length} de ${cards.length} cartas${list.length>PAGE?` · mostrando ${a+1}–${Math.min(a+PAGE,list.length)}`:''}</p>${pages>1?`${btn('‹ Anterior','utpage',String(cPage-1),cPage?'':'ghost')}<span class="ut-pg">página ${cPage+1} de ${pages}</span>${btn('Próxima ›','utpage',String(cPage+1),cPage<pages-1?'':'ghost')}`:''}</div>`})()}<div class="ut-grid">${list.slice(cPage*PAGE,cPage*PAGE+PAGE).map(c=>card(c,{act:`${dup[c.id]>1?`<i class="ut-dup">×${dup[c.id]}</i>`:''}${btn(s.squad?.[c.role]===c.uid?'Titular':'Escalar','cardassign',c.uid,s.squad?.[c.role]===c.uid?'ghost':'')}`})).join('')||'<p class="muted">Nenhuma carta com esses filtros.</p>'}</div></section>`;
  }
  function opening(){
   const cs=[...lastPack].sort((a,b)=>a.rating-b.rating);const all=cs.every(c=>revealed.has(c.uid)),best=cs[cs.length-1];
@@ -83,7 +88,7 @@
   return `<div class="ut-v4"><nav class="ut-tabs">${tabs.map(([k,l])=>`<button class="${tab===k&&!lastPack.length?'on':''}" data-a="utab" data-id="${k}">${l}</button>`).join('')}</nav>${body}</div>`;
  };
  // Card sheet (UT instance): read-only, from the card and the player data; simulated values say so, missing ones stay blank.
- function detail(uid){const c=lastPack.find(x=>x.uid===uid)||(s.cards||[]).find(x=>x.uid===uid);const m=document.getElementById('modal');if(!c||!m)return;
+ function detail(uid){const c=lastPack.find(x=>x.uid===uid)||[...permanentCards(),...(s.utLoans||[])].find(x=>x.uid===uid);const m=document.getElementById('modal');if(!c||!m)return;
   const p=P[c.id]||{},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE',st=p.stats,age=(()=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)&&a>=0?Math.floor(a):null}catch(e){return null}})();
   const inSquad=Object.values(s.squad||{}).includes(uid),fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
   m.innerHTML=`<div class="ut-sheet" role="document"><div class="row">${card(c)}<div class="ut-sheet-id"><h2>${h(p.name||c.id)}</h2><p>${h(role(c.role))} · ${RLABEL[rar]} · nota da carta <b>${c.rating}</b> <em class="muted">(simulada)</em></p>
@@ -94,14 +99,14 @@
   const ev=(()=>{try{return window.NexusRatings?.model?.evaluate({...p,role:c.role,originalRole:p.originalRole||c.role})}catch(e){return null}})();
   if(ev&&Array.isArray(ev.attributes))m.querySelector('.ut-sheet')?.insertAdjacentHTML('beforeend',`<h3>Atributos por posição <em class="muted">(estimativa do jogo)</em></h3><p class="ut-attrs">${ev.attributes.map(([k,v])=>`<span><small>${h(k)}</small><b>${v}</b></span>`).join('')}</p><small class="muted">Fonte da nota: estatísticas reais comparadas com jogadores da mesma posição (${h(role(c.role))}) · amostra de ${ev.games} jogos · confiança ${ev.confidence}%. Não é medição oficial nem certeza da habilidade real.</small>`);
   // comparison (ut-visual-cartas): mark one card, open another and compare side by side
-  const other=cmp&&cmp!==uid?(s.cards||[]).find(x=>x.uid===cmp)||lastPack.find(x=>x.uid===cmp):null;
+  const other=cmp&&cmp!==uid?permanentCards().find(x=>x.uid===cmp)||lastPack.find(x=>x.uid===cmp):null;
   m.querySelector('.ut-sheet-id')?.insertAdjacentHTML('beforeend',`<p class="ut-cmpbar">${btn(cmp===uid?'Marcada para comparar':'Marcar para comparar','utcmp',uid,cmp===uid?'ghost':'')}${other?btn('Comparar com '+(P[other.id]?.name||other.id),'utcmpgo',uid,'primary'):''}</p>`);
   if(!m.open)m.showModal();m.querySelector('[data-a="close"]')?.focus()}
  // rows of a two-card comparison: card values and real recent stats; the better side is marked, missing data stays '—'
  function compareRows(a,b){const pa=P[a.id]||{},pb=P[b.id]||{},sa=pa.stats||{},sb=pb.stats||{};
   const rows=[['Nota da carta (simulada)',a.rating,b.rating,0],['Raridade',RANK[a.rarity]||0,RANK[b.rarity]||0,0,x=>RLABEL[ORDER[5-x]]||'—'],['KDA',sa.kda,sb.kda,2],['CS/min',sa.csm,sb.csm,1],['Ouro/min',sa.gpm,sb.gpm,0],['Dano/min',sa.dpm,sb.dpm,0],['Jogos na amostra',sa.games,sb.games,0]];
   return rows.map(([k,x,y,d,f])=>{const ok=v=>Number.isFinite(v),fx=v=>ok(v)?(f?f(v):v.toFixed(d)):'—';return {k,a:fx(x),b:fx(y),best:ok(x)&&ok(y)&&x!==y?(x>y?'a':'b'):null}})}
- function compare(ua,ub){const all=[...(s.cards||[]),...lastPack],a=all.find(x=>x.uid===ua),b=all.find(x=>x.uid===ub),m=document.getElementById('modal');if(!a||!b||!m)return;
+ function compare(ua,ub){const all=[...permanentCards(),...lastPack],a=all.find(x=>x.uid===ua),b=all.find(x=>x.uid===ub),m=document.getElementById('modal');if(!a||!b||!m)return;
   const rows=compareRows(a,b),same=a.role===b.role?'':`<p class="muted">Posições diferentes (${h(role(a.role))} × ${h(role(b.role))}): compare com cautela.</p>`;
   m.innerHTML=`<div class="ut-sheet ut-cmp" role="document"><div class="row">${card(a)}<span class="spacer"></span>${card(b)}</div>${same}
    <table class="ut-cmpt"><thead><tr><th>${h(P[a.id]?.name||a.id)}</th><th></th><th>${h(P[b.id]?.name||b.id)}</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="${r.best==='a'?'best':''}">${r.a}</td><th>${h(r.k)}</th><td class="${r.best==='b'?'best':''}">${r.b}</td></tr>`).join('')}</tbody></table>
@@ -122,9 +127,13 @@
   else if(a==='utrole'){fRole=id;cPage=0}
   else if(a==='utrar'){fRar=id;cPage=0}
   else if(a==='utpage'){cPage=Number(id)||0}
-  else if(a==='utcomplete'){const x=window.DomUtCup?.completeSquad(s);toast(x?.complete?'Elenco completado gratuitamente':'Não foi possível completar o elenco');if(typeof save==='function')save()}
-  else if(a==='utrecovery'){const x=window.DomUtCup?.recovery(s);toast(x?.error||`Recuperação: ${x.win?'vitória':'derrota'} ${x.kills}×${x.enemy} · +${x.reward} moedas`);if(typeof save==='function')save()}
-  else if(a==='utauto'){s.squad=s.squad||{};for(const r of R){const c=s.cards.filter(x=>x.role===r).sort((x,y)=>y.rating-x.rating||RANK[y.rarity]-RANK[x.rarity])[0];if(c)s.squad[r]=c.uid}toast('Melhores cartas escaladas')}
+  else if(a==='utcomplete'){const before=utSnapshot(),x=window.DomUtCup?.completeSquad(s);
+   if(!utPersist(before))toast('Falha ao salvar: elenco não foi alterado');
+   else{window.NexusTrace?.confirmOutcome?.(x?.complete?'ok':'error',x?.complete?'none':'unknown');toast(x?.complete?'Elenco completado gratuitamente':'Não foi possível completar o elenco')}}
+  else if(a==='utrecovery'){const before=utSnapshot(),x=window.DomUtCup?.recovery(s);
+   if(!utPersist(before))toast('Falha ao salvar: recuperação não foi creditada');
+   else{window.NexusTrace?.confirmOutcome?.(x&&!x.error?'ok':'error',x&&!x.error?'none':'unknown');toast(x?.error||`Recuperação: ${x.win?'vitória':'derrota'} ${x.kills}×${x.enemy} · +${x.reward} moedas`)}}
+  else if(a==='utauto'){s.squad=s.squad||{};for(const r of R){const c=permanentCards().filter(x=>x.role===r).sort((x,y)=>y.rating-x.rating||RANK[y.rarity]-RANK[x.rarity])[0];if(c)s.squad[r]=c.uid}toast('Melhores cartas escaladas')}
   render();
  },true);
  window.DomUT={compareRows,tab:()=>tab,revealedAll:()=>lastPack.every(c=>revealed.has(c.uid))};

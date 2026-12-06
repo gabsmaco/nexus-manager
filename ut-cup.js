@@ -12,7 +12,22 @@
  const fnv=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h>>>0};
  const rngOf=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
  const P=id=>E.P&&E.P[id]||(E.D.players||[]).find(p=>p.id===id)||null;
- const squad=s=>R.map(r=>{const c=(s.cards||[]).find(x=>x&&x.uid===s.squad?.[r]);const p=c&&P(c.id);return c&&p?{slot:r,card:c,p}:null});
+ // Temporary loans live outside the permanent collection. Older saves stored them in s.cards; migrate them
+ // in place, preserving squad uids, and never let a loan re-enter s.cards.
+ function migrateLoans(s){
+  if(!s||typeof s!=='object')return [];
+  s.cards=Array.isArray(s.cards)?s.cards:[];
+  const loans=Array.isArray(s.utLoans)?s.utLoans:[],seen=new Set();
+  s.utLoans=[];
+  for(const c of [...loans,...s.cards.filter(x=>x&&x.loan)]){
+   if(!c||typeof c!=='object'||!c.uid||!c.id||!R.includes(c.role)||seen.has(c.uid))continue;
+   seen.add(c.uid);s.utLoans.push({...c,loan:true});
+  }
+  s.cards=s.cards.filter(c=>c&&!c.loan);
+  return s.utLoans;
+ }
+ const squad=s=>{migrateLoans(s);const all=[...(s.cards||[]),...(s.utLoans||[])];
+  return R.map(r=>{const c=all.find(x=>x&&x.uid===s.squad?.[r]);const p=c&&P(c.id);return c&&p?{slot:r,card:c,p}:null})};
  // Chemistry: position fit + real links between the five players (current team, shared history, region).
  // CHATGPT-REVIEW 7426378831: "jogaram juntos" is a fact about real people, so it needs overlapping periods at the same
  // club (history from/to, to=null = still there); a shared club without a proven overlap is only "passaram pelo mesmo
@@ -43,6 +58,7 @@
   const score=Math.min(100,Math.round(pts*100/MAXPTS));return {score,bonus:Math.min(3,Math.floor(score/30)),parts,links,complete:sq.length===5,points:pts,max:MAXPTS};
  }
  function migrate(s){
+  migrateLoans(s);
   let c=s&&s.utCup;
   if(!c||typeof c!=='object'||Array.isArray(c)||c.version!==1)c={version:1,cup:1,stage:0,done:false,results:[],paid:[]};
   if(!Number.isSafeInteger(c.cup)||c.cup<1)c.cup=1;
@@ -116,6 +132,7 @@
  // shown before confirming; the confirmation must carry the quote's signature, so a stale quote never recycles.
  const VALUE={BRONZE:20,PRATA:40,OURO:80,ELITE:150,FLASH:300};
  function quote(s){
+  migrateLoans(s);
   const inSquad=new Set(Object.values(s.squad||{})),byPlayer=new Map();
   for(const c of s.cards||[])if(c&&c.id&&!c.loan){const l=byPlayer.get(c.id)||[];l.push(c);byPlayer.set(c.id,l)}
   const list=[];
@@ -130,20 +147,23 @@
   const drop=new Set(q.cards.map(c=>c.uid));s.cards=s.cards.filter(c=>!drop.has(c.uid));if(!s.sandbox)s.coins=(s.coins||0)+q.coins;
   return {recycled:q.cards.length,coins:q.coins};
  }
- // Softlock recovery (P0): a free temporary loan fills only missing roles. Loan cards are marked, basic,
- // never recyclable and rejected by online squad validation; recovery pays once per career day.
+ // Softlock recovery (P0): a free temporary loan fills only missing roles. Loans are basic, offline-only,
+ // stored in s.utLoans (never in the permanent collection), never recyclable/sellable and rejected by online
+ // squad validation; recovery pays once per career day.
  function missingRoles(s){const sq=squad(s);return R.filter((r,i)=>!sq[i])}
  function completeSquad(s){
-  s.cards=Array.isArray(s.cards)?s.cards:[];s.squad=s.squad&&typeof s.squad==='object'?s.squad:{};
+  migrateLoans(s);s.squad=s.squad&&typeof s.squad==='object'&&!Array.isArray(s.squad)?s.squad:{};
   const missingBefore=missingRoles(s);let assigned=0,added=0;
   for(const r of missingBefore){
-   const owned=s.cards.filter(c=>c&&c.role===r&&P(c.id)).sort((a,b)=>(a.loan?1:0)-(b.loan?1:0)||b.rating-a.rating)[0];
+   const owned=s.cards.filter(c=>c&&!c.loan&&(c.role===r||P(c.id)?.role===r)&&P(c.id)).sort((a,b)=>b.rating-a.rating)[0];
    if(owned){s.squad[r]=owned.uid;assigned++;continue}
-   const used=new Set(s.cards.map(c=>c.id));
+   const existing=s.utLoans.find(c=>c.role===r&&P(c.id));
+   if(existing){s.squad[r]=existing.uid;assigned++;continue}
+   const used=new Set([...s.cards,...s.utLoans].map(c=>c.id));
    const pool=(E.D.players||[]).filter(p=>p.role===r).sort((a,b)=>Math.abs(E.rating(a)-65)-Math.abs(E.rating(b)-65)||String(a.id).localeCompare(String(b.id)));
    const p=pool.find(x=>!used.has(x.id))||pool[0];if(!p)continue;
    const card={uid:'loan-'+r,id:p.id,role:r,rating:65,rarity:'PRATA',loan:true};
-   s.cards.push(card);s.squad[r]=card.uid;added++;
+   s.utLoans.push(card);s.squad[r]=card.uid;added++;
   }
   return {missingBefore,assigned,added,complete:missingRoles(s).length===0};
  }
@@ -161,5 +181,5 @@
   return {id,win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,reward,game,...done};
  }
  E.utChem=chem;
- g.DomUtCup={together,chem,migrate,start,reveal,replay,play,next,odds,quote,recycle,missingRoles,completeSquad,recovery,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
+ g.DomUtCup={together,chem,migrate,migrateLoans,start,reveal,replay,play,next,odds,quote,recycle,missingRoles,completeSquad,recovery,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
 })(typeof window==='undefined'?globalThis:window);

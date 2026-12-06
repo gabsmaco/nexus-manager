@@ -29,6 +29,9 @@ assert.equal(t3.size,2,'invalid outcome enum is dropped');
 assert.equal(t3.cursor,2);assert.equal(t3.listSince(1).length,1);
 assert.match(t3.ndjsonSince(1),/insufficient-coins/);assert.ok(!/texto livre/.test(t3.ndjson()));
 assert.equal(parse(t3.ndjson()).events.length,2,'seq/outcome round trip');
+// unconfirmed actions are unknown, never presumed ok (ChatGPT 7453506326)
+t3.record('outcome',{a:'utrecovery',page:'cards',result:'unknown',reason:'unknown',corr:3});
+assert.equal(parse(t3.ndjson()).events.at(-1).result,'unknown');
 // pause / clear
 tr.pause();assert.equal(tr.record('mark',{label:'x'}),false);tr.resume();tr.clear();assert.equal(tr.size,0);assert.equal(tr.ndjson(),'');
 // NDJSON round trip + fixture: valid lines accepted, tampered lines rejected (not repaired)
@@ -44,4 +47,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(replaySteps(p.events))),[
  {click:'#nav button[data-id="ut"]',expect:{page:'ut'}},{click:'[data-a="pack"]',on:'ut'},{checkpoint:'pacote-aberto'}]);
 // the trace module never touches game randomness or state
 const src=readFileSync('session-trace.js','utf8');assert.ok(!/Math\.random|E\.simulate|localStorage\.setItem|NexusEngine/.test(src));
+assert.ok(!/outcome\('ok'/.test(src),'click wiring never infers ok');
+assert.match(src,/outcome\('unknown','unknown'\)/,'unconfirmed action settles as unknown');
+assert.match(src,/confirmOutcome/,'handlers can explicitly confirm success');
 console.log('session-trace ok');

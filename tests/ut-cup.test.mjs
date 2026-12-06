@@ -83,10 +83,25 @@ const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.
  const t=JSON.parse(JSON.stringify(re));t.utCup.results[0].kills+=7;assert.match(U.replay(t,v.id).error,/mudou/)}
 // softlock recovery: empty collection / zero coins / missing any role, idempotent reward, loan never recycled
 {const W=load(),U=W.DomUtCup,{E,s}=setup(W);s.cards=[];s.squad={};s.coins=0;s.day=1;
- const done=U.completeSquad(s);assert.ok(done.complete);assert.equal(done.added,5);assert.ok(s.cards.every(c=>c.loan&&c.rating===65));
+ const done=U.completeSquad(s);assert.ok(done.complete);assert.equal(done.added,5);
+ assert.equal(s.cards.length,0,'loans stay outside the permanent collection');
+ assert.equal(s.utLoans.length,5);assert.ok(s.utLoans.every(c=>c.loan&&c.rating===65));
  const r=U.recovery(s);assert.ok(!r.error,r.error);assert.equal(s.coins,r.reward);
  for(let i=0;i<12;i++)assert.ok(U.recovery(s).already,'rapid clicks never pay twice');
  const re=JSON.parse(JSON.stringify(s));assert.ok(U.recovery(re).already,'reload never pays twice');assert.equal(re.coins,s.coins);
  assert.equal(U.quote(s).cards.length,0,'loan cards are never recycled');
- const s2=JSON.parse(JSON.stringify(s));s2.coins=120;s2.day=2;delete s2.utRecovery;assert.ok(!U.recovery(s2).error);assert.ok(s2.coins>120)}
+ const s2=JSON.parse(JSON.stringify(s));s2.coins=120;s2.day=2;delete s2.utRecovery;assert.ok(!U.recovery(s2).error);assert.ok(s2.coins>120);
+ // old saves: loans stored in s.cards migrate to s.utLoans, preserving the squad reference
+ const old=JSON.parse(JSON.stringify(s));old.cards=[...old.utLoans];delete old.utLoans;U.migrate(old);
+ assert.equal(old.cards.length,0);assert.equal(old.utLoans.length,5);assert.equal(U.missingRoles(old).length,0);
+ // any single missing role is filled by one loan; permanent cards are preserved
+ for(const role of R){const one=setup(W).s,idx=R.indexOf(role);one.cards.splice(idx,1);delete one.squad[role];
+  const x=U.completeSquad(one);assert.ok(x.complete,role);assert.equal(x.added,1,role);
+  assert.equal(one.cards.length,4,role);assert.equal(one.utLoans.length,1,role);assert.equal(one.utLoans[0].role,role)}}
+ // UI persistence contract: save() === false rolls back coins/paid/squad/loans (static wiring check)
+ {const ui=readFileSync('ui-ut.js','utf8');
+  assert.match(ui,/permanentCards=.*filter\(c=>c&&!c\.loan\)/,'collection excludes loans');
+  assert.match(ui,/\.\.\.permanentCards\(\),\.\.\.\(s\.utLoans\|\|\[\]\)/,'squad displays loans');
+  assert.match(ui,/ok===false\)\{utRestore\(before\);return false\}/,'save failure rolls back');
+  assert.match(ui,/utSnapshot\(\).*utPersist\(before\)/s,'recovery/complete persist transactionally')}
 console.log('ut-cup ok');

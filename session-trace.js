@@ -6,15 +6,16 @@
    - never breaks the game: every entry point is wrapped; it never calls the game RNG nor changes game state;
    - visible: a "REC" chip with a local live panel (filter, cursor, export NDJSON / since cursor), pause and clear;
      on only in the private demo (its badge) or with ?trace=1 for local tests; stored in its own IndexedDB
-     ('dom-trace'), outside saves and outside Git; outcomes are ok/refused/error with a fixed reason enum and a
-     local correlation counter — toast text itself is never recorded;
+     ('dom-trace'), outside saves and outside Git; outcomes are ok/refused/error/unknown with a fixed reason enum
+     and a local correlation counter — toast text itself is never recorded; ok is only recorded when a handler
+     explicitly confirms it, otherwise the outcome is unknown;
    - versioned lines: {"v":1,"t":<ms since session start>,"seq":<cursor>,"type":...}. */
 (function(g){
  'use strict';
  const V=1,MAX=2000;
  const WORD=/^[a-z][a-z0-9-]{0,30}$/,NAME=/^[A-Za-z]{1,30}$/,WHERE=/^(primary|mirror|mirror-pending|none|conflict)$/;
  const POS=x=>Number.isInteger(x)&&x>0&&x<1e9?x:undefined;
- const RESULT=/^(ok|refused|error)$/,REASON=/^(none|insufficient-coins|insufficient-balance|incomplete-squad|invalid-draft|unavailable|refused-offer|debt|season-finished|postponed|cancelled|unknown)$/;
+ const RESULT=/^(ok|refused|error|unknown)$/,REASON=/^(none|insufficient-coins|insufficient-balance|incomplete-squad|invalid-draft|unavailable|refused-offer|debt|season-finished|postponed|cancelled|unknown)$/;
  // type -> field -> validator returning the clean value or undefined
  const SCHEMA={
   session:{build:x=>typeof x==='string'&&/^[0-9a-f]{7,12}$|^dev$/.test(x)?x:undefined,ua:x=>/^(desktop|mobile)$/.test(x)?x:undefined},
@@ -86,12 +87,14 @@
  tr.record('session',{build:(document.querySelector('.dom-demo-badge')?.textContent.match(/\b[0-9a-f]{7}\b/)||['dev'])[0],ua:matchMedia('(pointer:coarse)').matches?'mobile':'desktop'});
  const pageNow=()=>{try{return typeof page==='string'?page:undefined}catch(e){return undefined}};
  let corr=0,lastAction=null;const settled=new Set();
- const outcome=(result,reason)=>{try{if(!lastAction||settled.has(lastAction.corr))return;settled.add(lastAction.corr);tr.record('outcome',{a:lastAction.a,page:lastAction.page,result,reason,corr:lastAction.corr})}catch(x){}};
+ const outcome=(result,reason)=>{try{if(!lastAction||settled.has(lastAction.corr))return false;settled.add(lastAction.corr);return tr.record('outcome',{a:lastAction.a,page:lastAction.page,result,reason,corr:lastAction.corr})}catch(x){return false}};
+ // Handlers confirm success explicitly; absence of a refusal toast is never evidence of ok.
+ tr.confirmOutcome=(result='ok',reason='none')=>outcome(result,reason);
  // clicks: only the data-a name (and the page it happened on); navigation records the target page name
  document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-a]');if(!b||b.closest('#dom-trace'))return;const a=b.dataset.a;corr++;
   if(a==='go'){lastAction={a:'go',page:b.dataset.id,corr};tr.record('nav',{page:b.dataset.id,corr})}
   else{lastAction={a,page:pageNow(),corr};tr.record('action',{a,page:lastAction.page,corr});
-   if(/^(pack|cardplay|cardassign|utauto|draft|play|train|autoline|assign)$/.test(a)){const c=corr;setTimeout(()=>{if(lastAction&&lastAction.corr===c)outcome('ok','none')},0)}}}catch(x){}},{capture:true,passive:true});
+   if(/^(pack|cardplay|cardassign|utauto|draft|play|train|autoline|assign|utcomplete|utrecovery)$/.test(a)){const c=corr;setTimeout(()=>{if(lastAction&&lastAction.corr===c)outcome('unknown','unknown')},1000)}}}catch(x){}},{capture:true,passive:true});
  // toast text is never recorded: known refusal messages map to a fixed reason enum, correlated to the last action
  try{if(typeof toast==='function'){const rawToast=toast;toast=function(msg){try{const m=String(msg||'').toLowerCase();
    if(/moedas insuficientes/.test(m))outcome('refused','insufficient-coins');

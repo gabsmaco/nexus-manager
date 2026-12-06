@@ -29,6 +29,16 @@
   s.utLoans=s.utLoans.filter(c=>referenced.has(c.uid));
   return s.utLoans;
  }
+ // Recovery coin receipts are per career day ('rec-day-<day>'). Older saves keyed them by day + squad hash
+ // ('rec-day-<day>-<hash>'), which let a squad swap pay again the same day; normalize them in place so a
+ // migrated day stays paid exactly once and never pays again. No-op when the save has no recovery record.
+ function migrateRecoveryReceipts(s){
+  if(!s||typeof s!=='object'||!s.utRecovery||typeof s.utRecovery!=='object'||Array.isArray(s.utRecovery))return [];
+  const paid=Array.isArray(s.utRecovery.paid)?s.utRecovery.paid:[];
+  s.utRecovery.paid=[...new Set(paid.filter(x=>typeof x==='string')
+   .map(x=>{const m=/^rec-day-(-?\d+)(?:-.*)?$/.exec(x);return m?'rec-day-'+Number(m[1]):x}))].slice(-200);
+  return s.utRecovery.paid;
+ }
  const squad=s=>{migrateLoans(s);const all=[...(s.cards||[]),...(s.utLoans||[])];
   return R.map(r=>{const c=all.find(x=>x&&x.uid===s.squad?.[r]);const p=c&&P(c.id);return c&&p?{slot:r,card:c,p}:null})};
  // Chemistry: position fit + real links between the five players (current team, shared history, region).
@@ -61,7 +71,7 @@
   const score=Math.min(100,Math.round(pts*100/MAXPTS));return {score,bonus:Math.min(3,Math.floor(score/30)),parts,links,complete:sq.length===5,points:pts,max:MAXPTS};
  }
  function migrate(s){
-  migrateLoans(s);
+  migrateLoans(s);migrateRecoveryReceipts(s);
   let c=s&&s.utCup;
   if(!c||typeof c!=='object'||Array.isArray(c)||c.version!==1)c={version:1,cup:1,stage:0,done:false,results:[],paid:[]};
   if(!Number.isSafeInteger(c.cup)||c.cup<1)c.cup=1;
@@ -153,8 +163,9 @@
  // Softlock recovery (P0): a free temporary loan fills only missing roles. Loans are basic, offline-only,
  // stored in s.utLoans (never in the permanent collection), never recyclable/sellable and rejected by online
  // squad validation. Playing the recovery match (win or loss) converts every loaned/missing role into a
- // guaranteed basic permanent card (recovery:true, never recyclable); coins pay once per career day,
- // regardless of squad changes.
+ // guaranteed basic permanent card (recovery:true, never recyclable, rejected online like a loan).
+ // The card grant and the coin reward are separate: coins pay once per career day regardless of squad
+ // changes, but a loaned role always converts to its card, even when the day's coins were already paid.
  function missingRoles(s){const sq=squad(s);return R.filter((r,i)=>!sq[i])}
  function completeSquad(s){
   migrateLoans(s);s.squad=s.squad&&typeof s.squad==='object'&&!Array.isArray(s.squad)?s.squad:{};
@@ -175,10 +186,12 @@
  function recovery(s){
   const done=completeSquad(s);if(!done.complete)return {error:'Não foi possível completar o elenco.'};
   if(!s.utRecovery||typeof s.utRecovery!=='object'||Array.isArray(s.utRecovery))s.utRecovery={paid:[]};
-  if(!Array.isArray(s.utRecovery.paid))s.utRecovery.paid=[];
+  migrateRecoveryReceipts(s);
   const sq=squad(s),id='rec-day-'+(Number.isSafeInteger(s.day)?s.day:1);
-  if(s.utRecovery.paid.includes(id))return {error:'Partida de recuperação já recompensada hoje.',id,already:true};
-  const loaned=sq.filter(x=>x.card.loan);
+  const alreadyPaid=s.utRecovery.paid.includes(id),loaned=sq.filter(x=>x.card.loan);
+  // Coins already paid today only block the coins: with a loaned role still in the squad the match still
+  // runs and grants its card (reward 0). With no loan there is nothing left to grant, so refuse as before.
+  if(alreadyPaid&&!loaned.length)return {error:'Partida de recuperação já recompensada hoje.',id,already:true};
   const own=Object.fromEntries(sq.map(x=>[x.slot,{...x.p,role:x.slot,overall:x.card.rating}]));
   const game=E.squadMatch({blue:own,red:rival(0,0,new Set(sq.map(x=>x.p.id))),blueTactic:s.tactic||'balanced'},rngOf(fnv('utrecovery|'+id+'|'+sq.map(x=>x.card.uid).join(','))));
   if(game.error)return game;
@@ -192,10 +205,11 @@
    s.cards.push(card);s.squad[x.slot]=uid;granted.push(card);
   }
   if(granted.length)migrateLoans(s);
-  const reward=game.win?350:120;s.utRecovery.paid.push(id);s.utRecovery.paid=s.utRecovery.paid.slice(-200);
-  if(!s.sandbox)s.coins=(s.coins||0)+reward;
-  return {id,win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,reward,granted:granted.map(c=>c.role),game,...done};
+  const reward=alreadyPaid?0:(game.win?350:120);
+  if(!alreadyPaid){s.utRecovery.paid.push(id);s.utRecovery.paid=s.utRecovery.paid.slice(-200);
+   if(!s.sandbox)s.coins=(s.coins||0)+reward}
+  return {id,win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,reward,already:alreadyPaid,granted:granted.map(c=>c.role),game,...done};
  }
  E.utChem=chem;
- g.DomUtCup={together,chem,migrate,migrateLoans,start,reveal,replay,play,next,odds,quote,recycle,missingRoles,completeSquad,recovery,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
+ g.DomUtCup={together,chem,migrate,migrateLoans,migrateRecoveryReceipts,start,reveal,replay,play,next,odds,quote,recycle,missingRoles,completeSquad,recovery,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
 })(typeof window==='undefined'?globalThis:window);

@@ -29,6 +29,7 @@
    if(seen.has(uid))e.push(r+': carta repetida');seen.add(uid);
    if(c.role!==r)e.push(r+': posição da carta é '+c.role);
    if(c.loan)e.push(r+': carta de empréstimo não pode ser usada online');
+   if(c.recovery)e.push(r+': carta de recuperação não pode ser usada online');
    const ce=validateCard(c);if(ce.length)e.push(r+': carta inválida ('+ce.join(', ')+')');
   }
   return e;

@@ -116,6 +116,27 @@ const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.
  for(const role of R){const one=setup(W).s,idx=R.indexOf(role);one.cards.splice(idx,1);delete one.squad[role];
   const x=U.completeSquad(one);assert.ok(x.complete,role);assert.equal(x.added,1,role);
   assert.equal(one.cards.length,4,role);assert.equal(one.utLoans.length,1,role);assert.equal(one.utLoans[0].role,role)}}
+ // card grant is separate from the daily coins: coins already paid today still grant the loaned role's
+ // card (reward 0, coins untouched); old day+hash receipts migrate to rec-day-<day> and never pay again
+ {const W=load(),U=W.DomUtCup;
+  const paid=setup(W).s;paid.cards.splice(3,1);delete paid.squad.adc;paid.coins=777;paid.day=3;
+  paid.utRecovery={paid:['rec-day-3']};
+  const pr=U.recovery(paid);assert.ok(!pr.error,pr.error);assert.equal(pr.already,true);
+  assert.equal(pr.reward,0,'coins pay once per day');assert.equal(paid.coins,777,'coins untouched');
+  assert.deepEqual([...pr.granted],['adc'],'loaned role still grants its card after coins were paid');
+  assert.ok(paid.cards.some(c=>c.recovery&&c.role==='adc'&&c.uid===paid.squad.adc));
+  assert.equal(paid.utLoans.length,0);
+  assert.deepEqual(JSON.parse(JSON.stringify(paid.utRecovery.paid)),['rec-day-3'],'no duplicate receipt');
+  const again=U.recovery(paid);assert.ok(again.already&&again.error,'nothing left to grant: refused');
+  assert.equal(paid.coins,777);assert.equal(paid.cards.filter(c=>c.recovery).length,1,'no duplicate card');
+  // legacy receipts rec-day-<day>-<hash> normalize to rec-day-<day> (deduped) and block a second payment
+  const legacy=setup(W).s;legacy.cards.splice(3,1);delete legacy.squad.adc;legacy.coins=50;legacy.day=4;
+  legacy.utRecovery={paid:['rec-day-4-abc123','rec-day-4-def456','rec-day-2-xyz']};
+  const lr=U.recovery(legacy);assert.ok(!lr.error,lr.error);assert.equal(lr.reward,0,'migrated day never pays again');
+  assert.equal(legacy.coins,50);assert.deepEqual([...lr.granted],['adc'],'card still granted on migrated day');
+  assert.deepEqual(JSON.parse(JSON.stringify(legacy.utRecovery.paid)),['rec-day-4','rec-day-2']);
+  const mig=setup(W).s;mig.utRecovery={paid:['rec-day-5-somehash']};U.migrate(mig);U.migrate(mig);
+  assert.deepEqual(JSON.parse(JSON.stringify(mig.utRecovery.paid)),['rec-day-5'],'receipt migration idempotent')}
  // orphan loans are pruned once replaced/unreferenced; migration is idempotent
  {const W=load(),U=W.DomUtCup,orphan=setup(W).s;orphan.cards=[];orphan.squad={};U.completeSquad(orphan);const permanent=setup(W).s.cards[0];
   orphan.cards=[permanent];orphan.squad.top=permanent.uid;

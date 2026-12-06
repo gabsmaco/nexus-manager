@@ -31,6 +31,8 @@ assert.ok(!sA.error&&Object.isFrozen(sA));assert.deepEqual([...K.validateSnapsho
 const forged=j(sA);forged.lineup.mid.rating=99;assert.ok(K.validateSnapshot(forged).includes('hash'),'rating raised after Pronto is rejected');
 assert.ok(K.snapshot(squadOf(cardsA),cardsA,'cheat').error);
 assert.ok(K.validateSquad(squadOf(cardsA),cardsA.map((c,i)=>i?c:{...c,loan:true})).some(e=>/empréstimo/.test(e)),'loan card refused online');
+assert.ok(K.validateSquad(squadOf(cardsA),cardsA.map((c,i)=>i?c:{...c,recovery:true})).some(e=>/recuperação/.test(e)),'recovery card refused online');
+assert.match(K.snapshot(squadOf(cardsA),cardsA.map((c,i)=>i?c:{...c,recovery:true})).error,/recuperação/,'recovery card refused in snapshot');
 console.log('ut contratos: validação e snapshot ok');
 
 // room flow: private room, third user locked out, invite, ready, play once

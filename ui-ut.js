@@ -55,7 +55,7 @@
   const counts=ORDER.map(r=>[r,cards.filter(c=>c.rarity===r).length]);
   return `<section class="ut-hero"><div class="ut-hero-txt"><div class="eyebrow">Ultimate Team · modo separado da carreira</div><h1>Seu time. Suas lendas.</h1>
    <p>Abra pacotes com moedas ganhas jogando, monte cinco titulares e desafie a IA. Sem compras reais.</p>
-   <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}${sq.filter(Boolean).length<5?btn('Completar elenco gratuitamente','utcomplete','','primary'):''}${sq.filter(Boolean).length<5||s.coins<500?btn('Partida de recuperação','utrecovery','',''):''}</div>${sq.filter(Boolean).length<5?`<p class="muted" role="status">Elenco incompleto: faltam ${R.filter((r,i)=>!sq[i]).map(r=>role(r)).join(', ')}${s.coins<500?` e você tem ${num(s.coins)} moedas (pacote custa 500)`:''}.<br>${recClaimed?'Elenco temporário · Carta diária já resgatada':'Elenco temporário · Garante carta básica permanente das posições faltantes (1x/dia)'}</p>`:''}</div>
+   <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}${sq.filter(Boolean).length<5?btn('Completar elenco gratuitamente','utcomplete','','primary'):''}${sq.filter(Boolean).length<5||s.coins<500?btn('Partida de recuperação','utrecovery','',''):''}</div>${sq.filter(Boolean).length<5?`<p class="muted" role="status">Elenco incompleto: faltam ${R.filter((r,i)=>!sq[i]).map(r=>role(r)).join(', ')}${s.coins<500?` e você tem ${num(s.coins)} moedas (pacote custa 500)`:''}.<br>${recClaimed?'Elenco temporário · Moedas de recuperação já recebidas hoje (limite diário só das moedas); a carta permanente das posições faltantes continua garantida':'Elenco temporário · Garante carta básica permanente das posições faltantes; só as moedas têm limite diário'}</p>`:''}</div>
    <div class="ut-hero-card">${best?card(best):'<div class="ut-empty-card">Abra seu primeiro pacote</div>'}</div></section>
    <div class="ut-stats"><div><small>Overall do squad</small><b>${ovr()||'—'}</b></div><div><small>Coleção</small><b>${cards.length}</b></div><div><small>Batalhas</small><b>${s.cardWins||0}V · ${s.cardLosses||0}D</b></div><div><small>Moedas</small><b>${s.sandbox?'∞':num(s.coins)}</b></div></div>
    ${extras()}
@@ -197,13 +197,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // ut-live-battle: "Batalha contra IA" plays the real engine report in the DOM Arena (it used to show only a toast).
 // The match is simulated once by the engine, exactly as before; the Arena only shows it, and the result is announced
 // when the replay ends or is skipped. Without the Arena, the previous toast stays.
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="cardplay"]');if(!b||!window.NexusArena?.openExternal||typeof E==='undefined')return;
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-a="cardplay"]');if(!b||!window.NexusArena?.openExternal||typeof E==='undefined')return;
  e.preventDefault();e.stopImmediatePropagation();
  const r=E.simulate(s,true);if(r.error){toast(r.error);return}
  const say=()=>toast((r.win?'Vitória':'Derrota')+' · '+r.kills+' : '+r.enemy);
  const ok=window.NexusArena.openExternal({day:'ut',opponent:'IA',label:'ULTIMATE TEAM · batalha contra IA (amistoso offline)',backLabel:'Voltar ao Ultimate Team',backPage:'cards',
   win:r.win,kills:r.kills,enemy:r.enemy,minutes:r.minutes,report:r.report,draft:r.draft||null,onEnd:say});
- if(typeof save==='function')save();
+ if(typeof save==='function'){const res=await save();if(res&&res.ok===false){toast('Falha ao salvar a batalha');render();return}}
  if(!ok){say();if(typeof render==='function')render();return}
  page='arena';if(typeof render==='function')render();
 },true);

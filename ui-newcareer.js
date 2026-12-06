@@ -55,14 +55,14 @@
  const baseRender=render;
  render=function(){if(on()&&!document.documentElement.dataset.boot){paint();return}return baseRender.apply(this,arguments)};
  const baseSave=save;
- save=function(){if(on())return true;return baseSave.apply(this,arguments)};// the default career is never written before a choice
- document.addEventListener('click',e=>{const rb=e.target.closest?.('[data-a="reset"]');
+ save=function(){if(on())return Promise.resolve({ok:true,where:'none',skipped:true});return baseSave.apply(this,arguments)};// the default career is never written before a choice
+ document.addEventListener('click',async e=>{const rb=e.target.closest?.('[data-a="reset"]');
   if(rb&&rb.dataset.stbOk&&!on()){e.stopImmediatePropagation();e.preventDefault();if(!confirm('Escolher um clube para uma nova carreira? A carreira atual continua salva até você confirmar o novo clube.'))return;stop();placeholder=s;active=true;fromReset=true;pick=null;q='';region='';league='';go('home');return}
   if(!on())return;const b=e.target.closest?.('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='ncteam'){e.stopImmediatePropagation();pick=b.dataset.id;paint();document.querySelector('.nc-sheet')?.scrollIntoView?.({block:'nearest'})}
   else if(a==='ncback'){e.stopImmediatePropagation();pick=null;paint()}
   else if(a==='nccancel'){e.stopImmediatePropagation();active=false;fromReset=false;go('settings')}
-  else if(a==='ncgo'){e.stopImmediatePropagation();const id=b.dataset.id;if(!T[id])return;stop();s=E.initial(id);active=false;fromReset=false;lastPack=[];save();go('home')}
+  else if(a==='ncgo'){e.stopImmediatePropagation();const id=b.dataset.id;if(!T[id])return;stop();s=E.initial(id);active=false;fromReset=false;lastPack=[];const res=await save();if(res&&res.ok===false){toast('Não foi possível salvar a nova carreira');return}go('home')}
   else if(!/^(dmhelp)$/.test(a)&&!b.closest('#nav')){e.stopImmediatePropagation()}},true);
  document.addEventListener('input',e=>{if(on()&&e.target?.id==='ncsearch'){q=e.target.value;const pos=e.target.selectionStart;paint();const i=document.getElementById('ncsearch');if(i){i.focus();i.setSelectionRange(pos,pos)}}},true);
  document.addEventListener('change',e=>{if(!on())return;const t=e.target;if(t?.id==='ncregion'){region=t.value;league='';paint()}else if(t?.id==='ncleague'){league=t.value;paint()}},true);

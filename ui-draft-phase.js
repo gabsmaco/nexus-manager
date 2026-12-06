@@ -18,7 +18,7 @@
  let flow=null,busy=false;
  const loadFlow=()=>{const f=s&&s.matchFlow;return f&&typeof f==='object'&&typeof f.key==='string'&&f.key&&(f.stage==='live'||f.stage==='post')?{key:f.key,stage:f.stage}:null};
  const storeFlow=()=>{const before=JSON.stringify(s.matchFlow??null),next=flow?{key:flow.key,stage:flow.stage}:null;
-  if(next)s.matchFlow=next;else delete s.matchFlow;if(before!==JSON.stringify(next))try{save()}catch(e){}};
+  if(next)s.matchFlow=next;else delete s.matchFlow;if(before!==JSON.stringify(next))return Promise.resolve().then(()=>save()).catch(()=>({ok:false}));return Promise.resolve({ok:true,unchanged:true})};
  const STEPS=['Pré-jogo','Draft','Partida','Pós-jogo'];
  const steps=n=>`<ol class="mf-steps" aria-label="Etapas da partida">${STEPS.map((x,k)=>`<li class="${k<n?'done':k===n?'on':''}">${k<n?(window.NexusIcons?.svg('check',{label:'concluída'})||''):k+1} ${x}</li>`).join('')}</ol>`;
  const champ=k=>D.champions.find(c=>c.key===k);
@@ -145,24 +145,24 @@
  }
 
  /* ---------- Actions ---------- */
- document.addEventListener('click',e=>{
+ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
   if(!['pbstart','pbpick','pbrole','pbauto','pbcancel','pbarena','pbquick','pbfilter','pbrec','pbtimer','mfpost','mfnext','mfreplay'].includes(a))return;
   e.stopImmediatePropagation();let msg='';flow=loadFlow();
   if(a==='pbarena'||a==='pbquick'){
    // Only a completed draft starts a match, once: a second click while simulating is ignored.
    if(busy)return;
-   if(a==='pbquick'){if(E.lineup(s).length<5){toast('Complete as cinco posições no Elenco antes da partida.');return}if(!E.phaseInfo(s)){flow=null;storeFlow();E.phaseStart(s,id||'blue')}E.phaseAuto(s)}
+   if(a==='pbquick'){if(E.lineup(s).length<5){toast('Complete as cinco posições no Elenco antes da partida.');return}if(!E.phaseInfo(s)){flow=null;await storeFlow();E.phaseStart(s,id||'blue')}E.phaseAuto(s)}
    const i=E.phaseInfo(s);if(!i||!i.done){toast('Conclua o draft antes de iniciar a partida.');render();return}
-   busy=true;try{const h0=s.history.length,res=E.simulate(s);if(res?.error)toast(res.error);else if(s.history.length>h0){save(); /* no result toast: the score is revealed by the match itself */const r=window.NexusArena?.latest?.();
-     if(r&&window.NEXUS_VIEWS.arena){flow={key:window.NexusArena.key(r),stage:a==='pbquick'?'post':'live'};if(a==='pbarena')window.NexusArena.live()}}}finally{busy=false;storeFlow()}
+   busy=true;try{const h0=s.history.length,res=E.simulate(s);if(res?.error)toast(res.error);else if(s.history.length>h0){const res=await save();if(res&&res.ok===false)toast('Falha ao salvar a partida'); /* no result toast: the score is revealed by the match itself */const r=window.NexusArena?.latest?.();
+     if(r&&window.NEXUS_VIEWS.arena){flow={key:window.NexusArena.key(r),stage:a==='pbquick'?'post':'live'};if(a==='pbarena')window.NexusArena.live()}}}finally{busy=false;await storeFlow()}
    if(a==='pbquick'&&flow&&page!=='pickban'){go('pickban');return} // quick play from the Central shows the post-game
    if(a==='pbarena'&&flow&&flow.stage==='live'){go('arena');return} // the live match opens in the DOM Arena
    render();return}
-  if(a==='mfpost'){if(flow){flow.stage='post';window.NexusArena?.stop()}storeFlow();if(page!=='pickban'){go('pickban');return}render();return}
-  if(a==='mfreplay'){if(flow){flow.stage='live';window.NexusArena.live()}storeFlow();go('arena');return}
-  if(a==='mfnext'){flow=null;storeFlow();render();return}
-  if(a==='pbstart'){flow=null;storeFlow();msg=E.phaseStart(s,id);roleSel=null;search='';timerStep=-1}
+  if(a==='mfpost'){if(flow){flow.stage='post';window.NexusArena?.stop()}await await await storeFlow();if(page!=='pickban'){go('pickban');return}render();return}
+  if(a==='mfreplay'){if(flow){flow.stage='live';window.NexusArena.live()}await await await storeFlow();go('arena');return}
+  if(a==='mfnext'){flow=null;await storeFlow();render();return}
+  if(a==='pbstart'){flow=null;await storeFlow();msg=E.phaseStart(s,id);roleSel=null;search='';timerStep=-1}
   else if(a==='pbpick'){const i=E.phaseInfo(s);msg=E.phaseAct(s,id,i?.type==='pick'?roleSel:undefined);search=''}
   else if(a==='pbrec'){const [k,r]=String(id).split('|');msg=E.phaseAct(s,k,r||undefined);search=''}
   else if(a==='pbrole')roleSel=id;

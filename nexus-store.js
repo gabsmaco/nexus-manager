@@ -53,13 +53,14 @@
    const m=mirror?await mirror.get(k).catch(()=>null):null,mx=m&&parse(m.text);
    const mirrorOk=!!(mx&&valid(mx)&&hashOk(m.meta,m.text));
    const torn=!!(raw&&pm.hash&&(pm.size!==raw.length||pm.hash!==hash(raw)));
-   const primaryOk=!!(cur&&valid(cur));
+   const prevOk=!!(pm.pending&&pm.prevHash&&raw&&pm.prevSize===raw.length&&pm.prevHash===hash(raw));
+   const primaryOk=!!(cur&&valid(cur)&&(hashOk(pm,raw)||prevOk)); // mismatch approved only as the exact previous committed text named by the intent
    const committedSeq=pm.pending&&torn?(Number.isFinite(pm.prevSeq)?pm.prevSeq:Math.max(0,pm.seq-1)):pm.seq;
    top=Math.max(top,pm.seq,m?.meta?.seq||0);
    if(mirrorOk&&(!primaryOk||(m.meta?.seq||0)>committedSeq))
     return {state:mx,text:m.text,from:'mirror',reason:primaryOk?'primary behind mirror':raw?'primary corrupt':'primary missing',torn,meta:m.meta||{seq:0},seq:m.meta?.seq||0,hash:hash(m.text),hashValid:true,primaryMeta:pm,mirrorMeta:m.meta||null,committedSeq};
    return {state:primaryOk?cur:null,text:primaryOk?raw:null,from:primaryOk?'primary':'none',torn,meta:pm,seq:pm.seq,hash:primaryOk?hash(raw):null,
-    hashValid:primaryOk?hashOk(pm,raw)||!!(torn&&!pm.pending):false,primaryMeta:pm,mirrorMeta:m?.meta||null,committedSeq,...(pm.pending&&!torn?{metaPending:true}:{})};
+    hashValid:primaryOk,primaryMeta:pm,mirrorMeta:m?.meta||null,committedSeq,...(pm.pending&&!torn?{metaPending:true}:{})};
   }
   const store={
    status:()=>backupErr?{...last,backupError:backupErr}:{...last},
@@ -80,7 +81,7 @@
     return {state:r.state,text:r.text,from:r.from,seq:r.seq,hash:r.hash,writer:r.meta.writer||null,torn:r.torn}})},
    // Async locked save of a state object or its exact JSON text. Resolves with the confirmation bound to this
    // operation: {ok,where,op,seq,hash,writer}; ok means confirmed in primary and/or mirror, never assumed.
-   saveLocked(k,state){return withLock(k,()=>writeLocked(k,typeof state==='string'?state:JSON.stringify(state)))},
+   saveLocked(k,state,opts={}){return withLock(k,()=>writeLocked(k,typeof state==='function'?state():typeof state==='string'?state:JSON.stringify(state),opts))}, // function state is re-snapshotted inside the lock, after any queued transaction commits
    // Locked read-modify-write: fn receives a draft of the committed state (re-read under the lock, so a second
    // tab disputing the same reward sees it already paid) and mutates it. On non-persistence the result carries
    // the committed state, so the caller restores it and no coins/cards are lost or duplicated.
@@ -111,7 +112,7 @@
     // committed revision; a failure after the text is distinguishable by hash match (committed, meta pending)
     // from a text that never landed (hash mismatch, uncommitted). Without this, save()=false could still be
     // resurrected by recover() from a torn pair, breaking caller rollback (UT recovery).
-    try{primary.set(metaKey(k),JSON.stringify({...meta,pending:true,prevSeq:cur.seq}))}catch(e){ok=false;error=e&&e.name==='QuotaExceededError'?'quota':String(e&&e.message||e)}
+    try{const prevText=primary.get(k);primary.set(metaKey(k),JSON.stringify({...meta,pending:true,prevSeq:cur.seq,...(prevText&&hashOk(cur,prevText)?{prevHash:hash(prevText),prevSize:prevText.length}:{})}))}catch(e){ok=false;error=e&&e.name==='QuotaExceededError'?'quota':String(e&&e.message||e)}
     if(ok)try{primary.set(k,text)}catch(e){ok=false;error=e&&e.name==='QuotaExceededError'?'quota':String(e&&e.message||e)}
     if(ok)try{primary.set(metaKey(k),JSON.stringify(meta))}catch(e){
      // text landed and the pending meta describes it exactly: the primary does hold this state
@@ -154,9 +155,10 @@
    return {ok:false,where:'conflict',error:why,op,seq:cur.seq,hash:hash(text),writer,...(backupErr?{backupError:backupErr}:{})};
   }
   // Locked write core: reconcile -> stale check -> intent/text/final meta -> mirror -> read-back confirmation.
-  async function writeLocked(k,text){
+  async function writeLocked(k,text,opts={}){
    const op=writer+':'+(++opSeq),my=++gen,r=await reconcile(k),eff={seq:r.seq,writer:r.meta.writer||null,at:r.meta.at||null};
    const b=base.get(k),stale=b?(eff.seq>b.seq&&eff.writer!==writer)||(eff.seq===b.seq&&(eff.writer||null)!==b.writer):eff.seq>0&&!!r.state;
+   if(opts.expectedSeq!=null&&(r.seq!==opts.expectedSeq||(opts.expectedHash&&r.hash!==opts.expectedHash))&&text!==r.text)return refuseLocked(k,text,eff,'revisão esperada obsoleta',op);
    if(stale&&text!==r.text)return refuseLocked(k,text,eff,b?'outra aba salvou este save':'save existente não foi lido por esta aba',op);
    if(r.state&&text===r.text){base.set(k,rev(r.meta));await reconcileSlots(k,r);
     last={ok:true,where:r.from,error:null,unchanged:true,op,seq:r.seq,hash:r.hash,writer:r.meta.writer||null};
@@ -165,7 +167,7 @@
    const meta={seq:(top=Math.max(top,eff.seq)+1),at:now(),size:text.length,hash:hash(text),writer};base.set(k,rev(meta));
    let primaryOk=true,error=null,metaPending=false;
    const fail=e=>{primaryOk=false;error=e&&e.name==='QuotaExceededError'?'quota':String(e&&e.message||e)};
-   try{primary.set(metaKey(k),JSON.stringify({...meta,pending:true,prevSeq:eff.seq}))}catch(e){fail(e)}
+   try{primary.set(metaKey(k),JSON.stringify({...meta,pending:true,prevSeq:eff.seq,...(r.text&&r.hashValid?{prevHash:r.hash,prevSize:r.text.length}:{})}))}catch(e){fail(e)}
    if(primaryOk)try{primary.set(k,text)}catch(e){fail(e)}
    if(primaryOk)try{primary.set(metaKey(k),JSON.stringify(meta))}catch(e){
     const m2=readMeta(k);

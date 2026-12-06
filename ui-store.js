@@ -21,9 +21,10 @@
  // Saves go through the store lock. A failure is shown once per streak instead of being swallowed.
  // The snapshot text is taken at call time; confirmation (op/seq/hash) refers to exactly that snapshot.
  save=function(){
-  const text=JSON.stringify(s);
-  const settled=st.saveLocked?st.saveLocked(store,text)
-   :Promise.resolve(st.save(store,JSON.parse(text))?{ok:true,where:'primary'}:{ok:false,...st.status()});
+  // re-snapshot inside the lock: an autosave queued behind a transaction must not overwrite it with a stale copy
+  let text=null;const snap=()=>text=JSON.stringify(s);
+  const settled=st.saveLocked?st.saveLocked(store,snap)
+   :Promise.resolve(st.save(store,JSON.parse(snap()))?{ok:true,where:'primary'}:{ok:false,...st.status()});
   return settled.then(res=>{
    if(res.ok&&res.where==='primary'){warned=false;lastText=text}
    else if(res.ok&&res.where==='mirror'){lastText=text;
@@ -34,6 +35,7 @@
    return res;
   },err=>{if(!warned){warned=true;toast('Não foi possível salvar ('+(err&&err.message||err)+'). Exporte o save em Configurações.')}return {ok:false,where:'none',error:String(err&&err.message||err)}});
  };
+ const saveBtn=document.getElementById('save');if(saveBtn)saveBtn.onclick=async()=>{const res=await save();toast(res&&res.ok?'Carreira salva localmente':'Falha ao salvar')}; // app.js treated the promise as boolean
  const refresh=()=>st.backups(store).then(b=>{list=b;if(page==='settings')render()}).catch(()=>{});
  const backup=label=>st.backup(store,label,JSON.stringify(s)).catch(()=>{});// manual snapshot only
  // Before import/reset: the original action runs only after the backup is confirmed; on failure it does not run.

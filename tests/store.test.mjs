@@ -28,7 +28,7 @@ const game=(n)=>({v:1,team:'LOUD',day:n,roster:['a','b'],history:Array.from({len
  assert.equal(st.save('k',game(2)),true);await st.pending;
  assert.equal(st.save('k',game(40)),false,'quota error is reported, not swallowed');await st.pending;
  const stt=st.status();assert.equal(stt.ok,false);assert.equal(stt.error,'quota');assert.equal(stt.where,'mirror');
- const r=await st.recover('k');assert.equal(r.from,'mirror');assert.equal(r.state.day,40);assert.equal(r.reason,'primary behind mirror');
+ const r=await st.recover('k');assert.equal(r.from,'mirror');assert.equal(r.state.day,40);assert.equal(r.reason,'primary behind mirror','intent names the exact previous text; mirror is newer');
 }
 // 3. Corrupt or missing primary -> mirror; invalid mirror never wins over a valid primary.
 {
@@ -118,7 +118,7 @@ console.log('store DBA audit ok');
  const p=memPrimary(),mi=memMirror(),st=createStore({primary:p,mirror:mi,now,valid,writer:'A'});
  st.save('k',game(1));await st.pending;
  p.set('k',JSON.stringify(game(2)));                   // text written, meta not (power loss)
- const r=await st.recover('k');assert.equal(r.torn,true);assert.equal(r.from,'primary');assert.equal(r.state.day,2);
+ const r=await st.recover('k');assert.equal(r.torn,true);assert.equal(r.from,'mirror');assert.equal(r.state.day,1,'content x meta hash mismatch is never approved');
  // old saves (meta without hash/writer) are not torn and a new instance saves over them normally
  const p2=memPrimary();p2.set('k',JSON.stringify(game(5)));p2.set('k:meta',JSON.stringify({seq:7,at:1}));
  const st2=createStore({primary:p2,now,valid});const r2=await st2.recover('k');assert.equal(r2.torn,false);assert.equal(r2.state.day,5);
@@ -397,9 +397,32 @@ const claimReward=d=>{if(d.paid.includes('rec-day-1'))return {already:true};d.pa
  console.log('store hash recuperação/storage ok');
 }
 {const ui=(await import('node:fs')).readFileSync(new URL('../ui-store.js',import.meta.url),'utf8');
- assert.match(ui,/st\.saveLocked\(store,text\)/,'autosave goes through the locked save');
+ assert.match(ui,/st\.saveLocked\(store,snap\)/,'autosave re-snapshots inside the lock');
  assert.match(ui,/st\.verifyCommitted\(store,m\)/,'storage event hash-validated before adoption');
  const ut=(await import('node:fs')).readFileSync(new URL('../ui-ut.js',import.meta.url),'utf8');
  assert.match(ut,/st\.transact\(store,draft=>/,'UT mutations run in the store transaction');
  assert.match(ut,/window\.DomUT\.transact\(d=>DomUtCup\.recycle/,'recycle beyond utBusy is transactional');
+ assert.match(ui,/saveBtn\.onclick=async/,'manual save button awaits res.ok');
  console.log('ui web-locks wiring ok')}
+
+{
+ // autosave queued behind a transaction re-snapshots inside the lock; stale expected revision is refused
+ const p=memPrimary(),mi=memMirror();mi.setIfNewer=async(k,v)=>{const c=mi.m.get(k);if(c&&c.meta.seq>=v.meta.seq)return false;mi.m.set(k,structuredClone(v));return true};
+ const A=createStore({primary:p,mirror:mi,now,valid,writer:'A',locks:fakeLocks()});
+ assert.ok((await A.saveLocked('k',rewardState())).ok);
+ let live=rewardState();
+ const tx=A.transact('k',d=>{claimReward(d);live=structuredClone(d)});
+ const auto=A.saveLocked('k',()=>JSON.stringify(live)); // queued: snapshot taken only after tx commits
+ assert.ok((await tx).ok);assert.ok((await auto).ok);
+ assert.equal(JSON.parse(p.get('k')).coins,470,'autosave did not overwrite the transaction with a stale snapshot');
+ const stale=await A.saveLocked('k',{...rewardState(),coins:9999},{expectedSeq:1});
+ assert.equal(stale.ok,false);assert.equal(stale.where,'conflict','stale expected revision refused');
+ assert.equal(JSON.parse(p.get('k')).coins,470);
+ // incompatible primary with no mirror: nothing approved
+ const p2=memPrimary();const B=createStore({primary:p2,now,valid,writer:'B',locks:fakeLocks()});
+ assert.ok((await B.saveLocked('k',rewardState())).ok);
+ p2.set('k',JSON.stringify({...rewardState(),coins:999}));
+ const r=await createStore({primary:p2,valid,writer:'C',locks:fakeLocks()}).recover('k');
+ assert.equal(r.state,null,'hash-incompatible primary without mirror is not approved');assert.equal(r.torn,true);
+ console.log('store autosave/reconcile hash final ok');
+}

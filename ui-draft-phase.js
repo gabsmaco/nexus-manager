@@ -20,7 +20,7 @@
  const storeFlow=()=>{const before=JSON.stringify(s.matchFlow??null),next=flow?{key:flow.key,stage:flow.stage}:null;
   if(next)s.matchFlow=next;else delete s.matchFlow;if(before!==JSON.stringify(next))try{save()}catch(e){}};
  const STEPS=['Pré-jogo','Draft','Partida','Pós-jogo'];
- const steps=n=>`<ol class="mf-steps" aria-label="Etapas da partida">${STEPS.map((x,k)=>`<li class="${k<n?'done':k===n?'on':''}">${k<n?'✓':k+1} ${x}</li>`).join('')}</ol>`;
+ const steps=n=>`<ol class="mf-steps" aria-label="Etapas da partida">${STEPS.map((x,k)=>`<li class="${k<n?'done':k===n?'on':''}">${k<n?(window.NexusIcons?.svg('check',{label:'concluída'})||''):k+1} ${x}</li>`).join('')}</ol>`;
  const champ=k=>D.champions.find(c=>c.key===k);
  const icon=k=>window.NexusChampionIcon?.(k);
  const splash=k=>window.NexusChampionSplash?.(k);

@@ -259,3 +259,6 @@ main>header.dm-own-h1{justify-content:flex-end}main>header.dm-own-h1>div:first-c
 /* dark crests on the dark-green UI (paiN, black marks): a thin light outline keeps any crest readable without
    recolouring it; light crests only get a faint halo (Live Demo shots 0019, arena-004) */
 img.teamlogo,img.bd-crest,.da-team>img{filter:drop-shadow(0 0 1px var(--dom-crest-edge)) drop-shadow(0 0 3px var(--dom-crest-halo))}
+
+/* NEXUS icons (ui-icons.js): sit on the text baseline, never shrink in flex rows */
+.nx-ic{vertical-align:-.14em;flex:none}

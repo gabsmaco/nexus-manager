@@ -420,6 +420,9 @@ async function ultimateTeam(){
   await click('[data-a="utab"][data-id="squad"]');
   await click('[data-a="utauto"]');
   const ok=await page.evaluate(()=>{const roles=new Set(s.cards.map(c=>c.role));return E.R.filter(r=>roles.has(r)).every(r=>s.cards.some(c=>c.uid===s.squad[r]))});
+  // icones-svg: squad positions and rarity gems are the project's SVG icons, not typographic symbols
+  const ic=await page.evaluate(()=>({svg:document.querySelectorAll('#view .ut-role svg.nx-ic, #view .ut-gem svg.nx-ic').length,sym:/[⛰❦➶⛨⬢]/.test(document.getElementById('view').textContent)}));
+  if(!ic.svg||ic.sym){console.log('  ut ícones:',JSON.stringify(ic));return false}
   await click('[data-a="utab"][data-id="lobby"]');
   return ok&&await page.locator('.ut-hero').count()===1;
  });

@@ -8,7 +8,7 @@
  let ib={view:'all',cat:'',query:'',open:null};
  const CATS=E.inboxCategories;
  const dayLabel=d=>{try{return E.gameDate({day:d}).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.','')}catch{return 'Dia '+d}};
- const icon={staff:'◆',board:'♜',commercial:'◎',legal:'§',market:'⇄',competition:'▤'};
+ const IC=id=>window.NexusIcons?.svg(id)||'';const icon={staff:IC('staff'),board:IC('board'),commercial:IC('coin'),legal:IC('law'),market:IC('swap'),competition:IC('trophy')};
 
  function row(m){return `<button class="ib-row ${m.read?'':'unread'} ${ib.open===m.id?'on':''}" data-a="ibopen" data-id="${h(m.id)}"><i class="ib-ic c-${h(m.cat)}" aria-hidden="true">${icon[m.cat]||'•'}</i><span class="ib-main"><b>${h(m.subject)}</b><small>${h(m.from)} · ${h(dayLabel(m.day))}</small></span>${m.read?'':'<em class="ib-dot" aria-label="não lida"></em>'}</button>`}
 

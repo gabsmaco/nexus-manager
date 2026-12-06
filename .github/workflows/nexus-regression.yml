@@ -39,6 +39,7 @@ jobs:
           node tests/career-stress.test.mjs
           node tests/home-stage.test.mjs
           node tests/ut-visual.test.mjs
+          node tests/icons.test.mjs
           node tests/beta-status.test.mjs
           node tests/determinism.test.mjs
           node tests/store.test.mjs

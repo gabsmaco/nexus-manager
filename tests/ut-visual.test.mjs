@@ -8,7 +8,8 @@ for(const r of R){const rules=[...css.matchAll(new RegExp('\.ut-'+r+'\{([^}]*)\}
  if(r!=='BRONZE')assert.ok(!/#[0-9a-f]{3,8}\b/i.test(v('tex')),r+': texture reuses --edge, no raw colour')}
 assert.equal(new Set(Object.values(sig)).size,R.length,'one non-colour signature per rarity: '+JSON.stringify(sig));
 assert.match(css,/var\(--ut-tex[^)]*\)[^;]*,var\(--ut-bg/,'face layers the texture over the background');assert.match(css,/clip-path:var\(--ut-cut,none\)/);
-const gem=js.match(/RGEM=\{([^}]*)\}/)[1];assert.equal(new Set([...gem.matchAll(/:'([^']+)'/g)].map(m=>m[1])).size,5,'five distinct gems');
+// gems are original SVG icons now (icones-svg): five distinct icon ids, one per rarity
+const gem=js.match(/RGEM=\{([^}]*)\}/)[1];assert.equal(new Set([...gem.matchAll(/IC\('(rar-[a-z]+)'\)/g)].map(m=>m[1])).size,5,'five distinct gems');
 console.log('ut-visual ok: 5 raridades com recorte, borda e textura próprios (não só cor) e gema distinta');
 // comparison: better side marked, missing data '—' (never invented), rarity shown by name; wired to the sheet
 {const src=js.match(/ function compareRows\(a,b\)\{[\s\S]*?\n function compare\(/)[0].replace(/\n function compare\($/,'');

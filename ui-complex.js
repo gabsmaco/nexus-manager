@@ -286,7 +286,7 @@
   const clock=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const list=B.map(b=>`<button class="cx-card" data-a="go" data-id="${b.go}"><span class="cx-sw" style="background:${b.c[0]}"></span><b>${h(b.name)}</b><small>${h(b.sub(d))}</small></button>`).join('');
   return `<section class="panel cx-panel cx-v4"><div class="cx-head"><div><div class="eyebrow">Campus · ${h(team(s.team))}</div><h1 class="cx-h1">Complexo</h1></div>
-    <div class="cx-tools"><span class="cx-clock" title="Hora do aparelho; a iluminação é só visual">${night?'☾':dusk?'◐':'☀'} ${clock}</span>
+    <div class="cx-tools"><span class="cx-clock" title="Hora do aparelho; a iluminação é só visual">${window.NexusIcons?.svg(night?'moon':dusk?'dusk':'sun')||''} ${clock}</span>
     <button data-a="cxzoom" data-id="out" aria-label="Afastar">−</button><span id="cxZoom">${Math.round(view.z*100)}%</span><button data-a="cxzoom" data-id="in" aria-label="Aproximar">+</button>
     <button data-a="cxzoom" data-id="reset" aria-label="Centralizar">⌖</button><button data-a="cxlight" class="${light?'on':''}" title="Modo leve: sem animações decorativas">Modo leve</button></div></div>
     <div class="cx-wrap ${light?'still':''}"><div class="cx-stage">${V5?map5(d,night,dusk):map(d,night,dusk)}</div>${panel(d)}</div></section>

@@ -1002,15 +1002,16 @@
   },
   {
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "changedAt": "2026-12-04T16:55:30.972Z",
+   "changedAt": "2026-12-06T04:29:37.847Z",
    "id": "icones-svg",
    "prio": 2,
    "title": "Iconografia SVG original (7412856080, 7416469565): inventário de ícones/emoji/placeholders de todas as telas e substituição dos genéricos por um conjunto próprio",
    "aiWorking": "Claude inventaria por script; Gemini propõe o conjunto e revisa amostras do NEXUS LIVE",
-   "accept": "inventário por tela; grade, traço e tamanhos padronizados; rótulos acessíveis; sem biblioteca pesada nem ativo de concorrente; antes/depois na Live Demo"
+   "accept": "inventário por tela; grade, traço e tamanhos padronizados; rótulos acessíveis; sem biblioteca pesada nem ativo de concorrente; antes/depois na Live Demo",
+   "note": "2026-12-06: entregue. ui-icons.js (21 ícones próprios, grade 24/traço 1,7, rótulo acessível ou decorativo, sem biblioteca); UT (posições e raridades), menu inicial, etapas da partida, mensagens e relógio do complexo trocados; inventário em docs/design/ICONS.md; tests/icons.test.mjs no CI; Live Demo confere SVG no UT; regressão 98/98."
   },
   {
    "deps": [],

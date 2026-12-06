@@ -18,7 +18,7 @@
    <div class="dsm-modes">
     <button class="dsm-mode career" data-a="dsmcareer"><i>${crest||'<span class="dsm-ic">◆</span>'}</i><b>Carreira</b><span>${g?`Continuar com ${esc(club)}${info?' · '+esc(info):''}`:'Começar uma carreira'}</span></button>
     <button class="dsm-mode cards" data-a="dsmcards"><i><span class="dsm-ic">▣</span></i><b>${esc(cardsName())}</b><span>cartas originais · protótipo, sem loot box paga</span></button>
-    <button class="dsm-mode rooms" data-a="dsmrooms"><i><span class="dsm-ic">⇄</span></i><b>Salas</b><span>amistosos entre jogadores · laboratório</span></button>
+    <button class="dsm-mode rooms" data-a="dsmrooms"><i><span class="dsm-ic">${window.NexusIcons?.svg('swap')||''}</span></i><b>Salas</b><span>amistosos entre jogadores · laboratório</span></button>
    </div>
    <footer><button class="dsm-link" data-a="dsmnew">Nova carreira…</button><button class="dsm-link" data-a="dsmclose">Fechar</button></footer>
   </div></div>`;

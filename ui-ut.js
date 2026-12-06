@@ -7,8 +7,8 @@
  const ORDER=['FLASH','ELITE','OURO','PRATA','BRONZE'],RANK=Object.fromEntries(ORDER.map((r,i)=>[r,5-i]));
  const RLABEL={FLASH:'Flash',ELITE:'Elite',OURO:'Ouro',PRATA:'Prata',BRONZE:'Bronze'};
  // each rarity also has its own shape, so it never depends on colour alone (ut-visual-cartas)
- const RGEM={FLASH:'✦',ELITE:'⬢',OURO:'★',PRATA:'◆',BRONZE:'●'},PAGE=40;let cPage=0;
- const ROLEICON={top:'⛰',jungle:'❦',mid:'✦',adc:'➶',sup:'⛨'};
+ const IC=(id,l)=>window.NexusIcons?.svg(id,{label:l})||'';const RGEM={FLASH:IC('rar-flash'),ELITE:IC('rar-elite'),OURO:IC('rar-ouro'),PRATA:IC('rar-prata'),BRONZE:IC('rar-bronze')},PAGE=40;let cPage=0;
+ const ROLEICON={top:IC('role-top'),jungle:IC('role-jungle'),mid:IC('role-mid'),adc:IC('role-adc'),sup:IC('role-sup')};
  let tab='lobby',fRole='',fRar='',shown=null,revealed=new Set(),pick=null,cmp=null;
  const reduce=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  const teamTag=p=>{const t=T[p?.team];return t?(t.short||t.name.split(' ').map(w=>w[0]).join('').slice(0,4).toUpperCase()):'LIVRE'};

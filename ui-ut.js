@@ -176,9 +176,9 @@
     else{toast(x?.error||`Recuperação: ${x.win?'vitória':'derrota'} ${x.kills}×${x.enemy} · +${x.reward} moedas${x.granted?.length?` · carta permanente: ${x.granted.map(r=>role(r)).join(', ')}`:''}`)}}
    finally{utBusy=false;render()}})();return}
   else if(a==='utauto'){if(utBusy)return;utBusy=true;const tok=traceTok();
-   (async()=>{try{await utTransact(d=>{d.squad=d.squad||{};const cards=(d.cards||[]).filter(c=>c&&!c.loan);
+   (async()=>{try{const {x,persisted}=await utTransact(d=>{d.squad=d.squad||{};const cards=(d.cards||[]).filter(c=>c&&!c.loan);
      for(const r of R){const c=cards.filter(x=>x.role===r).sort((x,y)=>y.rating-x.rating||RANK[y.rarity]-RANK[x.rarity])[0];if(c)d.squad[r]=c.uid}
-     return {}},{economic:false});traceDone(tok,true,{});toast('Melhores cartas escaladas')}finally{utBusy=false;render()}})();return}
+     return {}},{economic:false});traceDone(tok,persisted,x);toast(persisted?'Melhores cartas escaladas':'Falha ao salvar: escalação não foi gravada')}finally{utBusy=false;render()}})();return}
   render();
  },true);
  window.DomUT={compareRows,tab:()=>tab,revealedAll:()=>lastPack.every(c=>revealed.has(c.uid)),transact:utTransact};

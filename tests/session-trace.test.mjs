@@ -54,6 +54,18 @@ assert.equal(tt.list().at(-1).corr,tokC.corr);
 const tokD=tt.begin('pack','cards'),tokE=tt.begin('utrecovery','cards');
 assert.equal(tt.confirmSolePending('refused','insufficient-coins'),false,'ambiguous toast settles nothing');
 assert.equal(tt.pendingSize,2);
+// generic toast with a sole pending action is diagnostic only: unknown recorded, action NOT settled,
+// and a later handler confirmation still lands on the same corr (never liquidated as ok by the toast)
+const tg=createTrace({now:()=>0}),tokG=tg.begin('utauto','cards');
+assert.equal(tg.diagnoseSolePending(),true,'generic toast records a diagnostic');
+assert.equal(tg.pendingSize,1,'diagnostic does not settle the action');
+assert.deepEqual(JSON.parse(JSON.stringify(tg.list().at(-1))),{v:1,t:0,seq:2,type:'outcome',a:'utauto',page:'cards',result:'unknown',reason:'unknown',corr:tokG.corr});
+assert.equal(tg.diagnoseSolePending(),false,'diagnostic recorded once');
+assert.equal(tg.confirmOutcome(tokG,'ok','none'),true,'late handler confirmation after diagnostic');
+assert.equal(tg.pendingSize,0);
+const tokH=tg.begin('pack','cards'),tokI=tg.begin('utrecovery','cards');
+assert.equal(tg.diagnoseSolePending(),false,'ambiguous generic toast diagnoses nothing');
+assert.equal(tg.pendingSize,2);
 // simultaneous ops settle independently, out of order, refusals included
 assert.equal(tt.confirmOutcome(tokE,'ok','none'),true);
 assert.equal(tt.confirmOutcome(tokD,'refused','insufficient-coins'),true);
@@ -93,11 +105,17 @@ assert.ok(!/outcome\('ok'/.test(src),'click wiring never infers ok');
 assert.match(src,/markUnknown\(token\)/,'unconfirmed action settles as unknown via its token');
 assert.match(src,/confirmOutcome/,'handlers can explicitly confirm success');
 assert.ok(!/confirmOutcome\(result,reason\)/.test(src.replace(/\/\/.*$/gm,'')),'no legacy ambiguous call in wiring');
-assert.match(src,/confirmSolePending/,'toast settles only a sole pending action');
+assert.match(src,/confirmSolePending/,'known toast settles only a sole pending action');
+assert.match(src,/else tr\.diagnoseSolePending\(\)/,'generic toast is diagnostic unknown, never ok');
+assert.ok(!/NexusStore\?\.status\(\)\.where/.test(src),'save where comes from its own Promise, not global status');
+assert.match(src,/w=v&&typeof v==='object'\?v\.where/,'save records the where of its own result');
 assert.match(src,/addEventListener\('click'/,'trace listens on window capture, before stopImmediatePropagation handlers');
 const ut=readFileSync('ui-ut.js','utf8');
 assert.ok(!/confirmOutcome\?\.\('(ok|error)'/.test(ut),'ui-ut never confirms without a token');
 assert.match(ut,/traceDone\(tok,persisted/,'economic success confirmed only after persistence');
+assert.match(ut,/const \{x,persisted\}=await utTransact\(d=>\{d\.squad/,'utauto captures the real transaction result');
+assert.match(ut,/traceDone\(tok,persisted,x\);toast\(persisted\?/,'utauto trace/toast follow real persistence');
+assert.ok(!/traceDone\(tok,true/.test(ut),'utauto never confirms ok unconditionally');
 assert.match(src,/const DB='dom-trace-'\+mode/,'persistence isolated by mode');
 assert.match(src,/const sid=mode\+'-s'\+Date\.now\(\)/,'session id prefixed by mode');
 assert.match(src,/mode\}\);/,'browser session event carries mode');

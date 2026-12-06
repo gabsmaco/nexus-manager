@@ -16,7 +16,7 @@ import {execSync} from 'node:child_process';
 
 const here=dirname(fileURLToPath(import.meta.url)),root=resolve(here,'..'),dist=join(root,'dist');
 const args=process.argv.slice(2),flag=k=>args.includes('--'+k),opt=(k,d)=>{const i=args.indexOf('--'+k);return i>=0?args[i+1]:d};
-const CI=flag('ci'),HEADLESS=CI||flag('headless'),WATCH=!CI&&!flag('no-watch');
+const CAPTURE=flag('capture'),CI=flag('ci'),HEADLESS=CI||flag('headless'),WATCH=!CI&&!flag('no-watch');
 const MAX_CYCLES=Number(opt('cycles',CI?1:Infinity)),MATCHES=Number(opt('matches',CI?4:Infinity));
 const {chromium}=await import('playwright-core').catch(()=>{console.error('playwright-core não instalado. Rode: npm install --prefix live-demo');process.exit(2)});
 
@@ -47,7 +47,7 @@ let tree=null;try{tree=(await import('../tools/regress.mjs')).currentTreeKey()}c
 // --viewport 390x844 or 1366x768@1.25: plays the same scenario at that size and records horizontal overflow per step
 const VP=(m=>m&&{w:+m[1],h:+m[2],z:m[3]?+m[3]:1})(String(opt('viewport','')).match(/^(\d+)x(\d+)(?:@([\d.]+))?$/));
 const {measure:measureOverflow}=await import('../tools/responsive-audit.mjs');
-const report={tree,overflow:[],started:new Date().toISOString(),commit,url:URL_,browser:'',headless:HEADLESS,builds:[],cycles:0,matches:0,seasons:0,steps:[],features:{},errors:[],perf:{}};
+const report={tree,overflow:[],started:new Date().toISOString(),commit,url:URL_,browser:'',headless:HEADLESS,capture:CAPTURE,builds:[],cycles:0,matches:0,seasons:0,steps:[],features:{},errors:[],perf:{}};
 let shotN=0;
 async function saveReport(){
  const f=Object.entries(report.features),pass=f.filter(([,v])=>v.fail===0).length;
@@ -108,9 +108,15 @@ async function openSession(){
   status();
  });
  await ctx.addInitScript(OVERLAY);
+ // capturas-limpas: count third-party media requested during the run (portraits, crests, champion art); a capture pack
+ // for external use needs 0 (the --pi-neutro build), and the report records it
+ report.mediaRequests=0;ctx.on('request',r=>{if(/\/(photos|logos)\/|ddragon|data-dragon/i.test(r.url()))report.mediaRequests++});
  // start menu (ui-startmenu.js): marked as seen in every demo tab, except while its own step is testing it
  const MENU_SEEN=()=>{try{if(!sessionStorage.getItem("dom-menu-test"))sessionStorage.setItem("dom-menu-seen","1")}catch(e){}};await ctx.addInitScript(MENU_SEEN);
  if(VP)await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#nx-demo{display:none!important}';document.head.appendChild(st)})});// harness panel would cover targets on small screens
+ // --capture (capturas-limpas, Muse 7399413594 / ChatGPT 7399085826): clean HUD for the capture pack: the harness panel,
+ // the fake cursor and the click ripples never appear in the screenshots (the test steps are the same)
+ if(CAPTURE)await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.id='nx-capture';st.textContent='#nx-demo,#nx-cursor,.nx-ripple{display:none!important}';document.head.appendChild(st)})});
  // --video needs Playwright's ffmpeg binary (a download the owner has not authorized): without it, warn and run without video
  try{page=await ctx.newPage()}catch(e){if(!flag('video')||!/ffmpeg/i.test(String(e.message)))throw e;console.log('aviso: --video exige o ffmpeg do Playwright (não instalado); seguindo sem vídeo');await ctx.close();
   ctx=await browser.newContext(VP?{viewport:vsize,deviceScaleFactor:VP.z}:{viewport:HEADLESS?vsize:null});await ctx.addInitScript(OVERLAY);await ctx.addInitScript(MENU_SEEN);page=await ctx.newPage()}

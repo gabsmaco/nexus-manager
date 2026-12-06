@@ -170,8 +170,8 @@ export async function extractZipBuffer(input, outputDirectory, { expectedFiles =
     let content;
     try {
       content = method === 0 ? Buffer.from(raw) : inflateRawSync(raw, { maxOutputLength: MAX_ENTRY_BYTES });
-    } catch {
-      fail('descompressão falhou: ' + name);
+    } catch (error) {
+      fail('descompressão falhou: ' + name + ' (method=' + method + ', compressed=' + compressedSize + ', size=' + uncompressedSize + ', dataStart=' + dataStart + ', reason=' + String(error && error.message || error) + ')');
     }
     if (content.length !== uncompressedSize) fail('tamanho descompactado divergente: ' + name);
     if (crc32(content) !== checksum) fail('CRC-32 inválido: ' + name);

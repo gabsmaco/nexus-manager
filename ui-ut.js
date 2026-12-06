@@ -15,7 +15,7 @@
  function card(c,{flip=false,idx=0,act=''}={}){
   const p=P[c.id]||{},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE';
   const face=`<div class="ut-face"><div class="ut-top"><b class="ut-ovr">${c.rating}</b><span class="ut-role" title="${h(role(c.role))}">${ROLEICON[c.role]||'•'}<small>${({top:"TOP",jungle:"JGL",mid:"MID",adc:"ADC",sup:"SUP"})[c.role]||h(String(c.role).toUpperCase())}</small></span></div>
-   <div class="ut-photo">${avatar(p)}</div><div class="ut-name">${h(p.name||c.id)}</div><div class="ut-meta"><span>${h(teamTag(p))}</span><span class="ut-rar"><i class="ut-gem" aria-hidden="true">${RGEM[rar]}</i>${RLABEL[rar]}</span></div>${act}</div>`;
+   <div class="ut-photo">${avatar(p)}</div><div class="ut-name">${h(p.name||c.id)}</div><div class="ut-meta"><span>${c.loan?'EMPRÉSTIMO':h(teamTag(p))}</span><span class="ut-rar"><i class="ut-gem" aria-hidden="true">${RGEM[rar]}</i>${RLABEL[rar]}</span></div>${act}</div>`;
   return flip?`<button class="ut-card ut-${rar} ut-flip ${revealed.has(c.uid)?'open':''}" data-a="utreveal" data-id="${h(c.uid)}" style="--i:${idx}"><div class="ut-inner"><div class="ut-back"><span>DOM</span></div>${face}</div></button>`
    :`<div class="ut-card ut-${rar}">${face}</div>`;
  }
@@ -26,7 +26,7 @@
   const counts=ORDER.map(r=>[r,s.cards.filter(c=>c.rarity===r).length]);
   return `<section class="ut-hero"><div class="ut-hero-txt"><div class="eyebrow">Ultimate Team · modo separado da carreira</div><h1>Seu time. Suas lendas.</h1>
    <p>Abra pacotes com moedas ganhas jogando, monte cinco titulares e desafie a IA. Sem compras reais.</p>
-   <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}</div></div>
+   <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}${sq.filter(Boolean).length<5?btn('Completar elenco gratuitamente','utcomplete','','primary'):''}${sq.filter(Boolean).length<5||s.coins<500?btn('Partida de recuperação','utrecovery','',''):''}</div>${sq.filter(Boolean).length<5?'<p class="muted">Empréstimo temporário gratuito nas posições que faltam: não vendável, não reciclável e não usável online.</p>':''}</div>
    <div class="ut-hero-card">${best?card(best):'<div class="ut-empty-card">Abra seu primeiro pacote</div>'}</div></section>
    <div class="ut-stats"><div><small>Overall do squad</small><b>${ovr()||'—'}</b></div><div><small>Coleção</small><b>${s.cards.length}</b></div><div><small>Batalhas</small><b>${s.cardWins||0}V · ${s.cardLosses||0}D</b></div><div><small>Moedas</small><b>${s.sandbox?'∞':num(s.coins)}</b></div></div>
    ${extras()}
@@ -122,6 +122,8 @@
   else if(a==='utrole'){fRole=id;cPage=0}
   else if(a==='utrar'){fRar=id;cPage=0}
   else if(a==='utpage'){cPage=Number(id)||0}
+  else if(a==='utcomplete'){const x=window.DomUtCup?.completeSquad(s);toast(x?.complete?'Elenco completado gratuitamente':'Não foi possível completar o elenco');if(typeof save==='function')save()}
+  else if(a==='utrecovery'){const x=window.DomUtCup?.recovery(s);toast(x?.error||`Recuperação: ${x.win?'vitória':'derrota'} ${x.kills}×${x.enemy} · +${x.reward} moedas`);if(typeof save==='function')save()}
   else if(a==='utauto'){s.squad=s.squad||{};for(const r of R){const c=s.cards.filter(x=>x.role===r).sort((x,y)=>y.rating-x.rating||RANK[y.rarity]-RANK[x.rarity])[0];if(c)s.squad[r]=c.uid}toast('Melhores cartas escaladas')}
   render();
  },true);

@@ -117,7 +117,7 @@
  const VALUE={BRONZE:20,PRATA:40,OURO:80,ELITE:150,FLASH:300};
  function quote(s){
   const inSquad=new Set(Object.values(s.squad||{})),byPlayer=new Map();
-  for(const c of s.cards||[])if(c&&c.id){const l=byPlayer.get(c.id)||[];l.push(c);byPlayer.set(c.id,l)}
+  for(const c of s.cards||[])if(c&&c.id&&!c.loan){const l=byPlayer.get(c.id)||[];l.push(c);byPlayer.set(c.id,l)}
   const list=[];
   for(const l of byPlayer.values()){if(l.length<2)continue;const keep=[...l].sort((a,b)=>b.rating-a.rating||String(a.uid).localeCompare(String(b.uid)))[0];// best copy always kept; squad cards are never recycled either
    for(const c of l)if(c!==keep&&!inSquad.has(c.uid))list.push(c)}
@@ -130,6 +130,36 @@
   const drop=new Set(q.cards.map(c=>c.uid));s.cards=s.cards.filter(c=>!drop.has(c.uid));if(!s.sandbox)s.coins=(s.coins||0)+q.coins;
   return {recycled:q.cards.length,coins:q.coins};
  }
+ // Softlock recovery (P0): a free temporary loan fills only missing roles. Loan cards are marked, basic,
+ // never recyclable and rejected by online squad validation; recovery pays once per career day.
+ function missingRoles(s){const sq=squad(s);return R.filter((r,i)=>!sq[i])}
+ function completeSquad(s){
+  s.cards=Array.isArray(s.cards)?s.cards:[];s.squad=s.squad&&typeof s.squad==='object'?s.squad:{};
+  const missingBefore=missingRoles(s);let assigned=0,added=0;
+  for(const r of missingBefore){
+   const owned=s.cards.filter(c=>c&&c.role===r&&P(c.id)).sort((a,b)=>(a.loan?1:0)-(b.loan?1:0)||b.rating-a.rating)[0];
+   if(owned){s.squad[r]=owned.uid;assigned++;continue}
+   const used=new Set(s.cards.map(c=>c.id));
+   const pool=(E.D.players||[]).filter(p=>p.role===r).sort((a,b)=>Math.abs(E.rating(a)-65)-Math.abs(E.rating(b)-65)||String(a.id).localeCompare(String(b.id)));
+   const p=pool.find(x=>!used.has(x.id))||pool[0];if(!p)continue;
+   const card={uid:'loan-'+r,id:p.id,role:r,rating:65,rarity:'PRATA',loan:true};
+   s.cards.push(card);s.squad[r]=card.uid;added++;
+  }
+  return {missingBefore,assigned,added,complete:missingRoles(s).length===0};
+ }
+ function recovery(s){
+  const done=completeSquad(s);if(!done.complete)return {error:'Não foi possível completar o elenco.'};
+  if(!s.utRecovery||typeof s.utRecovery!=='object'||Array.isArray(s.utRecovery))s.utRecovery={paid:[]};
+  if(!Array.isArray(s.utRecovery.paid))s.utRecovery.paid=[];
+  const sq=squad(s),id='rec-day-'+(Number.isSafeInteger(s.day)?s.day:1)+'-'+fnv(sq.map(x=>x.card.uid).join(',')).toString(36);
+  if(s.utRecovery.paid.includes(id))return {error:'Partida de recuperação já recompensada hoje.',id,already:true};
+  const own=Object.fromEntries(sq.map(x=>[x.slot,{...x.p,role:x.slot,overall:x.card.rating}]));
+  const game=E.squadMatch({blue:own,red:rival(0,0,new Set(sq.map(x=>x.p.id))),blueTactic:s.tactic||'balanced'},rngOf(fnv('utrecovery|'+id)));
+  if(game.error)return game;
+  const reward=game.win?350:120;s.utRecovery.paid.push(id);s.utRecovery.paid=s.utRecovery.paid.slice(-200);
+  if(!s.sandbox)s.coins=(s.coins||0)+reward;
+  return {id,win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,reward,game,...done};
+ }
  E.utChem=chem;
- g.DomUtCup={together,chem,migrate,start,reveal,replay,play,next,odds,quote,recycle,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
+ g.DomUtCup={together,chem,migrate,start,reveal,replay,play,next,odds,quote,recycle,missingRoles,completeSquad,recovery,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
 })(typeof window==='undefined'?globalThis:window);

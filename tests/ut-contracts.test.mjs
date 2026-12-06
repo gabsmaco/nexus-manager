@@ -30,6 +30,7 @@ const sA=K.snapshot(squadOf(cardsA),cardsA,'aggressive'),sB=K.snapshot(squadOf(c
 assert.ok(!sA.error&&Object.isFrozen(sA));assert.deepEqual([...K.validateSnapshot(sA)],[]);
 const forged=j(sA);forged.lineup.mid.rating=99;assert.ok(K.validateSnapshot(forged).includes('hash'),'rating raised after Pronto is rejected');
 assert.ok(K.snapshot(squadOf(cardsA),cardsA,'cheat').error);
+assert.ok(K.validateSquad(squadOf(cardsA),cardsA.map((c,i)=>i?c:{...c,loan:true})).some(e=>/empréstimo/.test(e)),'loan card refused online');
 console.log('ut contratos: validação e snapshot ok');
 
 // room flow: private room, third user locked out, invite, ready, play once

@@ -81,4 +81,12 @@ const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.
  // recorded replay later, and an engine/catalogue change is reported instead of showing another match
  assert.ok(!U.replay(re,v.id).error,'recorded match can be replayed');
  const t=JSON.parse(JSON.stringify(re));t.utCup.results[0].kills+=7;assert.match(U.replay(t,v.id).error,/mudou/)}
+// softlock recovery: empty collection / zero coins / missing any role, idempotent reward, loan never recycled
+{const W=load(),U=W.DomUtCup,{E,s}=setup(W);s.cards=[];s.squad={};s.coins=0;s.day=1;
+ const done=U.completeSquad(s);assert.ok(done.complete);assert.equal(done.added,5);assert.ok(s.cards.every(c=>c.loan&&c.rating===65));
+ const r=U.recovery(s);assert.ok(!r.error,r.error);assert.equal(s.coins,r.reward);
+ for(let i=0;i<12;i++)assert.ok(U.recovery(s).already,'rapid clicks never pay twice');
+ const re=JSON.parse(JSON.stringify(s));assert.ok(U.recovery(re).already,'reload never pays twice');assert.equal(re.coins,s.coins);
+ assert.equal(U.quote(s).cards.length,0,'loan cards are never recycled');
+ const s2=JSON.parse(JSON.stringify(s));s2.coins=120;s2.day=2;delete s2.utRecovery;assert.ok(!U.recovery(s2).error);assert.ok(s2.coins>120)}
 console.log('ut-cup ok');

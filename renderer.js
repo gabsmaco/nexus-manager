@@ -1,8 +1,9 @@
-/* DOM Battle Engine 2.0 — renderer Canvas 2D atrás de feature flag ?battle2=1 (código próprio).
-   Reutilizável por Carreira e UT: recebe o MESMO contrato dom.battle.events v1 produzido pelo
-   adaptador a partir do result autoritativo. O renderer nunca recalcula resultado, placar ou
-   vencedor — só apresenta snapshots+eventos (stateAt puro). Sem a flag, nada aqui é carregado
-   e a arena atual (dom-arena.js) segue intacta: rollback = remover ?battle2=1 da URL. */
+/* DOM Battle Engine 2.0 — renderer Canvas 2D LIGADO POR PADRÃO (código próprio).
+   Ordem do titular 2026-12-06 17:40 -03: a versão de testes do Muse abre a batalha já na
+   Arena 2, sem parâmetro. Reutilizável por Carreira e UT: recebe o MESMO contrato
+   dom.battle.events v1 produzido pelo adaptador a partir do result autoritativo. O renderer
+   nunca recalcula resultado, placar ou vencedor — só apresenta snapshots+eventos (stateAt
+   puro). Rollback = ?battle2=0 na URL: a arena atual (dom-arena.js) volta a ser a única. */
 (function (root) {
   'use strict';
 
@@ -10,8 +11,8 @@
   function flagEnabled(search) {
     try {
       const q = typeof search === 'string' ? search : (root.location ? root.location.search : '');
-      return new URLSearchParams(q).get('battle2') === '1';
-    } catch { return false; }
+      return new URLSearchParams(q).get('battle2') !== '0';
+    } catch { return true; }
   }
 
   const LANES = { top: [[.11, .82], [.11, .11], [.82, .11]], mid: [[.17, .83], [.83, .17]], bot: [[.18, .89], [.89, .89], [.89, .18]] };

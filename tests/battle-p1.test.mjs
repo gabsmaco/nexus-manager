@@ -142,8 +142,46 @@ ok(!threw && hudIncomplete === true, 'renderer desenha fallback sem lançar para
 /* e um match estruturalmente inválido segue recusado na montagem, com mensagem clara */
 assert.throws(() => R2.createRenderer(fakeCanvas(), { schema: 'x' }, { lite: true }), /contrato inválido/); n++;
 
-/* flag off mantém o legado */
-ok(R2.mount(null, fixture, { search: '' }) === null && R2.mount(null, fixture, { search: '?battle2=0' }) === null,
-  'flag off: mount retorna null (arena legada intacta)');
+/* padrão LIGADO (ordem do titular 2026-12-06); ?battle2=0 mantém o legado */
+ok(R2.flagEnabled('') === true && R2.flagEnabled('?battle2=1') === true && R2.flagEnabled('?battle2=0') === false
+  && R2.mount(null, fixture, { search: '?battle2=0' }) === null,
+  'flag: padrão ligado; battle2=0 desliga e mount retorna null (arena legada intacta)');
+
+/* ---------- P1 residual 7461487188: validate NUNCA lança em entrada malformada ---------- */
+const malformed = {
+  'events com null': m2 => { m2.events = [null, ...m2.events]; },
+  'events como objeto': m2 => { m2.events = {}; },
+  'snapshots com null': m2 => { m2.snapshots = [null, ...m2.snapshots]; },
+  'estado de snapshot null': m2 => { m2.snapshots[0].actors['b-top'] = null; },
+  'actor null': m2 => { m2.actors = [null, ...m2.actors.slice(1)]; },
+  'snapshots como objeto': m2 => { m2.snapshots = {}; },
+};
+for (const [name, fn] of Object.entries(malformed)) {
+  const bad = clone(m); fn(bad);
+  let vBad;
+  assert.doesNotThrow(() => { vBad = B.validate(bad); }, 'validate não lança: ' + name); n++;
+  ok(vBad.ok === false && vBad.errors.length > 0, 'validate rejeita com erro legível: ' + name);
+}
+
+/* ---------- P1 residual 7461487188: kill exige actor e target obrigatórios ---------- */
+const kNoActor = clone(m); delete kNoActor.events.find(e => e.type === 'actor.kill').actor;
+ok(!B.validate(kNoActor).ok && B.validate(kNoActor).errors.some(e => e.includes('actor (killer) obrigatório')), 'kill sem actor rejeitado');
+const kNoTarget = clone(m); delete kNoTarget.events.find(e => e.type === 'actor.kill').target;
+ok(!B.validate(kNoTarget).ok && B.validate(kNoTarget).errors.some(e => e.includes('target (vítima) obrigatório')), 'kill sem target rejeitado');
+
+/* ---------- stateAt com snapshots só malformados → fallback, sem lançar ---------- */
+const allNull = clone(m); allNull.snapshots = [null, null];
+assert.doesNotThrow(() => { st = B.stateAt(allNull, 10); }); n++;
+ok(st.incomplete === true && st.error.length > 0, 'stateAt(snapshots [null,null]) → fallback com mensagem');
+
+/* ---------- saída por navegação real: canvas desconectado encerra o RAF sozinho ---------- */
+const navCanvas = fakeCanvas(); navCanvas.isConnected = true;
+const rNav = R2.createRenderer(navCanvas, m, { lite: true });
+rNav.play(); pump(2);
+ok(rafQueue.size === 1, 'renderer montado mantém 1 RAF pendente');
+navCanvas.isConnected = false; /* usuário navegou para outra tela: canvas saiu do DOM */
+pump(2);
+ok(rafQueue.size === 0 && rNav.playing === false, 'canvas desconectado: RAF se encerra, sem loop órfão');
+rNav.destroy();
 
 console.log(`battle-p1 ok: ${n} asserções verdes — validate P1, stateAt tolerante, relógio terminal, renderer seek/pausa/velocidade/destroy, navegação repetida`);

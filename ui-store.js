@@ -1,5 +1,7 @@
 /* Browser wiring for NEXUS Store: localStorage primary + IndexedDB mirror, startup recovery, backups before
-   migration/import/reset/restore, visible save failures, and a backups panel in Configurações. */
+   migration/import/reset/restore, visible save failures, and a backups panel in Configurações.
+   Every write path (autosave included) goes through the per-save Web Lock via saveLocked()/transact();
+   save() returns a promise for the confirmation bound to that operation/revision. */
 (function(){
  'use strict';
  if(!window.NexusStoreLib||typeof store==='undefined'||typeof s==='undefined')return;
@@ -16,17 +18,21 @@
  const fmtKB=n=>(n/1024).toFixed(0)+' KB',when=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
  let warned=false,list=[],lastText=null;
 
- // Saves go through the store. A failure is shown once per streak instead of being swallowed.
+ // Saves go through the store lock. A failure is shown once per streak instead of being swallowed.
+ // The snapshot text is taken at call time; confirmation (op/seq/hash) refers to exactly that snapshot.
  save=function(){
-  const ok=st.save(store,s);
-  if(ok){warned=false;try{lastText=JSON.stringify(s)}catch(e){lastText=null}}else if(st.status().where==='conflict'){if(!warned){warned=true;
-   // store-abas: the other tab's save is kept; this tab's progress becomes a backup (Configurações > cópias)
-   // the backup is announced only when it is confirmed (7396389683): on failure the player is told it was NOT kept
-   Promise.resolve(st.pending).then(()=>toast(st.status().backupError?'Este save foi alterado em outra aba e NÃO foi possível guardar o progresso desta aba ('+st.status().backupError+'). Não recarregue: exporte o save em Configurações para não perdê-lo.':'Este save foi alterado em outra aba. O progresso desta aba foi guardado nas cópias de segurança (Configurações). Recarregue a página para continuar do save mais recente.'))}}
-  else if(!warned){warned=true;const full='Não foi possível salvar: armazenamento cheio. Exporte o save em Configurações.';
-   // the mirror copy is announced only after it is confirmed
-   if(mirror)Promise.resolve(st.pending).then(()=>toast(st.status().where==='mirror'?'Armazenamento principal cheio: progresso guardado na cópia do navegador. Exporte o save em Configurações.':full));else toast(full)}
-  return ok;
+  const text=JSON.stringify(s);
+  const settled=st.saveLocked?st.saveLocked(store,text)
+   :Promise.resolve(st.save(store,JSON.parse(text))?{ok:true,where:'primary'}:{ok:false,...st.status()});
+  return settled.then(res=>{
+   if(res.ok&&res.where==='primary'){warned=false;lastText=text}
+   else if(res.ok&&res.where==='mirror'){lastText=text;
+    if(!warned){warned=true;toast('Armazenamento principal cheio: progresso guardado na cópia do navegador. Exporte o save em Configurações.')}}
+   else if(res.where==='conflict'){if(!warned){warned=true;
+    toast(res.backupError||st.status().backupError?'Este save foi alterado em outra aba e NÃO foi possível guardar o progresso desta aba ('+(res.backupError||st.status().backupError)+'). Não recarregue: exporte o save em Configurações para não perdê-lo.':'Este save foi alterado em outra aba. O progresso desta aba foi guardado nas cópias de segurança (Configurações). Recarregue a página para continuar do save mais recente.')}}
+   else if(!warned){warned=true;toast('Não foi possível salvar: armazenamento cheio. Exporte o save em Configurações.')}
+   return res;
+  },err=>{if(!warned){warned=true;toast('Não foi possível salvar ('+(err&&err.message||err)+'). Exporte o save em Configurações.')}return {ok:false,where:'none',error:String(err&&err.message||err)}});
  };
  const refresh=()=>st.backups(store).then(b=>{list=b;if(page==='settings')render()}).catch(()=>{});
  const backup=label=>st.backup(store,label,JSON.stringify(s)).catch(()=>{});// manual snapshot only
@@ -42,20 +48,24 @@
    if(!(r&&r.from==='mirror'))return;
    // DBA audit 7444065409 P1.2: the primary is replaced only after its backup is confirmed, and the message reports
    // what really happened (the save is read back and compared), never "recovered" on an unverified write
-   return (raw?st.backup(store,'Principal substituído na recuperação',raw):Promise.resolve()).then(()=>{
-    s=r.state;s.auto=false;const wrote=save()!==false;let back=null;try{back=JSON.parse(localStorage.getItem(store)||'null')}catch(e){}
-    render();toast(wrote&&back&&back.team===s.team?'Save recuperado da cópia mais recente do navegador (conferido)':'Recuperação não confirmada: o save anterior foi preservado no backup; exporte o save em Configurações')},
+   return (raw?st.backup(store,'Principal substituído na recuperação',raw):Promise.resolve()).then(async()=>{
+    s=r.state;s.auto=false;const res=await save();let back=null;try{back=JSON.parse(localStorage.getItem(store)||'null')}catch(e){}
+    render();toast(res.ok&&back&&back.team===s.team?'Save recuperado da cópia mais recente do navegador (conferido)':'Recuperação não confirmada: o save anterior foi preservado no backup; exporte o save em Configurações')},
     ()=>toast('Recuperação adiada: não foi possível guardar o backup do save atual, que continua como está'))
   }).catch(()=>{}).then(()=>{if(lastText===null)try{lastText=JSON.stringify(s)}catch(e){}}).then(refresh);// nothing played yet: the opened state is the reference
 
  // Another tab of the same save wrote: warn right away (the next save here would be refused as a conflict).
  // If this tab has no unsaved progress, nothing can be lost: it follows the newer save at once (the usual case of a
  // second tab opened by mistake and closed). With unsaved progress it keeps the refuse + backup + warning path.
- window.addEventListener('storage',e=>{if(e.key!==st.metaKey(store))return;let m=null;try{m=JSON.parse(e.newValue||'')}catch(x){}
+ window.addEventListener('storage',async e=>{if(e.key!==st.metaKey(store))return;let m=null;try{m=JSON.parse(e.newValue||'')}catch(x){}
   if(!(m&&m.writer&&m.writer!==st.writer))return;
+  // never adopt on the event alone: the committed text must match the event meta hash/size under the lock
+  // (an intent meta whose text has not landed yet is refused here; the final meta event follows)
+  const verified=st.verifyCommitted?await st.verifyCommitted(store,m).catch(()=>null):null;
+  if(!verified)return;
   let clean=false;try{clean=lastText!==null&&JSON.stringify(s)===lastText}catch(x){}
-  const next=(()=>{try{const x=JSON.parse(localStorage.getItem(store)||'');return valid(x)?x:null}catch(x){return null}})();
-  try{window.NexusStoreUI.lastEvent={clean,valid:!!next,ref:lastText!==null,dirty:clean?[]:window.NexusStoreUI.dirtyKeys()}}catch(x){}
+  const next=valid(verified.state)?verified.state:null;
+  try{window.NexusStoreUI.lastEvent={clean,valid:!!next,ref:lastText!==null,dirty:clean?[]:window.NexusStoreUI.dirtyKeys(),seq:verified.seq,hash:verified.hash}}catch(x){}
   // concurrent write replaced this tab's last confirmed save: keep this tab's progress first; adopt only once kept
   if(st.lostRace(store)){st.keepLost(store,s);Promise.resolve(st.pending).then(()=>{const err=st.status().backupError;
     if(err){toast('Duas abas gravaram este save ao mesmo tempo e NÃO foi possível guardar o progresso desta aba ('+err+'). Não recarregue: exporte o save em Configurações.');return}
@@ -74,7 +84,7 @@
   const id=b.dataset.id;
   if(a==='stbsnap')backup('Cópia manual');
   else if(a==='stbrestore'){if(!confirm('Restaurar esta cópia? A carreira atual será guardada antes como cópia.'))return;
-   const current=JSON.stringify(s);let x=null;st.readBackup(store,id).then(t=>{x=t;if(!valid(x))throw new Error('cópia inválida ou corrompida');return st.backup(store,'Antes de restaurar',current,{keep:[id]})}).then(()=>{stop();const prev=s;s=x;s.auto=false;if(save()){toast('Cópia restaurada');refresh();render()}else{s=prev;toast('Restauração não gravada ('+(st.status().error||st.status().where)+'); a carreira atual continua aberta. Exporte o save em Configurações.')}}).catch(err=>toast('Restauração cancelada: '+(err&&err.message||err)+'; a carreira atual não foi alterada'))}
+   const current=JSON.stringify(s);let x=null;st.readBackup(store,id).then(t=>{x=t;if(!valid(x))throw new Error('cópia inválida ou corrompida');return st.backup(store,'Antes de restaurar',current,{keep:[id]})}).then(async()=>{stop();const prev=s;s=x;s.auto=false;const res=await save();if(res.ok){toast('Cópia restaurada');refresh();render()}else{s=prev;toast('Restauração não gravada ('+(res.error||res.where)+'); a carreira atual continua aberta. Exporte o save em Configurações.')}}).catch(err=>toast('Restauração cancelada: '+(err&&err.message||err)+'; a carreira atual não foi alterada'))}
   else if(a==='stbdl')st.readBackup(store,id).then(x=>{if(!x)return;const u=URL.createObjectURL(new Blob([JSON.stringify(x)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='DOM_SAVE_'+id.split('-')[0]+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
  },true);
 

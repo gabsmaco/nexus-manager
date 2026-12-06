@@ -234,7 +234,7 @@ console.log('store intercalação ok');
 // DBA audit 7444065409 P1.2 (ui-store): the primary is replaced only after its backup succeeds, the save is read back
 // before announcing a recovery, and a failed backup leaves the current save untouched with a truthful message
 {const ui=(await import('node:fs')).readFileSync(new URL('../ui-store.js',import.meta.url),'utf8');
- assert.match(ui,/st\.backup\(store,'Principal substituído na recuperação',raw\):Promise\.resolve\(\)\)\.then\(\(\)=>\{\s*s=r\.state/,'replace only after the backup');
+ assert.match(ui,/st\.backup\(store,'Principal substituído na recuperação',raw\):Promise\.resolve\(\)\)\.then\(async\(\)=>\{\s*s=r\.state/,'replace only after the backup');
  assert.match(ui,/back&&back\.team===s\.team\?'Save recuperado[^']*\(conferido\)':'Recuperação não confirmada/,'message from the read-back');
  assert.match(ui,/\(\)=>toast\('Recuperação adiada/,'backup failure: nothing replaced');
  assert.doesNotMatch(ui,/Principal substituído na recuperação',raw\)\.catch\(\(\)=>\{\}\);s=r\.state/,'old fire-and-forget path gone');
@@ -276,3 +276,130 @@ console.log('store intercalação ok');
  p.set=rawSet;assert.equal(B.save('k',game(3)),true);assert.ok(JSON.parse(p.get('k:meta')).seq>2,'pending seq is not reused');
 }
 console.log('store intent-meta RCA ok');
+
+// Web Locks cycle: per-save lock covering re-read/validate, persist/confirm, primary/mirror reconciliation.
+function fakeLocks(){const chains=new Map(),names=[];return {names,request(name,cb){names.push(name);
+ const prev=chains.get(name)||Promise.resolve();const p=prev.then(()=>cb(),()=>cb());chains.set(name,p.catch(()=>{}));return p}}}
+const rewardState=()=>({v:1,team:'LOUD',day:1,roster:['a'],coins:120,cards:['c1','c2'],paid:[]});
+const claimReward=d=>{if(d.paid.includes('rec-day-1'))return {already:true};d.paid.push('rec-day-1');d.coins+=350;return {reward:350}};
+{
+ // reward disputed by two tabs: one revision pays, the other re-reads under the lock and sees it paid
+ const p=memPrimary(),mi=memMirror();mi.setIfNewer=async(k,v)=>{const c=mi.m.get(k);if(c&&c.meta.seq>=v.meta.seq)return false;mi.m.set(k,structuredClone(v));return true};
+ const locks=fakeLocks();
+ const A=createStore({primary:p,mirror:mi,now,valid,writer:'A',locks}),B=createStore({primary:p,mirror:mi,now,valid,writer:'B',locks});
+ assert.equal(A.lockMode,'web');
+ assert.ok((await A.saveLocked('k',rewardState())).ok);
+ const [ra,rb]=await Promise.all([A.transact('k',claimReward),B.transact('k',claimReward)]);
+ assert.equal([ra,rb].filter(r=>r.result.reward===350).length,1,'exactly one tab is paid');
+ assert.equal([ra,rb].filter(r=>r.result.already).length,1,'the other sees the reward already claimed');
+ const final=JSON.parse(p.get('k'));
+ assert.equal(final.coins,470,'coins credited once, none lost');assert.deepEqual([...final.cards],['c1','c2'],'cards preserved');
+ assert.equal(JSON.parse(p.get('k:meta')).seq,2,'one single new revision for the reward');
+ assert.ok(locks.names.every(n=>n==='nexus-save:k'),'lock is per save key');
+ // confirmation bound to operation/revision
+ const w1=await A.saveLocked('k',{...final,day:2}),w2=await A.saveLocked('k',{...final,day:3});
+ assert.notEqual(w1.op,w2.op);assert.equal(A.status().op,w2.op);assert.equal(A.status().seq,w2.seq);
+ assert.equal(w1.hash,hash(JSON.stringify({...final,day:2})));assert.equal(w2.seq,w1.seq+1);
+ console.log('store web-locks disputa de recompensa ok');
+}
+{
+ // content/meta failures: intent, text and final meta; mirror confirms or not; no resurrection, no loss
+ for(const point of ['intent','text','final']){
+  for(const mirrorOk of [true,false]){
+   const p=memPrimary(),mi=memMirror();mi.setIfNewer=async(k,v)=>{if(!mirrorOk)throw new Error('disk');const c=mi.m.get(k);if(c&&c.meta.seq>=v.meta.seq)return false;mi.m.set(k,structuredClone(v));return true};
+   const st=createStore({primary:p,mirror:mi,now,valid,writer:'A',locks:fakeLocks()});
+   assert.ok((await st.saveLocked('k',rewardState())).ok);
+   const raw=p.set.bind(p);let metaWrites=0;
+   p.set=(k,v)=>{const hit=point==='text'?k==='k':k==='k:meta'&&++metaWrites===(point==='intent'?1:2);
+    if(hit){const e=new Error('full');e.name='QuotaExceededError';throw e}raw(k,v)};
+   const next={...rewardState(),coins:470,paid:['rec-day-1']};
+   const res=await st.saveLocked('k',next);p.set=raw;
+   assert.equal(res.seq,2);assert.equal(st.status().op,res.op,'status bound to this operation');
+   if(point==='final'){assert.equal(res.ok,true,'text+pending hash is confirmed');assert.equal(res.where,'primary')}
+   else if(mirrorOk){assert.equal(res.ok,true,point);assert.equal(res.where,'mirror')}
+   else{assert.equal(res.ok,false,point);assert.equal(res.where,'none')}
+   const r=await createStore({primary:p,mirror:mi,valid,writer:'B',locks:fakeLocks()}).recover('k');
+   assert.equal(r.state.coins,res.ok?470:120,point+' mirrorOk='+mirrorOk+': recover matches confirmation');
+   assert.deepEqual([...r.state.cards],['c1','c2']);
+  }
+ }
+ console.log('store web-locks falha conteúdo/meta ok');
+}
+{
+ // mirror-pending followed by another action: the second transaction waits for the lock, then re-reads
+ const p=memPrimary(),mi=memMirror();let release;
+ mi.setIfNewer=(k,v)=>new Promise(res=>{release=()=>{mi.m.set(k,structuredClone(v));res(true)}});
+ const locks=fakeLocks();
+ const A=createStore({primary:p,mirror:mi,now,valid,writer:'A',locks}),B=createStore({primary:p,mirror:mi,now,valid,writer:'B',locks});
+ const first=A.saveLocked('k',rewardState());let secondDone=false;
+ const second=B.transact('k',claimReward).then(r=>{secondDone=true;return r});
+ await new Promise(r=>setTimeout(r,10));
+ assert.equal(secondDone,false,'second action waits while mirror confirmation is pending');
+ release();mi.setIfNewer=async(k,v)=>{const c=mi.m.get(k);if(c&&c.meta.seq>=v.meta.seq)return false;mi.m.set(k,structuredClone(v));return true};
+ assert.ok((await first).ok);const rb=await second;
+ assert.equal(rb.result.reward,350);assert.equal(JSON.parse(p.get('k')).coins,470,'both actions applied in order');
+ console.log('store web-locks mirror-pending + outra ação ok');
+}
+{
+ // reload during persistence: final meta never landed, mirror never confirmed -> pending hash commits the text
+ const p=memPrimary(),mi=memMirror();mi.setIfNewer=()=>new Promise(()=>{});// tab dies before mirror confirms
+ const st=createStore({primary:p,mirror:mi,now,valid,writer:'A',locks:fakeLocks()});
+ mi.setIfNewer=async(k,v)=>{mi.m.set(k,structuredClone(v));return true};
+ assert.ok((await st.saveLocked('k',rewardState())).ok);
+ mi.setIfNewer=()=>new Promise(()=>{});
+ const raw=p.set.bind(p);let metaWrites=0;
+ p.set=(k,v)=>{if(k==='k:meta'&&++metaWrites===2)throw new Error('power loss');raw(k,v)};
+ const dying=st.saveLocked('k',{...rewardState(),coins:470,paid:['rec-day-1']});dying.catch(()=>{});
+ await new Promise(r=>setTimeout(r,10));p.set=raw;// reload: new instance, lock released by the browser
+ const B=createStore({primary:p,mirror:mi,valid,writer:'B',locks:fakeLocks()});
+ const r=await B.recover('k');
+ assert.equal(r.state.coins,470,'committed text survives reload during persistence');
+ assert.deepEqual([...r.state.cards],['c1','c2']);
+ mi.setIfNewer=async(k,v)=>{const c=mi.m.get(k);if(c&&c.meta.seq>=v.meta.seq)return false;mi.m.set(k,structuredClone(v));return true};
+ const again=await B.transact('k',claimReward);
+ assert.equal(again.result.already,true,'reward not paid twice after reload');
+ assert.equal(JSON.parse(p.get('k')).coins,470);
+ console.log('store web-locks reload durante persistência ok');
+}
+{
+ // no Web Locks: treated fallback serializes this tab; cross-tab stale writes still conflict, nothing overwritten
+ const p=memPrimary(),mi=memMirror();mi.setIfNewer=async(k,v)=>{const c=mi.m.get(k);if(c&&c.meta.seq>=v.meta.seq)return false;mi.m.set(k,structuredClone(v));return true};
+ const A=createStore({primary:p,mirror:mi,now,valid,writer:'A',locks:null}),B=createStore({primary:p,mirror:mi,now,valid,writer:'B',locks:null});
+ assert.equal(A.lockMode,'fallback');
+ assert.ok((await A.saveLocked('k',rewardState())).ok);
+ const [r1,r2]=await Promise.all([A.transact('k',claimReward),A.transact('k',claimReward)]);
+ assert.equal([r1,r2].filter(r=>r.result.reward===350).length,1,'fallback queue serializes concurrent mutations');
+ assert.equal(JSON.parse(p.get('k')).coins,470);
+ await B.recover('k');assert.ok((await A.saveLocked('k',{...JSON.parse(p.get('k')),day:9})).ok);
+ const stale=await B.saveLocked('k',{...rewardState(),coins:9999});
+ assert.equal(stale.ok,false);assert.equal(stale.where,'conflict','stale tab refused without Web Locks');
+ assert.equal(JSON.parse(p.get('k')).coins,470,'no coins invented or lost');
+ const bk=(await B.backups('k')).find(x=>/Conflito/.test(x.label));
+ assert.equal((await B.readBackup('k',bk.id)).coins,9999,'refused progress kept as backup');
+ // lock request failing before the callback starts falls back instead of writing unlocked or throwing
+ const denied=createStore({primary:p,mirror:mi,now,valid,writer:'C',locks:{request:async()=>{throw new Error('denied')}}});
+ await denied.recover('k');assert.ok((await denied.saveLocked('k',{...JSON.parse(p.get('k')),day:10})).ok);
+ console.log('store sem web-locks fallback ok');
+}
+{
+ // hash validated on recovery and before adopting a storage event
+ const p=memPrimary(),mi=memMirror();mi.setIfNewer=async(k,v)=>{mi.m.set(k,structuredClone(v));return true};
+ const A=createStore({primary:p,mirror:mi,now,valid,writer:'A',locks:fakeLocks()});
+ assert.ok((await A.saveLocked('k',rewardState())).ok);
+ const meta=JSON.parse(p.get('k:meta'));
+ assert.ok(await A.verifyCommitted('k',meta),'matching meta+hash verifies');
+ assert.equal(await A.verifyCommitted('k',{...meta,hash:'deadbeef'}),null,'event meta with wrong hash is not adopted');
+ assert.equal(await A.verifyCommitted('k',{...meta,seq:meta.seq+1}),null,'event meta ahead of committed text is not adopted');
+ // tampered mirror (same length) never wins recovery
+ const entry=mi.m.get('k');mi.m.set('k',{meta:{...entry.meta,seq:99},text:entry.text.replace('120','999')});
+ const r=await createStore({primary:p,mirror:mi,valid,writer:'B',locks:fakeLocks()}).recover('k');
+ assert.equal(r.from,'primary');assert.equal(r.state.coins,120,'hash-invalid mirror refused');
+ console.log('store hash recuperação/storage ok');
+}
+{const ui=(await import('node:fs')).readFileSync(new URL('../ui-store.js',import.meta.url),'utf8');
+ assert.match(ui,/st\.saveLocked\(store,text\)/,'autosave goes through the locked save');
+ assert.match(ui,/st\.verifyCommitted\(store,m\)/,'storage event hash-validated before adoption');
+ const ut=(await import('node:fs')).readFileSync(new URL('../ui-ut.js',import.meta.url),'utf8');
+ assert.match(ut,/st\.transact\(store,draft=>/,'UT mutations run in the store transaction');
+ assert.match(ut,/window\.DomUT\.transact\(d=>DomUtCup\.recycle/,'recycle beyond utBusy is transactional');
+ console.log('ui web-locks wiring ok')}

@@ -181,4 +181,34 @@ const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.
  assert.notEqual(JSON.stringify(state),before,'mirror-confirmed recovery is kept, not rolled back');
  assert.ok(state.coins>0&&state.utRecovery.paid.length===1,'reward credited exactly once');
  assert.doesNotMatch(toasts.at(-1),/Falha ao salvar/)}
+
+// Runtime UT transaction (Web Locks cycle): mutation runs on a draft via NexusStore.transact; on
+// non-persistence s becomes the committed state (no coins/cards lost), on success the reward lands once.
+{const W=load(),U=W.DomUtCup,handlers=[];let renders=0;const toasts=[];
+ const committed={coins:0,cards:[],squad:{},utLoans:[],day:1,sandbox:false};
+ let persist=true;
+ const transact=async(key,fn)=>{assert.equal(key,'k');const draft=JSON.parse(JSON.stringify(committed));
+  const result=fn(draft);
+  if(!persist)return {ok:false,where:'none',state:JSON.parse(JSON.stringify(committed)),result};
+  Object.assign(committed,JSON.parse(JSON.stringify(draft)));
+  return {ok:true,where:'primary',state:draft,result,seq:2}};
+ const sandbox={console,window:{DomUtCup:U,NexusStore:{transact}},document:{addEventListener:(type,fn)=>handlers.push(fn),getElementById:()=>null},
+  s:JSON.parse(JSON.stringify(committed)),store:'k',page:'cards',lastPack:[],R,role:r=>r.toUpperCase(),
+  save:()=>{throw new Error('save() must not be called inside the transaction')},render:()=>{renders++},toast:m=>toasts.push(String(m))};
+ sandbox.window.window=sandbox.window;
+ vm.runInContext(readFileSync('ui-ut.js','utf8'),vm.createContext(sandbox),{filename:'ui-ut.js'});
+ const click=a=>{const button={dataset:{a,id:''}};
+  const event={target:{closest:sel=>sel==='[data-a]'?button:null},preventDefault(){},stopImmediatePropagation(){}};
+  for(const fn of handlers)fn(event)};
+ const tick=()=>new Promise(r=>setTimeout(r,0));
+ persist=false;click('utrecovery');await tick();await tick();
+ assert.equal(sandbox.s.coins,0,'failed transaction restores committed coins');
+ assert.equal(sandbox.s.cards.length,0,'failed transaction grants no cards');
+ assert.match(toasts.at(-1),/Falha ao salvar/);
+ persist=true;click('utrecovery');await tick();await tick();
+ assert.ok(sandbox.s.coins>0&&sandbox.s.cards.length===5,'confirmed transaction credits reward and cards');
+ const coins=sandbox.s.coins;click('utrecovery');await tick();await tick();
+ assert.equal(sandbox.s.coins,coins,'second claim under transaction never pays twice');
+ assert.equal(sandbox.s.cards.length,5,'no duplicate cards');
+ console.log('ut transact runtime ok')}
 console.log('ut-cup ok');

@@ -691,11 +691,12 @@ async function ultimateTeam(){
     await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&window.DomRooms,null,{timeout:30000});await p.click('#nav button[data-id="rooms"]');await p.waitForSelector('.rm-hero');
     await p.fill('#rmPin',code.toLowerCase());await p.click('[data-a="rmlogin"]');await p.waitForSelector('.rm-banner >> text=conectado como');
     // the starter pack: the lab hands every account the same 5 cards once (server-side, never from the browser)
-    await p.evaluate(()=>DomRooms.transport().starter());await p.waitForTimeout(300);return {c,p}};
-   const pickAll=async p=>{await p.evaluate(()=>{for(const sel of document.querySelectorAll('[data-rmpick]')){const o=[...sel.options].find(x=>x.value);if(o){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}))}}})};
+    await p.evaluate(()=>fetch('/api/test/starter',{method:'POST',headers:{authorization:'Bearer '+sessionStorage.getItem('nexus.rooms.token')}}));await p.reload();await p.waitForFunction(()=>window.DomRooms,null,{timeout:30000});await p.click('#nav button[data-id="rooms"]');await p.waitForSelector('.rm-async');await p.waitForFunction(()=>document.querySelector('[data-rmpick="top"]')?.options.length>1,null,{timeout:15000});return {c,p}};
+   // every change re-renders the lobby (new <select> nodes), so each position is looked up again
+const pickAll=async p=>{for(const r of ['top','jungle','mid','adc','sup']){await p.evaluate(role=>{const sel=document.querySelector('[data-rmpick="'+role+'"]');const o=sel&&[...sel.options].find(x=>x.value);if(o){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}))}},r)}};
    ({c:c1,p:a1}=await open(codes.dono));
    await a1.waitForSelector('.rm-async');await pickAll(a1);await a1.click('[data-a="rmdefend"]');await a1.waitForSelector('text=Defesa fixada');
-   await a1.evaluate(()=>DomRooms.transport().logout());// the owner goes offline (session ended on the server)
+   await a1.evaluate(()=>fetch('/api/logout',{method:'POST',headers:{authorization:'Bearer '+sessionStorage.getItem('nexus.rooms.token')}}));// the owner goes offline (session ended on the server)
    await c1.close();c1=null;
    const second=await open(codes.rival);c2=second.c;const b=second.p;
    await b.waitForSelector('.rm-async li >> text=dono',{timeout:15000});await pickAll(b);await b.click('.rm-async [data-a="rmchallenge"]');

@@ -39,11 +39,12 @@
   // Fallback serialization (no Web Locks, or the lock request failed before the callback started): one
   // transaction at a time per key in this tab. Cross-tab safety then rests on revision conflict detection.
   function queued(k,fn){const prev=chains.get(k)||Promise.resolve();const run=()=>fn();const p=prev.then(run,run);chains.set(k,p.catch(()=>{}));return p}
-  async function withLock(k,fn){
-   if(!locks)return queued(k,fn);
+  async function withLock(k,fn,opts={}){
+   const noLock=()=>{const e=new Error('Web Locks indisponível: exclusão entre abas não comprovada');e.code='no-lock';return e};
+   if(!locks){if(opts.requireLock)throw noLock();return queued(k,fn)}
    let started=false;
    try{return await locks.request(lockName(k),async()=>{started=true;return fn()})}
-   catch(e){if(started)throw e;return queued(k,fn)}// lock unavailable/denied before running: treated fallback, never a silent unlocked write
+   catch(e){if(started)throw e;if(opts.requireLock)throw noLock();return queued(k,fn)}// lock unavailable/denied before running: treated fallback, never a silent unlocked write; requireLock callers (UT economy) refuse instead
   }
   const hashOk=(meta,text)=>typeof text==='string'&&(!meta||!meta.hash||(meta.size===text.length&&meta.hash===hash(text)));
   // Re-read and reconcile primary x mirror (caller holds the lock). Hash is validated on both sides: a mirror
@@ -85,7 +86,7 @@
    // Locked read-modify-write: fn receives a draft of the committed state (re-read under the lock, so a second
    // tab disputing the same reward sees it already paid) and mutates it. On non-persistence the result carries
    // the committed state, so the caller restores it and no coins/cards are lost or duplicated.
-   transact(k,fn){return withLock(k,async()=>{
+   transact(k,fn,opts={}){return withLock(k,async()=>{
     const r=await reconcile(k);
     if(!r.state)return {ok:false,where:'none',error:'save não encontrado ou inválido',state:null,result:null,seq:r.seq};
     base.set(k,rev(r.meta));
@@ -95,7 +96,7 @@
     if(text===r.text){await reconcileSlots(k,r);return {ok:true,where:r.from,unchanged:true,state:draft,result,seq:r.seq,hash:r.hash,writer:r.meta.writer||null}}
     const w=await writeLocked(k,text);
     return w.ok?{...w,state:draft,result}:{...w,state:parse(r.text),result};
-   })},
+   },opts).catch(e=>{if(e&&e.code==='no-lock')return {ok:false,where:'no-lock',error:e.message,state:null,result:null};throw e})},
    // Synchronous save: returns true when the primary slot holds this exact state.
    save(k,state){
     const text=JSON.stringify(state),cur=readMeta(k);
@@ -148,15 +149,19 @@
    }catch(e){return false}
    return true;
   }
-  async function refuseLocked(k,text,cur,why,op){
-   last={ok:false,where:'conflict',error:why,op,seq:cur.seq,hash:hash(text),writer,other:{seq:cur.seq,at:cur.at||null}};
-   try{await doBackup(k,'Conflito entre abas: progresso desta aba',text,{replace:true});backupErr=null}
+  async function refuseLocked(k,text,cur,why,op,where='conflict'){
+   last={ok:false,where,error:why,op,seq:cur.seq,hash:hash(text),writer,other:{seq:cur.seq,at:cur.at||null}};
+   try{await doBackup(k,where==='refused'?'Save recusado por integridade: estado desta aba':'Conflito entre abas: progresso desta aba',text,{replace:true});backupErr=null}
    catch(e){backupErr=String(e&&e.message||e)}
-   return {ok:false,where:'conflict',error:why,op,seq:cur.seq,hash:hash(text),writer,...(backupErr?{backupError:backupErr}:{})};
+   return {ok:false,where,error:why,op,seq:cur.seq,hash:hash(text),writer,...(backupErr?{backupError:backupErr}:{})};
   }
   // Locked write core: reconcile -> stale check -> intent/text/final meta -> mirror -> read-back confirmation.
   async function writeLocked(k,text,opts={}){
    const op=writer+':'+(++opSeq),my=++gen,r=await reconcile(k),eff={seq:r.seq,writer:r.meta.writer||null,at:r.meta.at||null};
+   // A hash-incompatible primary that recover() refused is never re-saved under a fresh meta (that would
+   // launder the refused state into a valid revision). Only an explicit replacement (import/new career/
+   // restore, after the startup backup) may overwrite it.
+   if(!r.state&&r.torn&&!opts.replaceRefused)return refuseLocked(k,text,eff,'save recusado por integridade (hash incompatível): nada foi gravado',op,'refused');
    const b=base.get(k),stale=b?(eff.seq>b.seq&&eff.writer!==writer)||(eff.seq===b.seq&&(eff.writer||null)!==b.writer):eff.seq>0&&!!r.state;
    if(opts.expectedSeq!=null&&(r.seq!==opts.expectedSeq||(opts.expectedHash&&r.hash!==opts.expectedHash))&&text!==r.text)return refuseLocked(k,text,eff,'revisão esperada obsoleta',op);
    if(stale&&text!==r.text)return refuseLocked(k,text,eff,b?'outra aba salvou este save':'save existente não foi lido por esta aba',op);

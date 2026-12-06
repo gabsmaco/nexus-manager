@@ -167,27 +167,22 @@ const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.
   const event={target:{closest:sel=>sel==='[data-a]'?button:null},preventDefault(){},stopImmediatePropagation(){}};
   for(const fn of handlers)fn(event)};
  const before=JSON.stringify(state);const tick=()=>new Promise(r=>setTimeout(r,0));
+ // no store = no proven cross-tab exclusion: economic ops are blocked before mutating (final validation)
  click('utrecovery');await tick();
- assert.equal(JSON.stringify(state),before,'utrecovery rollback restores coins/squad/loans/utRecovery');
- assert.equal(renders,1,'render called after utrecovery rollback');
- assert.match(toasts.at(-1),/Falha ao salvar/);
+ assert.equal(JSON.stringify(state),before,'utrecovery blocked without Web Locks, nothing mutated');
+ assert.equal(renders,1,'render called after blocked utrecovery');
+ assert.match(toasts.at(-1),/bloqueada.*Web Locks/);
  click('utcomplete');await tick();
- assert.equal(JSON.stringify(state),before,'utcomplete rollback restores squad/loans');
- assert.equal(renders,2,'render called after utcomplete rollback');
- assert.match(toasts.at(-1),/Falha ao salvar/);
- // save()=false but mirror confirms: persisted, so NO rollback (recover() would resurrect it otherwise)
- let where='mirror-pending';sandbox.window.NexusStore={status:()=>({where}),pending:Promise.resolve().then(()=>{where='mirror'})};
- click('utrecovery');await tick();await tick();
- assert.notEqual(JSON.stringify(state),before,'mirror-confirmed recovery is kept, not rolled back');
- assert.ok(state.coins>0&&state.utRecovery.paid.length===1,'reward credited exactly once');
- assert.doesNotMatch(toasts.at(-1),/Falha ao salvar/)}
+ assert.equal(JSON.stringify(state),before,'utcomplete blocked without Web Locks');
+ assert.equal(renders,2,'render called after blocked utcomplete');
+ assert.match(toasts.at(-1),/bloqueada.*Web Locks/)}
 
 // Runtime UT transaction (Web Locks cycle): mutation runs on a draft via NexusStore.transact; on
 // non-persistence s becomes the committed state (no coins/cards lost), on success the reward lands once.
 {const W=load(),U=W.DomUtCup,handlers=[];let renders=0;const toasts=[];
  const committed={coins:0,cards:[],squad:{},utLoans:[],day:1,sandbox:false};
  let persist=true;
- const transact=async(key,fn)=>{assert.equal(key,'k');const draft=JSON.parse(JSON.stringify(committed));
+ const transact=async(key,fn,opts)=>{assert.equal(key,'k');assert.equal(opts?.requireLock,true,'economic op requires the Web Lock');const draft=JSON.parse(JSON.stringify(committed));
   const result=fn(draft);
   if(!persist)return {ok:false,where:'none',state:JSON.parse(JSON.stringify(committed)),result};
   Object.assign(committed,JSON.parse(JSON.stringify(draft)));

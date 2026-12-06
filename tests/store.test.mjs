@@ -397,7 +397,7 @@ const claimReward=d=>{if(d.paid.includes('rec-day-1'))return {already:true};d.pa
  console.log('store hash recuperação/storage ok');
 }
 {const ui=(await import('node:fs')).readFileSync(new URL('../ui-store.js',import.meta.url),'utf8');
- assert.match(ui,/st\.saveLocked\(store,snap\)/,'autosave re-snapshots inside the lock');
+ assert.match(ui,/st\.saveLocked\(store,snap[,)]/,'autosave re-snapshots inside the lock');
  assert.match(ui,/st\.verifyCommitted\(store,m\)/,'storage event hash-validated before adoption');
  const ut=(await import('node:fs')).readFileSync(new URL('../ui-ut.js',import.meta.url),'utf8');
  assert.match(ut,/st\.transact\(store,draft=>/,'UT mutations run in the store transaction');
@@ -425,4 +425,44 @@ const claimReward=d=>{if(d.paid.includes('rec-day-1'))return {already:true};d.pa
  const r=await createStore({primary:p2,valid,writer:'C',locks:fakeLocks()}).recover('k');
  assert.equal(r.state,null,'hash-incompatible primary without mirror is not approved');assert.equal(r.torn,true);
  console.log('store autosave/reconcile hash final ok');
+}
+
+{
+ // final validation: a hash-incompatible primary refused by recover() is never re-saved under a fresh meta
+ const p=memPrimary(),mi=memMirror();mi.setIfNewer=async(k,v)=>{mi.m.set(k,structuredClone(v));return true};
+ const A=createStore({primary:p,mirror:mi,now,valid,writer:'A',locks:fakeLocks()});
+ assert.ok((await A.saveLocked('k',rewardState())).ok);
+ const tampered=JSON.stringify({...rewardState(),coins:9999});p.set('k',tampered);
+ const e=mi.m.get('k');mi.m.set('k',{meta:e.meta,text:JSON.stringify({...rewardState(),coins:8888})});
+ const B=createStore({primary:p,mirror:mi,now,valid,writer:'B',locks:fakeLocks()});
+ assert.equal((await B.recover('k')).state,null,'refused state stays refused');
+ const metaBefore=p.get('k:meta');
+ const res=await B.saveLocked('k',JSON.parse(tampered));
+ assert.equal(res.ok,false);assert.equal(res.where,'refused','boot autosave cannot launder the refused state');
+ assert.equal(p.get('k'),tampered,'refused text untouched');assert.equal(p.get('k:meta'),metaBefore,'meta untouched');
+ const replaced=await B.saveLocked('k',rewardState(),{replaceRefused:true});
+ assert.ok(replaced.ok,'explicit replacement (import/new career) may overwrite');
+ assert.equal(JSON.parse(p.get('k')).coins,120);
+ console.log('store arranque estado recusado ok');
+}
+{
+ // final validation: economic transaction without proven Web Lock exclusion is refused before mutating
+ const p=memPrimary(),mi=memMirror();mi.setIfNewer=async(k,v)=>{mi.m.set(k,structuredClone(v));return true};
+ const A=createStore({primary:p,mirror:mi,now,valid,writer:'A',locks:null});
+ assert.ok((await A.saveLocked('k',rewardState())).ok);
+ let called=false;
+ const tx=await A.transact('k',d=>{called=true;return claimReward(d)},{requireLock:true});
+ assert.equal(tx.ok,false);assert.equal(tx.where,'no-lock');assert.equal(called,false,'mutator never runs without the lock');
+ assert.equal(JSON.parse(p.get('k')).coins,120,'no reward without proven exclusion');
+ const denied=createStore({primary:p,mirror:mi,now,valid,writer:'B',locks:{request:async()=>{throw new Error('denied')}}});
+ const tx2=await denied.transact('k',d=>{called=true;return claimReward(d)},{requireLock:true});
+ assert.equal(tx2.where,'no-lock','denied lock request does not fall back for economic ops');
+ assert.equal(called,false);assert.equal(JSON.parse(p.get('k')).coins,120);
+ const ui=(await import('node:fs')).readFileSync(new URL('../ui-store.js',import.meta.url),'utf8');
+ assert.match(ui,/replaceRefused/,'startup wiring only replaces a refused state explicitly');
+ const ut=(await import('node:fs')).readFileSync(new URL('../ui-ut.js',import.meta.url),'utf8');
+ assert.match(ut,/requireLock:true/,'UT economy requires the Web Lock');
+ assert.match(ut,/utTransact\(d=>E\.pack\(d\)\)/,'pack is an economic transaction');
+ assert.match(ut,/DomUT\.transact\(d=>E\.simulate\(d,true\)\)/,'cardplay is an economic transaction');
+ console.log('store economia sem web-locks bloqueada ok');
 }

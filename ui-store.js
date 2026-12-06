@@ -17,13 +17,19 @@
  {const raw=st.backup;st.backup=(...a)=>raw(...a).then(v=>{refresh();return v})}
  const fmtKB=n=>(n/1024).toFixed(0)+' KB',when=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
  let warned=false,list=[],lastText=null;
+ // Startup integrity: if the stored text does not match its meta hash (and is not the exact previous text
+ // named by a pending intent), recover() refuses it. That refused state must never be re-saved under a
+ // fresh meta by the boot render/autosave; the store refuses too. Only replacing the state object
+ // (import, new career, restore, adoption from another tab) may overwrite it, via replaceRefused.
+ const refusedRef=(()=>{try{const raw0=localStorage.getItem(store),m=JSON.parse(localStorage.getItem(store+':meta')||'null');
+  if(raw0&&m&&m.hash&&!(m.size===raw0.length&&m.hash===L.hash(raw0))&&!(m.prevHash&&m.prevSize===raw0.length&&m.prevHash===L.hash(raw0)))return s}catch(e){}return null})();
 
  // Saves go through the store lock. A failure is shown once per streak instead of being swallowed.
  // The snapshot text is taken at call time; confirmation (op/seq/hash) refers to exactly that snapshot.
  save=function(){
   // re-snapshot inside the lock: an autosave queued behind a transaction must not overwrite it with a stale copy
   let text=null;const snap=()=>text=JSON.stringify(s);
-  const settled=st.saveLocked?st.saveLocked(store,snap)
+  const settled=st.saveLocked?st.saveLocked(store,snap,refusedRef&&s!==refusedRef?{replaceRefused:true}:undefined)
    :Promise.resolve(st.save(store,JSON.parse(snap()))?{ok:true,where:'primary'}:{ok:false,...st.status()});
   return settled.then(res=>{
    if(res.ok&&res.where==='primary'){warned=false;lastText=text}
@@ -31,6 +37,7 @@
     if(!warned){warned=true;toast('Armazenamento principal cheio: progresso guardado na cópia do navegador. Exporte o save em Configurações.')}}
    else if(res.where==='conflict'){if(!warned){warned=true;
     toast(res.backupError||st.status().backupError?'Este save foi alterado em outra aba e NÃO foi possível guardar o progresso desta aba ('+(res.backupError||st.status().backupError)+'). Não recarregue: exporte o save em Configurações para não perdê-lo.':'Este save foi alterado em outra aba. O progresso desta aba foi guardado nas cópias de segurança (Configurações). Recarregue a página para continuar do save mais recente.')}}
+   else if(res.where==='refused'){if(!warned){warned=true;toast('Save recusado por integridade (hash incompatível): nada foi gravado. Restaure uma cópia em Configurações ou importe um save.')}}
    else if(!warned){warned=true;toast('Não foi possível salvar: armazenamento cheio. Exporte o save em Configurações.')}
    return res;
   },err=>{if(!warned){warned=true;toast('Não foi possível salvar ('+(err&&err.message||err)+'). Exporte o save em Configurações.')}return {ok:false,where:'none',error:String(err&&err.message||err)}});
@@ -47,6 +54,7 @@
  const raw=localStorage.getItem(store);
  (raw?st.backup(store,'Ao abrir o jogo (antes de migrações)',raw):Promise.resolve()).catch(()=>{})
   .then(()=>st.recover(store)).then(r=>{
+   if(refusedRef&&r&&!r.state){warned=true;toast('Save recusado por integridade (hash incompatível) e sem cópia válida: nada será gravado sobre ele. Restaure uma cópia em Configurações ou importe um save.');return}
    if(!(r&&r.from==='mirror'))return;
    // DBA audit 7444065409 P1.2: the primary is replaced only after its backup is confirmed, and the message reports
    // what really happened (the save is read back and compared), never "recovered" on an unverified write

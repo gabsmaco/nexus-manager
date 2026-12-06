@@ -7,7 +7,7 @@ import {injectBadge,toPrune,writeCurrent,readCurrent} from '../tools/private-dem
 
 const b1=injectBadge('<html><body><p>x</p></body></html>',{sha:'abc1234',version:'0.4.2',date:'03/12/2026 15:00',ci:'aprovado',notes:['Arena <b>placar</b>']});
 assert.match(b1,/DEMO PRIVADA · 0\.4\.2 · abc1234 · 03\/12\/2026 15:00/);assert.match(b1,/Arena &lt;b&gt;placar&lt;\/b&gt;/,'notes escaped');
-assert.ok(b1.indexOf('dom-demo-badge')<b1.indexOf('</body>'));
+assert.ok(b1.indexOf('dom-demo-badge')<b1.indexOf('</body>'));assert.match(b1,/max-width:min\(340px,86vw\)/,'expanded badge does not cover the playtest viewport');
 const b2=injectBadge(b1,{sha:'def5678',date:'d',ci:'x'});assert.equal(b2.match(/dom-demo-badge/g).length,1,'idempotent: one badge');assert.match(b2,/def5678/);
 
 const rel=[1,2,3,4,5,6].map(i=>({sha:'s'+i,time:i}));

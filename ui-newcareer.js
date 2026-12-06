@@ -22,7 +22,7 @@
  // off-season data: many rosters are incomplete; the gap is shown (x/5 positions), never filled with invented players
  const staffOf=id=>(window.NexusStaff?.people?.()||[]).filter(p=>p.team===id);
  const age=p=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)&&a>=0?Math.floor(a):null}catch(e){return null}};
- const titleName=x=>Array.isArray(x)?x.join(' '):typeof x==='string'?x:x?.n||x?.name||'';
+ const titleName=x=>Array.isArray(x)?x.filter(v=>typeof v==='string').join(' '):typeof x==='string'?x:typeof x?.n==='string'?x.n:typeof x?.name==='string'?x.name:'';
  function difficulty(x){const same=teams().filter(y=>y.league===x.league&&y.str);if(!x.str||same.length<2)return null;
   const rank=same.filter(y=>y.str>x.str).length+1;return {rank,of:same.length,label:rank<=Math.ceil(same.length/3)?'Favorito':rank>same.length*2/3?'Desafio alto':'Intermediário'}}
  function sheet(x,ro=false){const t=x.t,m=members(t.id),play=m.filter(p=>R.includes(p.role)).sort((a,b)=>R.indexOf(a.role)-R.indexOf(b.role)||E.rating(b)-E.rating(a)),coaches=m.filter(p=>p.role==='coach'),st=staffOf(t.id),d=difficulty(x);

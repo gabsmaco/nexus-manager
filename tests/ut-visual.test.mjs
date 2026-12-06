@@ -37,7 +37,7 @@ console.log('ut-visual ok: 5 raridades com recorte, borda e textura próprios (n
 // never stringify an object into "[object Object]" on the club sheet.
 {assert.match(career,/Math\.floor\(a\)/,'new-career age is completed years');
  assert.match(js,/Math\.floor\(a\)/,'UT card-sheet age is completed years');
- assert.match(career,/x\?\.n\|\|x\?\.name\|\|''/,'title name reads the schema field n');
+ assert.match(career,/typeof x\?\.n==='string'\?x\.n:typeof x\?\.name==='string'\?x\.name:''/,'title name only accepts string schema fields');
  assert.match(career,/\.map\(titleName\)\.filter\(Boolean\)\.slice\(0,6\)\.map\(h\)/,'malformed titles are omitted, not stringified');
  assert.doesNotMatch(career,/x\?\.name\|\|x/,'no object fallback in title rendering');
  console.log('ut-visual ok: idade inteira e títulos pelo schema real, sem [object Object]')}

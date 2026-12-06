@@ -24,6 +24,11 @@
  function taken(q){return new Set([...q.bans.blue,...q.bans.red,...q.picks.blue.map(p=>p.key),...q.picks.red.map(p=>p.key)])}
  function blocked(s,q){return new Set([...taken(q),...fearlessUsed(s)])}
  function openRoles(q,side){const used=new Set(q.picks[side].map(p=>p.role));return R.filter(r=>!used.has(r))}
+ // A ban is legal only if every role still has enough champions for both teams' remaining picks.
+ // (Demo pool has 4 champions/role: banning all ADCs used to softlock the last pick.)
+ function legalBan(s,q,key){const no=blocked(s,q);if(no.has(key))return false;no.add(key);
+  return R.every(r=>{const need=(openRoles(q,"blue").includes(r)?1:0)+(openRoles(q,"red").includes(r)?1:0);
+   return D.champions.filter(c=>c.roles.includes(r)&&!no.has(c.key)).length>=need})}
  function players(s,side){
   const q=s.phase;
   return side===q.side?Object.fromEntries(E.lineup(s)):tools.enemyPlayers(s);
@@ -46,7 +51,7 @@
   const q=s.phase,foe=other(side),targets=players(s,foe),roles=openRoles(q,foe),no=blocked(s,q);
   let best=null;
   for(const c of D.champions){
-   if(no.has(c.key))continue;
+   if(no.has(c.key)||!legalBan(s,q,c.key))continue;
    let score=0;
    for(const r of roles)if(c.roles.includes(r))score=Math.max(score,comfort(targets[r],c));
    score+=(c.roles.filter(r=>roles.includes(r)).length-1)*.4; // flex threats are worth more
@@ -119,6 +124,7 @@
   if(side!==q.side)return "Aguarde a vez do adversário.";
   const c=C.get(key);if(!c)return "Campeão desconhecido.";
   if(blocked(s,q).has(key))return s.fearless&&fearlessUsed(s).includes(key)?"Campeão já usado na série (Fearless).":"Campeão indisponível.";
+  if(type==="ban"&&!legalBan(s,q,key))return "Banimento ilegal: deixaria uma posição sem campeões suficientes para os dois times.";
   if(type==="pick"){
    if(!openRoles(q,side).includes(role))return "Escolha uma posição ainda aberta.";
    if(!c.roles.includes(role))return c.name+" não joga nessa posição.";

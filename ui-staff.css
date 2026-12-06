@@ -43,3 +43,6 @@
 .cw-g>.avatar+div{flex:1}
 #modal .row>.avatar{width:56px;height:56px;margin-right:12px;flex:none}
 @media (max-width:760px){.cw-row{grid-template-columns:40px minmax(0,1fr) auto}}
+
+/* Playtest 1044px: side panel squeezes name/role/team into overlap; stack below 1180px. */
+@media (max-width:1180px){.cw-body{grid-template-columns:minmax(0,1fr)}.cw-side{position:static}}

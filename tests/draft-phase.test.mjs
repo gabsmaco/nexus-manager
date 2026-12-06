@@ -115,4 +115,8 @@ for(const side of ['blue','red']){
 
 // Determinism of the whole draft.
 {const a=career(),b=career();E.phaseStart(a,'blue');E.phaseAuto(a);E.phaseStart(b,'blue');E.phaseAuto(b);assert.equal(JSON.stringify(a.phase),JSON.stringify(b.phase));}
+// Demo pool (4 champions/role): auto draft must finish instead of banning a role out of existence.
+{const D=load(false),s=D.initial('Nexus Prime');assert.equal(D.lineup(s).length,5);
+ assert.equal(D.phaseStart(s,'blue'),'');assert.equal(D.phaseAuto(s),'','demo draft completes');
+ const i=D.phaseInfo(s);assert.ok(i.done);assert.equal(new Set([...i.bans.blue,...i.bans.red,...i.picks.blue.map(p=>p.key),...i.picks.red.map(p=>p.key)]).size,20)}
 console.log('NEXUS: draft alternado — ordem oficial, legalidade, IA de bans, lock na partida, saves, Fearless BO5 e determinismo OK');

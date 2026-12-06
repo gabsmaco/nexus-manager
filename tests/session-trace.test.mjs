@@ -7,7 +7,7 @@ const {createTrace,parse,replaySteps}=ctx.NexusTraceLib;
 let clock=1000;const tr=createTrace({now:()=>clock,max:5});
 // allowed events keep only allowlisted fields
 assert.equal(tr.record('nav',{page:'market',name:'Fulano',email:'x'}),true);
-assert.deepEqual(JSON.parse(JSON.stringify(tr.list()[0])),{v:1,t:0,type:'nav',page:'market'});
+assert.deepEqual(JSON.parse(JSON.stringify(tr.list()[0])),{v:1,t:0,seq:1,type:'nav',page:'market'});
 // forbidden content is dropped: free text, keys, ids with spaces/accents, error messages, unknown types
 const before=tr.size;
 for(const [type,f] of [['key',{code:'KeyA'}],['input',{value:'senha'}],['nav',{page:'Página com espaço'}],['action',{a:'go"><script>'}],['error',{kind:'TypeError: Cannot read player Fulano'}],['save',{ok:'yes',where:'x'}]])tr.record(type,f);
@@ -20,6 +20,15 @@ assert.doesNotThrow(()=>tr.record({},{}));
 // bounded ring
 for(let i=0;i<20;i++){clock+=10;tr.record('mark',{label:'m'+i})}
 assert.equal(tr.size,5);assert.equal(tr.list().at(-1).label,'m19');
+// outcome + cursor (MUSE-LIVE-TRACE-01): fixed enums, local correlation, export since cursor
+const t3=createTrace({now:()=>0});
+t3.record('action',{a:'pack',page:'cards',corr:1});
+t3.record('outcome',{a:'pack',page:'cards',result:'refused',reason:'insufficient-coins',corr:1,note:'texto livre'});
+t3.record('outcome',{a:'pack',result:'talvez',reason:'porque sim',corr:2});
+assert.equal(t3.size,2,'invalid outcome enum is dropped');
+assert.equal(t3.cursor,2);assert.equal(t3.listSince(1).length,1);
+assert.match(t3.ndjsonSince(1),/insufficient-coins/);assert.ok(!/texto livre/.test(t3.ndjson()));
+assert.equal(parse(t3.ndjson()).events.length,2,'seq/outcome round trip');
 // pause / clear
 tr.pause();assert.equal(tr.record('mark',{label:'x'}),false);tr.resume();tr.clear();assert.equal(tr.size,0);assert.equal(tr.ndjson(),'');
 // NDJSON round trip + fixture: valid lines accepted, tampered lines rejected (not repaired)

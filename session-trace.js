@@ -4,23 +4,28 @@
    - allowlist only: event types and fields are fixed; strings must match a strict pattern; anything else is dropped.
      No keystrokes, no free text, no ids, no error messages (they can carry personal data), no save content;
    - never breaks the game: every entry point is wrapped; it never calls the game RNG nor changes game state;
-   - visible: a "REC" chip with pause, export (NDJSON) and clear; on only in the private demo (its badge) or with
-     ?trace=1 for local tests; stored in its own IndexedDB ('dom-trace'), outside saves and outside Git;
-   - versioned lines: {"v":1,"t":<ms since session start>,"type":...}. */
+   - visible: a "REC" chip with a local live panel (filter, cursor, export NDJSON / since cursor), pause and clear;
+     on only in the private demo (its badge) or with ?trace=1 for local tests; stored in its own IndexedDB
+     ('dom-trace'), outside saves and outside Git; outcomes are ok/refused/error with a fixed reason enum and a
+     local correlation counter — toast text itself is never recorded;
+   - versioned lines: {"v":1,"t":<ms since session start>,"seq":<cursor>,"type":...}. */
 (function(g){
  'use strict';
  const V=1,MAX=2000;
  const WORD=/^[a-z][a-z0-9-]{0,30}$/,NAME=/^[A-Za-z]{1,30}$/,WHERE=/^(primary|mirror|mirror-pending|none|conflict)$/;
+ const POS=x=>Number.isInteger(x)&&x>0&&x<1e9?x:undefined;
+ const RESULT=/^(ok|refused|error)$/,REASON=/^(none|insufficient-coins|insufficient-balance|incomplete-squad|invalid-draft|unavailable|refused-offer|debt|season-finished|postponed|cancelled|unknown)$/;
  // type -> field -> validator returning the clean value or undefined
  const SCHEMA={
   session:{build:x=>typeof x==='string'&&/^[0-9a-f]{7,12}$|^dev$/.test(x)?x:undefined,ua:x=>/^(desktop|mobile)$/.test(x)?x:undefined},
-  nav:{page:x=>typeof x==='string'&&WORD.test(x)?x:undefined},
-  action:{a:x=>typeof x==='string'&&WORD.test(x)?x:undefined,page:x=>typeof x==='string'&&WORD.test(x)?x:undefined},
+  nav:{page:x=>typeof x==='string'&&WORD.test(x)?x:undefined,corr:POS},
+  action:{a:x=>typeof x==='string'&&WORD.test(x)?x:undefined,page:x=>typeof x==='string'&&WORD.test(x)?x:undefined,corr:POS},
+  outcome:{a:x=>typeof x==='string'&&WORD.test(x)?x:undefined,page:x=>typeof x==='string'&&WORD.test(x)?x:undefined,result:x=>typeof x==='string'&&RESULT.test(x)?x:undefined,reason:x=>typeof x==='string'&&REASON.test(x)?x:undefined,corr:POS},
   save:{ok:x=>typeof x==='boolean'?x:undefined,where:x=>typeof x==='string'&&WHERE.test(x)?x:undefined},
-  error:{kind:x=>typeof x==='string'&&NAME.test(x)?x:undefined},
+  error:{kind:x=>typeof x==='string'&&NAME.test(x)?x:undefined,corr:POS},
   mark:{label:x=>typeof x==='string'&&WORD.test(x)?x:undefined},
  };
- const REQUIRED={nav:'page',action:'a',save:'ok',error:'kind',mark:'label'};
+ const REQUIRED={nav:'page',action:'a',outcome:'result',save:'ok',error:'kind',mark:'label'};
  function clean(type,fields){
   const sc=SCHEMA[type];if(!sc)return null;const out={};
   for(const k of Object.keys(sc)){let v;try{v=sc[k](fields&&fields[k])}catch(e){v=undefined}if(v!==undefined)out[k]=v}
@@ -28,17 +33,19 @@
   const need=REQUIRED[type];return need&&!(need in out)?null:out;
  }
  function createTrace({now=()=>Date.now(),max=MAX,onChange=()=>{}}={}){
-  const t0=now();let events=[],paused=false,dropped=0;
+  const t0=now();let events=[],paused=false,dropped=0,seq=0;
   const tr={
    record(type,fields){try{
     if(paused)return false;const f=clean(type,fields);if(!f){dropped++;return false}
-    const e={v:V,t:Math.max(0,Math.round(now()-t0)),type,...f};events.push(e);if(events.length>max)events=events.slice(-max);
+    const e={v:V,t:Math.max(0,Math.round(now()-t0)),seq:++seq,type,...f};events.push(e);if(events.length>max)events=events.slice(-max);
     onChange(tr);return true}catch(err){return false}},
    pause(){paused=true;onChange(tr)},resume(){paused=false;onChange(tr)},
-   get paused(){return paused},get size(){return events.length},get dropped(){return dropped},
+   get paused(){return paused},get size(){return events.length},get dropped(){return dropped},get cursor(){return seq},
    clear(){events=[];dropped=0;onChange(tr)},
    list:()=>events.slice(),
+   listSince:(cursor=0)=>events.filter(e=>e.seq>cursor),
    ndjson:()=>events.map(e=>JSON.stringify(e)).join('\n')+(events.length?'\n':''),
+   ndjsonSince:(cursor=0)=>{const xs=events.filter(e=>e.seq>cursor);return xs.map(e=>JSON.stringify(e)).join('\n')+(xs.length?'\n':'')},
   };
   return tr;
  }
@@ -46,7 +53,7 @@
  function parse(text){
   const ok=[],bad=[];String(text||'').split(/\r?\n/).forEach((l,i)=>{if(!l.trim())return;let e=null;try{e=JSON.parse(l)}catch(x){}
    const f=e&&e.v===V&&Number.isFinite(e.t)&&clean(e.type,e);
-   if(f&&Object.keys(e).every(k=>k==='v'||k==='t'||k==='type'||k in f))ok.push({v:V,t:e.t,type:e.type,...f});else bad.push(i+1)});
+   if(f&&Object.keys(e).every(k=>k==='v'||k==='t'||k==='seq'||k==='type'||k in f)&&(!('seq' in e)||POS(e.seq)))ok.push({v:V,t:e.t,...(POS(e.seq)?{seq:e.seq}:{}),type:e.type,...f});else bad.push(i+1)});
   return {events:ok,bad};
  }
  // Events -> replay steps a browser harness can run (clicks on data-a/nav buttons in order; marks become checkpoints)
@@ -71,26 +78,51 @@
  const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('sessions');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
  const sid='s'+Date.now();
  const persist=()=>{clearTimeout(flushT);flushT=setTimeout(()=>{try{idb().then(d=>{const tx=d.transaction('sessions','readwrite');tx.objectStore('sessions').put(tr.ndjson(),sid);tx.oncomplete=()=>d.close()}).catch(()=>{})}catch(e){}},800)};
- const paint=()=>{try{if(!chip)return;chip.querySelector('[data-tr="state"]').textContent=tr.paused?'Ⅱ pausado':'● REC';chip.querySelector('[data-tr="n"]').textContent=tr.size+' eventos';chip.querySelector('[data-tr="toggle"]').textContent=tr.paused?'Continuar':'Pausar'}catch(e){}};
+ const paint=()=>{try{if(!chip)return;chip.querySelector('[data-tr="state"]').textContent=tr.paused?'Ⅱ pausado':'● REC';chip.querySelector('[data-tr="n"]').textContent=tr.size+' eventos · cursor '+tr.cursor;chip.querySelector('[data-tr="toggle"]').textContent=tr.paused?'Continuar':'Pausar';
+  const list=chip.querySelector('[data-tr="list"]'),filter=chip.querySelector('[data-tr="filter"]')?.value||'all';
+  if(list)list.textContent=tr.list().filter(e=>filter==='all'||e.type===filter).slice(-40).map(e=>[e.seq,e.type,e.a||e.page||e.kind||e.label||'',e.result||'',e.reason||'',e.corr?'#'+e.corr:''].filter(Boolean).join(' ')).join('\n')||'Sem eventos neste filtro.'}catch(e){}};
  const tr=createTrace({onChange:()=>{paint();persist()}});
  g.NexusTrace=tr;
  tr.record('session',{build:(document.querySelector('.dom-demo-badge')?.textContent.match(/\b[0-9a-f]{7}\b/)||['dev'])[0],ua:matchMedia('(pointer:coarse)').matches?'mobile':'desktop'});
  const pageNow=()=>{try{return typeof page==='string'?page:undefined}catch(e){return undefined}};
+ let corr=0,lastAction=null;const settled=new Set();
+ const outcome=(result,reason)=>{try{if(!lastAction||settled.has(lastAction.corr))return;settled.add(lastAction.corr);tr.record('outcome',{a:lastAction.a,page:lastAction.page,result,reason,corr:lastAction.corr})}catch(x){}};
  // clicks: only the data-a name (and the page it happened on); navigation records the target page name
- document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-a]');if(!b||b.closest('#dom-trace'))return;const a=b.dataset.a;
-  if(a==='go')tr.record('nav',{page:b.dataset.id});else tr.record('action',{a,page:pageNow()})}catch(x){}},{capture:true,passive:true});
+ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-a]');if(!b||b.closest('#dom-trace'))return;const a=b.dataset.a;corr++;
+  if(a==='go'){lastAction={a:'go',page:b.dataset.id,corr};tr.record('nav',{page:b.dataset.id,corr})}
+  else{lastAction={a,page:pageNow(),corr};tr.record('action',{a,page:lastAction.page,corr});
+   if(/^(pack|cardplay|cardassign|utauto|draft|play|train|autoline|assign)$/.test(a)){const c=corr;setTimeout(()=>{if(lastAction&&lastAction.corr===c)outcome('ok','none')},0)}}}catch(x){}},{capture:true,passive:true});
+ // toast text is never recorded: known refusal messages map to a fixed reason enum, correlated to the last action
+ try{if(typeof toast==='function'){const rawToast=toast;toast=function(msg){try{const m=String(msg||'').toLowerCase();
+   if(/moedas insuficientes/.test(m))outcome('refused','insufficient-coins');
+   else if(/saldo insuficiente|orçamento insuficiente/.test(m))outcome('refused','insufficient-balance');
+   else if(/complete as cinco/.test(m))outcome('refused','incomplete-squad');
+   else if(/draft inválido|complete o draft|não há draft legal/.test(m))outcome('refused','invalid-draft');
+   else if(/indisponível/.test(m))outcome('refused','unavailable');
+   else if(/recusada/.test(m))outcome('refused','refused-offer');
+   else if(/dívida/.test(m))outcome('refused','debt');
+   else if(/temporada encerrada/.test(m))outcome('refused','season-finished');
+   else if(/adiada/.test(m))outcome('refused','postponed');
+   else if(/cancelada/.test(m))outcome('refused','cancelled');
+   else if(/falha|erro/.test(m))outcome('error','unknown')}catch(x){}
+  return rawToast.apply(this,arguments)}}}catch(e){}
  addEventListener('error',e=>{try{tr.record('error',{kind:e.error&&e.error.name||'Error'})}catch(x){}});
  addEventListener('unhandledrejection',e=>{try{tr.record('error',{kind:e.reason&&e.reason.name||'Rejection'})}catch(x){}});
  // save status: recorded only when (ok, where) changes, never the content
  try{if(typeof save==='function'){const raw=save;let lastKey='';save=function(){const ok=raw.apply(this,arguments);try{const w=window.NexusStore?.status().where,k=ok+'|'+w;if(k!==lastKey){lastKey=k;tr.record('save',{ok:!!ok,where:w})}}catch(x){}return ok}}}catch(e){}
  const ui=()=>{if(chip||!document.body)return;chip=document.createElement('div');chip.id='dom-trace';chip.setAttribute('role','status');
-  chip.style.cssText='position:fixed;right:10px;bottom:56px;z-index:2147483001;display:flex;gap:6px;align-items:center;font:12px/1.2 system-ui,sans-serif;color:#edf4f8;background:rgba(9,14,20,.92);border:1px solid #ff5c7a;border-radius:8px;padding:6px 8px';
-  chip.innerHTML='<b data-tr="state" style="color:#ff8aa0">● REC</b><span data-tr="n"></span><button type="button" data-tr="toggle">Pausar</button><button type="button" data-tr="export">Exportar</button><button type="button" data-tr="clear">Limpar</button>';
-  chip.title='Registro local da sessão (eventos de navegação e ações, sem textos nem dados pessoais). Fica só neste navegador.';
+  chip.style.cssText='position:fixed;right:10px;bottom:56px;z-index:2147483001;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center;max-width:min(520px,94vw);font:12px/1.2 system-ui,sans-serif;color:#edf4f8;background:rgba(9,14,20,.92);border:1px solid #ff5c7a;border-radius:8px;padding:6px 8px';
+  chip.innerHTML='<b data-tr="state" style="color:#ff8aa0">● REC</b><span data-tr="n"></span><button type="button" data-tr="panel">Painel</button><button type="button" data-tr="toggle">Pausar</button><button type="button" data-tr="export">Exportar</button><button type="button" data-tr="export-since">Desde cursor</button><button type="button" data-tr="clear">Limpar</button><div data-tr="panelbox" hidden style="flex-basis:100%"><label>Filtrar <select data-tr="filter"><option value="all">todos</option><option value="nav">nav</option><option value="action">action</option><option value="outcome">outcome</option><option value="error">error</option><option value="save">save</option></select></label><pre data-tr="list" style="max-height:220px;overflow:auto;white-space:pre-wrap;margin:6px 0 0"></pre></div>';
+  chip.title='Registro local da sessão (eventos de navegação, ações e resultados, sem textos nem dados pessoais). Fica só neste navegador.';
+  let exportedCursor=0;
+  const download=(text,suffix)=>{const u=URL.createObjectURL(new Blob([text],{type:'application/x-ndjson'})),l=document.createElement('a');l.href=u;l.download='dom-trace-'+sid+suffix+'.ndjson';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+  chip.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.tr==='filter')paint()});
   chip.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.tr;if(!k)return;e.stopPropagation();
-   if(k==='toggle')tr.paused?tr.resume():tr.pause();
+   if(k==='panel'){const box=chip.querySelector('[data-tr="panelbox"]');box.hidden=!box.hidden;paint()}
+   else if(k==='toggle')tr.paused?tr.resume():tr.pause();
    else if(k==='clear'){if(confirm('Apagar o registro desta sessão?'))tr.clear()}
-   else if(k==='export'){const u=URL.createObjectURL(new Blob([tr.ndjson()],{type:'application/x-ndjson'})),l=document.createElement('a');l.href=u;l.download='dom-trace-'+sid+'.ndjson';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}});
+   else if(k==='export'){download(tr.ndjson(),'');exportedCursor=tr.cursor}
+   else if(k==='export-since'){download(tr.ndjsonSince(exportedCursor),'-desde-'+exportedCursor);exportedCursor=tr.cursor}});
   document.body.appendChild(chip);paint()};
  ui();
  };

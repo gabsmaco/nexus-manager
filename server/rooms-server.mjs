@@ -127,10 +127,12 @@ export function starterPack(E,K,account){return K.ROLES.map((r,i)=>{const pool=E
  const p=pool[K.fnv('starter:'+account+':'+r)%pool.length];return {uid:'lab-'+account+'-'+i,id:p.id,role:r,rating:70+K.fnv(account+r)%9,rarity:'PRATA'}})}
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
 
-export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=false,invites=false,rate={perMin:120,loginPerMin:10},staticDir=null,pool=null}){
+export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=false,invites=false,rate={perMin:120,loginPerMin:10},staticDir=null,pool=null,alert=null}){
  // sign-in modes are mutually exclusive (DBA 7444065409 P1.4): the test login never coexists with invitations
  if(testAuth&&invites)throw new Error('modos de login exclusivos: teste local OU convite, nunca os dois');
  const inflight=new Map();
+ // alert.log: ids are random but the route is logged generically anyway
+ const routeOf=p=>String(p).replace(/r[0-9a-f]{16}/g,'r:id').slice(0,80);
  const secret=db.prepare('SELECT v FROM meta WHERE k=?').get('secret').v;
  const seedFor=room=>s=>createHmac('sha256',secret).update(room.id+':'+s).digest().readUInt32BE(0);
  const allow=limiter(rate.perMin,60e3,now),allowLogin=limiter(rate.loginPerMin,60e3,now);
@@ -282,7 +284,7 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
    const squad=Object.fromEntries(K.ROLES.map(r=>[r,typeof b.squad[r]==='string'?b.squad[r]:null]));
    const mineSnap=K.snapshot(squad,cards,t);if(mineSnap.error)fail(422,'elenco inválido: '+mineSnap.error);
    const off=K.ROLES.filter(r=>!E.P[mineSnap.lineup[r].id]);if(off.length)fail(422,'elenco inválido: jogador fora do catálogo em '+off.join(', '));
-   const theirs=JSON.parse(def.snap);if(K.validateSnapshot(theirs).length)fail(409,'a defesa guardada ficou inválida; peça para o dono refazê-la');
+   const theirs=JSON.parse(def.snap);if(K.validateSnapshot(theirs).length)(alert?.log('warn','ut-defense','DEFENSE_INVALID',{}),fail(409,'a defesa guardada ficou inválida; peça para o dono refazê-la'));
    const t0=now();let room;
    const built=K.createRoom({id:'r'+randomBytes(8).toString('hex'),host:b.target,visibility:'private',now:t0});if(built.error)fail(400,built.error);room=built.room;
    const j=K.join(room,{user:u,code:room.code,now:t0});if(j.error)fail(409,j.error);room=j.room;
@@ -323,8 +325,8 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
    if(chunks.length){try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return send(400,{error:'JSON inválido'})}}
    if(!body||typeof body!=='object'||Array.isArray(body))return send(400,{error:'corpo inválido'});
    const onErr=e=>{if(e instanceof HttpError)send(e.status,{error:e.message});
-    else if(/SQLITE_BUSY|database is locked/i.test(String(e.message)))send(503,{error:'servidor ocupado; tente de novo'});
-    else{send(500,{error:'erro interno'});console.error('erro interno:',sanitize(e.message))}};
+    else if(/SQLITE_BUSY|database is locked/i.test(String(e.message))){send(503,{error:'servidor ocupado; tente de novo'});alert?.log('warn','rooms-api','DB_BUSY',{route:routeOf(url.pathname)})}
+    else{send(500,{error:'erro interno'});console.error('erro interno:',sanitize(e.message));alert?.log('error','rooms-api','API_500',{route:routeOf(url.pathname),method:req.method},e)}};
    try{const out=hit[2](req,body,hit[1].exec(url.pathname),req.socket.remoteAddress||'?',url);
     if(out&&typeof out.then==='function')out.then(v=>send(200,v),onErr);else send(200,out)}
    catch(e){onErr(e)}});
@@ -348,7 +350,11 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
  const invites=process.env.NEXUS_INVITE_AUTH==='1';
  const {E,K}=loadEngine(),db=openStore(file),testAuth=process.env.NEXUS_TEST_AUTH==='1',st=arg('--static',null),staticDir=st?normalize(join(process.cwd(),st)):null;
  const {createPool,defaultSize}=await import('./match-pool.mjs');const pool=defaultSize()>0?createPool({root:ROOT}):null;
- const srv=createServer({db,E,K,testAuth,invites,staticDir,pool}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':invites?'por convite':'desligada'} · partidas em ${pool?pool.size+' worker(s)':'linha (ROOMS_WORKERS=0)'}`));
+ const {createAlertLog}=await import('./alert-log.mjs');let build=process.env.NEXUS_BUILD||'dev';if(build==='dev'){try{build=(await import('node:child_process')).execSync('git rev-parse --short HEAD',{cwd:ROOT,stdio:['ignore','pipe','ignore']}).toString().trim()||'dev'}catch{}}
+ const alert=createAlertLog({dir:join(ROOT,'.cache','logs'),build});
+ process.on('uncaughtException',e=>{alert.log('fatal','process','UNCAUGHT',{},e);console.error('exceção não tratada:',sanitize(e.message));process.exit(1)});
+ process.on('unhandledRejection',e=>alert.log('error','process','UNHANDLED_REJECTION',{},e instanceof Error?e:new Error(String(e))));
+ const srv=createServer({db,E,K,testAuth,invites,staticDir,pool,alert}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':invites?'por convite':'desligada'} · partidas em ${pool?pool.size+' worker(s)':'linha (ROOMS_WORKERS=0)'}`));
  const stop=()=>{pool?.close();srv.close(()=>{db.close();process.exit(0)});setTimeout(()=>process.exit(0),3000).unref()};
  process.on('SIGINT',stop);process.on('SIGTERM',stop);
 }

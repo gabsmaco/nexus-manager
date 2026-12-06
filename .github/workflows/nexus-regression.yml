@@ -44,6 +44,7 @@ jobs:
           node tests/token-codemod.test.mjs
           node tests/capture-clean.test.mjs
           node tests/ut-defense.test.mjs
+          node tests/alert-log.test.mjs
           node tests/beta-status.test.mjs
           node tests/determinism.test.mjs
           node tests/store.test.mjs

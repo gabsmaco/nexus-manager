@@ -3,7 +3,7 @@
 // No save writes, rewards, network calls, fallback rerolls or UI side effects.
 (function(root){
   "use strict";
-  const ROLES=Object.freeze(["TOP","JGL","MID","ADC","SUP"]);
+  const ROLES=Object.freeze(["top","jungle","mid","adc","sup"]);
   const MODES=new Set(["career","ut-offline","ut-online"]);
   const nonempty=v=>typeof v==="string"&&v.trim().length>0&&v.length<=128;
   const uint=v=>Number.isInteger(v)&&v>=0&&v<=0xffffffff;
@@ -43,9 +43,9 @@
          !result.replay||typeof result.replay!=="object"||!nonempty(result.contentVersion))fail("INVALID_RESULT");
       if(result.winner===null)fail("MATCH_CAP_UNRESOLVED"); // explicit league-specific adjudication required
       if(!Array.isArray(result.players)||result.players.length!==10)fail("INVALID_STATS");
-      const stats=new Map();
+      const stats=new Map(), validSlots=slotsFor(req);
       for(const p of result.players){
-        if(!p||!slotsFor(req).has(p.slot)||stats.has(p.slot)||!uint(p.kills)||!uint(p.deaths)||!uint(p.assists))fail("INVALID_STATS");
+        if(!p||!validSlots.has(p.slot)||stats.has(p.slot)||!uint(p.kills)||!uint(p.deaths)||!uint(p.assists))fail("INVALID_STATS");
         stats.set(p.slot,Object.freeze({slot:p.slot,kills:p.kills,deaths:p.deaths,assists:p.assists}));
       }
       return Object.freeze({schema:1,matchId:req.matchId,mode:req.mode,seed:req.seed,engineVersion:provider.version,contentVersion:result.contentVersion,winner:result.winner,ticks:result.ticks,players:Object.freeze(req.roster.map(p=>stats.get(p.slot))),replay:result.replay});

@@ -855,15 +855,15 @@
   {
    "id": "rumores-elenco-2027",
    "prio": 2,
-   "state": "em-andamento",
+   "state": "feito",
    "deps": [],
    "risk": "baixo",
    "rollback": "git revert do commit",
    "title": "Elencos 2027 por fonte de imprensa confiável: o titular (2026-12-04) declarou Luis Showtana fonte confiável. Os relatos dele entram como NOTÍCIA DE IMPRENSA (categoria própria, entre rumor e fato da Leaguepedia), com fonte e data, e podem definir o elenco da próxima temporada. Primeiro caso: paiN 2027 com Boal, STEPZ, Namiru, Rabelo e Tymbri",
    "accept": "categoria e fonte visíveis (\"imprensa: Luis Showtana, via titular\"); o registro da Leaguepedia prevalece quando existir; Tymbri importado da Leaguepedia (Players) sem inventar dados; idade só de birthdate; migração idempotente; teste; passo na Live Demo",
-   "note": "API Leaguepedia 2026-12-04: Rabelo saiu da LOUD em 2026-12-02; sem registro de entrada de STEPZ, Rabelo ou Tymbri na paiN; Tymbri não está no catálogo. Fonte jornalística só por leitura pública autorizada, sem automatizar contas de terceiros. | Titular: \"o Luis Showtana só posta verdade, pode confiar nele\". Não temos leitura direta da página dele (rede social, sem automação de contas de terceiros): a fonte registrada é o titular citando o jornalista. | 2026-12-04: relatos registrados como RUMOR em roster-data.js (STEPZ, Rabelo, Tymbri entrando na paiN; fonte nomeada, sem URL). Radar mostra fonte e rótulo; passo na Live Demo. Para virar REPORTADO falta a URL das postagens; só CONFIRMADO (anúncio oficial) muda elenco inicial pela regra 7356655205, salvo nova decisão do titular. | 2026-12-04 (7412804513): titular deu à imprensa de confiança (Showtana) o peso da Leaguepedia no elenco inicial; status IMPRENSA + roster-projection.js; paiN 2027 = Boal, STEPZ, Namiru, Rabelo, Trymbi (Tymbri = Trymbi do catálogo). Titular não precisa mais enviar URLs.",
+   "note": "API Leaguepedia 2026-12-04: Rabelo saiu da LOUD em 2026-12-02; sem registro de entrada de STEPZ, Rabelo ou Tymbri na paiN; Tymbri não está no catálogo. Fonte jornalística só por leitura pública autorizada, sem automatizar contas de terceiros. | Titular: \"o Luis Showtana só posta verdade, pode confiar nele\". Não temos leitura direta da página dele (rede social, sem automação de contas de terceiros): a fonte registrada é o titular citando o jornalista. | 2026-12-04: relatos registrados como RUMOR em roster-data.js (STEPZ, Rabelo, Tymbri entrando na paiN; fonte nomeada, sem URL). Radar mostra fonte e rótulo; passo na Live Demo. Para virar REPORTADO falta a URL das postagens; só CONFIRMADO (anúncio oficial) muda elenco inicial pela regra 7356655205, salvo nova decisão do titular. | 2026-12-04 (7412804513): titular deu à imprensa de confiança (Showtana) o peso da Leaguepedia no elenco inicial; status IMPRENSA + roster-projection.js; paiN 2027 = Boal, STEPZ, Namiru, Rabelo, Trymbi (Tymbri = Trymbi do catálogo). Titular não precisa mais enviar URLs. | 2026-12-06: aceite conferido e fechado: categoria IMPRENSA com fonte visível no radar (passo da Live Demo \"Mercado: relato de imprensa (Showtana)\"); Tymbri = Trymbi do catálogo Leaguepedia (sem dado inventado); roster-projection.test.mjs verde (paiN 2027 Boal/STEPZ/Namiru/Rabelo/Trymbi, ninguém em dois elencos, idempotente) e no CI.",
    "aiWorking": "Gemini pesquisa fontes públicas (anúncios oficiais, mídia especializada, Showtana) para todos os times, com URL, data e status; Claude integra (7412540176, 7412804513)",
-   "changedAt": "2026-12-04T13:30:08.829Z"
+   "changedAt": "2026-12-06T04:32:01.164Z"
   },
   {
    "id": "escudos-acervo",

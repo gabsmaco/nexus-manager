@@ -39,6 +39,7 @@ export function render(state,now=Date.now()){
  if(done.length){L.push('Já respondidas por você:');for(const o of done)L.push(`- ${esc(o.ask)} → **${esc(o.answer.option||o.answer)}**`);L.push('')}
  L.push('## Acontecendo agora','',`- Estado: **${esc(x.status?.label||'N/D')}**${x.status?.why?' — '+esc(x.status.why):''}`);
  if(x.task)L.push(`- Tarefa: ${esc(x.task)}`);if(x.next)L.push(`- Próximo passo: ${esc(x.next)}`);L.push('');
+ if(x.versions){const v=x.versions;L.push('## Versões','',`- Produção (pública): ${esc(v.producao||'N/D')}`,`- Demo privada instalada: ${v.demo?esc(v.demo.sha)+' ('+esc(v.demo.date||'')+')':'N/D'}`,`- Desenvolvimento (HEAD): ${esc(v.head||'N/D')}${v.demo&&v.head&&v.demo.sha!==v.head?' (ainda não promovido à demo)':''}`,'')}
  L.push('## Rumo ao BETA','');
  if(x.progress)L.push(`- **${x.progress.done} de ${x.progress.total}** tarefas de prioridade 1–2 concluídas (${Math.round(100*x.progress.done/Math.max(1,x.progress.total))}%; contagem de tarefas, não de esforço${x.progress.superseded?`; ${x.progress.superseded} substituída(s) por decisão do titular ficam fora da conta`:''}).`);
  for(const b of building.slice(0,8))L.push(`- ${esc(b.faz)}${b.melhora?' Melhora: '+esc(b.melhora):''}`);

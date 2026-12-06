@@ -55,7 +55,12 @@ const readState=()=>{try{return JSON.parse(readFileSync(STATE,'utf8'))}catch{ret
 const token=()=>{try{const t=readFileSync(join(C,'notion-token'),'utf8').trim();return /^(ntn_|secret_)[\w-]{20,}$/.test(t)?t:null}catch{return null}};
 async function panelState(){const r=await fetch('http://127.0.0.1:47620/api/state').catch(()=>null);if(!r||!r.ok)return null;const st=await r.json();
  try{st.recentCommits=execFileSync('git',['log','--format=%h%x09%s','-8'],{cwd:ROOT,encoding:'utf8'}).trim().split(/\r?\n/).map(l=>{const [sha,...m]=l.split(/\t/);return {sha,subject:m.join(' ')}})}catch{}
- return st}
+ st.versions=versions();return st}
+// which build is where (ChatGPT P1 painel): production (origin/main), installed private demo, development HEAD
+export function versions(){const git=a=>{try{return execFileSync('git',a,{cwd:ROOT,encoding:'utf8'}).trim()}catch{return null}};
+ const home=process.env.NEXUS_DEMO_HOME||join(process.env.LOCALAPPDATA||join(process.env.HOME||'.','.local','share'),'DOM-Demo');
+ let demo=null;try{demo=JSON.parse(readFileSync(join(home,'current.json'),'utf8'))}catch{}
+ return {producao:git(['rev-parse','--short','origin/main']),demo:demo?{sha:demo.sha,date:demo.date,ci:demo.ci}:null,head:git(['rev-parse','--short','HEAD'])}}
 export async function syncOnce({fetchImpl=fetch,tk=token(),state=readState(),get=panelState,save=s=>writeFileSync(STATE,JSON.stringify(s,null,1))}={}){
  const st=await get();if(!st){save({...state,lastError:'painel local indisponível',lastTry:new Date().toISOString()});return 'sem-painel'}
  const body=render(st),h=bodyHash(body);

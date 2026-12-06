@@ -23,4 +23,6 @@ assert.equal(bodyHash(render(st,now)),bodyHash(render(st,now+30e3)),'the read ti
 assert.notEqual(bodyHash(b),bodyHash(render({...st,progress:{done:39,total:64}},now)));
 assert.match(render({...st,progress:{done:38,total:64,superseded:2}},now),/2 substituída\(s\) por decisão do titular ficam fora da conta/,'the count says what it leaves out (Muse 7441116017)');
 assert.match(render({},now),/Estado: \*\*N\/D\*\*/,'empty state does not crash');
+{const v=render({...st,versions:{producao:'aaa1111',demo:{sha:'c64ae10',date:'05/12/2026 14:11'},head:'bdc25e6'}},now);
+ assert.match(v,/Produção \(pública\): aaa1111/);assert.match(v,/Demo privada instalada: c64ae10/);assert.match(v,/HEAD\): bdc25e6 \(ainda não promovido à demo\)/,'production, demo and HEAD told apart (ChatGPT P1 painel)')}
 console.log('notion-mirror ok: página sem endereço privado, e-mail, segredo ou caminho; decisões abertas e respondidas; leitura velha sinalizada');

@@ -1,0 +1,83 @@
+{
+ "at": "2026-12-06",
+ "per": {
+  "tokens.css": {
+   "colors": 0,
+   "fontPx": 0
+  },
+  "style.css": {
+   "colors": 40,
+   "fontPx": 9
+  },
+  "premium.css": {
+   "colors": 119,
+   "fontPx": 43
+  },
+  "ui-broadcast.css": {
+   "colors": 63,
+   "fontPx": 15
+  },
+  "ui-shell.css": {
+   "colors": 76,
+   "fontPx": 17
+  },
+  "ui-inbox.css": {
+   "colors": 31,
+   "fontPx": 10
+  },
+  "ui-complex.css": {
+   "colors": 21,
+   "fontPx": 10
+  },
+  "ui-sim.css": {
+   "colors": 12,
+   "fontPx": 13
+  },
+  "ui-store.css": {
+   "colors": 2,
+   "fontPx": 3
+  },
+  "ui-talks.css": {
+   "colors": 2,
+   "fontPx": 5
+  },
+  "ui-ut.css": {
+   "colors": 44,
+   "fontPx": 12
+  },
+  "ui-home.css": {
+   "colors": 38,
+   "fontPx": 17
+  },
+  "ui-roster.css": {
+   "colors": 20,
+   "fontPx": 6
+  },
+  "ui-market.css": {
+   "colors": 7,
+   "fontPx": 4
+  },
+  "ui-league.css": {
+   "colors": 7,
+   "fontPx": 4
+  },
+  "ui-staff.css": {
+   "colors": 10,
+   "fontPx": 10
+  }
+ },
+ "conflicts": {},
+ "total": {
+  "colors": 492,
+  "fontPx": 178
+ },
+ "unresolved": [
+  "--d",
+  "--dx",
+  "--dy",
+  "--i",
+  "--o",
+  "--splash",
+  "--v"
+ ]
+}

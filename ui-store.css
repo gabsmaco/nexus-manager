@@ -1,0 +1,8 @@
+/* Saves and backups panel (Configurações) */
+#storePanel .eyebrow{color:var(--dom-gold-soft);letter-spacing:1.8px;text-transform:uppercase;font-size:9.5px}
+.stb-ok{color:#bff36a;font-weight:700}.stb-bad{color:#ff9b7a;font-weight:700}
+.stb-list{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:6px}
+.stb-list li{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:7px 10px;border:1px solid var(--dom-border);border-radius:9px;background:var(--dom-surface-green)}
+.stb-list li span{color:var(--dom-text-sage-dim);font-size:12px}
+.stb-list li button{padding:4px 10px;font-size:12px}
+@media (max-width:560px){.stb-list li{grid-template-columns:1fr auto auto}.stb-list li span{grid-column:1/-1}}

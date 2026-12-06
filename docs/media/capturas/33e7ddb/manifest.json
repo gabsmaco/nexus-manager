@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "commit": "33e7ddb",
+ "report": "2026-12-04T01-09-38",
+ "summary": {
+  "features": 37,
+  "passing": 37,
+  "failing": 0,
+  "steps": 63,
+  "errors": 0
+ },
+ "created": "2026-12-04T01:15:28.251Z",
+ "uso": "interno: capturas reais de save de teste com dados simulados; retratos e escudos sob gate PI; não publicar sem autorização do titular; proibido vídeo generativo simulando gameplay",
+ "files": [
+  {
+   "file": "01-Nova_carreira_escolha_expl_cita_do_clube_com_ficha.jpg",
+   "module": "Nova carreira escolha expl cita do clube com ficha",
+   "kind": "tela",
+   "bytes": 142428,
+   "sha256": "8892d4d6d4285d6ad39e722414a8611b880624f37cb0e4ad59af8834c37aea32"
+  },
+  {
+   "file": "02-Nova_carreira_pelas_Configura_es_cancelar_preserva_confirmar.jpg",
+   "module": "Nova carreira pelas Configura es cancelar preserva confirmar troca de clube",
+   "kind": "tela",
+   "bytes": 137624,
+   "sha256": "6fc11529ff49d2f232765cba43a2e9654a5e14603ce6bacbedf3f694c6aa490d"
+  },
+  {
+   "file": "03-Central_destaque_de_evolu_o_coerente_com_o_elenco_inteiro.jpg",
+   "module": "Central destaque de evolu o coerente com o elenco inteiro",
+   "kind": "tela",
+   "bytes": 137645,
+   "sha256": "a40f463486816587769e59d9db6e012805f6b7e6fca971fc12840ec195033ed2"
+  },
+  {
+   "file": "04-Abertura_telas_principais.jpg",
+   "module": "Abertura telas principais",
+   "kind": "tela",
+   "bytes": 80734,
+   "sha256": "52e6f587a278e5d8cdfdee443c2aec81646f1fd125121c72f86d9af006693d63"
+  },
+  {
+   "file": "05-Shell_DOM_marca_menu_agrupado_e_atalhos.jpg",
+   "module": "Shell DOM marca menu agrupado e atalhos",
+   "kind": "tela",
+   "bytes": 125403,
+   "sha256": "1f9383dcb9f735bf6b6eb09d1dd583e0b4809a6896a5415677b08114120dfc60"
+  },
+  {
+   "file": "06-Complexo_do_clube_mapa_e_atalhos.jpg",
+   "module": "Complexo do clube mapa e atalhos",
+   "kind": "tela",
+   "bytes": 109567,
+   "sha256": "93e41cc7405a4a03393cc4bcbbf69265ef5d0030973f4c2cd4f2442198951abb"
+  },
+  {
+   "file": "07-Mensagens_ler_filtrar_e_arquivar.jpg",
+   "module": "Mensagens ler filtrar e arquivar",
+   "kind": "tela",
+   "bytes": 135669,
+   "sha256": "21e9fc80e558d5113a2a6239df8cd0f3c3ce2bde8cfd7ddbdd701eeb805f5360"
+  },
+  {
+   "file": "08-Elenco_montar_escala_o.jpg",
+   "module": "Elenco montar escala o",
+   "kind": "tela",
+   "bytes": 125613,
+   "sha256": "cda5a0091e840c3fb8f1b95359de44cf33105a80cb35c7e1c31ec9c9f6aa01b0"
+  },
+  {
+   "file": "09-Elenco_treino_de_mec_nica.jpg",
+   "module": "Elenco treino de mec nica",
+   "kind": "tela",
+   "bytes": 125630,
+   "sha256": "32d6928012713d5e5309dee0dc608419024d01e547a22d1f9393d80b00502d06"
+  },
+  {
+   "file": "10-Patroc_nios_avaliar_e_assinar.jpg",
+   "module": "Patroc nios avaliar e assinar",
+   "kind": "tela",
+   "bytes": 94403,
+   "sha256": "229f86f36d04626487ecd76d6e4f465c02a78f53354b5f612fde886dcaa87370"
+  },
+  {
+   "file": "11-Mercado_busca_instant_nea_e_filtro_de_agentes_livres.jpg",
+   "module": "Mercado busca instant nea e filtro de agentes livres",
+   "kind": "tela",
+   "bytes": 118465,
+   "sha256": "b717d74120cf168253f374b2cfc58ad1befe920679517be9f717755b95d08349"
+  },
+  {
+   "file": "12-Mercado_negociar_agente_livre.jpg",
+   "module": "Mercado negociar agente livre",
+   "kind": "tela",
+   "bytes": 118812,
+   "sha256": "c0b3530cb42a33bbe1e870f1393a1453346ffd99c21c053ddab04dfbd4c2c180"
+  },
+  {
+   "file": "13-Draft_alternado_bans_e_picks.jpg",
+   "module": "Draft alternado bans e picks",
+   "kind": "tela",
+   "bytes": 101669,
+   "sha256": "3e069e5b64d0d4ff08c8c47d23300bbc9b982fc8079040f34ba56e88cefaf8da"
+  },
+  {
+   "file": "14-Partida_simula_o.jpg",
+   "module": "Partida simula o",
+   "kind": "tela",
+   "bytes": 118558,
+   "sha256": "3b61c2cb425627844f1bc4269fc05e99cfc6ab6814af8bd93507561cc4419124"
+  },
+  {
+   "file": "15-DOM_Arena_partida_visual.jpg",
+   "module": "DOM Arena partida visual",
+   "kind": "tela",
+   "bytes": 104904,
+   "sha256": "693cd78f3b330796455a7474a4510a8fca1701f770c25b6e62e407a0c927f976"
+  },
+  {
+   "file": "16-Partida_notas_e_MVP.jpg",
+   "module": "Partida notas e MVP",
+   "kind": "tela",
+   "bytes": 90524,
+   "sha256": "a2a818df4b7e76267ecabe4ea7c1dfa20a90863005ffcad48f819feae3fa6414"
+  },
+  {
+   "file": "17-Fluxo_da_partida_p_s_jogo_pr_xima_partida_e_replay_pausado.jpg",
+   "module": "Fluxo da partida p s jogo pr xima partida e replay pausado",
+   "kind": "tela",
+   "bytes": 118732,
+   "sha256": "040fc119ade49132550ea58bdebd69d1e7da6232b9b143463cb7562e750476f7"
+  },
+  {
+   "file": "18-Temporada_tabela_e_calend_rio.jpg",
+   "module": "Temporada tabela e calend rio",
+   "kind": "tela",
+   "bytes": 97453,
+   "sha256": "a4550f65895ffd53bf28e2c7c456b6b8bf879bb88e0c55b20f76bba4144d68bb"
+  },
+  {
+   "file": "19-Inicializa_o_interface_nica_sem_flash_da_UI_legada.jpg",
+   "module": "Inicializa o interface nica sem flash da UI legada",
+   "kind": "tela",
+   "bytes": 138149,
+   "sha256": "bc44adbae343779875d145e0d0a68ec14a1b1d8b6e6d5d56ce39bc47c458b611"
+  },
+  {
+   "file": "20-Desempenho_mem_ria_e_DOM.jpg",
+   "module": "Desempenho mem ria e DOM",
+   "kind": "tela",
+   "bytes": 140135,
+   "sha256": "6cc0d3480ac77ebfe62dbc349840b078b9b96e06169f3e3f8e917cf1474eeb9d"
+  }
+ ]
+}

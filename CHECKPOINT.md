@@ -1,0 +1,174 @@
+# NEXUS Manager — checkpoint de continuidade
+Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a homologação), https://nexus-manager-sigma.vercel.app. PR #1.
+Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
+
+## Estado atual (topo — atualizar a cada ciclo)
+### Demo privada `1aa1ee0`: motor calibrado (2026-12-06 00:45 -03)
+- **Calibração** (7450186628, 7450261129): a diferença entre os times pesa 0,15 por luta (era 0,75).
+  - Vitória por diferença de força (96 jogos por diferença): 0/3/5/8/12 pts → 54/60/69/77/85%. Antes: 45/73/87/98/100%. Previsão do motor: 50/58/64/71/79%.
+  - Backtest career-stress: invariantes ok. Teste `engine-calibration` no CI.
+  - Saves e resultados já jogados intactos.
+- **Validação:** regressão 96/96 (DOP 3), CI verde, Live Demo 53/53, promoção em 15 min.
+- **Rollback:** demo `a1703b6`.
+- **Previsão:** candidato local entregue; lançamento fechado sem estimativa confiável, porque depende do gate PI e do RELEASE-SECURITY.
+### Demo privada `a1703b6` (2026-12-05 23:35 -03), DOP medido
+- Promoção: regressão 96/96 com `NEXUS_REGRESS_JOBS=3` e piso de 3 GB.
+  - Tempo: **5,3 min**, contra ~17,5 min sequencial; mínimo de 7,3 GB livres.
+  - Live Demo 53/53, 0 erros. Promoção total: **14 min**. Rollback: `bdc25e6`.
+- Previsão:
+  - candidato local: entregue;
+  - cada nova validação: ~14 min;
+  - lançamento fechado: sem estimativa confiável, porque depende do gate PI e do RELEASE-SECURITY, sem data.
+- Pendente de decisão: calibrar a sensibilidade do motor (`motor-stress-temporadas`; 2–3 pontos de força viram 16-1).
+  - Muda resultados determinísticos, por isso ficou para depois do BETA.
+### Promoção de a4fcbdd encerrada com erro (2026-12-06 01:21 UTC)
+- CI de `a4fcbdd` verde. O `promote` terminou com código 1: a Live Demo aprovou 7/7 e parou num erro de página.
+  - Erro: `EPERM rename .cache/status/live-demo.json.tmp -> live-demo.json`.
+  - Provável causa: arquivo ou processos (guardião, painel e `notion-sync`) religados na sessão do usuário `ASUS`.
+- Demo instalada: continua `c64ae10`.
+- Próximo passo: conferir o dono do arquivo e dos processos, religá-los como `alice` e repetir o `promote`.
+- Prioridades: PR #1, comentário 7449052442.
+### Recuperação após desligamento inesperado (2026-12-05 ~22:00 -03)
+- **Interrompidos:**
+  - `private-demo promote` de `d9845c2`: parou na Live Demo, no passo "Salas online", com timeout na queda;
+  - o monitor dele.
+- **Demo instalada:** continua `c64ae10`, homologada; nada foi promovido pela metade.
+- **Git:** árvore limpa; HEAD `d9845c2` = origin, com CI verde. CI verde também em `f3d67db` e `79856b9`.
+- **Workers religados por `dom-panel-keeper --detach`:** guardião, painel e `notion-sync`.
+- **Bloqueio:** a sessão voltou com o usuário do Windows `ASUS`.
+  - Sem credencial do GitHub: `gh` deslogado, e o `git credential fill` pede interação.
+  - A demo fica em `%LOCALAPPDATA%` do usuário `alice`: usar `NEXUS_DEMO_HOME=C:/Users/alice/AppData/Local/DOM-Demo`.
+- **Para retomar:**
+  1. Titular: `gh auth login`, ou credencial do Git neste usuário.
+  2. `NEXUS_DEMO_HOME=… GH_TOKEN=… node tools/private-demo.mjs promote`.
+  3. Push deste checkpoint.
+### DOM-RESUME-1820 (2026-12-05 noite, cota semanal ~95%; 7445237647)
+- **P1 da auditoria DBA 7444065409:**
+  - P1.1 UT `f3d67db` (CI verde);
+  - P1.2 recuperação do save só após backup confirmado e conferência `7c6dab3`;
+  - P1.3 backup verificado das salas (`verifiedBackup`: integrity/fk/manifesto SHA-256, restauração testada) `4e55628`;
+  - P1.4 modos de login exclusivos + revogação transacional `79856b9`.
+  - Testes direcionados verdes: store, rooms-invite/server/online/pool. CI de `79856b9` a conferir.
+- **Demo privada:** promoção de `f3d67db` em curso (3,2 GB livres). Rollback: `node tools/private-demo.mjs rollback`.
+- **Fora desta sessão:** STORE-V2 (IndexedDB/CAS), polling 60 s, trailer MP4 legendado (pedido do titular: gerar quando o BETA estiver homologado, a partir da Live Demo).
+### Checkpoint de continuidade 2026-12-05 ~19:40 -03 (cota do Claude perto do fim; 7443888591, 7443915714)
+- **HEAD:** `2be9561`, enviado, com CI verde (regressão, Live Demo, rooms-lab). A árvore local está limpa.
+  - Worktree `C:\Users\alice\nexus-wt11` (branch `wt-ipv4`) igual ao HEAD.
+- **Candidato BETA privado homologado por completo:** `c64ae10`. Regressão local 94/94, CI verde, Live Demo 52/52 e demo privada promovida (é a demo atual da Área de Trabalho).
+- **Depois de c64ae10, só CI verde** (a regressão local foi interrompida pelo reaper de memória):
+  - ficha do clube (topo, classificação, mercado);
+  - "Delegar e avançar";
+  - desafio semanal (`challenges.js`, `ui-challenges.js`);
+  - medição da Arena;
+  - fila atualizada.
+- **Pendente:**
+  1. Promover a demo para o HEAD quando houver ≥1 GB livre (agora 0,68 GB): `GH_TOKEN=… node tools/private-demo.mjs promote`. Rollback: `node tools/private-demo.mjs rollback`.
+  2. Titular: cloudflared (`beta-acesso-navegador`), gate PI, homologação e RELEASE-SECURITY.
+  3. ChatGPT sem resposta a 7440804418.
+- **Próximo comando seguro:** `node tools/mem-guard.mjs`. Se ok, rodar a promoção acima. Nenhuma feature nova até o BETA.
+### Atualização 2026-12-05 16:55 UTC (ciclo 118)
+- **Homologado:** 7c84cd9, o espelho do Notion sem tokens (`tools/notion-sync.mjs`, iniciado pelo guardião). Regressão 93/93, CI verde, Live Demo 51/51.
+- **Tailscale retirado do DOM (decisão final 7440028996):**
+  - código: 181ca7d (salas) e a0523b0 (monitor só em loopback);
+  - sistema: as duas regras Serve removidas, o servidor do piloto parado e `.cache/tailnet.json` arquivado em `.cache/archive/` e removido;
+  - cliente Tailscale e iPhone não foram tocados (decisão do titular).
+  - **Validação de a0523b0:** regressão 92/92 e CI verde. A Live Demo e a promoção foram interrompidas pelo reaper de memória do Claude Code; refazer quando houver memória ou autorização.
+- **Locais, ainda sem validação completa** (testes direcionados verdes):
+  - b8802f8: login por convite;
+  - 122d0ca: canal privado de sugestões;
+  - 8c9a50a: partida ao vivo só na DOM Arena (7439052752);
+  - 2601640: contagem do espelho explica as tarefas substituídas (Muse 7441116017).
+- **Próximo:**
+  1. Uma validação única de tudo (regressão, push, CI, Live Demo com os passos novos, promoção).
+  2. Decisões do titular: túnel do Cloudflare para os convidados (exige instalar o cloudflared), o gate PI e a homologação.
+  3. Aguardar a auditoria do ChatGPT (7440804418).
+### Atualização 2026-12-05 11:30 UTC (ciclo 117, fechamento parcial)
+- **Homologado:** dc333ea. Regressão 90/90, CI verde, Live Demo 51/51, demo privada promovida.
+- **Estado do BETA:** `docs/handoff/beta/BETA-STATUS.md` (testado por `tests/beta-status.test.mjs`).
+  - Pronto: carreira, cartas (visual por raridade, comparação, batalha na Arena), DOM Arena, saves, amistosos sem prêmio.
+  - Laboratório: salas online e servidor autoritativo.
+- **Decisões do titular** ("Precisa de você"): onde hospedar o servidor do piloto (`beta-servidor-poc`) e o gate PI. Sem resposta, o BETA sai com o online em laboratório.
+- **DOM Mobile:** Tailscale Serve privado ativo; `.cache/tailnet.json` fica fora do Git. Falta o Muse confirmar a leitura pelo aparelho dele.
+- **Limitação conhecida:** sensibilidade do motor a diferenças pequenas de força (`motor-stress-temporadas`).
+- **Próximo (WIP=1):** responder às decisões do titular se chegarem; clube-ficha ou ux-dedup-nav (P2 seguras); relatório no PR.
+
+### Atualização 2026-12-05 06:45 UTC (ciclo 117: autonomia 100%, BETA no domingo 06/12)
+- **Decisão do Claude (autonomia delegada pelo titular): BETA no domingo, 06/12/2026.** O sábado não comporta a validação completa (cerca de 40 min por rodada) mais as frentes abertas.
+  - Entrega = a melhor versão jogável, homologada (regressão, CI, Live Demo e demo privada), com as limitações listadas.
+  - Publicação em produção continua sujeita à homologação do titular e ao pi-gate (direitos de imagem).
+- **Escopo do BETA, em ordem:**
+  1. UT online: relógio de apresentação comum (feito) e janela de escolha de tática no relógio do servidor (feito, em validação). Rejoin com teste próprio.
+  2. UT LIVE BATTLE: arena 2D ligada aos eventos do motor (feito); visão 3D só na demo privada, com posse de recursos (b2d5fe5).
+  3. Carreira: roteiro de 30 min e temporada completa (feitos); stress de várias temporadas (motor-stress-temporadas).
+  4. Servidor autoritativo no laboratório (beta-servidor-poc) e checklist do piloto fechado (beta-piloto); nada publicado sem os gates.
+  5. Monitor para leigo: camada em linguagem comum e "Precisa de você" completo (ceb088e, 4cc71d8).
+- **Homologado nesta rodada:** CI verde de b2d5fe5 (cockpit, mascote, DOP e visão 3D). Em validação: 24d0b62 e seguintes.
+- **Triagem do PR #1:** 72 revisões sem ack; 56 cobertas ou superadas (ack), as abertas viraram tarefas (`docs/dev/review-triage.json`).
+- **Regras novas na diretriz de autonomia (CLAUDE.md):** edição segura (7433267802) e PC dedicado estilo DBA.
+- **Removido do projeto:** página recreativa local e o servidor de extras do monitor (3993f5c), a pedido do titular.
+
+### Atualização 2026-12-05 04:45 UTC (ciclo 116: estabilização, desempenho, reconciliação documental)
+- **Homologado (regressão, CI, Live Demo e demo privada):** 7e16fa2. Regressão 83/83, CI verde (run 47472260703), Live Demo 49/49 com 0 erros de página, demo privada promovida (CLAUDE-REVIEW 7431192656).
+  - DOM MONITOR 3.6;
+  - configurações gráficas Auto / Econômico / Baixo / Médio / Alto;
+  - UT online etapa 2: assistir sincronizado + 3º cliente.
+- **Em homologação:** 30fa107 + f74f0a5. Regressão 84/84 e CI verdes; Live Demo da promoção em curso.
+  - 30fa107: após cada validação verde, abre o DOM Monitor e a demo privada, sem janela duplicada e sem fechar a demo em uso.
+  - f74f0a5: a arena não redesenha quadro parado (2D e 3D); a detecção de WebGL roda uma vez por página. Medido no Edge: com a partida pausada, 0 desenhos em 3 s.
+- **Medição de presets** (p50/p95/p99, 5 partidas): adiada. A demo aberta ocupava 93,6% da GPU integrada e contaminaria os números. O bench já está pronto (`tests/browser/anim3d-bench.mjs`).
+- **Agentes:**
+  - Muse: 3/3 vídeos conceituais aprovados em 1ª versão (7431809310); estudo visual KayKit × Quaternius (7431734801).
+  - Gemini: parecer de conversores, CC0, 2.5D e Three.js recebido pelo titular e auditado (7431866784). Não repetir a pesquisa.
+  - ChatGPT: auditorias 7431920411 (documentação) e 7431964477 (DOM AI Performance Tuning).
+- **Decisão pendente do titular** (direitos): modelos da Riot na demo privada.
+  - O ChatGPT (7431866784) e o Muse (7431734801) apontam o conflito com o isolamento pedido em 7429847783.
+  - Hoje os modelos ficam só na demo privada local, fora do repositório, do `dist/` e da Vercel.
+  - O titular decide; até lá, nada de uso público.
+- **Incidentes:** ci-e4a5d8b-salas, pipeline-25b5c2c-memoria e monitor-sem-conexao-2143 resolvidos. build-lento-f74f0a5 em investigação (build de ~1 h antes da Live Demo).
+- **Próximo (WIP=1):**
+  1. concluir a homologação de f74f0a5 e o patch documental;
+  2. indicadores das IAs no monitor (7431964477): só dados existentes, N/D quando faltar;
+  3. visão 3D: montagem cancelável e posse de recursos no descarte (achados 7431866784), antes de ampliar o catálogo;
+  4. medir p50/p95/p99 e 5 partidas por preset com a GPU livre;
+  5. PoC de sprites 2.5D com pacotes CC0 de licença conferida;
+  6. UT online: janelas de escolha no relógio do servidor e rejoin.
+
+### Atualização 2026-12-05 02:10 UTC (ciclo 115: DOM ANIMATION ENGINE, MONITOR 3.6)
+- **Commits:**
+  - b5e7219: Live Demo das salas. Corrige o CI de e4a5d8b (47/48).
+  - d883254: animação 3D, etapa 1.
+  - 114dd16: monitor 3.6.
+  - Validação completa de b5e7219 e d883254 em curso.
+- **Medido** (`tests/browser/anim3d-bench.mjs`):
+  - 2D: 124 FPS, 716 MB.
+  - 3D com 10 figuras originais: 94 FPS, 826 MB.
+  - 3D com 2 GLB: 98 FPS, 939 MB.
+  - 3D com 10 GLB: 84 FPS, 959 MB.
+- **Direitos:** modelos da Riot só para uso privado, conforme o IP-INVENTORY. Khada não é automatizado.
+- **Próximo:**
+  1. validar 114dd16, com navegador em 1366 e 1600;
+  2. Gemini: briefing `briefing-monitor36-anim.md` (UX e conversão de modelos);
+  3. UT online, etapa 2;
+  4. câmera de destaque;
+  5. comparação com sprites 2.5D.
+### Atualização 2026-12-04 22:10 UTC (ciclo 114, parte 2)
+- **HEAD 259ced4, validado:** regressão 79/79, CI verde, Live Demo 49/49, demo privada promovida.
+- **Feito:**
+  - catálogo Leaguepedia: 557 escudos com URL original; 69 times com escudo atual e 18 com versão antiga. O download está bloqueado pela verificação Cloudflare do CDN, sem contorno.
+  - escudos no jogo: 65 (64 lootmarket + Gen.G do Commons).
+  - DOM MAP LAB.
+  - v1-decisoes e v1-roteiro-30min concluídos.
+  - estudo LOLValue: `docs/dev/ARCH-STUDY-LOLVALUE.md`.
+  - defer medido.
+  - VM homologada no código atual.
+  - identidade de mídia endurecida, com BvP e GodV recusados.
+- **Decisão do titular pendente:** provedor e conta do servidor oficial do BETA. O PoC técnico está provado localmente, no CI e na VM.
+- **Próximo:**
+  1. rodada de propostas do Gemini para os próximos itens P2 (clube-ficha, ux-dedup-nav);
+  2. moldura do resultado da Arena;
+  3. auditoria dos pedidos antigos do titular no PR.
+
+## Como retomar
+1. Ler este topo, depois `git log --oneline -10`, `git status` e as revisões pendentes do PR #1 (`node tools/pr-reviews.mjs`).
+2. Rodar a regressão offline e, antes de publicar mudança de interface, a Live Demo local.
+3. Registrar aqui o commit, os testes realmente executados, as falhas e o próximo passo. Ciclos antigos vão para `docs/history/CHECKPOINT-HISTORY.md`, sem apagar nada.

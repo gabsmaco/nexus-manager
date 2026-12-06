@@ -1,0 +1,433 @@
+{
+ "about": "Triagem das revisões do PR #1 que ficaram sem ack (04/12 16:54 a 05/12 04:36). Cada uma aponta a tarefa da fila que a cobre, a decisão que a superou ou fica aberta. Gerado pelo Claude em 2026-12-05; ack só das cobertas ou superadas.",
+ "at": "2026-12-05",
+ "items": [
+  {
+   "id": "7418150333",
+   "tema": "primeira hora / ritmo / motor e mercado multi-temporada",
+   "estado": "coberta",
+   "por": "v1-roteiro-30min (feito), v1-temporada (feito); stress multi-temporada em aberto",
+   "aberto": "stress test de várias temporadas com invariantes de mercado"
+  },
+  {
+   "id": "7418404196",
+   "tema": "handoff de contexto ao Gemini",
+   "estado": "coberta",
+   "por": "gemini-relay"
+  },
+  {
+   "id": "7418519941",
+   "tema": "validação do parecer Gemini Web e delegações",
+   "estado": "coberta",
+   "por": "gemini-relay, escudos-acervo"
+  },
+  {
+   "id": "7418722799",
+   "tema": "BETA fechado com jogadores reais (piloto 5–10)",
+   "estado": "aberta",
+   "por": "beta-servidor-poc (servidor); piloto ainda sem tarefa própria"
+  },
+  {
+   "id": "7419022808",
+   "tema": "nível gratuito Gemini / primeira geração",
+   "estado": "coberta",
+   "por": "gemini-relay (gerações já publicadas: redesign-02/03)"
+  },
+  {
+   "id": "7419332896",
+   "tema": "correções do relay antes do fallback",
+   "estado": "coberta",
+   "por": "gemini-relay"
+  },
+  {
+   "id": "7419366818",
+   "tema": "teto de 10 tentativas Gemini e BETA independente",
+   "estado": "coberta",
+   "por": "gemini-relay; CLAUDE.md (Gemini indisponível)"
+  },
+  {
+   "id": "7419386397",
+   "tema": "DOM MEDIA ENGINE (lootmarket)",
+   "estado": "coberta",
+   "por": "escudos-acervo"
+  },
+  {
+   "id": "7419445844",
+   "tema": "coleta de escudos: amostra",
+   "estado": "coberta",
+   "por": "escudos-acervo"
+  },
+  {
+   "id": "7419517863",
+   "tema": "GEMINI redesign-02",
+   "estado": "coberta",
+   "por": "redesign-handoff"
+  },
+  {
+   "id": "7419568950",
+   "tema": "segunda rodada Gemini multimodal",
+   "estado": "coberta",
+   "por": "gemini-relay, redesign-handoff"
+  },
+  {
+   "id": "7419704025",
+   "tema": "GEMINI redesign-03",
+   "estado": "coberta",
+   "por": "redesign-handoff"
+  },
+  {
+   "id": "7419825913",
+   "tema": "DOM MONITOR dados antigos (15:01)",
+   "estado": "superada",
+   "por": "DOM Monitor 3.6 / cockpit v2 (c6fc699)"
+  },
+  {
+   "id": "7419998081",
+   "tema": "MUSE marketing: imagem do post de cartas",
+   "estado": "coberta",
+   "por": "marketing em segundo plano (trailer-v4-avaliacao, decisão do titular)"
+  },
+  {
+   "id": "7420006240",
+   "tema": "monitor: processos explicados e acessibilidade cognitiva",
+   "estado": "superada",
+   "por": "DOM Monitor 3.6 / cockpit v2"
+  },
+  {
+   "id": "7420088743",
+   "tema": "fluxo de marketing Muse / Creative Hub",
+   "estado": "coberta",
+   "por": "Creative Hub no cockpit; marketing em segundo plano"
+  },
+  {
+   "id": "7420208978",
+   "tema": "reduzir aprovações manuais Muse",
+   "estado": "superada",
+   "por": "DOM AUTONOMOUS OPERATIONS (CLAUDE.md)"
+  },
+  {
+   "id": "7420255504",
+   "tema": "Muse observador via Tailscale",
+   "estado": "aberta",
+   "por": "decisão do titular (acesso remoto); sem tarefa"
+  },
+  {
+   "id": "7420314329",
+   "tema": "Muse auditor de gameplay via Tailscale + Drive",
+   "estado": "aberta",
+   "por": "depende de 7420255504"
+  },
+  {
+   "id": "7420397780",
+   "tema": "DOM MONITOR 3.3 aceite",
+   "estado": "superada",
+   "por": "DOM Monitor 3.6"
+  },
+  {
+   "id": "7420470461",
+   "tema": "monitor 3.3: atividade Muse/ChatGPT desatualizada",
+   "estado": "superada",
+   "por": "DOM Monitor 3.6 (activityLog com backfill, a30a5fb)"
+  },
+  {
+   "id": "7420570401",
+   "tema": "avaliação MuseLink",
+   "estado": "superada",
+   "por": "7421209899 (decisão reservada ao titular) e 7421272413 (DOM LINK aprovado)"
+  },
+  {
+   "id": "7420607310",
+   "tema": "MUSE DOM AI SKILLS HUB",
+   "estado": "aberta",
+   "por": "consolidação de skills (7422802176)"
+  },
+  {
+   "id": "7420695296",
+   "tema": "prioridade do BETA ratificada",
+   "estado": "coberta",
+   "por": "CLAUDE.md (prioridade UT e BETA até 20/12)"
+  },
+  {
+   "id": "7420729295",
+   "tema": "evidência visual 15:38",
+   "estado": "superada",
+   "por": "capturas posteriores (cockpit v2)"
+  },
+  {
+   "id": "7420741419",
+   "tema": "MUSE-MUSELINK-01",
+   "estado": "superada",
+   "por": "7421272413 DOM LINK"
+  },
+  {
+   "id": "7421023688",
+   "tema": "vereditos BETA/redesign pedidos pelo Muse",
+   "estado": "coberta",
+   "por": "redesign-handoff, beta-servidor-poc"
+  },
+  {
+   "id": "7421108506",
+   "tema": "MUSE-GIT-AUDIT-01",
+   "estado": "coberta",
+   "por": "auditoria-git"
+  },
+  {
+   "id": "7421209899",
+   "tema": "MuseLink: decisão reservada ao titular",
+   "estado": "superada",
+   "por": "7421272413"
+  },
+  {
+   "id": "7421272413",
+   "tema": "DOM LINK aprovado pelo titular",
+   "estado": "aberta",
+   "por": "sem tarefa própria na fila"
+  },
+  {
+   "id": "7421285741",
+   "tema": "DOM LINK opções complementares",
+   "estado": "aberta",
+   "por": "junto de 7421272413"
+  },
+  {
+   "id": "7421333267",
+   "tema": "DOM MAP LAB",
+   "estado": "aberta",
+   "por": "sem tarefa própria na fila"
+  },
+  {
+   "id": "7421363329",
+   "tema": "DOM A2A-01 interoperabilidade",
+   "estado": "aberta",
+   "por": "junto de DOM LINK"
+  },
+  {
+   "id": "7421429399",
+   "tema": "Team Logo Profiles",
+   "estado": "coberta",
+   "por": "escudos-acervo"
+  },
+  {
+   "id": "7421458191",
+   "tema": "Team Logo Profiles: API no navegador",
+   "estado": "coberta",
+   "por": "escudos-acervo"
+  },
+  {
+   "id": "7421626603",
+   "tema": "DOM ROSTER LIVE GLOBAL",
+   "estado": "coberta",
+   "por": "rumores-elenco-2027, staff-mundial"
+  },
+  {
+   "id": "7421654956",
+   "tema": "entrega do acervo de escudos",
+   "estado": "coberta",
+   "por": "escudos-acervo"
+  },
+  {
+   "id": "7421729099",
+   "tema": "Gemini ampliação + LOLValue / MAP LAB",
+   "estado": "aberta",
+   "por": "MAP LAB sem tarefa; LOLValue: ver 7422025138"
+  },
+  {
+   "id": "7421791815",
+   "tema": "DOM MAP LAB 0.1",
+   "estado": "aberta",
+   "por": "junto de 7421333267"
+  },
+  {
+   "id": "7421845685",
+   "tema": "MUSE-SKILLS-CELTIC-01",
+   "estado": "aberta",
+   "por": "consolidação de skills (7422802176)"
+  },
+  {
+   "id": "7421995383",
+   "tema": "LOLVALUE-REVERSE-01",
+   "estado": "superada",
+   "por": "7422025138 (cancelado pelo titular)"
+  },
+  {
+   "id": "7422025138",
+   "tema": "LOLVALUE-REVERSE-01 cancelado",
+   "estado": "coberta",
+   "por": "nada a executar; extensão do titular é dele"
+  },
+  {
+   "id": "7422171269",
+   "tema": "ROSTER LIVE nova fonte LPL",
+   "estado": "coberta",
+   "por": "rumores-elenco-2027"
+  },
+  {
+   "id": "7422547138",
+   "tema": "MUSE skills reforço v1.1",
+   "estado": "aberta",
+   "por": "consolidação de skills (7422802176)"
+  },
+  {
+   "id": "7422802176",
+   "tema": "MUSE SKILLS consolidação pelo Claude",
+   "estado": "aberta",
+   "por": "sem tarefa própria na fila"
+  },
+  {
+   "id": "7422949845",
+   "tema": "MUSE SKILLS sem esperar rate limit",
+   "estado": "aberta",
+   "por": "junto de 7422802176"
+  },
+  {
+   "id": "7422995241",
+   "tema": "DOM TACTICAL INTELLIGENCE (estudo)",
+   "estado": "aberta",
+   "por": "sem tarefa própria na fila"
+  },
+  {
+   "id": "7423031800",
+   "tema": "auditoria dos prints 17h14",
+   "estado": "superada",
+   "por": "versões posteriores do monitor e da arena"
+  },
+  {
+   "id": "7428732817",
+   "tema": "checkpoint 21h53 / UT obrigatório",
+   "estado": "coberta",
+   "por": "ut-live-battle, ut-visual-cartas, ut-online-sync"
+  },
+  {
+   "id": "7428983482",
+   "tema": "DOM TEAM SYNC sintonia (fea489e)",
+   "estado": "coberta",
+   "por": "agent-missions.json, COORDENACAO.md"
+  },
+  {
+   "id": "7429147647",
+   "tema": "foco para concluir o BETA",
+   "estado": "coberta",
+   "por": "fila P1/P2 do BETA"
+  },
+  {
+   "id": "7429191747",
+   "tema": "ACK Muse / retomada UT",
+   "estado": "coberta",
+   "por": "ut-live-battle"
+  },
+  {
+   "id": "7429282458",
+   "tema": "UT LIVE BATTLE referências de animação",
+   "estado": "coberta",
+   "por": "ut-live-battle"
+  },
+  {
+   "id": "7429345209",
+   "tema": "KHADA autorizado / UT LIVE BATTLE P1",
+   "estado": "coberta",
+   "por": "ut-live-battle (modelos só na demo privada)"
+  },
+  {
+   "id": "7429414025",
+   "tema": "KHADA correções da captura 22h34",
+   "estado": "coberta",
+   "por": "ut-live-battle (f74f0a5, b2d5fe5)"
+  },
+  {
+   "id": "7429439326",
+   "tema": "consolidação documental",
+   "estado": "coberta",
+   "por": "16dd4c0 (CHECKPOINT enxuto + histórico)"
+  },
+  {
+   "id": "7429636179",
+   "tema": "CI e4a5d8b com falha / monitor remoto",
+   "estado": "superada",
+   "por": "CIs verdes posteriores (f06471a, b2d5fe5)"
+  },
+  {
+   "id": "7429646652",
+   "tema": "MUSE leitura KHADA + monitor",
+   "estado": "coberta",
+   "por": "ut-live-battle"
+  },
+  {
+   "id": "7429734127",
+   "tema": "MUSE vídeo 1",
+   "estado": "coberta",
+   "por": "ut-live-battle (vídeos rotulados)"
+  },
+  {
+   "id": "7429828545",
+   "tema": "Muse vídeo 1 / handoff KHADA",
+   "estado": "coberta",
+   "por": "ut-live-battle"
+  },
+  {
+   "id": "7429847783",
+   "tema": "protótipo 3D evidência 22h57",
+   "estado": "coberta",
+   "por": "ut-live-battle (b2d5fe5: posse de recursos 3D)"
+  },
+  {
+   "id": "7430695724",
+   "tema": "handoff Gemini otimização UT",
+   "estado": "coberta",
+   "por": "7431866784 (parecer recebido e auditado)"
+  },
+  {
+   "id": "7431685249",
+   "tema": "Monitor 3.6 reconciliação de estados",
+   "estado": "coberta",
+   "por": "cockpit v2 e indicadores (a30a5fb)"
+  },
+  {
+   "id": "7431771024",
+   "tema": "MUSE vídeos 2 e 3",
+   "estado": "coberta",
+   "por": "ut-live-battle"
+  },
+  {
+   "id": "7431821520",
+   "tema": "sintonia Muse 3/3 / Gemini pendente",
+   "estado": "coberta",
+   "por": "7431866784"
+  },
+  {
+   "id": "7431734801",
+   "tema": "MUSE vídeos 2 e 3 + KayKit/Quaternius",
+   "estado": "coberta",
+   "por": "ut-live-battle"
+  },
+  {
+   "id": "7431755535",
+   "tema": "MUSE correção de 7431734801",
+   "estado": "coberta",
+   "por": "ut-live-battle"
+  },
+  {
+   "id": "7431809310",
+   "tema": "MUSE vídeos 2 e 3 aprovados",
+   "estado": "coberta",
+   "por": "ut-live-battle"
+  },
+  {
+   "id": "7431866784",
+   "tema": "parecer Gemini auditado / Animation Engine",
+   "estado": "coberta",
+   "por": "b2d5fe5 (posse de recursos 3D); queue ut-live-battle"
+  },
+  {
+   "id": "7431920411",
+   "tema": "reorganização documental",
+   "estado": "coberta",
+   "por": "16dd4c0"
+  },
+  {
+   "id": "7431964477",
+   "tema": "DOM AI Performance Tuning",
+   "estado": "coberta",
+   "por": "dom-tuning.mjs, 18204e6, previsão 2d2b7a9"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{"v":1,"t":0,"type":"session","build":"4bb3a3e","ua":"desktop"}
+{"v":1,"t":1200,"type":"nav","page":"market"}
+{"v":1,"t":2500,"type":"action","a":"mkclear","page":"market"}
+{"v":1,"t":4100,"type":"nav","page":"ut"}
+{"v":1,"t":5000,"type":"action","a":"pack","page":"ut"}
+{"v":1,"t":5600,"type":"save","ok":true,"where":"primary"}
+{"v":1,"t":7000,"type":"mark","label":"pacote-aberto"}

@@ -1,0 +1,44 @@
+{
+ "at": "2026-12-05T01:44:47.031Z",
+ "commit": "d883254",
+ "ferramenta": "tests/browser/anim3d-bench.mjs",
+ "nota": "Medido na máquina de desenvolvimento (Edge headless, GPU integrada via Direct3D 11), partida real da Copa UT, 5 s de reprodução por cenário. O cenário de 10 modelos repete os 2 modelos disponíveis (Diana e Zyra), sinalizado como teste de desempenho. MB do navegador = soma do working set dos processos do Edge de teste.",
+ "results": [
+  {
+   "name": "2D (modo leve)",
+   "fps": 124,
+   "loadMs": null,
+   "heapMB": 12,
+   "browserMB": 716,
+   "models": 0,
+   "original": 0
+  },
+  {
+   "name": "3D figuras originais (10)",
+   "fps": 94,
+   "loadMs": 254,
+   "heapMB": 16,
+   "browserMB": 826,
+   "models": 0,
+   "original": 10
+  },
+  {
+   "name": "3D modelos GLB animados (2)",
+   "fps": 98,
+   "loadMs": 646,
+   "heapMB": 61,
+   "browserMB": 939,
+   "models": 2,
+   "original": 0
+  },
+  {
+   "name": "3D modelos GLB animados (10)",
+   "fps": 84,
+   "loadMs": 707,
+   "heapMB": 64,
+   "browserMB": 959,
+   "models": 10,
+   "original": 0
+  }
+ ]
+}

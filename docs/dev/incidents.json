@@ -1,0 +1,130 @@
+{
+ "schema": 1,
+ "note": "Problemas acompanhados no DOM MONITOR (pedido do titular 2026-12-04 ~22:20). Mantido pelo Claude, só com evidência. estado: aberto | em-validacao | resolvido; desconhecido conta como aberto.",
+ "incidents": [
+  {
+   "id": "monitor-sem-conexao-2143",
+   "at": "2026-12-05T00:43:00Z",
+   "erro": "DOM MONITOR sem conexão desde 21:43 (última leitura boa 21:42); só voltou quando o titular reabriu o servidor às 22:01",
+   "causa": "o servidor do painel rodava dentro da sessão do Claude Code, que o encerrou por pouca memória no sistema enquanto a sessão estava ociosa; a página continuava tentando, mas não havia servidor",
+   "correcao": "guardião (tools/dom-panel-keeper.mjs) fora da sessão do Claude, que religa só o servidor do painel quando ele cai (instância única, nunca encerra outros processos); a página mostra a tentativa de reconexão, congela e rotula os dados com o horário da última leitura e se atualiza sozinha quando o servidor volta",
+   "evidencia": "notificação de encerramento por memória (tarefa bxxmgxb2c); CHATGPT-REVIEW 7428811148; teste de queda real do serviço em tests/browser/dom-panel-ui.mjs; em produção: o guardião religou o servidor do painel sozinho após o reinício para a versão 3.6 (05/12)",
+   "estado": "resolvido"
+  },
+  {
+   "id": "monitor-sem-processo-falso",
+   "at": "2026-12-05T01:05:00Z",
+   "erro": "job 'aguardando o CI' aparecia como SEM PROCESSO, ao mesmo tempo que PRODUZINDO",
+   "causa": "o PowerShell, aberto a partir de uma janela cmd, quebrava a linha de comando longa na largura do console; o nome do script (ci-wait.mjs) ia para uma linha descartada e o job parecia morto",
+   "correcao": "leitura dos processos sem formatação do console ([Console]::Out) e reagrupamento de linhas quebradas (joinWrapped); o CI no GitHub passou a ser lido diretamente e aparece como TESTANDO NO GITHUB",
+   "evidencia": "PID 44124 (ci-wait) vivo enquanto o painel dizia SEM PROCESSO; tests/dom-panel.test.mjs (joinWrapped, mainStatus com CI)",
+   "estado": "em-validacao"
+  },
+  {
+   "id": "regressao-5867bd6-interrompida",
+   "at": "2026-12-05T00:42:51Z",
+   "erro": "'regressão falhou: nada publicado' na validação de 5867bd6",
+   "causa": "não foi teste quebrado: o Claude Code encerrou a regressão por pouca memória no sistema",
+   "correcao": "regressão repetida com o mem-guard (4,2 GB livres): 79/79 em 978 s, publicada com fea489e",
+   "evidencia": "saída da validação: regressão 79/79; push de fea489e; CI em execução",
+   "estado": "resolvido"
+  },
+  {
+   "id": "preflight-fila-ut",
+   "at": "2026-12-05T00:05:00Z",
+   "erro": "preflight recusou a fila antes do push (tarefas do UT sem risco e rollback)",
+   "causa": "5 tarefas novas do UT foram criadas sem os campos obrigatórios risk/rollback",
+   "correcao": "risco e rollback preenchidos; fila validada (89 tarefas)",
+   "evidencia": "commit 65d034a; regressão 79/79, CI verde, Live Demo 49/49",
+   "estado": "resolvido"
+  },
+  {
+   "id": "live-demo-alvo-encoberto",
+   "at": "2026-12-04T20:30:00Z",
+   "erro": "Live Demo falhava às vezes em 'DOM Arena: alvo encoberto' (CI de 2aa88cc)",
+   "causa": "dois marcadores da linha do tempo no mesmo segundo; o clique ia para o marcador errado, encoberto",
+   "correcao": "só é escolhido o marcador que é o primeiro com o seu id",
+   "evidencia": "log do CI com dup:2; commit c2fb192; verde em todas as execuções desde então",
+   "estado": "resolvido"
+  },
+  {
+   "id": "ci-e4a5d8b-salas",
+   "at": "2026-12-05T01:38:42Z",
+   "estado": "resolvido",
+   "erro": "CI de e4a5d8b falhou: Live Demo no passo Salas online (47/48), \"Cannot read properties of null (reading kills)\"",
+   "causa": "o UT online etapa 1 (0b87f18) passou a esconder o resultado até o fim da transmissão sincronizada; o passo da Live Demo lia o resultado logo após o Jogar (a regressão local não roda esse passo)",
+   "correcao": "b5e7219: o passo usa um relógio real e rápido (120x), confere que os dois navegadores primeiro mostram a transmissão sem resultado e depois o mesmo resultado final",
+   "evidencia": "job 145490748275 do GitHub Actions; CI verde em 7e16fa2 (run 47472260703) e f74f0a5"
+  },
+  {
+   "id": "pipeline-25b5c2c-memoria",
+   "at": "2026-12-05T02:21:21.668Z",
+   "estado": "resolvido",
+   "erro": "validação completa de 25b5c2c (monitor 3.6 + correção do CI da animação) interrompida pelo Claude Code por pouca memória no sistema",
+   "causa": "encerramento automático de processos em segundo plano da sessão quando o sistema fica com pouca memória; não é falha de teste",
+   "correcao": "nada foi publicado com a validação interrompida; ela foi reiniciada sob a diretriz permanente do titular (goal) e 7e16fa2 foi homologado: regressão 83/83, CI verde, Live Demo 49/49, demo promovida (CLAUDE-REVIEW 7431192656)",
+   "evidencia": "tarefa b83xy0cyy (killed); mem-guard depois: 5,2 GB livres"
+  },
+  {
+   "id": "build-lento-f74f0a5",
+   "at": "2026-12-05T04:05:00Z",
+   "estado": "em-validacao",
+   "erro": "build local antes da Live Demo de f74f0a5 levou ~1 h (normal: segundos)",
+   "causa": "não foi o build: build.mjs mede 2,2 s; a espera de ~1 h ficou entre o início da tarefa e a Live Demo, sem evento de suspensão no log do sistema; causa ainda não confirmada",
+   "correcao": "registrar tempos por fase da validação (eventos de espera) para medir a próxima ocorrência",
+   "evidencia": "processo da Live Demo criado às 01:05:19, ~1 h após o início da etapa"
+  },
+  {
+   "id": "ci-9add154-pos-jogo",
+   "at": "2026-12-05T05:08:06Z",
+   "estado": "resolvido",
+   "erro": "CI de 9add154: Live Demo 46/48, \"Partida: notas e MVP\" (sem .nx-last) e \"Fluxo da partida: pós-jogo\" numa das 3 partidas",
+   "causa": "regressão introduzida em f74f0a5 (quadro parado não redesenha): o quadro ocioso pulava também a reconstrução de window.__domArena. O clique num marcador escreve done:false e, antes de qualquer quadro, o salto ao fim devolve o relógio ao valor do último quadro desenhado; o estado ficava done:false e o fluxo nunca chegava ao pós-jogo. Dependente de tempo: passou localmente e no CI de f74f0a5",
+   "correcao": "o quadro ocioso pula só o desenho do mapa; HUD e estado são atualizados em todo quadro. Reprodução determinística tests/browser/arena-idle-state.mjs (falha no código de f74f0a5, passa com a correção) no CI; guarda estática em tests/graphics-settings.test.mjs",
+   "evidencia": "run 47481848740, job 145554368723, artefato 15916542353 (captura 0036: mapa DERROTA 33:00 com a etapa ainda em 3 PARTIDA); CHATGPT-REVIEW 7432452571; Live Demo local 49/49 | f06471a: CI verde e Live Demo aprovada nas homologações seguintes (24d0b62, b0e3cc2, 0ef16a8)"
+  },
+  {
+   "id": "salas-contagem-apaga-tatica",
+   "at": "2026-12-05T09:50:00Z",
+   "estado": "em-validacao",
+   "erro": "Live Demo 49/50 em 18812b8: \"Salas: janela de escolha\" sem tática final registrada",
+   "causa": "a contagem da janela redesenhava a tela inteira a cada 1 s; o menu de tática era recriado e voltava a \"Equilibrada\" antes da confirmação (reproduzido no navegador: escolha \"Escalonamento\", após 1,6 s o valor era \"balanced\")",
+   "correcao": "ee3dec1: a contagem atualiza só os segundos; a tela é redesenhada apenas quando a janela fecha",
+   "prevencao": "regra: atualização periódica nunca redesenha formulários em edição (atualizar só o texto que muda); teste em tests/rooms-ui.test.mjs",
+   "teste": "tests/rooms-ui.test.mjs",
+   "evidencia": "reprodução no navegador antes/depois (valor balanced → scaling); validação completa de ee3dec1 em curso"
+  },
+  {
+   "id": "ci-1c26b42-arquivo-local",
+   "data": "2026-12-05",
+   "erro": "/api/muse lia .cache/dev-events.jsonl sem fallback; o teste passou no PC (arquivo existe) e falhou no CI (clone limpo)",
+   "estado": "corrigido",
+   "regra": "rota e teste não podem depender de arquivo de .cache; ausência = vazio. Testar sem o arquivo antes do commit.",
+   "evidencia": "CI 1c26b42 falhou; correção testada com e sem o arquivo"
+  },
+  {
+   "id": "ci-fc69b4a-peneiras-timeout",
+   "data": "2026-12-05",
+   "erro": "Live Demo do CI: passo Peneiras estourou 6 s (49/50) sem mudança na área desde 1118aa1 (51/51)",
+   "estado": "observando",
+   "regra": "reexecutar só o job falho uma vez; se repetir, aumentar a espera do passo com evidência e investigar a carga do runner",
+   "evidencia": "reexecução do job verde (fc69b4a)"
+  },
+  {
+   "id": "ci-28ace82-explain-faltando",
+   "data": "2026-12-05",
+   "erro": "tarefa marcada em-andamento sem explicação em docs/dev/explain.json; regressão local pulada (reaper de memória) e o CI pegou em dom-panel-owner",
+   "estado": "resolvido",
+   "regra": "ao mudar o estado de uma tarefa na fila, rodar tests/dom-panel-owner.test.mjs e tests/dev-turbo.test.mjs antes do commit; sem a regressão local, o CI é a prova e nada é dado como homologado antes dele",
+   "evidencia": "44fffe7 (CI verde)"
+  },
+  {
+   "id": "ld-1512d85-pacote-no-saguao",
+   "data": "2026-12-05",
+   "erro": "passo novo da Live Demo clicava num botão que só existe dentro de uma sala completa (50/51)",
+   "estado": "resolvido",
+   "regra": "passo novo da Live Demo segue o fluxo real da tela; conferir onde o botão é renderizado antes de clicar",
+   "evidencia": "c64ae10 (CI e Live Demo 52/52)"
+  }
+ ]
+}

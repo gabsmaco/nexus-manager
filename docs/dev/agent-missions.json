@@ -1,0 +1,461 @@
+{
+ "schema": 1,
+ "note": "Fonte única das missões das quatro IAs (DOM TEAM SYNC 7423124948, DOM MONITOR 3.4 7423215550). Mantida pelo Claude (integrador); estados só com evidência. 'etapas' é o único progresso mensurável; sem etapas = sem estimativa. Último sinal observado não prova trabalho atual.",
+ "updatedAt": "2026-12-05T04:39:04.088Z",
+ "agents": {
+  "Claude": {
+   "missao": "estabilização (monitor 3.6, presets gráficos, UT online) + reconciliação documental + DOM AI Performance Tuning",
+   "revisao": "7431920411, 7431937971, 7431964477, 7431866784",
+   "agora": "homologação de f74f0a5 (regressão 84/84 e CI verdes; promoção da demo em curso) e patch documental aprovado (7431920411): checkpoint, missões, fila, incidentes e indicadores das IAs no monitor",
+   "objetivo": "Campeões identificáveis lutando conforme o motor no UT e na DOM Arena; monitor que explica o desenvolvimento sem capturas.",
+   "porque": "UT é obrigatório no BETA; o titular precisa acompanhar sem intérprete.",
+   "etapas": [
+    {
+     "nome": "Química com fatos verificáveis (d3ee5eb)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Copa UT na DOM Arena (40a0a0d)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Coleção paginada e forma por raridade (fea489e)",
+     "estado": "feito"
+    },
+    {
+     "nome": "UT online etapa 1: relógio autoritativo (0b87f18)",
+     "estado": "feito"
+    },
+    {
+     "nome": "DOM ANIMATION ENGINE etapa 1: visão 3D ligada aos eventos (d883254; CI verde em 7e16fa2)",
+     "estado": "feito"
+    },
+    {
+     "nome": "DOM MONITOR 3.6 INTELLIGENCE VIEW (114dd16, df52107; homologado em 7e16fa2)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Configurações gráficas Auto/Econômico/Baixo/Médio/Alto (bb4f29c, 7e16fa2)",
+     "estado": "feito"
+    },
+    {
+     "nome": "UT online etapa 2: assistir sincronizado na DOM Arena + 3º cliente (41654ed, 7e16fa2)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Desempenho: arena não redesenha quadro parado; WebGL detectado uma vez (f74f0a5)",
+     "estado": "atual"
+    },
+    {
+     "nome": "Patch documental + indicadores das IAs (7431920411, 7431964477)",
+     "estado": "atual"
+    },
+    {
+     "nome": "Visão 3D: montagem cancelável e posse de recursos no descarte (achados 7431866784)",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Medição p50/p95/p99 e 5 partidas por preset",
+     "estado": "pendente"
+    },
+    {
+     "nome": "PoC sprites 2.5D com pacotes CC0 verificados",
+     "estado": "pendente"
+    }
+   ],
+   "proximo": "concluir o patch documental; corrigir montagem/descarte da visão 3D antes de ampliar o catálogo; medir p95/p99 por preset; PoC 2.5D CC0",
+   "dependencias": "CI do commit; memória ≥ 1 GB; um processo pesado por vez",
+   "dependeDoTitular": false
+  },
+  "Gemini": {
+   "missao": "ut-live-battle-gemini",
+   "revisao": "7426490569",
+   "agora": "parecer entregue ao titular (conversores, pacotes CC0, sprites 2.5D, Three.js) e auditado pelo ChatGPT em 7431866784; sem tarefa em execução comprovada agora",
+   "objetivo": "Três propostas executáveis de combate visual (arena 2.5D, cartas cinematográficas, transmissão) alimentadas pelos eventos do motor, com memória e FPS medidos.",
+   "porque": "Mostrar campeões lutando é o diferencial pedido para o UT; escolher com evidência evita retrabalho.",
+   "etapas": [
+    {
+     "nome": "Revisão independente do MONITOR 3.4 (7684b5e6) incorporada",
+     "estado": "feito"
+    },
+    {
+     "nome": "Briefing sanitizado da LIVE BATTLE enviado pelo relay",
+     "estado": "feito"
+    },
+    {
+     "nome": "Resposta recebida: 3 propostas + protótipo (GEMINI-REVIEW 6e58ab12, PR 7427723033)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Claude validou no código e escolheu a Proposta 1 (Arena 2.5D por arquétipo)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Medição real de FPS/memória feita pelo Claude (docs/dev/anim3d-bench.json); cifras do Gemini seguem como estimativas",
+     "estado": "feito"
+    },
+    {
+     "nome": "Pesquisa: conversão de modelos de fontes públicas e revisão de código da visão 3D",
+     "estado": "feito",
+     "evidencia": "CHATGPT-REVIEW 7431866784 (parecer encaminhado pelo titular; sem token de escrita)",
+     "at": "2026-12-05T04:28:51Z"
+    },
+    {
+     "nome": "Revisão de UX do monitor 3.6 (até 3 melhorias de baixa carga cognitiva)",
+     "estado": "pendente"
+    }
+   ],
+   "proximo": "revisão de UX do monitor 3.6 (até 3 melhorias); não repetir a pesquisa de conversores",
+   "dependencias": "VM DOM-HOMOLOG ligada; cota gratuita da API",
+   "dependeDoTitular": false
+  },
+  "ChatGPT": {
+   "missao": "auditoria-continua",
+   "revisao": "7431866784, 7431920411, 7431964477",
+   "agora": "últimas auditorias: 7431866784 (parecer do Gemini, achados na visão 3D), 7431920411 (reorganização documental), 7431964477 (DOM AI Performance Tuning)",
+   "objetivo": "Auditar commits, CI, fila, segurança, saves e critérios de aceite sem implementar código.",
+   "porque": "Evita que o integrador valide o próprio trabalho sozinho.",
+   "etapas": [],
+   "proximo": "auditar o patch documental e os indicadores das IAs por SHA",
+   "dependencias": "comentários publicados no PR #1",
+   "dependeDoTitular": false
+  },
+  "Muse": {
+   "missao": "muse-v2 / ut-live-battle",
+   "revisao": "7429094254, 7429160638, 7429771493",
+   "agora": "3 vídeos conceituais (CONCEITO, 10 s) aprovados pelo titular em primeira versão (7431809310); estudo visual KayKit × Quaternius e presets (7431734801, 7431755535)",
+   "objetivo": "Assumir product ops, QA por evidência, textos da interface, roteiros do BETA fechado e continuidade no Notion/Drive.",
+   "porque": "Tira do Claude trabalho de texto, organização e QA documental, sem sobrepor Gemini e ChatGPT.",
+   "etapas": [
+    {
+     "nome": "Skills baixadas validadas (34 arquivos, SHA-256 34/34)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Prompt V2 entregue (7426253026)",
+     "estado": "feito"
+    },
+    {
+     "nome": "ACK do Muse com teste de recuperação 5/5 (7429094254)",
+     "estado": "feito"
+    },
+    {
+     "nome": "ACK da missão LIVE BATTLE (7429160638)",
+     "estado": "feito"
+    },
+    {
+     "nome": "3 roteiros de vídeo conceitual (relatados no Creative Hub)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Produção dos 3 vídeos conceituais rotulados (3 de 3 aprovados em 1ª versão)",
+     "estado": "feito",
+     "evidencia": "MUSE-REVIEW 7431809310",
+     "at": "2026-12-05T04:24:12Z"
+    },
+    {
+     "nome": "Revisão dos textos do monitor 3.6",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Estudo visual KayKit × Quaternius e avaliação dos presets",
+     "estado": "feito",
+     "evidencia": "MUSE-REVIEW 7431734801, 7431755535",
+     "at": "2026-12-05T04:19:53Z"
+    }
+   ],
+   "proximo": "revisar os textos do monitor 3.6; avaliar visualmente o protótipo e gravar partida real após validação (sem novos trailers)",
+   "dependencias": "mapeamento campeão↔jogador do Claude (respondido no PR); aprovação de upload ao Drive se necessário",
+   "dependeDoTitular": false
+  }
+ },
+ "projetos": [
+  {
+   "id": "ut",
+   "nome": "Ultimate Team (obrigatório no BETA)",
+   "porque": "pilar do DOM definido pelo titular; critério de liberação do BETA",
+   "etapas": [
+    {
+     "nome": "Química com fatos verificáveis",
+     "fila": "ut-quimica-fatos",
+     "evidencia": "d3ee5eb"
+    },
+    {
+     "nome": "Copa Quartas/Semi/Final na DOM Arena",
+     "fila": "ut-arena-copa",
+     "evidencia": "40a0a0d"
+    },
+    {
+     "nome": "Identidade das cartas e coleção",
+     "fila": "ut-visual-cartas",
+     "evidencia": "fea489e"
+    },
+    {
+     "nome": "Combate visual (LIVE BATTLE)",
+     "fila": "ut-live-battle"
+    },
+    {
+     "nome": "Online sincronizado",
+     "fila": "ut-online-sync",
+     "evidencia": "0b87f18, 41654ed"
+    },
+    {
+     "nome": "Servidor oficial do BETA (adiado pelo titular)",
+     "estado": "bloqueado"
+    }
+   ]
+  },
+  {
+   "id": "live-battle",
+   "nome": "DOM LIVE BATTLE",
+   "porque": "ver os campeões lutando conforme o motor, em vez de placar ou vídeo fixo",
+   "etapas": [
+    {
+     "nome": "Gemini: 3 propostas técnicas (7427723033)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Efeitos por arquétipo no segundo de cada abate",
+     "estado": "feito",
+     "evidencia": "5867bd6"
+    },
+    {
+     "nome": "Medição real de FPS e memória no Edge",
+     "estado": "feito",
+     "evidencia": "docs/dev/anim3d-bench.json",
+     "at": "2026-12-05T01:44:00Z"
+    },
+    {
+     "nome": "Campeões 3D animados ligados aos eventos (etapa 1)",
+     "estado": "feito",
+     "evidencia": "d883254; CI verde em 7e16fa2",
+     "at": "2026-12-05T01:47:00Z"
+    },
+    {
+     "nome": "Configurações gráficas Auto/Econômico/Baixo/Médio/Alto (só apresentação)",
+     "estado": "feito",
+     "at": "2026-12-05T03:50:00Z",
+     "evidencia": "bb4f29c, 7e16fa2 (CI e Live Demo verdes)"
+    },
+    {
+     "nome": "Arena sem redesenho de quadro parado (2D e 3D)",
+     "estado": "atual",
+     "evidencia": "f74f0a5",
+     "at": "2026-12-05T04:39:04.088Z"
+    },
+    {
+     "nome": "Câmera de destaque e replay do momento decisivo",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Dragões, Barão e torres como modelos",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Carta virando personagem",
+     "estado": "pendente"
+    }
+   ]
+  },
+  {
+   "id": "animation",
+   "nome": "DOM Animation Engine (Khada e APIs alternativas)",
+   "porque": "campeões identificáveis exigem modelos e animações de fonte autorizada",
+   "etapas": [
+    {
+     "nome": "Estudo de fontes e condições de uso (Khada sem API e com engenharia reversa proibida; política da Riot)",
+     "estado": "feito",
+     "evidencia": "IP-INVENTORY"
+    },
+    {
+     "nome": "Cache privado de modelos: Diana (26 animações) e Zyra (21)",
+     "estado": "feito",
+     "evidencia": "tools/anim-models.mjs"
+    },
+    {
+     "nome": "Linha do tempo pura: habilidade por abate, morte e renascimento do motor",
+     "estado": "feito",
+     "evidencia": "anim-timeline.js"
+    },
+    {
+     "nome": "Teste com 2 e com 10 personagens (medido)",
+     "estado": "feito",
+     "evidencia": "docs/dev/anim3d-bench.json"
+    },
+    {
+     "nome": "Avaliação de conversores e pacotes CC0 (Gemini, auditado)",
+     "estado": "feito",
+     "evidencia": "CHATGPT-REVIEW 7431866784",
+     "at": "2026-12-05T04:28:51Z"
+    },
+    {
+     "nome": "Montagem cancelável e posse de recursos na visão 3D (antes de ampliar o catálogo)",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Comparação com sprites 2.5D e modo híbrido",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Mais campeões: lol2gltf como ferramenta externa isolada ou conversor próprio (só entradas autorizadas)",
+     "estado": "pendente"
+    },
+    {
+     "nome": "Uso público dos modelos da Riot (exige licença; só demo privada)",
+     "estado": "bloqueado"
+    }
+   ]
+  },
+  {
+   "id": "multiplayer",
+   "nome": "Multiplayer",
+   "porque": "partidas online justas e sincronizadas são parte do UT no BETA",
+   "etapas": [
+    {
+     "nome": "Salas no laboratório local com servidor autoritativo",
+     "estado": "feito"
+    },
+    {
+     "nome": "Relógio de apresentação único no servidor",
+     "estado": "feito",
+     "evidencia": "0b87f18"
+    },
+    {
+     "nome": "Assistir a partida sincronizada na DOM Arena + 3º cliente",
+     "estado": "feito",
+     "evidencia": "41654ed, 7e16fa2 (Live Demo: 2 navegadores + 3º cliente; fora da sala 404)",
+     "at": "2026-12-05T03:50:00Z"
+    },
+    {
+     "nome": "Servidor do BETA (provedor adiado)",
+     "fila": "beta-servidor-poc"
+    }
+   ]
+  },
+  {
+   "id": "cartas",
+   "nome": "Cartas e coleção",
+   "porque": "a coleção é o que o jogador do UT vê e evolui",
+   "etapas": [
+    {
+     "nome": "Contratos de domínio do UT",
+     "fila": "ut-contratos"
+    },
+    {
+     "nome": "Química por posição e sinergia",
+     "fila": "ut-lote-alto-impacto"
+    },
+    {
+     "nome": "Identidade visual e coleção paginada",
+     "fila": "ut-visual-cartas"
+    },
+    {
+     "nome": "Ícones SVG originais",
+     "fila": "icones-svg"
+    }
+   ]
+  },
+  {
+   "id": "carreira",
+   "nome": "Carreira",
+   "porque": "modo principal do jogo, com dados reais",
+   "etapas": [
+    {
+     "nome": "Temporada completa sem bloqueio",
+     "fila": "v1-temporada"
+    },
+    {
+     "nome": "Decisões com efeito verificável",
+     "fila": "v1-decisoes"
+    },
+    {
+     "nome": "Elencos 2026 e janela da IA",
+     "fila": "elenco-1-janela-ia"
+    },
+    {
+     "nome": "Carreira por região com Tier 2",
+     "fila": "carreira-mundial"
+    },
+    {
+     "nome": "Navegação única da carreira",
+     "fila": "ux-dedup-nav"
+    }
+   ]
+  },
+  {
+   "id": "seguranca",
+   "nome": "Segurança e banco de dados",
+   "porque": "saves e dados do jogador não podem se perder",
+   "etapas": [
+    {
+     "nome": "Concorrência entre abas no save",
+     "fila": "store-abas"
+    },
+    {
+     "nome": "IndexedDB transacional (STORE-V2)",
+     "fila": "store-v2"
+    },
+    {
+     "nome": "Backup verificável",
+     "fila": "backup-externo"
+    },
+    {
+     "nome": "Gate jurídico/PI",
+     "fila": "pi-gate"
+    }
+   ]
+  },
+  {
+   "id": "acervo",
+   "nome": "Acervo de jogadores e escudos",
+   "porque": "identidade competitiva real definida pelo titular",
+   "etapas": [
+    {
+     "nome": "Retratos de jogadores (1.281 no pacote)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Escudos reais",
+     "fila": "escudos-acervo"
+    },
+    {
+     "nome": "Staff de todas as ligas",
+     "fila": "staff-mundial"
+    },
+    {
+     "nome": "Uniforme do clube atual",
+     "fila": "uniformes"
+    }
+   ]
+  },
+  {
+   "id": "audiovisual",
+   "nome": "Produção audiovisual",
+   "porque": "mostrar o jogo com conceito e captura sempre rotulados",
+   "etapas": [
+    {
+     "nome": "Montador de vídeo no navegador",
+     "fila": "video-montador"
+    },
+    {
+     "nome": "Muse: 3 roteiros conceituais (relatado, 7429160638)",
+     "estado": "feito"
+    },
+    {
+     "nome": "Muse: 3 vídeos conceituais rotulados (3 de 3 aprovados em 1ª versão)",
+     "estado": "feito",
+     "at": "2026-12-05T04:24:12Z",
+     "evidencia": "MUSE-REVIEW 7431809310"
+    },
+    {
+     "nome": "Capturas limpas PI-neutro",
+     "fila": "capturas-limpas"
+    },
+    {
+     "nome": "Avaliação do trailer V4 pelo titular",
+     "fila": "trailer-v4-avaliacao"
+    }
+   ]
+  }
+ ]
+}

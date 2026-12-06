@@ -1,0 +1,131 @@
+{
+ "about": "Explicação em linguagem comum de cada frente do BETA, para o DOM Monitor (titular leigo, TDAH). Só texto explicativo: o estado, quem faz e as evidências vêm da fila e do Git, nunca daqui.",
+ "tasks": {
+  "ut-online-sync": {
+   "faz": "Garantimos que os dois jogadores de uma partida online vejam o mesmo momento da partida e tenham o mesmo prazo para escolher a estratégia.",
+   "porque": "Sem isso, quem tem internet mais rápida ou recarrega a página poderia levar vantagem.",
+   "melhora": "Partidas online justas no Ultimate Team."
+  },
+  "ut-live-battle": {
+   "faz": "Fazemos as partidas do Ultimate Team aparecerem animadas, com os campeões se movendo conforme o que realmente acontece na simulação.",
+   "porque": "Ver só o placar é frio; a animação mostra por que você ganhou ou perdeu.",
+   "melhora": "Partidas mais emocionantes e fáceis de entender."
+  },
+  "ut-visual-cartas": {
+   "faz": "Damos a cada raridade de carta uma aparência própria (contorno, ícone e textura), com coleção por páginas e comparação de cartas.",
+   "porque": "Hoje as cartas se diferenciam quase só pela cor, o que cansa e atrapalha quem não distingue bem as cores.",
+   "melhora": "Coleção mais bonita, clara e acessível."
+  },
+  "beta-servidor-poc": {
+   "faz": "O servidor das partidas online continua no laboratório; o próximo passo é jogar pelo navegador, sem instalar nada.",
+   "porque": "Você decidiu tirar o Tailscale do DOM; convidados não devem precisar de VPN.",
+   "melhora": "Online mais simples para os convidados, quando os gates permitirem."
+  },
+  "beta-piloto": {
+   "faz": "Preparamos um teste fechado com poucos convidados: acesso restrito, saves separados, cópia de segurança e um jeito simples de mandar sugestões.",
+   "porque": "Antes de abrir para mais gente, é preciso ver o jogo funcionando com pessoas reais sem risco.",
+   "melhora": "Um BETA estável para os primeiros jogadores."
+  },
+  "motor-stress-temporadas": {
+   "faz": "Simulamos várias temporadas seguidas para conferir se o mercado, os elencos e o calendário continuam coerentes.",
+   "porque": "Erros que só aparecem na terceira ou quarta temporada estragam uma carreira longa.",
+   "melhora": "Modo Carreira confiável por muitos anos de jogo."
+  },
+  "escudos-acervo": {
+   "faz": "Completamos os escudos reais dos clubes, conferindo cada imagem com o time certo.",
+   "porque": "Escudo errado ou faltando quebra a sensação de universo competitivo real.",
+   "melhora": "Times reconhecíveis em todas as telas."
+  },
+  "design-tokens": {
+   "faz": "Padronizamos cores, letras e espaçamentos do jogo num só lugar.",
+   "porque": "Com tudo padronizado, o visual fica coerente e as próximas telas saem mais rápido.",
+   "melhora": "Visual premium e consistente."
+  },
+  "redesign-handoff": {
+   "faz": "Reunimos capturas reais das telas para o Gemini e o Muse proporem melhorias visuais.",
+   "porque": "Propostas baseadas nas telas de verdade evitam retrabalho.",
+   "melhora": "Telas mais bonitas e organizadas."
+  },
+  "lab-vm-homolog": {
+   "faz": "Mantemos um computador virtual de testes que imita o servidor do BETA.",
+   "porque": "Testar ali evita mexer na versão publicada.",
+   "melhora": "Atualizações mais seguras."
+  },
+  "rumores-elenco-2027": {
+   "faz": "Atualizamos os elencos de 2027 só com notícias de fontes confiáveis, separando fato de rumor.",
+   "porque": "O jogo nunca deve apresentar boato como fato.",
+   "melhora": "Elencos atuais e honestos."
+  },
+  "gemini-relay": {
+   "faz": "Mantemos a ligação que deixa o Gemini ler o projeto e responder no GitHub sozinho, sem custo.",
+   "porque": "Assim você não precisa repassar mensagens entre as IAs.",
+   "melhora": "Equipe de IAs mais rápida e independente."
+  },
+  "auditoria-git": {
+   "faz": "Revisamos de tempos em tempos o histórico do projeto para não esquecer nenhum pedido seu.",
+   "porque": "Pedidos antigos não podem se perder.",
+   "melhora": "Nada do que você pediu fica para trás."
+  },
+  "monitor-visual-cyberpunk": {
+   "faz": "Melhoramos o visual e as explicações deste monitor.",
+   "porque": "Você precisa entender o andamento sem ler termos técnicos.",
+   "melhora": "Acompanhamento mais fácil do seu jogo."
+  },
+  "diretriz-continuidade": {
+   "faz": "Mantemos o desenvolvimento andando sem paradas, retomando sozinho após interrupções.",
+   "porque": "Você não deve precisar cobrar a equipe.",
+   "melhora": "Ritmo constante até o BETA."
+  },
+  "pi-gate": {
+   "faz": "Separamos o que é nosso (código, simulação) do que pertence a outros (Riot, clubes, fotos), para decidir o que pode ir a convidados.",
+   "porque": "Publicar marcas e imagens sem autorização pode gerar problema legal.",
+   "melhora": "Um BETA que pode ser mostrado sem risco."
+  },
+  "ux-dedup-nav": {
+   "faz": "Organizamos o menu do jogo, que hoje tem 14 entradas e alguns caminhos repetidos.",
+   "porque": "Menu grande e repetido faz o jogador se perder.",
+   "melhora": "Carreira mais fácil de navegar."
+  },
+  "notion-espelho": {
+   "faz": "O monitor do projeto passa a aparecer no Notion, atualizado por um programa deste PC.",
+   "porque": "Você e o Muse acompanham pelo Notion, inclusive no iPhone, sem VPN.",
+   "melhora": "Acompanhamento sem gastar tokens do jogo."
+  },
+  "clube-ficha": {
+   "faz": "Clicar no nome de um clube (na tabela ou no mercado) abre a ficha dele: elenco, comissão e títulos reais.",
+   "porque": "Ver o adversário ou o clube de um jogador sem sair da sua carreira.",
+   "melhora": "Mais contexto para decidir contratações e partidas."
+  },
+  "ut-online-assincrono": {
+   "faz": "Você deixa um elenco como defesa e outro jogador pode desafiá-lo mesmo com você offline. O servidor joga a partida uma única vez e guarda o resultado e o replay.",
+   "porque": "Assim o Ultimate Team online não depende de os dois estarem conectados ao mesmo tempo. É um amistoso: não vale recompensa nem mexe nas suas cartas.",
+   "melhora": "Ultimate Team online jogável a qualquer hora, com resultado único e justo."
+  }
+ },
+ "events": [
+  [
+   "^Regressão local: (\\d+) de (\\d+)",
+   "Todos os testes automáticos do jogo passaram neste computador ($1 de $2)."
+  ],
+  [
+   "^Testes no GitHub aprovados",
+   "Os testes automáticos também passaram no servidor do GitHub: a versão está aprovada para seguir."
+  ],
+  [
+   "^Problema em validação: CI",
+   "Encontramos um problema nos testes automáticos do GitHub; o Claude está corrigindo antes de seguir."
+  ],
+  [
+   "regressão completa",
+   "os testes automáticos do jogo"
+  ],
+  [
+   "aguardando o CI",
+   "esperando os testes do GitHub"
+  ],
+  [
+   "Live Demo",
+   "demonstração automática do jogo"
+  ]
+ ]
+}

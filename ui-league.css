@@ -7,20 +7,20 @@
 .lg-phase{margin:6px 0 0;font:800 16px var(--dm-cond,system-ui);letter-spacing:2px;text-transform:uppercase;color:var(--lg-mute)}
 .lg-intl{margin:6px 0 0;font:700 12px system-ui;letter-spacing:.4px;color:var(--lg-mute);opacity:.9}
 .lg-kvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(200px,auto);gap:8px;align-items:stretch}
-.lg-kvs>div:not(.lg-cta){padding:8px 10px;border-left:3px solid #ffffff22;background:#ffffff0a}.lg-kvs small{display:block;font-size:var(--fs-xs);letter-spacing:1px;text-transform:uppercase;color:var(--lg-mute)}.lg-kvs b{font:800 20px var(--dm-cond,system-ui)}
+.lg-kvs>div:not(.lg-cta){padding:8px 10px;border-left:3px solid var(--veil-13);background:var(--veil-4)}.lg-kvs small{display:block;font-size:var(--fs-xs);letter-spacing:1px;text-transform:uppercase;color:var(--lg-mute)}.lg-kvs b{font:800 20px var(--dm-cond,system-ui)}
 .lg-cta{display:flex}.lg-cta button{flex:1}
 .lg .lg-gold{min-height:48px;padding:0 20px;border:0;background:linear-gradient(180deg,var(--dom-gold-bright),var(--lg-gold2));color:var(--dom-on-gold);font:900 15px var(--dm-cond,system-ui);letter-spacing:2px;text-transform:uppercase;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
 .lg-body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:16px;align-items:start}
 .lg-side{display:grid;gap:12px}
-.lg-card{padding:14px 16px;border:1px solid #ffffff12;border-radius:8px;background:var(--dom-panel-night)}
+.lg-card{padding:14px 16px;border:1px solid var(--veil-7);border-radius:8px;background:var(--dom-panel-night)}
 .lg-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}.lg-h h3{margin:0;font:900 18px var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:1px}.lg-h small{color:var(--lg-mute);font-size:11.5px}
 .lg-tw{overflow-x:auto}
-.lg-table{width:100%;border-collapse:collapse;font-size:14px}.lg-table th{padding:6px 8px;text-align:left;font:700 11px var(--dm-cond,system-ui);letter-spacing:1.5px;text-transform:uppercase;color:var(--lg-mute);border-bottom:1px solid #ffffff14}
-.lg-table td{padding:7px 8px;border-bottom:1px solid #ffffff0a}.lg-table td.pos{width:32px;font:800 16px var(--dm-cond,system-ui);color:var(--lg-mute)}
+.lg-table{width:100%;border-collapse:collapse;font-size:14px}.lg-table th{padding:6px 8px;text-align:left;font:700 11px var(--dm-cond,system-ui);letter-spacing:1.5px;text-transform:uppercase;color:var(--lg-mute);border-bottom:1px solid var(--veil-8)}
+.lg-table td{padding:7px 8px;border-bottom:1px solid var(--veil-4)}.lg-table td.pos{width:32px;font:800 16px var(--dm-cond,system-ui);color:var(--lg-mute)}
 .lg-table td.tm>span{display:flex;align-items:center;gap:8px;min-width:0}.lg-table td.tm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.lg-table td.tm em{padding:1px 6px;background:var(--lg-gold);color:var(--dom-on-gold);font:800 10px var(--dm-cond,system-ui);font-style:normal;letter-spacing:1px;text-transform:uppercase}
 .lg-table tr.me td{background:#ffc94d12}.lg-table tr.me td.pos{color:var(--lg-gold)}
 .lg-table tr.cut td{border-bottom:2px solid var(--lg-gold)}
-.lg-crest{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#ffffff10;font:800 10px var(--dm-cond,system-ui);overflow:hidden}.lg-crest .teamlogo{width:100%;height:100%;object-fit:contain}
+.lg-crest{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--veil-6);font:800 10px var(--dm-cond,system-ui);overflow:hidden}.lg-crest .teamlogo{width:100%;height:100%;object-fit:contain}
 .lg-note{display:block;margin-top:8px;color:var(--lg-mute);font-size:11.5px}
 .lg-next,.lg-res,.lg-series{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .lg-next li{display:grid;grid-template-columns:70px auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;background:var(--dom-surface-ink)}
@@ -40,3 +40,7 @@
 
 /* desafio semanal */
 .ch-teams{display:flex;gap:16px;align-items:stretch;margin-bottom:12px}.ch-team{flex:1;padding:var(--sp-3);border-radius:var(--r-md);background:var(--surface-1)}.ch-team ul{list-style:none;margin:8px 0 0;padding:0}.ch-team li{display:flex;gap:8px}.ch-team li span{min-width:72px;opacity:.7}.ch-vs{align-self:center;font-weight:700;opacity:.7}.ch-result code{font-size:1.05em}
+
+/* responsive-audit 2026-12-06: on phones (360/390 px) the two line-ups stack instead of overflowing the screen */
+.ch-team{min-width:0}.ch-team li{overflow-wrap:anywhere}
+@media (max-width:520px){.ch-teams{flex-direction:column}.ch-vs{align-self:center}}

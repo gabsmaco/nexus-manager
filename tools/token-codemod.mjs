@@ -6,18 +6,19 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
-export const normHex=h=>{h=h.toLowerCase();return h.length===4?'#'+[...h.slice(1)].map(c=>c+c).join(''):h};
+// #rgb/#rgba expand to #rrggbb/#rrggbbaa; an alpha of ff is the opaque colour (#ffffffff == #ffffff)
+export const normHex=h=>{h=h.toLowerCase();if(h.length===4||h.length===5)h='#'+[...h.slice(1)].map(c=>c+c).join('');return h.length===9&&h.endsWith('ff')?h.slice(0,7):h};
 // token value -> name, from tokens.css :root (first definition wins; only literal hex colours and px sizes)
 export function tokenMap(css){const colors=new Map(),sizes=new Map();
  for(const m of css.matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/gi)){const [,name,v]=m,val=v.trim();
-  if(/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(val)){const k=normHex(val);if(!colors.has(k))colors.set(k,name)}
+  if(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(val)){const k=normHex(val);if(!colors.has(k))colors.set(k,name)}
   else if(/^fs-/.test(name)&&/^\d+px$/.test(val)&&!sizes.has(val))sizes.set(val,name)}
  return {colors,sizes}}
 // rewrite one stylesheet: only inside normal declarations (property not starting with --)
 export function rewrite(css,{colors,sizes}){let n=0;
  const out=css.replace(/(^|[;{\s])([a-z-]+)(\s*:\s*)([^;{}]+)(?=[;}])/gi,(all,pre,prop,colon,val)=>{
   if(prop.startsWith('--'))return all;
-  let v=val.replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi,h=>{const t=colors.get(normHex(h));if(t){n++;return `var(--${t})`}return h});
+  let v=val.replace(/#[0-9a-f]{8}\b|#[0-9a-f]{6}\b|#[0-9a-f]{4}\b|#[0-9a-f]{3}\b/gi,h=>{const t=colors.get(normHex(h));if(t){n++;return `var(--${t})`}return h});
   if(/^font-size$/i.test(prop))v=v.replace(/^\s*(\d+px)\s*(!important)?\s*$/i,(s,px,imp)=>{const t=sizes.get(px);if(t){n++;return ' '.repeat(s.length-s.trimStart().length)+`var(--${t})`+(imp?' '+imp:'')}return s});
   return pre+prop+colon+v});
  return {css:out,changes:n}}

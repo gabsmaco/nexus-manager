@@ -2,14 +2,14 @@
 .tk-hint{margin-top:14px;padding:12px;border:1px solid var(--dom-border-strong);border-radius:10px;background:#07140e}
 .tk-hint p{margin:6px 0 10px;font-size:12.5px}
 .tk-steps{list-style:none;display:flex;gap:6px;padding:0;margin:10px 0 14px;counter-reset:st}
-.tk-steps li{flex:1;text-align:center;padding:6px 4px;border-radius:8px;background:var(--dom-surface-green);border:1px solid var(--dom-border);font-size:12px;color:#9fb5a8}
+.tk-steps li{flex:1;text-align:center;padding:6px 4px;border-radius:8px;background:var(--dom-surface-green);border:1px solid var(--dom-border);font-size:12px;color:var(--dom-text-sage-dim)}
 .tk-steps li.on{background:#173322;color:var(--mint);border-color:var(--dom-border-strong)}
-.tk-steps li.now{background:var(--mint);color:#0b1606;font-weight:800}
+.tk-steps li.now{background:var(--mint);color:var(--dom-ink-lime);font-weight:800}
 .tk-steps li.skip{opacity:.4;text-decoration:line-through}
 .tk-body label{display:block;margin:8px 0}
 #talksPanel .eyebrow{color:var(--dom-gold-soft);letter-spacing:1.8px;text-transform:uppercase;font-size:9.5px}
 .tk-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .tk-list li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--dom-border);border-radius:9px;background:var(--dom-surface-green)}
-.tk-list li.open{border-color:#d2fb7666}
-.tk-list li span{font-size:12px;color:#9fb5a8}
+.tk-list li.open{border-color:var(--lime-veil-40)}
+.tk-list li span{font-size:12px;color:var(--dom-text-sage-dim)}
 .tk-list li button{padding:4px 10px;font-size:12px}

@@ -452,10 +452,12 @@
    "title": "DESIGN.md original + tokens.css nativos + token-lint com linha de base + catálogo local (7385121579/7385149132)",
    "prio": 2,
    "deps": [],
-   "state": "em-andamento",
+   "state": "feito",
    "risk": "médio",
    "accept": "token-lint com meta decrescente; responsive-audit, visual-gate, boot-filmstrip e Live Demo antes/depois; licenças no IP-INVENTORY",
-   "rollback": "reverter por tela"
+   "rollback": "reverter por tela",
+   "note": "2026-12-06: etapa 2 entregue e aceite cumprido. Codemod aceita hex com alfa (troca só valor idêntico); 23 tokens semânticos novos (véus, sombras, véus de acento, tons de texto); cores soltas 674 → 492 e linha de base da catraca rebaixada. responsive-audit: 105 telas, achou barra horizontal no desafio semanal em 360/390 px, corrigida (0); visual-gate: 0 imagens quebradas; boot-filmstrip: 0 quadros legados, nav sem duplicados, FCP 240–668 ms; IP-INVENTORY registra tokens e ícones como autoria própria; testes token-codemod/token-lint/visual-*; regressão 100/100.",
+   "changedAt": "2026-12-06T05:07:23.335Z"
   },
   {
    "deps": [],

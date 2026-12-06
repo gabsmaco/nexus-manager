@@ -35,6 +35,14 @@
  --dom-on-gold:#1b1100;--dom-gold-soft:#e7c46d;--dom-gold-bright:#ffd970;--dom-alert-pink:#ff8fb8;
  --dom-text-cool:#a9b6c9;--dom-text-sage:#b9cbc1;--dom-text-bright:#f5f7fb;
 }
+:root{/* design-tokens step 2 (2026-12-06): the raw colours repeated most across the components, named by role with their
+   exact values, so the codemod swaps them with an identical rendering. White veils by opacity (%), shades, accent veils. */
+ --veil-3:#ffffff08;--veil-4:#ffffff0a;--veil-5:#ffffff0d;--veil-6:#ffffff10;--veil-7:#ffffff12;--veil-8:#ffffff14;--veil-10:#ffffff1a;--veil-13:#ffffff22;
+ --shade-53:#00000088;--shade-67:#000000aa;
+ --gold-veil-33:#ffc94d55;--gold-veil-53:#ffc94d88;--lime-veil-40:#d2fb7666;--teal-veil-13:#19d3c522;
+ --dom-text-sage-dim:#9fb5a8;--dom-text-sage-deep:#8fa89b;--dom-text-slate:#9fb3c8;--dom-text-slate-2:#9fb0c8;--dom-text-slate-dim:#6f8597;
+ --dom-ink-green:#0b1a14;--dom-ink-lime:#0b1606;--dom-gold-pale:#ffe7a6;--dom-orange:#ff9f1c;
+}
 @media (prefers-reduced-motion:reduce){:root{--dur-fast:0s;--dur-med:0s;--dur-slow:0s}}
 /* keyboard focus always visible (zero specificity: components may refine it, never remove it) */
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}

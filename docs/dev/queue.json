@@ -1249,12 +1249,12 @@
   {
    "id": "ut-online-assincrono",
    "prio": 1,
-   "state": "em-andamento",
+   "state": "feito",
    "title": "UT online: desafio assíncrono contra defesa fixada (amistoso, sem recompensa)",
    "accept": "defesa validada no servidor, dono offline, resultado único e idempotente, replay só dos participantes, persistência; duas sessões independentes; sem economia",
    "createdAt": "2026-12-06T05:27:38.261Z",
-   "changedAt": "2026-12-06T05:27:38.261Z",
-   "note": "7452103910, 7452212868. Servidor, cliente, teste (tests/ut-defense.test.mjs) e passo da Live Demo prontos; falta CI e promoção. Sem economia/inventário autoritativos: amistoso, UT não declarado completo.",
+   "changedAt": "2026-12-06T06:15:57.105Z",
+   "note": "7452103910, 7452212868. Servidor, cliente, teste (tests/ut-defense.test.mjs) e passo da Live Demo prontos; falta CI e promoção. Sem economia/inventário autoritativos: amistoso, UT não declarado completo. | 2026-12-06: entregue e na demo privada 154fa39 (Live Demo 54/54, CI verde). Auditoria DBA 7452447108 (P1 limite por hora por played_at, transação única, P2 versão monotônica) corrigida e testada. Risco aberto: concorrência entre processos não testada. alert.log (d2987f1, CI verde) ainda não promovido. Sem economia autoritativa: amistoso sem recompensa; UT não declarado completo.",
    "risk": "médio",
    "rollback": "reverter o commit; tabelas defenses/challenges são aditivas"
   }

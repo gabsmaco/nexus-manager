@@ -8,6 +8,27 @@ console.log("NEXUS: "+names.length+" arquivos de interface preparados.");
 // DOM ANIMATION ENGINE: Three.js r171 (MIT) and the Draco decoder (Apache-2.0), loaded on demand by ui-anim3d.js.
 // No champion model is ever copied here: Riot assets are private use only (IP-INVENTORY); see tools/anim-models.mjs.
 {const {cp}=await import("node:fs/promises");await cp("vendor/three","dist/vendor/three",{recursive:true});}
+{/* Motor 3D COL embutido: os binários viajam como ZIP em base64 partido (col3d-pack/),
+      porque a publicação no GitHub desta branch é só de texto. Extração com zlib puro. */
+ const {readFile:rf2,writeFile:wf2,mkdir:mk2}=await import("node:fs/promises");
+ const {inflateRawSync}=await import("node:zlib");
+ const {join:jn2,dirname:dn2}=await import("node:path");
+ const parts=[];for(let i=0;;i++){try{parts.push(await rf2("col3d-pack/part-"+i+".b64","utf8"))}catch{break}}
+ if(parts.length){
+  const zip=Buffer.from(parts.join(""),"base64");
+  let eocd=-1;for(let i=zip.length-22;i>=0;i--){if(zip.readUInt32LE(i)===0x06054b50){eocd=i;break}}
+  const count=zip.readUInt16LE(eocd+10);let off=zip.readUInt32LE(eocd+16);let extracted=0;
+  for(let n=0;n<count;n++){
+   const method=zip.readUInt16LE(off+10),compSize=zip.readUInt32LE(off+20),nameLen=zip.readUInt16LE(off+28),extraLen=zip.readUInt16LE(off+30),commentLen=zip.readUInt16LE(off+32),localOff=zip.readUInt32LE(off+42);
+   const name=zip.toString("utf8",off+46,off+46+nameLen);off+=46+nameLen+extraLen+commentLen;
+   if(name.endsWith("/"))continue;
+   const lnLen=zip.readUInt16LE(localOff+26),leLen=zip.readUInt16LE(localOff+28),dataStart=localOff+30+lnLen+leLen;
+   const raw=zip.subarray(dataStart,dataStart+compSize);
+   const out=method===8?inflateRawSync(raw):Buffer.from(raw);
+   const dest=jn2("dist/col3d",name);await mk2(dn2(dest),{recursive:true});await wf2(dest,out);extracted++;
+  }
+  console.log("NEXUS: motor 3D COL extraído de col3d-pack ("+extracted+" arquivos).");
+ }}
 
 const media=[];
 for(const dir of ["photos","logos"]){

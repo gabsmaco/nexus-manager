@@ -119,4 +119,50 @@ for(const side of ['blue','red']){
 {const D=load(false),s=D.initial('Nexus Prime');assert.equal(D.lineup(s).length,5);
  assert.equal(D.phaseStart(s,'blue'),'');assert.equal(D.phaseAuto(s),'','demo draft completes');
  const i=D.phaseInfo(s);assert.ok(i.done);assert.equal(new Set([...i.bans.blue,...i.bans.red,...i.picks.blue.map(p=>p.key),...i.picks.red.map(p=>p.key)]).size,20)}
+// Bipartite matching (ChatGPT 7453481050): a flex champion disputed by TOP/MID passes a per-role headcount
+// (TOP has flex+top-only, MID has flex) but cannot fill both slots. Picking/banning into that dead end is
+// refused everywhere (act/recommend/suggest/info); the legal path still completes the draft.
+{
+ const champs=E.D.champions;
+ const flex=champs.find(c=>c.roles.includes('top')&&c.roles.includes('mid'));
+ const topOnly=champs.find(c=>c.key!==flex.key&&c.roles.includes('top')&&!c.roles.includes('mid'));
+ assert.ok(flex&&topOnly,'catalogue has a TOP/MID flex and a top-only champion');
+ const used=new Set([flex.key,topOnly.key]);
+ const pickFor=r=>{const c=champs.find(x=>x.roles.includes(r)&&!used.has(x.key));used.add(c.key);return {key:c.key,role:r}};
+ const bluePicks=['jungle','adc','sup'].map(pickFor);            // blue still owes TOP + MID
+ const redPicks=['top','jungle','mid','adc'].map(pickFor);       // red still owes SUP
+ const bans=champs.filter(c=>(c.roles.includes('top')||c.roles.includes('mid'))&&!used.has(c.key)).map(c=>c.key);
+ const setup=step=>{const s=career();s.phase={version:1,side:'blue',step,bans:{blue:bans.slice(),red:[]},
+   picks:{blue:clone(bluePicks),red:clone(redPicks)},log:[]};s.draft={};s.bans=[];return s};
+ // Ban step (15 = blue ban): banning the top-only champion leaves flex alone for TOP+MID -> illegal,
+ // even though each role still shows one candidate. A spare SUP ban stays legal.
+ {const s=setup(15),snap=JSON.stringify(s.phase);
+  assert.match(E.phaseAct(s,topOnly.key),/Banimento ilegal/);
+  assert.equal(JSON.stringify(s.phase),snap,'illegal ban changes nothing');
+  const info=E.phaseInfo(s);
+  assert.ok(!info.legalAvailable.includes(topOnly.key),'phaseInfo excludes the illegal ban');
+  assert.ok(!E.phaseRecommend(s,10).some(r=>r.key===topOnly.key),'recommendations exclude the illegal ban');
+  assert.notEqual(E.phaseSuggest(s)?.key,topOnly.key,'suggestion is never the illegal ban');
+  const spare=champs.find(c=>c.roles.includes('sup')&&info.legalAvailable.includes(c.key));
+  assert.ok(spare,'a spare champion can still be banned');}
+ // Pick steps (17/18 = blue picks, 19 = red pick): flex on TOP strands MID -> illegal; top-only then flex completes.
+ {const s=setup(17),snap=JSON.stringify(s.phase);
+  assert.match(E.phaseAct(s,flex.key,'top'),/Pick ilegal/);
+  assert.equal(JSON.stringify(s.phase),snap,'illegal pick changes nothing');
+  const info=E.phaseInfo(s);
+  assert.ok(!info.legalPicks.some(p=>p.key===flex.key&&p.role==='top'),'phaseInfo excludes flex-on-top');
+  assert.ok(info.legalPicks.some(p=>p.key===topOnly.key&&p.role==='top'),'phaseInfo keeps the legal top pick');
+  assert.ok(info.legalPicks.some(p=>p.key===flex.key&&p.role==='mid'),'phaseInfo keeps flex on mid');
+  assert.ok(!E.phaseRecommend(s,10).some(r=>r.key===flex.key&&r.role==='top'),'recommendations exclude flex-on-top');
+  const sug=E.phaseSuggest(s);assert.ok(!(sug.key===flex.key&&sug.role==='top'),'suggestion is never flex-on-top');
+  assert.equal(E.phaseAct(s,topOnly.key,'top'),'');
+  assert.equal(E.phaseAct(s,flex.key,'mid'),'');                // AI then locks red SUP
+  const done=E.phaseInfo(s);assert.ok(done.done,'legal path completes the draft');
+  assert.equal(done.picks.blue.length,5);assert.equal(done.picks.red.length,5);
+  assert.equal(new Set([...done.picks.blue,...done.picks.red].map(p=>p.key)).size,10,'no duplicated pick');}
+ // Catalogue that cannot sustain 10 picks + 10 mandatory bans is reported before starting, state untouched.
+ {const s=career();s.fearless=true;s.used=champs.filter(c=>c.roles.includes('mid')).map(c=>c.key);
+  assert.match(E.phaseStart(s,'blue'),/Catálogo insuficiente/);
+  assert.equal(s.phase,undefined,'infeasible draft never starts');}
+}
 console.log('NEXUS: draft alternado — ordem oficial, legalidade, IA de bans, lock na partida, saves, Fearless BO5 e determinismo OK');

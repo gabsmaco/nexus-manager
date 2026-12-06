@@ -24,11 +24,37 @@
  function taken(q){return new Set([...q.bans.blue,...q.bans.red,...q.picks.blue.map(p=>p.key),...q.picks.red.map(p=>p.key)])}
  function blocked(s,q){return new Set([...taken(q),...fearlessUsed(s)])}
  function openRoles(q,side){const used=new Set(q.picks[side].map(p=>p.role));return R.filter(r=>!used.has(r))}
- // A ban is legal only if every role still has enough champions for both teams' remaining picks.
- // (Demo pool has 4 champions/role: banning all ADCs used to softlock the last pick.)
- function legalBan(s,q,key){const no=blocked(s,q);if(no.has(key))return false;no.add(key);
-  return R.every(r=>{const need=(openRoles(q,"blue").includes(r)?1:0)+(openRoles(q,"red").includes(r)?1:0);
-   return D.champions.filter(c=>c.roles.includes(r)&&!no.has(c.key)).length>=need})}
+ // Legality is bipartite matching, not a per-role headcount: a flex champion counted for both TOP and MID
+ // cannot fill both slots. A state is feasible only if every remaining slot (both teams) can be matched to a
+ // distinct available champion AND enough spare champions remain for the mandatory bans still to come
+ // (bans must land on spares, never on a champion a slot needs). Blocked = banned/picked/Fearless-used.
+ function slots(q){return ["blue","red"].flatMap(side=>openRoles(q,side).map(role=>({side,role})))}
+ function bansLeft(step){return ORDER.slice(step).filter(([,type])=>type==="ban").length}
+ function feasible(no,open,bans){
+  const avail=D.champions.filter(c=>!no.has(c.key));
+  if(avail.length<open.length+bans)return false;
+  const byRole=Object.fromEntries(R.map(r=>[r,avail.filter(c=>c.roles.includes(r))]));
+  const order=open.slice().sort((a,b)=>byRole[a.role].length-byRole[b.role].length);
+  const matchOf=new Map(); // champion key -> slot index in `order`
+  const augment=(i,seen)=>{
+   for(const c of byRole[order[i].role]){
+    if(seen.has(c.key))continue;seen.add(c.key);
+    const j=matchOf.get(c.key);
+    if(j===undefined||augment(j,seen)){matchOf.set(c.key,i);return true}
+   }
+   return false;
+  };
+  for(let i=0;i<order.length;i++)if(!augment(i,new Set()))return false;
+  return true;
+ }
+ function legalBan(s,q,key){const no=blocked(s,q);if(no.has(key)||!C.has(key))return false;no.add(key);
+  return feasible(no,slots(q),bansLeft(q.step+1))}
+ function legalPick(s,q,side,key,role){
+  const c=C.get(key),no=blocked(s,q);
+  if(!c||no.has(key)||!openRoles(q,side).includes(role)||!c.roles.includes(role))return false;
+  no.add(key);
+  return feasible(no,slots(q).filter(x=>x.side!==side||x.role!==role),bansLeft(q.step+1));
+ }
  function players(s,side){
   const q=s.phase;
   return side===q.side?Object.fromEntries(E.lineup(s)):tools.enemyPlayers(s);
@@ -66,19 +92,26 @@
   const plan=NexusDraft?.choose({roles,champions:D.champions,players:own,excluded:no,against,tactic:side===q.side?s.tactic:"balanced",
    edge:tools.laneEdge,pair:tools.pair})||{};
   const foeRoles=openRoles(q,foe),foePlayers=players(s,foe);
-  let best=null;
-  for(const r of roles){
-   const c=C.get(plan[r]);if(!c)continue;
+  const scoreOf=(c,r)=>{
    const flex=c.roles.filter(x=>roles.includes(x)).length-1;
    const deny=Math.max(0,...foeRoles.filter(x=>c.roles.includes(x)).map(x=>comfort(foePlayers[x],c)));
    const counter=against[r]?tools.laneEdge(c,C.get(against[r]),r):0;
-   const score=comfort(own[r],c)+flex*.8+deny*.35+counter*.5;
+   return comfort(own[r],c)+flex*.8+deny*.35+counter*.5;
+  };
+  let best=null;
+  for(const r of roles){
+   const c=C.get(plan[r]);if(!c||!legalPick(s,q,side,c.key,r))continue;
+   const score=scoreOf(c,r);
    if(!best||score>best.score)best={key:c.key,role:r,score};
   }
   if(best)return best;
-  // Fallback: any legal champion for an open role.
-  for(const r of roles){const c=D.champions.find(c=>c.roles.includes(r)&&!no.has(c.key));if(c)return {key:c.key,role:r}}
-  return null;
+  // Fallback: best-scoring pick that keeps the whole draft feasible (matching + reserved bans).
+  for(const r of roles)for(const c of D.champions){
+   if(no.has(c.key)||!legalPick(s,q,side,c.key,r))continue;
+   const score=scoreOf(c,r);
+   if(!best||score>best.score)best={key:c.key,role:r,score};
+  }
+  return best;
  }
 
  /* ---------- Public API ---------- */
@@ -86,7 +119,10 @@
  E.phaseStart=function(s,side="blue"){
   if(!["blue","red"].includes(side))return "Lado inválido.";
   if(E.lineup(s).length!==5)return "Complete as cinco posições antes do draft.";
-  s.phase={version:1,side,step:0,bans:{blue:[],red:[]},picks:{blue:[],red:[]},log:[]};
+  const fresh={version:1,side,step:0,bans:{blue:[],red:[]},picks:{blue:[],red:[]},log:[]};
+  if(!feasible(blocked(s,fresh),slots(fresh),bansLeft(0)))
+   return "Catálogo insuficiente para concluir o draft (picks e bans obrigatórios) com as restrições atuais.";
+  s.phase=fresh;
   s.draft={};s.bans=[];
   E.phaseAI(s);return "";
  };
@@ -94,10 +130,17 @@
   const q=state(s);if(!q)return null;
   const done=q.step>=ORDER.length,[side,type]=done?[null,null]:ORDER[q.step];
   const no=blocked(s,q);
+  // Legal options for the current step under the same matching validation as phaseAct/AI/recommendations.
+  const legalPicks=done||type!=="pick"?[]:D.champions.filter(c=>!no.has(c.key))
+   .flatMap(c=>openRoles(q,side).filter(r=>legalPick(s,q,side,c.key,r)).map(role=>({key:c.key,role})));
+  const legalAvailable=done?[]:type==="ban"
+   ?D.champions.filter(c=>legalBan(s,q,c.key)).map(c=>c.key)
+   :[...new Set(legalPicks.map(p=>p.key))];
   return {side:q.side,enemy:other(q.side),step:q.step,total:ORDER.length,done,turn:side,type,yourTurn:!done&&side===q.side,
    bans:{blue:q.bans.blue.slice(),red:q.bans.red.slice()},
    picks:{blue:q.picks.blue.map(p=>({...p})),red:q.picks.red.map(p=>({...p}))},
-   openRoles:openRoles(q,q.side),available:D.champions.filter(c=>!no.has(c.key)).map(c=>c.key),log:q.log.slice()};
+   openRoles:openRoles(q,q.side),available:D.champions.filter(c=>!no.has(c.key)).map(c=>c.key),
+   legalAvailable,legalPicks,log:q.log.slice()};
  };
  function apply(s,side,type,key,role){
   const q=s.phase;
@@ -124,10 +167,11 @@
   if(side!==q.side)return "Aguarde a vez do adversário.";
   const c=C.get(key);if(!c)return "Campeão desconhecido.";
   if(blocked(s,q).has(key))return s.fearless&&fearlessUsed(s).includes(key)?"Campeão já usado na série (Fearless).":"Campeão indisponível.";
-  if(type==="ban"&&!legalBan(s,q,key))return "Banimento ilegal: deixaria uma posição sem campeões suficientes para os dois times.";
+  if(type==="ban"&&!legalBan(s,q,key))return "Banimento ilegal: inviabilizaria completar os picks e bans restantes dos dois times.";
   if(type==="pick"){
    if(!openRoles(q,side).includes(role))return "Escolha uma posição ainda aberta.";
    if(!c.roles.includes(role))return c.name+" não joga nessa posição.";
+   if(!legalPick(s,q,side,key,role))return "Pick ilegal: inviabilizaria completar os picks e bans restantes dos dois times.";
   }
   apply(s,side,type,key,type==="pick"?role:undefined);
   E.phaseAI(s);return "";
@@ -145,7 +189,7 @@
   const out=[];
   if(type==="ban"){
    const roles=openRoles(q,foe);
-   for(const c of D.champions){if(no.has(c.key))continue;let best=null;
+   for(const c of D.champions){if(no.has(c.key)||!legalBan(s,q,c.key))continue;let best=null;
     for(const r of roles)if(c.roles.includes(r)){const v=comfort(theirs[r],c);if(!best||v>best.v)best={v,r}}
     if(!best)continue;
     out.push({key:c.key,score:best.v+(c.roles.filter(r=>roles.includes(r)).length-1)*.4,reasons:[`${theirs[best.r]?.name||'Adversário'} tem ${gamesOn(theirs[best.r],c)} jogos com ele`,...(c.roles.filter(r=>roles.includes(r)).length>1?['ameaça flex']:[])]});
@@ -153,7 +197,7 @@
   }else{
    const roles=openRoles(q,me),against=Object.fromEntries(q.picks[foe].map(p=>[p.role,p.key])),ownPicks=q.picks[me].map(p=>({c:C2(p.key),r:p.role}));
    for(const c of D.champions){if(no.has(c.key))continue;
-    for(const r of roles){if(!c.roles.includes(r))continue;
+    for(const r of roles){if(!legalPick(s,q,me,c.key,r))continue;
      const comf=comfort(mine[r],c),edge=against[r]?tools.laneEdge(c,C2(against[r]),r):0;
      const syn=ownPicks.length?ownPicks.reduce((a,o)=>a+tools.pair(c,o.c,r,o.r),0)/ownPicks.length:0;
      const flex=c.roles.filter(x=>roles.includes(x)).length-1;

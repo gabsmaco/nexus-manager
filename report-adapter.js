@@ -179,9 +179,15 @@
     const minutes = result.minutes || (rep.snapshots?.length || 0);
     const capped = !!rep.capped;
     const winner = result.win ? 0 : 1;
-    push({ type: 'match.end', t: minutes * 60, winner, reason: capped ? 'tiebreak-60' : 'nexus', provenance: 'derived' }, 3e6);
+    const endT = minutes * 60;
+    push({ type: 'match.end', t: endT, winner, reason: capped ? 'tiebreak-60' : 'nexus', provenance: 'derived' }, 3e6);
 
-    const duration = Math.max((minutes + 1) * 60, ...snapshots.map(s => s.t), ...raw.map(e => e.t));
+    /* Relógio terminal alinhado: duration é o maior instante REAL dos dados (match.end,
+       último snapshot ou último evento) — sem o +60s de folga que dessincronizava o fim.
+       Quando snapshots/eventos válidos passam do match.end (ex.: snapshot do minuto final
+       em m*60+55, respawn após o fim), NADA é truncado: duration estende e meta.terminalClock
+       marca 'extended-by-data' (aproximação declarada); caso contrário, 'exact'. */
+    const duration = Math.max(endT, ...snapshots.map(s => s.t), ...raw.map(e => e.t));
     raw.sort((a, b) => (a.t - b.t) || (a._ord - b._ord));
     const events = raw.map((e, i) => { const { _ord, ...ev } = e; return { seq: i, ...ev }; });
 
@@ -191,7 +197,10 @@
         mode: opts.mode || 'career', engineModel: rep.model ?? null, presentationOnly: true,
         positions: 'illustrative-anchors', /* x/y são âncoras de zona; zona/hp/nível/ouro/KDA são do motor */
         snapshotClock: 'fim do minuto (m*60+55)', textClock: 'meio do minuto (m*60+30)',
-        winner
+        winner,
+        score: [result.kills || 0, result.enemy || 0], /* placar autoritativo do motor; validate() exige paridade com os eventos */
+        endT,
+        terminalClock: duration === endT ? 'exact' : 'extended-by-data'
       },
       actors, snapshots, events
     };

@@ -183,6 +183,16 @@
       const state = B.stateAt(match, t);
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
       g.drawImage(terrain(S), 0, 0);
+      if (state.incomplete) {
+        /* Fallback visual seguro: relatório incompleto não trava o RAF; mostra a mensagem. */
+        g.fillStyle = 'rgba(6,20,13,.82)'; g.fillRect(0, S * .42, S, S * .16);
+        g.fillStyle = '#f5c542'; g.font = `700 ${Math.max(12, Math.round(S * .02))}px system-ui`;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(state.error || 'Relatório incompleto.', S / 2, S / 2);
+        dirty = false;
+        if (opts.onHud) opts.onHud(state);
+        return;
+      }
       structures(S, state.structures); waves(S, state.waves);
       for (const a of Object.values(state.actors)) token(S, a);
       effects(S, state);
@@ -210,7 +220,7 @@
       seek(nt) { t = Math.max(0, Math.min(match.duration, Number(nt) || 0)); dirty = true; draw(); },
       setSpeed(s) { speed = Number(s) || 1; },
       get t() { return t; }, get playing() { return playing; }, get duration() { return match.duration; },
-      destroy() { cancelAnimationFrame(raf); }
+      destroy() { playing = false; cancelAnimationFrame(raf); raf = 0; }
     };
     draw();
     raf = requestAnimationFrame(frame);

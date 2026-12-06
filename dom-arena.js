@@ -332,7 +332,7 @@
  const valid=x=>!!(x&&x.report?.feed&&x.report?.snapshots?.length&&Array.isArray(x.report.players));
  function latest(){return external||s.history.find(x=>!x.card&&x.report?.feed&&x.report?.snapshots?.length)}
  function openExternal(x){if(!valid(x))return false;external={...x,external:true};M=null;return true}
- function closeExternal(){if(!external)return;if(external.sync)clearInterval(external.sync.timer);external=null;M=null}
+ function closeExternal(){if(!external)return;if(external.sync)clearInterval(external.sync.timer);external=null;M=null;destroyBattle2()}
  // UT online, step 2 (ut-online-sync): watch a room's match in the DOM Arena on the SERVER's presentation clock.
  // The server hands out only what already happened on that clock (/replay); the arena shows the instant
  // server_t - SYNC_LAG (same lag for both players, so the data is always there), cannot be sped up, paused or skipped,
@@ -365,10 +365,11 @@
     ou economia é tocado. Sem a flag, b2on=false e esta view é byte a byte a atual. Registros
     sync de sala ficam de fora (relógio do servidor manda). Rollback = tirar ?battle2=1. */
  let B2=null;
+ function destroyBattle2(){if(B2){try{B2.destroy()}catch{}B2=null}if(window.__domBattle2)window.__domBattle2.mounted=false}
  function mountBattle2(r){
   const cv=document.getElementById('domBattle2Canvas');if(!cv||!window.DomBattle2)return;
   try{
-   if(B2){B2.destroy();B2=null}
+   destroyBattle2();
    const md=r.external?(r.day==='ut'||r.day==='copa'?'ut':'career'):'career';
    const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
    B2=window.DomBattle2.mount(cv,r,{mode:md,speed:4,
@@ -388,6 +389,7 @@
   askVersion();
   const m=ensure(),r=m?.r;
   const b2on=!!(m&&r&&!r.sync&&window.DomBattle2&&window.DomBattle2.flagEnabled());
+  if(!b2on)destroyBattle2();/* flag off/sync/sem partida: nenhum RAF da Arena 2 fica órfão; a arena clássica segue intacta */
   const tag=m&&r.external?`<span class="da-mode ext">${h(r.sync?(r.label||'AO VIVO SINCRONIZADO')+' · relógio do servidor ('+r.sync.speed+'×), sem acelerar nem pular':(r.label||'REPLAY · amistoso de sala · '+r.opponent))} · sem efeito na carreira</span> ${btn(r.backLabel||'Voltar às salas','daextclose','')}`:mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span> '+btn('Ir ao pós-jogo','mfpost',''):m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
   const head=`<div class="da-head"><div><div class="da-word">DOM <span>ARENA</span></div><div class="da-ded">✦ Dedicada ao DOM</div></div>${tag}<span class="spacer"></span><small class="muted">Visualização 2D dos eventos reais do motor · notas e efeitos simulados</small></div>`;
   if(!m)return `<section class="da-shell">${head}<div class="da-empty"><h2>Nenhuma partida para assistir ainda</h2><p>Faça o draft e jogue: a partida aparece aqui com os 10 campeões em campo.</p>${btn('Ir para o draft alternado','go','pickban','primary')}</div></section>`;
@@ -434,5 +436,5 @@
  // read-only view of the match for other renderers (3D): clock, names/champions and the arena's own positions
  const scene=()=>M?{t:clock,duration:M.duration,playing,speed,names:M.names,report:M.rep,pos:(i,j,t)=>playerState(i,j,t??clock),anchor:ANCHOR}:null;
  window.NexusArena={scene,openExternal,openSync,syncTarget,syncLag:SYNC_LAG,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
-  live:()=>{const m=ensure();if(m){seek(0);playing=true;window.__domArena={t:0,duration:m.duration,playing:true,speed,shownKills:0,totalKills:m.events.filter(e=>e.type==='kill').length,narration:0,done:false}}return !!m},stop:()=>{playing=false}};
+  live:()=>{const m=ensure();if(m){seek(0);playing=true;window.__domArena={t:0,duration:m.duration,playing:true,speed,shownKills:0,totalKills:m.events.filter(e=>e.type==='kill').length,narration:0,done:false}}return !!m},stop:()=>{playing=false;destroyBattle2()},destroyBattle2};
 })();

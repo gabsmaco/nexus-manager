@@ -679,6 +679,34 @@ async function ultimateTeam(){
    await p.waitForSelector('text=Sugestão enviada');return S.listFeedback(db).length===1;
   }finally{if(c)await c.close();if(lab)await new Promise(ok=>lab.close(ok));if(db)db.close()}
  });
+ // UT online, asynchronous challenge (owner 7452103910): the owner leaves a defense and goes OFFLINE; a second, independent
+ // browser challenges it; the server plays ONE friendly match (no reward) and the owner sees the same result afterwards
+ await feature('UT online: desafio assíncrono (defesa fixada, dono offline, resultado único)',async()=>{
+  let lab,db,c1,c2,a1;
+  try{
+   const S=await import('../server/rooms-server.mjs');const {E:SE,K:SK}=S.loadEngine();db=S.openStore(':memory:');
+   const codes={dono:S.createInvite(db,'dono'),rival:S.createInvite(db,'rival')};
+   lab=S.createServer({db,E:SE,K:SK,invites:true,staticDir:dist});await new Promise(ok=>lab.listen(0,'127.0.0.1',ok));const url=`http://127.0.0.1:${lab.address().port}/?start=paiN%20Gaming`;
+   const open=async(code)=>{const c=await browser.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();await p.goto(url);
+    await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&window.DomRooms,null,{timeout:30000});await p.click('#nav button[data-id="rooms"]');await p.waitForSelector('.rm-hero');
+    await p.fill('#rmPin',code.toLowerCase());await p.click('[data-a="rmlogin"]');await p.waitForSelector('.rm-banner >> text=conectado como');
+    // the starter pack: the lab hands every account the same 5 cards once (server-side, never from the browser)
+    await p.evaluate(()=>DomRooms.transport().starter());await p.waitForTimeout(300);return {c,p}};
+   const pickAll=async p=>{await p.evaluate(()=>{for(const sel of document.querySelectorAll('[data-rmpick]')){const o=[...sel.options].find(x=>x.value);if(o){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}))}}})};
+   ({c:c1,p:a1}=await open(codes.dono));
+   await a1.waitForSelector('.rm-async');await pickAll(a1);await a1.click('[data-a="rmdefend"]');await a1.waitForSelector('text=Defesa fixada');
+   await a1.evaluate(()=>DomRooms.transport().logout());// the owner goes offline (session ended on the server)
+   await c1.close();c1=null;
+   const second=await open(codes.rival);c2=second.c;const b=second.p;
+   await b.waitForSelector('.rm-async li >> text=dono',{timeout:15000});await pickAll(b);await b.click('.rm-async [data-a="rmchallenge"]');
+   await b.waitForSelector('.rm-result, .rm-room',{timeout:30000});
+   const n=db.prepare("SELECT COUNT(*) n FROM rooms WHERE host='dono' AND state='done'").get().n;
+   const noReward=db.prepare("SELECT COUNT(*) n FROM cards").get().n===10;
+   console.log('  desafio assíncrono: '+n+' partida guardada, sem recompensa='+noReward);
+   await b.screenshot({path:join(out,'ut-desafio-assincrono.png')});
+   return n===1&&noReward;
+  }finally{if(c1)await c1.close();if(c2)await c2.close();if(lab)await new Promise(ok=>lab.close(ok));if(db)db.close()}
+ });
 }
 async function careerHome(){
  await feature('Central: próxima partida, titulares, agenda, classificação e perfil',async()=>{

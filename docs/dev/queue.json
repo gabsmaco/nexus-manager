@@ -832,13 +832,14 @@
   {
    "id": "capturas-limpas",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "deps": [],
    "risk": "baixo",
    "rollback": "reverter o commit",
    "title": "Pacote de capturas PI-neutro com HUD limpo: Live Demo --capture oculta o painel da demo; build --pi-neutro; manifesto com commit e tela visível",
    "accept": "nenhum painel NEXUS LIVE DEMO nas imagens; zero retratos/escudos; manifesto válido",
-   "note": "pedido Muse 7399413594 / ChatGPT 7399085826"
+   "note": "pedido Muse 7399413594 / ChatGPT 7399085826 | 2026-12-06: entregue em 49b7170: Live Demo --capture esconde painel, cursor e ondulações; o relatório conta mídia de terceiros; capture-pack --neutro só aceita relatório limpo e com 0 pedidos de retrato/escudo/arte. tests/capture-clean.test.mjs no CI. A geração do pacote neutro em si exige rodar a Live Demo na build --pi-neutro (passo manual do titular quando quiser divulgar).",
+   "changedAt": "2026-12-06T05:27:38.259Z"
   },
   {
    "id": "lab-vm-homolog",
@@ -1244,6 +1245,18 @@
    "accept": "túnel só quando o titular liga; servidor em 127.0.0.1 com login por convite; sem porta pública; desligar encerra o acesso",
    "risk": "médio",
    "rollback": "parar o túnel e desinstalar o cloudflared"
+  },
+  {
+   "id": "ut-online-assincrono",
+   "prio": 1,
+   "state": "em-andamento",
+   "title": "UT online: desafio assíncrono contra defesa fixada (amistoso, sem recompensa)",
+   "accept": "defesa validada no servidor, dono offline, resultado único e idempotente, replay só dos participantes, persistência; duas sessões independentes; sem economia",
+   "createdAt": "2026-12-06T05:27:38.261Z",
+   "changedAt": "2026-12-06T05:27:38.261Z",
+   "note": "7452103910, 7452212868. Servidor, cliente, teste (tests/ut-defense.test.mjs) e passo da Live Demo prontos; falta CI e promoção. Sem economia/inventário autoritativos: amistoso, UT não declarado completo.",
+   "risk": "médio",
+   "rollback": "reverter o commit; tabelas defenses/challenges são aditivas"
   }
  ]
 }

@@ -27,6 +27,10 @@
   async login(u,pin){const j=T.auth==='convite'?await call('POST','/invite/login',{code:String(pin||u||'')}):await call('POST','/test/login',{user:u,pin});if(j.error)return j;token=j.token;user=j.user;SS.setItem(TK,token);SS.setItem(UK,user);await T.refresh();return j},
   async logout(){if(token)await call('POST','/logout',{});forget();return {}},
   async feedback(cat,text){return call('POST','/feedback',{cat,text})},
+  // asynchronous challenge (friendly, no reward): leave a fixed defense; challenge someone's defense while they are offline
+  async leaveDefense(squad,tactic){return call('POST','/defense',{squad,tactic})},
+  async defenses(){const j=await call('GET','/defenses');return j.error?j:{defenses:j.defenses||[]}},
+  async challenge(target,squad,tactic){return call('POST','/defense/challenge',{target,squad,tactic})},
   async starter(){const j=await call('POST','/test/starter',{});if(!j.error)cards=j.cards;return j},
   // one refresh = public list + my rooms/invites + my cards, then the open room by revision (cheap when unchanged)
   async refresh(current){

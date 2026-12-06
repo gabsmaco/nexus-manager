@@ -95,6 +95,11 @@
    "faz": "Clicar no nome de um clube (na tabela ou no mercado) abre a ficha dele: elenco, comissão e títulos reais.",
    "porque": "Ver o adversário ou o clube de um jogador sem sair da sua carreira.",
    "melhora": "Mais contexto para decidir contratações e partidas."
+  },
+  "ut-online-assincrono": {
+   "faz": "Você deixa um elenco como defesa e outro jogador pode desafiá-lo mesmo com você offline. O servidor joga a partida uma única vez e guarda o resultado e o replay.",
+   "porque": "Assim o Ultimate Team online não depende de os dois estarem conectados ao mesmo tempo. É um amistoso: não vale recompensa nem mexe nas suas cartas.",
+   "melhora": "Ultimate Team online jogável a qualquer hora, com resultado único e justo."
   }
  },
  "events": [

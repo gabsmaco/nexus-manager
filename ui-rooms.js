@@ -14,7 +14,7 @@
  const LABEL={open:'Aberta',full:'Completa',ready:'Pronta',playing:'Jogando',done:'Concluída',cancelled:'Cancelada',expired:'Expirada'};
  const ROLE={top:'Topo',jungle:'Selva',mid:'Meio',adc:'Atirador',sup:'Suporte'};
  const TACT={balanced:'Equilibrada',aggressive:'Agressiva',objectives:'Objetivos',split:'Pressão lateral',scaling:'Escalonamento'};
- let current=null,msg='',confirm=false,pick={};
+ let current=null,msg='',confirm=false,pick={},defs=[];
  // who I am: the logged-in account on the server; the fixed local name in the local test
  const me=()=>tp()?.user||ME,online=()=>tp()?.kind==='http';
  // which lineup Pronto checks: online, the cards the SERVER holds for this account and the squad picked here;
@@ -49,6 +49,9 @@
    <div class="rm-box"><h3>Entrar por código</h3><input id="rmCode" maxlength="6" placeholder="CÓDIGO" autocomplete="off" ${tp().kind==='local'?'disabled':''}> ${btn('Entrar','rmjoin','',tp().kind==='local'?'ghosted':'')}${tp().kind==='local'?'<small>Entrar na sala de outra pessoa exige o servidor.</small>':''}</div>
    ${online()?`<div class="rm-box"><h3>Minhas salas</h3>${tp().mine().length?`<ul class="rm-list">${tp().mine().map(r=>`<li>${LABEL[r.state]} · ${r.visibility==='private'?'privada':'pública'} · ${h(r.host)} × ${h(r.guest||'vaga')} ${btn('Abrir','rmopen',r.id)}</li>`).join('')}</ul>`:'<p class="muted">Nenhuma sala sua em andamento.</p>'}
     ${tp().invites().length?`<h3>Convites</h3><ul class="rm-list">${tp().invites().map(r=>`<li>${h(r.host)} convidou você · código <b>${h(r.code)}</b> ${btn('Aceitar','rmaccept',r.id)} ${btn('Recusar','rmdecline',r.id)}</li>`).join('')}</ul>`:''}</div>`:''}
+   ${online()&&tp().challenge?`<div class="rm-box rm-async"><h3>Desafio assíncrono</h3><p class="muted">Deixe um elenco como defesa e outros jogadores o desafiam mesmo com você offline. Amistoso: sem recompensa.</p>${picker()}
+    <div class="rm-row">${btn('Deixar como minha defesa','rmdefend')}</div>
+    ${defs.length?`<ul class="rm-list">${defs.map(d=>`<li>defesa de <b>${h(d.account)}</b> ${btn('Desafiar','rmchallenge',d.account)}</li>`).join('')}</ul>`:'<p class="muted">Ninguém deixou uma defesa ainda.</p>'}</div>`:''}
    ${online()&&tp().feedback?`<div class="rm-box rm-feedback"><h3>Enviar sugestão ao titular</h3><p class="muted">Fica só no computador do titular, com seu apelido e o horário. Nada mais é coletado.</p>
     <label>Tipo <select id="rmFbCat"><option value="bug">Erro</option><option value="jogabilidade">Jogabilidade</option><option value="visual">Visual</option><option value="ideia">Ideia</option><option value="outro">Outro</option></select></label>
     <textarea id="rmFbText" maxlength="1000" rows="3" placeholder="O que aconteceu ou o que você sugere?"></textarea> ${btn('Enviar sugestão','rmfeedback')}</div>`:''}
@@ -126,6 +129,8 @@
    if(a==='rmlogin'){await out(tp().login((document.getElementById('rmUser')?.value||'').trim().toLowerCase(),document.getElementById('rmPin')?.value||''))}
    else if(a==='rmlogout'){await tp().logout();current=null;pick={}}
    else if(a==='rmstarter'){await out(tp().starter())}
+   else if(a==='rmdefend'){const x=await out(tp().leaveDefense(pick,'balanced'));if(x.defense){msg='Defesa fixada. Outros jogadores já podem desafiá-la.';defs=(await tp().defenses()).defenses||[]}}
+   else if(a==='rmchallenge'){const x=await out(tp().challenge(id,pick,'balanced'));if(x.room){current=x.room.id;msg=x.repeated?'Você já jogou contra esta defesa; aqui está o resultado.':'Partida jogada pelo servidor.';await tp().refresh(current)}}
    else if(a==='rmfeedback'){const x=await out(tp().feedback(document.getElementById('rmFbCat')?.value||'outro',document.getElementById('rmFbText')?.value||''));if(x.ok)msg='Sugestão enviada. Obrigado!'}
    else if(a==='rmcreate'){const vis=document.querySelector('input[name="rmvis"]:checked')?.value||'public',w=document.getElementById('rmWin')?.checked?20e3:0;const x=await out(tp().create(me(),vis,w));if(x.room)current=x.room.id;confirm=false;pick={}}
    else if(a==='rmopen'){current=id;pick={};if(online())await tp().refresh(current)}
@@ -154,6 +159,8 @@
  // the other player's moves arrive by polling the server (incremental by revision); never re-render while typing
  if(typeof setInterval==='function')setInterval(async()=>{if(!online()||!tp().user||busy||!document.querySelector('.rm-hero'))return;
   const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&ae.closest('.rm-lobby,.rm-room'))return;
+  // the list of defenses to challenge is only needed on the lobby (no open room)
+  if(!current&&tp().defenses){const d=await tp().defenses();if(d.defenses&&JSON.stringify(d.defenses)!==JSON.stringify(defs)){defs=d.defenses;render()}}
   if(await tp().refresh(current))render()},3000);
  window.DomRooms={transport:()=>tp()?.kind||null,room:()=>room()};
 })();

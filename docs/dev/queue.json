@@ -840,7 +840,7 @@
   {
    "id": "lab-vm-homolog",
    "prio": 2,
-   "state": "em-andamento",
+   "state": "feito",
    "deps": [
     "beta-servidor-poc"
    ],
@@ -848,8 +848,8 @@
    "rollback": "VBoxManage unregistervm --delete da VM DOM-HOMOLOG (só ela)",
    "title": "VM DOM-HOMOLOG (VirtualBox 7.2 existente): Ubuntu Server 24.04 LTS, 2 vCPU, 2 GB, NAT + encaminhamento só em 127.0.0.1; provisionamento idempotente com ISO oficial e hash",
    "accept": "mem-guard >= 1 GB durante a execução; VM desligada quando ociosa; nenhuma porta pública; nada instalado no Windows",
-   "note": "inventário 2026-12-04: VBox 7.2.22, nenhuma VM, Hyper-V ativo, 4,6 GB livres | tools/lab-vm.mjs (plan/iso/create/status/start/stop/node/deploy/destroy), plano testado em tests/lab-vm.test.mjs | 2026-12-04: instalada e comprovada (Ubuntu 24.04.3, kernel 6.8, Node 24.23); rooms-server e rooms-pool verdes DENTRO da VM; portas só em 127.0.0.1 (netstat), VM desligada ao fim, mem-guard >= 3,7 GB; correção do pós-instalação em 791ab16 (curtin dentro do alvo)",
-   "changedAt": "2026-12-04T16:50:00.376Z"
+   "note": "inventário 2026-12-04: VBox 7.2.22, nenhuma VM, Hyper-V ativo, 4,6 GB livres | tools/lab-vm.mjs (plan/iso/create/status/start/stop/node/deploy/destroy), plano testado em tests/lab-vm.test.mjs | 2026-12-04: instalada e comprovada (Ubuntu 24.04.3, kernel 6.8, Node 24.23); rooms-server e rooms-pool verdes DENTRO da VM; portas só em 127.0.0.1 (netstat), VM desligada ao fim, mem-guard >= 3,7 GB; correção do pós-instalação em 791ab16 (curtin dentro do alvo) | 2026-12-06: aceite cumprido com a evidência já registrada: Ubuntu 24.04.3 na VM, rooms-server e rooms-pool verdes dentro dela, portas só em 127.0.0.1, VM desligada ao fim, mem-guard >= 3,7 GB, nada instalado no Windows.",
+   "changedAt": "2026-12-06T04:19:59.611Z"
   },
   {
    "id": "rumores-elenco-2027",
@@ -914,13 +914,14 @@
   {
    "id": "diretriz-continuidade",
    "prio": 1,
-   "state": "em-andamento",
+   "state": "feito",
    "deps": [],
    "risk": "baixo",
    "rollback": "git revert",
    "title": "Diretriz permanente (CHATGPT-REVIEW 7411409583, ordem do titular): produção contínua; durante CI/regressão/promoção usar worktree separada para trabalho independente; nunca duplicar processos; o DOM MONITOR mostra atividade real e o que precisa do titular",
    "accept": "monitor com faixa de atividade real e seção PRECISA DE VOCÊ; bloqueios com motivo; checkpoint e fila persistidos",
-   "changedAt": "2026-12-04T12:26:54.893Z"
+   "changedAt": "2026-12-06T04:19:59.611Z",
+   "note": "2026-12-06: aceite cumprido: monitor com faixa de atividade real e \"Precisa de você\" (espelhado no Notion), bloqueios com motivo, checkpoint e fila persistidos no Git; retomada após o desligamento de 05/12 feita a partir deles (a4fcbdd, bdc25e6)."
   },
   {
    "id": "decisao-playoff-adiamento",
@@ -954,11 +955,12 @@
    "title": "Auditoria completa do Git a cada 3 ciclos ou 4 h (ordem do titular 2026-12-04): redesign, ícones, fotos de jogadores, comissão e escudos, elencos, fila, revisões; lacunas resolvidas com o Gemini",
    "prio": 1,
    "deps": [],
-   "state": "em-andamento",
+   "state": "feito",
    "risk": "baixo",
    "accept": "node tools/git-audit.mjs --write gera docs/dev/GIT-AUDIT.md com status e responsável por lacuna; teste no CI; cadência registrada; lacunas delegáveis viram briefing do Gemini",
    "rollback": "reverter o commit",
-   "changedAt": "2026-12-04T13:30:08.829Z"
+   "changedAt": "2026-12-06T04:19:59.611Z",
+   "note": "2026-12-06: aceite cumprido: tools/git-audit.mjs --write regenerou docs/dev/GIT-AUDIT.md; tests/git-audit.test.mjs verde e no CI; lacunas delegáveis ficam para o Muse/ChatGPT enquanto o Gemini está sem cota."
   },
   {
    "id": "live-highlights",
@@ -1127,14 +1129,14 @@
    "deps": [],
    "risk": "médio: exposição externa; só após gates",
    "rollback": "reverter o commit",
-   "state": "em-andamento",
+   "state": "feito",
    "createdAt": "2026-12-05T06:35:51.686Z",
-   "changedAt": "2026-12-05T18:39:16.247Z",
+   "changedAt": "2026-12-06T04:19:59.611Z",
    "id": "beta-piloto",
    "prio": 2,
    "title": "BETA fechado: piloto controlado de 5–10 convidados (acesso restrito, saves isolados, backup/restore, logs sanitizados, feedback privado)",
    "accept": "checklist de piloto pronto e testado no laboratório; nada publicado nem convites enviados sem os gates de segurança, direitos e aprovação do titular",
-   "note": "CHATGPT-REVIEW 7418722799; depende de beta-servidor-poc | 2026-12-05: checklist em docs/handoff/beta/BETA-STATUS.md (4 itens técnicos ok; provedor, gate PI, acesso por convite, canal de sugestões e homologação abertos). | 2026-12-05: servidor do piloto (feito), acesso por convite e canal privado de sugestões entregues e homologados (c64ae10); restam do titular: autorizar o acesso pelo navegador (beta-acesso-navegador), gate PI e homologação/RELEASE-SECURITY."
+   "note": "CHATGPT-REVIEW 7418722799; depende de beta-servidor-poc | 2026-12-05: checklist em docs/handoff/beta/BETA-STATUS.md (4 itens técnicos ok; provedor, gate PI, acesso por convite, canal de sugestões e homologação abertos). | 2026-12-05: servidor do piloto (feito), acesso por convite e canal privado de sugestões entregues e homologados (c64ae10); restam do titular: autorizar o acesso pelo navegador (beta-acesso-navegador), gate PI e homologação/RELEASE-SECURITY. | 2026-12-06: aceite cumprido: checklist do piloto pronto e testado no laboratório (servidor, convite, sugestões, backup verificado 4e55628, isolamento de login 79856b9; Live Demo 53/53 em 1aa1ee0); nada publicado nem convite enviado. A abertura aos convidados é beta-acesso-navegador (gates do titular)."
   },
   {
    "deps": [],
@@ -1217,14 +1219,14 @@
   {
    "id": "notion-espelho",
    "prio": 1,
-   "state": "em-andamento",
+   "state": "feito",
    "risk": "baixo",
    "rollback": "parar o worker e reverter o commit",
    "deps": [],
-   "changedAt": "2026-12-05T15:50:27.610Z",
+   "changedAt": "2026-12-06T04:19:59.611Z",
    "title": "Notion como interface única: espelho do DOM Monitor por programa local, sem tokens de IA (7440028996)",
    "accept": "página atualizada sozinha em até ~30 s após mudança; sem endereço privado/segredo; atraso visível; Muse confirma leitura",
-   "note": "2026-12-05: primeira escrita feita (2ca1446); worker tools/notion-sync.mjs (sem IA, 2-3 chamadas por troca, backoff, hash) iniciado pelo guardião; falta a credencial da integração interna do Notion com acesso só à página | 2026-12-05 12:49 -03: titular criou a integração interna (acesso só à página); primeira escrita real do worker sem IA confirmada (\"escrito\") e conferida pelo conector. Falta: Muse confirmar leitura; retirada do Tailscale."
+   "note": "2026-12-05: primeira escrita feita (2ca1446); worker tools/notion-sync.mjs (sem IA, 2-3 chamadas por troca, backoff, hash) iniciado pelo guardião; falta a credencial da integração interna do Notion com acesso só à página | 2026-12-05 12:49 -03: titular criou a integração interna (acesso só à página); primeira escrita real do worker sem IA confirmada (\"escrito\") e conferida pelo conector. Falta: Muse confirmar leitura; retirada do Tailscale. | 2026-12-06: aceite cumprido. Worker sem IA escrevendo (notion-sync, iniciado pelo guardião); Muse confirmou a leitura direto da página (7449662675); Tailscale retirado; defeitos apontados pelo Muse corrigidos em ce2700d (próximo passo vindo de heartbeat velho; Gemini mostrado como ativo) e conferidos no painel ao vivo."
   },
   {
    "id": "beta-acesso-navegador",

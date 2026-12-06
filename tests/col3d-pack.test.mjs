@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { deflateRawSync } from 'node:zlib';
 import { extractZipBuffer } from '../tools/extract-col3d-pack.mjs';
 
 function crc32(bytes) {
@@ -23,17 +24,18 @@ function makeZip(entries) {
     const crc = crc32(data);
     const flags = entry.flags || 0;
     const method = entry.method || 0;
+    const compressed = method === 8 ? deflateRawSync(data) : data;
     const local = Buffer.alloc(30 + name.length);
     local.writeUInt32LE(0x04034b50, 0);
     local.writeUInt16LE(20, 4);
     local.writeUInt16LE(flags, 6);
     local.writeUInt16LE(method, 8);
     local.writeUInt32LE(crc, 14);
-    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(compressed.length, 18);
     local.writeUInt32LE(data.length, 22);
     local.writeUInt16LE(name.length, 26);
     name.copy(local, 30);
-    locals.push(local, data);
+    locals.push(local, compressed);
 
     const central = Buffer.alloc(46 + name.length);
     central.writeUInt32LE(0x02014b50, 0);
@@ -42,14 +44,14 @@ function makeZip(entries) {
     central.writeUInt16LE(flags, 8);
     central.writeUInt16LE(method, 10);
     central.writeUInt32LE(entry.corruptCrc ? (crc ^ 0xffffffff) >>> 0 : crc, 16);
-    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(compressed.length, 20);
     central.writeUInt32LE(data.length, 24);
     central.writeUInt16LE(name.length, 28);
     central.writeUInt32LE(entry.externalAttributes || 0, 38);
     central.writeUInt32LE(localOffset, 42);
     name.copy(central, 46);
     centrals.push(central);
-    localOffset += local.length + data.length;
+    localOffset += local.length + compressed.length;
   }
   const centralBytes = Buffer.concat(centrals);
   const eocd = Buffer.alloc(22);
@@ -114,5 +116,15 @@ test('rejeita caminhos duplicados sem distinção de caixa', async () => {
   await withTemp(async dir => {
     const zip = makeZip([{ name: 'Assets/a.txt', data: '1' }, { name: 'assets/A.txt', data: '2' }]);
     await assert.rejects(extractZipBuffer(zip, join(dir, 'out')), /caminho duplicado/);
+  });
+});
+
+test('extrai entradas DEFLATE raw', async () => {
+  await withTemp(async dir => {
+    const value = 'compressed content '.repeat(50);
+    const zip = makeZip([{ name: 'assets/compressed.txt', data: value, method: 8 }]);
+    const result = await extractZipBuffer(zip, join(dir, 'out'), { expectedFiles: 1 });
+    assert.equal(result.files, 1);
+    assert.equal(await readFile(join(dir, 'out/assets/compressed.txt'), 'utf8'), value);
   });
 });

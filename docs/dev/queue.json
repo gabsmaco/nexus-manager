@@ -1231,9 +1231,10 @@
    "prio": 1,
    "state": "pendente",
    "title": "BETA: convidados jogam pelo navegador sem VPN (Cloudflare Quick Tunnel protegido, 7439273530/7439290852), só depois dos gates",
-   "needsOwner": "Autorizar a instalação do cloudflared neste PC (gratuito, sem conta); a exposição real ainda depende do gate PI (7440028302)",
+   "needsOwner": "Gate PI e RELEASE-SECURITY assinados para liberar a exposição externa (7440028302); a instalação do cloudflared já foi autorizada (7443189917, só local)",
    "createdAt": "2026-12-05T17:45:28.746Z",
-   "changedAt": "2026-12-05T17:45:28.746Z",
+   "changedAt": "2026-12-06T02:20:00.000Z",
+   "note": "2026-12-06: multiplayer é requisito obrigatório do lançamento (7449748525). Salas por convite, servidor autoritativo, sincronia, backup verificado e isolamento de login já existem e passam na Live Demo (bdc25e6); falta só a exposição externa, presa aos gates.",
    "accept": "túnel só quando o titular liga; servidor em 127.0.0.1 com login por convite; sem porta pública; desligar encerra o acesso",
    "risk": "médio",
    "rollback": "parar o túnel e desinstalar o cloudflared"

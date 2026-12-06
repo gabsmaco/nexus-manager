@@ -2,7 +2,10 @@
 // credentials and personal data never shown, only this project's processes recognised, a frame renders without data.
 import assert from 'node:assert/strict';
 import {classify,kindOf,fmtAge,render,pulse} from '../tools/dom-monitor.mjs';
-import {clean} from '../tools/dev-status.mjs';
+import {clean,atomic} from '../tools/dev-status.mjs';
+import {mkdtempSync,readFileSync as rfs,renameSync as rn} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join as pj} from 'node:path';
 const now=Date.parse('2026-12-04T12:00:00Z'),ago=s=>new Date(now-s*1000).toISOString();
 // no telemetry at all
 assert.equal(classify({now}).state,'sem telemetria');
@@ -45,4 +48,9 @@ assert.match(frame,/CLAUDE: PARADO/);assert.match(frame,/nenhum sinal registrado
  const t2=render({now,hb:null,goal:null,reviews:null,progress:[],events:[],reg:null,q,media:{crest:[],staff:[]},report:null,research:null,procs:[],git:{},cpu:1,free:4*2**30,total:12*2**30,session:ago(10),edits:[]},false);
  const lines=t2.split('\n'),i=lines.findIndex(l=>/PRECISA DE VOCÊ \(1\)/.test(l));assert.ok(i>0&&i<8,'owner box right under the band');
  assert.match(t2,/Escolher a regra X \[a\]/);assert.ok(!/antiga/.test(t2),'done tasks hidden');assert.match(t2,/a · motivo: decisão do titular/)}
+// status write survives a reader holding the file (Windows EPERM, incident promote-a4fcbdd-eperm) and never throws
+{const d=mkdtempSync(pj(tmpdir(),'ds-')),f=pj(d,'s.json');let n=0;
+ const flaky=(a,b)=>{if(++n<3){const e=new Error('busy');e.code='EPERM';throw e}rn(a,b)};
+ assert.equal(atomic(f,'{"a":1}',{rename:flaky,waitMs:1}),true);assert.equal(rfs(f,'utf8'),'{"a":1}');assert.equal(n,3,'retried');
+ const stuck=()=>{const e=new Error('busy');e.code='EBUSY';throw e};assert.equal(atomic(f,'{}',{rename:stuck,tries:3,waitMs:1}),false,'gives up without throwing')}
 console.log('dom-monitor ok');

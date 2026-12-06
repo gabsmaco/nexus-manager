@@ -6,7 +6,7 @@
 // Library: progress(name,{phase,done,total,detail}) for long steps (collector, regression, Live Demo, teaser).
 import {writeFileSync,readFileSync,existsSync,mkdirSync,renameSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {join} from 'node:path';
+import {join,dirname} from 'node:path';
 import {beat} from './heartbeat.mjs';
 
 export const DIR=fileURLToPath(new URL('../.cache/',import.meta.url));
@@ -18,7 +18,13 @@ export function clean(s,max=200){
   .replace(/\b(password|passwd|token|secret|pin|key)\s*[=:]\s*\S+/gi,'$1=[oculto]').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[e-mail]')
   .replace(/\+?\d[\d\s().-]{9,}\d/g,m=>/^\d{4}-\d{2}-\d{2}/.test(m)?m:'[número]').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,max);
 }
-const atomic=(f,data)=>{mkdirSync(DIR,{recursive:true});writeFileSync(f+'.tmp',data);renameSync(f+'.tmp',f)};
+// Windows: a reader (the monitor panel, an antivirus scan) holding the target open makes the rename fail with
+// EPERM/EBUSY/EACCES for a few ms. Retry briefly; the status is observational, so a final failure is logged to
+// stderr and never thrown (incident promote-a4fcbdd-eperm: it failed the Live Demo of the private-demo promotion).
+export const atomic=(f,data,{tries=20,waitMs=50,rename=renameSync}={})=>{mkdirSync(dirname(f),{recursive:true});writeFileSync(f+'.tmp',data);
+ for(let i=1;;i++){try{rename(f+'.tmp',f);return true}catch(e){
+  if(!['EPERM','EBUSY','EACCES'].includes(e.code)||i>=tries){process.stderr.write('dev-status: status não gravado ('+e.code+'): '+f+'\n');return false}
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,waitMs)}}};
 export function event(level,msg,at=new Date().toISOString()){
  if(!LEVELS.includes(level))level='info';mkdirSync(DIR,{recursive:true});
  const old=existsSync(EVENTS)?readFileSync(EVENTS,'utf8').split('\n').filter(Boolean).slice(-999):[];// bounded, rotating

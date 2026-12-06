@@ -139,7 +139,8 @@
    else if(/temporada encerrada/.test(m))outcome('refused','season-finished');
    else if(/adiada/.test(m))outcome('refused','postponed');
    else if(/cancelada/.test(m))outcome('refused','cancelled');
-   else if(/falha|erro/.test(m))outcome('error','unknown');
+   // a generic failure toast (e.g. an unrelated save failure) never settles a pending action:
+   // it is diagnostic only — the action's own handler/token decides its outcome
    else tr.diagnoseSolePending()}catch(x){}
   return rawToast.apply(this,arguments)}}}catch(e){}
  addEventListener('error',e=>{try{tr.record('error',{kind:e.error&&e.error.name||'Error'})}catch(x){}});

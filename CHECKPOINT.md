@@ -3,6 +3,13 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Promoção de a4fcbdd encerrada com erro (2026-12-06 01:21 UTC)
+- CI de `a4fcbdd` verde. O `promote` terminou com código 1: a Live Demo aprovou 7/7 e parou num erro de página.
+  - Erro: `EPERM rename .cache/status/live-demo.json.tmp -> live-demo.json`.
+  - Provável causa: arquivo ou processos (guardião, painel e `notion-sync`) religados na sessão do usuário `ASUS`.
+- Demo instalada: continua `c64ae10`.
+- Próximo passo: conferir o dono do arquivo e dos processos, religá-los como `alice` e repetir o `promote`.
+- Prioridades: PR #1, comentário 7449052442.
 ### Recuperação após desligamento inesperado (2026-12-05 ~22:00 -03)
 - **Interrompidos:**
   - `private-demo promote` de `d9845c2`: parou na Live Demo, no passo "Salas online", com timeout na queda;

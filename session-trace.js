@@ -33,16 +33,39 @@
   // the main field of each type is required: an event whose content was all rejected is dropped, not kept empty
   const need=REQUIRED[type];return need&&!(need in out)?null:out;
  }
- function createTrace({now=()=>Date.now(),max=MAX,onChange=()=>{}}={}){
-  const t0=now();let events=[],paused=false,dropped=0,seq=0;
+ function createTrace({now=()=>Date.now(),max=MAX,maxSettled=1000,onChange=()=>{}}={}){
+  const t0=now();let events=[],paused=false,dropped=0,seq=0,corrSeq=0;
+  // Per-action tokens: each begun action keeps its own corr, so a late confirmation (after an 'unknown')
+  // lands on the right action even if another action started meanwhile. Settled corrs are pruned FIFO.
+  const pending=new Map(),settled=new Set();
+  const prune=()=>{while(settled.size>maxSettled)settled.delete(settled.values().next().value);
+   while(pending.size>maxSettled)pending.delete(pending.keys().next().value)};
   const tr={
    record(type,fields){try{
     if(paused)return false;const f=clean(type,fields);if(!f){dropped++;return false}
     const e={v:V,t:Math.max(0,Math.round(now()-t0)),seq:++seq,type,...f};events.push(e);if(events.length>max)events=events.slice(-max);
     onChange(tr);return true}catch(err){return false}},
+   begin(a,page){try{const corr=++corrSeq,token=Object.freeze({corr,a,page});
+    pending.set(corr,{a,page,unknown:false});prune();
+    tr.record(a==='go'?'nav':'action',{a,page,corr});return token}catch(err){return null}},
+   lastToken(){const k=[...pending.keys()].at(-1);return k===undefined?null:Object.freeze({corr:k,...pending.get(k)})},
+   markUnknown(token){try{const e=token&&pending.get(token.corr);
+    if(!e||e.unknown||settled.has(token.corr))return false;e.unknown=true;
+    return tr.record('outcome',{a:e.a,page:e.page,result:'unknown',reason:'unknown',corr:token.corr})}catch(err){return false}},
+   // confirmOutcome(token,result,reason) settles that action (also after its 'unknown', same corr);
+   // legacy confirmOutcome(result,reason) settles the most recent pending action.
+   confirmOutcome(...args){try{
+    let token,result,reason;
+    if(args[0]&&typeof args[0]==='object'){[token,result='ok',reason='none']=args}
+    else{[result='ok',reason='none']=args;token=tr.lastToken()}
+    if(!token||settled.has(token.corr))return false;
+    const e=pending.get(token.corr);if(!e)return false;
+    pending.delete(token.corr);settled.add(token.corr);prune();
+    return tr.record('outcome',{a:e.a,page:e.page,result,reason,corr:token.corr})}catch(err){return false}},
+   get pendingSize(){return pending.size},get settledSize(){return settled.size},
    pause(){paused=true;onChange(tr)},resume(){paused=false;onChange(tr)},
    get paused(){return paused},get size(){return events.length},get dropped(){return dropped},get cursor(){return seq},
-   clear(){events=[];dropped=0;onChange(tr)},
+   clear(){events=[];dropped=0;pending.clear();settled.clear();onChange(tr)},
    list:()=>events.slice(),
    listSince:(cursor=0)=>events.filter(e=>e.seq>cursor),
    ndjson:()=>events.map(e=>JSON.stringify(e)).join('\n')+(events.length?'\n':''),
@@ -87,15 +110,15 @@
  g.NexusTrace=tr;
  tr.record('session',{build:(document.querySelector('.dom-demo-badge')?.textContent.match(/\b[0-9a-f]{7}\b/)||['dev'])[0],ua:matchMedia('(pointer:coarse)').matches?'mobile':'desktop',mode});
  const pageNow=()=>{try{return typeof page==='string'?page:undefined}catch(e){return undefined}};
- let corr=0,lastAction=null;const settled=new Set();
- const outcome=(result,reason)=>{try{if(!lastAction||settled.has(lastAction.corr))return false;settled.add(lastAction.corr);return tr.record('outcome',{a:lastAction.a,page:lastAction.page,result,reason,corr:lastAction.corr})}catch(x){return false}};
- // Handlers confirm success explicitly; absence of a refusal toast is never evidence of ok.
- tr.confirmOutcome=(result='ok',reason='none')=>outcome(result,reason);
+ // Toasts settle the most recent pending action; handlers confirm success explicitly, ideally with the
+ // token captured via NexusTrace.lastToken() at click time. Absence of a refusal is never evidence of ok.
+ const outcome=(result,reason)=>tr.confirmOutcome(result,reason);
  // clicks: only the data-a name (and the page it happened on); navigation records the target page name
- document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-a]');if(!b||b.closest('#dom-trace'))return;const a=b.dataset.a;corr++;
-  if(a==='go'){lastAction={a:'go',page:b.dataset.id,corr};tr.record('nav',{page:b.dataset.id,corr})}
-  else{lastAction={a,page:pageNow(),corr};tr.record('action',{a,page:lastAction.page,corr});
-   if(/^(pack|cardplay|cardassign|utauto|draft|play|train|autoline|assign|utcomplete|utrecovery)$/.test(a)){const c=corr;setTimeout(()=>{if(lastAction&&lastAction.corr===c)outcome('unknown','unknown')},1000)}}}catch(x){}},{capture:true,passive:true});
+ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-a]');if(!b||b.closest('#dom-trace'))return;const a=b.dataset.a;
+  if(a==='go')tr.begin('go',b.dataset.id);
+  else{const token=tr.begin(a,pageNow());
+   if(/^(pack|cardplay|cardassign|utauto|draft|play|train|autoline|assign|utcomplete|utrecovery)$/.test(a))
+    setTimeout(()=>tr.markUnknown(token),1000)}}catch(x){}},{capture:true,passive:true});
  // toast text is never recorded: known refusal messages map to a fixed reason enum, correlated to the last action
  try{if(typeof toast==='function'){const rawToast=toast;toast=function(msg){try{const m=String(msg||'').toLowerCase();
    if(/moedas insuficientes/.test(m))outcome('refused','insufficient-coins');

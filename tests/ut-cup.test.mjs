@@ -81,18 +81,36 @@ const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.
  // recorded replay later, and an engine/catalogue change is reported instead of showing another match
  assert.ok(!U.replay(re,v.id).error,'recorded match can be replayed');
  const t=JSON.parse(JSON.stringify(re));t.utCup.results[0].kills+=7;assert.match(U.replay(t,v.id).error,/mudou/)}
-// softlock recovery: empty collection / zero coins / missing any role, idempotent reward, loan never recycled
+// softlock recovery: empty collection / zero coins / missing any role, guaranteed permanent card per
+// loaned role, coins once per day regardless of squad, recovery cards never recycled
 {const W=load(),U=W.DomUtCup,{E,s}=setup(W);s.cards=[];s.squad={};s.coins=0;s.day=1;
  const done=U.completeSquad(s);assert.ok(done.complete);assert.equal(done.added,5);
  assert.equal(s.cards.length,0,'loans stay outside the permanent collection');
  assert.equal(s.utLoans.length,5);assert.ok(s.utLoans.every(c=>c.loan&&c.rating===65));
  const r=U.recovery(s);assert.ok(!r.error,r.error);assert.equal(s.coins,r.reward);
+ assert.deepEqual([...r.granted].sort(),[...R].sort(),'every loaned role grants a permanent card, win or loss');
+ assert.equal(s.cards.length,5);assert.ok(s.cards.every(c=>c.recovery&&c.rating===65&&!c.loan));
+ assert.equal(s.utLoans.length,0,'loans replaced and pruned as orphans');
+ assert.ok(R.every(role=>s.cards.some(c=>c.uid===s.squad[role]&&c.role===role)),'squad now holds the recovery cards');
  for(let i=0;i<12;i++)assert.ok(U.recovery(s).already,'rapid clicks never pay twice');
+ // swapping the squad the same day never pays again (id is per day, no squad hash)
+ const swap=JSON.parse(JSON.stringify(s));[swap.squad.top,swap.squad.mid]=[swap.squad.mid,swap.squad.top];
+ assert.ok(U.recovery(swap).already,'squad swap same day never pays twice');assert.equal(swap.coins,s.coins);
+ assert.equal(swap.cards.length,5,'no duplicate recovery cards');
  const re=JSON.parse(JSON.stringify(s));assert.ok(U.recovery(re).already,'reload never pays twice');assert.equal(re.coins,s.coins);
- assert.equal(U.quote(s).cards.length,0,'loan cards are never recycled');
+ assert.equal(U.quote(s).cards.length,0,'recovery cards are never recycled');
+ const dup=JSON.parse(JSON.stringify(s));dup.cards.push({...dup.cards[0],uid:'recovery-dup'});
+ assert.equal(U.quote(dup).cards.length,0,'duplicate recovery cards are never recycled either');
+ assert.match(U.recycle(dup,U.quote(dup).sig).error,/Nenhuma/);
  const s2=JSON.parse(JSON.stringify(s));s2.coins=120;s2.day=2;delete s2.utRecovery;assert.ok(!U.recovery(s2).error);assert.ok(s2.coins>120);
+ // defeat also grants the guaranteed card for the loaned role
+ const weak=setup(W).s;weak.cards.forEach(c=>c.rating=40);weak.cards.splice(3,1);delete weak.squad.adc;weak.coins=0;weak.day=1;
+ const wr=U.recovery(weak);assert.ok(!wr.error,wr.error);assert.equal(wr.win,false,'weak squad loses the recovery match');
+ assert.deepEqual([...wr.granted],['adc']);assert.ok(weak.cards.some(c=>c.recovery&&c.role==='adc'&&c.uid===weak.squad.adc));
+ assert.equal(weak.utLoans.length,0);assert.equal(weak.coins,120,'loss still pays the recovery coins');
  // old saves: loans stored in s.cards migrate to s.utLoans, preserving the squad reference
- const old=JSON.parse(JSON.stringify(s));old.cards=[...old.utLoans];delete old.utLoans;U.migrate(old);
+ const old=setup(W).s;old.cards=[];old.squad={};U.completeSquad(old);
+ old.cards=[...old.utLoans];delete old.utLoans;U.migrate(old);
  assert.equal(old.cards.length,0);assert.equal(old.utLoans.length,5);assert.equal(U.missingRoles(old).length,0);
  // any single missing role is filled by one loan; permanent cards are preserved
  for(const role of R){const one=setup(W).s,idx=R.indexOf(role);one.cards.splice(idx,1);delete one.squad[role];

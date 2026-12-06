@@ -165,4 +165,27 @@ for(const side of ['blue','red']){
   assert.match(E.phaseStart(s,'blue'),/Catálogo insuficiente/);
   assert.equal(s.phase,undefined,'infeasible draft never starts');}
 }
+// Draft UI enables only legal options (ChatGPT 7453677570): bans from legalAvailable, picks from
+// legalPicks for the selected role; recommendations always land inside the legal sets, and an empty
+// ban recommendation falls back to the validated suggestion instead of leaving the coach/timer stuck.
+{
+ const ui=readFileSync('ui-draft-phase.js','utf8');
+ assert.match(ui,/i\.legalAvailable\|\|i\.available/,'ban grid uses legalAvailable');
+ assert.match(ui,/i\.legalPicks\|\|\[\]\)\.filter\(p=>!roleSel\|\|p\.role===roleSel\)/,'pick grid uses legalPicks for the selected role');
+ assert.ok(!/new Set\(i\.available\)/.test(ui),'raw available list no longer enables tiles');
+ const s=career();assert.equal(E.phaseStart(s,'blue'),'');
+ let guard=0,sawBan=false,sawPick=false;
+ while(!E.phaseInfo(s).done&&guard++<25){
+  const i=E.phaseInfo(s);assert.ok(i.yourTurn);
+  const recs=E.phaseRecommend(s,3);
+  assert.ok(recs.length,'recommendation never empty on the user turn ('+i.type+' step '+i.step+')');
+  if(i.type==='ban'){sawBan=true;for(const r of recs)assert.ok(i.legalAvailable.includes(r.key),'ban recommendation is legal: '+r.key)}
+  else{sawPick=true;for(const r of recs)assert.ok(i.legalPicks.some(p=>p.key===r.key&&p.role===r.role),'pick recommendation is legal: '+r.key+'/'+r.role)}
+  const sug=E.phaseSuggest(s);assert.ok(sug&&sug.key,'suggestion exists');
+  assert.equal(E.phaseAct(s,sug.key,sug.role),'');
+ }
+ assert.ok(sawBan&&sawPick,'both phases exercised');
+ const src=readFileSync('draft-phase.js','utf8');
+ assert.match(src,/if\(!out\.length\)\{const k=aiBan\(s,me\);if\(k&&legalBan\(s,q,k\)\)/,'empty ban recommendation uses validated fallback');
+}
 console.log('NEXUS: draft alternado — ordem oficial, legalidade, IA de bans, lock na partida, saves, Fearless BO5 e determinismo OK');

@@ -83,10 +83,14 @@
   // On every new step the selected role follows the top recommendation, so the highlighted tile is visible.
   if(i.type==='pick'&&i.yourTurn&&(board.step!==i.step||!roleSel||!i.openRoles.includes(roleSel)))roleSel=sug?.role||i.openRoles[0];
   board.step=i.step;
-  const avail=new Set(i.available),q=search.toLowerCase(),used=new Set(s.fearless?s.used||[]:[]),taken=new Set([...i.bans.blue,...i.bans.red,...i.picks.blue.map(p=>p.key),...i.picks.red.map(p=>p.key)]);
+  // Only legally playable champions are enabled: bans use legalAvailable, picks legalPicks for the
+  // selected role (matching validation in draft-phase.js), never the raw available list.
+  const avail=new Set(i.type==='ban'?(i.legalAvailable||i.available)
+   :(i.legalPicks||[]).filter(p=>!roleSel||p.role===roleSel).map(p=>p.key));
+  const q=search.toLowerCase(),used=new Set(s.fearless?s.used||[]:[]),taken=new Set([...i.bans.blue,...i.bans.red,...i.picks.blue.map(p=>p.key),...i.picks.red.map(p=>p.key)]);
   const filterRole=i.type==='pick'&&i.yourTurn?roleSel:roleFilter==='all'?null:roleFilter;
   const grid=D.champions.filter(c=>(!filterRole||c.roles.includes(filterRole))&&(!q||c.name.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>{
-   const ok=avail.has(c.key),why=taken.has(c.key)?'escolhido ou banido':used.has(c.key)?'Fearless':'';
+   const ok=avail.has(c.key),why=taken.has(c.key)?'escolhido ou banido':used.has(c.key)?'Fearless':ok?'':'inviabilizaria completar o draft';
    return `<button class="nx-tile bd-tile ${sug?.key===c.key?'sug':''} ${ok?'':'off'}" data-a="pbpick" data-id="${h(c.key)}" ${i.yourTurn&&ok?'':'disabled'} title="${h(c.name+(why?' · '+why:''))}">${por(c.key)}<span>${h(c.name)}</span></button>`}).join('');
   const label=i.done?'DRAFT CONCLUÍDO':`${i.type==='ban'?'BAN':'PICK'} · ${i.turn==='blue'?'AZUL':'VERMELHO'}`;
   const tabs=i.type==='pick'&&i.yourTurn?i.openRoles.map(r=>btn(ROLE_NAMES[r],'pbrole',r,r===roleSel?'primary':'')).join(''):['all',...R].map(r=>btn(r==='all'?'Todas':ROLE_NAMES[r],'pbfilter',r,r===roleFilter?'primary':'')).join('');

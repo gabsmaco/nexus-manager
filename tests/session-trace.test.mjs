@@ -32,6 +32,27 @@ assert.equal(parse(t3.ndjson()).events.length,2,'seq/outcome round trip');
 // unconfirmed actions are unknown, never presumed ok (ChatGPT 7453506326)
 t3.record('outcome',{a:'utrecovery',page:'cards',result:'unknown',reason:'unknown',corr:3});
 assert.equal(parse(t3.ndjson()).events.at(-1).result,'unknown');
+// per-action tokens (ChatGPT 7453653939): A times out as unknown, B starts, A confirms late with same corr
+const tt=createTrace({now:()=>0});
+const tokA=tt.begin('pack','cards'),tokB=tt.begin('utrecovery','cards');
+assert.notEqual(tokA.corr,tokB.corr);
+assert.equal(tt.markUnknown(tokA),true,'A settles as unknown on timeout');
+assert.equal(tt.markUnknown(tokA),false,'unknown is recorded once');
+assert.equal(tt.confirmOutcome(tokA,'ok','none'),true,'late confirmation after unknown, same corr');
+assert.equal(tt.confirmOutcome(tokA,'ok','none'),false,'settled action never confirms twice');
+assert.equal(tt.confirmOutcome(tokB,'refused','insufficient-coins'),true,'B settles independently');
+const outs=tt.list().filter(e=>e.type==='outcome').map(e=>[e.a,e.result,e.corr]);
+assert.deepEqual(JSON.parse(JSON.stringify(outs)),[['pack','unknown',tokA.corr],['pack','ok',tokA.corr],['utrecovery','refused',tokB.corr]]);
+assert.equal(tt.pendingSize,0);
+// legacy confirmOutcome(result,reason) settles the most recent pending action
+const tokC=tt.begin('utcomplete','cards');
+assert.equal(tt.confirmOutcome('ok','none'),true);
+assert.equal(tt.list().at(-1).corr,tokC.corr);
+assert.equal(tt.confirmOutcome('ok','none'),false,'nothing pending to confirm');
+// settled set is bounded/pruned
+const tp=createTrace({now:()=>0,maxSettled:3});
+for(let i=0;i<6;i++){const tk=tp.begin('pack','cards');assert.equal(tp.confirmOutcome(tk,'ok','none'),true)}
+assert.ok(tp.settledSize<=3,'settled corrs pruned to the limit');
 // session mode isolation (Gemini gate): only ?demo=1 is demo; ?trace=1 alone is real
 assert.equal(sessionMode('?demo=1'),'demo');
 assert.equal(sessionMode('?trace=1'),'real');
@@ -59,7 +80,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(replaySteps(p.events))),[
 // the trace module never touches game randomness or state
 const src=readFileSync('session-trace.js','utf8');assert.ok(!/Math\.random|E\.simulate|localStorage\.setItem|NexusEngine/.test(src));
 assert.ok(!/outcome\('ok'/.test(src),'click wiring never infers ok');
-assert.match(src,/outcome\('unknown','unknown'\)/,'unconfirmed action settles as unknown');
+assert.match(src,/markUnknown\(token\)/,'unconfirmed action settles as unknown via its token');
 assert.match(src,/confirmOutcome/,'handlers can explicitly confirm success');
 assert.match(src,/const DB='dom-trace-'\+mode/,'persistence isolated by mode');
 assert.match(src,/const sid=mode\+'-s'\+Date\.now\(\)/,'session id prefixed by mode');

@@ -194,6 +194,9 @@
     if(!best)continue;
     out.push({key:c.key,score:best.v+(c.roles.filter(r=>roles.includes(r)).length-1)*.4,reasons:[`${theirs[best.r]?.name||'Adversário'} tem ${gamesOn(theirs[best.r],c)} jogos com ele`,...(c.roles.filter(r=>roles.includes(r)).length>1?['ameaça flex']:[])]});
    }
+   // No ban overlaps the foe's open roles: fall back to the validated suggestion (same legalBan matching),
+   // so the coach/timer never faces an empty recommendation while a legal ban exists.
+   if(!out.length){const k=aiBan(s,me);if(k&&legalBan(s,q,k))out.push({key:k,score:0,reasons:['escolha legal do treinador']})}
   }else{
    const roles=openRoles(q,me),against=Object.fromEntries(q.picks[foe].map(p=>[p.role,p.key])),ownPicks=q.picks[me].map(p=>({c:C2(p.key),r:p.role}));
    for(const c of D.champions){if(no.has(c.key))continue;

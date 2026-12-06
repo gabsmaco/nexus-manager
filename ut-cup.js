@@ -137,7 +137,7 @@
  function quote(s){
   migrateLoans(s);
   const inSquad=new Set(Object.values(s.squad||{})),byPlayer=new Map();
-  for(const c of s.cards||[])if(c&&c.id&&!c.loan){const l=byPlayer.get(c.id)||[];l.push(c);byPlayer.set(c.id,l)}
+  for(const c of s.cards||[])if(c&&c.id&&!c.loan&&!c.recovery){const l=byPlayer.get(c.id)||[];l.push(c);byPlayer.set(c.id,l)}
   const list=[];
   for(const l of byPlayer.values()){if(l.length<2)continue;const keep=[...l].sort((a,b)=>b.rating-a.rating||String(a.uid).localeCompare(String(b.uid)))[0];// best copy always kept; squad cards are never recycled either
    for(const c of l)if(c!==keep&&!inSquad.has(c.uid))list.push(c)}
@@ -152,7 +152,9 @@
  }
  // Softlock recovery (P0): a free temporary loan fills only missing roles. Loans are basic, offline-only,
  // stored in s.utLoans (never in the permanent collection), never recyclable/sellable and rejected by online
- // squad validation; recovery pays once per career day.
+ // squad validation. Playing the recovery match (win or loss) converts every loaned/missing role into a
+ // guaranteed basic permanent card (recovery:true, never recyclable); coins pay once per career day,
+ // regardless of squad changes.
  function missingRoles(s){const sq=squad(s);return R.filter((r,i)=>!sq[i])}
  function completeSquad(s){
   migrateLoans(s);s.squad=s.squad&&typeof s.squad==='object'&&!Array.isArray(s.squad)?s.squad:{};
@@ -174,14 +176,25 @@
   const done=completeSquad(s);if(!done.complete)return {error:'Não foi possível completar o elenco.'};
   if(!s.utRecovery||typeof s.utRecovery!=='object'||Array.isArray(s.utRecovery))s.utRecovery={paid:[]};
   if(!Array.isArray(s.utRecovery.paid))s.utRecovery.paid=[];
-  const sq=squad(s),id='rec-day-'+(Number.isSafeInteger(s.day)?s.day:1)+'-'+fnv(sq.map(x=>x.card.uid).join(',')).toString(36);
+  const sq=squad(s),id='rec-day-'+(Number.isSafeInteger(s.day)?s.day:1);
   if(s.utRecovery.paid.includes(id))return {error:'Partida de recuperação já recompensada hoje.',id,already:true};
+  const loaned=sq.filter(x=>x.card.loan);
   const own=Object.fromEntries(sq.map(x=>[x.slot,{...x.p,role:x.slot,overall:x.card.rating}]));
-  const game=E.squadMatch({blue:own,red:rival(0,0,new Set(sq.map(x=>x.p.id))),blueTactic:s.tactic||'balanced'},rngOf(fnv('utrecovery|'+id)));
+  const game=E.squadMatch({blue:own,red:rival(0,0,new Set(sq.map(x=>x.p.id))),blueTactic:s.tactic||'balanced'},rngOf(fnv('utrecovery|'+id+'|'+sq.map(x=>x.card.uid).join(','))));
   if(game.error)return game;
+  // Win or loss, each loaned role becomes a guaranteed basic permanent card; the loan is replaced in the
+  // squad and pruned as an orphan. Recovery cards are never recyclable (quote/recycle skip them).
+  const granted=[];
+  for(const x of loaned){
+   let uid='recovery-'+x.slot,n=2;const taken=new Set(s.cards.map(c=>c.uid));
+   while(taken.has(uid))uid='recovery-'+x.slot+'-'+(n++);
+   const card={uid,id:x.card.id,role:x.slot,rating:65,rarity:'PRATA',recovery:true};
+   s.cards.push(card);s.squad[x.slot]=uid;granted.push(card);
+  }
+  if(granted.length)migrateLoans(s);
   const reward=game.win?350:120;s.utRecovery.paid.push(id);s.utRecovery.paid=s.utRecovery.paid.slice(-200);
   if(!s.sandbox)s.coins=(s.coins||0)+reward;
-  return {id,win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,reward,game,...done};
+  return {id,win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,reward,granted:granted.map(c=>c.role),game,...done};
  }
  E.utChem=chem;
  g.DomUtCup={together,chem,migrate,migrateLoans,start,reveal,replay,play,next,odds,quote,recycle,missingRoles,completeSquad,recovery,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};

@@ -358,15 +358,44 @@
   return M;
  }
  const keyOf=r=>r?r.day+':'+r.opponent+':'+r.kills+':'+r.enemy:'';
+ /* ---------- Battle Engine 2.0 (flag ?battle2=1) ----------
+    Stage ADICIONAL dentro da arena: monta DomBattle2 sobre o MESMO registro r que a arena
+    atual já exibe (s.history da Carreira ou openExternal do UT/copa/salas) — o result/report
+    já foi calculado pelo motor (match() compartilhado); aqui nada é recalculado, nenhum save
+    ou economia é tocado. Sem a flag, b2on=false e esta view é byte a byte a atual. Registros
+    sync de sala ficam de fora (relógio do servidor manda). Rollback = tirar ?battle2=1. */
+ let B2=null;
+ function mountBattle2(r){
+  const cv=document.getElementById('domBattle2Canvas');if(!cv||!window.DomBattle2)return;
+  try{
+   if(B2){B2.destroy();B2=null}
+   const md=r.external?(r.day==='ut'||r.day==='copa'?'ut':'career'):'career';
+   const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+   B2=window.DomBattle2.mount(cv,r,{mode:md,speed:4,
+    onHud(st){const sc=document.getElementById('db2Score');if(sc)sc.textContent=st.kills[0]+' × '+st.kills[1];
+     const ck=document.getElementById('db2Clock');if(ck&&B2)ck.textContent=fmt(B2.t);
+     const sk=document.getElementById('db2Seek');if(sk&&B2&&document.activeElement!==sk)sk.value=B2.duration?String(B2.t/B2.duration*100):'0';
+     window.__domBattle2={mounted:true,mode:md,t:B2?B2.t:0,duration:B2?B2.duration:0,playing:!!(B2&&B2.playing),kills:[st.kills[0],st.kills[1]],engineKills:[r.kills,r.enemy],fps:window.__domBattle2?.fps||0}},
+    onStats(st){const f=document.getElementById('db2Fps');if(f)f.textContent='FPS '+st.fps;if(window.__domBattle2)window.__domBattle2.fps=st.fps}});
+   if(!B2)return;
+   const pb=document.getElementById('db2Play');
+   if(pb)pb.onclick=()=>{B2.toggle();pb.textContent=B2.playing?'⏸ Pausar':'▶ Assistir'};
+   document.querySelectorAll('[data-db2speed]').forEach(b=>{b.onclick=()=>B2.setSpeed(Number(b.dataset.db2speed)||1)});
+   const sk=document.getElementById('db2Seek');if(sk)sk.oninput=()=>B2.seek(B2.duration*Number(sk.value)/100);
+  }catch(e){window.__domBattle2={mounted:false,error:String(e&&e.message||e)}}
+ }
  function arenaView(mode){
   askVersion();
   const m=ensure(),r=m?.r;
+  const b2on=!!(m&&r&&!r.sync&&window.DomBattle2&&window.DomBattle2.flagEnabled());
   const tag=m&&r.external?`<span class="da-mode ext">${h(r.sync?(r.label||'AO VIVO SINCRONIZADO')+' · relógio do servidor ('+r.sync.speed+'×), sem acelerar nem pular':(r.label||'REPLAY · amistoso de sala · '+r.opponent))} · sem efeito na carreira</span> ${btn(r.backLabel||'Voltar às salas','daextclose','')}`:mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span> '+btn('Ir ao pós-jogo','mfpost',''):m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
   const head=`<div class="da-head"><div><div class="da-word">DOM <span>ARENA</span></div><div class="da-ded">✦ Dedicada ao DOM</div></div>${tag}<span class="spacer"></span><small class="muted">Visualização 2D dos eventos reais do motor · notas e efeitos simulados</small></div>`;
   if(!m)return `<section class="da-shell">${head}<div class="da-empty"><h2>Nenhuma partida para assistir ainda</h2><p>Faça o draft e jogue: a partida aparece aqui com os 10 campeões em campo.</p>${btn('Ir para o draft alternado','go','pickban','primary')}</div></section>`;
   setTimeout(()=>{const cv=document.getElementById('domArenaCanvas');if(!cv)return;const w=Math.max(320,Math.min(cv.parentElement.clientWidth,820,window.innerHeight-250)),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);cv.style.width=cv.style.height=w+'px';terrain=null;if(!loopOn){loopOn=true;lastFrame=0;requestAnimationFrame(frame)}hud()},0);
+  if(b2on)setTimeout(()=>mountBattle2(r),0);
+  const b2stage=b2on?`<section class="db2-shell" id="domBattle2Stage" style="margin:10px 0;padding:10px;border:1px solid #2b5741;border-radius:10px;background:#08130f"><div class="db2-head" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>DOM ARENA 2</b><span class="muted">Battle Engine 2.0 · mesmo resultado do motor · flag ?battle2=1</span><span id="db2Score" style="font-size:20px;font-weight:800">0 × 0</span><span id="db2Clock">00:00</span><span id="db2Fps" class="muted"></span><span class="muted">Placar final do motor: ${r.kills} × ${r.enemy}</span></div><canvas id="domBattle2Canvas" width="680" height="680" style="width:100%;max-width:680px;aspect-ratio:1;background:#06140d;border-radius:8px" aria-label="Arena 2 — replay 2D da partida"></canvas><div class="db2-ctl" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" id="db2Play">▶ Assistir</button><button type="button" data-db2speed="1">1×</button><button type="button" data-db2speed="2">2×</button><button type="button" data-db2speed="4">4×</button><button type="button" data-db2speed="8">8×</button><input type="range" id="db2Seek" min="0" max="100" step="0.1" value="0" style="flex:1;min-width:140px" aria-label="Linha do tempo da Arena 2"></div><small class="muted">Apresentação sobre snapshots e eventos reais do motor; posições entre zonas são âncoras ilustrativas. A arena clássica segue abaixo, intacta.</small></section>`:'';
   return `<section class="da-shell">${head}
-   <div class="da-score" id="domArenaScore"></div>
+   <div class="da-score" id="domArenaScore"></div>${b2stage}
    <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
    <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%;--row:${x.row}" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span> ${btn('Câmera de destaque','dahl')} ${btn('Som','dasound')} ${btn('Habilidades','dafx')} ${window.NexusAnim3D?btn('Visão 3D (protótipo)','da3d').replace('<button','<button'+(window.NexusGfx&&!window.NexusGfx.current().three?' hidden':'')):''} ${window.NexusGfx?`<label class="da-gfx">Gráficos <select id="domArenaGfx" aria-label="Qualidade gráfica (só apresentação; não altera a partida)">${window.NexusGfx.PRESETS.map(p=>`<option value="${p}"${window.NexusGfx.read().preset===p?' selected':''}>${{auto:'Auto ('+window.NexusGfx.current().effective+')',economico:'Econômico',baixo:'Baixo',medio:'Médio',alto:'Alto'}[p]}</option>`).join('')}</select></label>`:''} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):btn('Nova partida','go','pickban')}</div>
    <ul class="da-legend" aria-label="Legenda do mapa"><li><i class="b"></i>${r.external?'Anfitrião':'Seu time'} (azul)</li><li><i class="r"></i>${r.external?'Convidado':'Adversário'} (vermelho)</li><li><b>▲</b>Torre</li><li><b>○</b>Inibidor</li><li><b>◆</b>Nexus</li><li><i class="baron"></i>Barão</li><li><i class="drag"></i>Dragão</li><li>Personagem = campeão com o retrato; caído = morto até renascer</li><li>Cinza = estrutura destruída</li></ul>

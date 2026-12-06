@@ -201,6 +201,10 @@
     }
 
     function frame(now) {
+      /* Saída por navegação real: se o canvas saiu do DOM (troca de tela sem passar pela
+         arena), o RAF se encerra sozinho — nenhum loop órfão renderizando fora da tela.
+         isConnected indefinido (stubs/testes) é tratado como conectado. */
+      if (canvas && canvas.isConnected === false) { playing = false; raf = 0; return; }
       raf = requestAnimationFrame(frame);
       const dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
       if (playing) {

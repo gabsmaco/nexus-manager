@@ -366,6 +366,13 @@
     sync de sala ficam de fora (relógio do servidor manda). Rollback = tirar ?battle2=1. */
  let B2=null;
  function destroyBattle2(){if(B2){try{B2.destroy()}catch{}B2=null}if(window.__domBattle2)window.__domBattle2.mounted=false}
+ /* Fallback VISÍVEL quando o mount da Arena 2 recusa (contrato inválido/erro): a recusa nunca
+    é silenciosa e nunca bloqueia a arena clássica abaixo (P1 7461487188). */
+ function battle2Fallback(msg){
+  const fb=document.getElementById('db2Fallback');
+  if(fb){fb.hidden=false;fb.textContent='Arena 2 indisponível: '+msg+' A arena clássica abaixo segue disponível.'}
+  window.__domBattle2={mounted:false,error:String(msg)};
+ }
  function mountBattle2(r){
   const cv=document.getElementById('domBattle2Canvas');if(!cv||!window.DomBattle2)return;
   try{
@@ -378,12 +385,12 @@
      const sk=document.getElementById('db2Seek');if(sk&&B2&&document.activeElement!==sk)sk.value=B2.duration?String(B2.t/B2.duration*100):'0';
      window.__domBattle2={mounted:true,mode:md,t:B2?B2.t:0,duration:B2?B2.duration:0,playing:!!(B2&&B2.playing),kills:[st.kills[0],st.kills[1]],engineKills:[r.kills,r.enemy],fps:window.__domBattle2?.fps||0}},
     onStats(st){const f=document.getElementById('db2Fps');if(f)f.textContent='FPS '+st.fps;if(window.__domBattle2)window.__domBattle2.fps=st.fps}});
-   if(!B2)return;
+   if(!B2){battle2Fallback('montagem recusada pelo renderer.');return}
    const pb=document.getElementById('db2Play');
    if(pb)pb.onclick=()=>{B2.toggle();pb.textContent=B2.playing?'⏸ Pausar':'▶ Assistir'};
    document.querySelectorAll('[data-db2speed]').forEach(b=>{b.onclick=()=>B2.setSpeed(Number(b.dataset.db2speed)||1)});
    const sk=document.getElementById('db2Seek');if(sk)sk.oninput=()=>B2.seek(B2.duration*Number(sk.value)/100);
-  }catch(e){window.__domBattle2={mounted:false,error:String(e&&e.message||e)}}
+  }catch(e){battle2Fallback(String(e&&e.message||e))}
  }
  function arenaView(mode){
   askVersion();
@@ -395,7 +402,7 @@
   if(!m)return `<section class="da-shell">${head}<div class="da-empty"><h2>Nenhuma partida para assistir ainda</h2><p>Faça o draft e jogue: a partida aparece aqui com os 10 campeões em campo.</p>${btn('Ir para o draft alternado','go','pickban','primary')}</div></section>`;
   setTimeout(()=>{const cv=document.getElementById('domArenaCanvas');if(!cv)return;const w=Math.max(320,Math.min(cv.parentElement.clientWidth,820,window.innerHeight-250)),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);cv.style.width=cv.style.height=w+'px';terrain=null;if(!loopOn){loopOn=true;lastFrame=0;requestAnimationFrame(frame)}hud()},0);
   if(b2on)setTimeout(()=>mountBattle2(r),0);
-  const b2stage=b2on?`<section class="db2-shell" id="domBattle2Stage" style="margin:10px 0;padding:10px;border:1px solid #2b5741;border-radius:10px;background:#08130f"><div class="db2-head" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>DOM ARENA 2</b><span class="muted">Battle Engine 2.0 · mesmo resultado do motor · flag ?battle2=1</span><span id="db2Score" style="font-size:20px;font-weight:800">0 × 0</span><span id="db2Clock">00:00</span><span id="db2Fps" class="muted"></span><span class="muted">Placar final do motor: ${r.kills} × ${r.enemy}</span></div><canvas id="domBattle2Canvas" width="680" height="680" style="width:100%;max-width:680px;aspect-ratio:1;background:#06140d;border-radius:8px" aria-label="Arena 2 — replay 2D da partida"></canvas><div class="db2-ctl" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" id="db2Play">▶ Assistir</button><button type="button" data-db2speed="1">1×</button><button type="button" data-db2speed="2">2×</button><button type="button" data-db2speed="4">4×</button><button type="button" data-db2speed="8">8×</button><input type="range" id="db2Seek" min="0" max="100" step="0.1" value="0" style="flex:1;min-width:140px" aria-label="Linha do tempo da Arena 2"></div><small class="muted">Apresentação sobre snapshots e eventos reais do motor; posições entre zonas são âncoras ilustrativas. A arena clássica segue abaixo, intacta.</small></section>`:'';
+  const b2stage=b2on?`<section class="db2-shell" id="domBattle2Stage" style="margin:10px 0;padding:10px;border:1px solid #2b5741;border-radius:10px;background:#08130f"><div class="db2-head" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>DOM ARENA 2</b><span class="muted">Battle Engine 2.0 · mesmo resultado do motor · flag ?battle2=1</span><span id="db2Score" style="font-size:20px;font-weight:800">0 × 0</span><span id="db2Clock">00:00</span><span id="db2Fps" class="muted"></span><span class="muted">Placar final do motor: ${r.kills} × ${r.enemy}</span></div><canvas id="domBattle2Canvas" width="680" height="680" style="width:100%;max-width:680px;aspect-ratio:1;background:#06140d;border-radius:8px" aria-label="Arena 2 — replay 2D da partida"></canvas><div id="db2Fallback" role="alert" hidden style="margin-top:8px;padding:8px 10px;border:1px solid #8a6d1f;border-radius:8px;background:#1d1807;color:#f5c542;font-weight:600"></div><div class="db2-ctl" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" id="db2Play">▶ Assistir</button><button type="button" data-db2speed="1">1×</button><button type="button" data-db2speed="2">2×</button><button type="button" data-db2speed="4">4×</button><button type="button" data-db2speed="8">8×</button><input type="range" id="db2Seek" min="0" max="100" step="0.1" value="0" style="flex:1;min-width:140px" aria-label="Linha do tempo da Arena 2"></div><small class="muted">Apresentação sobre snapshots e eventos reais do motor; posições entre zonas são âncoras ilustrativas. A arena clássica segue abaixo, intacta.</small></section>`:'';
   return `<section class="da-shell">${head}
    <div class="da-score" id="domArenaScore"></div>${b2stage}
    <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>

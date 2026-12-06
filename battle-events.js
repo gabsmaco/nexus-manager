@@ -20,7 +20,16 @@
   const isNum = x => typeof x === 'number' && Number.isFinite(x);
   const in01 = x => isNum(x) && x >= 0 && x <= 1;
 
+  /* validate NUNCA lança: entrada malformada (objeto/null/array no lugar errado) vira
+     erro legível com ok:false — a tela exibe o fallback em vez de quebrar (P1 7461487188). */
   function validate(match) {
+    try { return validateInner(match); }
+    catch (err) {
+      return { ok: false, errors: ['estrutura malformada: ' + String(err && err.message || err)], warnings: [] };
+    }
+  }
+
+  function validateInner(match) {
     const errors = [], warnings = [];
     if (!match || typeof match !== 'object') return { ok: false, errors: ['match ausente'], warnings };
     if (match.schema !== SCHEMA) errors.push('schema deve ser ' + SCHEMA);
@@ -30,17 +39,21 @@
     if (actors.length !== 10) errors.push('actors deve ter 10 entradas (5v5)');
     const ids = new Set();
     for (const a of actors) {
+      if (!a || typeof a !== 'object') { errors.push('actor malformado (não-objeto)'); continue; }
       if (!a.id || ids.has(a.id)) errors.push('actor id duplicado/ausente: ' + a.id);
       ids.add(a.id);
       if (![0, 1].includes(a.side)) errors.push('side inválido: ' + a.id);
       if (!ROLES.includes(a.role)) errors.push('role inválida: ' + a.id);
     }
     for (const side of [0, 1]) {
-      const roles = actors.filter(a => a.side === side).map(a => a.role);
+      const roles = actors.filter(a => a && typeof a === 'object' && a.side === side).map(a => a.role);
       if (new Set(roles).size !== 5) errors.push('lado ' + side + ' sem as 5 posições');
     }
+    if (match.events != null && !Array.isArray(match.events)) errors.push('events deve ser um array');
+    const evList = Array.isArray(match.events) ? match.events : [];
     let lastSeq = -1, lastT = -1;
-    for (const e of match.events || []) {
+    for (const e of evList) {
+      if (!e || typeof e !== 'object') { errors.push('evento malformado (não-objeto)'); continue; }
       if (!isNum(e.seq) || e.seq <= lastSeq) errors.push('seq não monotônica em ' + e.type);
       lastSeq = isNum(e.seq) ? e.seq : lastSeq;
       if (!EVENT_TYPES.has(e.type)) { warnings.push('tipo desconhecido ignorado pelo render: ' + e.type); continue; }
@@ -52,16 +65,18 @@
       if (e.zone && !ZONES.includes(e.zone)) errors.push('zone inválida: ' + e.zone);
       if (e.pos && !(in01(e.pos[0]) && in01(e.pos[1]))) errors.push('pos fora de 0..1 em ' + e.type);
       if (e.type === 'actor.kill') {
+        if (!e.actor) errors.push('kill sem actor (killer) obrigatório');
+        if (!e.target) errors.push('kill sem target (vítima) obrigatório');
         if (![0, 1].includes(e.side)) errors.push('kill sem side válido (0|1)');
         else {
-          const killer = actors.find(a => a.id === e.actor), victim = actors.find(a => a.id === e.target);
+          const killer = actors.find(a => a && a.id === e.actor), victim = actors.find(a => a && a.id === e.target);
           if (killer && killer.side !== e.side) errors.push('kill side diverge do lado do killer: ' + e.actor);
           if (victim && victim.side !== 1 - e.side) errors.push('kill target do mesmo lado do killer: ' + e.target);
         }
       }
     }
     /* match.end: exatamente 1, dentro da duração, vencedor coerente com meta.winner */
-    const ends = (match.events || []).filter(e => e.type === 'match.end');
+    const ends = evList.filter(e => e && typeof e === 'object' && e.type === 'match.end');
     if (ends.length !== 1) errors.push('match.end deve ocorrer exatamente 1 vez (veio ' + ends.length + ')');
     else {
       if (!isNum(ends[0].t) || ends[0].t < 0 || ends[0].t > match.duration) errors.push('match.end fora da faixa temporal da duração');
@@ -69,8 +84,13 @@
       else if (match.meta && match.meta.winner != null && ends[0].winner !== match.meta.winner)
         errors.push('match.end winner diverge de meta.winner');
     }
+    if (match.snapshots != null && !Array.isArray(match.snapshots)) errors.push('snapshots deve ser um array');
+    const snapList = Array.isArray(match.snapshots) ? match.snapshots : [];
     let lastSnapT = -1;
-    for (const s of match.snapshots || []) {
+    for (const s of snapList) {
+      if (!s || typeof s !== 'object') { errors.push('snapshot malformado (não-objeto)'); continue; }
+      if (s.actors != null && (typeof s.actors !== 'object' || Array.isArray(s.actors)))
+        errors.push('snapshot actors malformado em t=' + s.t);
       if (!isNum(s.t) || s.t <= lastSnapT) errors.push('snapshot t não monotônico');
       lastSnapT = s.t;
       if (isNum(s.t) && isNum(match.duration) && (s.t < 0 || s.t > match.duration))
@@ -78,6 +98,7 @@
       const snapIds = Object.keys(s.actors || {});
       if (snapIds.length !== 10) errors.push('snapshot em t=' + s.t + ' deve ter exatamente 10 atores (veio ' + snapIds.length + ')');
       for (const [id, st] of Object.entries(s.actors || {})) {
+        if (!st || typeof st !== 'object') { errors.push('snapshot estado malformado: ' + id); continue; }
         if (!ids.has(id)) errors.push('snapshot actor desconhecido: ' + id);
         if (!(in01(st.x) && in01(st.y))) errors.push('snapshot pos fora de 0..1: ' + id);
         if (!isNum(st.hp) || !isNum(st.maxHp) || st.hp < 0 || st.hp > st.maxHp) errors.push('snapshot hp inválido: ' + id);
@@ -90,11 +111,11 @@
     const snaps = Array.isArray(match.snapshots) ? match.snapshots : [];
     if (snaps.length && actors.length === 10) {
       const last = snaps[snaps.length - 1], evKills = [0, 0];
-      for (const e of match.events || []) if (e.type === 'actor.kill' && [0, 1].includes(e.side)) evKills[e.side]++;
+      for (const e of evList) if (e && typeof e === 'object' && e.type === 'actor.kill' && [0, 1].includes(e.side)) evKills[e.side]++;
       for (const side of [0, 1]) {
         let sk = 0, sd = 0;
         for (const a of actors) {
-          if (a.side !== side) continue;
+          if (!a || typeof a !== 'object' || a.side !== side) continue;
           const st = (last.actors || {})[a.id];
           if (st) { sk += st.k || 0; sd += st.d || 0; }
         }
@@ -131,8 +152,17 @@
         error: 'Relatório incompleto: sem snapshots ou atores — exibindo fallback seguro.'
       };
     }
-    const snaps = match.snapshots, events = Array.isArray(match.events) ? match.events : [];
-    let incomplete = !Array.isArray(match.events);
+    const rawEvents = Array.isArray(match.events) ? match.events : [];
+    const snaps = match.snapshots.filter(s => s && typeof s === 'object');
+    const events = rawEvents.filter(e => e && typeof e === 'object');
+    if (!snaps.length) {
+      return {
+        t: tt, actors: {}, kills: [0, 0], structures: fallbackStructures(), waves: fallbackWaves(),
+        gold: [0, 0], ended: false, incomplete: true,
+        error: 'Relatório incompleto: snapshots malformados — exibindo fallback seguro.'
+      };
+    }
+    let incomplete = !Array.isArray(match.events) || snaps.length !== match.snapshots.length || events.length !== rawEvents.length;
     let a = snaps[0], b = snaps[snaps.length - 1];
     for (let i = 0; i < snaps.length; i++) {
       if (snaps[i].t <= tt) a = snaps[i];

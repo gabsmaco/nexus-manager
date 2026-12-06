@@ -3,6 +3,14 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Demo privada `1aa1ee0`: motor calibrado (2026-12-06 00:45 -03)
+- **Calibração** (7450186628, 7450261129): a diferença entre os times pesa 0,15 por luta (era 0,75).
+  - Vitória por diferença de força (96 jogos por diferença): 0/3/5/8/12 pts → 54/60/69/77/85%. Antes: 45/73/87/98/100%. Previsão do motor: 50/58/64/71/79%.
+  - Backtest career-stress: invariantes ok. Teste `engine-calibration` no CI.
+  - Saves e resultados já jogados intactos.
+- **Validação:** regressão 96/96 (DOP 3), CI verde, Live Demo 53/53, promoção em 15 min.
+- **Rollback:** demo `a1703b6`.
+- **Previsão:** candidato local entregue; lançamento fechado sem estimativa confiável, porque depende do gate PI e do RELEASE-SECURITY.
 ### Demo privada `a1703b6` (2026-12-05 23:35 -03), DOP medido
 - Promoção: regressão 96/96 com `NEXUS_REGRESS_JOBS=3` e piso de 3 GB.
   - Tempo: **5,3 min**, contra ~17,5 min sequencial; mínimo de 7,3 GB livres.

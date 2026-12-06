@@ -1140,14 +1140,14 @@
    "deps": [],
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "state": "em-andamento",
+   "state": "feito",
    "createdAt": "2026-12-05T06:35:51.686Z",
-   "changedAt": "2026-12-05T08:44:22.364Z",
+   "changedAt": "2026-12-06T03:51:24.624Z",
    "id": "motor-stress-temporadas",
    "prio": 2,
    "title": "Motor e mercado IA: stress determinístico de várias temporadas (seeds e clubes diversos) com invariantes de mercado, elenco e calendário",
    "accept": "invariantes testadas por seed (sem negócio impossível, duplicidade ou elenco vazio); distribuições medidas sem ajuste arbitrário; bugs reproduzidos por seed; mem-guard",
-   "note": "CHATGPT-REVIEW 7418150333 item 3 (parte ainda aberta; roteiro e temporada única já feitos) | 2026-12-05: tools/career-stress.mjs; 3 clubes × 2 sementes × 3 temporadas (equipe do usuário com staff delegado): invariantes ok (dono único, contratos, escalação, dinheiro, tabela, save 320–505 KB; elencos da IA 8–13). CORREÇÃO: a 1ª rodada não carregava league-base.js (liga caía no plano B alfabético com times Academy). Com a liga real (CBLOL 2026, 7 times): LOUD 5-7 → 16-2 na 2ª temporada; FURIA 16-1 → 17-0. Força média do melhor quinteto: FURIA 75,7; LOUD 73,0; demais 70,6–72,5. MEDIDO (LOUD, semente 7, força média do melhor quinteto): temporada 1 LOUD 73→77, IA 70–74,7→74,8–76,8; temporada 2 LOUD 78,8, IA 74,8–77. A IA também evolui: o (2) é pequeno. ACHADO PRINCIPAL: diferença de 2–3 pontos de força vira domínio quase total (16-1, 17-0). Limitação conhecida do BETA; calibrar a sensibilidade do motor só depois, com backtest e sem mexer em saves."
+   "note": "CHATGPT-REVIEW 7418150333 item 3 (parte ainda aberta; roteiro e temporada única já feitos) | 2026-12-05: tools/career-stress.mjs; 3 clubes × 2 sementes × 3 temporadas (equipe do usuário com staff delegado): invariantes ok (dono único, contratos, escalação, dinheiro, tabela, save 320–505 KB; elencos da IA 8–13). CORREÇÃO: a 1ª rodada não carregava league-base.js (liga caía no plano B alfabético com times Academy). Com a liga real (CBLOL 2026, 7 times): LOUD 5-7 → 16-2 na 2ª temporada; FURIA 16-1 → 17-0. Força média do melhor quinteto: FURIA 75,7; LOUD 73,0; demais 70,6–72,5. MEDIDO (LOUD, semente 7, força média do melhor quinteto): temporada 1 LOUD 73→77, IA 70–74,7→74,8–76,8; temporada 2 LOUD 78,8, IA 74,8–77. A IA também evolui: o (2) é pequeno. ACHADO PRINCIPAL: diferença de 2–3 pontos de força vira domínio quase total (16-1, 17-0). Limitação conhecida do BETA; calibrar a sensibilidade do motor só depois, com backtest e sem mexer em saves. | 2026-12-06: calibração aplicada (1aa1ee0, autorizada 7450186628): 8 pts 98%→77%; demo promovida."
   },
   {
    "deps": [],

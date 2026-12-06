@@ -13,7 +13,7 @@ console.log("NEXUS: "+names.length+" arquivos de interface preparados.");
  const {readFile:rf2,writeFile:wf2,mkdir:mk2}=await import("node:fs/promises");
  const {inflateRawSync}=await import("node:zlib");
  const {join:jn2,dirname:dn2}=await import("node:path");
- const parts=[];for(let i=0;;i++){try{parts.push(await rf2("col3d-pack/part-"+i+".b64","utf8"))}catch{break}}
+ const parts=[];for(let i=0;;i++){try{parts.push(await rf2("col3d-pack/part-"+String(i).padStart(2,"0")+".b64","utf8"))}catch{break}}
  if(parts.length){
   const zip=Buffer.from(parts.join(""),"base64");
   let eocd=-1;for(let i=zip.length-22;i>=0;i--){if(zip.readUInt32LE(i)===0x06054b50){eocd=i;break}}

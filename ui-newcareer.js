@@ -22,13 +22,14 @@
  // off-season data: many rosters are incomplete; the gap is shown (x/5 positions), never filled with invented players
  const staffOf=id=>(window.NexusStaff?.people?.()||[]).filter(p=>p.team===id);
  const age=p=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)&&a>=0?Math.floor(a):null}catch(e){return null}};
+ const titleName=x=>Array.isArray(x)?x.join(' '):typeof x==='string'?x:x?.n||x?.name||'';
  function difficulty(x){const same=teams().filter(y=>y.league===x.league&&y.str);if(!x.str||same.length<2)return null;
   const rank=same.filter(y=>y.str>x.str).length+1;return {rank,of:same.length,label:rank<=Math.ceil(same.length/3)?'Favorito':rank>same.length*2/3?'Desafio alto':'Intermediário'}}
  function sheet(x,ro=false){const t=x.t,m=members(t.id),play=m.filter(p=>R.includes(p.role)).sort((a,b)=>R.indexOf(a.role)-R.indexOf(b.role)||E.rating(b)-E.rating(a)),coaches=m.filter(p=>p.role==='coach'),st=staffOf(t.id),d=difficulty(x);
   return `<section class="nc-sheet" aria-label="Ficha do clube">
   <header class="nc-sh">${logo(t.id)}<div><h2>${h(t.name)}</h2><small>${h(t.region||'Região não informada')} · ${x.league?h(x.league)+(TIER1.has(x.league)?' · Tier 1':''):'Liga não informada nos dados'}</small></div></header>
   <div class="nc-kv"><div><small>Força do elenco <em>simulada</em></small><b>${x.str??'—'}</b></div><div><small>Dificuldade <em>simulada</em></small><b>${d?`${d.label} (${d.rank}º de ${d.of})`:'—'}</b></div><div><small>Títulos (dados reais)</small><b>${(t.titles||[]).length}</b></div></div>
-  ${(t.titles||[]).length?`<p class="nc-titles">${t.titles.slice(0,6).map(x=>h(Array.isArray(x)?x.join(' '):x?.name||x)).join(' · ')}</p>`:''}
+  ${(t.titles||[]).length?`<p class="nc-titles">${t.titles.map(titleName).filter(Boolean).slice(0,6).map(h).join(' · ')}</p>`:''}
   <h3>Elenco</h3>${x.roles<5?`<p class="muted">Os dados atuais têm ${x.roles} de 5 posições preenchidas (período de transferências). As vagas abertas são preenchidas no Mercado depois de começar.</p>`:''}<ul class="nc-roster">${play.map(p=>`<li>${avatar(p)}<b>${h(p.name)}</b><span>${ROLE[p.role]||h(p.role)}</span><span>${age(p)??'—'}${age(p)!=null?' anos':''}</span><span title="Nota simulada">${E.rating(p)}</span></li>`).join('')}</ul>
   <h3>Comissão técnica</h3>${coaches.length||st.length?`<ul class="nc-staff">${coaches.map(p=>`<li><b>${h(p.name)}</b><span>Técnico</span></li>`).join('')}${st.filter(p=>!coaches.some(c=>fold(c.name)===fold(p.nick))).map(p=>`<li><b>${h(p.nick)}</b><span>${h((p.roles||[]).join(', ')||'função não informada')}</span></li>`).join('')}</ul>`:'<p class="muted">Sem comissão técnica registrada nos dados. Isso não significa que o clube não tenha técnico.</p>'}
   <p class="nc-note">Notas, força e dificuldade são simulações do jogo. Elenco, idades, comissão e títulos vêm dos dados reais incluídos (Leaguepedia, CC BY-SA); campos ausentes ficam em branco.</p>

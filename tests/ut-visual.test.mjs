@@ -1,7 +1,7 @@
 // ut-visual-cartas: every rarity is recognisable without colour: distinct silhouette+border+texture signature and a
 // distinct gem; the face uses the variables; no new raw colours (textures reuse --edge).
 import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-const css=readFileSync(new URL('../ui-ut.css',import.meta.url),'utf8'),js=readFileSync(new URL('../ui-ut.js',import.meta.url),'utf8');
+const css=readFileSync(new URL('../ui-ut.css',import.meta.url),'utf8'),js=readFileSync(new URL('../ui-ut.js',import.meta.url),'utf8'),career=readFileSync(new URL('../ui-newcareer.js',import.meta.url),'utf8');
 const R=['BRONZE','PRATA','OURO','ELITE','FLASH'],sig={};
 for(const r of R){const rules=[...css.matchAll(new RegExp('\.ut-'+r+'\{([^}]*)\}','g'))].map(m=>m[1]).join(';');
  const v=k=>(rules.match(new RegExp('--ut-'+k+':([^;]+)'))||[])[1]?.trim()||'none';sig[r]=[v('line'),v('cut'),v('tex')].join('|');
@@ -33,3 +33,11 @@ console.log('ut-visual ok: 5 raridades com recorte, borda e textura próprios (n
  const vm=await import('node:vm');const ctx=vm.createContext({});vm.runInContext(readFileSync(new URL('../ratings.js',import.meta.url),'utf8'),ctx);
  const model=ctx.NexusRatings.create([]),e=model.evaluate({role:'mid',stats:{games:0}});assert.equal(e.games,0);assert.equal(e.confidence,0,'no sample: zero confidence, never invented');
  assert.equal(e.attributes.length,6);console.log('ut-visual ok: atributos por posição com fonte, amostra e confiança')}
+// playtest 2026-12-06: ages are completed years everywhere; team titles use the real schema ({n,lg,y,d}),
+// never stringify an object into "[object Object]" on the club sheet.
+{assert.match(career,/Math\.floor\(a\)/,'new-career age is completed years');
+ assert.match(js,/Math\.floor\(a\)/,'UT card-sheet age is completed years');
+ assert.match(career,/x\?\.n\|\|x\?\.name\|\|''/,'title name reads the schema field n');
+ assert.match(career,/\.map\(titleName\)\.filter\(Boolean\)\.slice\(0,6\)\.map\(h\)/,'malformed titles are omitted, not stringified');
+ assert.doesNotMatch(career,/x\?\.name\|\|x/,'no object fallback in title rendering');
+ console.log('ut-visual ok: idade inteira e títulos pelo schema real, sem [object Object]')}

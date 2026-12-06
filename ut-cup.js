@@ -24,6 +24,9 @@
    seen.add(c.uid);s.utLoans.push({...c,loan:true});
   }
   s.cards=s.cards.filter(c=>c&&!c.loan);
+  // A loan exists only while the squad references it; replacing/unassigning it prunes the orphan.
+  const referenced=new Set(Object.values(s.squad&&typeof s.squad==='object'?s.squad:{}));
+  s.utLoans=s.utLoans.filter(c=>referenced.has(c.uid));
   return s.utLoans;
  }
  const squad=s=>{migrateLoans(s);const all=[...(s.cards||[]),...(s.utLoans||[])];

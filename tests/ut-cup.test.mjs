@@ -98,10 +98,41 @@ const setup=W=>{const E=W.NexusEngine,s=E.initial('LOUD');const t1=R.map(r=>E.D.
  for(const role of R){const one=setup(W).s,idx=R.indexOf(role);one.cards.splice(idx,1);delete one.squad[role];
   const x=U.completeSquad(one);assert.ok(x.complete,role);assert.equal(x.added,1,role);
   assert.equal(one.cards.length,4,role);assert.equal(one.utLoans.length,1,role);assert.equal(one.utLoans[0].role,role)}}
+ // orphan loans are pruned once replaced/unreferenced; migration is idempotent
+ {const W=load(),U=W.DomUtCup,orphan=setup(W).s;orphan.cards=[];orphan.squad={};U.completeSquad(orphan);const permanent=setup(W).s.cards[0];
+  orphan.cards=[permanent];orphan.squad.top=permanent.uid;
+  U.migrateLoans(orphan);
+  assert.equal(orphan.utLoans.length,4,'replaced top loan pruned');
+  assert.ok(!orphan.utLoans.some(c=>c.role==='top'));
+  const once=JSON.stringify(orphan);U.migrateLoans(orphan);U.migrate(orphan);
+  assert.equal(JSON.stringify(orphan.utLoans),JSON.stringify(JSON.parse(once).utLoans),'repeated migration idempotent');
+  // unassigning every loan prunes all; completeSquad then recreates only referenced loans
+  orphan.cards=[];orphan.squad={};U.migrateLoans(orphan);assert.equal(orphan.utLoans.length,0);
+  const rebuilt=U.completeSquad(orphan);assert.ok(rebuilt.complete);assert.equal(rebuilt.added,5);
+  assert.equal(orphan.utLoans.length,5);assert.ok(orphan.utLoans.every(c=>Object.values(orphan.squad).includes(c.uid)))}
  // UI persistence contract: save() === false rolls back coins/paid/squad/loans (static wiring check)
  {const ui=readFileSync('ui-ut.js','utf8');
   assert.match(ui,/permanentCards=.*filter\(c=>c&&!c\.loan\)/,'collection excludes loans');
   assert.match(ui,/\.\.\.permanentCards\(\),\.\.\.\(s\.utLoans\|\|\[\]\)/,'squad displays loans');
   assert.match(ui,/ok===false\)\{utRestore\(before\);return false\}/,'save failure rolls back');
   assert.match(ui,/utSnapshot\(\).*utPersist\(before\)/s,'recovery/complete persist transactionally')}
+// Runtime UI rollback: load the real ui-ut.js handler in vm; save()===false after mutation restores state.
+{const W=load(),U=W.DomUtCup,handlers=[];let renders=0;const toasts=[];
+ const state={coins:0,cards:[],squad:{},utLoans:[],day:1,sandbox:false};
+ const sandbox={console,window:{DomUtCup:U},document:{addEventListener:(type,fn)=>handlers.push(fn),getElementById:()=>null},
+  s:state,page:'cards',lastPack:[],R,save:()=>false,render:()=>{renders++},toast:m=>toasts.push(String(m))};
+ sandbox.window.window=sandbox.window;
+ vm.runInContext(readFileSync('ui-ut.js','utf8'),vm.createContext(sandbox),{filename:'ui-ut.js'});
+ const click=a=>{const button={dataset:{a,id:''}};
+  const event={target:{closest:sel=>sel==='[data-a]'?button:null},preventDefault(){},stopImmediatePropagation(){}};
+  for(const fn of handlers)fn(event)};
+ const before=JSON.stringify(state);
+ click('utrecovery');
+ assert.equal(JSON.stringify(state),before,'utrecovery rollback restores coins/squad/loans/utRecovery');
+ assert.equal(renders,1,'render called after utrecovery rollback');
+ assert.match(toasts.at(-1),/Falha ao salvar/);
+ click('utcomplete');
+ assert.equal(JSON.stringify(state),before,'utcomplete rollback restores squad/loans');
+ assert.equal(renders,2,'render called after utcomplete rollback');
+ assert.match(toasts.at(-1),/Falha ao salvar/)}
 console.log('ut-cup ok');

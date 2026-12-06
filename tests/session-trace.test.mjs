@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const ctx=vm.createContext({console});vm.runInContext(readFileSync('session-trace.js','utf8'),ctx,{filename:'session-trace.js'});
-const {createTrace,parse,replaySteps}=ctx.NexusTraceLib;
+const {createTrace,parse,replaySteps,sessionMode}=ctx.NexusTraceLib;
 let clock=1000;const tr=createTrace({now:()=>clock,max:5});
 // allowed events keep only allowlisted fields
 assert.equal(tr.record('nav',{page:'market',name:'Fulano',email:'x'}),true);
@@ -32,6 +32,17 @@ assert.equal(parse(t3.ndjson()).events.length,2,'seq/outcome round trip');
 // unconfirmed actions are unknown, never presumed ok (ChatGPT 7453506326)
 t3.record('outcome',{a:'utrecovery',page:'cards',result:'unknown',reason:'unknown',corr:3});
 assert.equal(parse(t3.ndjson()).events.at(-1).result,'unknown');
+// session mode isolation (Gemini gate): only ?demo=1 is demo; ?trace=1 alone is real
+assert.equal(sessionMode('?demo=1'),'demo');
+assert.equal(sessionMode('?trace=1'),'real');
+assert.equal(sessionMode('?demo=1&trace=1'),'demo');
+assert.equal(sessionMode('?demo=0'),'real');
+const tm=createTrace({now:()=>0});
+tm.record('session',{build:'154fa39',ua:'desktop',mode:'demo'});
+tm.record('session',{build:'154fa39',ua:'desktop',mode:'real'});
+assert.deepEqual(JSON.parse(JSON.stringify(tm.list().map(e=>e.mode))),['demo','real']);
+assert.equal(parse(tm.ndjson()).events.length,2,'valid modes round trip');
+assert.deepEqual([...parse('{"v":1,"t":0,"type":"session","build":"154fa39","ua":"desktop","mode":"sandbox"}\n').bad],[1],'invalid mode rejected, not repaired');
 // pause / clear
 tr.pause();assert.equal(tr.record('mark',{label:'x'}),false);tr.resume();tr.clear();assert.equal(tr.size,0);assert.equal(tr.ndjson(),'');
 // NDJSON round trip + fixture: valid lines accepted, tampered lines rejected (not repaired)
@@ -50,4 +61,7 @@ const src=readFileSync('session-trace.js','utf8');assert.ok(!/Math\.random|E\.si
 assert.ok(!/outcome\('ok'/.test(src),'click wiring never infers ok');
 assert.match(src,/outcome\('unknown','unknown'\)/,'unconfirmed action settles as unknown');
 assert.match(src,/confirmOutcome/,'handlers can explicitly confirm success');
+assert.match(src,/const DB='dom-trace-'\+mode/,'persistence isolated by mode');
+assert.match(src,/const sid=mode\+'-s'\+Date\.now\(\)/,'session id prefixed by mode');
+assert.match(src,/mode\}\);/,'browser session event carries mode');
 console.log('session-trace ok');

@@ -52,6 +52,13 @@
   const before=utSnapshot(),x=mutate(s);
   return {x,persisted:await utPersist(before),tx:null};
  };
+ // Live Trace: capture this click's token (trace listens on window capture, before these handlers);
+ // economic success is confirmed only after persistence, refusals/errors settle the same token.
+ const traceTok=()=>window.NexusTrace?.lastToken?.()||null;
+ const traceDone=(tok,persisted,x,refusedReason)=>{if(!tok)return;
+  if(persisted&&x&&!x.error)window.NexusTrace?.confirmOutcome?.(tok,'ok','none');
+  else if(persisted&&refusedReason)window.NexusTrace?.confirmOutcome?.(tok,'refused',refusedReason);
+  else window.NexusTrace?.confirmOutcome?.(tok,'error','unknown')};
  const ovr=()=>{const xs=squadCards().filter(Boolean).map(c=>c.rating);return xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.length):0};
  function lobby(){
   const sq=squadCards(),cards=permanentCards(),recClaimed=!!s.utRecovery?.paid?.includes('rec-day-'+(Number.isSafeInteger(s.day)?s.day:1)),best=[...cards].sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity])[0];
@@ -140,9 +147,10 @@
    <small class="muted">Estatísticas reais (Leaguepedia, CC BY-SA) quando existem; a nota da carta é simulada. Destaque = valor maior.</small><p>${btn('Fechar','close')}</p></div>`;
   if(!m.open)m.showModal();m.querySelector('[data-a="close"]')?.focus()}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
-  if(a==='pack'&&page==='cards'){e.stopImmediatePropagation();tab='lobby';if(utBusy)return;utBusy=true;
+  if(a==='pack'&&page==='cards'){e.stopImmediatePropagation();tab='lobby';if(utBusy)return;utBusy=true;const tok=traceTok();
    // pack spends coins and grants cards: same economic transaction (Web Lock required) as recovery/recycle
    (async()=>{try{const {x,persisted}=await utTransact(d=>E.pack(d));
+    traceDone(tok,persisted,x,'insufficient-coins');
     if(!persisted)toast(x?.error||'Falha ao salvar: pacote não foi aberto');
     else if(x)lastPack=x;else toast('Moedas insuficientes')}
    finally{utBusy=false;render()}})();return}
@@ -159,17 +167,18 @@
   else if(a==='utrole'){fRole=id;cPage=0}
   else if(a==='utrar'){fRar=id;cPage=0}
   else if(a==='utpage'){cPage=Number(id)||0}
-  else if(a==='utcomplete'||a==='utrecovery'){if(utBusy)return;utBusy=true;
+  else if(a==='utcomplete'||a==='utrecovery'){if(utBusy)return;utBusy=true;const tok=traceTok();
    // render() saves: defer it until persistence settles, or it would write the pre-rollback state again
    (async()=>{try{const {x,persisted}=await utTransact(d=>a==='utcomplete'?window.DomUtCup?.completeSquad(d):window.DomUtCup?.recovery(d));
+    traceDone(tok,persisted,a==='utcomplete'?(x?.complete?x:{error:1}):x);
     if(!persisted)toast(x?.error||(a==='utcomplete'?'Falha ao salvar: elenco não foi alterado':'Falha ao salvar: recuperação não foi creditada'));
-    else if(a==='utcomplete'){window.NexusTrace?.confirmOutcome?.(x?.complete?'ok':'error',x?.complete?'none':'unknown');toast(x?.complete?(()=>{const lr=R.filter(r=>(s.utLoans||[]).some(c=>c.uid===s.squad?.[r]));return lr.length?`Elenco completado: empréstimo 65 em ${lr.map(r=>role(r)).join(', ')}`:'Elenco completado gratuitamente'})():'Não foi possível completar o elenco')}
-    else{window.NexusTrace?.confirmOutcome?.(x&&!x.error?'ok':'error',x&&!x.error?'none':'unknown');toast(x?.error||`Recuperação: ${x.win?'vitória':'derrota'} ${x.kills}×${x.enemy} · +${x.reward} moedas${x.granted?.length?` · carta permanente: ${x.granted.map(r=>role(r)).join(', ')}`:''}`)}}
+    else if(a==='utcomplete'){toast(x?.complete?(()=>{const lr=R.filter(r=>(s.utLoans||[]).some(c=>c.uid===s.squad?.[r]));return lr.length?`Elenco completado: empréstimo 65 em ${lr.map(r=>role(r)).join(', ')}`:'Elenco completado gratuitamente'})():'Não foi possível completar o elenco')}
+    else{toast(x?.error||`Recuperação: ${x.win?'vitória':'derrota'} ${x.kills}×${x.enemy} · +${x.reward} moedas${x.granted?.length?` · carta permanente: ${x.granted.map(r=>role(r)).join(', ')}`:''}`)}}
    finally{utBusy=false;render()}})();return}
-  else if(a==='utauto'){if(utBusy)return;utBusy=true;
+  else if(a==='utauto'){if(utBusy)return;utBusy=true;const tok=traceTok();
    (async()=>{try{await utTransact(d=>{d.squad=d.squad||{};const cards=(d.cards||[]).filter(c=>c&&!c.loan);
      for(const r of R){const c=cards.filter(x=>x.role===r).sort((x,y)=>y.rating-x.rating||RANK[y.rarity]-RANK[x.rarity])[0];if(c)d.squad[r]=c.uid}
-     return {}},{economic:false});toast('Melhores cartas escaladas')}finally{utBusy=false;render()}})();return}
+     return {}},{economic:false});traceDone(tok,true,{});toast('Melhores cartas escaladas')}finally{utBusy=false;render()}})();return}
   render();
  },true);
  window.DomUT={compareRows,tab:()=>tab,revealedAll:()=>lastPack.every(c=>revealed.has(c.uid)),transact:utTransact};
@@ -178,14 +187,15 @@
 // offline cup actions (capture phase, own handler)
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dcup"],[data-a="dcupwatch"],[data-a="dcupreveal"],[data-a="dcupreplay"],[data-a="dcupnew"],[data-a="drecprep"],[data-a="drecgo"],[data-a="drecno"]');if(!b||!window.DomUtCup)return;
  e.preventDefault();e.stopImmediatePropagation();
- const a=b.dataset.a;
+ const a=b.dataset.a,tok=window.NexusTrace?.lastToken?.()||null;
+ const done2=(persisted,x)=>{if(tok)window.NexusTrace?.confirmOutcome?.(tok,persisted&&x&&!x.error?'ok':'error',persisted&&x&&!x.error?'none':'unknown')};
  if(a==='drecprep'||a==='drecno'){window.__dRecPrep=a==='drecprep'?b.dataset.id:null;if(typeof render==='function')render();return}
- if(a==='drecgo'){(async()=>{const {x,persisted}=await window.DomUT.transact(d=>DomUtCup.recycle(d,b.dataset.id));window.__dRecPrep=null;
+ if(a==='drecgo'){(async()=>{const {x,persisted}=await window.DomUT.transact(d=>DomUtCup.recycle(d,b.dataset.id));done2(persisted,x);window.__dRecPrep=null;
    toast(!persisted?(x?.error||'Falha ao salvar: reciclagem não foi creditada'):x.error||`${x.recycled} carta(s) reciclada(s) · +${x.coins} moedas`);
    if(typeof render==='function')render()})();return}
  const done=()=>{if(typeof render==='function')render()};// persistence already confirmed inside utTransact
  const shown=r=>toast(`${r.name}: ${r.win?'vitória':'derrota'} ${r.kills}×${r.enemy} · +${r.reward} moedas${r.champion?' · CAMPEÃO!':''}`);
- const reveal=async()=>{const {x:r,persisted}=await window.DomUT.transact(d=>DomUtCup.reveal(d));
+ const reveal=async()=>{const {x:r,persisted}=await window.DomUT.transact(d=>DomUtCup.reveal(d));done2(persisted,r);
   if(!persisted)toast(r?.error||'Falha ao salvar: resultado não foi creditado');else if(!r.error&&!r.already)shown(r);done();return r};
  // the DOM Arena plays the real engine report; its end (or 'pular') reveals and pays once
  const watch=x=>{if(x.error){toast(x.error);done();return}
@@ -193,12 +203,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
    win:g.win,kills:g.kills,enemy:g.enemy,minutes:g.minutes,report:g.report,draft:g.draft,onEnd:x.pending===false?null:()=>{reveal()}});
   if(!ok){toast('DOM Arena indisponível: resultado revelado aqui.');if(x.pending!==false)reveal();else done();return}
   page='arena';if(typeof render==='function')render()};
- if(a==='dcup'){(async()=>{const {x,persisted}=await window.DomUT.transact(d=>DomUtCup.start(d));
+ if(a==='dcup'){(async()=>{const {x,persisted}=await window.DomUT.transact(d=>DomUtCup.start(d));done2(persisted,x);
    if(!persisted){toast(x?.error||'Falha ao salvar: copa não foi iniciada');if(typeof render==='function')render();return}watch(x)})();return}
  if(a==='dcupwatch'){watch(DomUtCup.replay(s));return}
  if(a==='dcupreplay'){watch({...DomUtCup.replay(s,b.dataset.id),pending:false});return}
  if(a==='dcupreveal'){reveal();return}
- (async()=>{const {x:r,persisted}=await window.DomUT.transact(d=>DomUtCup.next(d));
+ (async()=>{const {x:r,persisted}=await window.DomUT.transact(d=>DomUtCup.next(d));done2(persisted,r);
   if(!persisted)toast(r?.error||'Falha ao salvar: copa não foi alterada');else if(r.error)toast(r.error);
   if(typeof render==='function')render()})()},true);
 
@@ -207,10 +217,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // when the replay ends or is skipped. Without the Arena, the previous toast stays.
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-a="cardplay"]');if(!b||typeof E==='undefined'||!window.DomUT)return;
  e.preventDefault();e.stopImmediatePropagation();
- if(window.__utCardBusy)return;window.__utCardBusy=true;
+ if(window.__utCardBusy)return;window.__utCardBusy=true;const tok=window.NexusTrace?.lastToken?.()||null;
  try{
   // cardplay pays coins: simulate on the transaction draft (Web Lock required), never mutate s directly
   const {x:r,persisted}=await window.DomUT.transact(d=>E.simulate(d,true));
+  if(tok)window.NexusTrace?.confirmOutcome?.(tok,persisted&&r&&!r.error?'ok':'error',persisted&&r&&!r.error?'none':'unknown');
   if(!persisted){toast(r?.error||'Falha ao salvar a batalha');if(typeof render==='function')render();return}
   if(r.error){toast(r.error);if(typeof render==='function')render();return}
   const say=()=>toast((r.win?'Vitória':'Derrota')+' · '+r.kills+' : '+r.enemy);

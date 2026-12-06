@@ -52,16 +52,19 @@
    markUnknown(token){try{const e=token&&pending.get(token.corr);
     if(!e||e.unknown||settled.has(token.corr))return false;e.unknown=true;
     return tr.record('outcome',{a:e.a,page:e.page,result:'unknown',reason:'unknown',corr:token.corr})}catch(err){return false}},
-   // confirmOutcome(token,result,reason) settles that action (also after its 'unknown', same corr);
-   // legacy confirmOutcome(result,reason) settles the most recent pending action.
+   // confirmOutcome(token,result,reason) settles that action (also after its 'unknown', same corr).
+   // The legacy confirmOutcome(result,reason) form is refused: without a token it could settle the
+   // wrong action when operations overlap. Toasts may settle only a sole pending action (below).
    confirmOutcome(...args){try{
     let token,result,reason;
     if(args[0]&&typeof args[0]==='object'){[token,result='ok',reason='none']=args}
-    else{[result='ok',reason='none']=args;token=tr.lastToken()}
+    else return false;
     if(!token||settled.has(token.corr))return false;
     const e=pending.get(token.corr);if(!e)return false;
     pending.delete(token.corr);settled.add(token.corr);prune();
     return tr.record('outcome',{a:e.a,page:e.page,result,reason,corr:token.corr})}catch(err){return false}},
+   confirmSolePending(result,reason){try{if(pending.size!==1)return false;
+    return tr.confirmOutcome(tr.lastToken(),result,reason)}catch(err){return false}},
    get pendingSize(){return pending.size},get settledSize(){return settled.size},
    pause(){paused=true;onChange(tr)},resume(){paused=false;onChange(tr)},
    get paused(){return paused},get size(){return events.length},get dropped(){return dropped},get cursor(){return seq},
@@ -110,11 +113,11 @@
  g.NexusTrace=tr;
  tr.record('session',{build:(document.querySelector('.dom-demo-badge')?.textContent.match(/\b[0-9a-f]{7}\b/)||['dev'])[0],ua:matchMedia('(pointer:coarse)').matches?'mobile':'desktop',mode});
  const pageNow=()=>{try{return typeof page==='string'?page:undefined}catch(e){return undefined}};
- // Toasts settle the most recent pending action; handlers confirm success explicitly, ideally with the
+ // Toasts settle only when exactly one action is pending (unambiguous); handlers confirm with the
  // token captured via NexusTrace.lastToken() at click time. Absence of a refusal is never evidence of ok.
- const outcome=(result,reason)=>tr.confirmOutcome(result,reason);
+ const outcome=(result,reason)=>tr.confirmSolePending(result,reason);
  // clicks: only the data-a name (and the page it happened on); navigation records the target page name
- document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-a]');if(!b||b.closest('#dom-trace'))return;const a=b.dataset.a;
+ addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-a]');if(!b||b.closest('#dom-trace'))return;const a=b.dataset.a;
   if(a==='go')tr.begin('go',b.dataset.id);
   else{const token=tr.begin(a,pageNow());
    if(/^(pack|cardplay|cardassign|utauto|draft|play|train|autoline|assign|utcomplete|utrecovery)$/.test(a))
@@ -136,7 +139,8 @@
  addEventListener('error',e=>{try{tr.record('error',{kind:e.error&&e.error.name||'Error'})}catch(x){}});
  addEventListener('unhandledrejection',e=>{try{tr.record('error',{kind:e.reason&&e.reason.name||'Rejection'})}catch(x){}});
  // save status: recorded only when (ok, where) changes, never the content
- try{if(typeof save==='function'){const raw=save;let lastKey='';save=function(){const ok=raw.apply(this,arguments);try{const w=window.NexusStore?.status().where,k=ok+'|'+w;if(k!==lastKey){lastKey=k;tr.record('save',{ok:!!ok,where:w})}}catch(x){}return ok}}}catch(e){}
+ try{if(typeof save==='function'){const raw=save;let lastKey='';save=function(){const r=raw.apply(this,arguments);const note=v=>{try{const ok=v===true||!!(v&&v.ok),w=window.NexusStore?.status().where,k=ok+'|'+w;if(k!==lastKey){lastKey=k;tr.record('save',{ok,where:w})}}catch(x){}};
+  if(r&&typeof r.then==='function')r.then(note,()=>note(false));else note(r);return r}}}catch(e){}
  const ui=()=>{if(chip||!document.body)return;chip=document.createElement('div');chip.id='dom-trace';chip.setAttribute('role','status');
   chip.style.cssText='position:fixed;right:10px;bottom:56px;z-index:2147483001;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center;max-width:min(520px,94vw);font:12px/1.2 system-ui,sans-serif;color:#edf4f8;background:rgba(9,14,20,.92);border:1px solid #ff5c7a;border-radius:8px;padding:6px 8px';
   chip.innerHTML='<b data-tr="state" style="color:#ff8aa0">● REC</b><span data-tr="n"></span><button type="button" data-tr="panel">Painel</button><button type="button" data-tr="toggle">Pausar</button><button type="button" data-tr="export">Exportar</button><button type="button" data-tr="export-since">Desde cursor</button><button type="button" data-tr="clear">Limpar</button><div data-tr="panelbox" hidden style="flex-basis:100%"><label>Filtrar <select data-tr="filter"><option value="all">todos</option><option value="nav">nav</option><option value="action">action</option><option value="outcome">outcome</option><option value="error">error</option><option value="save">save</option></select></label><pre data-tr="list" style="max-height:220px;overflow:auto;white-space:pre-wrap;margin:6px 0 0"></pre></div>';

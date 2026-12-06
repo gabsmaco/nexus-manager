@@ -44,11 +44,21 @@ assert.equal(tt.confirmOutcome(tokB,'refused','insufficient-coins'),true,'B sett
 const outs=tt.list().filter(e=>e.type==='outcome').map(e=>[e.a,e.result,e.corr]);
 assert.deepEqual(JSON.parse(JSON.stringify(outs)),[['pack','unknown',tokA.corr],['pack','ok',tokA.corr],['utrecovery','refused',tokB.corr]]);
 assert.equal(tt.pendingSize,0);
-// legacy confirmOutcome(result,reason) settles the most recent pending action
+// legacy confirmOutcome(result,reason) is refused: ambiguous under overlap, settles nothing
 const tokC=tt.begin('utcomplete','cards');
-assert.equal(tt.confirmOutcome('ok','none'),true);
+assert.equal(tt.confirmOutcome('ok','none'),false,'legacy form refused');
+assert.equal(tt.pendingSize,1,'legacy form settled nothing');
+// toast path: sole pending settles, simultaneous pendings do not
+assert.equal(tt.confirmSolePending('refused','incomplete-squad'),true,'sole pending settles');
 assert.equal(tt.list().at(-1).corr,tokC.corr);
-assert.equal(tt.confirmOutcome('ok','none'),false,'nothing pending to confirm');
+const tokD=tt.begin('pack','cards'),tokE=tt.begin('utrecovery','cards');
+assert.equal(tt.confirmSolePending('refused','insufficient-coins'),false,'ambiguous toast settles nothing');
+assert.equal(tt.pendingSize,2);
+// simultaneous ops settle independently, out of order, refusals included
+assert.equal(tt.confirmOutcome(tokE,'ok','none'),true);
+assert.equal(tt.confirmOutcome(tokD,'refused','insufficient-coins'),true);
+assert.deepEqual(JSON.parse(JSON.stringify(tt.list().filter(e=>e.type==='outcome').slice(-2).map(e=>[e.a,e.result,e.corr]))),
+ [['utrecovery','ok',tokE.corr],['pack','refused',tokD.corr]]);
 // settled set is bounded/pruned
 const tp=createTrace({now:()=>0,maxSettled:3});
 for(let i=0;i<6;i++){const tk=tp.begin('pack','cards');assert.equal(tp.confirmOutcome(tk,'ok','none'),true)}
@@ -82,6 +92,12 @@ const src=readFileSync('session-trace.js','utf8');assert.ok(!/Math\.random|E\.si
 assert.ok(!/outcome\('ok'/.test(src),'click wiring never infers ok');
 assert.match(src,/markUnknown\(token\)/,'unconfirmed action settles as unknown via its token');
 assert.match(src,/confirmOutcome/,'handlers can explicitly confirm success');
+assert.ok(!/confirmOutcome\(result,reason\)/.test(src.replace(/\/\/.*$/gm,'')),'no legacy ambiguous call in wiring');
+assert.match(src,/confirmSolePending/,'toast settles only a sole pending action');
+assert.match(src,/addEventListener\('click'/,'trace listens on window capture, before stopImmediatePropagation handlers');
+const ut=readFileSync('ui-ut.js','utf8');
+assert.ok(!/confirmOutcome\?\.\('(ok|error)'/.test(ut),'ui-ut never confirms without a token');
+assert.match(ut,/traceDone\(tok,persisted/,'economic success confirmed only after persistence');
 assert.match(src,/const DB='dom-trace-'\+mode/,'persistence isolated by mode');
 assert.match(src,/const sid=mode\+'-s'\+Date\.now\(\)/,'session id prefixed by mode');
 assert.match(src,/mode\}\);/,'browser session event carries mode');

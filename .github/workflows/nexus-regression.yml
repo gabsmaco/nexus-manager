@@ -149,6 +149,7 @@ jobs:
       - run: node tests/rooms-server.test.mjs
       - run: node tests/rooms-invite.test.mjs
       - run: node tests/friends.test.mjs
+      - run: node tests/col-sim.test.mjs
       - run: node tests/build-names.test.mjs
       - run: node tests/match-screen-unified.test.mjs
       - run: node tests/club-sheet.test.mjs

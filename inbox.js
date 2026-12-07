@@ -67,9 +67,18 @@
    if(left<=CONTRACT_WARN&&left>=0)out.push({id:`contract:${id}:${k.until}`,day,cat:'legal',
     subject:`Contrato de ${playerName(id)} termina no dia ${k.until}`,body:`Restam ${left} dias de contrato. Sem renovação, o jogador deixa o elenco ao fim do prazo. Salário atual: ${money(k.weekly)} por semana. Como você quer conduzir a conversa?`,action:{page:'roster',label:'Renovar contrato'},
     choices:[{id:'promise',label:'Prometer renovação',hint:'Renovar até o fim do prazo: moral +4. Não cumprir: moral −8.'},{id:'decline',label:'Não pretendo renovar',hint:'Moral −2 agora; sem promessa.'}]})}
-  // Simulated AI market (real players, simulated moves).
-  for(const m of (E.marketNews?.(s)||[]).slice(0,15))if(isObj(m)&&m.id)out.push({id:`move:${m.season}:${m.id}:${m.to}`,day,cat:'market',fiction:true,
-   subject:`Mercado simulado: ${playerName(m.id)} vai para ${teamName(m.to)}`,body:`Transferência simulada na virada da temporada ${m.season}: ${playerName(m.id)} (${String(m.role||'').toUpperCase()}) sai de ${teamName(m.from)||'agente livre'} para ${teamName(m.to)}. Evento do jogo, não uma notícia real.`,action:{page:'market',label:'Abrir mercado'}});
+  // Simulated AI market (real players, simulated moves): one digest per season turnover; only moves that touch
+  // the player's club become their own message (owner request 05-PROMPT-028).
+  {const moves=(E.marketNews?.(s)||[]).filter(m=>isObj(m)&&m.id);const season=moves.reduce((n,m)=>Math.max(n,Number(m.season)||0),0);
+   const now=moves.filter(m=>(Number(m.season)||0)===season),mine=now.filter(m=>m.to===s.team||m.from===s.team);
+   const origin=m=>m.from?teamName(m.from):'agente livre',role=m=>String(m.role||'').toUpperCase();
+   for(const m of mine.slice(0,15))out.push({id:`move:${m.season}:${m.id}:${m.to}`,day,cat:'market',fiction:true,
+    subject:`Mercado simulado: ${playerName(m.id)} vai para ${teamName(m.to)}`,body:`Mexe no seu clube: ${playerName(m.id)} (${role(m)}) sai de ${origin(m)} para ${teamName(m.to)}. Evento do jogo na virada da temporada ${m.season}, não uma notícia real.`,action:{page:'market',label:'Abrir mercado'}});
+   const others=now.filter(m=>!mine.includes(m));
+   if(others.length){const lines=others.slice(0,14).map(m=>`${playerName(m.id)} (${role(m)}): ${origin(m)} → ${teamName(m.to)}`);
+    if(others.length>14)lines.push(`… e mais ${others.length-14} no mercado.`);
+    out.push({id:`market:${season}:digest`,day,cat:'market',fiction:true,subject:`Mercado da virada: ${others.length} ${others.length===1?'movimento':'movimentos'}`,
+     body:`${mine.length?'Os movimentos do seu clube chegaram em mensagens separadas.':'Nenhum destes movimentos mexe no seu clube.'}\n${lines.join('\n')}\nTransferências simuladas pelo jogo, não são notícias reais.`,action:{page:'market',label:'Abrir mercado'}})}}
   // Interactive: a benched player asks for minutes every 4 matches (best reserve without an open promise).
   const played=(s.wins||0)+(s.losses||0),starters=new Set(Object.values(s.lineup||{}).filter(Boolean));
   const openFor=id=>(s.inbox?.promises||[]).some(p=>p.status==='open'&&p.player===id);
@@ -98,6 +107,10 @@
  function sync(s){
   const q=migrateInbox(s),seen=new Set(q.seen);let added=0;
   for(const m of candidates(s)){if(seen.has(m.id))continue;seen.add(m.id);q.seen.push(m.id);
+   // Older saves hold one message per transfer: when the digest first arrives they move to the archive.
+   if(/^market:\d+:digest$/.test(m.id)){const season=m.id.split(':')[1];for(const old of q.items){const [kind,year,player,to]=old.id.split(':');
+    if(kind!=='move'||year!==season||old.archived)continue;const mv=(E.marketNews?.(s)||[]).find(x=>x.id===player&&x.to===to&&String(x.season)===year);
+    if(!mv||(mv.to!==s.team&&mv.from!==s.team)){old.archived=true;old.read=true}}}
    q.items.push({read:false,archived:false,action:null,fiction:false,choices:[],resolved:null,...m,from:FROM[m.cat],seq:++q.seq});added++}
   added+=checkRenewals(s);
   q.items.sort((a,b)=>b.day-a.day||b.seq-a.seq);
@@ -162,6 +175,9 @@
  E.inboxPromises=s=>migrateInbox(s).promises.map(p=>({...p}));
  E.inboxEffects=s=>migrateInbox(s).effects.map(e=>({...e}));
 
+ // Three reading levels: needs a choice, worth knowing, grouped noise. The summary is the first sentence.
+ E.inboxPriority=m=>m.choices&&m.choices.length&&!m.resolved?'decision':/^market:\d+:digest$/.test(m.id)?'noise':'know';
+ E.inboxSummary=m=>{const t=str(m.body,1200).split('\n')[0],cut=t.match(/^.*?[.!?](?=\s|$)/);const one=cut?cut[0]:t;return one.length>120?one.slice(0,117).trimEnd()+'…':one};
  E.migrateInbox=migrateInbox;E.inboxSync=sync;E.inboxCategories=CATS;
  E.inbox=function(s,{view='all',cat='',query=''}={}){sync(s);const t=str(query,80).toLowerCase();
   return s.inbox.items.filter(m=>(view==='archived'?m.archived:!m.archived)&&(view!=='unread'||!m.read)&&(!cat||m.cat===cat)&&(!t||(m.subject+' '+m.body+' '+m.from).toLowerCase().includes(t))).map(m=>({...m}))};

@@ -249,6 +249,18 @@ async function inbox(){
   return !!opened&&archived.includes(opened)&&strip&&await game(()=>E.inboxUnread(s))<unread0;
  });
 }
+async function inboxLevels(){
+ await feature('Mensagens: filtros por prioridade e texto dobrado',async()=>{
+  await nav('inbox');
+  for(const level of ['decision','know','noise']){
+   await click('[data-a="ibview"][data-id="'+level+'"]');
+   const ok=await page.evaluate(v=>document.querySelectorAll('.ib-row').length===E.inbox(s).filter(m=>E.inboxPriority(m)===v).length,level);
+   if(!ok)return false;
+  }
+  await click('[data-a="ibview"][data-id="all"]');
+  return await page.evaluate(()=>!!document.querySelector('.ib-impact')&&!!document.querySelector('.ib-full summary'));
+ });
+}
 async function inboxChoice(){
  const target=await game(()=>(E.inbox(s).find(m=>m.choices&&m.choices.length&&!m.resolved)||{}).id);
  if(!target)return;
@@ -1174,7 +1186,7 @@ async function cycle(){
   for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;
  });
- await shell();await complex();await inbox();await squad();await sponsors();await marketSearch();await market();
+ await shell();await complex();await inbox();await inboxLevels();await squad();await sponsors();await marketSearch();await market();
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
  await inboxChoice();
  await simulation();

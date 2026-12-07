@@ -76,3 +76,24 @@ for(let i=0;i<3;i++){E2.draft(a);E2.simulate(a,false,seed(90+i));E2.draft(b);E2.
 assert.equal(JSON.stringify(E2.inbox(a)),JSON.stringify(E2.inbox(b)),'deterministic');
 
 console.log(`inbox: ${E.inbox(s).length} mensagens, ${reports.length} relatórios de partida, idempotente, saves antigos e corrompidos ok`);
+
+// Market turnover: one digest instead of one message per transfer; own-club moves stay separate (05-PROMPT-028).
+{
+ const m=E.initial('paiN Gaming');E.autoLine(m);E.inboxSync(m);
+ const mine=m.team,others=Object.keys(E.T).filter(t=>t!==mine).slice(0,3),ids=m.roster.slice(0,3);
+ E.migrateCareer(m).aiMarket={version:1,lastSeason:1,budgets:{},history:[{season:1,id:ids[0],from:'',to:others[0],role:'mid'},{season:1,id:ids[1],from:others[1],to:others[2],role:'top'},{season:1,id:ids[2],from:others[0],to:mine,role:'sup'}]};
+ // an older save already holding one message per transfer
+ const old='move:1:'+ids[1]+':'+others[2];
+ m.inbox.items.push({id:old,day:1,cat:'market',from:'Mercado',subject:'antiga',body:'x',read:false,archived:false,choices:[],seq:999});m.inbox.seen.push(old);
+ const list=E.inbox(m),digest=list.find(x=>x.id==='market:1:digest');
+ assert.ok(digest,'digest');assert.match(digest.subject,/2 movimentos/);assert.match(digest.body,/agente livre →/);assert.ok(!digest.body.includes('— →'));
+ assert.equal(list.filter(x=>x.id.startsWith('move:1:')).length,1,'only the own-club move is separate');
+ assert.ok(E.inbox(m,{view:'archived'}).some(x=>x.id===old),'old per-transfer message is archived, not deleted');
+ assert.equal(E.inboxPriority(digest),'noise');
+ assert.equal(E.inboxPriority({id:'a',choices:[{id:'y'}],resolved:null}),'decision');
+ assert.equal(E.inboxPriority({id:'a',choices:[{id:'y'}],resolved:'y'}),'know');
+ assert.equal(E.inboxSummary(digest),'Os movimentos do seu clube chegaram em mensagens separadas.');
+ // restoring an archived message is respected on the next sync
+ E.inboxArchive(m,old,false);E.inboxSync(m);assert.ok(E.inbox(m).some(x=>x.id===old));
+ console.log('inbox digest: ok');
+}

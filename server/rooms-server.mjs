@@ -87,7 +87,9 @@ function initStore(db){
   CREATE INDEX IF NOT EXISTS chat_pair ON chat(a,b,id);
   CREATE TABLE IF NOT EXISTS chat_sent(account TEXT NOT NULL,at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS chat_sent_by ON chat_sent(account,at);
-  CREATE TABLE IF NOT EXISTS chat_read(account TEXT NOT NULL,peer TEXT NOT NULL,upto INTEGER NOT NULL,PRIMARY KEY(account,peer));`);
+  CREATE TABLE IF NOT EXISTS chat_read(account TEXT NOT NULL,peer TEXT NOT NULL,upto INTEGER NOT NULL,PRIMARY KEY(account,peer));
+  CREATE INDEX IF NOT EXISTS friends_b ON friends(b,a);CREATE INDEX IF NOT EXISTS friends_by ON friends(by,status,at);
+  CREATE INDEX IF NOT EXISTS sessions_exp ON sessions(expires);CREATE INDEX IF NOT EXISTS sessions_acc ON sessions(account);`);
  if(fresh)db.prepare('INSERT INTO meta(k,v) VALUES(?,?)').run('schema',String(SCHEMA));
  else for(let v=cur;v<SCHEMA;v++){const m=MIGRATIONS[v];if(!m)throw new Error('sem migração '+v+'→'+(v+1));tx(db,()=>{m(db);db.prepare('UPDATE meta SET v=? WHERE k=?').run(String(v+1),'schema')})}
  // the match secret is generated once and kept in the database (never sent to clients, never in the repository)
@@ -320,10 +322,11 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
     limits:{friends:FRIEND_MAX,pending:PENDING_MAX,text:MSG_MAX,perMinute:MSG_PER_MIN,perDay:MSG_PER_DAY,kept:MSG_KEEP}}}],
   ['POST',/^\/api\/friends\/request$/,(req,b)=>{const u=auth(req);if(!isUser(b.user))fail(400,'apelido inválido (3 a 20: a-z, 0-9, _ ou -)');if(b.user===u)fail(422,'você não pode adicionar a si mesmo');
    const [x,y]=pair(u,b.user),neutral={ok:true,state:'pending',aviso:'se essa conta existir, o pedido foi enviado'};
-   return tx(db,()=>{if(!db.prepare('SELECT 1 FROM accounts WHERE id=?').get(b.user))return neutral;
+   // Same answer and same stored effect whether or not the account exists (no nickname probing): a request to a name nobody has just waits, bounded by the limits and a 30-day expiry.
+   return tx(db,()=>{db.prepare("DELETE FROM friends WHERE status='pending' AND at<?").run(now()-30*864e5);
     const row=db.prepare('SELECT status,by FROM friends WHERE a=? AND b=?').get(x,y);
     if(row?.status==='ok')return {ok:true,state:'friends'};
-    if(row&&row.by===u)return {ok:true,state:'pending'};
+    if(row&&row.by===u)return neutral;
     if(db.prepare("SELECT COUNT(*) n FROM friends WHERE (a=? OR b=?) AND status='ok'").get(u,u).n>=FRIEND_MAX)fail(429,'limite de '+FRIEND_MAX+' amigos');
     if(row){db.prepare("UPDATE friends SET status='ok',at=? WHERE a=? AND b=?").run(now(),x,y);return {ok:true,state:'friends'}}// they had asked you first: now friends
     if(db.prepare("SELECT COUNT(*) n FROM friends WHERE by=? AND status='pending'").get(u).n>=PENDING_MAX)fail(429,'limite de '+PENDING_MAX+' pedidos pendentes');

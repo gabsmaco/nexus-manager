@@ -23,7 +23,12 @@ try{
  assert.equal((await call('POST','/api/friends/request',{user:'A B'},ana)).status,400);
  assert.equal((await call('POST','/api/friends/request',{user:'ana'},ana)).status,422);
  const ghost=await call('POST','/api/friends/request',{user:'fantasma'},ana);assert.equal(ghost.status,200);assert.equal(ghost.body.state,'pending');
- assert.deepEqual((await call('GET','/api/friends',undefined,ana)).body.outgoing,[],'unknown account: nothing stored');
+ // no nickname probing: the answer, the repeated answer and the pending list look the same for a name that exists and one that does not
+ const ghost2=await call('POST','/api/friends/request',{user:'fantasma'},ana);assert.deepEqual(ghost2.body,ghost.body,'repeat: same answer');
+ assert.deepEqual((await call('GET','/api/friends',undefined,ana)).body.outgoing,['fantasma'],'unknown account waits like any other');
+ assert.deepEqual((await call('POST','/api/friends/request',{user:'beto'},ana)).body,ghost.body,'existing account: same answer as the unknown one');
+ assert.deepEqual((await call('POST','/api/friends/request',{user:'beto'},ana)).body,ghost.body,'existing account, repeated: same answer');
+ await call('POST','/api/friends/remove',{user:'fantasma'},ana);await call('POST','/api/friends/remove',{user:'beto'},ana);
  // ana asks beto: pending on both sides, only beto can accept
  assert.equal((await call('POST','/api/friends/request',{user:'beto'},ana)).body.state,'pending');
  assert.equal((await call('POST','/api/friends/request',{user:'beto'},ana)).status,200,'idempotent');

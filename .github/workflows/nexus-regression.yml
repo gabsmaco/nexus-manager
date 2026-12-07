@@ -46,6 +46,7 @@ jobs:
           node tests/ut-defense.test.mjs
           node tests/alert-log.test.mjs
           node tests/ut-opening.test.mjs
+          node tests/ut-rescue.test.mjs
           node tests/beta-status.test.mjs
           node tests/determinism.test.mjs
           node tests/store.test.mjs

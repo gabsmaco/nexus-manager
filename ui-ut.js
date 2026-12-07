@@ -36,7 +36,7 @@
    <p>Abra pacotes com moedas ganhas jogando, monte cinco titulares e desafie a IA. Sem compras reais.</p>
    <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}</div></div>
    <div class="ut-hero-card">${best?card(best):'<div class="ut-empty-card">Abra seu primeiro pacote</div>'}</div></section>
-   <div class="ut-stats"><div><small>Overall do squad</small><b>${ovr()||'—'}</b></div><div><small>Coleção</small><b>${s.cards.length}</b></div><div><small>Batalhas</small><b>${s.cardWins||0}V · ${s.cardLosses||0}D</b></div><div><small>Moedas</small><b>${s.sandbox?'∞':num(s.coins)}</b></div></div>
+   ${rescueBox()}<div class="ut-stats"><div><small>Overall do squad</small><b>${ovr()||'—'}</b></div><div><small>Coleção</small><b>${s.cards.length}</b></div><div><small>Batalhas</small><b>${s.cardWins||0}V · ${s.cardLosses||0}D</b></div><div><small>Moedas</small><b>${s.sandbox?'∞':num(s.coins)}</b></div></div>
    ${extras()}
    <section class="panel ut-rar"><h3>Raridades</h3><div class="ut-rar-row">${counts.map(([r,n])=>`<div class="ut-chip ut-${r}"><b>${RLABEL[r]}</b><span>${n}</span></div>`).join('')}</div>
    <p class="muted">Flash: versão especial (+8 sobre a avaliação simulada, 3,5% por carta). Elite ≥ 85, Ouro ≥ 75, Prata ≥ 65, Bronze abaixo disso. Avaliações são simuladas.</p></section>`;
@@ -61,10 +61,11 @@
     :'<p class="muted">Nenhuma carta repetida.</p>'}</section>`;
   return `<div class="ut-extras">${chem}${cup}</div><div class="ut-extras ut-extras2">${odds}${rec}</div>`;
  }
+ const rescueBox=()=>{const m=window.DomUtCup?DomUtCup.missing(s):[];return m.length?`<div class="panel ut-rescue" role="status"><p><b>Sem carta de ${m.map(r=>h(role(r))).join(', ')}</b> e sem moedas para um pacote. Receba uma carta básica por posição, de graça (uma vez, sem valor de reciclagem).</p>${btn('Completar elenco de graça','utrescue','','primary')}</div>`:''};
  function squad(){
   const sq=squadCards(),pos={top:[16,22],jungle:[30,60],mid:[52,40],adc:[83,74],sup:[62,76]};
   const options=pick?s.cards.filter(c=>c.role===pick).sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity]).slice(0,18):[];
-  return `<div class="ut-squad"><section class="ut-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 92 L8 8 L92 8" class="lane"/><path d="M8 92 L92 8" class="lane"/><path d="M8 92 L92 92 L92 8" class="lane"/><path d="M20 30 Q35 55 50 50 T80 70" class="river"/></svg>
+  return rescueBox()+`<div class="ut-squad"><section class="ut-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 92 L8 8 L92 8" class="lane"/><path d="M8 92 L92 8" class="lane"/><path d="M8 92 L92 92 L92 8" class="lane"/><path d="M20 30 Q35 55 50 50 T80 70" class="river"/></svg>
    ${R.map((r,i)=>{const c=sq[i],[x,y]=pos[r]||[50,50];return `<div class="ut-slot ${pick===r?'on':''}" style="left:${x}%;top:${y}%"><button data-a="utpick" data-id="${r}" title="Escolher ${h(role(r))}">${c?card(c):`<div class="ut-empty"><i class="ut-emblem">${ROLEICON[r]}</i><small>${h(role(r))}</small></div>`}</button></div>`}).join('')}
    <div class="ut-ovr-badge"><small>Overall</small><b>${ovr()||'—'}</b></div></section>
    <section class="panel ut-pick"><h3>${pick?`Escolher ${h(role(pick))}`:'Toque numa posição'}</h3>${btn('Escalar os melhores','utauto','','primary')}
@@ -145,9 +146,10 @@
 })();
 
 // offline cup actions (capture phase, own handler)
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dcup"],[data-a="dcupwatch"],[data-a="dcupreveal"],[data-a="dcupreplay"],[data-a="dcupnew"],[data-a="drecprep"],[data-a="drecgo"],[data-a="drecno"]');if(!b||!window.DomUtCup)return;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="utrescue"],[data-a="dcup"],[data-a="dcupwatch"],[data-a="dcupreveal"],[data-a="dcupreplay"],[data-a="dcupnew"],[data-a="drecprep"],[data-a="drecgo"],[data-a="drecno"]');if(!b||!window.DomUtCup)return;
  e.preventDefault();e.stopImmediatePropagation();
  const a=b.dataset.a;
+ if(a==='utrescue'){const x=DomUtCup.rescue(s);toast(x.error||`${x.given.length} carta(s) gratuita(s) no seu squad`);if(typeof save==='function')save();if(typeof render==='function')render();return}
  if(a==='drecprep'||a==='drecno'){window.__dRecPrep=a==='drecprep'?b.dataset.id:null;if(typeof render==='function')render();return}
  if(a==='drecgo'){const x=DomUtCup.recycle(s,b.dataset.id);window.__dRecPrep=null;toast(x.error||`${x.recycled} carta(s) reciclada(s) · +${x.coins} moedas`);if(typeof save==='function')save();if(typeof render==='function')render();return}
  const done=()=>{if(typeof save==='function')save();if(typeof render==='function')render()};

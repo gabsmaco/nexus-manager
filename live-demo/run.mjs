@@ -398,6 +398,16 @@ async function transferTalks(){
  });
 }
 async function ultimateTeam(){
+ await feature('Ultimate Team: sem carta de uma posição e sem moedas, completar o elenco de graça',async()=>{
+  await nav('cards');
+  if(!await page.locator('.ut-v4 .ut-tabs').count())return false;
+  const keep=await page.evaluate(()=>{const k=JSON.stringify([s.cards,s.squad,s.coins,s.sandbox]);s.sandbox=false;s.coins=120;s.cards=[];s.squad={};render();return k});
+  await page.waitForSelector('.ut-rescue [data-a="utrescue"]',{timeout:4000});await pace(600);
+  await click('.ut-rescue [data-a="utrescue"]');await page.waitForTimeout(300);
+  const ok=await page.evaluate(()=>s.cards.length===5&&s.coins===120&&Object.keys(s.squad).length===5)&&!await page.locator('.ut-rescue').count();
+  await page.evaluate(k=>{[s.cards,s.squad,s.coins,s.sandbox]=JSON.parse(k);save();render()},keep);
+  return ok;
+ });
  await feature('Ultimate Team: abrir pacote com revelação, squad e escalação automática',async()=>{
   await nav('cards');
   if(!await page.locator('.ut-v4 .ut-tabs').count())return false; // V4 wrapper

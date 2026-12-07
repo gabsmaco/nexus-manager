@@ -120,10 +120,23 @@
   for(const c of s.cards||[])if(c&&c.id){const l=byPlayer.get(c.id)||[];l.push(c);byPlayer.set(c.id,l)}
   const list=[];
   for(const l of byPlayer.values()){if(l.length<2)continue;const keep=[...l].sort((a,b)=>b.rating-a.rating||String(a.uid).localeCompare(String(b.uid)))[0];// best copy always kept; squad cards are never recycled either
-   for(const c of l)if(c!==keep&&!inSquad.has(c.uid))list.push(c)}
+   for(const c of l)if(c!==keep&&!c.free&&!inSquad.has(c.uid))list.push(c)}
   const coins=list.reduce((a,c)=>a+(VALUE[c.rarity]||20),0);
   return {cards:list.map(c=>({uid:c.uid,id:c.id,rarity:c.rarity,rating:c.rating})),coins,sig:list.map(c=>c.uid).sort().join(',')};
  }
+ // recovery (owner report 2026-12-06): a position with no card and not enough coins for a pack left UT with no way to play.
+ // One free basic card per missing position (the lowest rated player of that position, no randomness). It stays in the
+ // collection, so a position is never granted twice, and it is never recycled into coins.
+ const POS=['top','jungle','mid','adc','sup'],PACK=500;
+ const roleOf=c=>c.role||E.D.players.find(p=>p.id===c.id)?.role;
+ function missing(s){if(!s||s.sandbox||(Number(s.coins)||0)>=PACK)return [];
+  const have=new Set((Array.isArray(s.cards)?s.cards:[]).filter(c=>c&&c.id).map(c=>roleOf(c)));return POS.filter(r=>!have.has(r))}
+ function rescue(s){const need=missing(s);if(!need.length)return {error:'Seu elenco não precisa de carta gratuita agora.'};
+  if(!Array.isArray(s.cards))s.cards=[];if(!s.squad||typeof s.squad!=='object')s.squad={};const given=[];
+  for(const r of need){const p=E.D.players.filter(x=>x.role===r).map(x=>[E.rating(x),String(x.id),x]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1))[0];if(!p)continue;
+   const rating=p[0],c={uid:'free-'+r,id:p[2].id,role:r,rating,rarity:rating>=85?'ELITE':rating>=75?'OURO':rating>=65?'PRATA':'BRONZE',free:true};
+   s.cards.push(c);s.squad[r]=c.uid;given.push(c)}
+  return {given}}
  function recycle(s,sig){
   const q=quote(s);if(!q.cards.length)return {error:'Nenhuma carta repetida para reciclar.'};
   if(sig!==q.sig)return {error:'A coleção mudou: confira o valor de novo antes de confirmar.'};
@@ -131,5 +144,5 @@
   return {recycled:q.cards.length,coins:q.coins};
  }
  E.utChem=chem;
- g.DomUtCup={together,chem,migrate,start,reveal,replay,play,next,odds,quote,recycle,values:()=>({...VALUE}),stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
+ g.DomUtCup={together,chem,migrate,start,reveal,replay,play,next,odds,quote,recycle,values:()=>({...VALUE}),missing,rescue,stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
 })(typeof window==='undefined'?globalThis:window);

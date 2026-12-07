@@ -148,3 +148,22 @@ body{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:68
 .rm-lobby .rm-box h3{color:var(--cs-amb);text-transform:uppercase;letter-spacing:.06em;font-size:.9rem;border-bottom:1px solid var(--cs-dk);padding-bottom:4px}
 @media (max-width:640px){.rm-room .rm-sides{grid-template-columns:1fr}.rm-room .rm-vs{justify-self:center}}
 @media (prefers-reduced-motion:no-preference){.rm-room .rm-vs{animation:rmVs 1.6s ease-in-out infinite alternate}@keyframes rmVs{to{transform:rotate(-6deg) scale(1.12)}}}
+
+/* Salas · mais Grand Chase: painéis azul-cobalto com friso dourado, botões gordos e arredondados, nome em fita, VS com brilho. Sobrepõe o bloco anterior (CS 1.6 fica só nos detalhes de borda). */
+.rm-room,.rm-lobby .rm-box{--gc-bg:var(--rm-c-1d2f73);--gc-dk:var(--rm-c-101c4a);--gc-gold:var(--rm-c-ffd34d);--gc-or:var(--rm-c-ff8a1f);background:radial-gradient(circle at 20% 0,var(--rm-c-3a56b8),var(--gc-bg) 55%,var(--gc-dk));border:3px solid var(--gc-gold);border-radius:16px;box-shadow:0 0 0 2px var(--gc-dk),0 6px 0 var(--gc-dk),inset 0 0 24px var(--rm-c-7fa2ff33);font-family:"Trebuchet MS","Segoe UI",sans-serif;color:var(--rm-c-eaf1ff)}
+.rm-room .rm-head{background:linear-gradient(var(--rm-c-4b6fe0),var(--rm-c-2a46a6));border-bottom:3px solid var(--gc-gold);border-radius:12px 12px 0 0;text-shadow:0 2px 0 var(--rm-c-0a1440)}
+.rm-room .rm-head b{color:var(--rm-c-fff);text-shadow:0 2px 0 var(--rm-c-0a1440),0 0 8px var(--rm-c-9bb8ff)}
+.rm-room .rm-state{background:linear-gradient(var(--gc-gold),var(--gc-or));color:var(--rm-c-4a2300);border:2px solid var(--rm-c-fff3b0);border-radius:999px;font-weight:800;text-shadow:none}
+.rm-room .rm-side{background:linear-gradient(var(--rm-c-26408f),var(--rm-c-162a6b));border:2px solid var(--rm-c-8fb0ff);border-radius:14px;box-shadow:inset 0 0 14px var(--rm-c-0a144088)}
+.rm-room .rm-side::before{content:"★";position:absolute;right:10px;top:6px;color:var(--gc-gold);text-shadow:0 0 8px var(--gc-gold);font-size:1.1rem}
+.rm-room .rm-side b{background:linear-gradient(90deg,var(--rm-c-ff5fa2),var(--rm-c-ff8a1f));color:var(--rm-c-fff);text-shadow:0 2px 0 var(--rm-c-7a1f00);border:2px solid var(--rm-c-fff3b0);border-radius:999px;padding:2px 16px}
+.rm-room .rm-host{border-left:2px solid var(--rm-c-8fb0ff);box-shadow:0 0 0 2px var(--rm-c-4aa3ff66),inset 0 0 14px var(--rm-c-0a144088)}.rm-room .rm-guest{border-left:2px solid var(--rm-c-8fb0ff);box-shadow:0 0 0 2px var(--rm-c-ff5a5a66),inset 0 0 14px var(--rm-c-0a144088)}
+.rm-room .rm-side small{color:var(--rm-c-ffe28a)}
+.rm-room .rm-vs{font-size:2.2rem;font-style:italic;color:var(--rm-c-fff);-webkit-text-stroke:2px var(--rm-c-b8320a);paint-order:stroke fill;text-shadow:0 4px 0 var(--rm-c-7a1f00),0 0 18px var(--gc-or)}
+.rm-room button,.rm-lobby button{background:linear-gradient(var(--rm-c-6f93ff),var(--rm-c-3555c9));color:var(--rm-c-fff);border:2px solid var(--rm-c-cfe0ff);border-radius:999px;box-shadow:0 3px 0 var(--rm-c-101c4a);text-shadow:0 1px 0 var(--rm-c-0a1440);padding-inline:16px}
+.rm-room button:hover,.rm-lobby button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.rm-room button:active,.rm-lobby button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--rm-c-101c4a)}
+.rm-room button.primary,.rm-lobby button.primary{background:linear-gradient(var(--rm-c-ffe066),var(--gc-or));color:var(--rm-c-4a2300);border-color:var(--rm-c-fff3b0);text-shadow:none;font-weight:800}
+.rm-lobby .rm-box h3{color:var(--gc-gold);text-shadow:0 2px 0 var(--rm-c-0a1440);border-bottom:2px dashed var(--rm-c-8fb0ff88);font-size:1rem}
+@media (prefers-reduced-motion:no-preference){.rm-room .rm-side::before{animation:rmStar 2.2s ease-in-out infinite}@keyframes rmStar{50%{transform:scale(1.3) rotate(20deg)}}}
+@media (prefers-reduced-motion:reduce){.rm-room button:hover,.rm-lobby button:hover{transform:none}}

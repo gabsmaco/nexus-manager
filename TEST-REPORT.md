@@ -3,6 +3,7 @@
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
 ## Atualização 2026-12-07
+- **45acaeb:** CI falhou na Live Demo (botão de recuperação sem efeito). **c137486:** CI verde; teste `ut-rescue` falha com o erro antigo.
 - **ea7b415:** regressão 103/103 (328 s), CI verde, Live Demo 54/54, demo privada promovida.
 - **87cdbd5:** regressão local 104/104; **CI falhou** na Live Demo (passo do pacote do UT). Corrigido em **6ec07c3:** CI verde; Live Demo local não concluída (memória); demo não promovida.
 - **Branch de teste:** 106/106 antes dos patches 06 e 10; depois deles, só testes focados (col-sim, col-worker, friends, ut-opening, token-lint, build-names, rooms-server), todos verdes.

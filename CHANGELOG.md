@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado e corrigido (2026-12-07)
+- **Ultimate Team:** sem carta de uma posição e sem moedas para pacote, "Completar elenco de graça" (c137486).
 - **Ultimate Team:** emblemas novos por posição; pacote fechado, tremor, revelação por raridade e "Pular animação" (87cdbd5, 6ec07c3).
 - **UT online:** desafio assíncrono contra a defesa de outro jogador, amistoso (154fa39).
 - **Operação:** alert.log do BETA, local e sanitizado (d2987f1, ea7b415).

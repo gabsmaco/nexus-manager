@@ -3,6 +3,12 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado e corrigido (2026-12-07)
+- **Ultimate Team:** emblemas novos por posição; pacote fechado, tremor, revelação por raridade e "Pular animação" (87cdbd5, 6ec07c3).
+- **UT online:** desafio assíncrono contra a defesa de outro jogador, amistoso (154fa39).
+- **Operação:** alert.log do BETA, local e sanitizado (d2987f1, ea7b415).
+- **Correção de segurança:** a exportação lógica do servidor de salas levava o segredo das partidas (faf4527).
+
 ### Adicionado e alterado (2026-12-05, ciclo 117)
 - **UT online, etapa 3:** janela de escolha de tática no relógio do servidor, com tela nas salas e passo na Live Demo; volta à partida após queda de conexão.
 - **Correção:** a contagem regressiva das salas redesenhava a tela e devolvia a tática escolhida para "Equilibrada" (ee3dec1).

@@ -42,11 +42,13 @@ export function full({db=defaults.db,dir=defaults.dir,keep=7,now=new Date(),buil
  saveCat(dir,c);return man}
 
 const SECRET_COLS=new Set(['token','token_hash','pass','pin','hash','code_hash','secret']);
+// private conversations never leave in a logical export; the match secret is a ROW of meta (k='secret'), so a column filter is not enough
+const PRIVATE_TABLES=new Set(['sessions','chat','chat_sent','chat_read']);
 export function exportLogical({db=defaults.db,dir=defaults.dir,now=new Date()}={}){
  const d=new DatabaseSync(db,{readOnly:true});
- try{const tables=d.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name<>'sessions' ORDER BY name").all().map(r=>r.name);
+ try{const tables=d.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(r=>r.name).filter(n=>!PRIVATE_TABLES.has(n));
   const out={kind:'export',schema:Number(d.prepare("SELECT v FROM meta WHERE k='schema'").get()?.v),at:now.toISOString(),build:build(),tables:{}};
-  for(const t of tables){out.tables[t]=d.prepare('SELECT * FROM '+t).all().map(r=>Object.fromEntries(Object.entries(r).filter(([k])=>!SECRET_COLS.has(k))))}
+  for(const t of tables){out.tables[t]=d.prepare('SELECT * FROM '+t).all().filter(r=>!(t==='meta'&&r.k==='secret')).map(r=>Object.fromEntries(Object.entries(r).filter(([k])=>!SECRET_COLS.has(k))))}
   mkdirSync(dir,{recursive:true});const f=join(dir,'export-'+stamp(now)+'.json'),t=f+'.tmp';writeFileSync(t,JSON.stringify(out));renameSync(t,f);return {file:f,tables:Object.fromEntries(tables.map(t=>[t,out.tables[t].length]))}}
  finally{d.close()}}
 

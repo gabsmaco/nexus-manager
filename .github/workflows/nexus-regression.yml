@@ -49,6 +49,7 @@ jobs:
           node tests/sr-geometry.test.mjs
           node tests/ut-opening.test.mjs
           node tests/col-worker.test.mjs
+          node tests/battle-session.test.mjs
           node tests/beta-status.test.mjs
           node tests/determinism.test.mjs
           node tests/store.test.mjs

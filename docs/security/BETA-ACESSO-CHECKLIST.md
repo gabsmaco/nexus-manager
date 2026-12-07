@@ -10,8 +10,8 @@ Decisão do titular de 2026-12-06 (registro 7452903207): piloto privado com amig
 - [x] Tentativas de login limitadas (10 por minuto por endereço).
 
 ## Falta corrigir antes de expor
-- [ ] **Limite de login atrás de túnel:** o servidor usa o endereço do socket, que atrás de um túnel é o mesmo para todos. Um estranho pode esgotar o limite e travar o login dos convidados.
-- [ ] **Validade do convite:** o código não expira; só deixa de valer se for revogado.
+- [x] **Limite de login atrás de túnel:** com `NEXUS_PROXY_IP_HEADER=CF-Connecting-IP`, o limite passa a ser por convidado (testado em `tests/rooms-exposure.test.mjs`). **Ainda não conferido com um túnel real.**
+- [x] **Validade do convite:** convites novos vencem em 30 dias; os criados antes valem até serem revogados.
 - [ ] **Rota `/api/test/starter`:** fica ativa no modo convite. Decidir se o piloto a usa e renomear ou restringir.
 
 ## Falta verificar

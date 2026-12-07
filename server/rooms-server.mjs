@@ -17,6 +17,7 @@
 // Review that shaped v2: GEMINI-REVIEW DOM-SERVER-REVIEW-01 (expiry in play/decline, stale invites, HMAC seed, typed
 // input, double 413, schema path, code collisions, reconnection, incremental sync, rate limit).
 import http from 'node:http';
+import {isIP} from 'node:net';
 import {isMainThread} from 'node:worker_threads';
 import vm from 'node:vm';
 import {readFileSync,writeFileSync,mkdirSync,existsSync,statSync} from 'node:fs';
@@ -40,9 +41,10 @@ export const FEEDBACK_CATS=['bug','jogabilidade','visual','ideia','outro'];
 export function listFeedback(db,since=0){return db.prepare('SELECT account,at,cat,text FROM feedback WHERE at>=? ORDER BY at').all(since)}
 // invitation codes: 10 characters from an unambiguous alphabet (no 0/O/1/I); only sha256('invite:'+code) is stored
 const INVITE=/^[A-HJ-NP-Z2-9]{10}$/,INV_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export function createInvite(db,account,at=Date.now()){if(!isUser(account))throw new Error('apelido inválido (3 a 20: a-z, 0-9, _ ou -)');
+export const INVITE_DAYS=30;
+export function createInvite(db,account,at=Date.now(),days=INVITE_DAYS){if(!isUser(account))throw new Error('apelido inválido (3 a 20: a-z, 0-9, _ ou -)');
  let code='';const r=randomBytes(10);for(const x of r)code+=INV_ABC[x%INV_ABC.length];
- db.prepare('INSERT INTO invites(code_hash,account,created,revoked) VALUES(?,?,?,NULL)').run(sha('invite:'+code),account,at);return code}
+ db.prepare('INSERT INTO invites(code_hash,account,created,revoked,expires) VALUES(?,?,?,NULL,?)').run(sha('invite:'+code),account,at,at+days*864e5);return code}
 // revocation is one transaction (DBA 7444065409 P1.4): the code is revoked AND every session ends, or nothing changes
 export function revokeInvites(db,account,at=Date.now()){return tx(db,()=>{const n=db.prepare('UPDATE invites SET revoked=? WHERE account=? AND revoked IS NULL').run(at,account).changes;
  db.prepare('DELETE FROM sessions WHERE account=?').run(account);return n})}
@@ -73,10 +75,12 @@ function initStore(db){
   CREATE TABLE IF NOT EXISTS cards(account TEXT NOT NULL REFERENCES accounts(id),uid TEXT NOT NULL,id TEXT NOT NULL,role TEXT NOT NULL,rating INTEGER NOT NULL,rarity TEXT NOT NULL,PRIMARY KEY(account,uid));
   CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,code TEXT NOT NULL UNIQUE,visibility TEXT NOT NULL,host TEXT NOT NULL,guest TEXT,invited TEXT,state TEXT NOT NULL,rev INTEGER NOT NULL,json TEXT NOT NULL);
   CREATE INDEX IF NOT EXISTS rooms_open ON rooms(visibility,state);
-  CREATE TABLE IF NOT EXISTS invites(code_hash TEXT PRIMARY KEY,account TEXT NOT NULL,created INTEGER NOT NULL,revoked INTEGER);
+  CREATE TABLE IF NOT EXISTS invites(code_hash TEXT PRIMARY KEY,account TEXT NOT NULL,created INTEGER NOT NULL,revoked INTEGER,expires INTEGER);
   CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY,account TEXT NOT NULL,at INTEGER NOT NULL,cat TEXT NOT NULL,text TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS defenses(account TEXT PRIMARY KEY REFERENCES accounts(id),at INTEGER NOT NULL,snap TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS challenges(challenger TEXT NOT NULL,target TEXT NOT NULL,def_at INTEGER NOT NULL,room TEXT NOT NULL,played_at INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(challenger,target,def_at));`);
+ // invitations expire (BETA checklist): additive and idempotent; codes created before this column keep working until revoked
+ if(!db.prepare("SELECT 1 FROM pragma_table_info('invites') WHERE name='expires'").get())db.exec('ALTER TABLE invites ADD COLUMN expires INTEGER');
  // DBA 7452447108 P1: the hourly limit counts the time of the CHALLENGE (played_at), not the defense's publication time; additive and idempotent
  if(!db.prepare("SELECT 1 FROM pragma_table_info('challenges') WHERE name='played_at'").get())db.exec('ALTER TABLE challenges ADD COLUMN played_at INTEGER NOT NULL DEFAULT 0');
  db.exec('CREATE INDEX IF NOT EXISTS challenges_by ON challenges(challenger,played_at)');// invites/feedback/defenses/challenges: additive, idempotent
@@ -127,7 +131,11 @@ export function starterPack(E,K,account){return K.ROLES.map((r,i)=>{const pool=E
  const p=pool[K.fnv('starter:'+account+':'+r)%pool.length];return {uid:'lab-'+account+'-'+i,id:p.id,role:r,rating:70+K.fnv(account+r)%9,rarity:'PRATA'}})}
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
 
-export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=false,invites=false,rate={perMin:120,loginPerMin:10},staticDir=null,pool=null,alert=null}){
+export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=false,invites=false,rate={perMin:120,loginPerMin:10},staticDir=null,pool=null,alert=null,proxyHeader=null}){
+ // behind a local tunnel every guest arrives from 127.0.0.1 and would share one sign-in limit. Only when the owner names the
+ // tunnel's header, and only for loopback connections, that header tells guests apart; otherwise it is ignored (spoofable).
+ const clientOf=req=>{const a=req.socket.remoteAddress||'?';if(!proxyHeader||!/^(::1|(::ffff:)?127.)/.test(a))return a;
+  const h=String(req.headers[proxyHeader.toLowerCase()]||'').trim();return isIP(h)?h:a};
  // sign-in modes are mutually exclusive (DBA 7444065409 P1.4): the test login never coexists with invitations
  if(testAuth&&invites)throw new Error('modos de login exclusivos: teste local OU convite, nunca os dois');
  const inflight=new Map();
@@ -189,7 +197,7 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
   // pilot sign-in by invitation code (created by the owner on this PC); same session rules as the test login
   ['POST',/^\/api\/invite\/login$/,(req,b,m,ip)=>{if(!invites)fail(404,'rota inexistente');if(!allowLogin('inv:'+ip))fail(429,'muitas tentativas; aguarde um minuto');
    if(typeof b.code!=='string'||!INVITE.test(b.code.trim().toUpperCase()))fail(400,'código de convite inválido');
-   const inv=db.prepare('SELECT account,revoked FROM invites WHERE code_hash=?').get(sha('invite:'+b.code.trim().toUpperCase()));if(!inv||inv.revoked)fail(401,'convite inexistente ou revogado');
+   const inv=db.prepare('SELECT account,revoked,expires FROM invites WHERE code_hash=?').get(sha('invite:'+b.code.trim().toUpperCase()));if(!inv||inv.revoked)fail(401,'convite inexistente ou revogado');if(inv.expires&&inv.expires<=now())fail(401,'convite vencido: peça um novo');
    const token=randomBytes(32).toString('hex');
    tx(db,()=>{if(!db.prepare('SELECT 1 FROM accounts WHERE id=?').get(inv.account))db.prepare('INSERT INTO accounts(id,created,pin) VALUES(?,?,NULL)').run(inv.account,now());
     db.prepare('DELETE FROM sessions WHERE expires<?').run(now());db.prepare('INSERT INTO sessions(token_hash,account,expires) VALUES(?,?,?)').run(sha(token),inv.account,now()+SESSION_MS)});
@@ -327,7 +335,7 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
    const onErr=e=>{if(e instanceof HttpError)send(e.status,{error:e.message});
     else if(/SQLITE_BUSY|database is locked/i.test(String(e.message))){send(503,{error:'servidor ocupado; tente de novo'});alert?.log('warn','rooms-api','DB_BUSY',{route:routeOf(url.pathname)})}
     else{send(500,{error:'erro interno'});console.error('erro interno:',sanitize(e.message));alert?.log('error','rooms-api','API_500',{route:routeOf(url.pathname),method:req.method},e)}};
-   try{const out=hit[2](req,body,hit[1].exec(url.pathname),req.socket.remoteAddress||'?',url);
+   try{const out=hit[2](req,body,hit[1].exec(url.pathname),clientOf(req),url);
     if(out&&typeof out.then==='function')out.then(v=>send(200,v),onErr);else send(200,out)}
    catch(e){onErr(e)}});
  });
@@ -354,7 +362,7 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
  const alert=createAlertLog({dir:join(ROOT,'.cache','logs'),build});
  process.on('uncaughtException',e=>{alert.log('fatal','process','UNCAUGHT',{},e);console.error('exceção não tratada:',sanitize(e.message));process.exit(1)});
  process.on('unhandledRejection',e=>alert.log('error','process','UNHANDLED_REJECTION',{},e instanceof Error?e:new Error(String(e))));
- const srv=createServer({db,E,K,testAuth,invites,staticDir,pool,alert}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':invites?'por convite':'desligada'} · partidas em ${pool?pool.size+' worker(s)':'linha (ROOMS_WORKERS=0)'}`));
+ const srv=createServer({db,E,K,testAuth,invites,staticDir,pool,alert,proxyHeader:process.env.NEXUS_PROXY_IP_HEADER||null}).listen(port,host,()=>console.log(`NEXUS salas (PoC) em http://${host}:${port} · banco ${file} · autenticação ${testAuth?'de TESTE local':invites?'por convite':'desligada'} · partidas em ${pool?pool.size+' worker(s)':'linha (ROOMS_WORKERS=0)'}`));
  const stop=()=>{pool?.close();srv.close(()=>{db.close();process.exit(0)});setTimeout(()=>process.exit(0),3000).unref()};
  process.on('SIGINT',stop);process.on('SIGTERM',stop);
 }

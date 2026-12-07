@@ -1121,9 +1121,14 @@ async function playMatch(){
  // the career save is never touched (separate save)
  await feature('Desafio semanal: jogar, reproduzir pelo código e assistir na DOM Arena',async()=>{
   const h0=await game(()=>s.history.length);await nav('challenges');await page.waitForSelector('.ch-board');
-  await page.selectOption('#chTactic','aggressive');await click('[data-a="chplay"]');await page.waitForSelector('.ch-result h3');
+  // fight first: playing opens the arena with the challenge's own teams; the result is hidden until asked or the end
+  const playThenReveal=async()=>{await click('[data-a="chplay"]');await page.waitForSelector('.da-mode.ext',{timeout:8000});await pace(600);
+   const teams=await page.evaluate(()=>{const C=window.NexusChallenges,scn=C.scenario(C.weekId(new Date())),t=document.body.textContent;return t.includes(scn.own)&&t.includes(scn.opp)});
+   await click('[data-a="daextclose"]');await page.waitForSelector('.ch-pending');if(await page.locator('.ch-result').count()||!teams)throw new Error('desafio: spoiler ou time errado');
+   await click('[data-a="chreveal"]');await page.waitForSelector('.ch-result h3')};
+  await page.selectOption('#chTactic','aggressive');await playThenReveal();
   const r1=await page.textContent('.ch-result h3'),code=(await page.textContent('#chCode')||'').trim();
-  await page.fill('#chInput',code);await click('[data-a="chparse"]');await click('[data-a="chplay"]');await page.waitForSelector('.ch-result h3');
+  await page.fill('#chInput',code);await click('[data-a="chparse"]');await playThenReveal();
   const r2=await page.textContent('.ch-result h3');
   await click('[data-a="chwatch"]');await page.waitForSelector('.da-mode.ext',{timeout:6000});await pace(600);await click('[data-a="daextclose"]');await page.waitForSelector('.ch-board');
   const ok=/^\d+\.\d{4}-W\d{2}\.aggressive$/.test(code)&&r1===r2&&await game(()=>s.history.length)===h0;if(!ok)console.log('  desafio: '+JSON.stringify({code,r1,r2}));return ok;

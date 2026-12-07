@@ -3,6 +3,14 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Principal `6ec07c3`; demo privada `ea7b415` (2026-12-07)
+- **Na principal, CI verde com Live Demo:** UT com emblemas de posição e abertura de pacote animada; exportação de backup sem o segredo das partidas; alert.log com rotação determinística.
+- **Branch `test/modo-batalha-20261207` (`ab0d290`):** contrato de batalha, simulador determinístico, Worker, chat de amigos. Fora da principal até a luta rodar antes de gravar o resultado.
+- **Pendente:** atualizar a demo privada (Live Demo local encerrada por falta de memória; só retomar a pedido); suíte completa da branch de teste após os patches 06 e 10.
+- **Elencos (diagnóstico, sem alteração):** base de 30/11 com 254 de 262 times com menos de 5 posições; lacuna de coleta.
+- **Próximo passo:** caminho "batalha primeiro, grava depois" na Carreira (`ui-draft-phase.js`, via `battle-contract`).
+- **Canal entre os Claudes:** pasta do Drive `10-CANAL-CLAUDES`; o Code escreve só no arquivo 04.
+
 ### Demo privada `1aa1ee0`: motor calibrado (2026-12-06 00:45 -03)
 - **Calibração** (7450186628, 7450261129): a diferença entre os times pesa 0,15 por luta (era 0,75).
   - Vitória por diferença de força (96 jogos por diferença): 0/3/5/8/12 pts → 54/60/69/77/85%. Antes: 45/73/87/98/100%. Previsão do motor: 50/58/64/71/79%.

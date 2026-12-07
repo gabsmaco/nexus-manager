@@ -403,6 +403,11 @@ async function ultimateTeam(){
   if(!await page.locator('.ut-v4 .ut-tabs').count())return false; // V4 wrapper
   await page.evaluate(()=>{s.coins=Math.max(s.coins,1000);render()});
   await click('[data-a="pack"]');
+  // the pack comes sealed (owner 05-PROMPT-009): open it by the pack itself; no cards before the click
+  await page.waitForSelector('.ut-sealed[data-a="utbreak"]',{timeout:6000});
+  if(await page.locator('.ut-pack .ut-flip').count())return false;
+  await pace(600);
+  await click('.ut-sealed[data-a="utbreak"]');
   await page.waitForSelector('.ut-pack .ut-flip',{timeout:6000});
   if(await page.locator('.ut-pack .ut-flip').count()!==5)return false;
   await click('.ut-pack .ut-flip');

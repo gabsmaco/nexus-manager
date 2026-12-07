@@ -52,7 +52,7 @@ button.ut-card{cursor:pointer}
 /* Squad map */
 .ut-squad{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
 .ut-map{position:relative;height:clamp(420px,calc(100vh - 210px),640px);border-radius:20px;border:1px solid #2a4a38;background:radial-gradient(circle at 30% 70%,#163626,#0a1a12 70%);overflow:hidden}
-.ut-map svg{position:absolute;inset:0;width:100%;height:100%}
+.ut-map>svg{position:absolute;inset:0;width:100%;height:100%}
 .ut-map .lane{fill:none;stroke:#d2fb7622;stroke-width:5;stroke-linecap:round}
 .ut-map .river{fill:none;stroke:#3fb4c933;stroke-width:4}
 .ut-slot{position:absolute;transform:translate(-50%,-50%)}
@@ -138,7 +138,7 @@ button.ut-card{cursor:pointer}
  background:radial-gradient(circle at 35% 28%,var(--ut-c-26365f),var(--ut-c-0b1226) 72%);box-shadow:inset 0 0 0 2px var(--ut-c-ffc94d55),inset 0 0 14px var(--ut-c-ffc94d22),0 6px 14px var(--ut-c-0008)}
 .ut-emblem:before{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 210deg,var(--ut-c-ffc94d),var(--ut-c-8a5d12),var(--ut-c-ffe9a8),var(--ut-c-ffc94d));
  -webkit-mask:radial-gradient(circle,transparent 62%,var(--ut-c-000) 64%);mask:radial-gradient(circle,transparent 62%,var(--ut-c-000) 64%);opacity:.9}
-.ut-emblem .nx-ic{position:absolute;inset:0;margin:auto;width:56%;height:56%;stroke-width:1.6;filter:drop-shadow(0 0 5px var(--ut-c-ffc94d66))}
+.ut-emblem>.nx-ic{position:absolute;inset:0;margin:auto;width:56%;height:56%;stroke-width:1.6;filter:drop-shadow(0 0 5px var(--ut-c-ffc94d66))}
 .ut-empty small{font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;color:var(--dom-text-cool,var(--ut-c-c3cede))}
 .ut-slot>button:hover .ut-emblem{transform:translateY(-2px) scale(1.04);transition:transform .2s}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -175,3 +175,6 @@ button.ut-card{cursor:pointer}
 @keyframes utWalk{0%{opacity:0;transform:translateX(-50%) scale(.6)}18%{opacity:1;transform:translateX(-50%) scale(1.05)}30%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px)}}
 @keyframes utGloss{0%{filter:brightness(1.9)}100%{filter:brightness(1)}}
 @media (prefers-reduced-motion:reduce){.ut-sealed:before,.ut-sealed.shaking,.ut-sealed.shaking .ut-seal-glow,.ut-walkout,.ut-flip.open .ut-face,.ut-spark,.ut-flash{animation:none}.ut-walkout,.ut-flash,.ut-spark{display:none}}
+
+/* Closed cards look identical: no rarity shape, edge or texture until the card is turned. */
+.ut-card.ut-flip:not(.open){--ut-cut:none;--ut-line:solid;--ut-tex:none}

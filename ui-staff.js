@@ -9,6 +9,8 @@
 const V=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
 // portrait of a staff member: only a path from staff-photos.js (identity checked by tools/visual-audit.mjs) that the
 // build actually ships (absent in the PI-neutral build); otherwise the labelled initials fallback of avatar()
+const hasPic=pid=>{const path=(window.NEXUS_STAFF_PHOTOS||{})[pid]||(window.NEXUS_STAFF_PHOTOS_LP||{})[pid];return !!path&&(window.NEXUS_HOSTED_MEDIA||[]).includes(path)};
+const photoFirst=l=>window.NexusFilters&&window.NexusFilters.photoFirst?window.NexusFilters.photoFirst(l,p=>hasPic(p.id)):l;
 const face=(pid,nick)=>{const path=(window.NEXUS_STAFF_PHOTOS||{})[pid]||(window.NEXUS_STAFF_PHOTOS_LP||{})[pid],ok=path&&(window.NEXUS_HOSTED_MEDIA||[]).includes(path);return avatar({name:nick,photo:ok?path:null})};
 if(!nav.some(x=>x[0]==='crew'))nav.splice(Math.max(0,nav.findIndex(x=>x[0]==='market'))+1,0,['crew','✪  Comissão técnica']);
 const PAGE=24,ui={role:'',status:'',team:'',q:'',off:0,cmp:[]};
@@ -65,7 +67,7 @@ function compare(){
 }
 function base(){
  const N=S();if(!N)return '';
- const all=N.query(ui),page=all.slice(ui.off,ui.off+PAGE),upd=N.data.updatedAt;
+ const all=photoFirst(N.query(ui)),page=all.slice(ui.off,ui.off+PAGE),upd=N.data.updatedAt;
  return `<section class="cw-card"><div class="cw-h"><b>Base real · CBLOL e Academy</b><span class="cw-badge nv">Dados reais · não verificados</span></div>
  <div class="cw-filters"><input id="cwQ" placeholder="Buscar nick ou equipe" value="${h(ui.q)}" aria-label="Buscar na comissão técnica"><select id="cwRole" aria-label="Função"><option value="">Todas as funções</option>${opts(N.ROLES,ui.role)}</select><select id="cwStatus" aria-label="Situação"><option value="">Todas as situações</option>${opts(ST_LABEL,ui.status)}</select><select id="cwTeam" aria-label="Equipe atual"><option value="">Todas as equipes</option>${opts(Object.fromEntries(N.teams().map(t=>[t,t])),ui.team)}</select>${btn('Filtrar','cwgo','','cw-gold')}</div>
  <div class="cw-sec"><small>${all.length?`${ui.off+1}–${Math.min(ui.off+PAGE,all.length)} de ${all.length}`:'Nenhum resultado'}</small></div>
@@ -130,4 +132,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  render();
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target?.id==='cwQ'){read();render()}});
+// Filters apply as soon as a menu changes (and while typing, after a short pause), not only on the filter button.
+let cwT=0;
+document.addEventListener('change',e=>{if(['cwRole','cwStatus','cwTeam'].includes(e.target?.id)){read();render()}});
+document.addEventListener('input',e=>{if(e.target?.id!=='cwQ')return;clearTimeout(cwT);cwT=setTimeout(()=>{const pos=e.target.selectionStart;read();render();const q=$('cwQ');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch{}}},350)});
 })();

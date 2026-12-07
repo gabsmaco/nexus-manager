@@ -16,6 +16,9 @@
  const RCOL={FLASH:'#b89cff',ELITE:'#d2fb76',OURO:'#ffc94d',PRATA:'#cfd8e3',BRONZE:'#d08a5a'};
  function flash(rar){if(reduce()||!document.body)return;const f=document.createElement('div');f.className='ut-flash';f.style.setProperty('--c',RCOL[rar]||'#fff');f.setAttribute('aria-hidden','true');
   f.addEventListener('animationend',()=>f.remove());document.body.appendChild(f);setTimeout(()=>f.remove(),900)}
+ // The announcement of a great card appears when THAT card is turned, never before.
+ function walkout(c){if(reduce())return;const host=document.querySelector('.ut-open');if(!host)return;const w=document.createElement('div');w.className='ut-walkout ut-'+c.rarity;w.style.setProperty('--c',RCOL[c.rarity]);w.setAttribute('aria-hidden','true');
+  w.innerHTML='<b>'+RLABEL[c.rarity]+'</b><span>'+h(role(c.role))+' · '+h(teamTag(P[c.id]))+'</span>';host.appendChild(w);setTimeout(()=>w.remove(),2400)}
  function burst(el,rar){if(reduce()||RANK[rar]<3)return;const n=RANK[rar]>=4?16:9;
   for(let i=0;i<n;i++){const p=document.createElement('i');p.className='ut-spark';p.style.setProperty('--a',Math.round(i*360/n+Math.random()*12)+'deg');p.style.setProperty('--c',RCOL[rar]);p.setAttribute('aria-hidden','true');el.appendChild(p);setTimeout(()=>p.remove(),950)}}
  const reduce=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80,12 +83,12 @@
     return `<div class="ut-pager"><p class="muted">${list.length} de ${s.cards.length} cartas${list.length>PAGE?` · mostrando ${a+1}–${Math.min(a+PAGE,list.length)}`:''}</p>${pages>1?`${btn('‹ Anterior','utpage',String(cPage-1),cPage?'':'ghost')}<span class="ut-pg">página ${cPage+1} de ${pages}</span>${btn('Próxima ›','utpage',String(cPage+1),cPage<pages-1?'':'ghost')}`:''}</div>`})()}<div class="ut-grid">${list.slice(cPage*PAGE,cPage*PAGE+PAGE).map(c=>card(c,{act:`${dup[c.id]>1?`<i class="ut-dup">×${dup[c.id]}</i>`:''}${btn(s.squad?.[c.role]===c.uid?'Titular':'Escalar','cardassign',c.uid,s.squad?.[c.role]===c.uid?'ghost':'')}`})).join('')||'<p class="muted">Nenhuma carta com esses filtros.</p>'}</div></section>`;
  }
  function opening(){
-  const cs=[...lastPack].sort((a,b)=>a.rating-b.rating);const all=cs.every(c=>revealed.has(c.uid)),best=cs[cs.length-1];
-  const top=cs.reduce((m,c)=>RANK[c.rarity]>RANK[m]?c.rarity:m,'BRONZE');
-  if(stage!=='reveal'&&!reduce())return `<section class="ut-open ut-stage-${stage}" style="--c:${RCOL[top]}"><div class="eyebrow">${stage==='shake'?'Abrindo…':'Pacote fechado'}</div><h2>${stage==='shake'?'Segure firme':'Toque no pacote para abrir'}</h2>
+  const hv=u=>{let x=0;for(const ch of String(u))x=(x*31+ch.charCodeAt(0))>>>0;return x};// closed cards must not tell the order of quality: a fixed shuffle, not sorted by rating
+  const cs=[...lastPack].sort((a,b)=>hv(a.uid)-hv(b.uid)||(a.uid<b.uid?-1:1));const all=cs.every(c=>revealed.has(c.uid)),best=cs.reduce((m,c)=>c.rating>m.rating?c:m,cs[0]);
+  if(stage!=='reveal'&&!reduce())return `<section class="ut-open ut-stage-${stage}" ><div class="eyebrow">${stage==='shake'?'Abrindo…':'Pacote fechado'}</div><h2>${stage==='shake'?'Segure firme':'Toque no pacote para abrir'}</h2>
    <button class="ut-sealed ${stage==='shake'?'shaking':''}" data-a="utbreak" aria-label="Abrir pacote" ${stage==='shake'?'disabled':''}><span class="ut-seal-logo">DOM</span><span class="ut-seal-t">Ultimate Team</span><span class="ut-seal-n">${lastPack.length} cartas</span><i class="ut-seal-glow" aria-hidden="true"></i></button>
    <div class="ut-actions">${btn('Pular animação','utrevealall','','ghost')}</div><p class="sr-only" role="status" aria-live="polite">${stage==='shake'?'Abrindo o pacote':'Pacote fechado'}</p></section>`;
-  const walk=!walkShown&&RANK[best.rarity]>=3&&!reduce()?(walkShown=true,`<div class="ut-walkout ut-${best.rarity}" style="--c:${RCOL[best.rarity]}" aria-hidden="true"><b>${RLABEL[best.rarity]}</b><span>${h(role(best.role))} · ${h(teamTag(P[best.id]))}</span></div>`):'';
+  const walk='';
   return `<section class="ut-open ${reduce()?'still':''}"><div class="eyebrow">Pacote aberto</div><h2>${all?`Melhor carta: ${h(P[best.id]?.name||'')} · ${best.rating}`:'Toque nas cartas para revelar'}</h2>
    ${walk}<div class="ut-pack">${cs.map((c,i)=>card(c,{flip:true,idx:i})).join('')}</div>
    <div class="ut-actions">${all?btn('Abrir outro','pack','','primary')+btn('Ir para o squad','utab','squad','')+btn('Fechar','utclose','',''):btn('Revelar tudo','utrevealall','','primary')+btn('Pular','utrevealall','','ghost')}</div></section>`;
@@ -127,10 +130,10 @@
   if(a==='utab'){tab=id;lastPack.length=0;pick=tab==='squad'?pick:null}
   else if(a==='utclose'){lastPack.length=0}
   else if(a==='utreveal'){if(revealed.has(id)){detail(id);return}// 7389329074: a revealed card opens its sheet; nothing is drawn, charged or changed
-   revealed.add(id);b.classList.add('open');b.setAttribute('aria-label','Ver ficha da carta');const rc=lastPack.find(c=>c.uid===id);if(rc){burst(b,rc.rarity);if(RANK[rc.rarity]>=4)flash(rc.rarity)}
+   revealed.add(id);b.classList.add('open');b.setAttribute('aria-label','Ver ficha da carta');const rc=lastPack.find(c=>c.uid===id);if(rc){burst(b,rc.rarity);if(RANK[rc.rarity]>=4){flash(rc.rarity);walkout(rc)}}
    if(lastPack.every(c=>revealed.has(c.uid)))render();return}
-  else if(a==='utbreak'){if(stage!=='sealed')return;const top=lastPack.reduce((m,c)=>RANK[c.rarity]>RANK[m]?c.rarity:m,'BRONZE');stage='shake';render();
-   setTimeout(()=>{flash(top);stage='reveal';render()},900);return}
+  else if(a==='utbreak'){if(stage!=='sealed')return;stage='shake';render();
+   setTimeout(()=>{flash(null);stage='reveal';render()},900);return}
   else if(a==='utdetail'){detail(id);return}
   else if(a==='utcmp'){cmp=id;toast('Carta marcada: abra outra para comparar');detail(id);return}
   else if(a==='utcmpgo'){compare(cmp,id);return}

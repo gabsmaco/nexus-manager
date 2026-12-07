@@ -13,4 +13,13 @@ assert.match(css,/@media \(prefers-reduced-motion:reduce\)\{\.ut-sealed:before/,
 // the five position glyphs exist and are distinct
 const paths=['top','jungle','mid','adc','sup'].map(r=>new RegExp("'role-"+r+"':'([^']+)'").exec(ic)?.[1]);
 assert.ok(paths.every(Boolean),'five role glyphs');assert.equal(new Set(paths).size,5,'distinct glyphs');
+// no spoilers (owner 05-PROMPT-026): closed cards are identical and not sorted by quality; the sealed pack and the break flash are neutral;
+// the announcement of a great card happens when that card is turned
+assert.ok(!/lastPack\]\.sort\(\(a,b\)=>a\.rating/.test(js),'closed cards are not sorted by rating');
+assert.ok(!js.includes('style="--c:${RCOL[top]}"'),'sealed pack does not glow in the best rarity colour');
+assert.ok(js.includes('flash(null)'),'the break flash is neutral');
+assert.ok(js.includes('walkout(rc)'),'the announcement comes with the revealed card');
+assert.ok(/\.ut-card\.ut-flip:not\(\.open\)\{[^}]*--ut-cut:none/.test(css),'closed cards have no rarity shape');
+assert.ok(css.includes('.ut-map>svg{'),'the lane map rule does not stretch the rarity gem inside a card');
+assert.ok(css.includes('.ut-emblem>.nx-ic{'),'the emblem icon rule does not reach the rarity gem inside a card');
 console.log('ut-opening ok: pacote fechado → tremor → flash → revelação com brilho, movimento reduzido respeitado, emblemas por posição');

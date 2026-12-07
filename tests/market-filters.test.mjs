@@ -41,4 +41,7 @@ const fee=F.apply(pool,{sort:'fee'});assert.ok(fee.every((x,i)=>i===0||fee[i-1].
 const exp=F.apply(pool,{expiring:'365'});assert.ok(exp.every(x=>x.ctx.days!==null&&x.ctx.days<=365));
 // 5. deterministic (same state -> same order)
 assert.equal(JSON.stringify(F.apply(pool,{sort:'pot'}).map(x=>x.p.id)),JSON.stringify(F.apply(pool,{sort:'pot'}).map(x=>x.p.id)));
+// photo first: people with a photo lead, people without go last, each group keeps its order (stable), nothing is lost
+{const L=[{n:'a'},{n:'b',photo:'x'},{n:'c'},{n:'d',photo:'y'}],r=F.photoFirst(L,p=>!!p.photo);
+ assert.equal(r.map(x=>x.n).join(),'b,d,a,c');assert.equal(r.length,L.length);assert.equal(F.photoFirst([],()=>true).length,0)}
 console.log(`market-filters ok: ${pool.length} no mercado, ${known} com idade conhecida, ${pool.filter(x=>x.ctx.days!==null).length} com término de contrato, ovr75∧21-24=${ab.length}, expira≤12m=${exp.length}`);

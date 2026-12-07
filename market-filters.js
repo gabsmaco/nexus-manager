@@ -33,5 +33,7 @@ function daysUntil(dateStr,today){const t=typeof dateStr==='string'&&/^\d{4}-\d{
 // list: [{p, ctx}] -> filtered + sorted copy (stable: ties keep catalogue order)
 function apply(list,f){const c=clean(f),cmp=SORTS[c.sort];
  return list.map((x,i)=>[x,i]).filter(([x])=>match(x.ctx,c)).sort((a,b)=>cmp(a[0].ctx,b[0].ctx)||a[1]-b[1]).map(([x])=>x)}
-window.NexusFilters={AGE:Object.keys(AGE),SORTS:Object.keys(SORTS),clean,active,match,apply,daysUntil};
+// Stable partition: people with a photo first, people without last; each group keeps the order it came in.
+function photoFirst(list,has){const a=[],b=[];for(const x of list)(has(x)?a:b).push(x);return a.concat(b)}
+window.NexusFilters={AGE:Object.keys(AGE),SORTS:Object.keys(SORTS),clean,active,match,apply,daysUntil,photoFirst};
 })();

@@ -20,7 +20,7 @@ try{
  const files=readdirSync(dir).filter(f=>f.startsWith('alert.log')).sort();assert.deepEqual(files,['alert.log','alert.log.1','alert.log.2','alert.log.3']);
  for(const f of files)for(const l of readFileSync(join(dir,f),'utf8').trim().split('\n'))JSON.parse(l);
  // day rotation: the first event of a new UTC day starts a new file
- const B=createAlertLog({dir:join(dir,'dia'),maxBytes:1e6,keep:2,now:()=>t});B.log('info','m','D1',{});t+=86400e3;B.log('info','m','D2',{});
+ const B=createAlertLog({dir:join(dir,'dia'),maxBytes:1e6,keep:2,now:()=>t});B.log('info','m','D1',{});B.log('info','m','D1b',{});assert.deepEqual(readdirSync(join(dir,'dia')),['alert.log'],'same day of the injected clock: no rotation, whatever the real date is');t+=86400e3;B.log('info','m','D2',{});
  assert.ok(readdirSync(join(dir,'dia')).includes('alert.log.1'),'rotated by day');
  // write failure: a path that cannot be a directory; the call returns null and never throws
  writeFileSync(join(dir,'arquivo'),'x');const C=createAlertLog({dir:join(dir,'arquivo','sub'),now:()=>t});assert.equal(C.log('error','m','X',{}),null);assert.equal(C.stats.dropped,1);

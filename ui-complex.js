@@ -15,7 +15,7 @@
 
  function data(){
   const d={};let info=null;
-  try{info=E.seasonInfo(s);const op=info.finished?null:E.next(s);d.arena=op?'vs '+team(op.id):info.finished?'Temporada encerrada':'—';
+  try{info=E.seasonInfo(s);const op=info.finished?null:E.next(s);d.homeId=s.team;d.awayId=op?op.id:null;d.arena=op?'vs '+team(op.id):info.finished?'Temporada encerrada':'—';
    d.archives=info.archives||[];d.trophies=d.archives.filter(a=>a.champion===s.team).length;d.seasons=d.archives.length+1;
    d.round=info.finished?'Encerrada':info.phase==='playoffs'?'Playoffs':`Rodada ${info.round}/${info.total}`;
    const st=info.standings||[];d.pos=st.findIndex(x=>x.id===s.team)+1;}catch(e){d.archives=[];d.trophies=0;d.seasons=1}
@@ -225,6 +225,15 @@
   const cars=lanes.map(([x,y,dx,dy,d,c],i)=>`<g class="cx-mv cx-walk" style="--dx:${dx}px;--dy:${dy}px;--d:${d}s;--o:${-i*3}s">${dy?`<g transform="rotate(90 ${x} ${y})">${car(x-9,y-6,c)}</g>`:car(x-9,y-6,c,dx<0)}</g>`).join('');
   return `<g class="cx-traffic" aria-hidden="true">${ped}${cars}</g>`}
  function rain5(){let o='';const r=rng(31);for(let i=0;i<90;i++)o+=R(Math.round(r()*MW),Math.round(r()*MH),1,6,'#9fb8e8',' opacity=".35"');return `<g class="cx-rain" aria-hidden="true">${o}</g>`}
+ // Match-day fans: NPCs in the colours of the two clubs playing (yours = blue side, rival = red side).
+ // Colours are an approximation derived from each club id (no official kit data yet); decorative only, deterministic and capped.
+ function kit(id){let x=0;for(const ch of String(id||'x'))x=(x*33+ch.charCodeAt(0))>>>0;return ['hsl('+(x%360)+' 70% 52%)','hsl('+((x>>3)%360)+' 55% 88%)']}
+ function fans5(d){if(!d||!d.awayId)return '';const H=kit(d.homeId),A=kit(d.awayId),r=rng(9091);let o='';
+  // plaza ring around the octagon: left half in home colours, right half in the rival's
+  for(let i=0;i<64;i++){const a=i/64*Math.PI*2,side=Math.cos(a)<0?H:A,x=Math.round(448+Math.cos(a)*(136+r()*14)),y=Math.round(281+Math.sin(a)*(108+r()*12));o+=person(x,y,side[i%3?0:1],i+40)}
+  // stands: home fans on the blue side, rival fans on the red side
+  for(let i=0;i<70;i++){const a=r()*Math.PI*2,k=.72+r()*.24,side=Math.cos(a)<0?H:A;o+=R(Math.round(448+Math.cos(a)*110*k),Math.round(281+Math.sin(a)*85*k),3,3,side[i%4?0:1])}
+  return `<g class="cx-fans" aria-hidden="true">${o}</g>`}
  function map5(d,night,dusk){
   const lights=[];
   const sea=night?'#0a1430':'#2b5c8f',wave=night?'#13224a':'#3d74a8';let bg=R(0,0,MW,MH,sea);const r=rng(4040);for(let i=0;i<120;i++)bg+=R(Math.round(r()*MW/4)*4,Math.round(r()*MH/4)*4,8+Math.round(r()*10),2,wave);
@@ -236,7 +245,7 @@
   const shade=night?R(0,0,MW,MH,'#020814',' opacity=".3" class="cx-shade"'):dusk?R(0,0,MW,MH,'#3a1f0a',' opacity=".16" class="cx-shade"'):'';
   return `<svg id="cxMap" class="cx-map pixel v5 ${night?'night':''}" viewBox="${vb().join(' ')}" shape-rendering="crispEdges" role="img" aria-label="Mapa do campus do clube: ilha com a DOM Arena no centro">
    <defs><radialGradient id="cxLamp"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient><radialGradient id="cxLed"><stop offset="0" stop-color="#6f8bff" stop-opacity=".45"/><stop offset="1" stop-color="#6f8bff" stop-opacity="0"/></radialGradient></defs>
-   ${bg}${isl}${grass}${roads5(night)}${deco5(night,lights)}${blds}${traffic5()}${shade}<g class="cx-lights">${lights.join('')}</g>${night?rain5():''}${labels}</svg>`;
+   ${bg}${isl}${grass}${roads5(night)}${deco5(night,lights)}${blds}${traffic5()}${fans5(d)}${shade}<g class="cx-lights">${lights.join('')}</g>${night?rain5():''}${labels}</svg>`;
  }
  // ---------- Interiors (pixel, isometric-ish). Animated people are decorative. ----------
  function scene(b,d){

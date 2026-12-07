@@ -129,3 +129,22 @@ body{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:68
 .crest{display:inline-block;vertical-align:middle;flex:none}
 .da-crest-svg{background:none!important;border:0!important;padding:0}
 .da-crest-svg svg{width:100%;height:100%;margin:0}
+
+/* Salas · nostalgia: lobby de CS 1.6 (painel verde-oliva, borda chanfrada, texto âmbar) com a alegria de Grand Chase (fita de nome, VS em destaque). Só aparência. */
+.rm-room,.rm-lobby .rm-box{--cs-bg:var(--rm-c-4a5942);--cs-dk:var(--rm-c-2a3325);--cs-lt:var(--rm-c-889180);--cs-amb:var(--rm-c-ffb000);background:var(--cs-bg);border:2px solid;border-color:var(--cs-lt) var(--cs-dk) var(--cs-dk) var(--cs-lt);border-radius:2px;box-shadow:0 0 0 1px var(--rm-c-0008),inset 0 0 0 1px var(--rm-c-0003);font-family:Tahoma,Verdana,"Segoe UI",sans-serif;color:var(--rm-c-d8dede)}
+.rm-room .rm-head{background:linear-gradient(var(--rm-c-5b6a52),var(--rm-c-3f4b39));border-bottom:2px solid var(--cs-dk);padding:6px 10px;text-transform:uppercase;letter-spacing:.06em;font-size:.82rem}
+.rm-room .rm-head b{color:var(--cs-amb);text-shadow:1px 1px 0 var(--rm-c-000)}
+.rm-room .rm-state{background:var(--cs-dk);color:var(--cs-amb);border:1px solid var(--cs-lt);border-radius:2px;padding:1px 8px}
+.rm-room .rm-sides{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:10px}
+.rm-room .rm-side{background:var(--cs-dk);border:2px solid;border-color:var(--rm-c-0009) var(--cs-lt) var(--cs-lt) var(--rm-c-0009);border-radius:2px;padding:8px 10px;position:relative}
+.rm-room .rm-side b{display:inline-block;background:linear-gradient(90deg,var(--rm-c-ffcf3f),var(--rm-c-ff8a1f));color:var(--rm-c-2b1700);padding:1px 12px 1px 8px;border-radius:2px 14px 14px 2px;box-shadow:0 2px 0 var(--rm-c-0006);font-weight:800}
+.rm-room .rm-host{border-left:5px solid var(--rm-c-4aa3ff)}.rm-room .rm-guest{border-left:5px solid var(--rm-c-ff5a5a)}
+.rm-room .rm-side small{color:var(--cs-amb);text-transform:uppercase;letter-spacing:.05em;display:block}
+.rm-room .rm-vs{font-weight:900;font-size:1.7rem;color:var(--rm-c-ffcf3f);text-shadow:2px 2px 0 var(--rm-c-7a2a00),0 0 12px var(--rm-c-ff8a1f88);transform:rotate(-6deg)}
+.rm-room button,.rm-lobby button{background:linear-gradient(var(--rm-c-6a7a60),var(--rm-c-4a5942));color:var(--rm-c-e8eee0);border:2px solid;border-color:var(--cs-lt,var(--rm-c-889180)) var(--rm-c-1c2418) var(--rm-c-1c2418) var(--cs-lt,var(--rm-c-889180));border-radius:2px;font-weight:700;text-transform:uppercase;font-size:.78rem;letter-spacing:.04em}
+.rm-room button:hover,.rm-lobby button:hover{filter:brightness(1.15)}
+.rm-room button:active,.rm-lobby button:active{border-color:var(--rm-c-1c2418) var(--cs-lt,var(--rm-c-889180)) var(--cs-lt,var(--rm-c-889180)) var(--rm-c-1c2418)}
+.rm-room button.primary,.rm-lobby button.primary{background:linear-gradient(var(--rm-c-ffcf3f),var(--rm-c-ff8a1f));color:var(--rm-c-2b1700);border-color:var(--rm-c-ffe28a) var(--rm-c-7a4300) var(--rm-c-7a4300) var(--rm-c-ffe28a)}
+.rm-lobby .rm-box h3{color:var(--cs-amb);text-transform:uppercase;letter-spacing:.06em;font-size:.9rem;border-bottom:1px solid var(--cs-dk);padding-bottom:4px}
+@media (max-width:640px){.rm-room .rm-sides{grid-template-columns:1fr}.rm-room .rm-vs{justify-self:center}}
+@media (prefers-reduced-motion:no-preference){.rm-room .rm-vs{animation:rmVs 1.6s ease-in-out infinite alternate}@keyframes rmVs{to{transform:rotate(-6deg) scale(1.12)}}}

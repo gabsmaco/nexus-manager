@@ -48,3 +48,5 @@
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* crest outline on the dark UI (ui-shell.css: dark crests such as paiN stay readable) */
 :root{--dom-crest-edge:rgba(255,255,255,.6);--dom-crest-halo:rgba(255,255,255,.16)}
+:root{/* UT pack-opening animation (owner request, 2026-12-07): exact values named, same rendering */
+ --ut-c-ffc94d:#ffc94d;--ut-c-26365f:#26365f;--ut-c-0b1226:#0b1226;--ut-c-ffc94d55:#ffc94d55;--ut-c-ffc94d22:#ffc94d22;--ut-c-0008:#0008;--ut-c-8a5d12:#8a5d12;--ut-c-ffe9a8:#ffe9a8;--ut-c-000:#000;--ut-c-ffc94d66:#ffc94d66;--ut-c-c3cede:#c3cede;--ut-c-fff:#fff;--ut-c-1c2b57:#1c2b57;--ut-c-0d1530:#0d1530;--ut-c-050914:#050914;--ut-c-000b:#000b;--ut-c-ffc94d44:#ffc94d44;--ut-c-000c:#000c;--ut-c-ffc94d88:#ffc94d88;--ut-c-ffe9a855:#ffe9a855;--ut-c-f2f6ff:#f2f6ff;--ut-c-ffc94dbb:#ffc94dbb;--ut-c-d2fb76cc:#d2fb76cc;--ut-fs-13:13px}

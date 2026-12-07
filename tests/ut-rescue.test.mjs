@@ -23,4 +23,8 @@ const box=stuck();box.sandbox=true;assert.deepEqual(plain(U.missing(box)),[]);
 const empty=E.initial('LOUD');empty.sandbox=false;empty.coins=0;empty.cards=null;empty.squad=null;
 assert.equal(U.rescue(empty).given.length,5);assert.equal(E.simulate(empty,true).error,undefined);
 const old=stuck();for(const x of old.cards)delete x.role;old.cards.push(null,{});assert.deepEqual(plain(U.missing(old)),['adc'],'old cards without a role still count');
+// the button must reach its handler: the main UT handler swallows every action that starts with "ut"
+const ui=readFileSync('ui-ut.js','utf8'),action=ui.match(/'Completar elenco de graça','([a-z]+)'/)?.[1];
+assert.ok(action,'button action found');assert.ok(!/^ut/.test(action),'not swallowed by the "ut" prefix handler');
+assert.ok(ui.includes(`closest('[data-a="${action}"]`)&&ui.includes(`a==='${action}'`),'handled by the capture handler');
 console.log('ut-rescue ok: posição sem carta e sem moedas ganha uma carta básica, uma vez, sem virar moeda');

@@ -61,7 +61,7 @@
     :'<p class="muted">Nenhuma carta repetida.</p>'}</section>`;
   return `<div class="ut-extras">${chem}${cup}</div><div class="ut-extras ut-extras2">${odds}${rec}</div>`;
  }
- const rescueBox=()=>{const m=window.DomUtCup?DomUtCup.missing(s):[];return m.length?`<div class="panel ut-rescue" role="status"><p><b>Sem carta de ${m.map(r=>h(role(r))).join(', ')}</b> e sem moedas para um pacote. Receba uma carta básica por posição, de graça (uma vez, sem valor de reciclagem).</p>${btn('Completar elenco de graça','utrescue','','primary')}</div>`:''};
+ const rescueBox=()=>{const m=window.DomUtCup?DomUtCup.missing(s):[];return m.length?`<div class="panel ut-rescue" role="status"><p><b>Sem carta de ${m.map(r=>h(role(r))).join(', ')}</b> e sem moedas para um pacote. Receba uma carta básica por posição, de graça (uma vez, sem valor de reciclagem).</p>${btn('Completar elenco de graça','drescue','','primary')}</div>`:''};
  function squad(){
   const sq=squadCards(),pos={top:[16,22],jungle:[30,60],mid:[52,40],adc:[83,74],sup:[62,76]};
   const options=pick?s.cards.filter(c=>c.role===pick).sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity]).slice(0,18):[];
@@ -146,10 +146,10 @@
 })();
 
 // offline cup actions (capture phase, own handler)
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="utrescue"],[data-a="dcup"],[data-a="dcupwatch"],[data-a="dcupreveal"],[data-a="dcupreplay"],[data-a="dcupnew"],[data-a="drecprep"],[data-a="drecgo"],[data-a="drecno"]');if(!b||!window.DomUtCup)return;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="drescue"],[data-a="dcup"],[data-a="dcupwatch"],[data-a="dcupreveal"],[data-a="dcupreplay"],[data-a="dcupnew"],[data-a="drecprep"],[data-a="drecgo"],[data-a="drecno"]');if(!b||!window.DomUtCup)return;
  e.preventDefault();e.stopImmediatePropagation();
  const a=b.dataset.a;
- if(a==='utrescue'){const x=DomUtCup.rescue(s);toast(x.error||`${x.given.length} carta(s) gratuita(s) no seu squad`);if(typeof save==='function')save();if(typeof render==='function')render();return}
+ if(a==='drescue'){const x=DomUtCup.rescue(s);toast(x.error||`${x.given.length} carta(s) gratuita(s) no seu squad`);if(typeof save==='function')save();if(typeof render==='function')render();return}
  if(a==='drecprep'||a==='drecno'){window.__dRecPrep=a==='drecprep'?b.dataset.id:null;if(typeof render==='function')render();return}
  if(a==='drecgo'){const x=DomUtCup.recycle(s,b.dataset.id);window.__dRecPrep=null;toast(x.error||`${x.recycled} carta(s) reciclada(s) · +${x.coins} moedas`);if(typeof save==='function')save();if(typeof render==='function')render();return}
  const done=()=>{if(typeof save==='function')save();if(typeof render==='function')render()};

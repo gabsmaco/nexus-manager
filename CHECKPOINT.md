@@ -3,7 +3,9 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
-### Principal `c137486`; demo privada `ea7b415` (2026-12-07)
+### Principal `a46f785`; demo privada `ea7b415` (2026-12-07)
+- **Convites (`bd81c6c`):** vencem em 30 dias; limite por convidado atrás de túnel (opção desligada por padrão, não conferida com túnel real). Lista em `docs/security/BETA-ACESSO-CHECKLIST.md`.
+- **Playoffs (`a46f785`):** no limite de adiamentos o jogo avisa que falta regra oficial; levantar os regulamentos com fonte continua pendente.
 - **UT sem saída (7453219866):** corrigido com carta básica gratuita por posição faltante; CI verde. A primeira versão (45acaeb) tinha o botão morto e foi pega pela Live Demo.
 - **Na principal, CI verde com Live Demo:** UT com emblemas de posição e abertura de pacote animada; exportação de backup sem o segredo das partidas; alert.log com rotação determinística.
 - **Branch `test/modo-batalha-20261207` (`ab0d290`):** contrato de batalha, simulador determinístico, Worker, chat de amigos. Fora da principal até a luta rodar antes de gravar o resultado.

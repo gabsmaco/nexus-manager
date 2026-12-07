@@ -2,7 +2,7 @@
 // local only (outside the webroot and Git: .cache/logs), never exposed by any endpoint. Resilient: a write failure is
 // counted and never throws into the request. Context and stacks are sanitized (no tokens, cookies, invites, passwords,
 // e-mails, raw payloads or saves). Does not touch the engine.
-import {appendFileSync,statSync,renameSync,existsSync,unlinkSync,mkdirSync} from 'node:fs';
+import {appendFileSync,statSync,renameSync,existsSync,unlinkSync,mkdirSync,utimesSync} from 'node:fs';
 import {join,basename} from 'node:path';
 import {randomBytes} from 'node:crypto';
 const SECRET=/token|cookie|authorization|pass|pin|secret|invite|convite|code|mail|snap|squad|payload|body|save|hash|lineup/i;
@@ -22,7 +22,10 @@ export function createAlertLog({dir,build='dev',file='alert.log',maxBytes=104857
    if(existsSync(path)){const st=statSync(path);if(st.size>=maxBytes||day(st.mtimeMs)!==day(now()))rotate()}
    const rec={ts:new Date(now()).toISOString(),level,module,code,build,cid:randomBytes(6).toString('hex'),ctx:scrub(ctx||{})};
    if(err){rec.error=clean(err.message||err);if(err.stack)rec.stack=String(err.stack).split('\n').slice(0,6).map(clean)}
-   appendFileSync(path,JSON.stringify(rec)+'\n');stats.written++;return rec.cid}
+   appendFileSync(path,JSON.stringify(rec)+'\n');stats.written++;
+   // the day rotation reads the file's mtime: stamp it with the same clock that is compared (deterministic with an injected clock)
+   try{const at=new Date(now());utimesSync(path,at,at)}catch{}
+   return rec.cid}
   catch(e){stats.dropped++;try{console.error('alert.log indisponível:',clean(e.message))}catch{}return null}}
  return {log,stats,path};
 }

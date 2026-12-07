@@ -26,6 +26,7 @@ assert.throws(()=>full({db:join(root,'nope.sqlite'),dir}),/inexistente/);
 // logical export: readable tables, no session table, no secret columns, the invite code never appears
 const ex=exportLogical({db,dir,now:t(5)});const raw=readFileSync(ex.file,'utf8'),j=JSON.parse(raw);
 assert.equal(j.kind,'export');assert.ok(j.tables.invites&&!j.tables.sessions,'sessions left out');assert.ok(!raw.includes(code),'invite code not exported');
+{const d=new (await import('node:sqlite')).DatabaseSync(db,{readOnly:true});const secret=d.prepare("SELECT v FROM meta WHERE k='secret'").get()?.v;d.close();assert.ok(secret&&secret.length>=32,'the database holds a match secret');assert.ok(!raw.includes(secret),'the match secret never leaves in an export')}
 for(const rows of Object.values(j.tables))for(const r of rows)for(const k of Object.keys(r))assert.ok(!['token','token_hash','pass','pin','hash','code_hash','secret'].includes(k),'secret column '+k);
 // restore drill in an isolated copy, RTO measured
 const d=drill({dir});assert.equal(d.ok,true,JSON.stringify(d));assert.ok(d.rtoMs>=0&&d.rtoMs<30000,'RTO measured: '+d.rtoMs+' ms');assert.equal(d.rows.invites,1);

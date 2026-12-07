@@ -36,6 +36,7 @@ export function sanitize(s){return String(s??'').replace(/[\u0000-\u001f\u007f]+
 const USER=/^[a-z0-9_-]{3,20}$/,PIN=/^[A-Za-z0-9]{4,32}$/,CODE=/^[A-Z0-9]{6}$/,MAX_BODY=16*1024,SESSION_MS=12*3600e3;
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const isUser=v=>typeof v==='string'&&USER.test(v);
+export const FRIEND_MAX=50,PENDING_MAX=20,MSG_MAX=280,MSG_PER_MIN=10,MSG_PER_DAY=200,MSG_KEEP=100;
 export const FEEDBACK_CATS=['bug','jogabilidade','visual','ideia','outro'];
 export function listFeedback(db,since=0){return db.prepare('SELECT account,at,cat,text FROM feedback WHERE at>=? ORDER BY at').all(since)}
 // invitation codes: 10 characters from an unambiguous alphabet (no 0/O/1/I); only sha256('invite:'+code) is stored
@@ -80,6 +81,13 @@ function initStore(db){
  // DBA 7452447108 P1: the hourly limit counts the time of the CHALLENGE (played_at), not the defense's publication time; additive and idempotent
  if(!db.prepare("SELECT 1 FROM pragma_table_info('challenges') WHERE name='played_at'").get())db.exec('ALTER TABLE challenges ADD COLUMN played_at INTEGER NOT NULL DEFAULT 0');
  db.exec('CREATE INDEX IF NOT EXISTS challenges_by ON challenges(challenger,played_at)');// invites/feedback/defenses/challenges: additive, idempotent
+ // friends and 1-to-1 chat (additive, idempotent, no schema bump): the pair is stored ordered (a<b); status 'pending' (by = who asked) or 'ok'
+ db.exec(`CREATE TABLE IF NOT EXISTS friends(a TEXT NOT NULL,b TEXT NOT NULL,status TEXT NOT NULL,by TEXT NOT NULL,at INTEGER NOT NULL,PRIMARY KEY(a,b));
+  CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY AUTOINCREMENT,a TEXT NOT NULL,b TEXT NOT NULL,sender TEXT NOT NULL,at INTEGER NOT NULL,text TEXT NOT NULL);
+  CREATE INDEX IF NOT EXISTS chat_pair ON chat(a,b,id);
+  CREATE TABLE IF NOT EXISTS chat_sent(account TEXT NOT NULL,at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS chat_sent_by ON chat_sent(account,at);
+  CREATE TABLE IF NOT EXISTS chat_read(account TEXT NOT NULL,peer TEXT NOT NULL,upto INTEGER NOT NULL,PRIMARY KEY(account,peer));`);
  if(fresh)db.prepare('INSERT INTO meta(k,v) VALUES(?,?)').run('schema',String(SCHEMA));
  else for(let v=cur;v<SCHEMA;v++){const m=MIGRATIONS[v];if(!m)throw new Error('sem migração '+v+'→'+(v+1));tx(db,()=>{m(db);db.prepare('UPDATE meta SET v=? WHERE k=?').run(String(v+1),'schema')})}
  // the match secret is generated once and kept in the database (never sent to clients, never in the repository)
@@ -135,7 +143,8 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
  const routeOf=p=>String(p).replace(/r[0-9a-f]{16}/g,'r:id').slice(0,80);
  const secret=db.prepare('SELECT v FROM meta WHERE k=?').get('secret').v;
  const seedFor=room=>s=>createHmac('sha256',secret).update(room.id+':'+s).digest().readUInt32BE(0);
- const allow=limiter(rate.perMin,60e3,now),allowLogin=limiter(rate.loginPerMin,60e3,now);
+ const allow=limiter(rate.perMin,60e3,now),allowLogin=limiter(rate.loginPerMin,60e3,now),chatLimit=limiter(MSG_PER_MIN,60e3,now);
+ const pair=(p,q)=>p<q?[p,q]:[q,p];
  const getRoom=id=>{const r=db.prepare('SELECT json FROM rooms WHERE id=?').get(id);return r?JSON.parse(r.json):null};
  const save=(room,prevRev)=>{
   const info=prevRev==null
@@ -299,6 +308,56 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
     save(done,null);db.prepare('INSERT INTO challenges(challenger,target,def_at,room,played_at) VALUES(?,?,?,?,?)').run(u,b.target,def.at,done.id,t0);return null});
    if(won)return {room:view(getRoom(won),u),repeated:true};
    return {room:view(done,u),repeated:false}}],
+  // FRIENDS AND CHAT (owner 05-PROMPT-003): only existing accounts; a request is accepted or refused by the other side;
+  // chat only between accepted friends. Limits: 50 friends, 20 pending requests, 20 new requests a day, messages of 1-280
+  // characters, 10 a minute and 200 a day per account, the last 100 messages of a conversation kept. Removing a friend
+  // deletes the conversation. A request to an unknown nickname gets the same answer as a real one (no account probing).
+  ['GET',/^\/api\/friends$/,req=>{const u=auth(req);
+   const rows=db.prepare('SELECT a,b,status,by FROM friends WHERE a=? OR b=? ORDER BY at DESC').all(u,u),peer=r=>r.a===u?r.b:r.a;
+   const unread=db.prepare('SELECT COUNT(*) n FROM chat WHERE a=? AND b=? AND sender<>? AND id>COALESCE((SELECT upto FROM chat_read WHERE account=? AND peer=?),0)');
+   const friends=rows.filter(r=>r.status==='ok').map(r=>{const p=peer(r);return {user:p,unread:unread.get(r.a,r.b,u,u,p).n}}).sort((x,y)=>x.user<y.user?-1:1);
+   return {friends,incoming:rows.filter(r=>r.status==='pending'&&r.by!==u).map(peer),outgoing:rows.filter(r=>r.status==='pending'&&r.by===u).map(peer),
+    limits:{friends:FRIEND_MAX,pending:PENDING_MAX,text:MSG_MAX,perMinute:MSG_PER_MIN,perDay:MSG_PER_DAY,kept:MSG_KEEP}}}],
+  ['POST',/^\/api\/friends\/request$/,(req,b)=>{const u=auth(req);if(!isUser(b.user))fail(400,'apelido inválido (3 a 20: a-z, 0-9, _ ou -)');if(b.user===u)fail(422,'você não pode adicionar a si mesmo');
+   const [x,y]=pair(u,b.user),neutral={ok:true,state:'pending',aviso:'se essa conta existir, o pedido foi enviado'};
+   return tx(db,()=>{if(!db.prepare('SELECT 1 FROM accounts WHERE id=?').get(b.user))return neutral;
+    const row=db.prepare('SELECT status,by FROM friends WHERE a=? AND b=?').get(x,y);
+    if(row?.status==='ok')return {ok:true,state:'friends'};
+    if(row&&row.by===u)return {ok:true,state:'pending'};
+    if(db.prepare("SELECT COUNT(*) n FROM friends WHERE (a=? OR b=?) AND status='ok'").get(u,u).n>=FRIEND_MAX)fail(429,'limite de '+FRIEND_MAX+' amigos');
+    if(row){db.prepare("UPDATE friends SET status='ok',at=? WHERE a=? AND b=?").run(now(),x,y);return {ok:true,state:'friends'}}// they had asked you first: now friends
+    if(db.prepare("SELECT COUNT(*) n FROM friends WHERE by=? AND status='pending'").get(u).n>=PENDING_MAX)fail(429,'limite de '+PENDING_MAX+' pedidos pendentes');
+    if(db.prepare('SELECT COUNT(*) n FROM friends WHERE by=? AND at>?').get(u,now()-864e5).n>=PENDING_MAX)fail(429,'limite diário de pedidos de amizade');
+    db.prepare("INSERT INTO friends(a,b,status,by,at) VALUES(?,?,'pending',?,?)").run(x,y,u,now());return neutral})}],
+  ['POST',/^\/api\/friends\/accept$/,(req,b)=>{const u=auth(req);if(!isUser(b.user))fail(400,'apelido inválido');const [x,y]=pair(u,b.user);
+   return tx(db,()=>{const row=db.prepare('SELECT status,by FROM friends WHERE a=? AND b=?').get(x,y);
+    if(!row||row.status!=='pending'||row.by===u)fail(404,'pedido inexistente');
+    if(db.prepare("SELECT COUNT(*) n FROM friends WHERE (a=? OR b=?) AND status='ok'").get(u,u).n>=FRIEND_MAX)fail(429,'limite de '+FRIEND_MAX+' amigos');
+    db.prepare("UPDATE friends SET status='ok',at=? WHERE a=? AND b=?").run(now(),x,y);return {ok:true,state:'friends'}})}],
+  // decline a request, cancel your own request, or unfriend: the same call; the conversation goes with the friendship
+  ['POST',/^\/api\/friends\/remove$/,(req,b)=>{const u=auth(req);if(!isUser(b.user))fail(400,'apelido inválido');const [x,y]=pair(u,b.user);
+   return tx(db,()=>{db.prepare('DELETE FROM friends WHERE a=? AND b=?').run(x,y);db.prepare('DELETE FROM chat WHERE a=? AND b=?').run(x,y);
+    db.prepare('DELETE FROM chat_read WHERE (account=? AND peer=?) OR (account=? AND peer=?)').run(x,y,y,x);return {ok:true}})}],
+  // ?with=<friend>&after=<last id seen>; first load (after=0) returns the last 50; reading marks the conversation as read
+  ['GET',/^\/api\/friends\/messages$/,(req,b,m,ip,url)=>{const u=auth(req),w=url.searchParams.get('with');if(!isUser(w))fail(400,'apelido inválido');
+   const [x,y]=pair(u,w);if(db.prepare("SELECT 1 FROM friends WHERE a=? AND b=? AND status='ok'").get(x,y)===undefined)fail(404,'amizade inexistente');
+   const after=Number(url.searchParams.get('after')||0);if(!Number.isInteger(after)||after<0)fail(400,'posição inválida');
+   const rows=after>0?db.prepare('SELECT id,sender,at,text FROM chat WHERE a=? AND b=? AND id>? ORDER BY id LIMIT 100').all(x,y,after)
+    :db.prepare('SELECT id,sender,at,text FROM chat WHERE a=? AND b=? ORDER BY id DESC LIMIT 50').all(x,y).reverse();
+   if(rows.length)db.prepare('INSERT INTO chat_read(account,peer,upto) VALUES(?,?,?) ON CONFLICT(account,peer) DO UPDATE SET upto=MAX(upto,excluded.upto)').run(u,w,rows[rows.length-1].id);
+   return {messages:rows.map(r=>({id:r.id,from:r.sender,at:r.at,text:r.text}))}}],
+  ['POST',/^\/api\/friends\/messages$/,(req,b)=>{const u=auth(req);if(!isUser(b.to))fail(400,'apelido inválido');
+   const [x,y]=pair(u,b.to);if(db.prepare("SELECT 1 FROM friends WHERE a=? AND b=? AND status='ok'").get(x,y)===undefined)fail(404,'amizade inexistente');
+   const text=typeof b.text==='string'?b.text.replace(/[\u0000-\u001f\u007f\s]+/g,' ').trim():'';if(text.length<1||text.length>MSG_MAX)fail(422,'escreva de 1 a '+MSG_MAX+' caracteres');
+   if(!chatLimit('c:'+u))fail(429,'muitas mensagens; aguarde um minuto');
+   return tx(db,()=>{// the daily count lives apart from the conversation: pruning old messages must not reset it
+    db.prepare('DELETE FROM chat_sent WHERE at<=?').run(now()-864e5);
+    if(db.prepare('SELECT COUNT(*) n FROM chat_sent WHERE account=?').get(u).n>=MSG_PER_DAY)fail(429,'limite diário de '+MSG_PER_DAY+' mensagens');
+    db.prepare('INSERT INTO chat_sent(account,at) VALUES(?,?)').run(u,now());
+    const id=Number(db.prepare('INSERT INTO chat(a,b,sender,at,text) VALUES(?,?,?,?,?)').run(x,y,u,now(),text).lastInsertRowid);
+    db.prepare('DELETE FROM chat WHERE a=? AND b=? AND id<=COALESCE((SELECT id FROM chat WHERE a=? AND b=? ORDER BY id DESC LIMIT 1 OFFSET ?),0)').run(x,y,x,y,MSG_KEEP);
+    db.prepare('INSERT INTO chat_read(account,peer,upto) VALUES(?,?,?) ON CONFLICT(account,peer) DO UPDATE SET upto=MAX(upto,excluded.upto)').run(u,b.to,id);
+    return {message:{id,from:u,at:now(),text}}})}],
   ['GET',/^\/api\/rooms\/(r[0-9a-f]{16})\/replay$/,(req,b,m)=>{const u=auth(req);const room=getRoom(m[1]);if(!room||!isPart(room,u))fail(404,'sala inexistente');
    if(room.state!=='done')fail(409,'partida ainda não jogada');const x=room.result,pr=K.presentation(room,now());
    // during the shared presentation only what already happened on the server clock; everything once it ended

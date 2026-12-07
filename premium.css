@@ -109,6 +109,8 @@ body{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:68
 .rm-box,.rm-room{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .rm-box h3{margin:0 0 10px;font-size:var(--fs-sm);letter-spacing:.06em;text-transform:uppercase}
 .rm-box input[type=text],.rm-box input:not([type]),.rm-room input{background:var(--surface-0);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:7px 10px;text-transform:uppercase}
+.rm-friends h4{margin:12px 0 4px;font-size:var(--fs-sm);color:var(--muted)}.rm-friends .rm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.rm-friends input{text-transform:none}.rm-unread{background:var(--accent,#c9922e);color:#111;border-radius:10px;padding:1px 8px;font-size:var(--fs-sm)}
+.rm-chat{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.rm-chat-log{max-height:240px;overflow-y:auto;background:var(--surface-0);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0}.rm-chat-line{margin:4px 0;word-break:break-word}.rm-chat-line.mine{text-align:right}.rm-chat-line small{color:var(--muted);margin-left:6px}
 .rm-list{list-style:none;margin:0;padding:0}.rm-list li{padding:6px 0;border-top:1px solid var(--line)}
 .rm-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.rm-head .spacer{flex:1}
 .rm-state{font:700 var(--fs-xs)/1 var(--font-display,inherit);letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--surface-3);color:var(--text)}

@@ -10,9 +10,9 @@
  if(typeof API!=='string'||!/^\/[a-z]+$/.test(API)||!K)return;
  if(!/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return;
  const SS=window.sessionStorage,TK='nexus.rooms.token',UK='nexus.rooms.user';
- let token=SS.getItem(TK),user=SS.getItem(UK),pub=[],mine=[],invites=[],cards=[];
+ let token=SS.getItem(TK),user=SS.getItem(UK),pub=[],mine=[],invites=[],cards=[],fr={friends:[],incoming:[],outgoing:[],limits:null};
  const cache=new Map();
- const forget=()=>{token=null;user=null;SS.removeItem(TK);SS.removeItem(UK);cache.clear();pub=[];mine=[];invites=[];cards=[]};
+ const forget=()=>{token=null;user=null;SS.removeItem(TK);SS.removeItem(UK);cache.clear();pub=[];mine=[];invites=[];cards=[];fr={friends:[],incoming:[],outgoing:[],limits:null}};
  async function call(method,path,body){
   let r;try{r=await fetch(API+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)})}
   catch{return {error:'servidor de salas inacessível'}}
@@ -31,6 +31,14 @@
   async leaveDefense(squad,tactic){return call('POST','/defense',{squad,tactic})},
   async defenses(){const j=await call('GET','/defenses');return j.error?j:{defenses:j.defenses||[]}},
   async challenge(target,squad,tactic){return call('POST','/defense/challenge',{target,squad,tactic})},
+  // friends and 1-to-1 chat (only accepted friends; the server enforces every limit)
+  get friendList(){return fr},
+  async friends(){const j=await call('GET','/friends');if(j.error)return j;const ch=JSON.stringify(j)!==JSON.stringify(fr);fr=j;return {changed:ch}},
+  friendRequest:u=>call('POST','/friends/request',{user:u}),
+  friendAccept:u=>call('POST','/friends/accept',{user:u}),
+  friendRemove:u=>call('POST','/friends/remove',{user:u}),
+  chatGet:(u,after)=>call('GET','/friends/messages?with='+encodeURIComponent(u)+'&after='+(Number(after)||0)),
+  chatSend:(u,text)=>call('POST','/friends/messages',{to:u,text}),
   async starter(){const j=await call('POST','/test/starter',{});if(!j.error)cards=j.cards;return j},
   // one refresh = public list + my rooms/invites + my cards, then the open room by revision (cheap when unchanged)
   async refresh(current){

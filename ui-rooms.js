@@ -15,6 +15,8 @@
  const ROLE={top:'Topo',jungle:'Selva',mid:'Meio',adc:'Atirador',sup:'Suporte'};
  const TACT={balanced:'Equilibrada',aggressive:'Agressiva',objectives:'Objetivos',split:'Pressão lateral',scaling:'Escalonamento'};
  let current=null,msg='',confirm=false,pick={},defs=[];
+ // friends and chat (05-PROMPT-003): the open conversation and its messages live here; the server keeps the limits
+ let chatWith=null,chatLog=[],chatLast=0,rmConfirm=null,fLoaded=false,fDirty=false;
  // who I am: the logged-in account on the server; the fixed local name in the local test
  const me=()=>tp()?.user||ME,online=()=>tp()?.kind==='http';
  // which lineup Pronto checks: online, the cards the SERVER holds for this account and the squad picked here;
@@ -42,6 +44,22 @@
    :`Pronto bloqueado — ${dup.length?'carta duplicada':alien.length?'carta não possuída':'jogador inelegível'} (${ok} de 5 válidas)`;
   return {title,items,ok};
  }
+
+ // friends box: add by nickname, requests, list with unread count, one open conversation at a time
+ const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+ const chatHtml=()=>chatLog.length?chatLog.map(m=>`<p class="rm-chat-line${m.from===me()?' mine':''}"><b>${h(m.from)}</b> ${h(m.text)} <small>${hhmm(m.at)}</small></p>`).join(''):'<p class="muted">Nenhuma mensagem ainda.</p>';
+ function friendsBox(){const f=tp().friendList,L=f.limits||{};
+  return `<div class="rm-box rm-friends"><h3>Amigos</h3>
+   <div class="rm-row"><input id="rmFriend" maxlength="20" placeholder="apelido do amigo" autocomplete="off"> ${btn('Adicionar','rmfadd')}</div>
+   ${f.incoming.length?`<h4>Pedidos recebidos</h4><ul class="rm-list">${f.incoming.map(x=>`<li><b>${h(x)}</b> ${btn('Aceitar','rmfaccept',x,'primary')} ${btn('Recusar','rmfremove',x)}</li>`).join('')}</ul>`:''}
+   ${f.outgoing.length?`<h4>Pedidos enviados</h4><ul class="rm-list">${f.outgoing.map(x=>`<li><b>${h(x)}</b> <small>aguardando</small> ${btn('Cancelar','rmfremove',x)}</li>`).join('')}</ul>`:''}
+   ${f.friends.length?`<ul class="rm-list">${f.friends.map(x=>`<li><b>${h(x.user)}</b>${x.unread?` <span class="rm-unread">${x.unread} nova${x.unread>1?'s':''}</span>`:''} ${btn(chatWith===x.user?'Conversa aberta':'Conversar','rmfchat',x.user)} ${btn(rmConfirm===x.user?'Confirmar remoção (apaga a conversa)':'Remover','rmfremove',x.user)}</li>`).join('')}</ul>`:'<p class="muted">Você ainda não tem amigos. Adicione pelo apelido; a pessoa precisa ter uma conta e aceitar o pedido.</p>'}
+   ${chatWith?`<div class="rm-chat"><div class="rm-row"><b>Conversa com ${h(chatWith)}</b> ${btn('Fechar','rmfclose')}</div>
+    <div class="rm-chat-log" role="log" aria-live="polite">${chatHtml()}</div>
+    <div class="rm-row"><input id="rmChatText" maxlength="${L.text||280}" placeholder="Mensagem (até ${L.text||280} caracteres)" autocomplete="off" style="text-transform:none"> ${btn('Enviar','rmfsend','','primary')}</div>
+    <small class="muted">Limites: ${L.perMinute||10} mensagens por minuto, ${L.perDay||200} por dia; a conversa guarda as últimas ${L.kept||100}.</small></div>`:''}
+  </div>`}
+ function chatPaint(){const el=document.querySelector('.rm-chat-log');if(el){el.innerHTML=chatHtml();el.scrollTop=el.scrollHeight}}
  function lobby(){
   const pub=tp().listPublic();
   return `<section class="rm-lobby">
@@ -49,6 +67,7 @@
    <div class="rm-box"><h3>Entrar por código</h3><input id="rmCode" maxlength="6" placeholder="CÓDIGO" autocomplete="off" ${tp().kind==='local'?'disabled':''}> ${btn('Entrar','rmjoin','',tp().kind==='local'?'ghosted':'')}${tp().kind==='local'?'<small>Entrar na sala de outra pessoa exige o servidor.</small>':''}</div>
    ${online()?`<div class="rm-box"><h3>Minhas salas</h3>${tp().mine().length?`<ul class="rm-list">${tp().mine().map(r=>`<li>${LABEL[r.state]} · ${r.visibility==='private'?'privada':'pública'} · ${h(r.host)} × ${h(r.guest||'vaga')} ${btn('Abrir','rmopen',r.id)}</li>`).join('')}</ul>`:'<p class="muted">Nenhuma sala sua em andamento.</p>'}
     ${tp().invites().length?`<h3>Convites</h3><ul class="rm-list">${tp().invites().map(r=>`<li>${h(r.host)} convidou você · código <b>${h(r.code)}</b> ${btn('Aceitar','rmaccept',r.id)} ${btn('Recusar','rmdecline',r.id)}</li>`).join('')}</ul>`:''}</div>`:''}
+   ${online()&&tp().friends?friendsBox():''}
    ${online()&&tp().challenge?`<div class="rm-box rm-async"><h3>Desafio assíncrono</h3><p class="muted">Deixe um elenco como defesa e outros jogadores o desafiam mesmo com você offline. Amistoso: sem recompensa.</p>${picker()}
     <div class="rm-row">${btn('Deixar como minha defesa','rmdefend')}</div>
     ${defs.length?`<ul class="rm-list">${defs.map(d=>`<li>defesa de <b>${h(d.account)}</b> ${btn('Desafiar','rmchallenge',d.account)}</li>`).join('')}</ul>`:'<p class="muted">Ninguém deixou uma defesa ainda.</p>'}</div>`:''}
@@ -77,7 +96,7 @@
   const left=r.expiresAt-Date.now(),mine=r.host===me(),test=tp().kind==='local';
   let body='';
   if(r.state==='open')body=`<p>${r.visibility==='private'?`Código da sala: <b class="rm-code">${h(r.code)}</b> · `:''}Expira em ${mmss(left)} sem oponente.</p>
-   ${mine?`<label>Convidar usuário <input id="rmInvite" placeholder="apelido"></label> ${btn('Convidar','rminvite')}${r.invited?` <small>convite pendente: ${h(r.invited)}</small>`:''}`:''}
+   ${mine?`<label>Convidar usuário <input id="rmInvite" placeholder="apelido" list="rmFriendList"></label>${online()&&tp().friendList?`<datalist id="rmFriendList">${tp().friendList.friends.map(x=>`<option value="${h(x.user)}">`).join('')}</datalist>`:''} ${btn('Convidar','rminvite')}${r.invited?` <small>convite pendente: ${h(r.invited)}</small>`:''}`:''}
    ${test?`<p class="rm-test">${btn('Teste local: convidado entra','rmguestjoin')}</p>`:''}`;
   if(r.state==='full'){const done=!!r.snapshots[mine?'host':'guest'];
    body=`<p>Confirmação em ${mmss(left)}.</p>${done?'<p>Seu elenco está travado. Aguardando o oponente.</p>':(()=>{const b=blocker(mySquad(),myCards());
@@ -105,6 +124,7 @@
    <div class="rm-sides">${side(r,'host','Anfitrião (azul)')}<span class="rm-vs">VS</span>${side(r,'guest','Convidado (vermelho)')}</div>${body}</section>`;
  }
  views.rooms=function(){
+  if(online()&&tp().user&&tp().friends&&!fLoaded){fLoaded=true;tp().friends().then(()=>{if(document.querySelector('.rm-hero'))render()})}
   const banner=`<div class="rm-banner">${tp()?tp().kind==='local'?'<b>Teste local</b> · os dois lados neste navegador · <b>não é multiplayer</b> · amistoso sem recompensa':`<b>${tp().lab?'Laboratório de salas':'Salas online'}</b> · servidor autoritativo${tp().lab?' local de teste (não publicado)':''} · amistoso sem recompensa${tp().user?` · conectado como <b>${h(tp().user)}</b> ${btn('Sair','rmlogout')}`:''}`:'<b>Servidor de salas ainda não configurado.</b> O multiplayer real (salas públicas e privadas, convites) depende do servidor autoritativo do beta. Nada aqui é simulado como online.'}</div>`;
   const r=room();
   return `<section class="hero rm-hero"><div class="eyebrow">Modo de cartas · salas</div><h1>Salas</h1><p>Crie uma sala, convide um amigo e joguem um amistoso com os elencos travados.</p></section>${banner}${msg?`<p class="rm-msg" role="status">${h(msg)}</p>`:''}${tp()?(online()&&!tp().user?login():r?roomView(r):lobby()):`<div class="rm-box rm-next"><h3>O que fazer agora</h3><p>Enquanto o servidor oficial não existe, você pode testar o fluxo completo de salas neste navegador (os dois lados aqui, <b>não é multiplayer</b>, sem recompensa) ou montar seu elenco no Ultimate Team.</p>${btn('Abrir teste local de salas','rmlocalon','','primary')} ${btn('Ir para o Ultimate Team','go','cards')}</div>`}`;
@@ -127,7 +147,15 @@
   busy=true;
   try{
    if(a==='rmlogin'){await out(tp().login((document.getElementById('rmUser')?.value||'').trim().toLowerCase(),document.getElementById('rmPin')?.value||''))}
-   else if(a==='rmlogout'){await tp().logout();current=null;pick={}}
+   else if(a==='rmlogout'){await tp().logout();current=null;pick={};chatWith=null;chatLog=[];chatLast=0;fLoaded=false}
+   else if(a==='rmfadd'){const u=(document.getElementById('rmFriend')?.value||'').trim().toLowerCase();const x=await out(tp().friendRequest(u));if(x.ok){msg=x.state==='friends'?'Vocês agora são amigos.':x.aviso||'Pedido enviado.'}await tp().friends()}
+   else if(a==='rmfaccept'){const x=await out(tp().friendAccept(id));if(x.ok)msg='Amigo adicionado.';await tp().friends()}
+   else if(a==='rmfremove'){const isFriend=tp().friendList.friends.some(x=>x.user===id);
+    if(isFriend&&rmConfirm!==id){rmConfirm=id;msg='Remover apaga a conversa. Clique de novo para confirmar.'}
+    else{rmConfirm=null;await out(tp().friendRemove(id));if(chatWith===id){chatWith=null;chatLog=[];chatLast=0}await tp().friends()}}
+   else if(a==='rmfchat'){chatWith=id;chatLog=[];chatLast=0;rmConfirm=null;const x=await out(tp().chatGet(id,0));if(x.messages){chatLog=x.messages;chatLast=chatLog.length?chatLog[chatLog.length-1].id:0}else chatWith=null;await tp().friends()}
+   else if(a==='rmfclose'){chatWith=null;chatLog=[];chatLast=0}
+   else if(a==='rmfsend'){const inp=document.getElementById('rmChatText'),t=(inp?.value||'').trim();if(t&&chatWith){const x=await out(tp().chatSend(chatWith,t));if(x.message){chatLog.push(x.message);chatLast=x.message.id;if(inp)inp.value=''}}}
    else if(a==='rmstarter'){await out(tp().starter())}
    else if(a==='rmdefend'){const x=await out(tp().leaveDefense(pick,'balanced'));if(x.defense){msg='Defesa fixada. Outros jogadores já podem desafiá-la.';defs=(await tp().defenses()).defenses||[]}}
    else if(a==='rmchallenge'){const x=await out(tp().challenge(id,pick,'balanced'));if(x.room){current=x.room.id;msg=x.repeated?'Você já jogou contra esta defesa; aqui está o resultado.':'Partida jogada pelo servidor.';await tp().refresh(current)}}
@@ -152,6 +180,7 @@
    else if(a==='rmguestready'&&tp().kind==='local'){const cs=guestCards(current);await out(tp().ready(current,GUEST,K.snapshot(squadOf(cs),cs,'balanced')))}
   }finally{busy=false}
   render();
+  if(chatWith&&/^rmf(chat|send)$/.test(a)){chatPaint();document.getElementById('rmChatText')?.focus()}
  },true);
  // online squad picks: only uids of this account's server cards for that position are accepted
  document.addEventListener('change',e=>{const el=e.target.closest('[data-rmpick]');if(!el||!online())return;const r=el.dataset.rmpick,c=tp().cards.find(x=>x.uid===el.value&&x.role===r);
@@ -162,6 +191,18 @@
   // the list of defenses to challenge is only needed on the lobby (no open room)
   if(!current&&tp().defenses){const d=await tp().defenses();if(d.defenses&&JSON.stringify(d.defenses)!==JSON.stringify(defs)){defs=d.defenses;render()}}
   if(await tp().refresh(current))render()},3000);
+
+ // chat and friends: their own light polling (every 4 s, only while the friends box is on screen); new messages are
+ // appended to the log without redrawing the page, so what the player is typing is never lost
+ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target&&e.target.id;
+  if(id==='rmChatText'||id==='rmFriend'){e.preventDefault();document.querySelector(`[data-a="${id==='rmChatText'?'rmfsend':'rmfadd'}"]`)?.click()}});
+ if(typeof setInterval==='function')setInterval(async()=>{if(!online()||!tp().user||busy||!tp().friends||!document.querySelector('.rm-friends'))return;
+  const ae=document.activeElement,typing=ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&ae.closest('.rm-lobby');
+  const f=await tp().friends();if(f&&f.changed)fDirty=true;
+  if(chatWith){const j=await tp().chatGet(chatWith,chatLast);
+   if(j.error){chatWith=null;chatLog=[];chatLast=0;fDirty=true}
+   else if(j.messages&&j.messages.length){chatLog=chatLog.concat(j.messages);chatLast=j.messages[j.messages.length-1].id;chatPaint()}}
+  if(fDirty&&!typing){fDirty=false;render();if(chatWith)chatPaint()}},4000);
  window.DomRooms={transport:()=>tp()?.kind||null,room:()=>room()};
 })();
 // decision window countdown: repaint once a second while the window is on screen (display only; the server decides)

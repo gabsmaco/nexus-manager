@@ -591,8 +591,10 @@ function match(s,x,rng){
   if(q.phase==="playoffs"){
    const m=activeSeries(s,q);if(!m)return {error:"Não há série pendente."};
    const op=m.a===s.team?m.b:m.a,priorUsed=[...(s.used||[])],picks=Object.values(s.draft||{});
-   // playoffs: postponement only (cancelling a series would decide it); rule at the limit pending the owner's decision
+   // playoffs: postponement only (cancelling a series would decide it). Owner decision 7452903207: follow each league's
+   // official rules; none is verified yet, so at the limit the game says the rule is missing and decides nothing.
    const pp=postpone(s,q,op,'p'+m.stage+':'+op);
+   if(pp&&pp.n>=POSTPONE_LIMIT)return {error:`Série de playoff parada: ${pp.name} não tem jogador elegível em ${pp.roles} após ${pp.n} tentativas. Falta uma regra oficial verificada desta liga para este caso; sem W.O. e sem resultado. Você pode seguir avançando o treino até o mercado preencher a vaga.`,postponed:true,ruleMissing:true,attempt:pp.n,limit:null,missing:pp.gaps};
    if(pp)return {error:`Partida de playoff adiada: ${pp.name} não tem jogador elegível em ${pp.roles}. Sem resultado. Tentativa ${pp.n}: avance o treino para o mercado preencher a vaga.`,postponed:true,attempt:pp.n,limit:null,missing:pp.gaps};
    const result=simulate(s,false,rng);if(result.error)return result;
    if(s.fearless)s.used=[...new Set([...priorUsed,...picks,...Object.values(result.report?.enemyDraft||{})])];

@@ -47,4 +47,10 @@ const totals=q=>Object.values(q.table).reduce((a,r)=>({w:a.w+r.wins,l:a.l+r.loss
 // 5. corrupted save fields are tolerated (postponed / cancelled)
 for(const bad of ['x',7,[],null]){const s=E.initial('paiN Gaming');const op=E.next(s).id;wipeRole(s,op,'top',{free:true});s.season.postponed=bad;s.season.cancelled=bad==null?'y':bad;
  const r=E.simulate(s);assert.equal(r.postponed,true);assert.equal(r.attempt,1,'counter restarts from a corrupted value')}
+// 6. playoffs: never decided by the game; at the limit it says the league rule is missing (owner decision 7452903207)
+{const s=E.initial('paiN Gaming'),q=s.season,op=E.next(s).id;wipeRole(s,op,'sup',{free:true});
+ q.phase='playoffs';q.playoffs={stage:'final',qualified:[s.team,op],series:[{a:s.team,b:op,stage:'final',bestOf:5,scoreA:0,scoreB:0,winner:null}],champion:null};
+ for(const n of [1,2,3,4]){const r=E.simulate(s),m=q.playoffs.series[0];assert.equal(r.postponed,true);assert.equal(r.attempt,n);assert.equal(r.ruleMissing===true,n>=3,'flagged from the limit on');
+  assert.equal(m.winner,null);assert.equal(m.scoreA+m.scoreB,0,'no game awarded');assert.equal(q.finished||false,false)}
+ assert.equal(s.history.length,0)}
 console.log('sem-reserva ok');

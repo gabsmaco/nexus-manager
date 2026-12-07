@@ -3,6 +3,11 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Principal `0e796be`; demo privada `0e796be` (2026-12-07, noite)
+- **Entregue:** Desafio abre a luta primeiro (`b152878`); caixa de entrada com prioridades e resumo de mercado (`9f5b43f`); cartas fechadas sem spoiler, Squad, filtros da comissão, sala, torcida (patches 11–15).
+- **Site de teste `dom-manager-jogo`:** `0e796be`, com retratos, por decisão direta do titular. Escudos aprovados por ele, mas a publicação pelo agente foi negada pelo modo automático; ficam fora até ele publicar.
+- **Pendente:** painel de batalha próprio em cada modo (sem a Arena 2D), ficha de carreira na carta, redesign de cores (aguarda aprovação da paleta), mini-cena da loja.
+
 ### Principal `a46f785`; demo privada `ea7b415` (2026-12-07)
 - **Convites (`bd81c6c`):** vencem em 30 dias; limite por convidado atrás de túnel (opção desligada por padrão, não conferida com túnel real). Lista em `docs/security/BETA-ACESSO-CHECKLIST.md`.
 - **Playoffs (`a46f785`):** no limite de adiamentos o jogo avisa que falta regra oficial; levantar os regulamentos com fonte continua pendente.

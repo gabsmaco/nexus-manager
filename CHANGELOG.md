@@ -4,6 +4,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado e corrigido (2026-12-07)
+- **Mensagens:** filtros Decisão, Para saber e Resumos; um resumo de mercado por virada; texto completo recolhido; origem vazia corrigida (9f5b43f).
+- **Desafio semanal:** luta antes do resultado, com os times do desafio (b152878).
+- **Ultimate Team:** cartas fechadas sem indício de raridade; ícone do Squad corrigido (fa3e9b9).
+- **Mercado e comissão:** filtros aplicam na hora; quem tem foto primeiro só na ordem padrão (fa3e9b9, 0e796be).
+- **Visual:** sala e torcida do Complexo (7e3d2e1, c61b935).
 - **Salas:** convites com validade de 30 dias (bd81c6c).
 - **Playoffs:** aviso quando falta regra para adversário sem escalação (a46f785).
 - **Ultimate Team:** sem carta de uma posição e sem moedas para pacote, "Completar elenco de graça" (c137486).

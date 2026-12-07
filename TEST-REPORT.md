@@ -3,6 +3,9 @@
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
 ## Atualização 2026-12-07
+- **0e796be:** CI verde; promoção da demo privada com regressão verde e Live Demo 56/56, 0 erros de página. Sala e torcida sem conferência visual manual.
+- **fa3e9b9:** CI falhou na Live Demo (ordenação do mercado reordenada por foto); corrigido em 0e796be.
+- **b152878:** CI verde.
 - **bd81c6c** e **a46f785:** CI verde.
 - **45acaeb:** CI falhou na Live Demo (botão de recuperação sem efeito). **c137486:** CI verde; teste `ut-rescue` falha com o erro antigo.
 - **ea7b415:** regressão 103/103 (328 s), CI verde, Live Demo 54/54, demo privada promovida.

@@ -20,7 +20,7 @@ function results(){const q=fold(query).trim(),words=q?q.split(/\s+/):[];
  return D.players.filter(p=>R.includes(p.role)&&(!filter||p.role===filter)&&!s.roster.includes(p.id)&&(!mkRegion||p.region===mkRegion)
   &&(!mkStatus||(mkStatus==='livre')===!E.clubOf(s,p.id))&&(!words.length||(t=>words.every(w=>t.includes(w)))(fold([p.name,p.team,p.teamLast,p.country,p.region,p.league].join(' ')))))
   .sort((x,y)=>E.rating(y)-E.rating(x))}
-function resultsAll(){const a=results(),pf=l=>F()&&F().photoFirst?F().photoFirst(l,p=>!!p.photo):l;if(!F()||(!F().active(mkF)&&F().clean(mkF).sort==='ovr'))return pf(a);return pf(F().apply(a.map(p=>({p,ctx:ctxOf(p)})),mkF).map(x=>x.p))}
+function resultsAll(){const a=results(),pf=l=>F()&&F().photoFirst&&F().clean(mkF).sort==='ovr'?F().photoFirst(l,p=>!!p.photo):l;if(!F()||(!F().active(mkF)&&F().clean(mkF).sort==='ovr'))return pf(a);return pf(F().apply(a.map(p=>({p,ctx:ctxOf(p)})),mkF).map(x=>x.p))}
 function listPart(a){return `<div class="mk-sec"><h3>Mercado global</h3><small aria-live="polite">${a.length?`${offset+1}–${Math.min(offset+PAGE,a.length)} de ${a.length}`:'Nenhum resultado'}</small></div>
    <ul class="mk-list">${a.slice(offset,offset+PAGE).map(row).join('')||`<li class="mk-empty">Nenhum jogador encontrado com esses filtros.${query||filter||mkStatus||mkRegion||F()?.active(mkF)?' '+btn('Limpar filtros','mkclear'):''}</li>`}</ul>
    <div class="mk-pager">${offset>0?btn('Anterior','prev'):''}${offset+PAGE<a.length?btn('Próxima','more'):''}</div>`}

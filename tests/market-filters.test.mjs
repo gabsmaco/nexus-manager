@@ -45,3 +45,6 @@ assert.equal(JSON.stringify(F.apply(pool,{sort:'pot'}).map(x=>x.p.id)),JSON.stri
 {const L=[{n:'a'},{n:'b',photo:'x'},{n:'c'},{n:'d',photo:'y'}],r=F.photoFirst(L,p=>!!p.photo);
  assert.equal(r.map(x=>x.n).join(),'b,d,a,c');assert.equal(r.length,L.length);assert.equal(F.photoFirst([],()=>true).length,0)}
 console.log(`market-filters ok: ${pool.length} no mercado, ${known} com idade conhecida, ${pool.filter(x=>x.ctx.days!==null).length} com término de contrato, ovr75∧21-24=${ab.length}, expira≤12m=${exp.length}`);
+
+// A sort chosen by the player is never reordered by the photo preference.
+assert.ok(readFileSync('ui-market.js','utf8').includes("F().clean(mkF).sort==='ovr'?F().photoFirst("),'photoFirst only on the default order');

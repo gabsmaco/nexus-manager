@@ -45,6 +45,8 @@ jobs:
           node tests/capture-clean.test.mjs
           node tests/ut-defense.test.mjs
           node tests/alert-log.test.mjs
+          node --test tests/battle-contract.test.cjs tests/battle-col-provider.test.cjs
+          node tests/sr-geometry.test.mjs
           node tests/beta-status.test.mjs
           node tests/determinism.test.mjs
           node tests/store.test.mjs

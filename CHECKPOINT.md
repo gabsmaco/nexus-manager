@@ -3,6 +3,13 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Principal, demo privada e site de teste `a2a9717` (2026-12-08, 01h15)
+- Camisa do clube da carreira em todo o elenco (escolha B do titular), menu do celular corrigido, interruptor da arte da Riot (ligado por padrão).
+- Demo privada: 59/59, 0 erros de página. CI verde (47982461551).
+- Escudos locais: 152 de 211 (87 via PandaScore, fora do Git). No site de teste não há escudos publicados.
+- Reunião 001 concluída ([REUNIAO-001.md](docs/dev/REUNIAO-001.md)). BETA sai com a Arena inclinada.
+- Próximo: E6 (tempo da simulação longa e economia), E7 (regra de playoffs), gola do Namiru, 59 escudos restantes. Congelamento 08/12 22h.
+
 ### Principal e demo privada `2f8789e` (2026-12-07, 22h45)
 - Identidade rubro-negra aprovada pelo titular (`66ca4c1`), cores restantes e ícones de menu/posição (`2f8789e`). Site de teste na mesma versão, sem escudos.
 - Pendente: painel de batalha próprio por modo (depende do palco 3D), escudos no site (titular roda o script local), mini-cena da loja, conferência no celular.

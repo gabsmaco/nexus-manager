@@ -3,6 +3,11 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado e corrigido (2026-12-08)
+- Camisa do clube atual da carreira, com escudo, sobre as fotos dos jogadores.
+- Configurações: opção para desligar os retratos de campeões da Riot.
+- Menu no celular voltou a mostrar ícones e nomes; títulos sem degradê.
+
 ### Adicionado e corrigido (2026-12-07)
 - **Identidade:** visual rubro-negro, ícones novos na Central, no menu e nas posições; "Ultimate Team" passa a "Ultimate Nexus" nas telas (66ca4c1, 2f8789e).
 - **Idade:** anos inteiros na ficha da carta e na escolha de clube (c3d1288).

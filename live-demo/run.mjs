@@ -249,6 +249,16 @@ async function inbox(){
   return !!opened&&archived.includes(opened)&&strip&&await game(()=>E.inboxUnread(s))<unread0;
  });
 }
+async function phoneMenu(){
+ await feature('Celular: o menu mostra ícone e nome em cada item',async()=>{
+  const size=page.viewportSize()||{width:1366,height:768};
+  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);
+  const bad=await page.evaluate(()=>[...document.querySelectorAll('#nav button[data-id]')].filter(b=>{const seen=q=>{const r=b.querySelector(q)?.getBoundingClientRect(),o=b.getBoundingClientRect();return !!r&&r.width>6&&r.height>6&&r.top>=o.top-1&&r.bottom<=o.bottom+1};return !(seen('i')&&seen('span'))}).map(b=>b.dataset.id));
+  await page.setViewportSize(size);await page.waitForTimeout(300);
+  if(bad.length)console.log('  menu vazio no celular: '+bad.join(', '));
+  return bad.length===0;
+ });
+}
 async function inboxLevels(){
  await feature('Mensagens: filtros por prioridade e texto dobrado',async()=>{
   await nav('inbox');
@@ -1188,7 +1198,7 @@ async function cycle(){
   for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;
  });
- await shell();await complex();await inbox();await inboxLevels();await squad();await sponsors();await marketSearch();await market();
+ await shell();await complex();await inbox();await inboxLevels();await phoneMenu();await squad();await sponsors();await marketSearch();await market();
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
  await inboxChoice();
  await simulation();

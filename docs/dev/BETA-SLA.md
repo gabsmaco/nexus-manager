@@ -21,7 +21,7 @@ Nenhum S1 conhecido.
 
 | # | Nível | Item | Responsável | Prazo |
 |---|---|---|---|---|
-| E4 | S2 | Telas novas sem conferência no celular | Code | 07/12, ainda hoje |
+| E4 | S2 | Conferência no celular: **feita 08/12 00h**. Achou o menu vazio abaixo de 560 px (desde 04/12), corrigido; botões pequenos no Mercado seguem como S3 | Code | CI e auditoria pendentes |
 | E6 | S3 | Medir: simulação de 20 anos lenta, economia generosa | Code | 08/12 10h |
 | E2 | S2 | 6 falhas de 07/12 sem auditoria do segundo Claude | Chat | 08/12 10h |
 | E3 | S2 | Patches sobre versão antiga | Chat | já no próximo patch |

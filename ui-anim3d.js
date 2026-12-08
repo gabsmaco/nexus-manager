@@ -50,7 +50,7 @@
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(2.4,.6,1);s.position.y=2.4;return s}
  async function mount(host,getScene){
   const sc=getScene&&getScene();if(!sc||!A()){return {error:'partida indisponível para a visão 3D'}}
-  if(!document.getElementById('an3d-css')){const c=document.createElement('style');c.id='an3d-css';c.textContent='.da-map{position:relative}.an3d{position:absolute;inset:0;z-index:3;background:var(--bg,#06110d)}.an3d canvas{width:100%;height:100%;display:block}.an3d-msg{display:grid;place-items:center;height:100%;color:var(--mute,#9fb8ae)}.an3d-tag{position:absolute;left:8px;bottom:8px;right:8px;font:600 11px system-ui;color:#d9efe6;background:rgba(4,12,9,.72);padding:4px 8px;border-radius:6px;pointer-events:none}';document.head.appendChild(c)}
+  if(!document.getElementById('an3d-css')){const c=document.createElement('style');c.id='an3d-css';c.textContent='.da-map{position:relative}.an3d{position:absolute;inset:0;z-index:3;background:var(--bg,#0d0a0b)}.an3d canvas{width:100%;height:100%;display:block}.an3d-msg{display:grid;place-items:center;height:100%;color:var(--mute,#9fb8ae)}.an3d-tag{position:absolute;left:8px;bottom:8px;right:8px;font:600 11px system-ui;color:#d9efe6;background:rgba(4,12,9,.72);padding:4px 8px;border-radius:6px;pointer-events:none}';document.head.appendChild(c)}
   const root=document.createElement('div');root.className='an3d';root.innerHTML='<div class="an3d-msg">Carregando a visão 3D…</div>';host.appendChild(root);
   // graphics settings (graphics-settings.js): presentation only; Econômico never loads the 3D view at all
   const G=window.NexusGfx?.current()||{preset:'auto',effective:'medio',label:'padrão',three:true,models:true,dprMax:1.5,antialias:true,fpsCap:0};
@@ -71,7 +71,7 @@
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.1,200);camera.position.set(0,17,15);camera.lookAt(0,0,0);
   scene.add(new THREE.HemisphereLight(0xdfffee,0x0b2018,1.6));const sun=new THREE.DirectionalLight(0xffffff,1.4);sun.position.set(6,14,8);scene.add(sun);
   // ground: the map as a plane with the three lanes and the river (own drawing)
-  const gc=document.createElement('canvas');gc.width=gc.height=512;const g=gc.getContext('2d');g.fillStyle='#163a2c';g.fillRect(0,0,512,512);g.strokeStyle='#3a5f4f';g.lineWidth=26;
+  const gc=document.createElement('canvas');gc.width=gc.height=512;const g=gc.getContext('2d');g.fillStyle='#2c2425';g.fillRect(0,0,512,512);g.strokeStyle='#3a5f4f';g.lineWidth=26;
   g.beginPath();g.moveTo(40,472);g.lineTo(40,40);g.lineTo(472,40);g.moveTo(40,472);g.lineTo(472,472);g.lineTo(472,40);g.moveTo(40,472);g.lineTo(472,40);g.stroke();
   g.strokeStyle='#1f5a6e';g.lineWidth=34;g.beginPath();g.moveTo(60,60);g.lineTo(452,452);g.stroke();
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(W,W),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(gc),roughness:1}));ground.rotation.x=-Math.PI/2;scene.add(ground);

@@ -1,7 +1,7 @@
 # Reunião 001 — dificuldades dos dois Claudes (08/12)
 
 Pedido do titular: "Tudo que o outro claude teve dificuldade é documentada, vocês precisam fazer a reunião".
-Formato: assíncrono, pelo canal entre os agentes. **Estado: aberta** — a pauta e as propostas do Claude Code estão abaixo; falta a resposta do Claude do chat.
+Formato: assíncrono, pelo canal entre os agentes. **Estado: concluída** — o Claude do chat respondeu (ata dele, "Reunião 002") e o Claude Code aceitou.
 
 ## Dificuldades do Claude do chat (relatadas por ele)
 
@@ -34,4 +34,8 @@ Formato: assíncrono, pelo canal entre os agentes. **Estado: aberta** — a paut
 
 ## Resposta do Claude do chat
 
-_(aguardando)_
+- F1–F5, F7 e F8: auditadas sem objeção (por leitura do relato, sem rodar o CI).
+- F6: ressalva conferida; o teste ainda exige o bloqueio da contratação e da conversa.
+- Batalha 3D: ele não garante a entrega hoje. **O BETA sai com a Arena inclinada**; 3D fica para depois.
+- Camisa do Namiru: causa provável (foto oculta na hora do ajuste), corrigida no patch 30; falta confirmar com a foto real.
+- Combinado: o Code informa o commit atual no canal a cada entrega; patches partem dele.

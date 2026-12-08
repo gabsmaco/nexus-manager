@@ -181,7 +181,7 @@ button:hover{transform:translateY(-1px)}button:active{transform:translateY(1px)}
   linear-gradient(180deg,color-mix(in srgb,var(--k-a,transparent) 86%,var(--k21-fff)) 0,var(--k-a,transparent) 38%,color-mix(in srgb,var(--k-a,transparent) 78%,var(--k21-000)) 100%);
  -webkit-mask:radial-gradient(ellipse 18% 40% at 50% 0,transparent 97%,var(--black) 100%);mask:radial-gradient(ellipse 18% 40% at 50% 0,transparent 97%,var(--black) 100%);
  clip-path:polygon(0 100%,0 54%,14% 38%,30% 26%,41% 17%,59% 17%,70% 26%,86% 38%,100% 54%,100% 100%);filter:drop-shadow(0 -2px 3px var(--k21-0008))}
-.avatar>.kit>img{position:absolute;left:62%;top:44%;width:15%;height:auto;max-height:34%;object-fit:contain;inset:auto;filter:drop-shadow(0 1px 1px var(--k21-0009))}
+.avatar>.kit>img{position:absolute;left:58%;top:34%;height:52%;width:auto;max-width:24%;object-fit:contain;min-height:14px;image-rendering:auto;filter:drop-shadow(0 1px 1px var(--k29-000a, transparent))}
 .avatar>.kit::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--k21-fff3),transparent)}
 
 /* ===== v5 polish: one button system, Patrocínios, Delegar e avançar, Partida (rubro-negro, no pastel) ===== */
@@ -284,3 +284,8 @@ button.primary[disabled]{opacity:.45}
 
 /* The shirt only shows once it was fitted to the photo cut-out. */
 .avatar>.kit[data-fit]{visibility:visible}
+
+.avatar>.kit.art{background-color:transparent}.avatar>.kit.art::after,.avatar>.kit.art img{display:none}
+/* provisional original patterns (not the clubs' real designs): plain / pinstripes / chest band */
+.avatar>.kit.p1:not(.art){background-image:repeating-linear-gradient(90deg,transparent 0 9px,color-mix(in srgb,var(--k-c,transparent) 55%,transparent) 9px 12px),linear-gradient(180deg,var(--k-a,transparent),color-mix(in srgb,var(--k-a,transparent) 72%,var(--black)))}
+.avatar>.kit.p2:not(.art){background-image:linear-gradient(180deg,transparent 0 34%,color-mix(in srgb,var(--k-c,transparent) 70%,transparent) 34% 50%,transparent 50%),linear-gradient(180deg,var(--k-a,transparent),color-mix(in srgb,var(--k-a,transparent) 72%,var(--black)))}

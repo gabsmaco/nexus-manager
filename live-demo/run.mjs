@@ -249,6 +249,17 @@ async function inbox(){
   return !!opened&&archived.includes(opened)&&strip&&await game(()=>E.inboxUnread(s))<unread0;
  });
 }
+async function riotArtSwitch(){
+ await feature('Configurações: desligar a arte da Riot salva a carreira e usa monogramas',async()=>{
+  const flip=async()=>{await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#riotart');await Promise.all([page.waitForEvent('load'),page.click('#riotart')]);await page.waitForSelector('#nav button[data-id="settings"]')};
+  const art=()=>page.evaluate(()=>String(window.NexusChampionIcon).includes('ddragon'));
+  const roster=()=>page.evaluate(()=>[...document.querySelectorAll('#nav button')].length);
+  const before=await roster();
+  await flip();const off=await art();
+  await flip();const on=await art();
+  return off===false&&on===true&&before===await roster();
+ });
+}
 async function phoneMenu(){
  await feature('Celular: o menu mostra ícone e nome em cada item',async()=>{
   const size=page.viewportSize()||{width:1366,height:768};
@@ -1198,7 +1209,7 @@ async function cycle(){
   for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;
  });
- await shell();await complex();await inbox();await inboxLevels();await phoneMenu();await squad();await sponsors();await marketSearch();await market();
+ await shell();await complex();await inbox();await inboxLevels();await phoneMenu();await riotArtSwitch();await squad();await sponsors();await marketSearch();await market();
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
  await inboxChoice();
  await simulation();

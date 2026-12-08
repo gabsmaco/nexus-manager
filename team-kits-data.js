@@ -54,8 +54,10 @@ window.NEXUS_KITS={
    k.style.setProperty('-webkit-mask-composite','source-in');k.style.setProperty('mask-composite','intersect')}
   k.dataset.fit='1';return true}
  let q=0;function pass(){q=0;document.querySelectorAll('.avatar>.kit:not([data-fit])').forEach(k=>{const img=k.parentElement.querySelector('img');if(!img)return;
-   if(img.complete&&img.naturalWidth)fit(k);else img.addEventListener('load',()=>fit(k),{once:true})})}
+   const go=()=>{if(fit(k))return;const t=(+k.dataset.try||0)+1;k.dataset.try=t;if(t<=12)setTimeout(go,250*Math.min(t,6))};
+   if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true})})}
  const sched=()=>{if(!q)q=requestAnimationFrame(pass)};
+ if(window.ResizeObserver){const ro=new ResizeObserver(es=>{for(const e of es){const k=e.target.parentElement&&e.target.parentElement.querySelector('.kit[data-fit]');if(k){delete k.dataset.fit;k.dataset.try=0}}sched()});const seen=new WeakSet();setInterval(()=>document.querySelectorAll('.avatar>img').forEach(i=>{if(!seen.has(i)){seen.add(i);ro.observe(i)}}),700)}
  new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true});
  window.addEventListener('resize',()=>{document.querySelectorAll('.avatar>.kit[data-fit]').forEach(k=>{delete k.dataset.fit});sched()});
 })();
@@ -81,5 +83,18 @@ window.NEXUS_KITS={
  function pass(){document.querySelectorAll('.avatar>.kit[data-from="generic"][data-logo]').forEach(k=>{const u=k.dataset.logo;if(!u)return;
    if(cache.has(u)){const v=cache.get(u);if(v)apply(k,v);return}
    cache.set(u,null);const im=new Image();im.onload=()=>{const v=sample(im);if(v){cache.set(u,v);pass()}};im.src=u})}
+ let q=0;new MutationObserver(()=>{if(!q)q=setTimeout(()=>{q=0;pass()},60)}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+
+/* Real jersey art: if the player's machine has logos/kit-<club>.png (same local, git-ignored folder as the crests),
+   that picture is the shirt, cut to the photo's silhouette. Without it, the colour shirt above is the fallback. */
+(function(){
+ if(typeof document==='undefined')return;
+ const have=new Map();
+ function use(k,u){k.style.backgroundImage=`url("${u}")`;k.style.backgroundSize='100% auto';k.style.backgroundPosition='50% 0';k.style.backgroundRepeat='no-repeat';k.classList.add('art');k.dataset.from='art'}
+ function pass(){const M=window.NEXUS_KIT_FILES;if(!Array.isArray(M)||!M.length)return; // no manifest = no probing (no 404 per club)
+ document.querySelectorAll('.avatar>.kit[data-art]:not(.art)').forEach(k=>{const u=k.dataset.art;if(!u||!M.includes(u))return;
+  if(have.get(u)===true){use(k,u);return}if(have.has(u))return;have.set(u,null);
+  const im=new Image();im.onload=()=>{have.set(u,true);pass()};im.onerror=()=>have.set(u,false);im.src=u})}
  let q=0;new MutationObserver(()=>{if(!q)q=setTimeout(()=>{q=0;pass()},60)}).observe(document.documentElement,{childList:true,subtree:true});
 })();

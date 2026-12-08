@@ -3,6 +3,13 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Retomada (2026-12-08, 11h00): site de teste, salas e demo privada em `0ac585e`
+- Decisões do titular de 08/12: sem gate jurídico; convidados liberados; implementar os adiados.
+- Convidados: `beta-ligar.cmd`, `beta-convite.cmd`, `beta-desligar.cmd`; página fixa `dom-manager-jogo.vercel.app/online`; `node tools/beta-access.mjs refresh` atualiza o jogo sem trocar o endereço. O checklist RELEASE-SECURITY não está cumprido: só conhecidos, por convite.
+- Publicar o site de teste: `node tools/publish-test.mjs "o que mudou"`, depois do CI verde.
+- Fila P1–P2: 61 de 65. Abertas: `store-v2` (etapa 2: ligar ao jogo), `carreira-mundial` (espera pesquisa com fonte oficial), `redesign-handoff` (espera propostas do Claude do chat, reunião 003), `gemini-relay` (cota volta ~10/12).
+- Atenção: `index.lock` vazio já apareceu três vezes; só remover com tamanho 0 e sem `git.exe`.
+
 ### Retomada (2026-12-08, 04h20): demo privada e site de teste em `17b2dbd`
 - Títulos dos clubes na nova carreira corrigidos; CI verde, Live Demo 59/59, 0 erros de página.
 - Meta do BETA aberta: `pi-gate` e `beta-acesso-navegador` (titular/jurídico), `escudos-acervo`, itens adiados, revisões antigas do PR a conferir.

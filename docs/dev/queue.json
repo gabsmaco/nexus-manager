@@ -627,9 +627,12 @@
    "id": "carreira-mundial",
    "title": "Carreira por região com Tier 2 jogável, regras versionadas por liga/temporada, ofertas de emprego",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "accept": "regras só onde existem (fontes oficiais); IDs estáveis; saves antigos migrados",
-   "note": "7389062039"
+   "note": "7389062039",
+   "changedAt": "2026-12-08T16:51:19.510Z",
+   "needsOwner": null,
+   "evidence": "08/12: temporada por região com regras versionadas (league-base) e divisão de acesso SIMULADA e rotulada para times de fora da elite (tests/league-base.test.mjs); propostas de emprego entre temporadas, simuladas, com cópia antes de trocar (tests/career-jobs.test.mjs, Live Demo 61/61, regressão 115/115). Saves antigos não precisam de migração; IDs estáveis. Limites: nenhum formato oficial de Tier 2 foi implementado (nenhum verificado) e as propostas são só da mesma região."
   },
   {
    "deps": [],

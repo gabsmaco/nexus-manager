@@ -779,8 +779,9 @@ async function careerHome(){
   const covered=await page.evaluate(()=>{const bad=[];const toast=document.getElementById('toast');if(toast)toast.style.visibility='hidden';for(const el of document.querySelectorAll('.v4-play,.v4-sim,.v4-story,.v4-more')){el.scrollIntoView({block:'center'});const b=el.getBoundingClientRect();if(!b.width)continue;for(const [x,y] of [[b.left+b.width/2,b.top+b.height/2],[b.left+b.width*.15,b.top+b.height*.3],[b.right-b.width*.15,b.top+b.height*.3],[b.left+b.width*.15,b.bottom-b.height*.3],[b.right-b.width*.15,b.bottom-b.height*.3]]){const hit=document.elementFromPoint(x,y);if(hit&&!el.contains(hit))bad.push(el.className+' <- '+(hit.closest('.v4-p')?.className||hit.tagName))}}if(toast)toast.style.visibility='';scrollTo(0,0);return bad});
   if(covered.length){console.log('  sobreposição:',covered.slice(0,4).join('; '));return false}
   await click('.v4-squad .v4-p.c[data-a="profile"]');
-  const ok=await page.locator('dialog#modal[open]').count()===1;
-  if(ok)await click('dialog#modal [data-a="close"]');
+  const ok=await page.locator('dialog#modal[open]').count()===1&&await page.locator('dialog#modal .ut-career').count()===1;
+  if(!ok)console.log('  perfil sem a história real do jogador');
+  if(await page.locator('dialog#modal[open]').count())await click('dialog#modal [data-a="close"]');
   return ok;
  });
  await feature('Central: escalação incompleta leva ao Elenco (sem Jogar ativo) e o card VS usa o escudo do clube',async()=>{
@@ -834,6 +835,18 @@ async function sidebar(){
  });
 }
 async function storage(){
+ // job offers: on a copy of the career with the season closed; accept one, check, then put the career back
+ await feature('Temporada encerrada: proposta de emprego troca de clube mantendo as cartas',async()=>{
+  const keep=await page.evaluate(()=>JSON.stringify(s));
+  try{
+   await page.evaluate(()=>{E.seasonInfo(s);s.season.phase='finished';s.season.finished=true;s.coins=777;save()});
+   await nav('league');await page.waitForSelector('#jobOffers [data-a="jobaccept"]',{timeout:6000});
+   const to=await page.locator('#jobOffers [data-a="jobaccept"]').first().getAttribute('data-id');
+   await click('#jobOffers [data-a="jobaccept"]');
+   await page.waitForFunction(t=>s.team===t,to,{timeout:15000});
+   return await page.evaluate(()=>s.coins===777&&E.lineup(s).length===5&&s.manager.past.length>0&&NexusStore.status().ok);
+  }finally{await page.evaluate(t=>{s=JSON.parse(t);save();render()},keep)}
+ });
  await feature('Armazenamento: cópia de segurança e restauração',async()=>{
   await nav('settings');
   await page.evaluate(()=>NexusStore.backup(store,'Cópia da demo',JSON.stringify(s)));

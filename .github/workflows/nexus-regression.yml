@@ -56,6 +56,7 @@ jobs:
           node tests/publish-test.test.mjs
           node tests/store-v2.test.mjs
           node tests/engine-audit.test.mjs
+          node tests/career-jobs.test.mjs
           node tests/beta-status.test.mjs
           node tests/determinism.test.mjs
           node tests/store.test.mjs

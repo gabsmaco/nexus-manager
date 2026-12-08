@@ -16,6 +16,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 - Configurações: "Salvamento novo (em teste)", desligado por padrão, grava uma segunda cópia transacional e confere com a atual; não substitui a carreira.
 - Interface mais enxuta: sem os links de demonstração no rodapé e com explicações curtas nas telas (pedido do titular).
 - Auditoria do motor de partidas (`tools/engine-audit.mjs`): 400 partidas sem inconsistências no relatório.
+- Draft: a comissão analisa as duas composições (tipo de dano e o que falta).
+- Carreira: a ficha do jogador mostra a história real (Leaguepedia), a mesma do Ultimate Team.
+- Carreira: com a temporada encerrada, até três clubes da região fazem propostas (simuladas); aceitar leva suas cartas e moedas.
 
 ### Adicionado e corrigido (2026-12-07)
 - **Identidade:** visual rubro-negro, ícones novos na Central, no menu e nas posições; "Ultimate Team" passa a "Ultimate Nexus" nas telas (66ca4c1, 2f8789e).

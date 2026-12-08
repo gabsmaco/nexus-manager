@@ -46,8 +46,12 @@ window.NEXUS_KITS={
   const cs=getComputedStyle(img),w=img.clientWidth,h=img.clientHeight,nw=img.naturalWidth,nh=img.naturalHeight;if(!w||!h)return false;
   let rw=w,rh=h;const f=cs.objectFit;
   if(f==='contain'||f==='cover'||f==='scale-down'){const sc=f==='cover'?Math.max(w/nw,h/nh):Math.min(w/nw,h/nh);rw=nw*sc;rh=nh*sc}else if(f==='none'){rw=nw;rh=nh}
-  const pos=(cs.objectPosition||'50% 50%').split(' '),ox=px(pos[0]||'50%',w-rw),oy=px(pos[1]||'50%',h-rh),top=.64;
+  const pos=(cs.objectPosition||'50% 50%').split(' '),ox=px(pos[0]||'50%',w-rw),oy=px(pos[1]||'50%',h-rh);
+  // Photos framed lower than the rest: the shirt starts higher so the original one does not show above it.
+  const top={namiru:.5}[(img.getAttribute('src')||'').split('/').pop().replace(/\.\w+$/,'')]||.64;
   k.style.cssText+=`;left:${ox}px;top:${oy+rh*top}px;width:${rw}px;height:${rh*(1-top)+2}px;right:auto;bottom:auto`;
+  // A taller shirt must not move or resize the crest: give it the box it has on a default-height shirt.
+  const crest=top!==.64&&k.querySelector('img');if(crest){const base=rh*.36+2;crest.style.height=base*.36+'px';crest.style.top=rh*(.64-top)+base*.4+'px'}
   const same=/^(photos\/|blob:|data:|\.\/|\/)/.test(img.getAttribute('src')||'')||img.src.startsWith(location.origin);
   if(same){const m=`radial-gradient(ellipse 18% 40% at 50% 0,transparent 97%,#000 100%),url("${img.src}")`,sz=`auto,${rw}px ${rh}px`,ps=`0 0,0 ${-rh*top}px`;
    for(const pre of ['-webkit-','']){k.style.setProperty(pre+'mask-image',m);k.style.setProperty(pre+'mask-size',sz);k.style.setProperty(pre+'mask-position',ps);k.style.setProperty(pre+'mask-repeat','no-repeat')}

@@ -3,6 +3,13 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Retomada (2026-12-08, 15h): tudo em `3f29bb0`; P1–P2 em 63 de 64
+- Titular: só P1 e P2 até 100% (melhorias pausadas); o papel do Gemini passou aos dois Claudes e ao ChatGPT.
+- Resta `store-v2` etapa 3 (save novo como principal). Antes: o titular liga a chave em Configurações, joga, reabre e informa o "Estado"; esperado "igual ao atual na abertura". Não promover sem isso.
+- Parado, não aplicado: patch 34 do canal (luta 3D, sem medição de desempenho no PC do titular). Aplicar só quando as melhorias voltarem.
+- O Claude do chat pode não enxergar o fim do arquivo 04; pedidos importantes vão também num arquivo `07-REUNIAO-NNN`.
+- Últimos testes: regressão 115/115, Live Demo 61/61, CI verde.
+
 ### Retomada (2026-12-08, 11h00): site de teste, salas e demo privada em `0ac585e`
 - Decisões do titular de 08/12: sem gate jurídico; convidados liberados; implementar os adiados.
 - Convidados: `beta-ligar.cmd`, `beta-convite.cmd`, `beta-desligar.cmd`; página fixa `dom-manager-jogo.vercel.app/online`; `node tools/beta-access.mjs refresh` atualiza o jogo sem trocar o endereço. O checklist RELEASE-SECURITY não está cumprido: só conhecidos, por convite.

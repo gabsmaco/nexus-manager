@@ -36,7 +36,7 @@ export function toBlocks(md){const kids=[];let intro=[];
   else if(/^\t+- /.test(l))kids.push({type:'bulleted_list_item',bulleted_list_item:{rich_text:rich('· '+l.replace(/^\t+- /,''))}});
   else if(/^- /.test(l))kids.push({type:'bulleted_list_item',bulleted_list_item:{rich_text:rich(l.slice(2))}});
   else kids.push({type:'paragraph',paragraph:{rich_text:rich(l)}})}
- return [{type:'callout',callout:{icon:{type:'emoji',emoji:'🟢'},color:'default',rich_text:intro.length?intro:rich('Espelho do DOM Monitor'),children:kids.slice(0,99)}}]}
+ return [{type:'callout',callout:{icon:{type:'emoji',emoji:'🕒'},color:'default',rich_text:intro.length?intro:rich('Espelho do DOM Monitor'),children:kids.slice(0,99)}}]}
 
 // --- Notion API with backoff; fetchImpl injectable for tests ---
 export async function call(fetchImpl,token,method,path,body,{tries=4,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){

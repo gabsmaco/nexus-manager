@@ -38,8 +38,11 @@ Nenhum S1 conhecido.
 | T2 | Como os convidados vão acessar (depende de T1) | Sem convidados |
 | T3 | Publicar os escudos (`node .cache/publicar-com-escudos.mjs`) | Site com escudo provisório |
 
-## Proposta para ganhar velocidade (precisa do titular)
-Deixar para depois do BETA: carreira mundial, STORE-V2, relay do Gemini, tema do DOM Monitor e o briefing de redesign. Congelar novidades em **08/12 22h** e usar 09/12 só para correção.
+## Adiado para depois do BETA (decidido em 07/12, sob a delegação de dúvidas do titular)
+
+Carreira mundial, STORE-V2, relay do Gemini, tema do DOM Monitor e briefing de redesign. Congelamento em 08/12 22h.
+
+Reunião 001: [REUNIAO-001.md](REUNIAO-001.md).
 
 ## Atas
 ### Reunião 001 (07/12): aberta

@@ -53,6 +53,7 @@ jobs:
           node tests/crest-slug.test.mjs
           node tests/draft-stress.test.mjs
           node tests/beta-access.test.mjs
+          node tests/publish-test.test.mjs
           node tests/beta-status.test.mjs
           node tests/determinism.test.mjs
           node tests/store.test.mjs

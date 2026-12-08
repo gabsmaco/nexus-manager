@@ -1,0 +1,51 @@
+// Publishes the owner's TEST site (Vercel project dom-manager-jogo, authorised by the owner; never production):
+// builds the COMMITTED tree only (local crests never go), stamps the version on screen and, while guest access is on,
+// adds /online: a fixed, shareable address with a page that leads to the current rooms tunnel.
+//   node tools/publish-test.mjs "o que mudou"      (--dry builds without publishing)
+import {execFileSync} from 'node:child_process';
+import {readFileSync,writeFileSync,mkdirSync,rmSync,existsSync,readdirSync} from 'node:fs';
+import {join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),SITE='https://dom-manager-jogo.vercel.app';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NOTICE='Projeto de fã, sem afiliação nem licença da Riot Games ou dos clubes.';
+
+export function stamp(html,text){
+ const box=`<div id="testStamp" role="note" style="position:fixed;left:8px;bottom:8px;z-index:9999;max-width:min(92vw,520px);padding:6px 10px;border-radius:8px;background:#14090bee;border:1px solid #f1556a88;color:#f7eef0;font:12px/1.35 system-ui,sans-serif;cursor:pointer" title="toque para esconder" onclick="this.remove()">${esc(text)}</div>`;
+ return html.includes('</body>')?html.replace('</body>',()=>box+'</body>'):html+box;
+}
+// only a Quick Tunnel address is ever linked
+export function onlinePage(url,when){
+ const ok=/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url||'');
+ return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>DOM Esports Manager · Salas online</title>
+<meta property="og:title" content="DOM Esports Manager · Salas online"><meta property="og:description" content="Monte seu time e jogue contra um amigo. Entrada por convite."><meta property="og:type" content="website"><meta property="og:url" content="${SITE}/online">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:radial-gradient(120% 80% at 50% 0,#4a0e18,#14090b 60%,#0a0708);color:#f7eef0;font:16px/1.5 system-ui,sans-serif;text-align:center}
+main{max-width:440px}small{display:block;color:#b99aa0;font-size:12px;margin-top:20px}h1{font-size:clamp(30px,9vw,46px);line-height:1.05;margin:8px 0 12px;letter-spacing:.02em;text-transform:uppercase}b.k{color:#f1556a;font-size:13px;letter-spacing:.3em}
+a{display:block;padding:16px;border-radius:12px;margin-top:14px;text-decoration:none;font-weight:800;color:#f7eef0;border:1px solid #f1556a66}a.go{background:linear-gradient(135deg,#e0243f,#8f1125);border:0;font-size:18px}a:focus-visible{outline:3px solid #fff}</style></head>
+<body><main><b class="k">DOM ESPORTS MANAGER</b><h1>Salas online</h1><p>Monte seu time e jogue contra um amigo.<br>Você precisa de um <strong>código de convite</strong>.</p>
+${ok?`<a class="go" href="${url}">Entrar nas salas</a>`:'<p><strong>As salas estão desligadas agora.</strong></p>'}<a href="/">Jogar sozinho</a>
+<small>${ok?`Salas ligadas em ${esc(when)}. Se o botão não abrir, o computador anfitrião está desligado.<br>`:''}${NOTICE}</small></main></body></html>`;
+}
+
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+ const dry=process.argv.includes('--dry'),note=process.argv.slice(2).find(a=>a!=='--dry')||'';
+ const git=(...a)=>execFileSync('git',a,{cwd:ROOT,encoding:'utf8'}).trim();
+ const sha=git('rev-parse','--short','HEAD'),cache=join(ROOT,'.cache'),tree=join(cache,'publish-tree'),dist=join(tree,'dist');
+ rmSync(tree,{recursive:true,force:true});mkdirSync(tree,{recursive:true});
+ git('archive','--format=tar','-o',join(cache,'publish-tree.tar'),'HEAD');execFileSync('tar',['-xf','../publish-tree.tar'],{cwd:tree});
+ execFileSync(process.execPath,['build.mjs'],{cwd:tree,stdio:'ignore'});
+ if(existsSync(join(dist,'logos'))&&readdirSync(join(dist,'logos')).length)throw new Error('escudos no pacote: publicação recusada');
+ const day=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Bahia',day:'2-digit',month:'2-digit'}).format(new Date());
+ const index=join(dist,'index.html');writeFileSync(index,stamp(readFileSync(index,'utf8'),`TESTE ${day} · versão ${sha} · projeto de fã, sem afiliação nem licença da Riot ou dos clubes${note?' · '+note:''}`));
+ let guest=null;try{guest=JSON.parse(readFileSync(join(cache,'beta-access.json'),'utf8'))}catch{}
+ mkdirSync(join(dist,'online'),{recursive:true});
+ writeFileSync(join(dist,'online','index.html'),onlinePage(guest?.url,guest?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Bahia',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(guest.at)):''));
+ if(dry){console.log('pacote pronto, sem publicar: '+dist);process.exit(0)}
+ const vercel=args=>execFileSync('npx',['--offline','--yes','vercel@68.7.0',...args,'--scope','dombeyel-6868'],{cwd:dist,stdio:'ignore',shell:process.platform==='win32'});
+ vercel(['link','--yes','--project','dom-manager-jogo']);vercel(['deploy','--prod','--yes']);
+ let live=false;for(let i=0;i<20&&!live;i++){live=(await fetch(SITE+'/?v='+sha+i).then(r=>r.text())).includes('versão '+sha);if(!live)await new Promise(r=>setTimeout(r,3000))}
+ rmSync(tree,{recursive:true,force:true});rmSync(join(cache,'publish-tree.tar'),{force:true});
+ console.log(live?`no ar: ${sha}\n  jogo: ${SITE}\n  salas online: ${SITE}/online`:'publicado, mas a versão nova ainda não apareceu');
+}

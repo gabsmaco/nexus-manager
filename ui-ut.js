@@ -119,7 +119,7 @@
    out.push(`<h3>Títulos</h3><p class="ut-stats"><span>${t.total} no total</span>${t.intl?`<span>${t.intl} internacionais</span>`:''}</p>${L.length?`<ul class="ut-tl">${L.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}`)}
   return out.length?`<section class="ut-career">${out.join('')}<small class="muted">Dados reais da Leaguepedia (CC BY-SA), sem edição. Onde falta informação, a seção não aparece.</small></section>`:''}
  function detail(uid){const c=lastPack.find(x=>x.uid===uid)||(s.cards||[]).find(x=>x.uid===uid);const m=document.getElementById('modal');if(!c||!m)return;
-  const p={...(realOf(c.id)||{}),...(P[c.id]||{})},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE',st=p.stats,age=(()=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)?a:null}catch(e){return null}})();
+  const p={...(realOf(c.id)||{}),...(P[c.id]||{})},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE',st=p.stats,age=(()=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)?Math.floor(a):null}catch(e){return null}})();
   const inSquad=Object.values(s.squad||{}).includes(uid),fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
   m.innerHTML=`<div class="ut-sheet" role="document"><div class="row">${card(c)}<div class="ut-sheet-id"><h2>${h(p.name||c.id)}</h2><p>${h(role(c.role))} · ${RLABEL[rar]} · nota da carta <b>${c.rating}</b> <em class="muted">(simulada)</em></p>
    <p>${h(p.team?team(p.team):'Sem clube nos dados')} · ${h(p.country||'País não informado')}${age!=null?' · '+age+' anos':''}</p><p>${inSquad?'No seu squad':'Fora do squad'}</p></div><span class="spacer"></span>${btn('Fechar','close')}</div>

@@ -26,3 +26,6 @@ assert.ok(css.includes('.ut-emblem>.nx-ic{'),'the emblem icon rule does not reac
 assert.ok(js.includes('function careerHtml(')&&js.includes('ut-career'),'the card sheet has a career section');
 assert.ok(js.includes('realOf(c.id)'),'the sheet completes the engine player with the real-data record');
 console.log('ut-opening ok: pacote fechado → tremor → flash → revelação com brilho, movimento reduzido respeitado, emblemas por posição');
+// Age in the card sheet is in whole years (it was shown with all decimals).
+assert.ok(js.includes('Number.isFinite(a)?Math.floor(a):null'),'age in the sheet is a whole number');
+assert.ok(readFileSync('ui-newcareer.js','utf8').includes('Number.isFinite(a)?Math.floor(a):null'),'age in the new-career roster is a whole number');

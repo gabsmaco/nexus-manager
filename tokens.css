@@ -73,3 +73,5 @@
  --k24-fff:#fff;--k24-ff6b7f:#ff6b7f;--k24-ff5a70:#ff5a70}
 :root{/* patch 33: draft commission panel */
  --k33-cfd3dc:#cfd3dc}
+/* DOM-REDESIGN-01 */
+:root{--rd-red:#e4344d;--rd-red-2:#b61f36;--rd-ink:#0f0b0c;--rd-line:#ffffff1c;--rd-1a0e11:#1a0e11;--rd-2b1218:#2b1218;--rd-ff8a98:#ff8a98;--rd-0b0909:#0b0909;--rd-e4344d30:#e4344d30;--rd-5a1624:#5a1624;--rd-241a1c:#241a1c;--rd-150f10:#150f10;--rd-2a0f17:#2a0f17;--rd-5b2a33:#5b2a33;--rd-e4344d14:#e4344d14;--rd-1d1516:#1d1516;--rd-140f10:#140f10;--rd-151011:#151011;--rd-ffffff30:#ffffff30;--rd-c9bfc1:#c9bfc1;--rd-fff:#fff;--rd-ffffff22:#ffffff22;--rd-efe7e8:#efe7e8;--rd-e4344d33:#e4344d33;--rd-e4344d22:#e4344d22;--rd-120d0e:#120d0e}

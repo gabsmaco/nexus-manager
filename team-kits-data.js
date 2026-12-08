@@ -41,6 +41,16 @@ window.NEXUS_KITS={
 (function(){
  if(typeof document==='undefined')return;
  const px=(v,free)=>/%$/.test(v)?parseFloat(v)/100*free:parseFloat(v)||0;
+
+ const TOPS=new Map();
+ function shoulderTop(img){
+  const key=img.currentSrc||img.src;if(TOPS.has(key))return TOPS.get(key);let r=null;
+  try{const R=64,c=document.createElement('canvas');c.width=R;c.height=R;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,R,R);const d=x.getImageData(0,0,R,R).data,w=[];
+   for(let y=0;y<R;y++){let n=0;for(let i=0;i<R;i++)if(d[(y*R+i)*4+3]>128)n++;w.push(n)}
+   const a=Math.round(R*.42),b=Math.round(R*.8);let neck=1e9,nr=a;for(let y=a;y<b;y++)if(w[y]<neck){neck=w[y];nr=y}
+   // the collar sits right under the narrowest row of the neck: start the shirt there so no original trim shows above it
+   if(neck>0&&neck<R*.8)r=Math.max(.44,Math.min(.7,nr/R-.06))}catch(e){r=null}
+  TOPS.set(key,r);return r}
  function fit(k){
   const img=k.parentElement&&k.parentElement.querySelector('img');if(!img||!img.naturalWidth)return false;
   const cs=getComputedStyle(img),w=img.clientWidth,h=img.clientHeight,nw=img.naturalWidth,nh=img.naturalHeight;if(!w||!h)return false;
@@ -48,12 +58,14 @@ window.NEXUS_KITS={
   if(f==='contain'||f==='cover'||f==='scale-down'){const sc=f==='cover'?Math.max(w/nw,h/nh):Math.min(w/nw,h/nh);rw=nw*sc;rh=nh*sc}else if(f==='none'){rw=nw;rh=nh}
   const pos=(cs.objectPosition||'50% 50%').split(' '),ox=px(pos[0]||'50%',w-rw),oy=px(pos[1]||'50%',h-rh);
   // Photos framed lower than the rest: the shirt starts higher so the original one does not show above it.
-  const top={namiru:.5}[(img.getAttribute('src')||'').split('/').pop().replace(/\.\w+$/,'')]||.64;
+  // Where the shirt starts: just under the narrowest row of the photo's own neck (read from its alpha),
+  // so the original shirt/collar never shows above the kit; falls back to the old fixed values when the pixels can't be read.
+  const top=shoulderTop(img)??({namiru:.5}[(img.getAttribute('src')||'').split('/').pop().replace(/\.\w+$/,'')]||.64);
   k.style.cssText+=`;left:${ox}px;top:${oy+rh*top}px;width:${rw}px;height:${rh*(1-top)+2}px;right:auto;bottom:auto`;
   // A taller shirt must not move or resize the crest: give it the box it has on a default-height shirt.
   const crest=top!==.64&&k.querySelector('img');if(crest){const base=rh*.36+2;crest.style.height=base*.36+'px';crest.style.top=rh*(.64-top)+base*.4+'px'}
   const same=/^(photos\/|blob:|data:|\.\/|\/)/.test(img.getAttribute('src')||'')||img.src.startsWith(location.origin);
-  if(same){const m=`radial-gradient(ellipse 18% 40% at 50% 0,transparent 97%,#000 100%),url("${img.src}")`,sz=`auto,${rw}px ${rh}px`,ps=`0 0,0 ${-rh*top}px`;
+  if(same){const m=`radial-gradient(ellipse 18% 40% at 50% 0,transparent 97%,#000 100%),url("${img.src}"),linear-gradient(180deg,transparent 0,#000 16%)`,sz=`auto,${rw}px ${rh}px,auto`,ps=`0 0,0 ${-rh*top}px,0 0`;
    for(const pre of ['-webkit-','']){k.style.setProperty(pre+'mask-image',m);k.style.setProperty(pre+'mask-size',sz);k.style.setProperty(pre+'mask-position',ps);k.style.setProperty(pre+'mask-repeat','no-repeat')}
    k.style.setProperty('-webkit-mask-composite','source-in');k.style.setProperty('mask-composite','intersect')}
   k.dataset.fit='1';return true}

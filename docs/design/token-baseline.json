@@ -1,5 +1,5 @@
 {
- "at": "2026-12-06",
+ "at": "2026-12-08",
  "per": {
   "tokens.css": {
    "colors": 0,
@@ -26,7 +26,7 @@
    "fontPx": 10
   },
   "ui-complex.css": {
-   "colors": 21,
+   "colors": 20,
    "fontPx": 10
   },
   "ui-sim.css": {
@@ -64,12 +64,16 @@
   "ui-staff.css": {
    "colors": 10,
    "fontPx": 10
+  },
+  "ui-redesign-01.css": {
+   "colors": 0,
+   "fontPx": 2
   }
  },
  "conflicts": {},
  "total": {
-  "colors": 492,
-  "fontPx": 178
+  "colors": 491,
+  "fontPx": 180
  },
  "unresolved": [
   "--d",

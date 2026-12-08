@@ -1,0 +1,29 @@
+/* DOM-REDESIGN-01 — so CSS, identidade rubro-negra, sem dourado, sem mudar nenhum comportamento.
+   1) Central: faixa NEXUS FEED sem sobreposicao + titulos dos atalhos sem bater no icone + brilho ao passar o mouse.
+   2) Salas: cabecalho preto e vermelho (era verde) e caixas do lobby no mesmo vocabulario das demais telas.
+   3) Nova carreira (menu principal): campos, botao de arquivo e lista de clubes no padrao do jogo (eram controles nativos do navegador). */
+
+/* 1 · Central */
+.v4-ticker>b{position:relative;z-index:2;background:linear-gradient(90deg,var(--rd-1a0e11),var(--rd-2b1218));border-left:3px solid var(--rd-red);color:var(--rd-ff8a98);box-shadow:8px 0 12px var(--rd-0b0909)}
+.v4-ticker .v4-run{position:relative;z-index:1}
+.v4-run span i{color:var(--rd-ff8a98)}
+.v4-mode>span{right:78px}
+.v4-mode b{font-size:15px;letter-spacing:1.2px;line-height:1.05}
+.v4-mode:hover,.v4-mode:focus-visible{border-color:var(--rd-red);box-shadow:0 0 0 1px var(--rd-red),0 10px 26px var(--rd-e4344d30);outline:none}
+
+/* 2 · Salas */
+.hero.rm-hero{background:radial-gradient(120% 140% at 100% 0,var(--rd-5a1624) 0,transparent 55%),linear-gradient(110deg,var(--rd-241a1c),var(--rd-150f10) 62%,var(--rd-2a0f17));border-color:var(--rd-5b2a33)}
+.hero.rm-hero:after{color:var(--rd-e4344d14)}
+.rm-lobby .rm-box,.rm-msg{background:linear-gradient(140deg,var(--rd-1d1516),var(--rd-140f10));border:1px solid var(--rd-line);border-left:3px solid var(--rd-red)}
+.rm-lobby .rm-box h3{letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+
+/* 3 · Nova carreira */
+.nc-import input[type=file]{padding:6px 10px;background:var(--rd-151011);border:1px dashed var(--rd-ffffff30);color:var(--rd-c9bfc1);border-radius:8px}
+.nc-import input[type=file]::file-selector-button{margin-right:10px;padding:7px 14px;border:0;border-radius:6px;background:linear-gradient(180deg,var(--rd-red),var(--rd-red-2));color:var(--rd-fff);font:700 12px/1 inherit;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.nc-import input[type=file]::file-selector-button:hover{filter:brightness(1.12)}
+.nc-pick select,.nc-pick input{background:var(--rd-151011);border:1px solid var(--rd-ffffff22);border-radius:8px;color:var(--rd-efe7e8)}
+.nc-pick select:focus-visible,.nc-pick input:focus-visible{border-color:var(--rd-red);box-shadow:0 0 0 3px var(--rd-e4344d33);outline:none}
+.nc-teams li{border:1px solid var(--rd-line);border-radius:10px;background:linear-gradient(140deg,var(--rd-1d1516),var(--rd-140f10));transition:border-color .15s,transform .15s,box-shadow .15s}
+.nc-teams li:hover{border-color:var(--rd-red);transform:translateX(2px)}
+.nc-teams li.sel,.nc-teams li.on,.nc-teams li[aria-selected="true"],.nc-teams li:focus-within{border-color:var(--rd-red);box-shadow:inset 3px 0 0 var(--rd-red),0 0 18px var(--rd-e4344d22)}
+.nc-sheet{border:1px solid var(--rd-line);border-radius:12px;background:linear-gradient(150deg,var(--rd-1d1516),var(--rd-120d0e))}

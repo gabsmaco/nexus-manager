@@ -752,13 +752,15 @@
    "deps": [],
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "state": "em-andamento",
+   "state": "feito",
    "id": "redesign-handoff",
    "prio": 2,
    "title": "DOM-REDESIGN-01: briefing com capturas reais para Gemini e Muse, réplica cruzada, handoff local (tools/pr-assets.mjs), implementar só aprovados de alto impacto e baixo risco",
    "accept": "manifesto versionado; APROVADOS.md; nada fora do fluxo do beta antes de 20/12",
    "note": "7397204595, 7397231289 | 08/12: Gemini e Muse saem do fluxo (ordem do titular); propostas do Claude do chat e do ChatGPT, validadas e implementadas pelo Claude Code.",
-   "changedAt": "2026-12-08T16:28:00.159Z"
+   "changedAt": "2026-12-08T17:32:38.440Z",
+   "needsOwner": null,
+   "evidence": "08/12: 3 melhorias (central, salas, nova carreira) do Claude do chat aplicadas e registradas em docs/design/APROVADOS.md; regressão 115/115, Live Demo 61/61, capturas conferidas. Gemini e Muse fora por decisão do titular; sem parecer do ChatGPT até aqui; Firefox e Safari não verificados."
   },
   {
    "id": "store-v2",

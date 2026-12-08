@@ -405,14 +405,14 @@
   },SYNC_POLL);return true}
  function ensure(){
   const r=latest();if(!r){M=null;return null}
-  if(!M||M.r!==r&&(M.key!==r.day+':'+r.opponent+':'+r.kills+':'+r.enemy)){M=build(r);M.key=r.day+':'+r.opponent+':'+r.kills+':'+r.enemy;clock=0;shown=0;fx.length=0;banners.length=0;narration.length=0;playing=false;cam={x:.5,y:.5,z:1}}
+  if(!M||M.r!==r&&(M.key!==r.day+':'+r.opponent+':'+r.kills+':'+r.enemy)){M=build(r);M.key=r.day+':'+r.opponent+':'+r.kills+':'+r.enemy;clock=0;shown=0;fx.length=0;banners.length=0;narration.length=0;playing=!!r.autoplay;cam={x:.5,y:.5,z:1}}
   return M;
  }
  const keyOf=r=>r?r.day+':'+r.opponent+':'+r.kills+':'+r.enemy:'';
  function arenaView(mode){
   askVersion();
   const m=ensure(),r=m?.r;
-  const tag=m&&r.external?`<span class="da-mode ext">${h(r.sync?(r.label||'AO VIVO SINCRONIZADO')+' · relógio do servidor ('+r.sync.speed+'×), sem acelerar nem pular':(r.label||'REPLAY · amistoso de sala · '+r.opponent))} · sem efeito na carreira</span> ${btn(r.backLabel||'Voltar às salas','daextclose','')}`:mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span> '+btn('Ir ao pós-jogo','mfpost',''):m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
+  const tag=m&&r.external?`<span class="da-mode ext">${h(r.sync?(r.label||'AO VIVO SINCRONIZADO')+' · relógio do servidor ('+r.sync.speed+'×), sem acelerar nem pular':(r.label||(r.live?'AO VIVO · amistoso de sala · ':'REPLAY · amistoso de sala · ')+(r.label?'':r.opponent)))} · sem efeito na carreira</span> ${btn(r.backLabel||'Voltar às salas','daextclose','')}`:mode==='live'?'<span class="da-mode live">● AO VIVO · partida recém-disputada</span> '+btn('Ir ao pós-jogo','mfpost',''):m?`<span class="da-mode">REPLAY · partida já disputada · dia ${r.day} vs ${h(r.opponent)}</span>`:'';
   const head=`<div class="da-head"><div><div class="da-word">DOM <span>ARENA</span></div><div class="da-ded">✦ Dedicada ao DOM</div></div>${tag}<span class="spacer"></span><small class="muted">Visualização 2D dos eventos reais do motor · notas e efeitos simulados</small></div>`;
   if(!m)return `<section class="da-shell">${head}<div class="da-empty"><h2>Nenhuma partida para assistir ainda</h2><p>Faça o draft e jogue: a partida aparece aqui com os 10 campeões em campo.</p>${btn('Ir para o draft alternado','go','pickban','primary')}</div></section>`;
   setTimeout(()=>{const cv=document.getElementById('domArenaCanvas');if(!cv)return;const w=Math.max(320,Math.min(cv.parentElement.clientWidth,820,window.innerHeight-250)),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);cv.style.width=cv.style.height=w+'px';terrain=null;if(!loopOn){loopOn=true;lastFrame=0;requestAnimationFrame(frame)}hud()},0);

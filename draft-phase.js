@@ -42,17 +42,18 @@
  /* ---------- AI decisions ---------- */
  function comfort(p,c){return NexusDraft?NexusDraft.comfort(p,c):0}
  // Ban: the champion the opponent is most comfortable on, in roles they still have to fill.
+ let banWhy=null;
  function aiBan(s,side){
   const q=s.phase,foe=other(side),targets=players(s,foe),roles=openRoles(q,foe),no=blocked(s,q);
   let best=null;
   for(const c of D.champions){
    if(no.has(c.key))continue;
-   let score=0;
-   for(const r of roles)if(c.roles.includes(r))score=Math.max(score,comfort(targets[r],c));
+   let score=0,why=null;
+   for(const r of roles)if(c.roles.includes(r)){const v=comfort(targets[r],c);if(v>score||!why){score=Math.max(score,v);if(v>=score)why={role:r,player:targets[r]?.name||targets[r]?.id||'',champ:c.key}}}
    score+=(c.roles.filter(r=>roles.includes(r)).length-1)*.4; // flex threats are worth more
-   if(!best||score>best.score||score===best.score&&c.key<best.key)best={key:c.key,score};
+   if(!best||score>best.score||score===best.score&&c.key<best.key)best={key:c.key,score,why};
   }
-  return best?.key||null;
+  banWhy=best?.why||null;return best?.key||null;
  }
  // Pick: plan the remaining roles against what the opponent revealed, then lock the most valuable one.
  function aiPick(s,side){
@@ -89,7 +90,7 @@
   const q=state(s);if(!q)return null;
   const done=q.step>=ORDER.length,[side,type]=done?[null,null]:ORDER[q.step];
   const no=blocked(s,q);
-  return {side:q.side,enemy:other(q.side),step:q.step,total:ORDER.length,done,turn:side,type,yourTurn:!done&&side===q.side,
+  return {side:q.side,enemy:other(q.side),step:q.step,total:ORDER.length,done,turn:side,type,yourTurn:!done&&side===q.side,aiTurn:!done&&side!==q.side,
    bans:{blue:q.bans.blue.slice(),red:q.bans.red.slice()},
    picks:{blue:q.picks.blue.map(p=>({...p})),red:q.picks.red.map(p=>({...p}))},
    openRoles:openRoles(q,q.side),available:D.champions.filter(c=>!no.has(c.key)).map(c=>c.key),log:q.log.slice()};
@@ -102,7 +103,10 @@
   if(q.step>=ORDER.length)finish(s);
  }
  // Runs AI steps until it is the user's turn or the draft is over.
- E.phaseAI=function(s){
+ // E.phasePaced: the screen drives the AI one step at a time (E.phaseAIStep) so each ban/pick takes its time
+ E.phasePaced=false;
+ E.phaseAI=function(s,force){
+  if(E.phasePaced&&!force)return 0;
   const q=state(s);if(!q)return 0;let n=0;
   while(q.step<ORDER.length&&ORDER[q.step][0]!==q.side){
    const [side,type]=ORDER[q.step];
@@ -111,6 +115,17 @@
    n++;
   }
   return n;
+ };
+ // one AI step (the opponent's turn), with the reason the commission can explain
+ E.phaseAIStep=function(s){
+  const q=state(s);if(!q||q.step>=ORDER.length)return null;const [side,type]=ORDER[q.step];if(side===q.side)return null;
+  if(type==="ban"){const k=aiBan(s,side);if(!k)return null;const why=banWhy;apply(s,side,type,k);return {side,type,key:k,why}}
+  const p=aiPick(s,side);if(!p)return null;apply(s,side,type,p.key,p.role);return {side,type,key:p.key,role:p.role}
+ };
+ // Commission scouting: each player's most played champions (games, win rate), from the pool data; nothing invented
+ E.phaseScout=function(s,which){
+  const q=state(s);if(!q)return [];const side=which==="own"?q.side:other(q.side),no=blocked(s,q),pl=players(s,side);
+  return Object.entries(pl).map(([role,p])=>({role,player:p?.name||p?.id||"",top:(p?.pool||[]).map(x=>{const c=D.champions.find(c=>c.name===x[0]||c.key===x[0]);const n=Number(x[1])||0,w=Number(x[2]);return {key:c?.key||null,name:c?.name||String(x[0]),n,wr:Number.isFinite(w)&&n>0&&w<=n?Math.round(w/n*100):null,gone:!!(c&&no.has(c.key))}}).sort((a,b)=>b.n-a.n).slice(0,4)}));
  };
  E.phaseAct=function(s,key,role){
   const q=state(s);if(!q)return "Inicie o draft primeiro.";
@@ -170,7 +185,9 @@
   const with_=q.picks[me].map(p=>({key:p.key,synergy:tools.pair(c,C.get(p.key),c.roles[0],p.role)}));
   return {key,roles:c.roles.slice(),dmg:c.dmg,traits:{...(c.traits||{})},vs,with:with_};
  };
- E.phaseAuto=function(s){const q=state(s);if(!q)return "Inicie o draft primeiro.";while(q.step<ORDER.length){const x=E.phaseSuggest(s);if(!x)return "Sem escolha legal disponível.";const e=E.phaseAct(s,x.key,x.role);if(e)return e}return ""};
+ E.phaseAuto=function(s){const q=state(s);if(!q)return "Inicie o draft primeiro.";const was=E.phasePaced;E.phasePaced=false;try{E.phaseAI(s,true)}finally{E.phasePaced=was}
+  E.phasePaced=false;try{return phaseAutoRun(s,q)}finally{E.phasePaced=was}};
+ function phaseAutoRun(s,q){while(q.step<ORDER.length){const x=E.phaseSuggest(s);if(!x)return "Sem escolha legal disponível.";const e=E.phaseAct(s,x.key,x.role);if(e)return e}return ""};
  E.phaseCancel=function(s){delete s.phase;s.draft={};s.bans=[]};
  function finish(s){
   const q=s.phase,me=q.side,foe=other(me);

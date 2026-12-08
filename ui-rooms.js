@@ -96,8 +96,9 @@
   else if(r.state==='ready')body=`<p>Elencos travados · ${online()?'a partida roda uma única vez no servidor, com semente secreta.':'seed determinística '+(r.seed>>>0).toString(16).padStart(8,'0')+'.'}</p>${btn('▶ Iniciar partida','rmplay','','primary')}`;
   if(r.state==='done'&&!r.result){const p=r.presentation||{};const mm=t=>Math.floor((t||0)/60)+':'+String(Math.floor((t||0)%60)).padStart(2,'0');
    body=`<div class="rm-result rm-live"><b>Transmissão sincronizada</b> · ${mm(p.t)} de ${mm(p.total)}</div><p class="muted">Os dois jogadores acompanham o mesmo instante pelo relógio do servidor (${p.speed||'—'}×). Ninguém acelera nem vê o resultado antes do fim. A tela se atualiza sozinha.</p>${tp()?.replay&&window.NexusArena?.openSync?btn('▶ Assistir sincronizado na DOM Arena','rmsync','','primary'):''}`}
-  else if(r.state==='done'){const x=r.result;body=`<div class="rm-result"><b>${x.winner===me()?'Vitória':'Derrota'}</b> · ${x.kills[0]} × ${x.kills[1]} · ${x.minutes} min</div><p class="muted">Amistoso · sem recompensa econômica. Resultado imutável: repetir a partida devolve o mesmo resultado.</p>${x.report?.feed&&x.report?.snapshots?.length&&window.NexusArena?btn('▶ Ver replay na DOM Arena','rmreplay','','primary'):''}`}
-  if(r.state==='cancelled')body='<p>Sala cancelada pelo anfitrião.</p>';
+  else if(r.state==='done'){const x=r.result,can=!!(x.report?.feed&&x.report?.snapshots?.length&&window.NexusArena);
+   body=can&&!watched[r.id]?`<div class="rm-result rm-live"><b>Partida pronta</b> · a batalha rola ao vivo na DOM Arena</div><p class="muted">O resultado aparece quando a luta terminar.</p>${btn('▶ Assistir a batalha','rmwatch','','primary')}`
+    :`<div class="rm-result"><b>${x.winner===me()?'Vitória':'Derrota'}</b> · ${x.kills[0]} × ${x.kills[1]} · ${x.minutes} min</div><p class="muted">Amistoso · sem recompensa econômica. Resultado imutável: repetir a partida devolve o mesmo resultado.</p>`}  if(r.state==='cancelled')body='<p>Sala cancelada pelo anfitrião.</p>';
   if(r.state==='expired')body=`<p class="rm-warn">Sala expirada (${r.guest?'15 min sem confirmação de Pronto':'30 min sem oponente'}).</p>`;
   const canLeave=['open','full'].includes(r.state);
   return `<section class="rm-room"><div class="rm-head"><span class="rm-state rm-${r.state}">${LABEL[r.state]}</span><b>${r.visibility==='private'?'Sala privada':'Sala pública'}</b><span class="spacer"></span>
@@ -112,16 +113,23 @@
  if(typeof nav!=='undefined'&&Array.isArray(nav)&&!nav.some(x=>x[0]==='rooms'))nav.push(['rooms','⌂  Salas']);
  // actions: the local test answers synchronously, the server asynchronously; both go through the same code
  let busy=false;
+ const watched={};// rooms whose battle was already shown live (the result only appears after it)
+ // UT online step 2: same instant for both players, from the server clock. The arena needs the first minute snapshot
+ // (second 55 on the server clock): wait for it, never invent it.
+ function openLive(r){watched[r.id]=1;
+  const first=async(n=0)=>{const d=await tp().replay(r.id);if(d&&!d.error&&!d.report?.snapshots?.length&&n<30){msg='Abrindo a transmissão: aguardando o primeiro minuto da partida no servidor…';render();await new Promise(ok=>setTimeout(ok,1000));return first(n+1)}return d};
+  return first().then(d=>{msg='';const ok=d&&!d.error&&window.NexusArena.openSync({host:r.host,opponent:r.host+' × '+r.guest,label:'AO VIVO SINCRONIZADO · '+r.host+' × '+r.guest,backLabel:'Voltar às salas',backPage:'rooms',refetch:()=>tp().replay(r.id)},d);
+   if(ok)page='arena';else msg='Transmissão indisponível para esta sala agora.';render()})}
+ // the battle starts by itself for both players the first time this tab sees the match running (owner, 08/12)
+ const autoLive=()=>{const r=online()&&room();if(!r||r.state!=='done'||r.result||watched[r.id]||!tp().replay||!window.NexusArena?.openSync)return false;openLive(r);return true};
+ const liveOpen=r=>{const x=r&&r.result;return !!(x&&window.NexusArena&&window.NexusArena.openExternal({day:'amistoso',opponent:`${r.host} × ${r.guest}`,win:x.winner===r.host,kills:x.kills[0],enemy:x.kills[1],minutes:x.minutes,report:x.report,draft:x.draft,autoplay:true,live:true,label:'AO VIVO · amistoso de sala · '+r.host+' × '+r.guest}))};
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||!/^rm/.test(b.dataset.a))return;e.stopImmediatePropagation();
   const a=b.dataset.a,id=b.dataset.id;msg='';if(busy)return;
   const out=async x=>{x=await x;if(x&&x.error)msg=x.error;return x||{}};
   if(a==='rmlocalon'){if(!tp())_t={kind:'local',...K.memoryRooms()};render();return}
   if(!tp()){render();return}
-  if(a==='rmsync'){const r=room();if(!r||!tp()?.replay)return;// UT online step 2: same instant for both players, from the server clock
-   // the arena needs the first minute snapshot (taken at second 55 on the server clock): wait for it, never invent it
-   const first=async(n=0)=>{const d=await tp().replay(r.id);if(d&&!d.error&&!d.report?.snapshots?.length&&n<30){msg='Abrindo a transmissão: aguardando o primeiro minuto da partida no servidor…';render();await new Promise(ok=>setTimeout(ok,1000));return first(n+1)}return d};
-   first().then(d=>{msg='';const ok=d&&!d.error&&window.NexusArena.openSync({host:r.host,opponent:r.host+' × '+r.guest,label:'AO VIVO SINCRONIZADO · '+r.host+' × '+r.guest,backLabel:'Voltar às salas',backPage:'rooms',refetch:()=>tp().replay(r.id)},d);
-    if(ok)page='arena';else msg='Transmissão indisponível para esta sala agora.';render()});return}
+  if(a==='rmsync'){const r=room();if(r&&tp()?.replay)openLive(r);return}
+  if(a==='rmwatch'){const r=room();if(r&&liveOpen(r)){watched[r.id]=1;page='arena'}else{if(r)watched[r.id]=1;msg='Batalha indisponível para esta sala; o resultado foi liberado.'}render();return}
   if(a==='rmreplay'){const r=room(),x=r&&r.result;// friendly replay: nothing is written to the career save
    if(x&&window.NexusArena.openExternal({day:'amistoso',opponent:`${r.host} × ${r.guest}`,win:x.winner===r.host,kills:x.kills[0],enemy:x.kills[1],minutes:x.minutes,report:x.report,draft:x.draft})){page='arena'}else msg='Replay indisponível para esta sala.';render();return}
   busy=true;
@@ -147,7 +155,7 @@
    else if(a==='rmblocked'){msg=online()?'Pronto bloqueado: escolha uma carta sua para cada posição.':'Pronto bloqueado: corrija a escalação em Cartas.'}
    else if(a==='rmready'){const snap=K.snapshot(mySquad(),myCards(),document.getElementById('rmTactic')?.value||'balanced');if(snap.error)msg=snap.error;else await out(tp().ready(current,me(),snap));confirm=false}
    else if(a==='rmchoose'){await out(tp().choose(current,me(),document.getElementById('rmFinal')?.value||'balanced'))}
-   else if(a==='rmplay'){await out(tp().play(current,{E,P:E.P}))}
+   else if(a==='rmplay'){await out(tp().play(current,{E,P:E.P}));const r=room();if(r&&r.state==='done'&&r.result&&!online()){if(liveOpen(r)){watched[r.id]=1;page='arena'}}else autoLive()}
    else if(a==='rmguestjoin'&&tp().kind==='local'){await out(tp().join(current,GUEST,room()?.code))}
    else if(a==='rmguestready'&&tp().kind==='local'){const cs=guestCards(current);await out(tp().ready(current,GUEST,K.snapshot(squadOf(cs),cs,'balanced')))}
   }finally{busy=false}
@@ -161,7 +169,7 @@
   const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&ae.closest('.rm-lobby,.rm-room'))return;
   // the list of defenses to challenge is only needed on the lobby (no open room)
   if(!current&&tp().defenses){const d=await tp().defenses();if(d.defenses&&JSON.stringify(d.defenses)!==JSON.stringify(defs)){defs=d.defenses;render()}}
-  if(await tp().refresh(current))render()},3000);
+  if(await tp().refresh(current))render();autoLive()},3000);
  window.DomRooms={transport:()=>tp()?.kind||null,room:()=>room()};
 })();
 // decision window countdown: repaint once a second while the window is on screen (display only; the server decides)

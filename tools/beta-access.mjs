@@ -84,6 +84,9 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  try{
   if(cmd==='start')await start();
   else if(cmd==='stop')stop();
+  // new game screens for guests without changing the address (the page files are read on each request); a change in
+  // the server itself still needs stop + start
+  else if(cmd==='refresh'){const s=state();if(!s)throw new Error('o acesso está desligado');s.build=buildSite();writeFileSync(STATE,JSON.stringify(s));console.log('Jogo dos convidados atualizado para '+s.build+'.')}
   else if(cmd==='status'){const s=state(),on=s&&ours(s.tunnel,'cloudflared.exe')&&ours(s.server,'node.exe');console.log(on?`LIGADO (versão ${s.build}): ${s.url}`:'DESLIGADO')}
   else if((cmd==='invite'||cmd==='revoke')&&who){
    const {openStore,createInvite,revokeInvites}=await import('../server/rooms-server.mjs');mkdirSync(CACHE,{recursive:true});const db=openStore(DB);

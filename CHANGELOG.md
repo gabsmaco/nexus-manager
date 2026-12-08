@@ -11,6 +11,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 - DOM Arena: mapa novo (arte própria em canvas, também no 3D) e sons sintetizados com narrador opcional em português; nenhum áudio, voz ou imagem da Riot no mapa e no som (patch 31 do Claude do chat).
 - Acesso dos convidados pelo navegador: `beta-ligar.cmd`, `beta-convite.cmd` e `beta-desligar.cmd` (servidor só neste computador, login por convite, Cloudflare Quick Tunnel); decisão do titular de 08/12.
 - Endereço fixo para convidados: `dom-manager-jogo.vercel.app/online`; ligar e desligar as salas atualiza a página.
+- Salas: a batalha abre ao vivo sozinha (na sala online, para os dois jogadores), sem botão de replay (patch 32).
+- Draft: o adversário leva cerca de 8 s por ban e 10 s por pick, com "Pular espera" e a análise da comissão sobre os campeões mais jogados (patch 33).
 
 ### Adicionado e corrigido (2026-12-07)
 - **Identidade:** visual rubro-negro, ícones novos na Central, no menu e nas posições; "Ultimate Team" passa a "Ultimate Nexus" nas telas (66ca4c1, 2f8789e).

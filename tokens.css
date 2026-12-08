@@ -71,3 +71,5 @@
 
 :root{/* patch 24: flat headline colours */
  --k24-fff:#fff;--k24-ff6b7f:#ff6b7f;--k24-ff5a70:#ff5a70}
+:root{/* patch 33: draft commission panel */
+ --k33-cfd3dc:#cfd3dc}

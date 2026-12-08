@@ -615,10 +615,11 @@ async function ultimateTeam(){
   if(await page.evaluate(()=>DomRooms.room()?.state)!=='ready')return false;
   const before=await page.evaluate(()=>JSON.stringify({m:s.money,c:s.coins,h:(s.history||[]).length}));
   await click('[data-a="rmplay"]');
-  const r=await page.evaluate(()=>({st:DomRooms.room()?.state,res:DomRooms.room()?.result,txt:document.querySelector('.rm-result')?.textContent,after:JSON.stringify({m:s.money,c:s.coins,h:(s.history||[]).length})}));
+  // the battle opens by itself, live; no replay button
+  const live=await page.waitForSelector('.da-mode.ext',{timeout:5000}).then(e=>e.textContent(),()=>'');
+  const r=await page.evaluate(()=>({st:DomRooms.room()?.state,res:DomRooms.room()?.result,after:JSON.stringify({m:s.money,c:s.coins,h:(s.history||[]).length})}));
   // arena-replay-amistoso: the finished friendly opens in the DOM Arena; same kills as the result; career save untouched
   const hist0=await page.evaluate(()=>JSON.stringify(s.history||[]));
-  await click('[data-a="rmreplay"]');await page.waitForSelector('.da-mode.ext',{timeout:5000});
   await page.waitForFunction(()=>window.__domArena&&window.__domArena.duration>0,null,{timeout:5000});await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});
   // 7407421093: no masked timeout; if the replay never reaches its end the step fails with the arena state
   const reached=await page.waitForFunction(()=>window.__domArena?.done,null,{timeout:5000}).then(()=>true,()=>false);
@@ -626,15 +627,15 @@ async function ultimateTeam(){
   const rp=await page.evaluate(()=>({st:{...window.__domArena},hist:JSON.stringify(s.history||[])}));
   const sameKills=rp.st.totalKills===r.res.kills[0]+r.res.kills[1]&&rp.st.shownKills===rp.st.totalKills;
   await click('[data-a="daextclose"]');
-  const back=await page.evaluate(()=>({rooms:!!document.querySelector('.rm-room'),ext:window.NexusArena.external()}));
+  const back=await page.evaluate(()=>({rooms:!!document.querySelector('.rm-room'),ext:window.NexusArena.external(),txt:document.querySelector('.rm-result')?.textContent||'',replay:!!document.querySelector('[data-a="rmreplay"]')}));
   if(!sameKills||rp.hist!==hist0||!back.rooms||back.ext)console.log('  replay amistoso: '+JSON.stringify({kills:r.res.kills,st:rp.st,histOk:rp.hist===hist0,back}));
   await click('[data-a="rmback"]');
-  return r.st==='done'&&!!r.txt&&r.res.kills.length===2&&r.after===before&&sameKills&&rp.hist===hist0&&back.rooms&&!back.ext;
+  return r.st==='done'&&/AO VIVO/.test(live)&&/Vitória|Derrota/.test(back.txt)&&!back.replay&&r.res.kills.length===2&&r.after===before&&sameKills&&rp.hist===hist0&&back.rooms&&!back.ext;
  });
  // Two real browsers (isolated contexts) against the authoritative lab server (CHATGPT-REVIEW 7399997911/7400012559):
  // in-process server on 127.0.0.1 serving dist/ with an in-memory database; test login with PIN; server-chosen lab pack;
  // invite seen by polling; cards picked by hand; one match on the server; the same result on both screens.
- // (local rooms step above also covers: Ver replay na DOM Arena)
+ // (local rooms step above also covers: a batalha ao vivo da sala de teste)
  await feature('UT: batalha contra IA animada na DOM Arena (um único resultado do motor)',async()=>{
   // ut-live-battle: the engine simulates once; the Arena plays that report; the result is announced at the end
   await nav('cards');if(await page.locator('[data-a="utab"][data-id="lobby"]').count())await click('[data-a="utab"][data-id="lobby"]');
@@ -689,14 +690,13 @@ async function ultimateTeam(){
    await b.waitForSelector('text=revelado quando os dois confirmarem',{timeout:15000});
    if(!await pickAll(b))return false;await b.waitForSelector('.rm-state.rm-ready');await a.waitForSelector('.rm-state.rm-ready',{timeout:15000});
    await Promise.all([a.click('[data-a="rmplay"]'),b.click('[data-a="rmplay"]')]);
-   // both browsers first watch the synchronised presentation, with no winner or score yet
-   await a.waitForSelector('.rm-live',{timeout:20000});await b.waitForSelector('.rm-live',{timeout:20000});
-   const early=await a.evaluate(()=>({res:DomRooms.room().result,txt:document.querySelector('.rm-live')?.textContent||''}));
-   if(early.res||!/Transmissão sincronizada/.test(early.txt)){console.log('  salas online: resultado antes do fim da transmissão '+JSON.stringify(early));return false}
+   // the battle opens by itself on both browsers (no click), with no winner or score yet
+   await a.waitForSelector('.da-shell canvas',{timeout:30000});await b.waitForSelector('.da-shell canvas',{timeout:30000});
+   const early=await a.evaluate(()=>({res:DomRooms.room().result,txt:document.querySelector('.da-mode')?.textContent||''}));
+   if(early.res||!/AO VIVO SINCRONIZADO/.test(early.txt)){console.log('  salas online: resultado antes do fim da transmissão '+JSON.stringify(early));return false}
    // UT online step 2: both watch the match in the DOM Arena on the server's clock (same instant, nothing to speed up)
    const API=`http://127.0.0.1:${lab.address().port}/api`,rid=await a.evaluate(()=>DomRooms.room().id);
-   await Promise.all([a.click('[data-a="rmsync"]'),b.click('[data-a="rmsync"]')]);
-   await a.waitForSelector('.da-shell canvas',{timeout:15000});await b.waitForSelector('.da-shell canvas',{timeout:15000});await a.waitForTimeout(4500);
+   await a.waitForTimeout(4500);
    const [sa,sb]=await Promise.all([a.evaluate(()=>({t:window.__domArena?.t,done:window.__domArena?.done,tag:document.querySelector('.da-mode')?.textContent||''})),b.evaluate(()=>({t:window.__domArena?.t,done:window.__domArena?.done}))]);
    if(!/AO VIVO SINCRONIZADO/.test(sa.tag)||!(sa.t>0)||Math.abs(sa.t-sb.t)>SPEED*2||sa.done){console.log('  salas sincronizadas: '+JSON.stringify({sa,sb}));return false}
    // the controls cannot speed it up: after 8x and pause the clock still follows the server
@@ -1056,10 +1056,15 @@ async function playMatch(){
   if(await page.locator('[data-a="pbcancel"]').count())await click('[data-a="pbcancel"]');
   const side=sideFlip++%2?'red':'blue';
   await click(`[data-a="pbstart"][data-id="${side}"]`);
-  for(let guard=0;guard<30;guard++){
-   const st=await game(()=>{const i=E.phaseInfo(s);return i&&{done:i.done,you:i.yourTurn,type:i.type}});
+  let waited=false;
+  for(let guard=0;guard<45;guard++){
+   const st=await game(()=>{const i=E.phaseInfo(s);return i&&{done:i.done,you:i.yourTurn,type:i.type,step:i.step}});
    if(!st)return false;if(st.done)break;
-   if(!st.you){await pace(300);continue}
+   if(!st.you){
+    // the opponent takes its time (owner, 08/12): checked once, then skipped like a person in a hurry
+    if(!waited){await pace(1200);const now=await game(()=>E.phaseInfo(s).step),panel=await page.locator('#bdScout').count();
+     if(now!==st.step||!panel){console.log('  draft: adversário respondeu na hora ou sem análise '+JSON.stringify({antes:st.step,depois:now,panel}));return false}waited=true}
+    await click('[data-a="pbskip"]');continue}
    // Like a person: look at the grid, then take the analyst's highlighted suggestion.
    await click('.nx-tile.sug');
   }

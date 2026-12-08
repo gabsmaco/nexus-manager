@@ -11,6 +11,7 @@
  const ROLE_NAMES={top:'Topo',jungle:'Selva',mid:'Meio',adc:'Atirador',sup:'Suporte'};
  const STYLE={agressivo:'Agressivo',seguro:'Seguro',equilibrado:'Equilibrado'};
  const STEP_SECONDS=30;
+ E.phasePaced=true;
  let roleSel=null,roleFilter='all',search='',timerOn=true,deadline=0,timerStep=-1,timerHandle=null;
  // Match flow: {key,stage:'live'|'post'} for the match just played from this screen. Old matches are replays only.
  // Persisted in the save as s.matchFlow so leaving, reloading or importing resumes the same step. Tolerant of old
@@ -103,8 +104,8 @@
      `<div class="bd-tools"><div class="bd-tabs">${tabs}</div><input id="pbsearch" placeholder="Buscar campeão" value="${h(search)}"></div><div class="nx-tiles bd-grid">${grid||'<p class="muted">Nenhum campeão com esse filtro.</p>'}</div>`}</div>
     <div class="bd-team">${teamColumn(i,'red')}</div></div>
    ${i.done?'':`<div class="bd-bottom"><div class="bd-box"><div class="eyebrow">RECOMENDAÇÕES DO TREINADOR</div>${i.yourTurn?recs.map(r=>`<div class="bd-rec">${por(r.key)}<div><b>${h(champ(r.key)?.name)}${r.role?` <small>${ROLE_NAMES[r.role]}</small>`:''}</b><small>${h(r.reasons.join(' · '))}</small></div>${btn(i.type==='ban'?'Banir':'Escolher','pbrec',r.key+(r.role?'|'+r.role:''))}</div>`).join(''):'<p class="muted">Adversário decidindo…</p>'}
-     <div class="actions">${btn('Completar automaticamente','pbauto')}${btn(timerOn?'Pausar cronômetro':'Ligar cronômetro','pbtimer')}${btn('Cancelar draft','pbcancel')}</div></div>
-    <div class="bd-box" id="bdAnalysis">${analysisHtml(sug?.key)}</div>
+     <div class="actions">${i.aiTurn?btn('Pular espera','pbskip'):''}${btn('Completar automaticamente','pbauto')}${btn(timerOn?'Pausar cronômetro':'Ligar cronômetro','pbtimer')}${btn('Cancelar draft','pbcancel')}</div></div>
+    <div class="bd-box" id="bdAnalysis">${analysisHtml(sug?.key)}</div><div class="bd-box bd-scout" id="bdScout">${scoutHtml(i)}</div>
     <div class="bd-box bd-hist"><div class="eyebrow">HISTÓRICO DE ESCOLHAS</div>${i.log.slice().reverse().map(x=>`<p><em>${x.step+1}</em> ${x.side==='blue'?'<span class="blue">Azul</span>':'<span class="red">Vermelho</span>'} ${x.type==='ban'?'bane':'escolhe'} <b>${h(champ(x.key)?.name)}</b>${x.role?` · ${ROLE_NAMES[x.role]}`:''}</p>`).join('')||'<p class="muted">Nenhuma escolha ainda.</p>'}</div></div>`}
   </section>`+(i.done?lastMatch():'');
  }
@@ -124,7 +125,7 @@
     if(flow.stage==='live'&&!window.__domArena)window.NexusArena.live();
     storeFlow();armTimer(null);return flow.stage==='live'?liveView():postView()}}
   storeFlow();
-  armTimer(i);return i?steps(1)+board(i):steps(0)+lobby()};
+  E.phasePaced=true;armTimer(i);armAI(i);return i?steps(1)+board(i):steps(0)+lobby()};
 
  /* ---------- Countdown: when it reaches zero the coach locks the top recommendation ---------- */
  function armTimer(i){
@@ -132,6 +133,27 @@
   if(timerStep!==i.step){timerStep=i.step;deadline=Date.now()+STEP_SECONDS*1000}
   if(!timerHandle)timerHandle=setInterval(tick,250);
  }
+
+ /* ---------- Opponent's turn takes its time: ~8 s per ban, ~10 s per pick, with the commission's reading ---------- */
+ const AI_WAIT={ban:8000,pick:10000};let aiHandle=0,aiTick=0,aiStep=-1,aiStart=0,aiLast=null;
+ const THINK=['Lendo as composições travadas…','Cruzando com os campeões mais jogados de cada jogador…','Avaliando o que sobra para as posições abertas…','Fechando a decisão…'];
+ function aiNote(x){if(!x)return '';const c=champ(x.key)?.name||x.key;
+  return x.type==='ban'?`${x.side==='blue'?'Azul':'Vermelho'} baniu <b>${h(c)}</b>${x.why&&x.why.player?` · de olho em <b>${h(x.why.player)}</b> (${ROLE_NAMES[x.why.role]||''})`:''}`:`${x.side==='blue'?'Azul':'Vermelho'} escolheu <b>${h(c)}</b>${x.role?` · ${ROLE_NAMES[x.role]}`:''}`}
+ function aiRun(){clearTimeout(aiHandle);clearInterval(aiTick);aiHandle=0;aiTick=0;aiStep=-1;
+  if(page!=='pickban')return;const x=E.phaseAIStep(s);if(x){aiLast=aiNote(x);toast(aiLast.replace(/<[^>]+>/g,''))}render()}
+ function armAI(i){
+  if(!i||i.done||!i.aiTurn){clearTimeout(aiHandle);clearInterval(aiTick);aiHandle=0;aiTick=0;aiStep=-1;return}
+  if(aiStep===i.step&&aiHandle)return;
+  clearTimeout(aiHandle);clearInterval(aiTick);aiStep=i.step;aiStart=Date.now();const ms=AI_WAIT[i.type]||8000;
+  aiHandle=setTimeout(aiRun,ms);
+  aiTick=setInterval(()=>{const el=document.getElementById('bdThink');if(!el){if(page!=='pickban'){clearInterval(aiTick);aiTick=0}return}
+   const e=Date.now()-aiStart,left=Math.max(0,Math.ceil((ms-e)/1000));el.textContent=THINK[Math.min(THINK.length-1,Math.floor(e/ms*THINK.length))]+' '+left+' s'},500);
+ }
+ function scoutHtml(i){
+  const rows=E.phaseScout(s,'foe'),mine=E.phaseScout(s,'own');
+  const line=r=>`<p><b>${h(r.player)}</b> <small>${ROLE_NAMES[r.role]||''}</small> ${r.top.length?r.top.map(t=>`<span class="${t.gone?'muted':''}" title="${t.n} jogos${t.wr===null?'':' · '+t.wr+'% vitórias'}">${t.gone?'<s>':''}${h(t.name)}${t.gone?'</s>':''} <small>${t.n}j${t.wr===null?'':' '+t.wr+'%'}</small></span>`).join(' · '):'<span class="muted">sem histórico de campeões</span>'}</p>`;
+  return `<div class="eyebrow">COMISSÃO TÉCNICA · ANÁLISE</div>${i.aiTurn?`<p class="bd-think"><b>${i.turn==='blue'?'Azul':'Vermelho'} está decidindo</b> · <span id="bdThink">${THINK[0]}</span></p>`:''}${aiLast?`<p class="bd-last">${aiLast}</p>`:''}
+   <small>Mais jogados do adversário (candidatos a ban)</small>${rows.map(line).join('')||'<p class="muted">sem dados</p>'}<small>Os seus jogadores</small>${mine.map(line).join('')}`}
  function tick(){
   const el=document.getElementById('bdTimer');if(!el&&timerHandle&&page!=='pickban'){clearInterval(timerHandle);timerHandle=null}if(!el||!deadline)return;
   const left=Math.max(0,deadline-Date.now()),sec=Math.ceil(left/1000);el.textContent=sec;
@@ -143,7 +165,7 @@
  /* ---------- Actions ---------- */
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
-  if(!['pbstart','pbpick','pbrole','pbauto','pbcancel','pbarena','pbquick','pbfilter','pbrec','pbtimer','mfpost','mfnext','mfreplay'].includes(a))return;
+  if(!['pbstart','pbpick','pbrole','pbauto','pbcancel','pbarena','pbquick','pbfilter','pbrec','pbtimer','pbskip','mfpost','mfnext','mfreplay'].includes(a))return;
   e.stopImmediatePropagation();let msg='';flow=loadFlow();
   if(a==='pbarena'||a==='pbquick'){
    // Only a completed draft starts a match, once: a second click while simulating is ignored.
@@ -163,6 +185,7 @@
   else if(a==='pbrec'){const [k,r]=String(id).split('|');msg=E.phaseAct(s,k,r||undefined);search=''}
   else if(a==='pbrole')roleSel=id;
   else if(a==='pbfilter')roleFilter=id;
+  else if(a==='pbskip'){aiRun();return}
   else if(a==='pbtimer'){timerOn=!timerOn;timerStep=-1}
   else if(a==='pbauto')msg=E.phaseAuto(s);
   else if(a==='pbcancel')E.phaseCancel(s);

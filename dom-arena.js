@@ -79,7 +79,7 @@
 
  /* ---------- Narration ---------- */
  const pick=(arr,seed)=>arr[Math.abs(seed)%arr.length];
- function say(t,text,cls=''){narration.unshift({t,text,cls});if(narration.length>40)narration.pop()}
+ function say(t,text,cls=''){narration.unshift({t,text,cls});if(narration.length>40)narration.pop();callout(text,cls)}
  function nameOf(i,j){return M.names[i][j].name}
  function onEvent(e){
   if(e.type==='kill'){
@@ -101,14 +101,14 @@
    if(recent===3){banner(e.t,'TEAMFIGHT',null);say(e.t,`TEAMFIGHT ${IN_ZONE(zone)}! As duas equipes se jogam na luta.`,'big');M.focus={x:V.x,y:V.y,until:e.t+14}}
    const deadAll=[0,1,2,3,4].every(j=>deadAt(1-e.side,j,e.t+0.01));
    if(deadAll){banner(e.t,'ACE · '+sideName(e.side).toUpperCase(),e.side);say(e.t,`ACE! O ${sideName(e.side)} limpou o time adversário.`,'big')}
-   blip(e.side?330:440,.07);
+   if(same>=2)sfx('multi');else sfx(e.side?'kill':'killme');
   }else if(e.type==='text'){
    const tx=e.text,side=/Vermelho/.test(tx)?1:/Azul/.test(tx)?0:null;
-   if(/^Alma do dragão/.test(tx)){banner(e.t,'ALMA DO DRAGÃO',side);say(e.t,`O ${sideName(side)} garante a ALMA DO DRAGÃO! Poder permanente para o resto da partida.`,'big');pit('riverBot',e.t,'#f1556a')}
-   else if(/^Dragão Ancião/.test(tx)){banner(e.t,'DRAGÃO ANCIÃO',side);say(e.t,`DRAGÃO ANCIÃO para o ${sideName(side)}! Três minutos de execução garantida.`,'big');pit('riverBot',e.t,'#c9a7ff')}
-   else if(/^Dragão/.test(tx)){say(e.t,`Dragão para o ${sideName(side)}.`);pit('riverBot',e.t,'#f1586c')}
-   else if(/^Barão/.test(tx)){banner(e.t,'BARÃO NASHOR',side);say(e.t,`BARÃO NASHOR com o ${sideName(side)}! Hora de empurrar as rotas.`,'big');pit('riverTop',e.t,'#a06bff')}
-   else if(/^Arauto/.test(tx)){say(e.t,`Arauto do Vale garantido pelo ${sideName(side)}.`);pit('riverTop',e.t,'#e87d8b')}
+   if(/^Alma do dragão/.test(tx)){banner(e.t,'ALMA DO DRAGÃO',side);say(e.t,`O ${sideName(side)} garante a ALMA DO DRAGÃO! Poder permanente para o resto da partida.`,'big');pit('riverBot',e.t,'#f1556a');sfx('dragon')}
+   else if(/^Dragão Ancião/.test(tx)){banner(e.t,'DRAGÃO ANCIÃO',side);say(e.t,`DRAGÃO ANCIÃO para o ${sideName(side)}! Três minutos de execução garantida.`,'big');pit('riverBot',e.t,'#c9a7ff');sfx('dragon')}
+   else if(/^Dragão/.test(tx)){say(e.t,`Dragão para o ${sideName(side)}.`);pit('riverBot',e.t,'#f1586c');sfx('dragon')}
+   else if(/^Barão/.test(tx)){banner(e.t,'BARÃO NASHOR',side);say(e.t,`BARÃO NASHOR com o ${sideName(side)}! Hora de empurrar as rotas.`,'big');pit('riverTop',e.t,'#a06bff');sfx('baron')}
+   else if(/^Arauto/.test(tx)){say(e.t,`Arauto do Vale garantido pelo ${sideName(side)}.`);pit('riverTop',e.t,'#e87d8b');sfx('herald')}
    else if(/^Gank (\w+)/.test(tx)){const lane=tx.match(/^Gank (\w+)/)[1];say(e.t,`${nameOf(side??0,1)} aparece para o gank ${IN_ZONE(ZONE_NAME[lane]||lane)}!`)}
    else if(/^Invasão/.test(tx))say(e.t,`${nameOf(side??0,1)} invade a selva inimiga.`);
    else if(/^Torre do Nexus/.test(tx))say(e.t,`Torre do Nexus caiu! O ${sideName(side)} está na porta da base.`,'big');
@@ -120,14 +120,40 @@
   const u=f.kind==='tower'?TOWER_U[f.n]:INHIB_U,pt=lanePoint(f.z,f.side?1-u:u);
   fx.push({type:'boom',t:f.t,x:pt[0],y:pt[1],side:f.side});
   say(f.t,f.kind==='tower'?`Torre ${f.n+1} do ${f.z==='bot'?'bot':f.z==='mid'?'meio':'topo'} ${f.side?'vermelha':'azul'} destruída.`:`Inibidor ${f.side?'vermelho':'azul'} do ${ZONE_NAME[f.z]} destruído! Supertropas a caminho.`,f.kind==='inhib'?'big':'');
-  blip(180,.12);
+  sfx(f.kind==='tower'?'tower':'inhib');
  }
  function pit(z,t,color){const p=ANCHOR[z];fx.push({type:'pit',t,x:p[0],y:p[1],color})}
  function banner(t,text,side){banners.push({t,text,side})}
 
  /* ---------- Optional sound (synthesized, off by default) ---------- */
  let ac=null;
- function blip(freq,len){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=freq;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+len*3);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+len*3)}catch{}}
+ // LoL-style sound kit, all synthesized (original, no Riot audio): impact "ching", turret boom + rubble, inhibitor horn, dragon growl, baron roar, herald screech,
+ // multikill brass rise, fanfare/defeat horn. Plus an optional announcer through the browser voice (pt-BR), never a copy of Riot voice lines.
+ let nb=null;
+ function ctx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+ function noise(t,len,type,f0,f1,vol){const A=ctx();nb=nb||(()=>{const n=A.createBuffer(1,A.sampleRate,A.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return n})();
+  const s=A.createBufferSource();s.buffer=nb;s.loop=true;const f=A.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+len);
+  const g=A.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f).connect(g).connect(A.destination);s.start(t);s.stop(t+len+.05)}
+ function tone(t,len,type,f0,f1,vol,det=0){const A=ctx(),o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+len);o.detune.value=det;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(A.destination);o.start(t);o.stop(t+len+.05)}
+ function sfx(kind){if(!sound)return;try{const A=ctx(),t=A.currentTime+.01;
+  if(kind==='kill'||kind==='killme'){const up=kind==='killme';tone(t,.22,'sawtooth',up?1320:990,up?1760:1180,.05,-8);tone(t,.22,'square',up?1320:990,0,.025,9);noise(t,.09,'highpass',3000,6000,.07);tone(t,.18,'sine',150,60,.09)}
+  else if(kind==='tower'){tone(t,.9,'sine',110,32,.2);noise(t,.8,'lowpass',1400,120,.16);noise(t+.25,.6,'bandpass',700,200,.08)}
+  else if(kind==='inhib'){tone(t,.9,'sine',90,28,.22);noise(t,.9,'lowpass',1200,100,.16);tone(t+.1,.7,'sawtooth',220,196,.05);tone(t+.1,.7,'sawtooth',330,294,.04)}
+  else if(kind==='dragon'){const o=ctx().createOscillator();tone(t,1.2,'sawtooth',90,45,.1,-20);tone(t,1.2,'sawtooth',96,48,.08,15);noise(t,1.1,'lowpass',900,150,.14);tone(t+.5,.5,'sine',60,35,.14)}
+  else if(kind==='baron'){tone(t,1.8,'sawtooth',60,30,.13,-18);tone(t,1.8,'sawtooth',64,32,.1,14);noise(t,1.6,'lowpass',700,100,.16);tone(t+.2,1.4,'square',120,60,.03)}
+  else if(kind==='herald'){tone(t,.6,'sine',1000,300,.07);tone(t,.6,'sawtooth',900,280,.03);noise(t,.4,'bandpass',2500,900,.05)}
+  else if(kind==='multi'){[392,494,587,784].forEach((f,i)=>{tone(t+i*.09,.35,'sawtooth',f,0,.05);tone(t+i*.09,.35,'square',f*2,0,.015)})}
+  else if(kind==='win'){[262,330,392,523].forEach((f,i)=>tone(t+i*.16,.6,'sawtooth',f,0,.06));tone(t+.64,1.1,'sawtooth',523,0,.07);tone(t+.64,1.1,'sawtooth',659,0,.05);tone(t+.64,1.1,'sawtooth',784,0,.05)}
+  else if(kind==='lose'){[392,330,262,196].forEach((f,i)=>tone(t+i*.2,.7,'sawtooth',f,f*.97,.055));noise(t+.8,.9,'lowpass',600,80,.08)}
+ }catch{}}
+ function blip(freq,len){sfx('kill')}
+ let lastSpoke=0;
+ function speak(txt){if(!sound||!('speechSynthesis' in window))return;try{const now=performance.now();if(now-lastSpoke<1500)return;lastSpoke=now;const u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';u.rate=.95;u.pitch=.55;u.volume=.9;const v=speechSynthesis.getVoices().find(x=>/pt[-_]BR/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+ function callout(text,cls){if(cls!=='big')return;const t=text;
+  if(/PRIMEIRO SANGUE/.test(t))speak('Primeiro sangue!');else if(/ACE/.test(t))speak('Ace!');else if(/TEAMFIGHT/.test(t))speak('Luta em equipe!');
+  else if(/ALMA DO DRAG/.test(t))speak('Alma do dragão!');else if(/DRAGÃO ANCIÃO/.test(t))speak('Dragão ancião abatido!');else if(/BARÃO/.test(t))speak('Barão Nashor abatido!');
+  else if(/Inibidor/.test(t))speak('Inibidor destruído!');else if(/Torre/.test(t))speak('Torre destruída!')}
 
  /* ---------- Rendering ---------- */
  const COL=['#4aa3ff','#ff5d6c'];
@@ -145,28 +171,52 @@
  function seeded(n){return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
  let terrain=null;
  function drawTerrain(S){
-  const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
-  const bg=g.createRadialGradient(S/2,S/2,S*.1,S/2,S/2,S*.75);bg.addColorStop(0,'#2a1d20');bg.addColorStop(1,'#0b0809');g.fillStyle=bg;g.fillRect(0,0,S,S);
-  // jungle foliage: deterministic tree clusters (static terrain art)
-  const r=seeded(20261202);
-  for(let k=0;k<420;k++){const x=r()*S,y=r()*S,inLane=Object.values(LANES).some(p=>{for(let i=1;i<p.length;i++){const ax=p[i-1][0]*S,ay=p[i-1][1]*S,bx=p[i][0]*S,by=p[i][1]*S,l=((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2),q=Math.max(0,Math.min(1,l));if(Math.hypot(x-(ax+(bx-ax)*q),y-(ay+(by-ay)*q))<S*.045)return true}return false});
-   if(inLane||Math.hypot(x-S*.085,y-S*.915)<S*.13||Math.hypot(x-S*.915,y-S*.085)<S*.13)continue;
-   g.fillStyle=`rgba(${34+r()*18|0},${46+r()*26|0},${42+r()*18|0},${.28+r()*.3})`;g.beginPath();g.arc(x,y,S*(.006+r()*.012),0,7);g.fill()}
-  // river
-  g.strokeStyle='rgba(60,170,190,.28)';g.lineWidth=S*.055;g.lineCap='round';g.beginPath();g.moveTo(S*.06,S*.06);g.quadraticCurveTo(S*.48,S*.52,S*.94,S*.94);g.stroke();
-  g.strokeStyle='rgba(120,220,230,.18)';g.lineWidth=S*.025;g.stroke();
-  // lanes
-  for(const p of Object.values(LANES)){g.beginPath();g.moveTo(p[0][0]*S,p[0][1]*S);for(const q of p.slice(1))g.lineTo(q[0]*S,q[1]*S);g.strokeStyle='rgba(196,178,184,.26)';g.lineWidth=S*.055;g.lineJoin='round';g.stroke();g.strokeStyle='rgba(230,215,170,.10)';g.lineWidth=S*.02;g.stroke()}
-  // pits and bases
-  for(const [z,col] of [['riverTop','rgba(160,107,255,.35)'],['riverBot','rgba(255,154,74,.35)']]){const p=ANCHOR[z];g.fillStyle=col;g.beginPath();g.arc(p[0]*S,p[1]*S,S*.035,0,7);g.fill()}
-  for(const [i,p] of [[0,ANCHOR.blueBase],[1,ANCHOR.redBase]]){const gr=g.createRadialGradient(p[0]*S,p[1]*S,0,p[0]*S,p[1]*S,S*.13);gr.addColorStop(0,i?'rgba(255,93,108,.35)':'rgba(74,163,255,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(p[0]*S,p[1]*S,S*.13,0,7);g.fill()}
-  for(const [i,p] of [[0,ANCHOR.blueBase],[1,ANCHOR.redBase]]){g.fillStyle='rgba(8,20,14,.75)';g.strokeStyle=i?'rgba(255,93,108,.7)':'rgba(74,163,255,.7)';g.lineWidth=Math.max(1.5,S*.003);g.beginPath();g.arc(p[0]*S,p[1]*S,S*.075,0,7);g.fill();g.stroke()}
-  const label=(t,x,y,col,size=.024)=>{g.font=`800 ${Math.round(S*size)}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=Math.max(2,S*.006);g.strokeStyle='rgba(3,10,7,.85)';g.strokeText(t,x*S,y*S);g.fillStyle=col;g.fillText(t,x*S,y*S)};
-  const lane='rgba(244,232,236,.88)';
+  // Summoner's-Rift-like map, original art drawn with canvas primitives (no Riot images): jungle, stone walls, dirt lanes, river, brush, camps, base platforms.
+  const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');const r=seeded(20261208);
+  const path=(p,w,col,cap='round')=>{g.beginPath();g.moveTo(p[0][0]*S,p[0][1]*S);for(const q of p.slice(1))g.lineTo(q[0]*S,q[1]*S);g.lineWidth=w;g.strokeStyle=col;g.lineJoin='round';g.lineCap=cap;g.stroke()};
+  // 1. ground: mossy green with large soft patches and brush strokes
+  g.fillStyle='#1b2e22';g.fillRect(0,0,S,S);
+  for(let k=0;k<90;k++){const x=r()*S,y=r()*S,rad=S*(.05+r()*.12),gr=g.createRadialGradient(x,y,0,x,y,rad);const t=r()<.5;gr.addColorStop(0,t?'rgba(52,84,52,.35)':'rgba(14,26,20,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,7);g.fill()}
+  for(let k=0;k<1400;k++){const x=r()*S,y=r()*S,l=S*(.004+r()*.012),a=r()*6.28;g.strokeStyle=`rgba(${30+r()*40|0},${60+r()*50|0},${36+r()*30|0},${.18+r()*.25})`;g.lineWidth=Math.max(1,S*.0025);g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+  // 2. river: diagonal, deep blue core, lighter banks, ripples
+  const rv=[[.04,.04],[.30,.30],[.50,.50],[.70,.70],[.96,.96]];
+  path(rv,S*.105,'rgba(30,60,48,.9)');path(rv,S*.085,'#1c5470');path(rv,S*.06,'#2a7a98');path(rv,S*.028,'rgba(140,215,235,.35)');
+  g.lineWidth=Math.max(1,S*.002);for(let k=0;k<90;k++){const u=r(),x=S*(.05+u*.9)+(r()-.5)*S*.04,y=S*(.05+u*.9)+(r()-.5)*S*.04,l=S*(.01+r()*.02);g.strokeStyle='rgba(200,240,250,'+(.15+r()*.25)+')';g.beginPath();g.moveTo(x-l,y+l*.3);g.quadraticCurveTo(x,y-l*.4,x+l,y+l*.3);g.stroke()}
+  // 3. lanes: stone walls on both sides (jungle channel), then packed dirt with worn centre
+  const L=Object.values(LANES);
+  for(const p of L)path(p,S*.108,'#0c100e');
+  for(const p of L)path(p,S*.094,'#3a3a35');
+  for(const p of L)path(p,S*.082,'#6f6048');
+  for(const p of L)path(p,S*.05,'#8a7a5e');
+  for(const p of L)path(p,S*.012,'rgba(60,48,34,.55)');
+  g.fillStyle='rgba(40,32,24,.35)';for(let k=0;k<700;k++){const x=r()*S,y=r()*S;let near=false;for(const p of L){for(let i=1;i<p.length;i++){const ax=p[i-1][0]*S,ay=p[i-1][1]*S,bx=p[i][0]*S,by=p[i][1]*S,l=((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2),q=Math.max(0,Math.min(1,l));if(Math.hypot(x-(ax+(bx-ax)*q),y-(ay+(by-ay)*q))<S*.04){near=true;break}}if(near)break}if(near){g.beginPath();g.arc(x,y,S*(.001+r()*.003),0,7);g.fill()}}
+  // 4. jungle: tree canopies (skip lanes, river and bases), rock walls between camps
+  const clear=(x,y)=>{for(const p of L)for(let i=1;i<p.length;i++){const ax=p[i-1][0]*S,ay=p[i-1][1]*S,bx=p[i][0]*S,by=p[i][1]*S,l=((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2),q=Math.max(0,Math.min(1,l));if(Math.hypot(x-(ax+(bx-ax)*q),y-(ay+(by-ay)*q))<S*.07)return false}
+   if(Math.abs((x-y)/S)<.07)return false;if(Math.hypot(x-S*.085,y-S*.915)<S*.15||Math.hypot(x-S*.915,y-S*.085)<S*.15)return false;return true};
+  for(let k=0;k<520;k++){const x=r()*S,y=r()*S;if(!clear(x,y))continue;const rad=S*(.012+r()*.016);
+   g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.arc(x+rad*.25,y+rad*.3,rad,0,7);g.fill();
+   const gr=g.createRadialGradient(x-rad*.3,y-rad*.3,rad*.1,x,y,rad);gr.addColorStop(0,`rgb(${52+r()*20|0},${96+r()*30|0},${58+r()*20|0})`);gr.addColorStop(1,'rgb(22,48,32)');g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,7);g.fill()}
+  // 5. brush (bright tufts) along lanes and at river crossings
+  const bush=(x,y,n=5)=>{for(let k=0;k<n;k++){const bx=x*S+(r()-.5)*S*.035,by=y*S+(r()-.5)*S*.035,rad=S*(.008+r()*.007);g.fillStyle='rgba(20,60,30,.9)';g.beginPath();g.arc(bx,by,rad*1.15,0,7);g.fill();g.fillStyle='rgb(58,128,66)';g.beginPath();g.arc(bx-rad*.15,by-rad*.2,rad*.85,0,7);g.fill()}};
+  for(const q of [[.22,.62],[.38,.80],[.62,.20],[.78,.38],[.30,.40],[.70,.60],[.13,.40],[.87,.60],[.40,.13],[.60,.87],[.50,.36],[.50,.64]])bush(q[0],q[1],6);
+  // 6. jungle camps (blue side + mirrored red side)
+  const camp=(x,y,col)=>{g.fillStyle='rgba(30,22,16,.7)';g.beginPath();g.arc(x*S,y*S,S*.022,0,7);g.fill();g.strokeStyle=col;g.lineWidth=Math.max(1.5,S*.003);g.beginPath();g.arc(x*S,y*S,S*.022,0,7);g.stroke();g.fillStyle=col;g.beginPath();g.arc(x*S,y*S,S*.006,0,7);g.fill()};
+  for(const [x,y] of [[.22,.52],[.30,.66],[.40,.56],[.34,.44],[.20,.70]]){camp(x,y,'rgba(120,170,255,.55)');camp(1-x,1-y,'rgba(255,130,140,.55)')}
+  // 7. pits: dragon (bottom river) and baron (top river)
+  for(const [z,col,glow] of [['riverTop','#7b4fd0','rgba(160,107,255,.45)'],['riverBot','#d27a2c','rgba(255,154,74,.45)']]){const p=ANCHOR[z],gr=g.createRadialGradient(p[0]*S,p[1]*S,0,p[0]*S,p[1]*S,S*.06);gr.addColorStop(0,glow);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(p[0]*S,p[1]*S,S*.06,0,7);g.fill();
+   g.fillStyle='#17150f';g.strokeStyle=col;g.lineWidth=Math.max(2,S*.004);g.beginPath();g.arc(p[0]*S,p[1]*S,S*.034,0,7);g.fill();g.stroke()}
+  // 8. bases: stone platform, rim in team colour, fountain
+  for(const [i,p] of [[0,ANCHOR.blueBase],[1,ANCHOR.redBase]]){const col=i?'255,93,108':'74,163,255',x=p[0]*S,y=p[1]*S;
+   const gr=g.createRadialGradient(x,y,0,x,y,S*.15);gr.addColorStop(0,`rgba(${col},.35)`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,S*.15,0,7);g.fill();
+   g.fillStyle='#2b2c30';g.beginPath();g.arc(x,y,S*.085,0,7);g.fill();g.strokeStyle='#17181b';g.lineWidth=S*.012;g.stroke();
+   g.strokeStyle=`rgba(${col},.85)`;g.lineWidth=Math.max(2,S*.005);g.beginPath();g.arc(x,y,S*.075,0,7);g.stroke();
+   g.fillStyle=`rgba(${col},.22)`;g.beginPath();g.arc(x,y,S*.05,0,7);g.fill();g.strokeStyle=`rgba(${col},.5)`;g.lineWidth=Math.max(1,S*.0025);for(let k=0;k<3;k++){g.beginPath();g.arc(x,y,S*(.018+k*.014),0,7);g.stroke()}}
+  // 9. labels (subtle)
+  const label=(t,x,y,col,size=.02)=>{g.font=`800 ${Math.round(S*size)}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=Math.max(2,S*.005);g.strokeStyle='rgba(3,10,7,.8)';g.strokeText(t,x*S,y*S);g.fillStyle=col;g.fillText(t,x*S,y*S)};
+  const lane='rgba(244,236,222,.8)';
   label('TOPO',.21,.2,lane);label('MEIO',.43,.67,lane);label('INFERIOR',.79,.8,lane);
-  label('BARÃO',ANCHOR.riverTop[0],ANCHOR.riverTop[1]-.055,'rgba(196,160,255,.95)',.022);label('DRAGÃO',ANCHOR.riverBot[0],ANCHOR.riverBot[1]+.055,'rgba(255,184,120,.95)',.022);
-  label('selva',.24,.55,'rgba(170,150,156,.55)',.018);label('selva',.76,.45,'rgba(170,150,156,.55)',.018);label('selva',.55,.24,'rgba(170,150,156,.55)',.018);label('selva',.45,.79,'rgba(170,150,156,.55)',.018);
-  label('BASE AZUL',.13,.985,'rgba(140,195,255,.95)',.02);label('BASE VERMELHA',.85,.018,'rgba(255,150,160,.95)',.02);
+  label('BARÃO',ANCHOR.riverTop[0],ANCHOR.riverTop[1]-.055,'rgba(206,176,255,.95)',.018);label('DRAGÃO',ANCHOR.riverBot[0],ANCHOR.riverBot[1]+.055,'rgba(255,196,140,.95)',.018);
+  label('BASE AZUL',.13,.985,'rgba(140,195,255,.95)',.018);label('BASE VERMELHA',.85,.018,'rgba(255,150,160,.95)',.018);
   return c;
  }
  // Character: original simplified figure (shadow, legs, team-colored body, role weapon) with the champion
@@ -279,7 +329,7 @@
   while(M.ev<M.events.length&&M.events[M.ev].t<=clock){const e=M.events[M.ev++];if(e.type==='kill')shown++;onEvent(e)}
   while(M.fallIdx<M.falls.length&&M.falls[M.fallIdx].t<=clock)onFall(M.falls[M.fallIdx++]);
  }
- function finish(){if(!M.finished){M.finished=true;if(external&&typeof external.onEnd==='function'&&!external.ended){external.ended=true;try{external.onEnd()}catch(e){}}say(M.duration,`FIM DE JOGO! ${M.r.win?(T[M.teams[0]]?.name||team(s.team))+' vence':(T[M.teams[1]]?T[M.teams[1]].name+' vence':'Vitória do adversário')} em ${M.r.minutes} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
+ function finish(){if(!M.finished){M.finished=true;if(external&&typeof external.onEnd==='function'&&!external.ended){external.ended=true;try{external.onEnd()}catch(e){}}sfx(M.r.win?'win':'lose');speak(M.r.win?'Vitória!':'Derrota.');say(M.duration,`FIM DE JOGO! ${M.r.win?(T[M.teams[0]]?.name||team(s.team))+' vence':(T[M.teams[1]]?T[M.teams[1]].name+' vence':'Vitória do adversário')} em ${M.r.minutes} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
  function seek(t){
   // Replay: rebuild derived state up to t without skipping any real event.
   clock=Math.max(0,Math.min(M.duration,t));M.ev=0;M.fallIdx=0;M.lastKill=[];M.focus=null;M.finished=false;shown=0;M.abilities=0;fx.length=0;banners.length=0;narration.length=0;
@@ -392,7 +442,7 @@
   else if(a==='daseek'){const j=window.NexusArenaModel.jumpTo(b.dataset.id,{clock,duration:M.duration,playing});if(j){seek(j.clock);playing=j.playing;if(window.__domArena)Object.assign(window.__domArena,{t:clock,done:j.done,playing})}}// timeline marker: jump to 4 s before the moment (paused stays paused)
   else if(a==='dahl')highlight=!highlight;
   else if(a==='datilt'){tilt=!tilt;try{localStorage.setItem('dom-arena-tilt',tilt?'1':'0')}catch(e){}document.querySelector('.da-map')?.classList.toggle('tilt',tilt)}
-  else if(a==='dasound'){sound=!sound;if(sound)blip(660,.05)}
+  else if(a==='dasound'){sound=!sound;if(sound)sfx('multi')}
   else if(a==='dafx')archFx=!archFx;
   // DOM ANIMATION ENGINE: an alternative view of the SAME match (same clock and positions); the 2D map stays the light mode
   else if(a==='da3d'){const host=document.querySelector('.da-map');if(host&&window.NexusAnim3D)window.NexusAnim3D.toggle(host,window.NexusArena.scene)}
@@ -406,6 +456,6 @@
   const b3=document.querySelector('[data-a="da3d"]');if(b3)b3.hidden=!g.three;const o=e.target.querySelector('option[value="auto"]');if(o)o.textContent='Auto ('+window.NexusGfx.current().effective+')'});
  // read-only view of the match for other renderers (3D): clock, names/champions and the arena's own positions
  const scene=()=>M?{t:clock,duration:M.duration,playing,speed,names:M.names,report:M.rep,pos:(i,j,t)=>playerState(i,j,t??clock),anchor:ANCHOR}:null;
- window.NexusArena={scene,openExternal,openSync,syncTarget,syncLag:SYNC_LAG,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
+ window.NexusArena={terrain:S=>drawTerrain(S),scene,openExternal,openSync,syncTarget,syncLag:SYNC_LAG,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
   live:()=>{const m=ensure();if(m){seek(0);playing=true;window.__domArena={t:0,duration:m.duration,playing:true,speed,shownKills:0,totalKills:m.events.filter(e=>e.type==='kill').length,narration:0,done:false}}return !!m},stop:()=>{playing=false}};
 })();

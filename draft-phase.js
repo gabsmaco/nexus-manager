@@ -127,6 +127,15 @@
   const q=state(s);if(!q)return [];const side=which==="own"?q.side:other(q.side),no=blocked(s,q),pl=players(s,side);
   return Object.entries(pl).map(([role,p])=>({role,player:p?.name||p?.id||"",top:(p?.pool||[]).map(x=>{const c=D.champions.find(c=>c.name===x[0]||c.key===x[0]);const n=Number(x[1])||0,w=Number(x[2]);return {key:c?.key||null,name:c?.name||String(x[0]),n,wr:Number.isFinite(w)&&n>0&&w<=n?Math.round(w/n*100):null,gone:!!(c&&no.has(c.key))}}).sort((a,b)=>b.n-a.n).slice(0,4)}));
  };
+ // Composition read of both sides from the champions' simulated traits: damage mix always, what is missing from the
+ // third pick on (before that, nothing is "missing" yet). A pick covers a need when its trait is 6 or more.
+ E.phaseComp=function(s){
+  const q=state(s);if(!q)return [];
+  return ["blue","red"].map(side=>{const cs=q.picks[side].map(p=>D.champions.find(c=>c.key===p.key)).filter(Boolean),has=k=>cs.some(c=>(Number(c.traits?.[k])||0)>=6);
+   const ap=cs.some(c=>c.dmg==="AP"),ad=cs.some(c=>c.dmg==="AD");
+   return {side,yours:side===q.side,picks:cs.length,damage:!cs.length?null:ap&&ad?"dano misto":ap?"só dano mágico":ad?"só dano físico":null,
+    missing:cs.length<3?[]:[["frontline","linha de frente"],["engage","iniciação"],["cc","controle"]].filter(([k])=>!has(k)).map(([,n])=>n)}});
+ };
  E.phaseAct=function(s,key,role){
   const q=state(s);if(!q)return "Inicie o draft primeiro.";
   if(q.step>=ORDER.length)return "O draft já terminou.";

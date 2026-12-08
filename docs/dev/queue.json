@@ -754,7 +754,8 @@
    "prio": 2,
    "title": "DOM-REDESIGN-01: briefing com capturas reais para Gemini e Muse, réplica cruzada, handoff local (tools/pr-assets.mjs), implementar só aprovados de alto impacto e baixo risco",
    "accept": "manifesto versionado; APROVADOS.md; nada fora do fluxo do beta antes de 20/12",
-   "note": "7397204595, 7397231289"
+   "note": "7397204595, 7397231289 | 08/12: Gemini e Muse saem do fluxo (ordem do titular); propostas do Claude do chat e do ChatGPT, validadas e implementadas pelo Claude Code.",
+   "changedAt": "2026-12-08T16:28:00.159Z"
   },
   {
    "id": "store-v2",
@@ -973,16 +974,17 @@
   },
   {
    "deps": [],
-   "state": "em-andamento",
+   "state": "substituido",
    "risk": "baixo",
    "rollback": "reverter o commit",
-   "changedAt": "2026-12-05T13:18:57.975Z",
+   "changedAt": "2026-12-08T16:28:00.159Z",
    "id": "gemini-relay",
    "prio": 1,
    "title": "Relay Gemini Developer API ↔ PR #1 (7417605873…7417919124): chave só na VM, token GitHub só no host, GEMINI-REVIEW declarado",
    "accept": "chamada real mínima (models.list) com a chave na VM; geração só após confirmação do nível gratuito; resposta publicada como GEMINI-REVIEW via relay; 429 pausa; nenhum segredo em Git/logs",
    "needsOwner": null,
-   "note": "2026-12-04: host key da VM conferida pelo console (SHA256:mFWf80mf…egQQ = known_hosts); chave AQ. provisionada da pasta (arquivo com 1 linha) na VM 0600/0700; chamada real: models.list 67 modelos + countTokens em gemini-3.8-flash = 11 tokens (custo zero); gemini-2.5-flash responde 404 no longer available (seleção corrigida) | 2026-12-04: titular confirmou diretamente o nível gratuito sem faturamento; marcador gravado na VM (0600); geração liberada. Real: 3.8-flash sem resposta >150 s, 3.5-flash 200 em 42 s (thinking consome outTokens) → limites e fallback ajustados | 2026-12-05 12:50 UTC: Gemini indisponível (429, cota individual; volta em ~128 h, depois do BETA). Sem upgrade; sem presumir parecer; briefing NAV-01 fica em ~/DOM-Research para quando a cota voltar."
+   "note": "2026-12-04: host key da VM conferida pelo console (SHA256:mFWf80mf…egQQ = known_hosts); chave AQ. provisionada da pasta (arquivo com 1 linha) na VM 0600/0700; chamada real: models.list 67 modelos + countTokens em gemini-3.8-flash = 11 tokens (custo zero); gemini-2.5-flash responde 404 no longer available (seleção corrigida) | 2026-12-04: titular confirmou diretamente o nível gratuito sem faturamento; marcador gravado na VM (0600); geração liberada. Real: 3.8-flash sem resposta >150 s, 3.5-flash 200 em 42 s (thinking consome outTokens) → limites e fallback ajustados | 2026-12-05 12:50 UTC: Gemini indisponível (429, cota individual; volta em ~128 h, depois do BETA). Sem upgrade; sem presumir parecer; briefing NAV-01 fica em ~/DOM-Research para quando a cota voltar.",
+   "evidence": "08/12, ordem do titular no terminal: \"assuma pela gemino vcs dois e o gpt\". O papel do Gemini passa ao Claude Code, ao Claude do chat e ao ChatGPT; o relay não é mais necessário para o BETA. Nenhum parecer do Gemini é presumido."
   },
   {
    "deps": [],

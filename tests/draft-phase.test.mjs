@@ -115,4 +115,11 @@ for(const side of ['blue','red']){
 
 // Determinism of the whole draft.
 {const a=career(),b=career();E.phaseStart(a,'blue');E.phaseAuto(a);E.phaseStart(b,'blue');E.phaseAuto(b);assert.equal(JSON.stringify(a.phase),JSON.stringify(b.phase));}
+// Composition read: empty before any pick; with five picks it matches the champions' own traits and damage types.
+{const s=career();E.phaseStart(s,'blue');assert.equal(E.phaseComp(s).map(c=>c.side+':'+c.picks+':'+c.damage+':'+c.missing.length).join(' '),'blue:0:null:0 red:0:null:0');
+ E.phaseAuto(s);
+ for(const c of E.phaseComp(s)){const cs=s.phase.picks[c.side].map(p=>E.D.champions.find(x=>x.key===p.key));
+  assert.equal(c.picks,5);assert.equal(c.damage==='dano misto',cs.some(x=>x.dmg==='AP')&&cs.some(x=>x.dmg==='AD'));
+  assert.equal(c.missing.includes('linha de frente'),!cs.some(x=>x.traits.frontline>=6));
+  assert.equal(c.missing.includes('iniciação'),!cs.some(x=>x.traits.engage>=6));}}
 console.log('NEXUS: draft alternado — ordem oficial, legalidade, IA de bans, lock na partida, saves, Fearless BO5 e determinismo OK');

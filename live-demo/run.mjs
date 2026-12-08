@@ -1070,7 +1070,7 @@ async function playMatch(){
   if(await page.locator('[data-a="pbcancel"]').count())await click('[data-a="pbcancel"]');
   const side=sideFlip++%2?'red':'blue';
   await click(`[data-a="pbstart"][data-id="${side}"]`);
-  let waited=false;
+  let waited=false,sawComp=false;
   for(let guard=0;guard<45;guard++){
    const st=await game(()=>{const i=E.phaseInfo(s);return i&&{done:i.done,you:i.yourTurn,type:i.type,step:i.step}});
    if(!st)return false;if(st.done)break;
@@ -1079,9 +1079,11 @@ async function playMatch(){
     if(!waited){await pace(1200);const now=await game(()=>E.phaseInfo(s).step),panel=await page.locator('#bdScout').count();
      if(now!==st.step||!panel){console.log('  draft: adversário respondeu na hora ou sem análise '+JSON.stringify({antes:st.step,depois:now,panel}));return false}waited=true}
     await click('[data-a="pbskip"]');continue}
+   if(!sawComp)sawComp=await page.locator('#bdScout .bd-comp').count()>0;
    // Like a person: look at the grid, then take the analyst's highlighted suggestion.
    await click('.nx-tile.sug');
   }
+  if(!sawComp){console.log('  draft: a análise de composição não apareceu');return false}
   const i=await game(()=>E.phaseInfo(s));
   const all=[...i.bans.blue,...i.bans.red,...i.picks.blue.map(p=>p.key),...i.picks.red.map(p=>p.key)];
   return i.done&&all.length===20&&new Set(all).size===20;

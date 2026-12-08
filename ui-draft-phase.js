@@ -153,6 +153,7 @@
   const rows=E.phaseScout(s,'foe'),mine=E.phaseScout(s,'own');
   const line=r=>`<p><b>${h(r.player)}</b> <small>${ROLE_NAMES[r.role]||''}</small> ${r.top.length?r.top.map(t=>`<span class="${t.gone?'muted':''}" title="${t.n} jogos${t.wr===null?'':' · '+t.wr+'% vitórias'}">${t.gone?'<s>':''}${h(t.name)}${t.gone?'</s>':''} <small>${t.n}j${t.wr===null?'':' '+t.wr+'%'}</small></span>`).join(' · '):'<span class="muted">sem histórico de campeões</span>'}</p>`;
   return `<div class="eyebrow">COMISSÃO TÉCNICA · ANÁLISE</div>${i.aiTurn?`<p class="bd-think"><b>${i.turn==='blue'?'Azul':'Vermelho'} está decidindo</b> · <span id="bdThink">${THINK[0]}</span></p>`:''}${aiLast?`<p class="bd-last">${aiLast}</p>`:''}
+   ${E.phaseComp(s).filter(c=>c.picks).map(c=>`<p class="bd-comp"><b>${c.yours?'Sua composição':'Adversário'}</b> ${[c.damage,c.missing.length?'falta '+c.missing.join(', '):c.picks>=3?'completa':''].filter(Boolean).join(' · ')}</p>`).join('')}
    <small>Mais jogados do adversário (candidatos a ban)</small>${rows.map(line).join('')||'<p class="muted">sem dados</p>'}<small>Os seus jogadores</small>${mine.map(line).join('')}`}
  function tick(){
   const el=document.getElementById('bdTimer');if(!el&&timerHandle&&page!=='pickban'){clearInterval(timerHandle);timerHandle=null}if(!el||!deadline)return;

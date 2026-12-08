@@ -455,7 +455,7 @@
   // updated in place (no page redraw: the match flow keeps its screen and the arena its clock)
   const b3=document.querySelector('[data-a="da3d"]');if(b3)b3.hidden=!g.three;const o=e.target.querySelector('option[value="auto"]');if(o)o.textContent='Auto ('+window.NexusGfx.current().effective+')'});
  // read-only view of the match for other renderers (3D): clock, names/champions and the arena's own positions
- const scene=()=>M?{t:clock,duration:M.duration,playing,speed,names:M.names,report:M.rep,pos:(i,j,t)=>playerState(i,j,t??clock),anchor:ANCHOR}:null;
- window.NexusArena={terrain:S=>drawTerrain(S),scene,openExternal,openSync,syncTarget,syncLag:SYNC_LAG,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
+ const scene=()=>M?{t:clock,duration:M.duration,playing,speed,names:M.names,report:M.rep,pos:(i,j,t)=>playerState(i,j,t??clock),anchor:ANCHOR,falls:M.falls,events:M.events,nexusDown:M.outcome.nexusDestroyed?1-M.winner:null}:null;
+ window.NexusArena={terrain:S=>drawTerrain(S),lanes:LANES,anchor:ANCHOR,scene,openExternal,openSync,syncTarget,syncLag:SYNC_LAG,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
   live:()=>{const m=ensure();if(m){seek(0);playing=true;window.__domArena={t:0,duration:m.duration,playing:true,speed,shownKills:0,totalKills:m.events.filter(e=>e.type==='kill').length,narration:0,done:false}}return !!m},stop:()=>{playing=false}};
 })();

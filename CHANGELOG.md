@@ -22,6 +22,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 - Redesign: central, salas e nova carreira no padrão rubro-negro (DOM-REDESIGN-01).
 - Camisas: a emenda no peito de algumas fotos (Boal) foi corrigida; o início da camisa é lido da própria foto.
 - Salvamento reforçado ligado para todos: uma segunda cópia da carreira, usada se a principal se perder (pode ser desligado em Configurações).
+- DOM Arena 3D: personagens com silhueta por função e mapa com torres, inibidores, Nexus, Dragão, Barão e lacaios; estruturas e objetivos seguem os eventos da partida (arte própria).
 
 ### Adicionado e corrigido (2026-12-07)
 - **Identidade:** visual rubro-negro, ícones novos na Central, no menu e nas posições; "Ultimate Team" passa a "Ultimate Nexus" nas telas (66ca4c1, 2f8789e).

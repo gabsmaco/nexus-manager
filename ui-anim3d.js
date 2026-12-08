@@ -77,7 +77,7 @@
   const rich=(window.NexusArena&&window.NexusArena.terrain)?window.NexusArena.terrain(1024):null;// same Summoner's-Rift-style art as the 2D map
   const gtex=new THREE.CanvasTexture(rich||gc);if(rich){gtex.colorSpace=THREE.SRGBColorSpace;gtex.anisotropy=4}
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(W,W),new THREE.MeshStandardMaterial({map:gtex,roughness:1}));ground.rotation.x=-Math.PI/2;scene.add(ground);
-  me.scene=scene;me.own.push(ground.geometry,ground.material,ground.material.map);const K=figureKit(THREE);me.own.push(K.body,K.head,K.arm,...K.mat);
+  me.scene=scene;me.own.push(ground.geometry,ground.material,ground.material.map);const K=figureKit(THREE);me.own.push(K.body,K.head,K.arm,...K.mat);const K3=window.NexusArt3D?window.NexusArt3D.kit(THREE):null;if(K3){me.k3=K3;const AR=window.NexusArena;if(AR&&AR.lanes)me.world=window.NexusArt3D.world(THREE,scene,{wx,wz,LANES:AR.lanes,ANCHOR:AR.anchor},K3)}
   me.T=A().build(sc.report);me.report=sc.report;
   // performance test only (labelled): nexus.anim3d.only=2 draws just the two top laners
   const only=Number(localStorage.getItem('nexus.anim3d.only'))||0;
@@ -89,7 +89,7 @@
      for(const [k,name] of Object.entries(map)){const c=gl.animations.find(a=>a.name===name);if(c)clips[k]=mixer.clipAction(c)}me.stats.models++}
     catch(e){obj=null;src='original (falha ao carregar o modelo)'}}
    if(gone()){release(me);return {error:'fechada'}}
-   if(!obj){obj=originalFigure(THREE,i,K);me.stats.original++;if(src!=='original (falha ao carregar o modelo)')src='original'}
+   if(!obj){obj=window.NexusArt3D?window.NexusArt3D.figure(THREE,i,j,n.champion,K3):originalFigure(THREE,i,K);me.stats.original++;if(src!=='original (falha ao carregar o modelo)')src='original'}
    const lb=label(THREE,n.name||n.champion,i);me.own.push(lb.material,lb.material.map);
    const holder=new THREE.Group();holder.add(obj);holder.add(lb);scene.add(holder);
    me.actors.push({i,j,holder,obj,mixer,clips,cur:null,src,champion:n.champion,last:{x:0,z:0}})}
@@ -114,20 +114,21 @@
     a.cur=a.cur||{};if(a.cur.clip!==clip){a.cur={clip,since:s.t};
      if(a.mixer){const act=a.clips[clip]||a.clips.idle;if(act){for(const o of Object.values(a.clips))if(o!==act)o.fadeOut(.15);act.reset().fadeIn(.15).play();
       act.setLoop(clip==='death'?THREE.LoopOnce:THREE.LoopRepeat);act.clampWhenFinished=clip==='death'}}}
-    const age=Math.max(0,s.t-a.cur.since);if(a.mixer)a.mixer.update(dt*(s.playing?Math.max(.25,Math.min(4,s.speed||1)):0));else animateOriginal(a.obj,clip,dt,age)}
+    const age=Math.max(0,s.t-a.cur.since);if(a.mixer)a.mixer.update(dt*(s.playing?Math.max(.25,Math.min(4,s.speed||1)):0));else if(a.obj.userData.art)window.NexusArt3D.animate(a.obj,clip,dt,age);else animateOriginal(a.obj,clip,dt,age)}
+   if(me.world)me.world.update(s.t,s.playing,dt,s);
    // paused on the same instant: the picture is already on screen, nothing to draw (keeps the GPU free)
    const sig=s.t+'|'+s.playing+'|'+renderer.domElement.width+'x'+renderer.domElement.height;if(!s.playing&&me.lastSig===sig&&me.stillFrames>2)return;
    me.stillFrames=me.lastSig===sig?(me.stillFrames||0)+1:0;me.lastSig=sig;
    renderer.render(scene,camera)};
   me.raf=requestAnimationFrame(loop);
-  window.__anim3d=()=>st===me&&{preset:G.effective,dpr:renderer.getPixelRatio(),fpsCap:G.fpsCap,models:me.stats.models,original:me.stats.original,loadMs:me.stats.loadMs,fps:me.stats.fps,actors:me.actors.map(a=>({champion:a.champion,src:a.src,clip:a.cur?.clip||null}))};
+  window.__anim3d=()=>st===me&&{scenery:!!me.world,preset:G.effective,dpr:renderer.getPixelRatio(),fpsCap:G.fpsCap,models:me.stats.models,original:me.stats.original,loadMs:me.stats.loadMs,fps:me.stats.fps,actors:me.actors.map(a=>({champion:a.champion,src:a.src,clip:a.cur?.clip||null}))};
   return {ok:true,stats:me.stats};
  }
  // release what THIS mount owns, exactly once: its renderer, ground, figure kit and labels; the GLB clones share
  // geometry and materials with the loader cache, so they are never disposed here (only their mixers are stopped)
  function release(s){if(!s||s.released)return;s.released=true;cancelAnimationFrame(s.raf);if(s.resize)window.removeEventListener('resize',s.resize);
   for(const a of s.actors||[]){try{a.mixer?.stopAllAction();a.mixer?.uncacheRoot(a.obj)}catch{}}
-  const seen=new Set();for(const r of s.own||[]){if(!r||seen.has(r))continue;seen.add(r);try{r.dispose()}catch{}}
+  const seen=new Set();for(const r of [...(s.own||[]),...(s.k3?.own||[])]){if(!r||seen.has(r))continue;seen.add(r);try{r.dispose()}catch{}}
   try{s.scene?.clear?.();s.renderer?.dispose();s.renderer?.forceContextLoss?.()}catch{}
   s.root?.remove();window.__anim3dReleased=(window.__anim3dReleased||0)+1}
  function unmount(){if(!st)return;const s=st;st=null;release(s);window.__anim3d=()=>null}

@@ -1143,7 +1143,10 @@ async function playMatch(){
      if(await page.locator('[data-a="da3d"]').count()){await click('[data-a="da3d"]');
       await page.waitForFunction(()=>window.__anim3d&&window.__anim3d()&&window.__anim3d().loadMs!=null,null,{timeout:30000}).catch(()=>{});
       const v=await page.evaluate(()=>({a:window.__anim3d?.()||null,tag:document.querySelector('.an3d-tag')?.textContent||'',msg:document.querySelector('.an3d-msg')?.textContent||''}));
-      const ok3d=v.a&&(v.a.unavailable==='webgl'?/WebGL/.test(v.msg):(v.a.models+v.a.original===10&&/PROTÓTIPO/.test(v.tag)&&/ilustrativa/.test(v.tag)));
+      const ok3d=v.a&&(v.a.unavailable==='webgl'?/WebGL/.test(v.msg):(v.a.scenery&&v.a.models+v.a.original===10&&/PROTÓTIPO/.test(v.tag)&&/ilustrativa/.test(v.tag)));
+      // picture of the 3D map late in the match (fallen towers visible), then back to where the clock was
+      if(!v.a.unavailable){const at=await page.evaluate(()=>{const t=window.__domArena.t;NexusArena.seek(window.__domArena.duration*.75);return t});await pace(900);
+       await page.locator('.an3d').screenshot({path:join(out,'arena-3d.png')}).catch(()=>{});await page.evaluate(t=>NexusArena.seek(t),at)}
       await click('[data-a="da3d"]');await pace(300);
       if(!ok3d||await page.locator('.an3d').count()){console.log('  arena 3D: '+JSON.stringify(v));return false}
       report.perf.anim3d=v.a.unavailable?'sem WebGL':v.a.models+' modelos, '+v.a.original+' figuras originais, '+v.a.loadMs+' ms'}

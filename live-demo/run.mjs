@@ -260,6 +260,14 @@ async function riotArtSwitch(){
   return off===false&&on===true&&before===await roster();
  });
 }
+async function clubShirts(){
+ await feature('Elenco: todo jogador com foto veste a camisa do clube da carreira',async()=>{
+  await page.click('#nav button[data-id="roster"]');await page.waitForTimeout(900);
+  const r=await page.evaluate(()=>{const a=[...document.querySelectorAll('.avatar')].filter(e=>e.querySelector(':scope>img'));return {photos:a.length,bare:a.filter(e=>!e.querySelector(':scope>.kit')).length}});
+  if(r.bare||r.photos<5)console.log('  camisas: '+JSON.stringify(r));
+  return r.photos>=5&&r.bare===0;
+ });
+}
 async function phoneMenu(){
  await feature('Celular: o menu mostra ícone e nome em cada item',async()=>{
   const size=page.viewportSize()||{width:1366,height:768};
@@ -1209,7 +1217,7 @@ async function cycle(){
   for(const id of ['home','roster','market','pickban','arena','league','sponsors','cards','settings']){await nav(id);await pace(250)}
   return true;
  });
- await shell();await complex();await inbox();await inboxLevels();await phoneMenu();await riotArtSwitch();await squad();await sponsors();await marketSearch();await market();
+ await shell();await complex();await inbox();await inboxLevels();await phoneMenu();await riotArtSwitch();await clubShirts();await squad();await sponsors();await marketSearch();await market();
  for(let m=0;m<Math.min(MATCHES,8);m++){await playMatch();if(m%3===2){await squad()}}
  await inboxChoice();
  await simulation();

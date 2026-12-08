@@ -158,7 +158,7 @@ async function moveTo(x,y){
 // Panels that re-render asynchronously (e.g. the backup list read from IndexedDB) can detach the element between
 // locating and clicking: retry with a fresh locator instead of failing the feature.
 async function click(selector,opts={}){
- for(let i=0;;i++){try{return await clickOnce(selector,opts)}catch(e){if(i>=2||!/not attached|detached/i.test(String(e?.message)))throw e;await page.waitForTimeout(250)}}
+ for(let i=0;;i++){try{return await clickOnce(selector,opts)}catch(e){if(i>=2||!/not attached|detached|sem área clicável/i.test(String(e?.message)))throw e;/* redrawn panel: no box yet */await page.waitForTimeout(250)}}
 }
 async function clickOnce(selector,{timeout=6000}={}){
  await gate();
@@ -946,6 +946,17 @@ async function simulation(){
 async function newCareer(){
  // 7389029372: a profile without a save shows the club selector (no club hired automatically); nothing is stored
  // before the confirmation; the sheet shows roster and simulated labels; confirming starts at the chosen club.
+ // owner's request of 08/12: a first-time player creates an account and starts with no career
+ await feature('Conta: primeira entrada cria a conta e começa sem carreira',async()=>{
+  if(!await page.evaluate(()=>window.NexusAccount?.needs()))return !!await page.evaluate(()=>window.NexusAccount);
+  await page.waitForSelector('#accnew');
+  const first=await page.evaluate(()=>({bar:document.getElementById('dmContext')?.offsetParent!=null,saved:!!localStorage.getItem(store),tabs:[...document.querySelectorAll('#nav button[data-id]')].filter(b=>b.offsetParent).map(b=>b.dataset.id).sort().join()}));
+  await page.fill('#accnewName','ab');await click('#accnew button');const refused=await page.locator('#accnew').count();
+  await page.fill('#accnewName','Treinador Demo');await click('#accnew button');await page.waitForSelector('.nc-pick');
+  const after=await page.evaluate(()=>({name:window.NexusAccount.name(),hello:document.querySelector('.nc-eyebrow')?.textContent||'',saved:!!localStorage.getItem(store)}));
+  const ok=!first.bar&&!first.saved&&first.tabs==='home,rooms'&&refused===1&&after.name==='Treinador Demo'&&/Treinador Demo/.test(after.hello)&&!after.saved;
+  if(!ok)console.log('  conta: '+JSON.stringify({first,refused,after}));return ok;
+ });
  await feature('Nova carreira: escolha explícita do clube com ficha',async()=>{
   const sel=await page.evaluate(()=>!!document.querySelector('.nc-pick'));
   if(!sel){const ok=await page.evaluate(()=>!!localStorage.getItem(store));if(!ok)console.log('  nova carreira: seletor ausente sem save');return ok}

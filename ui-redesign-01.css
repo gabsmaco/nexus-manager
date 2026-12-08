@@ -27,3 +27,9 @@
 .nc-teams li:hover{border-color:var(--rd-red);transform:translateX(2px)}
 .nc-teams li.sel,.nc-teams li.on,.nc-teams li[aria-selected="true"],.nc-teams li:focus-within{border-color:var(--rd-red);box-shadow:inset 3px 0 0 var(--rd-red),0 0 18px var(--rd-e4344d22)}
 .nc-sheet{border:1px solid var(--rd-line);border-radius:12px;background:linear-gradient(150deg,var(--rd-1d1516),var(--rd-120d0e))}
+
+/* Account and first entry: no club bar, no money and only Central and Salas while there is no career */
+body.dom-first #dmContext,body.dom-first main>header{display:none}
+body.dom-first #nav button:not([data-id="home"]):not([data-id="rooms"]),body.dom-first .dm-group-title{display:none}
+.acc-form{display:grid;gap:8px;max-width:320px;margin-top:14px}
+.acc-form .acc-msg{min-height:1.2em;margin:0}

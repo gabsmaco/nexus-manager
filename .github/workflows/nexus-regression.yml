@@ -59,6 +59,7 @@ jobs:
           node tests/career-jobs.test.mjs
           node tests/store-v2-ui.test.mjs
           node tests/anim3d-art.test.mjs
+          node tests/roster-apply.test.mjs
           node tests/beta-status.test.mjs
           node tests/determinism.test.mjs
           node tests/store.test.mjs

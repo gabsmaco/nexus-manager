@@ -81,7 +81,7 @@
  // 'Reserva IA'); participants missing from the catalogue or with no player are reported as absent, never replaced.
  function pick(region,teamId,candidates,partial=candidates,L=LEAGUES){
   const t=tier1(region,L);if(!t||!Array.isArray(candidates))return null;const set=new Set(t.teams),have=new Set(Array.isArray(partial)?partial:candidates);
-  if(set.has(teamId)){const teams=t.teams.filter(id=>id!==teamId&&have.has(id)).slice(0,7);return {teams,league:t.league,tier:1,basis:t.year,status:t.status,source:t.source,absent:t.teams.filter(id=>id!==teamId&&!teams.includes(id))}}
+  if(set.has(teamId)){const teams=t.teams.filter(id=>id!==teamId&&have.has(id));/* the whole league, not a cut of eight */return {teams,league:t.league,tier:1,basis:t.year,status:t.status,source:t.source,absent:t.teams.filter(id=>id!==teamId&&!teams.includes(id))}}
   return {teams:candidates.filter(id=>id!==teamId&&!set.has(id)&&status(id)?.disbanded!==true).slice(0,7),league:ACCESS,tier:2,basis:null,status:'SIMULADO',source:null,absent:[]};
  }
  root.NexusLeagues={LEAGUES,ACCESS,INTERNATIONAL,validate,tier1,pending,pick,appearances,status,academies,academyOf,mainOf};

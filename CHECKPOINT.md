@@ -3,6 +3,11 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Retomada (2026-12-08, 04h20): demo privada e site de teste em `17b2dbd`
+- Títulos dos clubes na nova carreira corrigidos; CI verde, Live Demo 59/59, 0 erros de página.
+- Meta do BETA aberta: `pi-gate` e `beta-acesso-navegador` (titular/jurídico), `escudos-acervo`, itens adiados, revisões antigas do PR a conferir.
+- Próximo: continuar a triagem das revisões pendentes com varredura no build, como a que achou o defeito dos títulos.
+
 ### Escudos (2026-12-08, 03h30)
 - Times sem caminho de escudo na base agora usam `logos/<nome>.webp` quando o build tem o arquivo (`tests/crest-slug.test.mjs`). Regressão 109/109.
 - No jogo local: 174 de 262 times com escudo (Brasil 19 de 35). Imagens fora do Git; relatório local em `.cache/relatorio-cobertura.md`.

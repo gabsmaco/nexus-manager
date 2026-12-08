@@ -68,3 +68,6 @@
 
 :root{/* patch 22: arena frame */
  --k22-2a1d20:#2a1d20;--k22-0b0809:#0b0809;--k22-000c:#000c;--k22-2f2326:#2f2326;--k22-1b1315:#1b1315;--k22-110c0d:#110c0d}
+
+:root{/* patch 24: flat headline colours */
+ --k24-fff:#fff;--k24-ff6b7f:#ff6b7f;--k24-ff5a70:#ff5a70}

@@ -275,3 +275,9 @@ button.primary[disabled]{opacity:.45}
 
 /* Phone: the club name no longer slides under the play button (patch 23). */
 @media (max-width:560px){.dm-club b{max-width:84px!important}.dm-club .teamlogo{width:30px;height:30px}.dm-brand small,.dm-brand span:last-child{display:none}}
+
+/* Flat colour for headline type (no gradient text): less visual noise */
+.sp-stage h1,.cx-v4 .cx-h1,.ib-stage h1,.lg-stage h1,.mk-title h1,.er-title h1,.cw-title h1,.ut-v4 .ut-hero h1,.da-word span,.bd-lobby .bd-vs{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important;color:var(--k24-fff)!important}
+.bd-lobby .bd-vs{color:var(--k24-ff6b7f)!important}
+.dm-brand b,.v4-h1 span{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important;color:var(--k24-ff5a70)!important}
+.da-word,.sp-stage h1,.cx-v4 .cx-h1,.ib-stage h1,.lg-stage h1,.mk-title h1,.er-title h1,.cw-title h1{text-shadow:none!important}

@@ -22,4 +22,7 @@ Retratos de campeões na DOM Arena vêm do Riot Games Data Dragon, carregados di
 `team-org-data.js` é gerado por `tools/sync-teams.mjs` a partir da tabela Teams da [Leaguepedia](https://lol.fandom.com/wiki/League_of_Legends_Esports_Wiki) (OrganizationPage, IsDisbanded, RenamedTo), sob [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), com atribuição aos colaboradores. Vínculos de Academy saem só de organização documentada, nunca do nome.
 
 ## Ícones dos cartões da Central
-Os seis ícones dos cartões de modo vêm de [game-icons.net](https://game-icons.net) (pacote `@iconify-json/game-icons`), licença [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), com os autores de cada ícone listados no site. Mudamos só a cor.
+Os seis ícones dos cartões de modo vêm de [game-icons.net](https://game-icons.net) (pacote `@iconify-json/game-icons`), licença [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), mudamos só a cor.
+
+- Por **Lorc**: `crested-helmet` (Elenco), `trade` (Mercado), `stone-tower` (Complexo).
+- Por **Delapouite**: `gps` (DOM Arena), `card-joker` (Ultimate Nexus), `trophy-cup` (Temporada).

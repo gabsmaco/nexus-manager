@@ -25,6 +25,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 - DOM Arena 3D: personagens com silhueta por função e mapa com torres, inibidores, Nexus, Dragão, Barão e lacaios; estruturas e objetivos seguem os eventos da partida (arte própria).
 - Ligas: os times das seis ligas principais usam os elencos inscritos em 2026; cada temporada tem todos os participantes; o filtro de ligas lista só quem disputou.
 - Conta: na primeira entrada o jogador cria a conta (apelido, guardada no aparelho) e começa sem carreira; depois escolhe o clube.
+- Telas: a página se ajusta à altura da janela (até 72%) e o menu não rola para o lado; o escudo aparece junto do nome do time nas telas e na camisa.
 
 ### Adicionado e corrigido (2026-12-07)
 - **Identidade:** visual rubro-negro, ícones novos na Central, no menu e nas posições; "Ultimate Team" passa a "Ultimate Nexus" nas telas (66ca4c1, 2f8789e).

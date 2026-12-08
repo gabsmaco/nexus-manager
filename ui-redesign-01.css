@@ -33,3 +33,12 @@ body.dom-first #dmContext,body.dom-first main>header{display:none}
 body.dom-first #nav button:not([data-id="home"]):not([data-id="rooms"]),body.dom-first .dm-group-title{display:none}
 .acc-form{display:grid;gap:8px;max-width:320px;margin-top:14px}
 .acc-form .acc-msg{min-height:1.2em;margin:0}
+
+
+/* 4 · Menu superior sem rolagem lateral: tabs mais compactas e quebra em 2 linhas se a janela for estreita (todas as telas, ate Configuracoes) */
+body.dm-h aside{overflow:visible}
+body.dm-h #nav{min-width:0;flex-wrap:wrap}
+body.dm-h .nav.dm-nav{padding:0 8px;gap:6px;letter-spacing:.7px;font-size:var(--fs-xs)}
+body.dm-h .dm-group{padding-left:2px}
+/* em janelas <=1500px o rotulo de Configuracoes some e (<=~1400px) o icone tambem: o botao ficava com 11px e invisivel */
+@media (max-width:1500px){body.dm-h .nav.dm-nav[data-id="settings"] i{display:grid}}

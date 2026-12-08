@@ -19,7 +19,7 @@ V.league=function(){
   <div class="lg-kvs"><div><small>Posição</small><b>${me>=0?me+1+'º':'—'}</b></div><div><small>Campanha</small><b>${mine.wins}V ${mine.losses}D</b></div><div><small>Equipes</small><b>${q.standings.length}</b></div><div class="lg-cta">${cta}</div></div>
  </section>
  <div class="lg-body">
-  <section class="lg-card"><div class="lg-h"><h3>Classificação</h3><small>Linha dourada: zona de playoffs</small></div>
+  <section class="lg-card"><div class="lg-h"><h3>Classificação</h3><small>Linha vermelha: zona de playoffs</small></div>
    <div class="lg-tw"><table class="lg-table"><thead><tr><th>#</th><th>Equipe</th><th>V</th><th>D</th><th>J</th></tr></thead><tbody>${table}</tbody></table></div>
    <small class="lg-note">Desempate provisório por vitórias, derrotas e nome. Partidas adversárias simuladas por força de elenco.</small></section>
   <div class="lg-side">

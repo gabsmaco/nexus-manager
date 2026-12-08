@@ -847,6 +847,12 @@ async function storage(){
    return await page.evaluate(()=>s.coins===777&&E.lineup(s).length===5&&s.manager.past.length>0&&NexusStore.status().ok);
   }finally{await page.evaluate(t=>{s=JSON.parse(t);save();render()},keep)}
  });
+ // owner's requests of 08/12: team crest next to team names, and the menu fits without sideways scrolling
+ await feature('Telas: escudo junto do nome do time e menu sem rolagem lateral',async()=>{
+  await nav('market');await page.waitForTimeout(700);
+  const r=await page.evaluate(()=>({crests:document.querySelectorAll('#view .tl-i').length,side:document.documentElement.scrollWidth-window.innerWidth,settings:(document.querySelector('#nav button[data-id="settings"]')?.getBoundingClientRect().width||0)>20}));
+  const ok=r.crests>0&&r.side<=1&&r.settings;if(!ok)console.log('  telas: '+JSON.stringify(r));return ok;
+ });
  await feature('Armazenamento: cópia de segurança e restauração',async()=>{
   await nav('settings');
   await page.evaluate(()=>NexusStore.backup(store,'Cópia da demo',JSON.stringify(s)));

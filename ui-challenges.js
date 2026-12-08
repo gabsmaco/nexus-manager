@@ -21,7 +21,7 @@
   if(scn.error)return `<section class="hero"><h1>Desafio semanal</h1><p>${h(scn.error)}</p></section>`;
   const res=last&&last.week===week?last:null,hidden=!!res&&!res.seen;
   return `<section class="hero ch-hero"><div class="eyebrow">Desafio semanal · ${h(week)}${replay?' · reprodução de código':''}</div><h1>Desafio da semana</h1><p>${h(scn.goal)}</p>
-   <p class="muted">Offline e determinístico: o mesmo código reproduz a mesma partida em qualquer computador. Sem servidor, sem ranking e sem prêmio. Elencos reais; forças e resultado são simulações do jogo.</p></section>
+   <p class="muted">O mesmo código gera a mesma partida. Forças e resultado são simulados.</p></section>
    ${msg?`<p class="ch-msg" role="status">${h(msg)}</p>`:''}
    <section class="panel ch-board"><div class="ch-teams">${card(scn,'Você')}<span class="ch-vs">VS</span>${card(scn,'Adversário')}</div>
     <label>Sua tática <select id="chTactic">${C.TACTICS.map(t=>`<option value="${t}" ${t===tactic?'selected':''}>${TACT[t]}</option>`).join('')}</select></label>

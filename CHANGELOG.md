@@ -14,6 +14,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 - Salas: a batalha abre ao vivo sozinha (na sala online, para os dois jogadores), sem botão de replay (patch 32).
 - Draft: o adversário leva cerca de 8 s por ban e 10 s por pick, com "Pular espera" e a análise da comissão sobre os campeões mais jogados (patch 33).
 - Configurações: "Salvamento novo (em teste)", desligado por padrão, grava uma segunda cópia transacional e confere com a atual; não substitui a carreira.
+- Interface mais enxuta: sem os links de demonstração no rodapé e com explicações curtas nas telas (pedido do titular).
+- Auditoria do motor de partidas (`tools/engine-audit.mjs`): 400 partidas sem inconsistências no relatório.
 
 ### Adicionado e corrigido (2026-12-07)
 - **Identidade:** visual rubro-negro, ícones novos na Central, no menu e nas posições; "Ultimate Team" passa a "Ultimate Nexus" nas telas (66ca4c1, 2f8789e).

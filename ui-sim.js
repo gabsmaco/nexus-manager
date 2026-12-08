@@ -41,12 +41,12 @@
     <p class="muted sm-hint">${q.areas.training==='staff'?`A comissão treina um dia antes de cada partida. Agora: <b>${h(FOCUS[f.focus])}</b> — ${h(f.reason)}`:'Você treina quando quiser na tela Elenco. O treino nunca é obrigatório.'}</p>
     <div class="sm-row"><b>Escalação</b><div class="sm-segs">${seg('lineup')}</div></div>
     <p class="muted sm-hint">${q.areas.lineup==='staff'?'A comissão escala os melhores de cada posição antes de cada partida.':'Sua escalação é mantida; só vagas abertas são preenchidas automaticamente.'}</p>
-    <p class="muted sm-hint">O draft é montado pelo planejador do motor em toda simulação, como no piloto automático.</p></section>
+    </section>
    <section class="panel sm-card"><div class="eyebrow">Simular</div><h3>Avançar no calendário</h3>
     <div class="sm-modes">${MODES.map(([k,v])=>`<button class="${k==='match'?'primary':''}" data-a="smgo" data-id="${k}" ${run?'disabled':''}>${v}</button>`).join('')}</div>
     <div id="smRun">${run?progressBar():''}</div>
     <div class="eyebrow" style="margin-top:14px">Parar quando houver</div><div class="sm-stops">${stops}</div>
-    <p class="muted sm-hint">Cada partida é jogada de verdade pelo motor (sem pular datas). Progresso salvo a cada 5 partidas.</p></section>
+    <p class="muted sm-hint">Progresso salvo a cada 5 partidas.</p></section>
    ${staffPanel()}${sum}</div>`;
  };
 

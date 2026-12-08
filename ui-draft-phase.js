@@ -110,10 +110,10 @@
   </section>`+(i.done?lastMatch():'');
  }
  // the live match plays only in the DOM Arena (owner 7439052752): this screen never draws a second copy of it
- function liveView(){return steps(2)+`<section class="panel mf-live"><div class="eyebrow">Ao vivo</div><h2>A partida está acontecendo na DOM Arena</h2><p class="muted">O mapa, o placar e a narração ficam numa tela só. Ao terminar, o pós-jogo aparece aqui.</p>
+ function liveView(){return steps(2)+`<section class="panel mf-live"><div class="eyebrow">Ao vivo</div><h2>A partida está acontecendo na DOM Arena</h2>
    <div class="actions">${btn('Assistir na DOM Arena','go','arena','primary')}${btn('Pular para o pós-jogo','mfpost')}</div></section>`}
  function postView(){const r=s.history.find(x=>!x.card);if(!r)return lobby();
-  return steps(3)+`<section class="panel mf-post ${r.win?'win':'lose'}"><div class="eyebrow">Pós-jogo</div><h2>${r.win?'Vitória':'Derrota'} · ${r.kills} × ${r.enemy}</h2><p class="muted">${team(s.team)} contra ${h(r.opponent)} · ${r.minutes} min · resultado final registrado uma única vez no save.</p>
+  return steps(3)+`<section class="panel mf-post ${r.win?'win':'lose'}"><div class="eyebrow">Pós-jogo</div><h2>${r.win?'Vitória':'Derrota'} · ${r.kills} × ${r.enemy}</h2><p class="muted">${team(s.team)} contra ${h(r.opponent)} · ${r.minutes} min</p>
    <div class="actions">${btn('Próxima partida','mfnext','','primary')}${window.NexusArena&&r.report?.feed?btn('Rever esta partida','mfreplay'):''}${btn('Temporada','go','league')}</div></section>`+lastMatch();
  }
  views.pickban=function(){

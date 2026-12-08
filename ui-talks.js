@@ -9,7 +9,7 @@
  const prevNeg=negotiation;
  negotiation=function(id,renew){
   prevNeg(id,renew);if(renew)return;const m=document.getElementById('modal');if(!m||!m.open)return;
-  m.insertAdjacentHTML('beforeend',`<div class="tk-hint"><b>Negociação realista</b><p class="muted">Sonde o clube, acerte a taxa, depois o salário com o atleta e registre. Respostas seguem regras explicadas; sem sorte.</p>${btn('Negociar em fases','tkstart',id,'primary')}</div>`);
+  m.insertAdjacentHTML('beforeend',`<div class="tk-hint"><b>Negociação realista</b><p class="muted">Sonde o clube, acerte a taxa, depois o salário com o atleta e registre.</p>${btn('Negociar em fases','tkstart',id,'primary')}</div>`);
  };
  function timeline(t){const at=STEP.findIndex(x=>x[0]===t.stage),end=['done'].includes(t.stage);
   return `<ol class="tk-steps"><li class="on">Sondagem</li>${STEP.map(([k,l],i)=>`<li class="${end||i<at?'on':i===at?'now':''}${(k==='club'&&!t.club)?' skip':''}">${l}</li>`).join('')}</ol>`}

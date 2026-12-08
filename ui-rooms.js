@@ -66,7 +66,7 @@
  // online login (lab): test account protected by a test PIN; not the official login
  // closed pilot: one invitation code per guest, created by the owner; nothing else to type
  function login(){if(tp().auth==='convite')return `<section class="rm-lobby"><div class="rm-box"><h3>Entrar nas salas do piloto</h3>
-   <p class="muted">Digite o código de convite que você recebeu. O servidor guarda só um resumo do código, nunca o código.</p>
+   <p class="muted">Digite o código de convite que você recebeu.</p>
    <label>Código do convite <input id="rmPin" maxlength="12" autocomplete="off" placeholder="ex.: K7M2Q9XRT4" style="text-transform:uppercase"></label>
    <div>${btn('Entrar','rmlogin','','primary')}</div></div></section>`;
   return `<section class="rm-lobby"><div class="rm-box"><h3>Entrar no laboratório de salas</h3>
@@ -98,7 +98,7 @@
    body=`<div class="rm-result rm-live"><b>Transmissão sincronizada</b> · ${mm(p.t)} de ${mm(p.total)}</div><p class="muted">Os dois jogadores acompanham o mesmo instante pelo relógio do servidor (${p.speed||'—'}×). Ninguém acelera nem vê o resultado antes do fim. A tela se atualiza sozinha.</p>${tp()?.replay&&window.NexusArena?.openSync?btn('▶ Assistir sincronizado na DOM Arena','rmsync','','primary'):''}`}
   else if(r.state==='done'){const x=r.result,can=!!(x.report?.feed&&x.report?.snapshots?.length&&window.NexusArena);
    body=can&&!watched[r.id]?`<div class="rm-result rm-live"><b>Partida pronta</b> · a batalha rola ao vivo na DOM Arena</div><p class="muted">O resultado aparece quando a luta terminar.</p>${btn('▶ Assistir a batalha','rmwatch','','primary')}`
-    :`<div class="rm-result"><b>${x.winner===me()?'Vitória':'Derrota'}</b> · ${x.kills[0]} × ${x.kills[1]} · ${x.minutes} min</div><p class="muted">Amistoso · sem recompensa econômica. Resultado imutável: repetir a partida devolve o mesmo resultado.</p>`}  if(r.state==='cancelled')body='<p>Sala cancelada pelo anfitrião.</p>';
+    :`<div class="rm-result"><b>${x.winner===me()?'Vitória':'Derrota'}</b> · ${x.kills[0]} × ${x.kills[1]} · ${x.minutes} min</div><p class="muted">Amistoso · sem recompensa econômica.</p>`}  if(r.state==='cancelled')body='<p>Sala cancelada pelo anfitrião.</p>';
   if(r.state==='expired')body=`<p class="rm-warn">Sala expirada (${r.guest?'15 min sem confirmação de Pronto':'30 min sem oponente'}).</p>`;
   const canLeave=['open','full'].includes(r.state);
   return `<section class="rm-room"><div class="rm-head"><span class="rm-state rm-${r.state}">${LABEL[r.state]}</span><b>${r.visibility==='private'?'Sala privada':'Sala pública'}</b><span class="spacer"></span>

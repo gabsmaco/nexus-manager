@@ -117,7 +117,7 @@
   const t=p.titles;
   if(t&&t.total>0){const L=Array.isArray(t.list)?t.list.slice(0,6).map(x=>typeof x==='string'?x:(x&&(x.name||x.event||x.tournament||x.title))||'').filter(Boolean):[];
    out.push(`<h3>Títulos</h3><p class="ut-stats"><span>${t.total} no total</span>${t.intl?`<span>${t.intl} internacionais</span>`:''}</p>${L.length?`<ul class="ut-tl">${L.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}`)}
-  return out.length?`<section class="ut-career">${out.join('')}<small class="muted">Dados reais da Leaguepedia (CC BY-SA), sem edição. Onde falta informação, a seção não aparece.</small></section>`:''}
+  return out.length?`<section class="ut-career">${out.join('')}<small class="muted">Fonte: Leaguepedia (CC BY-SA).</small></section>`:''}
  function detail(uid){const c=lastPack.find(x=>x.uid===uid)||(s.cards||[]).find(x=>x.uid===uid);const m=document.getElementById('modal');if(!c||!m)return;
   const p={...(realOf(c.id)||{}),...(P[c.id]||{})},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE',st=p.stats,age=(()=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)?Math.floor(a):null}catch(e){return null}})();
   const inSquad=Object.values(s.squad||{}).includes(uid),fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
@@ -143,7 +143,7 @@
   const rows=compareRows(a,b),same=a.role===b.role?'':`<p class="muted">Posições diferentes (${h(role(a.role))} × ${h(role(b.role))}): compare com cautela.</p>`;
   m.innerHTML=`<div class="ut-sheet ut-cmp" role="document"><div class="row">${card(a)}<span class="spacer"></span>${card(b)}</div>${same}
    <table class="ut-cmpt"><thead><tr><th>${h(P[a.id]?.name||a.id)}</th><th></th><th>${h(P[b.id]?.name||b.id)}</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="${r.best==='a'?'best':''}">${r.a}</td><th>${h(r.k)}</th><td class="${r.best==='b'?'best':''}">${r.b}</td></tr>`).join('')}</tbody></table>
-   <small class="muted">Estatísticas reais (Leaguepedia, CC BY-SA) quando existem; a nota da carta é simulada. Destaque = valor maior.</small><p>${btn('Fechar','close')}</p></div>`;
+   <small class="muted">Fonte: Leaguepedia (CC BY-SA) · nota simulada.</small><p>${btn('Fechar','close')}</p></div>`;
   if(!m.open)m.showModal();m.querySelector('[data-a="close"]')?.focus()}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
   if(a==='pack'&&page==='cards'){tab='lobby';return} // app handles the pack; the view then shows the opening

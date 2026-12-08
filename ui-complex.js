@@ -277,7 +277,7 @@
  }
  function panel(d){
   const b=B.find(x=>x.key===sel);
-  if(!b)return `<div class="cx-side"><div class="eyebrow">Campus</div><h3>Toque em um prédio</h3><p class="muted">Arraste para mover o mapa, use + e − ou a roda do mouse para aproximar. O painel mostra os dados do prédio sem sair do mapa.</p>
+  if(!b)return `<div class="cx-side"><div class="eyebrow">Campus</div><h3>Toque em um prédio</h3><p class="muted">Arraste para mover · + e − ou a roda do mouse para aproximar.</p>
    <ul class="cx-legend"><li><i class="real"></i>Dados reais do seu save</li><li><i class="na"></i>Indisponível: ainda não simulado</li><li><i class="deco"></i>Pedestres e carros: apenas decoração</li></ul></div>`;
   const rows=b.info(d).map(([k,v])=>{const na=/^Indisponível|^Não existem/.test(String(v));return `<li class="${na?'na':''}"><span>${h(k)}</span><b>${h(String(v))}</b></li>`}).join('');
   return `<div class="cx-side"><div class="eyebrow">${h(b.arena?'Arena':'Prédio')}</div><h3>${h(b.name)}</h3>${b.scene?scene(b,d):''}<ul class="cx-info">${rows}</ul>

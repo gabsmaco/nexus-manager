@@ -53,4 +53,6 @@ assert.match(frame,/CLAUDE: PARADO/);assert.match(frame,/nenhum sinal registrado
  const flaky=(a,b)=>{if(++n<3){const e=new Error('busy');e.code='EPERM';throw e}rn(a,b)};
  assert.equal(atomic(f,'{"a":1}',{rename:flaky,waitMs:1}),true);assert.equal(rfs(f,'utf8'),'{"a":1}');assert.equal(n,3,'retried');
  const stuck=()=>{const e=new Error('busy');e.code='EBUSY';throw e};assert.equal(atomic(f,'{}',{rename:stuck,tries:3,waitMs:1}),false,'gives up without throwing')}
+// a status query killed by its time limit leaves .git/index.lock behind (08/12): periodic queries must not lock
+assert.match(rfs(new URL('../tools/dom-monitor.mjs',import.meta.url),'utf8'),/['--no-optional-locks','status','--porcelain']/);
 console.log('dom-monitor ok');

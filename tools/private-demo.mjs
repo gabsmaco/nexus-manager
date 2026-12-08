@@ -46,7 +46,7 @@ async function ciState(sha){const t=process.env.GH_TOKEN;if(!t)return null;
 
 async function promote({localOnly,force}){
  const h=home();mkdirSync(join(h,'releases'),{recursive:true});
- if(git('status','--porcelain'))throw new Error('há alterações não commitadas: a demo só usa commits estáveis');
+ if(git('--no-optional-locks','status','--porcelain'))throw new Error('há alterações não commitadas: a demo só usa commits estáveis');
  const sha=git('rev-parse','HEAD'),short=sha.slice(0,7),cur=readCurrent(h);
  if(cur?.sha===short&&!force){console.log('demo já está em '+short+'; nada a fazer');return}
  let ci='não verificado (--local-only)';

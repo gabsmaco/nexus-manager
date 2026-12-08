@@ -47,3 +47,7 @@ Reunião 001: [REUNIAO-001.md](REUNIAO-001.md).
 ## Atas
 ### Reunião 001 (07/12): aberta
 Pauta: E1 a E5 e a auditoria das falhas. Aguardando o Claude do chat.
+
+## Antes de integrar o chat de amigos (hoje só em `test/modo-batalha-20261207`)
+
+Três P1 relatados pelo Gemini no PR (7498563371), ainda não conferidos no código: limite de 50 amigos verificado só de um lado; aceite antigo consome a cota diária de pedidos; envio pode pular mensagem recebida entre duas consultas.

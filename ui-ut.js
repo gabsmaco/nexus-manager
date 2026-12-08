@@ -1,4 +1,4 @@
-/* Ultimate Team, redesigned: lobby, squad builder on a lane map, collection with filters, and a pack opening with
+/* Ultimate Nexus, redesigned: lobby, squad builder on a lane map, collection with filters, and a pack opening with
    progressive reveal (click a card, "Revelar tudo" or skip; reduced motion respected). Same engine actions as before
    (pack, cardassign, cardplay): only presentation changes. Virtual coins only, no real purchases. */
 (function(){
@@ -13,7 +13,7 @@
  // pack opening (owner 05-PROMPT-009): sealed pack -> shake -> flash -> cards dealt, flip with a rarity burst; the best card is announced.
  // Presentation only: the pack was already drawn by the engine; nothing here chooses, charges or changes a card. Reduced motion skips all of it.
  let stage='reveal',walkShown=false;
- const RCOL={FLASH:'#b89cff',ELITE:'#d2fb76',OURO:'#ffc94d',PRATA:'#cfd8e3',BRONZE:'#d08a5a'};
+ const RCOL={FLASH:'#b89cff',ELITE:'#d2fb76',OURO:'#f25a6f',PRATA:'#cfd8e3',BRONZE:'#c76370'};
  function flash(rar){if(reduce()||!document.body)return;const f=document.createElement('div');f.className='ut-flash';f.style.setProperty('--c',RCOL[rar]||'#fff');f.setAttribute('aria-hidden','true');
   f.addEventListener('animationend',()=>f.remove());document.body.appendChild(f);setTimeout(()=>f.remove(),900)}
  // The announcement of a great card appears when THAT card is turned, never before.
@@ -35,7 +35,7 @@
  function lobby(){
   const sq=squadCards(),best=[...s.cards].sort((a,b)=>b.rating-a.rating||RANK[b.rarity]-RANK[a.rarity])[0];
   const counts=ORDER.map(r=>[r,s.cards.filter(c=>c.rarity===r).length]);
-  return `<section class="ut-hero"><div class="ut-hero-txt"><div class="eyebrow">Ultimate Team · modo separado da carreira</div><h1>Seu time. Suas lendas.</h1>
+  return `<section class="ut-hero"><div class="ut-hero-txt"><div class="eyebrow">Ultimate Nexus · modo separado da carreira</div><h1>Seu time. Suas lendas.</h1>
    <p>Abra pacotes com moedas ganhas jogando, monte cinco titulares e desafie a IA. Sem compras reais.</p>
    <div class="ut-actions">${btn(s.sandbox?'Abrir pacote (sandbox)':'Abrir pacote · 500 moedas','pack','','primary')}${btn('Montar squad','utab','squad','')}${btn('Coleção','utab','collection','')}${btn('Batalha contra IA','cardplay','',sq.filter(Boolean).length===5?'':'ghost')}</div></div>
    <div class="ut-hero-card">${best?card(best):'<div class="ut-empty-card">Abra seu primeiro pacote</div>'}</div></section>
@@ -86,7 +86,7 @@
   const hv=u=>{let x=0;for(const ch of String(u))x=(x*31+ch.charCodeAt(0))>>>0;return x};// closed cards must not tell the order of quality: a fixed shuffle, not sorted by rating
   const cs=[...lastPack].sort((a,b)=>hv(a.uid)-hv(b.uid)||(a.uid<b.uid?-1:1));const all=cs.every(c=>revealed.has(c.uid)),best=cs.reduce((m,c)=>c.rating>m.rating?c:m,cs[0]);
   if(stage!=='reveal'&&!reduce())return `<section class="ut-open ut-stage-${stage}" ><div class="eyebrow">${stage==='shake'?'Abrindo…':'Pacote fechado'}</div><h2>${stage==='shake'?'Segure firme':'Toque no pacote para abrir'}</h2>
-   <button class="ut-sealed ${stage==='shake'?'shaking':''}" data-a="utbreak" aria-label="Abrir pacote" ${stage==='shake'?'disabled':''}><span class="ut-seal-logo">DOM</span><span class="ut-seal-t">Ultimate Team</span><span class="ut-seal-n">${lastPack.length} cartas</span><i class="ut-seal-glow" aria-hidden="true"></i></button>
+   <button class="ut-sealed ${stage==='shake'?'shaking':''}" data-a="utbreak" aria-label="Abrir pacote" ${stage==='shake'?'disabled':''}><span class="ut-seal-logo">DOM</span><span class="ut-seal-t">Ultimate Nexus</span><span class="ut-seal-n">${lastPack.length} cartas</span><i class="ut-seal-glow" aria-hidden="true"></i></button>
    <div class="ut-actions">${btn('Pular animação','utrevealall','','ghost')}</div><p class="sr-only" role="status" aria-live="polite">${stage==='shake'?'Abrindo o pacote':'Pacote fechado'}</p></section>`;
   const walk='';
   return `<section class="ut-open ${reduce()?'still':''}"><div class="eyebrow">Pacote aberto</div><h2>${all?`Melhor carta: ${h(P[best.id]?.name||'')} · ${best.rating}`:'Toque nas cartas para revelar'}</h2>
@@ -181,7 +181,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  const reveal=()=>{const r=DomUtCup.reveal(s);if(!r.error&&!r.already)shown(r);done();return r};
  // the DOM Arena plays the real engine report; its end (or 'pular') reveals and pays once
  const watch=x=>{if(x.error){toast(x.error);done();return}
-  const g=x.game,ok=window.NexusArena?.openExternal({day:'copa',opponent:'IA',label:`COPA UT · ${x.name} · contra IA de dificuldade sintética ${x.rivalOvr}`,backLabel:'Voltar ao Ultimate Team',backPage:'cards',
+  const g=x.game,ok=window.NexusArena?.openExternal({day:'copa',opponent:'IA',label:`COPA UT · ${x.name} · contra IA de dificuldade sintética ${x.rivalOvr}`,backLabel:'Voltar ao Ultimate Nexus',backPage:'cards',
    win:g.win,kills:g.kills,enemy:g.enemy,minutes:g.minutes,report:g.report,draft:g.draft,onEnd:x.pending===false?null:()=>{const r=DomUtCup.reveal(s);if(!r.error&&!r.already)shown(r);if(typeof save==='function')save()}});
   if(!ok){toast('DOM Arena indisponível: resultado revelado aqui.');if(x.pending!==false)reveal();else done();return}
   if(typeof save==='function')save();page='arena';if(typeof render==='function')render()};
@@ -199,7 +199,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  e.preventDefault();e.stopImmediatePropagation();
  const r=E.simulate(s,true);if(r.error){toast(r.error);return}
  const say=()=>toast((r.win?'Vitória':'Derrota')+' · '+r.kills+' : '+r.enemy);
- const ok=window.NexusArena.openExternal({day:'ut',opponent:'IA',label:'ULTIMATE TEAM · batalha contra IA (amistoso offline)',backLabel:'Voltar ao Ultimate Team',backPage:'cards',
+ const ok=window.NexusArena.openExternal({day:'ut',opponent:'IA',label:'ULTIMATE TEAM · batalha contra IA (amistoso offline)',backLabel:'Voltar ao Ultimate Nexus',backPage:'cards',
   win:r.win,kills:r.kills,enemy:r.enemy,minutes:r.minutes,report:r.report,draft:r.draft||null,onEnd:say});
  if(typeof save==='function')save();
  if(!ok){say();if(typeof render==='function')render();return}

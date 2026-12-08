@@ -4,7 +4,7 @@
    NexusIcons.svg(id, {label, cls, fill}) -> markup string; NexusIcons.ids -> every id (tested). */
 (function(g){
  const P={
-  // positions (Ultimate Team cards and slots)
+  // positions (Ultimate Nexus cards and slots)
   'role-top':'M5 20V9h2.6V6.5H11V9h2V6.5h3.4V9H19v11Zm4.5 0v-4.2a2.5 2.5 0 0 1 5 0V20M5 12.5h14',
   'role-jungle':'M12 3 6.5 11H9l-4 6h6v4h2v-4h6l-4-6h2.5Z',
   'role-mid':'M12 3l6.5 9L12 21l-6.5-9Zm-6.5 9h13M12 3v18M8.7 7.5 12 12l3.3-4.5',

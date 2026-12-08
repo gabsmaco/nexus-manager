@@ -1,4 +1,4 @@
-/* Ultimate Team batch (queue ut-lote-alto-impacto; 7387779684, GEMINI-UT-01):
+/* Ultimate Nexus batch (queue ut-lote-alto-impacto; 7387779684, GEMINI-UT-01):
    - squad chemistry by position and synergy, with an explanation and a LOW ceiling (at most +3 overall in matches);
    - offline cup against the AI in three stages, played on the shared engine (E.squadMatch), deterministic: the rng
      and the AI squad derive from a hash of the cup number, the stage and the squad, never from Math.random;

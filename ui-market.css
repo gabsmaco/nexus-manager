@@ -1,6 +1,6 @@
 /* DOM Premium V4 — Mercado. Static styles; hover uses transform only. */
-.mk{--mk-gold:#ffc94d;--mk-gold2:#ff9f1c;--mk-mag:#ff3d8b;--mk-teal:#19d3c5;--mk-mute:#a9b6c9;display:grid;gap:16px;color:var(--dom-text-bright)}
-.mk-stage{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(220px,auto) minmax(0,1fr);align-items:end;gap:14px 24px;padding:22px;border-radius:8px;background:radial-gradient(ellipse 45% 80% at 100% 0,var(--teal-veil-13),transparent 70%),radial-gradient(ellipse 40% 70% at 0 100%,#ff9f1c1f,transparent 70%),linear-gradient(180deg,var(--dom-night-1),var(--dom-night-0))}
+.mk{--mk-gold:#f25a6f;--mk-gold2:#ee2d47;--mk-mag:#ff3d8b;--mk-teal:#19d3c5;--mk-mute:#a9b6c9;display:grid;gap:16px;color:var(--dom-text-bright)}
+.mk-stage{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(220px,auto) minmax(0,1fr);align-items:end;gap:14px 24px;padding:22px;border-radius:8px;background:radial-gradient(ellipse 45% 80% at 100% 0,var(--teal-veil-13),transparent 70%),radial-gradient(ellipse 40% 70% at 0 100%,#ee2d471f,transparent 70%),linear-gradient(180deg,var(--dom-night-1),var(--dom-night-0))}
 .mk-stage:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 44%,#19d3c516 44% 47%,transparent 47% 50%,#ff3d8b12 50% 51%,transparent 51%)}
 .mk-eyebrow{display:block;font:700 12px var(--dm-cond,system-ui);letter-spacing:2.5px;text-transform:uppercase;color:var(--mk-teal)}
 .mk-title h1{margin:4px 0 0;font:900 64px/0.95 var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:1px;background:linear-gradient(180deg,var(--white) 40%,var(--mk-gold));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -17,7 +17,7 @@
 .mk-id{min-width:0}.mk-id b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 16px var(--dm-cond,system-ui);text-transform:uppercase}.mk-id small{color:var(--mk-mute)}
 .mk-ovr{min-width:44px;padding:3px 0;text-align:center;background:var(--mk-gold);color:var(--dom-on-gold);font:900 19px var(--dm-cond,system-ui)}
 .mk-fee{text-align:right;font:800 15px var(--dm-cond,system-ui)}.mk-fee small{display:block;font:500 10px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--mk-mute)}
-.mk-act{display:flex;gap:6px}.mk-act button{padding:6px 10px;font-size:12px}.mk-act .mk-go{border-color:#ffc94d77;color:var(--mk-gold)}
+.mk-act{display:flex;gap:6px}.mk-act button{padding:6px 10px;font-size:12px}.mk-act .mk-go{border-color:#f25a6f77;color:var(--mk-gold)}
 .mk-pager{display:flex;justify-content:center;gap:8px;margin-top:10px}
 .mk-side{display:grid;gap:12px;position:sticky;top:120px}
 .mk-side-card{padding:14px;border:1px solid var(--veil-7);border-radius:6px;background:var(--dom-panel-night)}
@@ -29,7 +29,7 @@
 .mk-radar a,.mk-radar .mk-st{white-space:nowrap}.mk-radar .mk-st{color:var(--v4-gold);text-decoration:none}
 .mk-dir{padding:2px 6px;font:800 10px var(--dm-cond,system-ui);letter-spacing:1px;text-transform:uppercase}.mk-dir.out{background:var(--veil-7);color:var(--mk-mute)}.mk-dir.in{background:var(--teal-veil-13);color:var(--mk-teal)}
 .mk-note{display:block;color:var(--mk-mute);font-size:var(--fs-xs);line-height:1.4}.mk-empty{color:var(--mk-mute);font-size:var(--fs-sm)}
-#view:has(.mk) #talksPanel{border:1px solid #ffc94d33;background:linear-gradient(180deg,#121b36,var(--dom-panel-night));border-radius:8px}
+#view:has(.mk) #talksPanel{border:1px solid #f25a6f33;background:linear-gradient(180deg,#282022,var(--dom-panel-night));border-radius:8px}
 @media (max-width:1100px){.mk-body{grid-template-columns:minmax(0,1fr)}.mk-side{position:static;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
 @media (max-width:760px){.mk-stage{grid-template-columns:minmax(0,1fr)}.mk-title h1{font-size:46px}.mk-kvs{grid-template-columns:repeat(2,minmax(0,1fr))}
  .mk-row{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px}.mk-fee{grid-column:2;text-align:left}.mk-act{grid-column:1/-1}.mk-act button{flex:1}}

@@ -6,12 +6,12 @@
  /* primitives (raw palette; components use the semantic names below when one fits) */
  --white:#fff;--black:#000;--red:#ff5d6c;--blue:#4aa3ff;--aqua:#53e1c3;
  /* surfaces */
- --bg:#090e14;--panel:#101a20;--line:#293740;
- --surface-0:var(--bg);--surface-1:var(--panel);--surface-2:#16232b;--surface-3:#1d2d36;
+ --bg:#100d0e;--panel:#1a1616;--line:#3a2f31;
+ --surface-0:var(--bg);--surface-1:var(--panel);--surface-2:#241d1e;--surface-3:#2e2527;
  /* text */
  --text:#edf4f8;--muted:#96a7b5;--text-strong:var(--white);--text-dim:#8ea0b2;
  /* brand and accents */
- --accent:#c8f86a;--mint:#d2fb76;--lime:#d2fb76;--gold:#ffc94d;--teal:#19d3c5;
+ --accent:#c8f86a;--mint:#d2fb76;--lime:#d2fb76;--gold:#f25a6f;--teal:#19d3c5;
  /* sides and states (blue/red only for teams and alerts) */
  --side-blue:var(--blue);--side-red:var(--red);--ok:#5fe0a0;--warn:var(--gold);--danger:var(--red);--info:var(--blue);
  /* focus */
@@ -30,18 +30,18 @@
  --z-nav:20;--z-toast:50;--z-modal:60;
 }
 :root{/* DOM green identity: exact values already used by the components (2026-12-04), named by role; same rendering */
- --dom-border:#1f3a2c;--dom-border-strong:#2f5a46;--dom-border-muted:#2a4a3e;--dom-border-arena:#1f3a30;
- --dom-surface-ink:#0d1426;--dom-surface-green:#0b1a13;--dom-panel-night:#0b1122;--dom-night-0:#070b16;--dom-night-1:#0a1230;
- --dom-on-gold:#1b1100;--dom-gold-soft:#e7c46d;--dom-gold-bright:#ffd970;--dom-alert-pink:#ff8fb8;
+ --dom-border:#31282a;--dom-border-strong:#2f5a46;--dom-border-muted:#403436;--dom-border-arena:#31282a;
+ --dom-surface-ink:#1c1718;--dom-surface-green:#141111;--dom-panel-night:#191415;--dom-night-0:#100d0e;--dom-night-1:#201a1b;
+ --dom-on-gold:#190205;--dom-gold-soft:#de7684;--dom-gold-bright:#f47b8b;--dom-alert-pink:#ff8fb8;
  --dom-text-cool:#a9b6c9;--dom-text-sage:#b9cbc1;--dom-text-bright:#f5f7fb;
 }
 :root{/* design-tokens step 2 (2026-12-06): the raw colours repeated most across the components, named by role with their
    exact values, so the codemod swaps them with an identical rendering. White veils by opacity (%), shades, accent veils. */
  --veil-3:#ffffff08;--veil-4:#ffffff0a;--veil-5:#ffffff0d;--veil-6:#ffffff10;--veil-7:#ffffff12;--veil-8:#ffffff14;--veil-10:#ffffff1a;--veil-13:#ffffff22;
  --shade-53:#00000088;--shade-67:#000000aa;
- --gold-veil-33:#ffc94d55;--gold-veil-53:#ffc94d88;--lime-veil-40:#d2fb7666;--teal-veil-13:#19d3c522;
+ --gold-veil-33:#f25a6f55;--gold-veil-53:#f25a6f88;--lime-veil-40:#d2fb7666;--teal-veil-13:#19d3c522;
  --dom-text-sage-dim:#9fb5a8;--dom-text-sage-deep:#8fa89b;--dom-text-slate:#9fb3c8;--dom-text-slate-2:#9fb0c8;--dom-text-slate-dim:#6f8597;
- --dom-ink-green:#0b1a14;--dom-ink-lime:#0b1606;--dom-gold-pale:#ffe7a6;--dom-orange:#ff9f1c;
+ --dom-ink-green:#141111;--dom-ink-lime:#0f0d0d;--dom-gold-pale:#f8adb7;--dom-orange:#ee2d47;
 }
 @media (prefers-reduced-motion:reduce){:root{--dur-fast:0s;--dur-med:0s;--dur-slow:0s}}
 /* keyboard focus always visible (zero specificity: components may refine it, never remove it) */
@@ -49,8 +49,16 @@
 /* crest outline on the dark UI (ui-shell.css: dark crests such as paiN stay readable) */
 :root{--dom-crest-edge:rgba(255,255,255,.6);--dom-crest-halo:rgba(255,255,255,.16)}
 :root{/* UT pack-opening animation (owner request, 2026-12-07): exact values named, same rendering */
- --ut-c-ffc94d:#ffc94d;--ut-c-26365f:#26365f;--ut-c-0b1226:#0b1226;--ut-c-ffc94d55:#ffc94d55;--ut-c-ffc94d22:#ffc94d22;--ut-c-0008:#0008;--ut-c-8a5d12:#8a5d12;--ut-c-ffe9a8:#ffe9a8;--ut-c-000:#000;--ut-c-ffc94d66:#ffc94d66;--ut-c-c3cede:#c3cede;--ut-c-fff:#fff;--ut-c-1c2b57:#1c2b57;--ut-c-0d1530:#0d1530;--ut-c-050914:#050914;--ut-c-000b:#000b;--ut-c-ffc94d44:#ffc94d44;--ut-c-000c:#000c;--ut-c-ffc94d88:#ffc94d88;--ut-c-ffe9a855:#ffe9a855;--ut-c-f2f6ff:#f2f6ff;--ut-c-ffc94dbb:#ffc94dbb;--ut-c-d2fb76cc:#d2fb76cc;--ut-fs-13:13px}
+ --ut-c-ffc94d:#f25a6f;--ut-c-26365f:#26365f;--ut-c-0b1226:#1b1617;--ut-c-ffc94d55:#f25a6f55;--ut-c-ffc94d22:#f25a6f22;--ut-c-0008:#0008;--ut-c-8a5d12:#811b29;--ut-c-ffe9a8:#f8afb8;--ut-c-000:#000;--ut-c-ffc94d66:#f25a6f66;--ut-c-c3cede:#c3cede;--ut-c-fff:#fff;--ut-c-1c2b57:#3f3436;--ut-c-0d1530:#221b1c;--ut-c-050914:#0e0b0c;--ut-c-000b:#000b;--ut-c-ffc94d44:#f25a6f44;--ut-c-000c:#000c;--ut-c-ffc94d88:#f25a6f88;--ut-c-ffe9a855:#f8afb855;--ut-c-f2f6ff:#f2f6ff;--ut-c-ffc94dbb:#f25a6fbb;--ut-c-d2fb76cc:#d2fb76cc;--ut-fs-13:13px}
 :root{/* rooms: retro lobby skin (owner request, 2026-12-07): exact values named, same rendering */
- --rm-c-4a5942:#4a5942;--rm-c-2a3325:#2a3325;--rm-c-889180:#889180;--rm-c-ffb000:#ffb000;--rm-c-0008:#0008;--rm-c-0003:#0003;--rm-c-d8dede:#d8dede;--rm-c-5b6a52:#5b6a52;--rm-c-3f4b39:#3f4b39;--rm-c-000:#000;--rm-c-0009:#0009;--rm-c-ffcf3f:#ffcf3f;--rm-c-ff8a1f:#ff8a1f;--rm-c-2b1700:#2b1700;--rm-c-0006:#0006;--rm-c-4aa3ff:#4aa3ff;--rm-c-ff5a5a:#ff5a5a;--rm-c-7a2a00:#7a2a00;--rm-c-ff8a1f88:#ff8a1f88;--rm-c-6a7a60:#6a7a60;--rm-c-e8eee0:#e8eee0;--rm-c-1c2418:#1c2418;--rm-c-ffe28a:#ffe28a;--rm-c-7a4300:#7a4300}
+ --rm-c-4a5942:#4a5942;--rm-c-2a3325:#302829;--rm-c-889180:#889180;--rm-c-ffb000:#ec1330;--rm-c-0008:#0008;--rm-c-0003:#0003;--rm-c-d8dede:#d8dede;--rm-c-5b6a52:#5b6a52;--rm-c-3f4b39:#3f4b39;--rm-c-000:#000;--rm-c-0009:#0009;--rm-c-ffcf3f:#f14d63;--rm-c-ff8a1f:#ee3049;--rm-c-2b1700:#280308;--rm-c-0006:#0006;--rm-c-4aa3ff:#4aa3ff;--rm-c-ff5a5a:#ff5a5a;--rm-c-7a2a00:#7a2a00;--rm-c-ff8a1f88:#ee304988;--rm-c-6a7a60:#6a7a60;--rm-c-e8eee0:#e8eee0;--rm-c-1c2418:#211b1c;--rm-c-ffe28a:#f693a0;--rm-c-7a4300:#710917}
 :root{/* rooms: retro lobby skin (owner request, 2026-12-07): exact values named, same rendering */
- --rm-c-1d2f73:#1d2f73;--rm-c-101c4a:#101c4a;--rm-c-ffd34d:#ffd34d;--rm-c-ff8a1f:#ff8a1f;--rm-c-3a56b8:#3a56b8;--rm-c-7fa2ff33:#7fa2ff33;--rm-c-eaf1ff:#eaf1ff;--rm-c-4b6fe0:#4b6fe0;--rm-c-2a46a6:#2a46a6;--rm-c-0a1440:#0a1440;--rm-c-fff:#fff;--rm-c-9bb8ff:#9bb8ff;--rm-c-4a2300:#4a2300;--rm-c-fff3b0:#fff3b0;--rm-c-26408f:#26408f;--rm-c-162a6b:#162a6b;--rm-c-8fb0ff:#8fb0ff;--rm-c-0a144088:#0a144088;--rm-c-ff5fa2:#ff5fa2;--rm-c-7a1f00:#7a1f00;--rm-c-4aa3ff66:#4aa3ff66;--rm-c-ff5a5a66:#ff5a5a66;--rm-c-ffe28a:#ffe28a;--rm-c-b8320a:#b8320a;--rm-c-6f93ff:#6f93ff;--rm-c-3555c9:#3555c9;--rm-c-cfe0ff:#cfe0ff;--rm-c-ffe066:#ffe066;--rm-c-8fb0ff88:#8fb0ff88}
+ --rm-c-1d2f73:#1d2f73;--rm-c-101c4a:#32282a;--rm-c-ffd34d:#f25a6f;--rm-c-ff8a1f:#ee3049;--rm-c-3a56b8:#3a56b8;--rm-c-7fa2ff33:#7fa2ff33;--rm-c-eaf1ff:#eaf1ff;--rm-c-4b6fe0:#4b6fe0;--rm-c-2a46a6:#2a46a6;--rm-c-0a1440:#292123;--rm-c-fff:#fff;--rm-c-9bb8ff:#9bb8ff;--rm-c-4a2300:#44060e;--rm-c-fff3b0:#f9b6bf;--rm-c-26408f:#26408f;--rm-c-162a6b:#162a6b;--rm-c-8fb0ff:#8fb0ff;--rm-c-0a144088:#29212388;--rm-c-ff5fa2:#ff5fa2;--rm-c-7a1f00:#7a1f00;--rm-c-4aa3ff66:#4aa3ff66;--rm-c-ff5a5a66:#ff5a5a66;--rm-c-ffe28a:#f693a0;--rm-c-b8320a:#b8320a;--rm-c-6f93ff:#6f93ff;--rm-c-3555c9:#3555c9;--rm-c-cfe0ff:#cfe0ff;--rm-c-ffe066:#f47183;--rm-c-8fb0ff88:#8fb0ff88}
+
+/* Red and black theme (patch 16, preview branch): doubled :root so it wins over earlier definitions. */
+:root:root{--bg:#0c0b0b;--panel:#161313;--surface-2:#1d1919;--surface-3:#272122;--line:#372f30;
+--text:#f5f2f3;--muted:#b9acae;--text-dim:#ab9c9e;--accent:#f0304a;--mint:#ea8693;--lime:#ea8693;
+--dom-night-0:#0b090a;--dom-night-1:#191516;--dom-panel-night:#161313;--dom-surface-ink:#191516;--dom-surface-green:#161313;--dom-ink-green:#110e0e;--dom-ink-lime:#110e0e;
+--dom-border:#372f30;--dom-border-muted:#483d3f;--dom-border-strong:#5e5052;--dom-border-arena:#483d3f;
+--dom-text-sage:#ded8d9;--dom-text-sage-dim:#c7bdbf;--dom-text-sage-deep:#afa1a4;--dom-text-cool:#c7bdbf;--dom-text-slate:#c7bdbf;--dom-text-slate-2:#c7bdbf;--dom-text-slate-dim:#9c8b8e;}
+:root:root{--dom-theme-glow:#390e1488}

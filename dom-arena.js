@@ -103,9 +103,9 @@
    blip(e.side?330:440,.07);
   }else if(e.type==='text'){
    const tx=e.text,side=/Vermelho/.test(tx)?1:/Azul/.test(tx)?0:null;
-   if(/^Alma do dragão/.test(tx)){banner(e.t,'ALMA DO DRAGÃO',side);say(e.t,`O ${sideName(side)} garante a ALMA DO DRAGÃO! Poder permanente para o resto da partida.`,'big');pit('riverBot',e.t,'#ffb347')}
+   if(/^Alma do dragão/.test(tx)){banner(e.t,'ALMA DO DRAGÃO',side);say(e.t,`O ${sideName(side)} garante a ALMA DO DRAGÃO! Poder permanente para o resto da partida.`,'big');pit('riverBot',e.t,'#f1556a')}
    else if(/^Dragão Ancião/.test(tx)){banner(e.t,'DRAGÃO ANCIÃO',side);say(e.t,`DRAGÃO ANCIÃO para o ${sideName(side)}! Três minutos de execução garantida.`,'big');pit('riverBot',e.t,'#c9a7ff')}
-   else if(/^Dragão/.test(tx)){say(e.t,`Dragão para o ${sideName(side)}.`);pit('riverBot',e.t,'#ff9a4a')}
+   else if(/^Dragão/.test(tx)){say(e.t,`Dragão para o ${sideName(side)}.`);pit('riverBot',e.t,'#f1586c')}
    else if(/^Barão/.test(tx)){banner(e.t,'BARÃO NASHOR',side);say(e.t,`BARÃO NASHOR com o ${sideName(side)}! Hora de empurrar as rotas.`,'big');pit('riverTop',e.t,'#a06bff')}
    else if(/^Arauto/.test(tx)){say(e.t,`Arauto do Vale garantido pelo ${sideName(side)}.`);pit('riverTop',e.t,'#7ad7ff')}
    else if(/^Gank (\w+)/.test(tx)){const lane=tx.match(/^Gank (\w+)/)[1];say(e.t,`${nameOf(side??0,1)} aparece para o gank ${IN_ZONE(ZONE_NAME[lane]||lane)}!`)}
@@ -145,7 +145,7 @@
  let terrain=null;
  function drawTerrain(S){
   const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
-  const bg=g.createRadialGradient(S/2,S/2,S*.1,S/2,S/2,S*.75);bg.addColorStop(0,'#123526');bg.addColorStop(1,'#06140d');g.fillStyle=bg;g.fillRect(0,0,S,S);
+  const bg=g.createRadialGradient(S/2,S/2,S*.1,S/2,S/2,S*.75);bg.addColorStop(0,'#272021');bg.addColorStop(1,'#0e0c0c');g.fillStyle=bg;g.fillRect(0,0,S,S);
   // jungle foliage: deterministic tree clusters (static terrain art)
   const r=seeded(20261202);
   for(let k=0;k<420;k++){const x=r()*S,y=r()*S,inLane=Object.values(LANES).some(p=>{for(let i=1;i<p.length;i++){const ax=p[i-1][0]*S,ay=p[i-1][1]*S,bx=p[i][0]*S,by=p[i][1]*S,l=((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2),q=Math.max(0,Math.min(1,l));if(Math.hypot(x-(ax+(bx-ax)*q),y-(ay+(by-ay)*q))<S*.045)return true}return false});
@@ -182,10 +182,10 @@
   // shadow
   g.fillStyle='#0008';g.beginPath();g.ellipse(px,py+R*1.45,R*1.1,R*.32,0,0,7);g.fill();
   // legs (stride only while moving)
-  g.strokeStyle='#0d1b16';g.lineWidth=Math.max(2,R*.32);g.lineCap='round';
+  g.strokeStyle='#161213';g.lineWidth=Math.max(2,R*.32);g.lineCap='round';
   for(const k of [-1,1]){g.beginPath();g.moveTo(px+k*R*.3,py+R*.7);g.lineTo(px+k*R*.32+stride*k*R*.4,py+R*1.38);g.stroke()}
   // body: cloak/torso in team color
-  const grd=g.createLinearGradient(px,py-R*.2,px,py+R*.85);grd.addColorStop(0,col);grd.addColorStop(1,i?'#5a1d27':'#173a5c');
+  const grd=g.createLinearGradient(px,py-R*.2,px,py+R*.85);grd.addColorStop(0,col);grd.addColorStop(1,i?'#5a1d27':'#3f3436');
   g.fillStyle=grd;g.strokeStyle='#0008';g.lineWidth=1;g.beginPath();g.moveTo(px-R*.5,py-R*.2);g.lineTo(px+R*.5,py-R*.2);g.lineTo(px+R*.85,py+R*.85);g.lineTo(px-R*.85,py+R*.85);g.closePath();g.fill();g.stroke();
   // weapon arm: rests at the side; swings only during a real kill event
   const swing=act==='attack'?Math.sin(t*14)*.9-.4:.35,wx=px+face*R*.8,wy=py+R*.2;
@@ -202,11 +202,11 @@
   g.save();g.beginPath();g.arc(px,hy,HR,0,7);g.clip();
   const im=champImg(champ);
   if(im){if(st.dead)g.filter='grayscale(1)';g.drawImage(im,px-HR,hy-HR,HR*2,HR*2);g.filter='none'}
-  else{g.fillStyle='#0d1b16';g.fillRect(px-HR,hy-HR,HR*2,HR*2);g.fillStyle='#e9eef9';g.font=`700 ${HR*.8}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(champName(champ).slice(0,2),px,hy+1)}
+  else{g.fillStyle='#161213';g.fillRect(px-HR,hy-HR,HR*2,HR*2);g.fillStyle='#e9eef9';g.font=`700 ${HR*.8}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(champName(champ).slice(0,2),px,hy+1)}
   g.restore();g.restore();
   // HP bar, level, respawn and name stay upright
-  const w2=R*2.6,top=hy-HR-3;g.fillStyle='#000a';g.fillRect(px-w2/2,top-6,w2,5);g.fillStyle=st.hp>.5?'#53e1c3':st.hp>.25?'#f5c542':'#ff5d6c';g.fillRect(px-w2/2,top-6,w2*st.hp,5);
-  g.fillStyle='#08130f';g.beginPath();g.arc(px+R*.95,hy+R*.75,R*.45,0,7);g.fill();g.fillStyle='#e9eef9';g.font=`700 ${R*.5}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(st.level,px+R*.95,hy+R*.77);
+  const w2=R*2.6,top=hy-HR-3;g.fillStyle='#000a';g.fillRect(px-w2/2,top-6,w2,5);g.fillStyle=st.hp>.5?'#53e1c3':st.hp>.25?'#e84f64':'#ff5d6c';g.fillRect(px-w2/2,top-6,w2*st.hp,5);
+  g.fillStyle='#0f0c0d';g.beginPath();g.arc(px+R*.95,hy+R*.75,R*.45,0,7);g.fill();g.fillStyle='#e9eef9';g.font=`700 ${R*.5}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(st.level,px+R*.95,hy+R*.77);
   if(st.dead&&st.respawnIn>0){g.fillStyle='#fff';g.font=`800 ${R*.8}px system-ui`;g.fillText(st.respawnIn,px,py-R*.2)}
   g.fillStyle='rgba(233,238,249,.85)';g.font=`600 ${Math.max(9,S*.014)}px system-ui`;g.textAlign='center';g.textBaseline='alphabetic';g.fillText(M.names[i][j].name,px,py+R*1.45+13);
  }
@@ -229,10 +229,10 @@
   for(let k=fx.length-1;k>=0;k--){const e=fx[k],age=clock-e.t;if(age<0)continue;if(age>4){fx.splice(k,1);continue}
    const a=Math.max(0,1-age/(e.type==='pit'?4:e.type==='boom'?2.5:1.6));g.save();g.globalAlpha=a;
    if(e.type==='kill'||e.type==='assist'){g.strokeStyle=COL[e.side];g.lineWidth=e.type==='kill'?3:1.5;g.setLineDash(e.type==='assist'?[4,4]:[]);g.beginPath();g.moveTo(e.ax*S,e.ay*S);g.lineTo(e.x*S,e.y*S);g.stroke();
-    if(e.type==='kill'){g.setLineDash([]);g.strokeStyle='#fff';g.beginPath();g.arc(e.x*S,e.y*S,S*.02+age*S*.03,0,7);g.stroke();g.fillStyle='#ffd166';g.font=`800 ${S*.022}px system-ui`;g.textAlign='center';g.fillText('+300',e.x*S,e.y*S-S*.04-age*12)}}
+    if(e.type==='kill'){g.setLineDash([]);g.strokeStyle='#fff';g.beginPath();g.arc(e.x*S,e.y*S,S*.02+age*S*.03,0,7);g.stroke();g.fillStyle='#f47183';g.font=`800 ${S*.022}px system-ui`;g.textAlign='center';g.fillText('+300',e.x*S,e.y*S-S*.04-age*12)}}
    else if(e.type==='arch'){if(archFx&&!reducedMotion())archDraw(g,S,e,age)}
-   else if(e.type==='clash'){if(archFx&&!reducedMotion()){g.strokeStyle='#ffd166';g.lineWidth=3;g.setLineDash([6,5]);g.beginPath();g.arc(e.x*S,e.y*S,S*(.09-Math.min(age,1.2)*.05),0,7);g.stroke();g.setLineDash([])}}
-   else if(e.type==='boom'){for(let r=0;r<3;r++){g.strokeStyle=r?'#ffb347':'#fff';g.lineWidth=3-r;g.beginPath();g.arc(e.x*S,e.y*S,S*(.01+age*.03+r*.01),0,7);g.stroke()}}
+   else if(e.type==='clash'){if(archFx&&!reducedMotion()){g.strokeStyle='#f47183';g.lineWidth=3;g.setLineDash([6,5]);g.beginPath();g.arc(e.x*S,e.y*S,S*(.09-Math.min(age,1.2)*.05),0,7);g.stroke();g.setLineDash([])}}
+   else if(e.type==='boom'){for(let r=0;r<3;r++){g.strokeStyle=r?'#f1556a':'#fff';g.lineWidth=3-r;g.beginPath();g.arc(e.x*S,e.y*S,S*(.01+age*.03+r*.01),0,7);g.stroke()}}
    else if(e.type==='pit'){g.strokeStyle=e.color;g.lineWidth=4;g.shadowColor=e.color;g.shadowBlur=20;g.beginPath();g.arc(e.x*S,e.y*S,S*(.03+age*.015),0,7);g.stroke()}
    g.restore()}
  }
@@ -290,7 +290,7 @@
  /* ---------- Item icons (original glyphs) ---------- */
  const GLYPH={boots:'<path d="M7 3h5v8l6 3v3H6z"/>',blade:'<path d="M19 3v4L10 16l-2-2 9-9zM6 13l5 5-1.5 1.5-1.2-1.2L5.6 21 3 18.4l2.7-2.7-1.2-1.2z"/>',bow:'<path d="M6 3c9 2 12 7 12 9s-3 7-12 9M6 3v18" fill="none" stroke="currentColor" stroke-width="2"/>',
   staff:'<circle cx="15" cy="7" r="4"/><path d="M13 10 5 20" stroke="currentColor" stroke-width="2.4"/>',shield:'<path d="M12 3 19 6v6c0 5-3 8-7 9-4-1-7-4-7-9V6z"/>',support:'<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16l-5.4 3.2 1.3-6-4.5-4 6-.6z"/>'};
- const GCOL={boots:'#9fe3c3',blade:'#ff9c7a',bow:'#f5c542',staff:'#c9a7ff',shield:'#7ad7ff',support:'#e7c46d'};
+ const GCOL={boots:'#9fe3c3',blade:'#ff9c7a',bow:'#e84f64',staff:'#c9a7ff',shield:'#7ad7ff',support:'#de7684'};
  function itemIcon(name){const k=window.NexusArenaModel.itemKind(name)||'blade';return `<span class="da-it" title="${h(name)}" style="color:${GCOL[k]}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${GLYPH[k]}</svg></span>`}
 
  /* ---------- HUD ---------- */

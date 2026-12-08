@@ -765,15 +765,16 @@
   {
    "id": "store-v2",
    "prio": 2,
-   "state": "em-andamento",
+   "state": "feito",
    "deps": [],
    "risk": "médio",
    "rollback": "reverter o commit",
    "title": "STORE-V2: IndexedDB primário transacional (CAS por revisão), namespace novo, localStorage só para preferências e aviso entre abas",
    "accept": "duas páginas concorrentes, fechamento durante gravação, cota, falha de cópia, recuperação; sem apagar dados de terceiros",
    "note": "Etapa 1 em 9a3be9a. Etapa 2 (08/12): chave opcional em Configurações, desligada por padrão; grava junto e confere na abertura, sem substituir a carreira (regressão 113/113, Live Demo 60/60). Falta a etapa 3: virar o save principal, depois de a conferência se manter no uso real.",
-   "changedAt": "2026-12-08T14:37:34.946Z",
-   "needsOwner": null
+   "changedAt": "2026-12-08T18:48:49.779Z",
+   "needsOwner": null,
+   "evidence": "08/12: titular conferiu \"igual ao atual\" no uso real. Etapa 3: registro transacional ligado para todos, recupera quando está à frente, após cópia. Teste no navegador (20 disputas entre páginas; fechamento durante a gravação), store-v2-ui (cota cheia, falha de cópia, save perdido), regressão 116/116, Live Demo 61/61. Ficou de fora: localStorage ainda guarda a carreira (ver store-v2-so-preferencias)."
   },
   {
    "id": "arena-replay-amistoso",
@@ -1258,6 +1259,20 @@
    "note": "7452103910, 7452212868. Servidor, cliente, teste (tests/ut-defense.test.mjs) e passo da Live Demo prontos; falta CI e promoção. Sem economia/inventário autoritativos: amistoso, UT não declarado completo. | 2026-12-06: entregue e na demo privada 154fa39 (Live Demo 54/54, CI verde). Auditoria DBA 7452447108 (P1 limite por hora por played_at, transação única, P2 versão monotônica) corrigida e testada. Risco aberto: concorrência entre processos não testada. alert.log (d2987f1, CI verde) ainda não promovido. Sem economia autoritativa: amistoso sem recompensa; UT não declarado completo.",
    "risk": "médio",
    "rollback": "reverter o commit; tabelas defenses/challenges são aditivas"
+  },
+  {
+   "id": "store-v2-so-preferencias",
+   "prio": 3,
+   "state": "pendente",
+   "deps": [
+    "store-v2"
+   ],
+   "risk": "alto",
+   "rollback": "reverter o commit",
+   "title": "STORE-V2: parar de gravar a carreira no localStorage (só preferências), depois do beta",
+   "accept": "uso real sem recuperação indevida; migração e volta atrás testadas",
+   "changedAt": "2026-12-08T18:48:49.780Z",
+   "needsOwner": null
   }
  ]
 }

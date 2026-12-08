@@ -857,19 +857,24 @@ async function storage(){
   await page.waitForFunction(d=>s.day===d,day,{timeout:6000});
   return await page.evaluate(()=>NexusStore.status().ok&&localStorage.getItem(store)===JSON.stringify(s));
  });
- // STORE-V2 trial: switched on in Configurações, the new record holds the same career, is confirmed equal after a
- // reload, and the switch goes off again (the rest of the demo runs with the default)
- await feature('Armazenamento: salvamento novo (em teste) grava junto e confere',async()=>{
-  const flip=async()=>{await nav('settings');await page.waitForSelector('#savev2');await Promise.all([page.waitForEvent('load'),page.click('#savev2')]);await page.waitForFunction(()=>window.NexusSaveV2&&typeof s!=='undefined'&&s.team,null,{timeout:20000})};
-  const team=await game(()=>s.team);
-  await flip();
+ // STORE-V2: on by default; writes next to the current save, is confirmed equal after a reload, recovers a record that is
+ // ahead (after a backup), and can be switched off and on in Configurações
+ await feature('Armazenamento: salvamento reforçado grava junto, recupera e liga/desliga',async()=>{
+  const ready=()=>page.waitForFunction(()=>window.NexusSaveV2&&typeof s!=='undefined'&&s.team,null,{timeout:20000});
+  const flip=async()=>{await nav('settings');await page.waitForSelector('#savev2');await Promise.all([page.waitForEvent('load'),page.click('#savev2')]);await ready()};
+  const keep=await page.evaluate(()=>JSON.stringify(s));
   const wrote=await page.evaluate(async()=>{s.day+=1;save();await NexusSaveV2.idle();const x=await NexusSaveV2.read();return NexusSaveV2.on()&&!!x&&x.day===s.day&&x.team===s.team});
   await page.reload();await page.waitForFunction(()=>window.NexusSaveV2&&NexusSaveV2.check(),null,{timeout:20000});
   const check=await page.evaluate(()=>NexusSaveV2.check());
-  await flip();
-  const off=await page.evaluate(()=>!NexusSaveV2.on()&&NexusSaveV2.status()==='desligado');
-  const ok=wrote&&check==='igual ao atual na abertura'&&off&&await game(()=>s.team)===team;
-  if(!ok)console.log('  salvamento novo: '+JSON.stringify({wrote,check,off}));return ok;
+  const ahead=await page.evaluate(async()=>{const v=NexusStoreV2.createStoreV2({db:NexusStoreV2.idbDb(indexedDB)});const r=await v.load(store);const x=r.state;x.save.day+=3;x.seq+=5;await v.save(store,x,r.rev);return x.save.day});
+  await page.reload();await ready();
+  const recovered=await page.waitForFunction(d=>s.day===d,ahead,{timeout:15000}).then(()=>true,()=>false);
+  const backed=await page.evaluate(async d=>{for(const b of await NexusStore.backups(store)){const x=await NexusStore.readBackup(store,b.id);if(x&&x.day===d)return true}return false},ahead-3);
+  await flip();const off=await page.evaluate(()=>!NexusSaveV2.on()&&NexusSaveV2.status()==='desligado');
+  await flip();const back=await page.evaluate(()=>NexusSaveV2.on());
+  await page.evaluate(t=>{s=JSON.parse(t);save();render()},keep);
+  const ok=wrote&&check==='igual ao atual na abertura'&&recovered&&backed&&off&&back;
+  if(!ok)console.log('  salvamento reforçado: '+JSON.stringify({wrote,check,recovered,backed,off,back}));return ok;
  });
  // store-abas: a second tab on the same save advances it; the stale first tab must not overwrite it, must warn,
  // keep its own progress as a backup, and continue from the newest save after a reload.

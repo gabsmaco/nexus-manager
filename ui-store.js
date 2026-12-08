@@ -37,7 +37,7 @@
  // Startup: back up the stored save exactly as it was, before this session's migrations are written over it,
  // then take the mirror if it is newer than the primary or the primary is unreadable.
  const raw=localStorage.getItem(store);
- (raw?st.backup(store,'Ao abrir o jogo (antes de migrações)',raw):Promise.resolve()).catch(()=>{})
+ window.NexusStoreUI.ready=(raw?st.backup(store,'Ao abrir o jogo (antes de migrações)',raw):Promise.resolve()).catch(()=>{})
   .then(()=>st.recover(store)).then(r=>{
    if(!(r&&r.from==='mirror'))return;
    // DBA audit 7444065409 P1.2: the primary is replaced only after its backup is confirmed, and the message reports

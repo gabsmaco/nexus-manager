@@ -104,7 +104,7 @@
   "store-v2": {
    "faz": "Trocamos a forma como o jogo guarda sua carreira por uma que grava tudo de uma vez ou não grava nada.",
    "porque": "Fechar a página no meio de um salvamento ou usar duas abas não pode estragar a carreira.",
-   "melhora": "Menos risco de perder progresso. A primeira parte está pronta e ainda não está ligada ao jogo."
+   "melhora": "Menos risco de perder progresso. Já dá para ligar em Configurações, em teste; falta torná-lo o salvamento principal."
   }
  },
  "events": [

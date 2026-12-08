@@ -844,6 +844,20 @@ async function storage(){
   await page.waitForFunction(d=>s.day===d,day,{timeout:6000});
   return await page.evaluate(()=>NexusStore.status().ok&&localStorage.getItem(store)===JSON.stringify(s));
  });
+ // STORE-V2 trial: switched on in Configurações, the new record holds the same career, is confirmed equal after a
+ // reload, and the switch goes off again (the rest of the demo runs with the default)
+ await feature('Armazenamento: salvamento novo (em teste) grava junto e confere',async()=>{
+  const flip=async()=>{await nav('settings');await page.waitForSelector('#savev2');await Promise.all([page.waitForEvent('load'),page.click('#savev2')]);await page.waitForFunction(()=>window.NexusSaveV2&&typeof s!=='undefined'&&s.team,null,{timeout:20000})};
+  const team=await game(()=>s.team);
+  await flip();
+  const wrote=await page.evaluate(async()=>{s.day+=1;save();await NexusSaveV2.idle();const x=await NexusSaveV2.read();return NexusSaveV2.on()&&!!x&&x.day===s.day&&x.team===s.team});
+  await page.reload();await page.waitForFunction(()=>window.NexusSaveV2&&NexusSaveV2.check(),null,{timeout:20000});
+  const check=await page.evaluate(()=>NexusSaveV2.check());
+  await flip();
+  const off=await page.evaluate(()=>!NexusSaveV2.on()&&NexusSaveV2.status()==='desligado');
+  const ok=wrote&&check==='igual ao atual na abertura'&&off&&await game(()=>s.team)===team;
+  if(!ok)console.log('  salvamento novo: '+JSON.stringify({wrote,check,off}));return ok;
+ });
  // store-abas: a second tab on the same save advances it; the stale first tab must not overwrite it, must warn,
  // keep its own progress as a backup, and continue from the newest save after a reload.
  await feature('Armazenamento: duas abas no mesmo save sem perda',async()=>{

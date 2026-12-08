@@ -765,8 +765,8 @@
    "rollback": "reverter o commit",
    "title": "STORE-V2: IndexedDB primário transacional (CAS por revisão), namespace novo, localStorage só para preferências e aviso entre abas",
    "accept": "duas páginas concorrentes, fechamento durante gravação, cota, falha de cópia, recuperação; sem apagar dados de terceiros",
-   "note": "Etapa 1 em 9a3be9a (núcleo transacional, testado em Edge). Etapa 2 (ligar como save principal, boot assíncrono, migração) é entrega própria, com Live Demo completa.",
-   "changedAt": "2026-12-08T13:55:00.253Z",
+   "note": "Etapa 1 em 9a3be9a. Etapa 2 (08/12): chave opcional em Configurações, desligada por padrão; grava junto e confere na abertura, sem substituir a carreira (regressão 113/113, Live Demo 60/60). Falta a etapa 3: virar o save principal, depois de a conferência se manter no uso real.",
+   "changedAt": "2026-12-08T14:37:34.946Z",
    "needsOwner": null
   },
   {

@@ -49,6 +49,7 @@ jobs:
           node tests/ut-rescue.test.mjs
           node tests/rooms-exposure.test.mjs
           node tests/challenge-ui.test.mjs
+          node tests/player-relations.test.mjs
           node tests/beta-status.test.mjs
           node tests/determinism.test.mjs
           node tests/store.test.mjs

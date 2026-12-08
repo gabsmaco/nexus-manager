@@ -3,7 +3,7 @@ body{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:68
 
 /* Sponsorships and development (ui-career.js) */
 .nx-rep{height:10px;border-radius:99px;background:#251e1f;border:1px solid var(--line);overflow:hidden;margin:10px 0 6px;max-width:520px}
-.nx-rep>div{height:100%;background:linear-gradient(90deg,#2a8f6f,var(--mint));transition:width .4s ease}
+.nx-rep>div{height:100%;background:linear-gradient(90deg,#c4182f,var(--mint));transition:width .4s ease}
 .nx-deals{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .nx-deal{min-height:0!important;border-left:3px solid var(--mint)}
 .nx-deal.offer{border-left-color:#c1717c}
@@ -46,14 +46,14 @@ body{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:68
 .da-stage{display:grid;grid-template-columns:minmax(220px,290px) minmax(340px,1fr) minmax(220px,290px);gap:12px;align-items:start}
 .da-map{width:100%;max-width:820px;justify-self:center;border-radius:14px;overflow:hidden;border:1px solid var(--dom-border-muted);box-shadow:0 0 0 1px var(--black),0 18px 40px var(--shade-67);line-height:0}
 .da-side{display:grid;gap:6px}
-.da-row{display:grid;grid-template-columns:48px 1fr;gap:8px;background:rgba(13,27,22,.85);border:1px solid var(--dom-border-arena);border-radius:10px;padding:6px;transition:opacity .3s,filter .3s}
+.da-row{display:grid;grid-template-columns:48px 1fr;gap:8px;background:rgba(24,17,19,.92);border:1px solid var(--dom-border-arena);border-radius:10px;padding:6px;transition:opacity .3s,filter .3s}
 .da-side.blue .da-row{border-left:3px solid var(--blue)}.da-side.red .da-row{border-right:3px solid var(--red)}
 .da-row.dead{opacity:.5;filter:grayscale(.8)}
 .da-por{position:relative;width:48px;height:48px;border-radius:10px;overflow:hidden;background:var(--dom-ink-green);display:grid;place-items:center;font-weight:800;color:var(--dom-text-slate)}
 .da-por img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.da-por i{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:10px;font-weight:800;background:#0f0c0d;border-radius:6px;padding:0 4px;color:#e9eef9}
 .da-name{display:flex;align-items:center;gap:6px;min-width:0}.da-name b{font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.da-name small{color:var(--dom-text-slate);font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .da-ph{width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid var(--dom-border-muted)}
-.da-hp{height:5px;background:#0006;border-radius:3px;margin:4px 0;overflow:hidden}.da-hp div{height:100%;background:linear-gradient(90deg,#2a8f6f,var(--aqua));transition:width .25s}
+.da-hp{height:5px;background:#0006;border-radius:3px;margin:4px 0;overflow:hidden}.da-hp div{height:100%;background:linear-gradient(90deg,#c4182f,var(--aqua));transition:width .25s}
 .da-stats{display:flex;gap:10px;font:600 11px ui-monospace,monospace;color:#cfd8e3}.da-resp{color:#ff7a8a}
 .da-items{display:flex;gap:3px;margin-top:4px}.da-items span{width:18px;height:18px;border-radius:4px;background:#282122;border:1px solid var(--dom-border-muted);font-size:8px;display:grid;place-items:center;color:#c1717c;overflow:hidden}.da-items .e{opacity:.35}
 .da-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 8px}.da-controls button.on{background:var(--aqua);color:#0f0c0d;border-color:var(--aqua)}
@@ -65,7 +65,7 @@ body{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:68
 @media (max-width:1100px){.da-stage{grid-template-columns:1fr}.da-side{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.da-map{order:-1;justify-self:center}}
 
 .da-legend{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;margin:10px 0 0;padding:8px 12px;border:1px solid var(--dom-border);border-radius:10px;background:#0f0c0d;font-size:11.5px;color:var(--dom-text-sage)}
-.da-legend li{display:flex;align-items:center;gap:6px}.da-legend b{color:#d9e6de}
+.da-legend li{display:flex;align-items:center;gap:6px}.da-legend b{color:#eadfe1}
 .da-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}.da-legend .b{background:var(--blue)}.da-legend .r{background:var(--red)}.da-legend .baron{background:#a06bff}.da-legend .drag{background:#f1586c}
 
 /* DOM Arena frame in the V4 night palette. The map, events and the dedication ("Dedicada ao DOM") are unchanged. */
@@ -263,3 +263,15 @@ button.primary[disabled]{opacity:.45}
 .sm-card h3{font-size:var(--fs-lg)!important}
 .sm-modes button.primary{background:linear-gradient(180deg,var(--k21-f0485f),var(--k21-bf1a30))!important;color:var(--k21-fff)!important}
 .sp-v4 .nx-deal .primary{background:linear-gradient(180deg,var(--k21-f0485f),var(--k21-bf1a30))!important;color:var(--k21-fff)!important;border:1px solid var(--k21-ff8a9a66)!important}
+
+/* DOM Arena: map centred and larger; 2.5D tilt (CSS perspective on the canvas, same data, same clock) */
+.da-map{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,var(--k22-2a1d20),var(--k22-0b0809) 72%);padding:6px 0}
+.da-map canvas{display:block;margin:0 auto;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.da-map.tilt{perspective:1300px;padding:0;overflow:hidden}
+.da-map.tilt canvas{transform:rotateX(34deg) scale(1.08) translateY(-3%);transform-origin:50% 62%;filter:drop-shadow(0 22px 24px var(--k22-000c))}
+.da-side>*{border-color:var(--k22-2f2326)!important}
+.da-side .da-pl,.da-pl{background:linear-gradient(160deg,var(--k22-1b1315),var(--k22-110c0d))!important}
+@media (prefers-reduced-motion:reduce){.da-map canvas{transition:none}}
+
+/* Phone: the club name no longer slides under the play button (patch 23). */
+@media (max-width:560px){.dm-club b{max-width:84px!important}.dm-club .teamlogo{width:30px;height:30px}.dm-brand small,.dm-brand span:last-child{display:none}}

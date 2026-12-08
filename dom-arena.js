@@ -38,6 +38,7 @@
  /* ---------- Match model built from the report ---------- */
  let M=null,clock=0,playing=false,speed=1,highlight=true,sound=false,archFx=true,lastFrame=0,loopOn=false,shown=0;
  const fx=[],banners=[],narration=[];
+ let tilt=true;try{tilt=localStorage.getItem('dom-arena-tilt')!=='0'}catch(e){}
  const sideName=i=>i?'Vermelho':'Azul';
  function build(r){
   const rep=r.report,snaps=rep.snapshots||[],feed=rep.feed||[];
@@ -145,26 +146,26 @@
  let terrain=null;
  function drawTerrain(S){
   const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
-  const bg=g.createRadialGradient(S/2,S/2,S*.1,S/2,S/2,S*.75);bg.addColorStop(0,'#272021');bg.addColorStop(1,'#0e0c0c');g.fillStyle=bg;g.fillRect(0,0,S,S);
+  const bg=g.createRadialGradient(S/2,S/2,S*.1,S/2,S/2,S*.75);bg.addColorStop(0,'#2a1d20');bg.addColorStop(1,'#0b0809');g.fillStyle=bg;g.fillRect(0,0,S,S);
   // jungle foliage: deterministic tree clusters (static terrain art)
   const r=seeded(20261202);
   for(let k=0;k<420;k++){const x=r()*S,y=r()*S,inLane=Object.values(LANES).some(p=>{for(let i=1;i<p.length;i++){const ax=p[i-1][0]*S,ay=p[i-1][1]*S,bx=p[i][0]*S,by=p[i][1]*S,l=((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2),q=Math.max(0,Math.min(1,l));if(Math.hypot(x-(ax+(bx-ax)*q),y-(ay+(by-ay)*q))<S*.045)return true}return false});
    if(inLane||Math.hypot(x-S*.085,y-S*.915)<S*.13||Math.hypot(x-S*.915,y-S*.085)<S*.13)continue;
-   g.fillStyle=`rgba(${20+r()*25|0},${70+r()*50|0},${45+r()*25|0},${.35+r()*.35})`;g.beginPath();g.arc(x,y,S*(.006+r()*.012),0,7);g.fill()}
+   g.fillStyle=`rgba(${34+r()*18|0},${46+r()*26|0},${42+r()*18|0},${.28+r()*.3})`;g.beginPath();g.arc(x,y,S*(.006+r()*.012),0,7);g.fill()}
   // river
   g.strokeStyle='rgba(60,170,190,.28)';g.lineWidth=S*.055;g.lineCap='round';g.beginPath();g.moveTo(S*.06,S*.06);g.quadraticCurveTo(S*.48,S*.52,S*.94,S*.94);g.stroke();
   g.strokeStyle='rgba(120,220,230,.18)';g.lineWidth=S*.025;g.stroke();
   // lanes
-  for(const p of Object.values(LANES)){g.beginPath();g.moveTo(p[0][0]*S,p[0][1]*S);for(const q of p.slice(1))g.lineTo(q[0]*S,q[1]*S);g.strokeStyle='rgba(200,180,125,.30)';g.lineWidth=S*.055;g.lineJoin='round';g.stroke();g.strokeStyle='rgba(230,215,170,.10)';g.lineWidth=S*.02;g.stroke()}
+  for(const p of Object.values(LANES)){g.beginPath();g.moveTo(p[0][0]*S,p[0][1]*S);for(const q of p.slice(1))g.lineTo(q[0]*S,q[1]*S);g.strokeStyle='rgba(196,178,184,.26)';g.lineWidth=S*.055;g.lineJoin='round';g.stroke();g.strokeStyle='rgba(230,215,170,.10)';g.lineWidth=S*.02;g.stroke()}
   // pits and bases
   for(const [z,col] of [['riverTop','rgba(160,107,255,.35)'],['riverBot','rgba(255,154,74,.35)']]){const p=ANCHOR[z];g.fillStyle=col;g.beginPath();g.arc(p[0]*S,p[1]*S,S*.035,0,7);g.fill()}
   for(const [i,p] of [[0,ANCHOR.blueBase],[1,ANCHOR.redBase]]){const gr=g.createRadialGradient(p[0]*S,p[1]*S,0,p[0]*S,p[1]*S,S*.13);gr.addColorStop(0,i?'rgba(255,93,108,.35)':'rgba(74,163,255,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(p[0]*S,p[1]*S,S*.13,0,7);g.fill()}
   for(const [i,p] of [[0,ANCHOR.blueBase],[1,ANCHOR.redBase]]){g.fillStyle='rgba(8,20,14,.75)';g.strokeStyle=i?'rgba(255,93,108,.7)':'rgba(74,163,255,.7)';g.lineWidth=Math.max(1.5,S*.003);g.beginPath();g.arc(p[0]*S,p[1]*S,S*.075,0,7);g.fill();g.stroke()}
   const label=(t,x,y,col,size=.024)=>{g.font=`800 ${Math.round(S*size)}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=Math.max(2,S*.006);g.strokeStyle='rgba(3,10,7,.85)';g.strokeText(t,x*S,y*S);g.fillStyle=col;g.fillText(t,x*S,y*S)};
-  const lane='rgba(240,228,190,.85)';
+  const lane='rgba(244,232,236,.88)';
   label('TOPO',.21,.2,lane);label('MEIO',.43,.67,lane);label('INFERIOR',.79,.8,lane);
   label('BARÃO',ANCHOR.riverTop[0],ANCHOR.riverTop[1]-.055,'rgba(196,160,255,.95)',.022);label('DRAGÃO',ANCHOR.riverBot[0],ANCHOR.riverBot[1]+.055,'rgba(255,184,120,.95)',.022);
-  label('selva',.24,.55,'rgba(150,200,170,.6)',.018);label('selva',.76,.45,'rgba(150,200,170,.6)',.018);label('selva',.55,.24,'rgba(150,200,170,.6)',.018);label('selva',.45,.79,'rgba(150,200,170,.6)',.018);
+  label('selva',.24,.55,'rgba(170,150,156,.55)',.018);label('selva',.76,.45,'rgba(170,150,156,.55)',.018);label('selva',.55,.24,'rgba(170,150,156,.55)',.018);label('selva',.45,.79,'rgba(170,150,156,.55)',.018);
   label('BASE AZUL',.13,.985,'rgba(140,195,255,.95)',.02);label('BASE VERMELHA',.85,.018,'rgba(255,150,160,.95)',.02);
   return c;
  }
@@ -367,8 +368,8 @@
   setTimeout(()=>{const cv=document.getElementById('domArenaCanvas');if(!cv)return;const w=Math.max(320,Math.min(cv.parentElement.clientWidth,820,window.innerHeight-250)),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);cv.style.width=cv.style.height=w+'px';terrain=null;if(!loopOn){loopOn=true;lastFrame=0;requestAnimationFrame(frame)}hud()},0);
   return `<section class="da-shell">${head}
    <div class="da-score" id="domArenaScore"></div>
-   <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
-   <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%;--row:${x.row}" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span> ${btn('Câmera de destaque','dahl')} ${btn('Som','dasound')} ${btn('Habilidades','dafx')} ${window.NexusAnim3D?btn('Visão 3D (protótipo)','da3d').replace('<button','<button'+(window.NexusGfx&&!window.NexusGfx.current().three?' hidden':'')):''} ${window.NexusGfx?`<label class="da-gfx">Gráficos <select id="domArenaGfx" aria-label="Qualidade gráfica (só apresentação; não altera a partida)">${window.NexusGfx.PRESETS.map(p=>`<option value="${p}"${window.NexusGfx.read().preset===p?' selected':''}>${{auto:'Auto ('+window.NexusGfx.current().effective+')',economico:'Econômico',baixo:'Baixo',medio:'Médio',alto:'Alto'}[p]}</option>`).join('')}</select></label>`:''} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):btn('Nova partida','go','pickban')}</div>
+   <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map${tilt?' tilt':''}"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
+   <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%;--row:${x.row}" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span> ${btn('Câmera de destaque','dahl')} ${btn('Inclinar mapa','datilt')} ${btn('Som','dasound')} ${btn('Habilidades','dafx')} ${window.NexusAnim3D?btn('Visão 3D (protótipo)','da3d').replace('<button','<button'+(window.NexusGfx&&!window.NexusGfx.current().three?' hidden':'')):''} ${window.NexusGfx?`<label class="da-gfx">Gráficos <select id="domArenaGfx" aria-label="Qualidade gráfica (só apresentação; não altera a partida)">${window.NexusGfx.PRESETS.map(p=>`<option value="${p}"${window.NexusGfx.read().preset===p?' selected':''}>${{auto:'Auto ('+window.NexusGfx.current().effective+')',economico:'Econômico',baixo:'Baixo',medio:'Médio',alto:'Alto'}[p]}</option>`).join('')}</select></label>`:''} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):btn('Nova partida','go','pickban')}</div>
    <ul class="da-legend" aria-label="Legenda do mapa"><li><i class="b"></i>${r.external?'Anfitrião':'Seu time'} (azul)</li><li><i class="r"></i>${r.external?'Convidado':'Adversário'} (vermelho)</li><li><b>▲</b>Torre</li><li><b>○</b>Inibidor</li><li><b>◆</b>Nexus</li><li><i class="baron"></i>Barão</li><li><i class="drag"></i>Dragão</li><li>Personagem = campeão com o retrato; caído = morto até renascer</li><li>Cinza = estrutura destruída</li></ul>
    <div class="da-feed" id="domArenaFeed"></div>
    <small class="da-legal">Retratos de campeões: Riot Games Data Dragon, conforme a política de conteúdo de fãs de League of Legends. DOM Esports Manager não é endossado pela Riot Games. Trajetórias entre zonas são interpoladas; posições por minuto e eventos vêm do motor. Fotos de jogadores: acervo autorizado do projeto.</small></section>`;
@@ -390,6 +391,7 @@
   else if(a==='daspeed')speed=Number(b.dataset.id)||1;
   else if(a==='daseek'){const j=window.NexusArenaModel.jumpTo(b.dataset.id,{clock,duration:M.duration,playing});if(j){seek(j.clock);playing=j.playing;if(window.__domArena)Object.assign(window.__domArena,{t:clock,done:j.done,playing})}}// timeline marker: jump to 4 s before the moment (paused stays paused)
   else if(a==='dahl')highlight=!highlight;
+  else if(a==='datilt'){tilt=!tilt;try{localStorage.setItem('dom-arena-tilt',tilt?'1':'0')}catch(e){}document.querySelector('.da-map')?.classList.toggle('tilt',tilt)}
   else if(a==='dasound'){sound=!sound;if(sound)blip(660,.05)}
   else if(a==='dafx')archFx=!archFx;
   // DOM ANIMATION ENGINE: an alternative view of the SAME match (same clock and positions); the 2D map stays the light mode

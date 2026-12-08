@@ -107,7 +107,7 @@
    else if(/^Dragão Ancião/.test(tx)){banner(e.t,'DRAGÃO ANCIÃO',side);say(e.t,`DRAGÃO ANCIÃO para o ${sideName(side)}! Três minutos de execução garantida.`,'big');pit('riverBot',e.t,'#c9a7ff')}
    else if(/^Dragão/.test(tx)){say(e.t,`Dragão para o ${sideName(side)}.`);pit('riverBot',e.t,'#f1586c')}
    else if(/^Barão/.test(tx)){banner(e.t,'BARÃO NASHOR',side);say(e.t,`BARÃO NASHOR com o ${sideName(side)}! Hora de empurrar as rotas.`,'big');pit('riverTop',e.t,'#a06bff')}
-   else if(/^Arauto/.test(tx)){say(e.t,`Arauto do Vale garantido pelo ${sideName(side)}.`);pit('riverTop',e.t,'#7ad7ff')}
+   else if(/^Arauto/.test(tx)){say(e.t,`Arauto do Vale garantido pelo ${sideName(side)}.`);pit('riverTop',e.t,'#e87d8b')}
    else if(/^Gank (\w+)/.test(tx)){const lane=tx.match(/^Gank (\w+)/)[1];say(e.t,`${nameOf(side??0,1)} aparece para o gank ${IN_ZONE(ZONE_NAME[lane]||lane)}!`)}
    else if(/^Invasão/.test(tx))say(e.t,`${nameOf(side??0,1)} invade a selva inimiga.`);
    else if(/^Torre do Nexus/.test(tx))say(e.t,`Torre do Nexus caiu! O ${sideName(side)} está na porta da base.`,'big');
@@ -205,7 +205,7 @@
   else{g.fillStyle='#161213';g.fillRect(px-HR,hy-HR,HR*2,HR*2);g.fillStyle='#e9eef9';g.font=`700 ${HR*.8}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(champName(champ).slice(0,2),px,hy+1)}
   g.restore();g.restore();
   // HP bar, level, respawn and name stay upright
-  const w2=R*2.6,top=hy-HR-3;g.fillStyle='#000a';g.fillRect(px-w2/2,top-6,w2,5);g.fillStyle=st.hp>.5?'#53e1c3':st.hp>.25?'#e84f64':'#ff5d6c';g.fillRect(px-w2/2,top-6,w2*st.hp,5);
+  const w2=R*2.6,top=hy-HR-3;g.fillStyle='#000a';g.fillRect(px-w2/2,top-6,w2,5);g.fillStyle=st.hp>.5?'#e15366':st.hp>.25?'#e84f64':'#ff5d6c';g.fillRect(px-w2/2,top-6,w2*st.hp,5);
   g.fillStyle='#0f0c0d';g.beginPath();g.arc(px+R*.95,hy+R*.75,R*.45,0,7);g.fill();g.fillStyle='#e9eef9';g.font=`700 ${R*.5}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(st.level,px+R*.95,hy+R*.77);
   if(st.dead&&st.respawnIn>0){g.fillStyle='#fff';g.font=`800 ${R*.8}px system-ui`;g.fillText(st.respawnIn,px,py-R*.2)}
   g.fillStyle='rgba(233,238,249,.85)';g.font=`600 ${Math.max(9,S*.014)}px system-ui`;g.textAlign='center';g.textBaseline='alphabetic';g.fillText(M.names[i][j].name,px,py+R*1.45+13);
@@ -239,7 +239,7 @@
  function bannersDraw(g,S){
   for(let k=banners.length-1;k>=0;k--){const b=banners[k],age=clock-b.t;if(age<0)continue;if(age>3.2){banners.splice(k,1);continue}
    const a=age<.3?age/.3:age>2.6?Math.max(0,(3.2-age)/.6):1;g.save();g.globalAlpha=a;g.fillStyle='rgba(4,12,9,.72)';g.fillRect(0,S*.42,S,S*.12);
-   g.fillStyle=b.side===null?'#53e1c3':COL[b.side];g.font=`900 ${S*.055}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.shadowColor=g.fillStyle;g.shadowBlur=18;g.fillText(b.text,S/2,S*.48);g.restore();break}
+   g.fillStyle=b.side===null?'#e15366':COL[b.side];g.font=`900 ${S*.055}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.shadowColor=g.fillStyle;g.shadowBlur=18;g.fillText(b.text,S/2,S*.48);g.restore();break}
  }
  let cam={x:.5,y:.5,z:1};
  function frame(now){
@@ -268,7 +268,7 @@
   structures(g,S,snapB);waves(g,S,snapB);
   for(let i=0;i<2;i++)for(let j=0;j<5;j++){const st=playerState(i,j,clock);token(g,S,st.x,st.y,i,j,st,clock)}
   effects(g,S);g.restore();bannersDraw(g,S);
-  if(clock>=M.duration){g.fillStyle='rgba(4,12,9,.78)';g.fillRect(0,S*.38,S,S*.2);g.fillStyle=M.winner===0?'#53e1c3':'#ff5d6c';g.font=`900 ${S*.07}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(M.r.win?'VITÓRIA':'DERROTA',S/2,S*.46);g.fillStyle='#e9eef9';g.font=`600 ${S*.025}px system-ui`;g.fillText(`${M.outcome.label} · ${M.r.kills} × ${M.r.enemy} · MVP ${M.rep.mvp||''}`,S/2,S*.53)}
+  if(clock>=M.duration){g.fillStyle='rgba(4,12,9,.78)';g.fillRect(0,S*.38,S,S*.2);g.fillStyle=M.winner===0?'#e15366':'#ff5d6c';g.font=`900 ${S*.07}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(M.r.win?'VITÓRIA':'DERROTA',S/2,S*.46);g.fillStyle='#e9eef9';g.font=`600 ${S*.025}px system-ui`;g.fillText(`${M.outcome.label} · ${M.r.kills} × ${M.r.enemy} · MVP ${M.rep.mvp||''}`,S/2,S*.53)}
   }
   if(now-(frame.hud||0)>200){frame.hud=now;hud()}
   window.__domArena={draws:(window.__domArena?.draws||0)+(idle?0:1),idle:(window.__domArena?.idle||0)+(idle?1:0),t:clock,duration:M.duration,playing,speed,shownKills:shown,totalKills:M.events.filter(e=>e.type==='kill').length,narration:narration.length,abilities:M.abilities||0,done:clock>=M.duration};
@@ -290,7 +290,7 @@
  /* ---------- Item icons (original glyphs) ---------- */
  const GLYPH={boots:'<path d="M7 3h5v8l6 3v3H6z"/>',blade:'<path d="M19 3v4L10 16l-2-2 9-9zM6 13l5 5-1.5 1.5-1.2-1.2L5.6 21 3 18.4l2.7-2.7-1.2-1.2z"/>',bow:'<path d="M6 3c9 2 12 7 12 9s-3 7-12 9M6 3v18" fill="none" stroke="currentColor" stroke-width="2"/>',
   staff:'<circle cx="15" cy="7" r="4"/><path d="M13 10 5 20" stroke="currentColor" stroke-width="2.4"/>',shield:'<path d="M12 3 19 6v6c0 5-3 8-7 9-4-1-7-4-7-9V6z"/>',support:'<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16l-5.4 3.2 1.3-6-4.5-4 6-.6z"/>'};
- const GCOL={boots:'#9fe3c3',blade:'#ff9c7a',bow:'#e84f64',staff:'#c9a7ff',shield:'#7ad7ff',support:'#de7684'};
+ const GCOL={boots:'#9fe3c3',blade:'#ff9c7a',bow:'#e84f64',staff:'#c9a7ff',shield:'#e87d8b',support:'#de7684'};
  function itemIcon(name){const k=window.NexusArenaModel.itemKind(name)||'blade';return `<span class="da-it" title="${h(name)}" style="color:${GCOL[k]}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${GLYPH[k]}</svg></span>`}
 
  /* ---------- HUD ---------- */

@@ -26,3 +26,9 @@ Os seis ícones dos cartões de modo vêm de [game-icons.net](https://game-icons
 
 - Por **Lorc**: `crested-helmet` (Elenco), `trade` (Mercado), `stone-tower` (Complexo).
 - Por **Delapouite**: `gps` (DOM Arena), `card-joker` (Ultimate Nexus), `trophy-cup` (Temporada).
+
+## Ícones do menu e das posições (game-icons.net, CC BY 3.0, só a cor muda)
+- Autor **lorc**: `cog`.
+- Autor **delapouite**: `bow-arrow`, `card-joker`, `checkered-flag`, `door`, `fast-forward-button`, `gps`, `sword-brandish`, `trophy-cup`, `whistle`.
+- Autor **lorc**: `castle`.
+- Autor **lorc**: `archery-target`, `cash`, `crossed-swords`, `envelope`, `magic-swirl`, `paw-print`, `shield-reflect`, `stone-tower`, `trade`.

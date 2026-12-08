@@ -8,6 +8,7 @@ const R=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const ctx=vm.createContext({window:{}});vm.runInContext(R('ui-icons.js'),ctx);const I=ctx.window.NexusIcons;
 assert.ok(I.ids.length>=20,'icon set present');
 for(const id of I.ids){const s=I.svg(id);
+ if(/viewBox="0 0 512 512"/.test(s)){assert.match(s,/^<svg class="nx-ic" viewBox="0 0 512 512"/,id+' solid game-icons grid');assert.match(s,/aria-hidden="true"/,id+' decorative without a label');assert.match(s,/<path [^>]*d="[^"]+"/,id+" has a path");continue}
  assert.match(s,/^<svg class="nx-ic" viewBox="0 0 24 24"/,id+' uses the 24 grid');assert.match(s,/stroke-width="1.7"/,id+' shared stroke');
  assert.match(s,/aria-hidden="true"/,id+' decorative without a label');assert.match(s,/<path d="M[^"]+"\/>/,id+' has a path')}
 assert.match(I.svg('check',{label:'concluída'}),/role="img" aria-label="concluída"/,'label makes it an image');

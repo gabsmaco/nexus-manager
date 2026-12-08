@@ -22,7 +22,7 @@
   <linearGradient id="v4sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#201a1b"/><stop offset=".6" stop-color="#221c1d"/><stop offset="1" stop-color="#0b0909"/></linearGradient>
   <radialGradient id="v4gG" cx="52%" cy="62%" r="45%"><stop offset="0" stop-color="#f1556a" stop-opacity=".5"/><stop offset="1" stop-color="#f1556a" stop-opacity="0"/></radialGradient>
   <radialGradient id="v4gM" cx="18%" cy="28%" r="42%"><stop offset="0" stop-color="#ff3d8b" stop-opacity=".32"/><stop offset="1" stop-color="#ff3d8b" stop-opacity="0"/></radialGradient>
-  <radialGradient id="v4gT" cx="86%" cy="22%" r="40%"><stop offset="0" stop-color="#19d3c5" stop-opacity=".26"/><stop offset="1" stop-color="#19d3c5" stop-opacity="0"/></radialGradient>
+  <radialGradient id="v4gT" cx="86%" cy="22%" r="40%"><stop offset="0" stop-color="#c92339" stop-opacity=".26"/><stop offset="1" stop-color="#c92339" stop-opacity="0"/></radialGradient>
   <linearGradient id="v4beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fac6cd" stop-opacity=".45"/><stop offset="1" stop-color="#fac6cd" stop-opacity="0"/></linearGradient>
   <linearGradient id="v4floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241d1e"/><stop offset="1" stop-color="#090707"/></linearGradient>
   <pattern id="v4dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.6" fill="#392e30"/></pattern>
@@ -32,7 +32,7 @@
   <g class="v4-beam"><polygon points="378,52 392,52 490,520 270,520" fill="url(#v4beam)" opacity=".5"/></g>
   <g class="v4-beam b2"><polygon points="594,52 608,52 720,520 490,520" fill="url(#v4beam)" opacity=".42"/></g>
   <g class="v4-beam b3"><polygon points="816,52 830,52 930,520 720,520" fill="url(#v4beam)" opacity=".38"/></g>
-  <g fill="#f8a8b3"><circle cx="385" cy="56" r="5"/><circle cx="601" cy="56" r="5"/><circle cx="823" cy="56" r="5"/><circle cx="230" cy="56" r="4" fill="#ff3d8b"/><circle cx="975" cy="56" r="4" fill="#19d3c5"/></g>
+  <g fill="#f8a8b3"><circle cx="385" cy="56" r="5"/><circle cx="601" cy="56" r="5"/><circle cx="823" cy="56" r="5"/><circle cx="230" cy="56" r="4" fill="#ff3d8b"/><circle cx="975" cy="56" r="4" fill="#c92339"/></g>
   <rect x="345" y="110" width="510" height="220" rx="4" fill="#211b1c" stroke="#22305a" stroke-width="3"/><rect x="345" y="110" width="510" height="220" fill="url(#v4dots)" opacity=".8"/>
   <text x="600" y="232" text-anchor="middle" font-family="Bahnschrift,system-ui" font-weight="900" font-size="58" fill="#fff" opacity=".07" letter-spacing="9">DOM ARENA</text>
   <rect width="1200" height="620" fill="url(#v4gG)"/><rect width="1200" height="620" fill="url(#v4gM)"/><rect width="1200" height="620" fill="url(#v4gT)"/>

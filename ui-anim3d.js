@@ -73,7 +73,7 @@
   // ground: the map as a plane with the three lanes and the river (own drawing)
   const gc=document.createElement('canvas');gc.width=gc.height=512;const g=gc.getContext('2d');g.fillStyle='#2c2425';g.fillRect(0,0,512,512);g.strokeStyle='#3a5f4f';g.lineWidth=26;
   g.beginPath();g.moveTo(40,472);g.lineTo(40,40);g.lineTo(472,40);g.moveTo(40,472);g.lineTo(472,472);g.lineTo(472,40);g.moveTo(40,472);g.lineTo(472,40);g.stroke();
-  g.strokeStyle='#1f5a6e';g.lineWidth=34;g.beginPath();g.moveTo(60,60);g.lineTo(452,452);g.stroke();
+  g.strokeStyle='#781522';g.lineWidth=34;g.beginPath();g.moveTo(60,60);g.lineTo(452,452);g.stroke();
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(W,W),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(gc),roughness:1}));ground.rotation.x=-Math.PI/2;scene.add(ground);
   me.scene=scene;me.own.push(ground.geometry,ground.material,ground.material.map);const K=figureKit(THREE);me.own.push(K.body,K.head,K.arm,...K.mat);
   me.T=A().build(sc.report);me.report=sc.report;

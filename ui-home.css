@@ -1,6 +1,6 @@
 /* Central V4 "DOM Premium" (approved direction). System fonts only; motion is transform/opacity, paused while the
    tab is hidden (html.dom-hidden) and off under prefers-reduced-motion. */
-:root{--dm-cond:"Bahnschrift SemiCondensed","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif;--v4-gold:#f25a6f;--v4-gold2:#ee2d47;--v4-mag:#ff3d8b;--v4-teal:#19d3c5;--v4-mute:#c7bdbf}
+:root{--dm-cond:"Bahnschrift SemiCondensed","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif;--v4-gold:#f25a6f;--v4-gold2:#ee2d47;--v4-mag:#ff3d8b;--v4-teal:#c92339;--v4-mute:#c7bdbf}
 .v4{position:relative;margin:-4px 0 14px;font-family:var(--dm-cond)}
 .v4-stage{position:relative;display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr) minmax(230px,270px);gap:16px;min-height:470px;padding:22px 22px 0;border-radius:8px;overflow:hidden;isolation:isolate;background:var(--dom-night-0)}
 .v4-scene{position:absolute;inset:0;z-index:-1;pointer-events:none}.v4-scene svg{width:100%;height:100%;display:block}
@@ -35,7 +35,7 @@
 .v4-squad{position:relative;min-width:0;min-height:430px;clip-path:inset(-40px 0 0 0)} /* own area: portraits never cover the CTA or the news column */
 .v4-stripes{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .v4-stripes i{position:absolute;top:-20%;width:44px;height:140%;transform:skewX(-24deg);background:linear-gradient(180deg,var(--v4-mag),#ff3d8b00)}
-.v4-stripes i:nth-child(1){left:22%;opacity:.5}.v4-stripes i:nth-child(2){left:30%;width:18px;opacity:.35}.v4-stripes i:nth-child(3){left:74%;width:28px;opacity:.32;background:linear-gradient(180deg,var(--v4-teal),#19d3c500)}
+.v4-stripes i:nth-child(1){left:22%;opacity:.5}.v4-stripes i:nth-child(2){left:30%;width:18px;opacity:.35}.v4-stripes i:nth-child(3){left:74%;width:28px;opacity:.32;background:linear-gradient(180deg,var(--v4-teal),#c9233900)}
 .v4-chem{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:6;display:flex;gap:6px;align-items:baseline;padding:6px 14px;background:#141111cc;border:1px solid var(--veil-10);border-radius:30px;font-size:var(--fs-xs);letter-spacing:1.5px;text-transform:uppercase;color:var(--v4-mute);white-space:nowrap}
 .v4-chem b{color:var(--white);font-size:13.5px;margin:0 4px 0 2px}.v4-chem small{font-size:9.5px;letter-spacing:1px;opacity:.75}
 .v4-p{position:absolute;bottom:0;padding:0;border:0;background:none;color:var(--white);font:inherit;cursor:pointer;transition:transform .2s}

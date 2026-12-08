@@ -86,7 +86,7 @@
 /* Match flow steps and arena mode tag */
 .mf-steps{display:flex;gap:6px;list-style:none;margin:0 0 12px;padding:0;flex-wrap:wrap}
 .mf-steps li{padding:5px 12px;border-radius:16px;font-size:12px;background:var(--dom-surface-green);border:1px solid var(--dom-border);color:#8fa79a;letter-spacing:.4px}
-.mf-steps li.done{color:#bff36a;border-color:var(--dom-border-strong)}
+.mf-steps li.done{color:#e4586b;border-color:var(--dom-border-strong)}
 .mf-steps li.on{background:var(--mint);color:var(--dom-ink-lime);font-weight:800;border-color:var(--mint)}
 .da-mode{margin-left:14px;font-size:var(--fs-xs);letter-spacing:1px;padding:4px 10px;border-radius:12px;background:var(--dom-surface-green);border:1px solid var(--dom-border-strong);color:var(--dom-text-sage);align-self:center}
 .da-mode.live{color:#ff8a8a;border-color:#ff8a8a66}
@@ -106,7 +106,7 @@
 /* Pre-game lobby in the V4 language (approved direction): night stage with side glows and diagonal stripes,
    crest duel in the centre, lane cards in the same style. CSS only; no extra requests. */
 .bd-lobby{position:relative;isolation:isolate;overflow:hidden;border-color:var(--veil-8);background:radial-gradient(ellipse 45% 60% at 0 55%,#1d4f9a55,transparent 70%),radial-gradient(ellipse 45% 60% at 100% 55%,#9a1d3a55,transparent 70%),radial-gradient(ellipse 40% 50% at 50% 70%,#f1556a22,transparent 70%),linear-gradient(180deg,var(--dom-night-1),var(--dom-night-0))}
-.bd-lobby:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 38%,#ff3d8b1c 38% 41%,transparent 41% 44%,#ff3d8b12 44% 45%,transparent 45%),linear-gradient(115deg,transparent 64%,#19d3c514 64% 66%,transparent 66%);pointer-events:none}
+.bd-lobby:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 38%,#ff3d8b1c 38% 41%,transparent 41% 44%,#ff3d8b12 44% 45%,transparent 45%),linear-gradient(115deg,transparent 64%,#c9233914 64% 66%,transparent 66%);pointer-events:none}
 .bd-lobby .bd-top{border-bottom-color:var(--veil-7)}
 .bd-lobby .bd-tname{font:900 30px var(--dm-cond,system-ui);letter-spacing:2px;text-transform:uppercase}
 .bd-lobby .bd-vs{font:italic 900 34px var(--dm-cond,system-ui);background:linear-gradient(180deg,var(--white),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}

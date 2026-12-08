@@ -1,7 +1,7 @@
 /* DOM Premium V4 — Mercado. Static styles; hover uses transform only. */
-.mk{--mk-gold:#f25a6f;--mk-gold2:#ee2d47;--mk-mag:#ff3d8b;--mk-teal:#19d3c5;--mk-mute:#a9b6c9;display:grid;gap:16px;color:var(--dom-text-bright)}
+.mk{--mk-gold:#f25a6f;--mk-gold2:#ee2d47;--mk-mag:#ff3d8b;--mk-teal:#c92339;--mk-mute:#a9b6c9;display:grid;gap:16px;color:var(--dom-text-bright)}
 .mk-stage{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(220px,auto) minmax(0,1fr);align-items:end;gap:14px 24px;padding:22px;border-radius:8px;background:radial-gradient(ellipse 45% 80% at 100% 0,var(--teal-veil-13),transparent 70%),radial-gradient(ellipse 40% 70% at 0 100%,#ee2d471f,transparent 70%),linear-gradient(180deg,var(--dom-night-1),var(--dom-night-0))}
-.mk-stage:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 44%,#19d3c516 44% 47%,transparent 47% 50%,#ff3d8b12 50% 51%,transparent 51%)}
+.mk-stage:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 44%,#c9233916 44% 47%,transparent 47% 50%,#ff3d8b12 50% 51%,transparent 51%)}
 .mk-eyebrow{display:block;font:700 12px var(--dm-cond,system-ui);letter-spacing:2.5px;text-transform:uppercase;color:var(--mk-teal)}
 .mk-title h1{margin:4px 0 0;font:900 64px/0.95 var(--dm-cond,system-ui);text-transform:uppercase;letter-spacing:1px;background:linear-gradient(180deg,var(--white) 40%,var(--mk-gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .mk-kvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}

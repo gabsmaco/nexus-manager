@@ -13,7 +13,7 @@
  // pack opening (owner 05-PROMPT-009): sealed pack -> shake -> flash -> cards dealt, flip with a rarity burst; the best card is announced.
  // Presentation only: the pack was already drawn by the engine; nothing here chooses, charges or changes a card. Reduced motion skips all of it.
  let stage='reveal',walkShown=false;
- const RCOL={FLASH:'#b89cff',ELITE:'#d2fb76',OURO:'#f25a6f',PRATA:'#cfd8e3',BRONZE:'#c76370'};
+ const RCOL={FLASH:'#b89cff',ELITE:'#ec5065',OURO:'#f25a6f',PRATA:'#cfd8e3',BRONZE:'#c76370'};
  function flash(rar){if(reduce()||!document.body)return;const f=document.createElement('div');f.className='ut-flash';f.style.setProperty('--c',RCOL[rar]||'#fff');f.setAttribute('aria-hidden','true');
   f.addEventListener('animationend',()=>f.remove());document.body.appendChild(f);setTimeout(()=>f.remove(),900)}
  // The announcement of a great card appears when THAT card is turned, never before.

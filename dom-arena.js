@@ -375,7 +375,7 @@
   const sl=document.getElementById('domArenaSeek');if(sl&&document.activeElement!==sl){sl.max=M.duration;sl.value=Math.floor(clock)}
   document.querySelectorAll('[data-a="daplay"]').forEach(b=>b.textContent=playing?'⏸ Pausar':clock>=M.duration?'↺ Rever':'▶ Assistir');
   document.querySelectorAll('[data-a="daspeed"]').forEach(b=>b.classList.toggle('on',Number(b.dataset.id)===speed));
-  const hl=document.querySelector('[data-a="dahl"]');if(hl)hl.classList.toggle('on',highlight);const sn=document.querySelector('[data-a="dasound"]');if(sn)sn.classList.toggle('on',sound);const fxb=document.querySelector('[data-a="dafx"]');if(fxb)fxb.classList.toggle('on',archFx&&!reducedMotion());const b3=document.querySelector('[data-a="da3d"]');if(b3)b3.classList.toggle('on',!!window.NexusAnim3D?.active());
+  const hl=document.querySelector('[data-a="dahl"]');if(hl)hl.classList.toggle('on',highlight);const sn=document.querySelector('[data-a="dasound"]');if(sn)sn.classList.toggle('on',sound);const fxb=document.querySelector('[data-a="dafx"]');if(fxb)fxb.classList.toggle('on',archFx&&!reducedMotion());const b3=document.querySelector('[data-a="da3d"]');if(b3)b3.classList.toggle('on',!!window.NexusAnim3D?.active());if(b3&&!b3.hidden&&!window.NexusAnim3D?.active()&&!window.__a3dAuto){window.__a3dAuto=1;let off=false;try{off=localStorage.getItem('nexus-3d')==='off'}catch(e){}const host=document.querySelector('.da-map');if(!off&&host)setTimeout(()=>{try{if(!window.NexusAnim3D.active()&&document.querySelector('.da-map')===host){window.NexusAnim3D.toggle(host,window.NexusArena.scene);b3.classList.add('on')}}catch(e){}},0)}
  }
 
  /* ---------- View ---------- */
@@ -445,7 +445,7 @@
   else if(a==='dasound'){sound=!sound;if(sound)sfx('multi')}
   else if(a==='dafx')archFx=!archFx;
   // DOM ANIMATION ENGINE: an alternative view of the SAME match (same clock and positions); the 2D map stays the light mode
-  else if(a==='da3d'){const host=document.querySelector('.da-map');if(host&&window.NexusAnim3D)window.NexusAnim3D.toggle(host,window.NexusArena.scene)}
+  else if(a==='da3d'){const host=document.querySelector('.da-map');if(host&&window.NexusAnim3D){const on=window.NexusAnim3D.toggle(host,window.NexusArena.scene);try{localStorage.setItem('nexus-3d',on?'on':'off')}catch(e){}}}
   hud();
  },true);
  document.addEventListener('input',e=>{if(e.target.id==='domArenaSeek'&&M){if(external?.sync){e.target.value=String(Math.floor(clock));return}seek(Number(e.target.value));hud()}});
@@ -455,7 +455,7 @@
   // updated in place (no page redraw: the match flow keeps its screen and the arena its clock)
   const b3=document.querySelector('[data-a="da3d"]');if(b3)b3.hidden=!g.three;const o=e.target.querySelector('option[value="auto"]');if(o)o.textContent='Auto ('+window.NexusGfx.current().effective+')'});
  // read-only view of the match for other renderers (3D): clock, names/champions and the arena's own positions
- const scene=()=>M?{t:clock,duration:M.duration,playing,speed,names:M.names,report:M.rep,pos:(i,j,t)=>playerState(i,j,t??clock),anchor:ANCHOR,falls:M.falls,events:M.events,nexusDown:M.outcome.nexusDestroyed?1-M.winner:null}:null;
+ const scene=()=>M?{t:clock,duration:M.duration,playing,speed,names:M.names,report:M.rep,pos:(i,j,t)=>playerState(i,j,t??clock),anchor:ANCHOR,falls:M.falls,events:M.events,nexusDown:M.outcome.nexusDestroyed?1-M.winner:null,logos:[0,1].map(i=>T[M.teams[i]]?.logo||null)}:null;
  window.NexusArena={terrain:S=>drawTerrain(S),lanes:LANES,anchor:ANCHOR,scene,openExternal,openSync,syncTarget,syncLag:SYNC_LAG,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
   live:()=>{const m=ensure();if(m){seek(0);playing=true;window.__domArena={t:0,duration:m.duration,playing:true,speed,shownKills:0,totalKills:m.events.filter(e=>e.type==='kill').length,narration:0,done:false}}return !!m},stop:()=>{playing=false}};
 })();

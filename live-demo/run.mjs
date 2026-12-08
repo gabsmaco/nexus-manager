@@ -1140,7 +1140,11 @@ async function playMatch(){
      if(st.abilities!==st.shownKills){console.log('  arena: efeitos de habilidade '+st.abilities+' para '+st.shownKills+' abates');return false}
      // DOM ANIMATION ENGINE (prototype): the 3D view of the same match opens, uses the original figure for every champion
      // without the private model cache (CI, Live Demo) or says WebGL is unavailable, and closes leaving the 2D map
-     if(await page.locator('[data-a="da3d"]').count()){await click('[data-a="da3d"]');
+     if(await page.locator('[data-a="da3d"]').count()){
+      const auto=await page.waitForFunction(()=>window.NexusAnim3D?.active(),null,{timeout:8000}).then(()=>true,()=>false);
+      if(auto){await click('[data-a="da3d"]');await pace(300);if(await page.evaluate(()=>localStorage.getItem('nexus-3d'))!=='off'){console.log('  arena 3D: preferência desligada não foi guardada');return false}}
+      else if(await page.evaluate(()=>!window.__a3dAuto&&localStorage.getItem('nexus-3d')!=='off')){console.log('  arena 3D: não abriu sozinha');return false}
+      await click('[data-a="da3d"]');
       await page.waitForFunction(()=>window.__anim3d&&window.__anim3d()&&window.__anim3d().loadMs!=null,null,{timeout:30000}).catch(()=>{});
       const v=await page.evaluate(()=>({a:window.__anim3d?.()||null,tag:document.querySelector('.an3d-tag')?.textContent||'',msg:document.querySelector('.an3d-msg')?.textContent||''}));
       const ok3d=v.a&&(v.a.unavailable==='webgl'?/WebGL/.test(v.msg):(v.a.scenery&&v.a.models+v.a.original===10&&/PROTÓTIPO/.test(v.tag)&&/ilustrativa/.test(v.tag)));

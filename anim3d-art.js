@@ -74,14 +74,14 @@
   if(u.fx.halo)u.fx.halo.rotation.z=age*1.4;
   root.rotation.z=dead?Math.min(Math.PI/2,age*3):0;if(dead)root.position.y=-Math.min(.3,age*.4)}
  /* ---------- Scenery ---------- */
- const AWAY=120;// seconds a taken monster stays off the map (presentation only)
  function stateAt(m,t){
   const down=new Set(),lost={top:[0,0],mid:[0,0],bot:[0,0]};
   for(const f of m?.falls||[])if(f.t<=t){down.add(f.side+':'+f.z+':'+(f.kind==='tower'?f.n:'inhib'));if(f.kind==='tower')lost[f.z][f.side]++}
-  const taken=re=>(m?.events||[]).some(e=>e.type==='text'&&re.test(e.text)&&e.t<=t&&t-e.t<AWAY);
+  const taken=(re,away)=>(m?.events||[]).some(e=>e.type==='text'&&re.test(e.text)&&e.t<=t&&t-e.t<away);
+  const soul=(m?.events||[]).some(e=>e.type==='text'&&/Alma/.test(e.text)&&e.t<=t);
   const front={};for(const z of ['top','mid','bot'])front[z]=Math.max(.16,Math.min(.84,.5+.14*(lost[z][1]-lost[z][0])));
   const nexus=m&&m.nexusDown!=null&&t>=m.duration-1?m.nexusDown:null;
-  return {down,front,nexus,dragon:!taken(/^Dragão/),baron:!taken(/^Barão/)};
+  return {down,front,nexus,dragon:t>=300&&!taken(/^Dragão/,soul?360:300),baron:t>=1200&&!taken(/^Barão/,360)};
  }
  function polyPoint(path,d){let acc=0;for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=acc+l||i===path.length-1){const t=l?Math.max(0,Math.min(1,(d-acc)/l)):0;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[0]-a[0],b[1]-a[1])]}acc+=l}return [...path[path.length-1],0]}
  function polyLen(path){let n=0;for(let i=1;i<path.length;i++)n+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);return n}
@@ -116,8 +116,15 @@
   const inst=(geo,mat)=>{const m=new THREE.InstancedMesh(geo,mat,MAX);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.count=0;m.frustumCulled=false;root.add(m);return m};
   const mBody=inst(G.mBody,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6})),mHead=inst(G.mHead,M.skin);own.push(mBody.material,mBody,mHead);
   const tmp=new THREE.Object3D(),col=[new THREE.Color(TEAM[0]),new THREE.Color(TEAM[1])];
-  const SPEED=.0021,FIRST=65,GAP=30,FIGHT=25;// path fraction per second, seconds
+  const SPEED=.004,FIRST=65,GAP=30,FIGHT=25;// path fraction per second, seconds
+  let logosOn=false;
+  // club crests from the team data (never bundled here): a disc on the ground of each base and a sprite over the nexus
+  function setLogos(urls){logosOn=true;urls.forEach((u,side)=>{if(!u)return;const p=side?ANCHOR.redBase:ANCHOR.blueBase;new THREE.TextureLoader().load(u,tex=>{
+    if(THREE.SRGBColorSpace)tex.colorSpace=THREE.SRGBColorSpace;own.push(tex);
+    const gm=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}),disc=new THREE.Mesh(new THREE.CircleGeometry(1.55,40),gm);disc.rotation.x=-Math.PI/2;disc.position.set(wx(p[0]),.03,wz(p[1]));root.add(disc);
+    const sm=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}),sp=new THREE.Sprite(sm);sp.scale.set(1.5,1.5,1);sp.position.set(wx(p[0]),3.1,wz(p[1]));root.add(sp);own.push(gm,disc.geometry,sm)},undefined,()=>{})})}
   function update(t,playing,dt,match){
+   if(!logosOn&&match&&match.logos)setLogos(match.logos);
    const now=stateAt(match,t);
    for(const b of built)b.o.scale.y=now.down.has(b.key)?b.h*.12:b.h;
    cores.forEach((n,side)=>{n.scale.y=now.nexus===side?.1:.7});dragon.visible=now.dragon;baron.visible=now.baron;

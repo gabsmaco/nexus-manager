@@ -68,7 +68,7 @@
   catch(e){root.innerHTML='<div class="an3d-msg">Este navegador não oferece WebGL: a visão 3D fica indisponível e o mapa 2D continua.</div>';window.__anim3d=()=>({unavailable:'webgl',models:0,original:0,loadMs:0,fps:null,actors:[]});return {error:'webgl'}}
   renderer.setPixelRatio(Math.min(G.dprMax||1,window.devicePixelRatio||1));renderer.outputColorSpace=THREE.SRGBColorSpace;
   me.renderer=renderer;// owned from here: a cancelled mount disposes it
-  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.1,200);camera.position.set(0,17,15);camera.lookAt(0,0,0);
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(44,1,.1,200);camera.position.set(0,23,20.5);camera.lookAt(0,0,0);
   scene.add(new THREE.HemisphereLight(0xdfffee,0x0b2018,1.6));const sun=new THREE.DirectionalLight(0xffffff,1.4);sun.position.set(6,14,8);scene.add(sun);
   // ground: the map as a plane with the three lanes and the river (own drawing)
   const gc=document.createElement('canvas');gc.width=gc.height=512;const g=gc.getContext('2d');g.fillStyle='#2c2425';g.fillRect(0,0,512,512);g.strokeStyle='#3a5f4f';g.lineWidth=26;

@@ -3,6 +3,10 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Escudos (2026-12-08, 03h30)
+- Times sem caminho de escudo na base agora usam `logos/<nome>.webp` quando o build tem o arquivo (`tests/crest-slug.test.mjs`). Regressão 109/109.
+- No jogo local: 174 de 262 times com escudo (Brasil 19 de 35). Imagens fora do Git; relatório local em `.cache/relatorio-cobertura.md`.
+
 ### Principal, demo privada e site de teste `a2a9717` (2026-12-08, 01h15)
 - Camisa do clube da carreira em todo o elenco (escolha B do titular), menu do celular corrigido, interruptor da arte da Riot (ligado por padrão).
 - Demo privada: 59/59, 0 erros de página. CI verde (47982461551).

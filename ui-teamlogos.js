@@ -22,7 +22,7 @@
   return false}
  function process(root){
   if(!build())return;
-  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;if(!p||SKIP.test(p.tagName)||p.closest('select,textarea,[contenteditable],[data-tl]'))return NodeFilter.FILTER_REJECT;const t=n.nodeValue;return t&&t.length<160&&t.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;if(!p||SKIP.test(p.tagName)||p.closest('select,textarea,[contenteditable],[data-tl],svg,.teamlogo'))return NodeFilter.FILTER_REJECT;const t=n.nodeValue;return t&&t.length<160&&t.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
   const todo=[];for(let n;n=w.nextNode();)todo.push(n);
   for(const n of todo){const t=n.nodeValue,mm=re.exec(t);if(!mm)continue;const name=mm[2],id=ids.get(name);if(id==null)continue;
    if(t.length>name.length+14)continue;const p=n.parentElement;if(near(p))continue;

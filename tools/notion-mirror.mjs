@@ -19,8 +19,8 @@ export function sanitize(s){return String(s??'')
  .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,' ')}
 
 const esc=s=>sanitize(s).replace(/([*_`~<>\[\]|])/g,'\\$1');
-const when=(iso,now)=>{const t=Date.parse(iso);if(!Number.isFinite(t))return 'N/D';const m=Math.round((now-t)/60e3);
- const hm=new Date(t-3*3600e3).toISOString().slice(11,16);return m<=1?hm+' (agora)':m<60?`${hm} (há ${m} min)`:`${hm} (há ${Math.round(m/60)} h)`};
+// Absolute date and time (Brasília): a relative one freezes on the page and lies once the PC stops.
+const when=iso=>{const t=Date.parse(iso);if(!Number.isFinite(t))return 'N/D';const d=new Date(t-3*3600e3).toISOString();return `${d.slice(8,10)}/${d.slice(5,7)} às ${d.slice(11,16)}`};
 
 // state = /api/state of the panel; now = ms. Returns the page body (no title; the page keeps its title).
 export function render(state,now=Date.now()){
@@ -28,11 +28,11 @@ export function render(state,now=Date.now()){
  const stale=lag>300,owner=(x.owner||[]),open=owner.filter(o=>!o.answer),done=owner.filter(o=>o.answer);
  const I=x.intel||{},building=(I.explain?.building||[]),inc=(x.incidents?.atuais||[]);
  const L=[];
- L.push('<callout icon="🟢" color="green_bg">',
-  `**Espelho do DOM Monitor**, gerado pelo processo local do projeto. Leitura do painel: ${when(new Date(at).toISOString(),now)} (horário de Brasília).${stale?' **Estado desatualizado:** a última leitura passou de 5 minutos.':''}`,
+ L.push('<callout icon="🕒" color="gray_bg">',
+  `**Espelho do DOM Monitor**, gerado pelo processo local do projeto. Leitura do painel: ${when(new Date(at).toISOString())} (horário de Brasília).${stale?' **Estado desatualizado:** a última leitura passou de 5 minutos.':''} A página é regravada pelo menos a cada 10 minutos: se esse horário tiver mais de 20 minutos, o computador ou o espelho está parado e o restante mostra um estado antigo.`,
   '</callout>','');
  L.push('## Precisa de você?','');
- if(!open.length)L.push('Você não precisa fazer nada agora. A equipe está trabalhando autonomamente.','');
+ if(!open.length)L.push('Você não precisa fazer nada agora.','');
  for(const o of open){L.push(`- **${esc(o.ask)}**`);if(o.recomendacao)L.push(`\t- Recomendação: ${esc(o.recomendacao)}`);
   for(const op of o.opcoes||[])L.push(`\t- Opção: ${esc(op)}`);if(o.impacto)L.push(`\t- Se não responder: ${esc(o.impacto)}`)}
  if(open.length)L.push('');
@@ -45,7 +45,7 @@ export function render(state,now=Date.now()){
  for(const b of building.slice(0,8))L.push(`- ${esc(b.faz)}${b.melhora?' Melhora: '+esc(b.melhora):''}`);
  L.push('');
  L.push('## Agentes','');
- for(const a of (x.agents||[]).slice(0,6))L.push(`- **${esc(a.name)}** (${esc(a.role||'')}): ${esc(a.title||'sem registro recente')} · ${when(a.at,now)}`);
+ for(const a of (x.agents||[]).slice(0,6))L.push(`- **${esc(a.name)}** (${esc(a.role||'')}): ${esc(a.title||'sem registro recente')} · ${when(a.at)}`);
  if(!(x.agents||[]).length)L.push('- N/D');L.push('');
  L.push('## Incidentes e alertas','');
  if(!inc.length)L.push('- Nenhum incidente aberto.');for(const i of inc.slice(0,10))L.push(`- ${esc(i.erro)} (${esc(i.estado)})`);L.push('');
@@ -55,7 +55,7 @@ export function render(state,now=Date.now()){
  L.push('','---','','**Excluído de propósito:** credenciais, chaves, cookies, endereços privados, dados pessoais, conversas privadas e logs brutos. Pedidos ao Claude continuam pelo PR #1 do GitHub.');
  return L.join('\n');
 }
-export const bodyHash=body=>createHash('sha256').update(body.replace(/Leitura do painel: [^.]*\./,'').replace(/\d\d:\d\d \((?:agora|há [^)]*)\)/g,''))/* clock text alone is not a change */.digest('hex').slice(0,16);
+export const bodyHash=body=>createHash('sha256').update(body.replace(/Leitura do painel: [^.]*\./,''))/* the read time alone is not a change */.digest('hex').slice(0,16);
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const r=await fetch('http://127.0.0.1:47620/api/state').catch(()=>null);

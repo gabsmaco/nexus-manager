@@ -18,6 +18,8 @@ const b=render(st,now);
 assert.match(b,/\*\*Pergunta aberta\?\*\*/);assert.match(b,/Opção: A/);assert.match(b,/Já decidida\? → \*\*B\*\*/);
 assert.match(b,/38 de 64/);assert.doesNotMatch(b,/example\.com|100\.1\.2\.3/,'sanitised');assert.doesNotMatch(b,/desatualizado/);
 assert.match(render({...st,owner:[]},now),/Você não precisa fazer nada agora/);
+// A frozen page must not look live: no relative times, no always-green icon, and it says when to distrust it.
+{const page=render(st,now);assert.doesNotMatch(page,/\(agora\)|\(há \d|🟢/);assert.match(page,/Leitura do painel: \d\d\/\d\d às \d\d:\d\d/);assert.match(page,/mais de 20 minutos/);}
 assert.match(render(st,now+10*60e3),/Estado desatualizado/,'a read older than 5 min is flagged');
 assert.equal(bodyHash(render(st,now)),bodyHash(render(st,now+30e3)),'the read time alone does not count as a change');
 assert.notEqual(bodyHash(b),bodyHash(render({...st,progress:{done:39,total:64}},now)));

@@ -176,11 +176,11 @@ button:hover{transform:translateY(-1px)}button:active{transform:translateY(1px)}
 
 /* Club kit over the player photo: the shirt follows the CURRENT club (career mode), drawn in CSS from team-kits-data.js.
    Bottom third only, so the face and neck stay the real photo. */
-.avatar>.kit{position:absolute;z-index:2;left:-2%;right:-2%;bottom:-2%;height:37%;pointer-events:none;display:block;
+.avatar>.kit{position:absolute;z-index:2;left:0;right:0;bottom:0;height:37%;visibility:hidden;pointer-events:none;display:block;
  background:
   linear-gradient(180deg,color-mix(in srgb,var(--k-a,transparent) 86%,var(--k21-fff)) 0,var(--k-a,transparent) 38%,color-mix(in srgb,var(--k-a,transparent) 78%,var(--k21-000)) 100%);
- -webkit-mask:radial-gradient(ellipse 14% 32% at 50% 0,transparent 97%,var(--k21-000) 100%);mask:radial-gradient(ellipse 14% 32% at 50% 0,transparent 97%,var(--k21-000) 100%);
- clip-path:polygon(0 100%,0 46%,14% 27%,30% 15%,43% 8%,57% 8%,70% 15%,86% 27%,100% 46%,100% 100%);filter:drop-shadow(0 -2px 3px var(--k21-0008))}
+ -webkit-mask:radial-gradient(ellipse 18% 40% at 50% 0,transparent 97%,var(--black) 100%);mask:radial-gradient(ellipse 18% 40% at 50% 0,transparent 97%,var(--black) 100%);
+ clip-path:polygon(0 100%,0 54%,14% 38%,30% 26%,41% 17%,59% 17%,70% 26%,86% 38%,100% 54%,100% 100%);filter:drop-shadow(0 -2px 3px var(--k21-0008))}
 .avatar>.kit>img{position:absolute;left:62%;top:44%;width:15%;height:auto;max-height:34%;object-fit:contain;inset:auto;filter:drop-shadow(0 1px 1px var(--k21-0009))}
 .avatar>.kit::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--k21-fff3),transparent)}
 
@@ -281,3 +281,6 @@ button.primary[disabled]{opacity:.45}
 .bd-lobby .bd-vs{color:var(--k24-ff6b7f)!important}
 .dm-brand b,.v4-h1 span{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important;color:var(--k24-ff5a70)!important}
 .da-word,.sp-stage h1,.cx-v4 .cx-h1,.ib-stage h1,.lg-stage h1,.mk-title h1,.er-title h1,.cw-title h1{text-shadow:none!important}
+
+/* The shirt only shows once it was fitted to the photo cut-out. */
+.avatar>.kit[data-fit]{visibility:visible}

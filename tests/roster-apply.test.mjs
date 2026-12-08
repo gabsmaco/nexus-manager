@@ -25,4 +25,7 @@ for(const [club,n] of [['paiN Gaming',8],['T1',10],['G2 Esports',10],['Weibo Gam
 const per={};for(const l of Object.values(D.officialLeague))per[l]=(per[l]||0)+1;
 assert.equal(['CBLOL','LCK','LPL','LEC','LCS','LCP'].map(l=>per[l]).join(),'8,10,12,10,8,8');
 for(const t of ['Briar Cliff University','Golden Lions','Valerion'])assert.equal(D.officialLeague[t],undefined,t);
+// the second division of Brazil, and academy registrations never take a player from the main squad
+assert.equal(Object.values(D.officialLeague).filter(l=>l==='Circuito Desafiante').length,10);
+assert.equal(D.players.find(p=>p.id==='Namiru').team,'paiN Gaming');assert.equal(D.players.find(p=>p.id==='Manel').team,'RED Canids');
 console.log('roster-apply: ok');

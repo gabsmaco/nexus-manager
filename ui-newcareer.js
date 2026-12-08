@@ -17,8 +17,9 @@
  const members=id=>D.players.filter(p=>p.team===id||(T[id]?.roster||[]).includes(p.id));
  // Tier 1 comes only from the official registration page (patch 43 of the chat Claude): a player's last league also counts
  // loans and former clubs, which had put a US college in the CBLOL
- const OFFICIAL={CBLOL:'Circuit Brazilian League of Legends',LCK:'LoL Champions Korea',LPL:'Tencent LoL Pro League',LEC:'LoL EMEA Championship',LCS:'League of Legends Championship Series',LCP:'League of Legends Championship Pacific'};
- const leagueOf=id=>{const off=D.officialLeague?.[id];if(off)return OFFICIAL[off];const n={};for(const p of members(id))if(p.league&&!(D.officialLeague&&TIER1.has(p.league)))n[p.league]=(n[p.league]||0)+1;const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];return top?top[0]:null};
+ const OFFICIAL={CBLOL:'Circuit Brazilian League of Legends',LCK:'LoL Champions Korea',LPL:'Tencent LoL Pro League',LEC:'LoL EMEA Championship',LCS:'League of Legends Championship Series',LCP:'League of Legends Championship Pacific','Circuito Desafiante':'Circuito Desafiante'};
+ const LISTED=new Set(Object.values(OFFICIAL));// leagues with a registration page: membership never comes from the vote
+ const leagueOf=id=>{const off=D.officialLeague?.[id];if(off)return OFFICIAL[off];const n={};for(const p of members(id))if(p.league&&!(D.officialLeague&&LISTED.has(p.league)))n[p.league]=(n[p.league]||0)+1;const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];return top?top[0]:null};
  let cache=null;
  const teams=()=>cache||(cache=D.teams.map(t=>{const m=members(t.id).filter(p=>R.includes(p.role));const best=R.map(r=>m.filter(p=>p.role===r).map(p=>E.rating(p)).sort((a,b)=>b-a)[0]||0);
   return {t,league:leagueOf(t.id),players:m.length,roles:best.filter(Boolean).length,str:best.every(Boolean)?Math.round(best.reduce((a,b)=>a+b,0)/5):null}}).filter(x=>x.players>=1));

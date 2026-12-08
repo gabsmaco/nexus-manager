@@ -921,8 +921,8 @@ async function newCareer(){
   await page.selectOption('#ncregion','Brazil');await page.waitForTimeout(150);
   await click('#ncsearch');await page.keyboard.type('pain',{delay:40});await page.waitForTimeout(150);
   await click('[data-a="ncteam"][data-id="paiN Gaming"]');await page.waitForSelector('.nc-sheet .nc-roster li');
-  const sh=await page.evaluate(()=>({rows:document.querySelectorAll('.nc-roster li').length,sim:/simulad/.test(document.querySelector('.nc-kv')?.textContent||''),stored:!!localStorage.getItem(store)}));
-  if(sh.rows<1||!sh.sim||sh.stored){console.log('  nova carreira:',JSON.stringify(sh));return false}
+  const sh=await page.evaluate(()=>({rows:document.querySelectorAll('.nc-roster li').length,sim:/simulad/.test(document.querySelector('.nc-kv')?.textContent||''),stored:!!localStorage.getItem(store),titles:document.querySelector('.nc-titles')?.textContent||''}));
+  if(sh.rows<1||!sh.sim||sh.stored||!sh.titles||sh.titles.includes('[object')){console.log('  nova carreira:',JSON.stringify(sh));return false}
   await page.screenshot({path:join(out,'shots','nova-carreira.png')}).catch(()=>{});
   await click('[data-a="ncgo"]');await page.waitForTimeout(400);
   return await page.evaluate(()=>!document.querySelector('.nc-pick')&&s.team==='paiN Gaming'&&!!localStorage.getItem(store));

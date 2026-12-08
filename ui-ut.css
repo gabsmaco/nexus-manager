@@ -178,3 +178,9 @@ button.ut-card{cursor:pointer}
 
 /* Closed cards look identical: no rarity shape, edge or texture until the card is turned. */
 .ut-card.ut-flip:not(.open){--ut-cut:none;--ut-line:solid;--ut-tex:none}
+
+/* career sheet of a revealed card */
+.ut-career{margin-top:14px;display:grid;gap:6px;max-height:42vh;overflow:auto;padding-right:6px}
+.ut-career h3{margin:8px 0 2px;font-size:var(--fs-sm);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.ut-facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;font-size:var(--fs-sm)}
+.ut-tl{margin:0;padding-left:18px;font-size:var(--fs-sm);display:grid;gap:3px}

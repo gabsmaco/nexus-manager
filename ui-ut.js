@@ -24,7 +24,7 @@
  const reduce=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  const teamTag=p=>{const t=T[p?.team];return t?(t.short||t.name.split(' ').map(w=>w[0]).join('').slice(0,4).toUpperCase()):'LIVRE'};
  function card(c,{flip=false,idx=0,act=''}={}){
-  const p=P[c.id]||{},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE';
+  const p={...(realOf(c.id)||{}),...(P[c.id]||{})},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE';
   const face=`<div class="ut-face"><div class="ut-top"><b class="ut-ovr">${c.rating}</b><span class="ut-role" title="${h(role(c.role))}">${ROLEICON[c.role]||'•'}<small>${({top:"TOP",jungle:"JGL",mid:"MID",adc:"ADC",sup:"SUP"})[c.role]||h(String(c.role).toUpperCase())}</small></span></div>
    <div class="ut-photo">${avatar(p)}</div><div class="ut-name">${h(p.name||c.id)}</div><div class="ut-meta"><span>${h(teamTag(p))}</span><span class="ut-rar"><i class="ut-gem" aria-hidden="true">${RGEM[rar]}</i>${RLABEL[rar]}</span></div>${act}</div>`;
   return flip?`<button class="ut-card ut-${rar} ut-flip ${revealed.has(c.uid)?'open':''}" data-a="utreveal" data-id="${h(c.uid)}" style="--i:${idx}"><div class="ut-inner"><div class="ut-back"><span>DOM</span></div>${face}</div></button>`
@@ -100,8 +100,26 @@
   return `<div class="ut-v4"><nav class="ut-tabs">${tabs.map(([k,l])=>`<button class="${tab===k&&!lastPack.length?'on':''}" data-a="utab" data-id="${k}">${l}</button>`).join('')}</nav>${body}</div>`;
  };
  // Card sheet (UT instance): read-only, from the card and the player data; simulated values say so, missing ones stay blank.
+ // The engine player may be a trimmed copy: complete it with the real-data record of the same id (read-only).
+ let realMap=null;function realOf(id){try{if(!realMap){realMap=new Map();for(const r of (window.NEXUS_REAL?.players||[]))realMap.set(r.id,r)}return realMap.get(id)}catch(e){return null}}
+ function careerHtml(p){
+  const pct=(w,g)=>g>0?Math.round(w/g*100)+'%':'—',ym=d=>d?String(d).slice(0,7).replace('-','/'):'';
+  const out=[],c=p.career,born=p.birthdate?String(p.birthdate).slice(0,10):'';
+  const facts=[born?`Nascimento <b>${h(born)}</b>`:'',p.country?`País <b>${h(p.country)}</b>`:'',p.residency?`Região de residência <b>${h(p.residency)}</b>`:'',p.league?`Liga atual <b>${h(p.league)}</b>`:'',(p.contractEnd?`Contrato até <b>${h(p.contractEnd)}</b>`:'')].filter(Boolean);
+  if(facts.length)out.push(`<h3>Perfil</h3><p class="ut-facts">${facts.map(x=>`<span>${x}</span>`).join('')}</p>`);
+  if(c&&Number.isFinite(c.games))out.push(`<h3>Carreira</h3><p class="ut-stats"><span>${c.games} jogos${c.since?' desde '+h(c.since):''}</span>${Number.isFinite(c.wr)?`<span>${Math.round(c.wr*100)}% de vitórias</span>`:''}${Number.isFinite(c.kda)?`<span>KDA ${c.kda.toFixed(2)}</span>`:''}</p>`);
+  const hist=Array.isArray(p.history)?p.history.filter(x=>x&&x.team):[];
+  if(hist.length)out.push(`<h3>Clubes</h3><ol class="ut-tl">${hist.slice(0,10).map(x=>`<li><b>${h(x.team)}</b> <span class="muted">${h(ym(x.from))} → ${x.to?h(ym(x.to)):'atual'}</span></li>`).join('')}</ol>`);
+  const traj=Array.isArray(p.traj)?[...p.traj].sort((a,b)=>(b[1]||0)-(a[1]||0)||(b[2]||0)-(a[2]||0)).slice(0,8):[];
+  if(traj.length)out.push(`<h3>Campeonatos</h3><ul class="ut-tl">${traj.map(([n,y,g,w])=>`<li><b>${h(n)}</b> <span class="muted">${h(y)} · ${g} jogos · ${pct(w,g)} de vitórias</span></li>`).join('')}</ul>`);
+  const pool=Array.isArray(p.pool)?p.pool.slice(0,5):[];
+  if(pool.length)out.push(`<h3>Campeões mais usados</h3><p class="ut-stats">${pool.map(([n,g,w,k])=>`<span>${h(n)} · ${g} jogos${Number.isFinite(k)?' · KDA '+k.toFixed(1):''}</span>`).join('')}</p>`);
+  const t=p.titles;
+  if(t&&t.total>0){const L=Array.isArray(t.list)?t.list.slice(0,6).map(x=>typeof x==='string'?x:(x&&(x.name||x.event||x.tournament||x.title))||'').filter(Boolean):[];
+   out.push(`<h3>Títulos</h3><p class="ut-stats"><span>${t.total} no total</span>${t.intl?`<span>${t.intl} internacionais</span>`:''}</p>${L.length?`<ul class="ut-tl">${L.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}`)}
+  return out.length?`<section class="ut-career">${out.join('')}<small class="muted">Dados reais da Leaguepedia (CC BY-SA), sem edição. Onde falta informação, a seção não aparece.</small></section>`:''}
  function detail(uid){const c=lastPack.find(x=>x.uid===uid)||(s.cards||[]).find(x=>x.uid===uid);const m=document.getElementById('modal');if(!c||!m)return;
-  const p=P[c.id]||{},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE',st=p.stats,age=(()=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)?a:null}catch(e){return null}})();
+  const p={...(realOf(c.id)||{}),...(P[c.id]||{})},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE',st=p.stats,age=(()=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)?a:null}catch(e){return null}})();
   const inSquad=Object.values(s.squad||{}).includes(uid),fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
   m.innerHTML=`<div class="ut-sheet" role="document"><div class="row">${card(c)}<div class="ut-sheet-id"><h2>${h(p.name||c.id)}</h2><p>${h(role(c.role))} · ${RLABEL[rar]} · nota da carta <b>${c.rating}</b> <em class="muted">(simulada)</em></p>
    <p>${h(p.team?team(p.team):'Sem clube nos dados')} · ${h(p.country||'País não informado')}${age!=null?' · '+age+' anos':''}</p><p>${inSquad?'No seu squad':'Fora do squad'}</p></div><span class="spacer"></span>${btn('Fechar','close')}</div>
@@ -110,6 +128,9 @@
   // normalised against the same position; shown with confidence and sample size, labelled as simulated
   const ev=(()=>{try{return window.NexusRatings?.model?.evaluate({...p,role:c.role,originalRole:p.originalRole||c.role})}catch(e){return null}})();
   if(ev&&Array.isArray(ev.attributes))m.querySelector('.ut-sheet')?.insertAdjacentHTML('beforeend',`<h3>Atributos por posição <em class="muted">(estimativa do jogo)</em></h3><p class="ut-attrs">${ev.attributes.map(([k,v])=>`<span><small>${h(k)}</small><b>${v}</b></span>`).join('')}</p><small class="muted">Fonte da nota: estatísticas reais comparadas com jogadores da mesma posição (${h(role(c.role))}) · amostra de ${ev.games} jogos · confiança ${ev.confidence}%. Não é medição oficial nem certeza da habilidade real.</small>`);
+  // Career sheet (owner 05-PROMPT-026): the player's whole real trajectory from the data already in the game (Leaguepedia, CC BY-SA).
+  // Every block is shown only when the data exists; nothing is invented, and gaps stay out instead of being filled.
+  m.querySelector('.ut-sheet')?.insertAdjacentHTML('beforeend',careerHtml(p));
   // comparison (ut-visual-cartas): mark one card, open another and compare side by side
   const other=cmp&&cmp!==uid?(s.cards||[]).find(x=>x.uid===cmp)||lastPack.find(x=>x.uid===cmp):null;
   m.querySelector('.ut-sheet-id')?.insertAdjacentHTML('beforeend',`<p class="ut-cmpbar">${btn(cmp===uid?'Marcada para comparar':'Marcar para comparar','utcmp',uid,cmp===uid?'ghost':'')}${other?btn('Comparar com '+(P[other.id]?.name||other.id),'utcmpgo',uid,'primary'):''}</p>`);

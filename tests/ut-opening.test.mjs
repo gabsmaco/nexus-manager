@@ -22,4 +22,7 @@ assert.ok(js.includes('walkout(rc)'),'the announcement comes with the revealed c
 assert.ok(/\.ut-card\.ut-flip:not\(\.open\)\{[^}]*--ut-cut:none/.test(css),'closed cards have no rarity shape');
 assert.ok(css.includes('.ut-map>svg{'),'the lane map rule does not stretch the rarity gem inside a card');
 assert.ok(css.includes('.ut-emblem>.nx-ic{'),'the emblem icon rule does not reach the rarity gem inside a card');
+// career sheet (owner 05-PROMPT-026): the revealed card's sheet shows the real career when it exists, never inventing
+assert.ok(js.includes('function careerHtml(')&&js.includes('ut-career'),'the card sheet has a career section');
+assert.ok(js.includes('realOf(c.id)'),'the sheet completes the engine player with the real-data record');
 console.log('ut-opening ok: pacote fechado → tremor → flash → revelação com brilho, movimento reduzido respeitado, emblemas por posição');

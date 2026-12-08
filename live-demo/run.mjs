@@ -439,6 +439,8 @@ async function ultimateTeam(){
   // 7389329074: a revealed card opens its sheet (no new pack, coins and collection unchanged); closing keeps the pack
   const pre=await page.evaluate(()=>({coins:s.coins,cards:s.cards.length}));
   await click('.ut-pack .ut-flip.open');await page.waitForSelector('dialog#modal[open] .ut-sheet',{timeout:4000});
+  // Career sheet: shown whenever the real-data record of the opened player has career numbers.
+  if(!await page.evaluate(()=>{const n=document.querySelector('.ut-sheet-id h2')?.textContent;const r=(window.NEXUS_REAL?.players||[]).filter(p=>p.name===n);return !(r.length&&r.every(p=>Number.isFinite(p.career?.games)))||!!document.querySelector('.ut-sheet .ut-career h3')}))return false;
   const post=await page.evaluate(()=>({coins:s.coins,cards:s.cards.length,name:document.querySelector('#modal .ut-sheet h2')?.textContent,sim:/simulada/.test(document.querySelector('#modal').textContent),attrs:document.querySelectorAll('#modal .ut-attrs span').length}));
   await page.keyboard.press('Escape');await page.waitForTimeout(200);
   if(post.coins!==pre.coins||post.cards!==pre.cards||!post.name||!post.sim||post.attrs!==6||await page.evaluate(()=>document.getElementById('modal').open)||!await page.locator('.ut-pack .ut-flip').count()){console.log('  ut ficha:',JSON.stringify({pre,post}));return false}

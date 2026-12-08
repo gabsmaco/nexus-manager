@@ -27,6 +27,7 @@ async function scenario(name,{three=false,repeat=false,only=0,gfx=null,endurance
  await page.addInitScript(([repeat,only,gfx])=>{localStorage.setItem('nexus.anim3d.repeat',repeat?'1':'0');localStorage.setItem('nexus.anim3d.only',String(only));if(repeat)window.NEXUS_PRIVATE_MODELS=true;if(gfx)localStorage.setItem('nexus.gfx',JSON.stringify({preset:gfx}))},[repeat,only,gfx]);
  await page.goto(url);await page.waitForSelector('#nav button[data-id]',{timeout:30000});
  // a fresh browser has no career: pick a club the way a player does (same steps as the Live Demo)
+ if(await page.locator('#accnew').count()){await page.fill('#accnewName','Teste');await page.click('#accnew button');await page.waitForSelector('.nc-pick')}
  if(await page.locator('.nc-pick').count()){await page.selectOption('#ncregion','Brazil');await page.click('[data-a="ncteam"][data-id="paiN Gaming"]');
   await page.waitForSelector('[data-a="ncgo"]');await page.click('[data-a="ncgo"]');await page.waitForFunction(()=>!document.querySelector('.nc-pick'),null,{timeout:10000})}
  // a real UT cup match from the engine (same flow the player uses), opened in the DOM Arena

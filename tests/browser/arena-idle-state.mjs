@@ -14,6 +14,7 @@ const b=await chromium.launch({executablePath:process.env.NEXUS_BROWSER,headless
 try{
  const p=await b.newPage({viewport:{width:1600,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForSelector('#nav button[data-id]');
+ if(await p.locator('#accnew').count()){await p.fill('#accnewName','Teste');await p.click('#accnew button');await p.waitForSelector('.nc-pick')}
  if(await p.locator('.nc-pick').count()){await p.selectOption('#ncregion','Brazil');await p.click('[data-a="ncteam"][data-id="paiN Gaming"]');await p.click('[data-a="ncgo"]');await p.waitForFunction(()=>!document.querySelector('.nc-pick'))}
  await p.evaluate(()=>{const E=NexusEngine,R=['top','jungle','mid','adc','sup'];s.cards=R.map((r,i)=>({uid:'b'+i,id:E.D.players.find(x=>x.team==='T1'&&x.role===r).id,rating:80,rarity:'OURO'}));s.squad=Object.fromEntries(R.map((r,i)=>[r,'b'+i]));s.utCup=null;const g=DomUtCup.start(s).game;NexusArena.openExternal({day:'copa',opponent:'IA',label:'X',win:g.win,kills:g.kills,enemy:g.enemy,minutes:g.minutes,report:g.report,draft:g.draft});page='arena';render()});
  await p.waitForSelector('.da-shell canvas');

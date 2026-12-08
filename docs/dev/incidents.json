@@ -133,6 +133,7 @@
    "causa": "patches gerados sobre base anterior à conversão das cores em tokens",
    "correcao": "cores nomeadas como tokens na integração; pedido de gerar sobre o HEAD atual; regra do titular: toda falha é auditada pelos dois Claudes",
    "estado": "aberto"
-  }
+  },
+  {"id":"index-lock-durante-promocao-1208","at":"2026-12-08T07:15:22.266Z","erro":".git/index.lock vazio ficou no repositório principal e bloqueou o merge (03h31 e 04h05 de 08/12)","causa":"não confirmada; os dois horários caem durante tools/private-demo.mjs promote, sem processo git rodando depois","correcao":"trava removida após conferir tamanho zero e nenhum git ativo; falta achar o comando que a deixa","estado":"aberto"}
  ]
 }

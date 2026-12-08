@@ -3,6 +3,7 @@
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
 ## Atualização 2026-12-08
+- **Simulação longa (`tests/bench/long-run.mjs 20`, a2a9717):** sementes 2026 e 7: 255 s e 250 s, 349 e 347 partidas, save 1.226 KB e 1.206 KB, caixa final R$ 39,8 mi e R$ 40,3 mi, escalação e contratos íntegros.
 - **a766a7b e d62da7f:** CI reprovado (item "Configurações" sem nome no celular); corrigido em 5a243b3, CI verde.
 - **cd1147e:** regressão local 108/108 e Live Demo local 58/58; CI verde.
 - **a2a9717:** CI verde; promoção da demo com Live Demo 59/59, 0 erros de página.

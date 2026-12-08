@@ -22,12 +22,12 @@ Nenhum S1 conhecido.
 | # | Nível | Item | Responsável | Prazo |
 |---|---|---|---|---|
 | E4 | S2 | Conferência no celular: **feita 08/12 00h**. Achou o menu vazio abaixo de 560 px (desde 04/12), corrigido; botões pequenos no Mercado seguem como S3 | Code | CI e auditoria pendentes |
-| E6 | S3 | Medir: simulação de 20 anos lenta, economia generosa | Code | 08/12 10h |
+| E6 | S3 | **Medido 08/12** (`a2a9717`, sementes 2026 e 7): 20 anos em 255 s e 250 s, save de 1,2 MB (90% histórico), elenco e contratos íntegros; caixa de R$ 2,5 mi para ~R$ 40 mi. Não bloqueia; economia e velocidade ficam para depois do BETA | Code | concluído |
 | E2 | S2 | 6 falhas de 07/12 sem auditoria do segundo Claude | Chat | 08/12 10h |
 | E3 | S2 | Patches sobre versão antiga | Chat | já no próximo patch |
 | E5 | S3 | Camisa vira bloco liso nos cartões grandes | Chat | 08/12 12h |
 | E1 | S2 | Ultimate, Salas e Desafio abrem a DOM Arena 2D | Chat entrega o palco; Code liga | palco 08/12 18h, ligação 08/12 22h |
-| E7 | S3 | Playoffs sem regra oficial para adversário sem escalação | Code | 08/12; sem fonte, fica o aviso atual |
+| E7 | S3 | Playoffs sem regra oficial para adversário sem escalação: busca de 08/12 não achou regra oficial aplicável; **fica o aviso atual**. W.O. simulado só se o titular escolher | Code | encerrado para o BETA |
 
 **Corte de E1:** se o palco não chegar até 08/12 18h, o BETA sai com a Arena inclinada e o palco 3D fica para depois (titular concordou em 07/12).
 

@@ -86,29 +86,29 @@
   {
    "id": "salas-contagem-apaga-tatica",
    "at": "2026-12-05T09:50:00Z",
-   "estado": "em-validacao",
+   "estado": "resolvido",
    "erro": "Live Demo 49/50 em 18812b8: \"Salas: janela de escolha\" sem tática final registrada",
    "causa": "a contagem da janela redesenhava a tela inteira a cada 1 s; o menu de tática era recriado e voltava a \"Equilibrada\" antes da confirmação (reproduzido no navegador: escolha \"Escalonamento\", após 1,6 s o valor era \"balanced\")",
    "correcao": "ee3dec1: a contagem atualiza só os segundos; a tela é redesenhada apenas quando a janela fecha",
    "prevencao": "regra: atualização periódica nunca redesenha formulários em edição (atualizar só o texto que muda); teste em tests/rooms-ui.test.mjs",
    "teste": "tests/rooms-ui.test.mjs",
-   "evidencia": "reprodução no navegador antes/depois (valor balanced → scaling); validação completa de ee3dec1 em curso"
+   "evidencia": "reprodução no navegador antes/depois (valor balanced → scaling); validação completa de ee3dec1 em curso; conferido em 08/12: CI e Live Demo 59/59 verdes em a3ab2d0 (run 48000853453)"
   },
   {
    "id": "ci-1c26b42-arquivo-local",
    "data": "2026-12-05",
    "erro": "/api/muse lia .cache/dev-events.jsonl sem fallback; o teste passou no PC (arquivo existe) e falhou no CI (clone limpo)",
-   "estado": "corrigido",
+   "estado": "resolvido",
    "regra": "rota e teste não podem depender de arquivo de .cache; ausência = vazio. Testar sem o arquivo antes do commit.",
-   "evidencia": "CI 1c26b42 falhou; correção testada com e sem o arquivo"
+   "evidencia": "CI 1c26b42 falhou; correção testada com e sem o arquivo; conferido em 08/12: CI e Live Demo 59/59 verdes em a3ab2d0 (run 48000853453)"
   },
   {
    "id": "ci-fc69b4a-peneiras-timeout",
    "data": "2026-12-05",
    "erro": "Live Demo do CI: passo Peneiras estourou 6 s (49/50) sem mudança na área desde 1118aa1 (51/51)",
-   "estado": "observando",
+   "estado": "resolvido",
    "regra": "reexecutar só o job falho uma vez; se repetir, aumentar a espera do passo com evidência e investigar a carga do runner",
-   "evidencia": "reexecução do job verde (fc69b4a)"
+   "evidencia": "reexecução do job verde (fc69b4a); conferido em 08/12: CI e Live Demo 59/59 verdes em a3ab2d0 (run 48000853453)"
   },
   {
    "id": "ci-28ace82-explain-faltando",

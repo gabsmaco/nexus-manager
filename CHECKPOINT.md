@@ -3,6 +3,10 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Principal e demo privada `fd393b0` (2026-12-07, 22h)
+- Ficha de carreira na carta revelada (patch 17). Site de teste na mesma versão.
+- Visual rubro-negro só na branch `test/visual-rubro-negro` (`611e208`): aguarda decisão direta do titular; legenda do Complexo precisa de ajuste antes de integrar.
+
 ### Principal `0e796be`; demo privada `0e796be` (2026-12-07, noite)
 - **Entregue:** Desafio abre a luta primeiro (`b152878`); caixa de entrada com prioridades e resumo de mercado (`9f5b43f`); cartas fechadas sem spoiler, Squad, filtros da comissão, sala, torcida (patches 11–15).
 - **Site de teste `dom-manager-jogo`:** `0e796be`, com retratos, por decisão direta do titular. Escudos aprovados por ele, mas a publicação pelo agente foi negada pelo modo automático; ficam fora até ele publicar.

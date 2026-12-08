@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado e corrigido (2026-12-07)
+- **Ultimate Team:** a carta revelada abre a carreira real do jogador, só com os dados existentes (fd393b0).
 - **Mensagens:** filtros Decisão, Para saber e Resumos; um resumo de mercado por virada; texto completo recolhido; origem vazia corrigida (9f5b43f).
 - **Desafio semanal:** luta antes do resultado, com os times do desafio (b152878).
 - **Ultimate Team:** cartas fechadas sem indício de raridade; ícone do Squad corrigido (fa3e9b9).

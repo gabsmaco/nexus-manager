@@ -100,6 +100,11 @@
    "faz": "Você deixa um elenco como defesa e outro jogador pode desafiá-lo mesmo com você offline. O servidor joga a partida uma única vez e guarda o resultado e o replay.",
    "porque": "Assim o Ultimate Team online não depende de os dois estarem conectados ao mesmo tempo. É um amistoso: não vale recompensa nem mexe nas suas cartas.",
    "melhora": "Ultimate Team online jogável a qualquer hora, com resultado único e justo."
+  },
+  "store-v2": {
+   "faz": "Trocamos a forma como o jogo guarda sua carreira por uma que grava tudo de uma vez ou não grava nada.",
+   "porque": "Fechar a página no meio de um salvamento ou usar duas abas não pode estragar a carreira.",
+   "melhora": "Menos risco de perder progresso. A primeira parte está pronta e ainda não está ligada ao jogo."
   }
  },
  "events": [

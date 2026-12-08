@@ -759,13 +759,15 @@
   {
    "id": "store-v2",
    "prio": 2,
-   "state": "pendente",
+   "state": "em-andamento",
    "deps": [],
    "risk": "médio",
    "rollback": "reverter o commit",
    "title": "STORE-V2: IndexedDB primário transacional (CAS por revisão), namespace novo, localStorage só para preferências e aviso entre abas",
    "accept": "duas páginas concorrentes, fechamento durante gravação, cota, falha de cópia, recuperação; sem apagar dados de terceiros",
-   "note": "gatilho: nova falha de save sem causa corrigida, perda reproduzida ou carreira offline como save oficial (7397858247, 7397892141)"
+   "note": "Etapa 1 em 9a3be9a (núcleo transacional, testado em Edge). Etapa 2 (ligar como save principal, boot assíncrono, migração) é entrega própria, com Live Demo completa.",
+   "changedAt": "2026-12-08T13:55:00.253Z",
+   "needsOwner": null
   },
   {
    "id": "arena-replay-amistoso",
@@ -920,7 +922,7 @@
   {
    "id": "decisao-playoff-adiamento",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "deps": [
     "elenco-2-sem-reserva-ia"
    ],
@@ -928,8 +930,9 @@
    "rollback": "git revert",
    "title": "Playoffs: regra quando o adversário segue sem jogador elegível após o limite de adiamentos (hoje só adia; cancelar decidiria a série)",
    "accept": "regra escolhida pelo titular implementada com teste",
-   "changedAt": "2026-12-04T13:30:08.829Z",
-   "aiWorking": "Claude e Gemini pesquisam os regulamentos oficiais por liga; regra configurável e finita, W.O. só onde o regulamento permitir; ao titular só se for preferência de produto (7412540176)"
+   "changedAt": "2026-12-08T13:55:00.253Z",
+   "evidence": "08/12: mantida a regra atual (a partida é adiada, sem W.O.), coberta pelo passo \"Sem Reserva IA\" da Live Demo. Padrão avisado ao titular, que não pediu W.O.; reabrir se pedir.",
+   "needsOwner": null
   },
   {
    "id": "trailer-v4-avaliacao",
@@ -1108,7 +1111,7 @@
   {
    "id": "monitor-visual-cyberpunk",
    "prio": 2,
-   "state": "em-andamento",
+   "state": "feito",
    "deps": [],
    "risk": "baixo",
    "rollback": "reverter o commit (só CSS do painel)",
@@ -1116,9 +1119,9 @@
    "title": "DOM Monitor: tema visual cyberpunk de esports aplicado por CSS incremental sobre o painel existente (referência estática bac3cb7 na branch design/dom-monitor-cyberpunk-reference)",
    "accept": "mesma lógica, IDs e feeds; contraste e foco por teclado; sem texto cortado em 1366x768 e 1600x900; movimento reduzido respeitado, sem luzes piscantes; N/D mantido; RAM/CPU do painel medidos antes/depois; Muse revisa a identidade; teste de navegador dom-panel-intel verde",
    "note": "DOM TEAM SYNC 7432809913. Prioridade abaixo do UT e do BETA: não atrasar o jogo por ornamentação. A referência é só CSS/HTML estático, sem scripts nem rede (conferido); percentuais do mockup não são telemetria. | titular antecipou (7432837261): v1 entregue em 70cd95b; falta Central Precisa de você interativa (wireframe Muse 7432678726), revisão Muse e medição RAM/CPU do painel | 2026-12-06: Central \"Precisa de você\" já interativa (POST local da resposta, recibo em owner-answers.json). Medido: painel 76 MB e 8,4 s de CPU em ~3 h; guardião 60 MB/2,7 s; notion-sync 66 MB/8,1 s. Falta só a revisão de identidade pelo Muse.",
-   "aiWorking": "Claude implementa; Muse revisa a identidade visual",
-   "changedAt": "2026-12-06T04:55:44.930Z",
-   "evidence": "70cd95b (tema v1 por CSS; dom-panel-intel verde em 1366 e 1600)"
+   "changedAt": "2026-12-08T13:55:00.253Z",
+   "evidence": "08/12: dom-panel-intel no Edge (1366x768 e 1600x900, sem texto cortado, teclado) e dom-panel, dom-panel-35, dom-panel-owner verdes; tema em 70cd95b; RAM/CPU medidos em 06/12. A revisão do Muse não se aplica (Muse removido pelo titular).",
+   "needsOwner": null
   },
   {
    "deps": [],

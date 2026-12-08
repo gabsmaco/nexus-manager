@@ -267,3 +267,4 @@ img.teamlogo,img.bd-crest,.da-team>img{filter:drop-shadow(0 0 1px var(--dom-cres
 @media (max-width:560px){body.dm-h .nav.dm-nav{flex-direction:column;justify-content:center;gap:2px;min-width:62px;padding:2px 8px}
  body.dm-h .nav.dm-nav i{display:grid}body.dm-h .nav.dm-nav span{display:block;font-size:var(--fs-xs);white-space:nowrap;line-height:1.1}}
 @media (max-width:560px){body.dm-h .nav.dm-nav{position:relative}body.dm-h .nav.dm-nav .dm-badge{position:absolute;top:0;right:8px;margin:0}}
+@media (max-width:560px){body.dm-h .nav.dm-nav[data-id="settings"] span{display:block}}

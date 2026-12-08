@@ -29,7 +29,7 @@ Nenhum S1 conhecido.
 | E1 | S2 | Ultimate, Salas e Desafio abrem a DOM Arena 2D | Chat entrega o palco; Code liga | palco 08/12 18h, ligação 08/12 22h |
 | E7 | S3 | Playoffs sem regra oficial para adversário sem escalação | Code | 08/12; sem fonte, fica o aviso atual |
 
-**Corte de E1:** se o palco não chegar até 08/12 18h, o BETA sai com a Arena inclinada (se o titular aceitar, T4) e o palco 3D fica para depois.
+**Corte de E1:** se o palco não chegar até 08/12 18h, o BETA sai com a Arena inclinada e o palco 3D fica para depois (titular concordou em 07/12).
 
 ## Dependem do titular (sem prazo das IAs)
 | # | O que | Efeito se não vier |
@@ -37,7 +37,6 @@ Nenhum S1 conhecido.
 | T1 | Orientação jurídica (decisão do titular em 05/12: convidados só depois dela) | **Bloqueia o BETA com convidados.** O teste do próprio titular continua |
 | T2 | Como os convidados vão acessar (depende de T1) | Sem convidados |
 | T3 | Publicar os escudos (`node .cache/publicar-com-escudos.mjs`) | Site com escudo provisório |
-| T4 | A Arena inclinada basta para o BETA se o palco não sair até 08/12 18h? | E1 segura a data |
 
 ## Proposta para ganhar velocidade (precisa do titular)
 Deixar para depois do BETA: carreira mundial, STORE-V2, relay do Gemini, tema do DOM Monitor e o briefing de redesign. Congelar novidades em **08/12 22h** e usar 09/12 só para correção.

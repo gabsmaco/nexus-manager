@@ -3,6 +3,13 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Retomada (2026-12-08, 20h30): site de teste e convidados em `ee8df92`; demo privada em `4ce1084`; P1–P2 em 64 de 64
+- Entregue hoje: STORE-V2 etapa 3, DOM Arena 3D, ligas Tier 1 pelo elenco inscrito de 2026, conta na primeira entrada, telas sem rolagem lateral, escudo junto do nome. CI verde em `ee8df92`.
+- Demo privada: promoção interrompida por falta de memória; não reiniciar sem pedido do titular.
+- Escudos oficiais: só no link dos convidados (ordem do titular). Site de teste e produção sem escudos.
+- Aberto: ligas menores (antes de coletar, restringir às Tier 1 a checagem de participantes em `tests/roster-apply.test.mjs`), logos de ligas e dados da PandaScore (`tools/panda-audit.mjs` só audita), login com Google (aguarda o titular criar o projeto Firebase).
+- Ao testar mudanças de escudo, rodar a Live Demo também sem a pasta `logos/`, como o CI; antes de enviar mudança de primeira entrada, rodar `tests/browser/arena-idle-state.mjs`.
+
 ### Retomada (2026-12-08, 15h): tudo em `3f29bb0`; P1–P2 em 63 de 64
 - Titular: só P1 e P2 até 100% (melhorias pausadas); o papel do Gemini passou aos dois Claudes e ao ChatGPT.
 - Resta `store-v2` etapa 3 (save novo como principal). Antes: o titular liga a chave em Configurações, joga, reabre e informa o "Estado"; esperado "igual ao atual na abertura". Não promover sem isso.

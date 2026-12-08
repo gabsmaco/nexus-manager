@@ -3,6 +3,7 @@
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
 ## Atualização 2026-12-07
+- **c3d1288, 66ca4c1, 2f8789e:** CI verde. **2f8789e:** promoção da demo com regressão verde e Live Demo 56/56, 0 erros de página. Sem conferência no celular.
 - **fd393b0:** CI verde; promoção da demo com regressão verde e Live Demo 56/56, 0 erros de página. Aparência da ficha sem conferência visual manual.
 - **0e796be:** CI verde; promoção da demo privada com regressão verde e Live Demo 56/56, 0 erros de página. Sala e torcida sem conferência visual manual.
 - **fa3e9b9:** CI falhou na Live Demo (ordenação do mercado reordenada por foto); corrigido em 0e796be.

@@ -4,6 +4,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 
 ## [Não lançado] — 2026-12-02
 ### Adicionado e corrigido (2026-12-07)
+- **Identidade:** visual rubro-negro, ícones novos na Central, no menu e nas posições; "Ultimate Team" passa a "Ultimate Nexus" nas telas (66ca4c1, 2f8789e).
+- **Idade:** anos inteiros na ficha da carta e na escolha de clube (c3d1288).
 - **Ultimate Team:** a carta revelada abre a carreira real do jogador, só com os dados existentes (fd393b0).
 - **Mensagens:** filtros Decisão, Para saber e Resumos; um resumo de mercado por virada; texto completo recolhido; origem vazia corrigida (9f5b43f).
 - **Desafio semanal:** luta antes do resultado, com os times do desafio (b152878).

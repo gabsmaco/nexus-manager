@@ -125,6 +125,14 @@
    "estado": "resolvido",
    "regra": "passo novo da Live Demo segue o fluxo real da tela; conferir onde o botão é renderizado antes de clicar",
    "evidencia": "c64ae10 (CI e Live Demo 52/52)"
+  },
+  {
+   "id": "patch-base-antiga-1207",
+   "at": "2026-12-08T02:48:36.804Z",
+   "erro": "patches do Claude do chat falharam no token-lint (13, 15, 16, 21) ou não aplicaram (12, 16, 19, 22, 24)",
+   "causa": "patches gerados sobre base anterior à conversão das cores em tokens",
+   "correcao": "cores nomeadas como tokens na integração; pedido de gerar sobre o HEAD atual; regra do titular: toda falha é auditada pelos dois Claudes",
+   "estado": "aberto"
   }
  ]
 }

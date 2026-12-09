@@ -24,3 +24,9 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
  body.dm-h .nav.dm-nav{min-height:52px;flex:0 0 auto!important;width:auto!important;min-width:76px;flex-direction:column;justify-content:center;gap:2px;padding:4px 10px}
  body.dm-h .dm-group{width:auto!important}
 }
+@media (max-width:700px){
+ .da-head{flex-wrap:wrap;gap:8px}
+ .da-head>*{min-width:0;max-width:100%}
+ .da-head .da-mode{flex:1 1 100%}
+ .da-head>small{flex:1 1 100%}
+}

@@ -5,6 +5,8 @@
  'use strict';
  let off=false;try{off=localStorage.getItem('nexus-fit')==='off'||/[?&]fit=0/.test(location.search)}catch(e){}
  if(off)return;
+ // phone/touch (02-MSG-090): the page scrolls normally; shrinking it would take the touch targets below 44 px
+ try{if(matchMedia('(pointer:coarse)').matches||innerWidth<700)return}catch(e){}
  const MIN=.72,root=document.documentElement;let z=1,raf=0,busy=false;
  function measure(){
   if(busy)return;busy=true;

@@ -164,6 +164,7 @@ jobs:
       - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/ut-avatar.mjs dist
       - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/ut-ficha.mjs dist
       - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/ut-tv.mjs dist
+      - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/touch.mjs dist
       - run: NEXUS_BROWSER=/usr/bin/google-chrome node live-demo/run.mjs --ci --matches 3 --speed 4
       - if: always()
         uses: actions/upload-artifact@v4

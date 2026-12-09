@@ -14,6 +14,7 @@
   const v=await read();if(v&&v!==loaded)show();
  }
  function show(){
+  if(shown)return;// two checks can be in flight at once (tab back to the front + the 10-minute timer): one notice only
   shown=true;const d=document.createElement('div');d.id='updateNotice';d.setAttribute('role','status');
   d.innerHTML='<span>Nova versão disponível.</span><button type="button" class="primary" data-up="reload">Recarregar</button><button type="button" data-up="later">Depois</button>';
   document.body.append(d);

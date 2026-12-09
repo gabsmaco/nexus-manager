@@ -22,7 +22,8 @@ const stand=()=>{
   isAdmin:async()=>L.getItem('fk-admin')==='1',
   nickname:async uid=>book()['u:'+uid]||null,
   claim:async(uid,name,key,t)=>{const b=book();if(b['k:'+key]&&b['k:'+key]!==uid)throw code('nick-taken');b['k:'+key]=uid;const prev=b['u:'+uid]||{};const tt=t&&t.terms?t:prev;b['u:'+uid]={name,key,terms:tt.terms||'',termsAt:tt.termsAt||''};save(b)},
-  acceptTerms:async(uid,terms,at)=>{const b=book();b['u:'+uid]={...(b['u:'+uid]||{}),terms,termsAt:at};save(b)},
+  // like the real driver: never creates a profile (rules need name+key on every write); counts calls so the test can see them
+  acceptTerms:async(uid,terms,at)=>{L.setItem('fk-accept-calls',String(Number(L.getItem('fk-accept-calls')||0)+1));const b=book();if(!b['u:'+uid])return false;b['u:'+uid]={...b['u:'+uid],terms,termsAt:at};save(b);return true},
   logPut:async(id,d)=>{const a=JSON.parse(L.getItem('fk-logs')||'{}');a[id]=d;L.setItem('fk-logs',JSON.stringify(a))},
   logDel:async u=>{const a=JSON.parse(L.getItem('fk-logs')||'{}');let n=0;for(const k of Object.keys(a))if(a[k].uid===u){delete a[k];n++}L.setItem('fk-logs',JSON.stringify(a));return n},
   deleteAccount:async()=>{L.removeItem('fk-user')},idToken:async()=>'t'}};
@@ -52,6 +53,7 @@ try{
  assert.equal(await p.locator('#lgNick').count(),0,'o apelido só vem depois do aceite');
  await shot('1b-termos');await p.click('[data-lg="accept"]');await p.waitForSelector('#lgNick');
  const tk=await p.evaluate(()=>JSON.parse(localStorage.getItem('dom-terms')));assert.equal(tk.v,'2026-12-09');assert.equal(tk.uid,'u1');assert.match(tk.at,/^\d{4}-\d\d-\d\dT/);
+ assert.equal(await p.evaluate(()=>localStorage.getItem('fk-accept-calls')),null,'jogador NOVO: o aceite não é gravado sozinho antes do apelido (as regras exigem name+key)');
  assert.match(await txt('#loginGate'),/Como você quer ser chamado/);
  for(const [v,re] of [['ab',/pelo menos 3 caracteres/],['merda10',/não é permitido/],['Coach.Mazu',/não está disponível/]]){
   await p.fill('#lgNickIn',v);await p.click('#lgNick button[type="submit"]');
@@ -104,6 +106,7 @@ try{
  await p.reload();await p.waitForSelector('[data-lg="accept"]');assert.equal(await p.locator('#lgNick').count(),0,'não pergunta o apelido de novo');
  await p.click('[data-lg="accept"]');await p.waitForFunction(()=>!document.getElementById('loginGate'),null,{timeout:8000});
  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('fk-book'))['u:u1'].terms),'2026-12-09','aceite gravado na conta existente');
+ assert.equal(await p.evaluate(()=>localStorage.getItem('fk-accept-calls')),'1','jogador ANTIGO: uma gravação do aceite, no perfil que já existe');
  // 8. login service down on a device that never signed in: retry message, not a blank page
  await p.evaluate(()=>{localStorage.setItem('fk-down','1');localStorage.removeItem('dom-account')});await p.reload();
  await p.waitForFunction(()=>/Não foi possível falar com o login/.test(document.getElementById('loginGate')?.innerText||''));

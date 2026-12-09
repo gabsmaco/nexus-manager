@@ -30,7 +30,10 @@
   // nickname book: nicknames/{key} -> {uid,name}; users/{uid} -> {name,key}. Rules in firebase/firestore.rules.
   async nickname(uid){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'users',uid));return d.exists()?{name:d.data().name,key:d.data().key,terms:d.data().terms||'',termsAt:d.data().termsAt||''}:null},
   // acceptance of the terms (version + date) lives on users/{uid}; merged so the nickname fields are untouched
-  async acceptTerms(uid,terms,at){const {F,db}=await store();await F.setDoc(F.doc(db,'users',uid),{terms,termsAt:at},{merge:true})},
+  // never writes a profile that has no nickname yet: the rules require name+key on every write to users/{uid}, so a brand-new player's
+  // acceptance travels inside claim() together with the nickname instead (a lone {terms,termsAt} would be PERMISSION_DENIED)
+  async acceptTerms(uid,terms,at){const {F,db}=await store();const ref=F.doc(db,'users',uid);if(!(await F.getDoc(ref)).exists())return false;
+   await F.setDoc(ref,{terms,termsAt:at},{merge:true});return true},
   // owner-only functions: admins/{uid} exists only for the owner's account (created in the Firebase console; rules allow reading one's own)
   async isAdmin(uid){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'admins',uid));return d.exists()},
   // private diagnostics (ui-logs.js): logs/{uid__yyyymmdd__kind}; rules let a player write/read/delete only their own, the owner read all

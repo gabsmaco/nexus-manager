@@ -42,7 +42,24 @@
   if(reg){pts+=reg*2;parts.push({k:'regiao',label:`${reg} dupla(s) da mesma região`,pts:reg*2})}
   const score=Math.min(100,Math.round(pts*100/MAXPTS));return {score,bonus:Math.min(3,Math.floor(score/30)),parts,links,complete:sq.length===5,points:pts,max:MAXPTS};
  }
+ // Only players with a photo exist in Ultimate Team (owner 2026-12-09). A saved card whose player has no photo leaves the collection and
+ // the squad but is NOT deleted: it waits in s.utNoPhoto and returns by itself when the photo arrives. Coins are not refunded.
+ // With no photo hosted anywhere (tests, neutral build) nothing is hidden. Idempotent; tolerates saves without the field.
+ function photoSync(s){
+  if(!s||typeof s!=='object'||!Array.isArray(s.cards)||!(E.D.players||[]).some(p=>p.photo))return {hidden:0};
+  const ok=c=>{const p=c&&c.id!=null&&(E.P&&E.P[c.id]||(E.D.players||[]).find(x=>x.id===c.id));return !!(p&&p.photo)};
+  const away=(Array.isArray(s.utNoPhoto)?s.utNoPhoto:[]).filter(c=>c&&typeof c==='object'&&c.uid!=null),have=new Set(s.cards.filter(c=>c&&c.uid!=null).map(c=>c.uid));
+  const back=away.filter(c=>ok(c)&&!have.has(c.uid)),stay=away.filter(c=>!ok(c)),gone=s.cards.filter(c=>c&&!ok(c));
+  if(!back.length&&!gone.length)return {hidden:stay.length};
+  s.cards=[...s.cards.filter(c=>c&&ok(c)),...back];
+  const seen=new Set();s.utNoPhoto=[...stay,...gone].filter(c=>c.uid!=null&&!seen.has(c.uid)&&seen.add(c.uid)).slice(-5000);
+  if(!s.squad||typeof s.squad!=='object')s.squad={};const live=new Set(s.cards.map(c=>c.uid));let cleared=0;
+  for(const r of R)if(s.squad[r]!=null&&!live.has(s.squad[r])){delete s.squad[r];cleared++}
+  if(cleared)s.utNotice=true;
+  return {hidden:s.utNoPhoto.length,cleared};
+ }
  function migrate(s){
+  photoSync(s);
   let c=s&&s.utCup;
   if(!c||typeof c!=='object'||Array.isArray(c)||c.version!==1)c={version:1,cup:1,stage:0,done:false,results:[],paid:[]};
   if(!Number.isSafeInteger(c.cup)||c.cup<1)c.cup=1;
@@ -59,7 +76,7 @@
  }
  // AI squad of real players for a stage: deterministic pick per role, overall fixed by the stage.
  function rival(cupNo,stage,exclude){
-  return Object.fromEntries(R.map(r=>{const pool=(E.D.players||[]).filter(p=>p.role===r&&!exclude.has(p.id)).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  return Object.fromEntries(R.map(r=>{const pool=E.utPool([r]).filter(p=>!exclude.has(p.id)).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
    const p=pool[fnv(`utcup|${cupNo}|${stage}|${r}`)%pool.length];return [r,{...p,role:r,overall:STAGES[stage].ovr}]}));
  }
  function compute(inp){
@@ -107,7 +124,7 @@
  // (+8), otherwise the rarity follows the rating bands. Per card, in percent; recomputed from the live catalogue.
  const FLASH=.035,band=r=>E.rarityOf(r);
  function odds(){
-  const pool=(E.D.players||[]).filter(p=>R.includes(p.role)),n=pool.length||1,c={FLASH:0,ELITE:0,OURO:0,PRATA:0,BRONZE:0};
+  const pool=E.utPool(R),n=pool.length||1,c={FLASH:0,ELITE:0,OURO:0,PRATA:0,BRONZE:0};
   for(const p of pool)c[band(Math.max(40,Math.min(99,E.rating(p))))]++;
   const out={FLASH:FLASH*100};for(const k of ['ELITE','OURO','PRATA','BRONZE'])out[k]=(1-FLASH)*c[k]/n*100;
   return {perCard:out,pool:pool.length,cards:5};
@@ -133,7 +150,7 @@
   const have=new Set((Array.isArray(s.cards)?s.cards:[]).filter(c=>c&&c.id).map(c=>roleOf(c)));return POS.filter(r=>!have.has(r))}
  function rescue(s){const need=missing(s);if(!need.length)return {error:'Seu elenco não precisa de carta gratuita agora.'};
   if(!Array.isArray(s.cards))s.cards=[];if(!s.squad||typeof s.squad!=='object')s.squad={};const given=[];
-  for(const r of need){const p=E.D.players.filter(x=>x.role===r).map(x=>[E.rating(x),String(x.id),x]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1))[0];if(!p)continue;
+  for(const r of need){const p=E.utPool([r]).map(x=>[E.rating(x),String(x.id),x]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1))[0];if(!p)continue;
    const rating=p[0],c={uid:'free-'+r,id:p[2].id,role:r,rating,rarity:E.rarityOf(rating),free:true};
    s.cards.push(c);s.squad[r]=c.uid;given.push(c)}
   return {given}}
@@ -144,5 +161,5 @@
   return {recycled:q.cards.length,coins:q.coins};
  }
  E.utChem=chem;
- g.DomUtCup={together,chem,migrate,start,reveal,replay,play,next,odds,quote,recycle,values:()=>({...VALUE}),missing,rescue,stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
+ g.DomUtCup={photoSync,together,chem,migrate,start,reveal,replay,play,next,odds,quote,recycle,values:()=>({...VALUE}),missing,rescue,stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
 })(typeof window==='undefined'?globalThis:window);

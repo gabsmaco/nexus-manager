@@ -111,6 +111,7 @@ jobs:
           node tests/visual-audit.test.mjs
           node tests/vacancy.test.mjs
           node tests/ut-cup.test.mjs
+          node tests/ut-photo.test.mjs
           node tests/notion-mirror.test.mjs
           node tests/notion-sync.test.mjs
           node tests/anim-timeline.test.mjs

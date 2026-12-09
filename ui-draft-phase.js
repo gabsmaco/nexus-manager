@@ -112,8 +112,11 @@
  // the live match plays only in the DOM Arena (owner 7439052752): this screen never draws a second copy of it
  function liveView(){return steps(2)+`<section class="panel mf-live"><div class="eyebrow">Ao vivo</div><h2>A partida está acontecendo na DOM Arena</h2>
    <div class="actions">${btn('Assistir na DOM Arena','go','arena','primary')}${btn('Pular para o pós-jogo','mfpost')}</div></section>`}
+ // "Por que perdi?" (plan 095-B): 2-3 sentences from the match numbers; hidden when the report is missing
+ function whyBox(r){try{const o=window.NexusWhy&&window.NexusWhy.explain(r,s.team);if(!o)return '';
+  return `<div class="mf-why" role="region" aria-label="${h(o.title)}"><h3>${h(o.title)}</h3><ul>${o.lines.map(l=>`<li>${h(l)}</li>`).join('')}</ul>${o.tip?`<p class="mf-tip"><b>O que mudar:</b> ${h(o.tip)}</p>`:''}<small class="muted">${h(o.note)}</small></div>`}catch(e){return ''}}
  function postView(){const r=s.history.find(x=>!x.card);if(!r)return lobby();
-  return steps(3)+`<section class="panel mf-post ${r.win?'win':'lose'}"><div class="eyebrow">Pós-jogo</div><h2>${r.win?'Vitória':'Derrota'} · ${r.kills} × ${r.enemy}</h2><p class="muted">${team(s.team)} contra ${h(r.opponent)} · ${r.minutes} min</p>
+  return steps(3)+`<section class="panel mf-post ${r.win?'win':'lose'}"><div class="eyebrow">Pós-jogo</div><h2>${r.win?'Vitória':'Derrota'} · ${r.kills} × ${r.enemy}</h2><p class="muted">${team(s.team)} contra ${h(r.opponent)} · ${r.minutes} min</p>${whyBox(r)}
    <div class="actions">${btn('Próxima partida','mfnext','','primary')}${window.NexusArena&&r.report?.feed?btn('Rever esta partida','mfreplay'):''}${btn('Temporada','go','league')}</div></section>`+lastMatch();
  }
  views.pickban=function(){

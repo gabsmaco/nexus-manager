@@ -211,3 +211,9 @@ button.ut-card{cursor:pointer}
 .pl-src{display:block;margin-top:var(--s-3,12px)}
 .ut-card[role="button"]{cursor:pointer}
 .ut-card[role="button"]:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+
+/* "Por que perdi?" no pos-jogo (plano 095-B) */
+.mf-why{margin:var(--s-3,12px) 0;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r-md);background:var(--panel)}
+.mf-why h3{margin:0 0 6px;font:800 var(--fs-lg) var(--font-display)}
+.mf-why ul{margin:0 0 8px;padding-left:18px}
+.mf-tip{margin:6px 0}

@@ -83,10 +83,11 @@
     "turbo-fila",
     "bridge-pareamento"
    ],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "accept": "alerta quando o heartbeat fica velho; sem retry infinito; teste",
-   "rollback": "reverter"
+   "rollback": "reverter",
+   "changedAt": "2026-12-09T16:25:51.355Z"
   },
   {
    "id": "aposentadoria",

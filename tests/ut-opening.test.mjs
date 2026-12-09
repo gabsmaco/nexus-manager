@@ -9,7 +9,7 @@ assert.ok(js.includes("stage=reduce()?'reveal':'sealed'"),'reduced motion starts
 assert.ok(js.includes("a==='utrevealall'){stage='reveal'"),'skipping ends the animation');
 assert.ok(js.includes('class="ut-emblem"'),'squad slots use the emblem');
 for(const k of ['.ut-sealed','.ut-sealed.shaking','@keyframes utShake','@keyframes utFlash','@keyframes utSpark','@keyframes utWalk','.ut-emblem','.sr-only'])assert.ok(css.includes(k),'ui-ut.css has '+k);
-assert.match(css,/@media \(prefers-reduced-motion:reduce\)\{\.ut-sealed:before/,'reduced motion disables the new animations');
+assert.match(css,/@media \(prefers-reduced-motion:reduce\)\{html:not\(\[data-pack-anim="on"\]\) \.ut-sealed:before/,'reduced motion disables the new animations unless the player kept the pack animation on (ui-packanim.js)');
 // the five position glyphs exist and are distinct
 const paths=['top','jungle','mid','adc','sup'].map(r=>new RegExp("'role-"+r+"':'([^']+)'").exec(ic)?.[1]);
 assert.ok(paths.every(Boolean),'five role glyphs');assert.equal(new Set(paths).size,5,'distinct glyphs');

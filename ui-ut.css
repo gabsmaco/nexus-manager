@@ -174,7 +174,8 @@ button.ut-card{cursor:pointer}
 @keyframes utSpark{from{opacity:1;transform:rotate(var(--a,0deg)) translateX(0) scale(1)}to{opacity:0;transform:rotate(var(--a,0deg)) translateX(95px) scale(.2)}}
 @keyframes utWalk{0%{opacity:0;transform:translateX(-50%) scale(.6)}18%{opacity:1;transform:translateX(-50%) scale(1.05)}30%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px)}}
 @keyframes utGloss{0%{filter:brightness(1.9)}100%{filter:brightness(1)}}
-@media (prefers-reduced-motion:reduce){.ut-sealed:before,.ut-sealed.shaking,.ut-sealed.shaking .ut-seal-glow,.ut-walkout,.ut-flip.open .ut-face,.ut-spark,.ut-flash{animation:none}.ut-walkout,.ut-flash,.ut-spark{display:none}}
+/* the pack animation is ON by default whatever the system says (ui-packanim.js sets data-pack-anim="on"); only a player who chose "Seguir o computador" gets it removed */
+@media (prefers-reduced-motion:reduce){html:not([data-pack-anim="on"]) .ut-sealed:before,html:not([data-pack-anim="on"]) .ut-sealed.shaking,html:not([data-pack-anim="on"]) .ut-sealed.shaking .ut-seal-glow,html:not([data-pack-anim="on"]) .ut-walkout,html:not([data-pack-anim="on"]) .ut-flip.open .ut-face,html:not([data-pack-anim="on"]) .ut-spark,html:not([data-pack-anim="on"]) .ut-flash{animation:none}html:not([data-pack-anim="on"]) .ut-walkout,html:not([data-pack-anim="on"]) .ut-flash,html:not([data-pack-anim="on"]) .ut-spark{display:none}}
 
 /* Closed cards look identical: no rarity shape, edge or texture until the card is turned. */
 .ut-card.ut-flip:not(.open){--ut-cut:none;--ut-line:solid;--ut-tex:none}

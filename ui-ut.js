@@ -21,7 +21,8 @@
   w.innerHTML='<b>'+RLABEL[c.rarity]+'</b><span>'+h(role(c.role))+' · '+h(teamTag(P[c.id]))+'</span>';host.appendChild(w);setTimeout(()=>w.remove(),2400)}
  function burst(el,rar){if(reduce()||RANK[rar]<3)return;const n=RANK[rar]>=4?16:9;
   for(let i=0;i<n;i++){const p=document.createElement('i');p.className='ut-spark';p.style.setProperty('--a',Math.round(i*360/n+Math.random()*12)+'deg');p.style.setProperty('--c',RCOL[rar]);p.setAttribute('aria-hidden','true');el.appendChild(p);setTimeout(()=>p.remove(),950)}}
- const reduce=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // the pack animation is on by default; the player chooses in Configurações (ui-packanim.js). Without that module: the system setting.
+ const reduce=()=>window.NexusPackAnim?window.NexusPackAnim.skip():!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
  const teamTag=p=>{const t=T[p?.team];return t?(t.short||t.name.split(' ').map(w=>w[0]).join('').slice(0,4).toUpperCase()):'LIVRE'};
  function card(c,{flip=false,idx=0,act=''}={}){
   const p={...(realOf(c.id)||{}),...(P[c.id]||{})},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE';

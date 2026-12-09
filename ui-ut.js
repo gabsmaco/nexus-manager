@@ -44,7 +44,7 @@
   const face=`<div class="ut-face"><div class="ut-top"><b class="ut-ovr">${c.rating}</b><span class="ut-role" title="${h(role(c.role))}">${ROLEICON[c.role]||'•'}<small>${({top:"TOP",jungle:"JGL",mid:"MID",adc:"ADC",sup:"SUP"})[c.role]||h(String(c.role).toUpperCase())}</small></span></div>
    <div class="ut-photo" data-pid="${h(c.id)}">${utAvatar(p)}</div><div class="ut-name">${h(p.name||c.id)}</div><div class="ut-meta"><span>${h(teamTag(p))}</span><span class="ut-rar"><i class="ut-gem" aria-hidden="true">${RGEM[rar]}</i>${RLABEL[rar]}</span></div>${utBadge(p)}${act}</div>`;
   return flip?`<button class="ut-card ut-${rar} ut-flip ${revealed.has(c.uid)?'open':''}" data-a="utreveal" data-id="${h(c.uid)}" style="--i:${idx}"><div class="ut-inner"><div class="ut-back"><span>DOM</span></div>${face}</div></button>`
-   :`<div class="ut-card ut-${rar}"${c.uid?` data-uid="${h(c.uid)}"`:''}>${face}</div>`;
+   :`<div class="ut-card ut-${rar}"${c.uid?` data-uid="${h(c.uid)}" role="button" tabindex="0" aria-label="Abrir ficha de ${h(p.name||c.id)}"`:''}>${face}</div>`;
  }
  const squadCards=()=>R.map(r=>s.cards.find(c=>c.uid===s.squad?.[r])||null);
  const ovr=()=>{const xs=squadCards().filter(Boolean).map(c=>c.rating);return xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.length):0};
@@ -120,6 +120,41 @@
  // Card sheet (UT instance): read-only, from the card and the player data; simulated values say so, missing ones stay blank.
  // The engine player may be a trimmed copy: complete it with the real-data record of the same id (read-only).
  let realMap=null;function realOf(id){try{if(!realMap){realMap=new Map();for(const r of (window.NEXUS_REAL?.players||[]))realMap.set(r.id,r)}return realMap.get(id)}catch(e){return null}}
+ // Player sheet in tabs (owner 09/12, 02-MSG-088/089): Resumo | História | Estatísticas | Campeões, with História first. The producers (the career profile and the
+ // Ultimate sheet) emit flat sections; this regroups them by heading, drops what repeats and never invents data: an empty tab says so.
+ let tabSeq=0;
+ const TABS=[['resumo','Resumo'],['historia','História'],['stats','Estatísticas'],['campeoes','Campeões']];
+ const grpOf=t=>/história real|clubes|campeonatos|títulos|movimentações/i.test(t)?'historia':/champion pool|campeões/i.test(t)?'campeoes':/histórico competitivo|desempenho|carreira|posições documentadas/i.test(t)?'stats':/perfil|avaliação|atributos|química/i.test(t)?'resumo':null;
+ function tabify(root,headN){
+  if(!root||root.querySelector(':scope > .pl-tabs'))return;
+  const rest=[...root.children].slice(headN);if(!rest.length)return;
+  const flat=[];for(const n of rest){if(n.tagName==='SECTION'&&!n.classList.contains('panel')){flat.push(...n.children);n.remove()}else flat.push(n)}
+  const g={resumo:[],historia:[],stats:[],campeoes:[]},srcs=[];let cur='resumo';const isH=n=>n.tagName==='H2'||n.tagName==='H3';
+  const hasPool=flat.some(n=>isH(n)&&/champion pool/i.test(n.textContent));
+  for(let i=0;i<flat.length;i++){const n=flat[i],tx=n.textContent.trim();
+   if(isH(n)){
+    if(hasPool&&/campeões mais usados/i.test(tx)){let j=i+1;while(j<flat.length&&!isH(flat[j])&&flat[j].tagName!=='SMALL'){flat[j].remove();j++}n.remove();i=j-1;continue}// repeated by the Champion pool block
+    const k=grpOf(tx);if(k)cur=k;g[cur].push(n);continue}
+   if(n.tagName==='SMALL'&&/CC BY/i.test(tx)){srcs.push(n);n.remove();continue}
+   // raw "team · from a to" lines repeat the Clubes timeline: dropped; the documented moves ("date · Entrada · team") stay
+   if(n.tagName==='P'&&!n.className&&/ · [\d—-][^·]* a [^·]+$/.test(tx)&&!/ · (Entrada|Saída|Movimentação) /.test(tx)){n.remove();continue}
+   g[cur].push(n)}
+  const id='pl'+(++tabSeq),empty={resumo:'Sem resumo registrado.',historia:'Sem histórico registrado.',stats:'Sem estatísticas registradas.',campeoes:'Sem campeões registrados.'};
+  const wrap=document.createElement('div');wrap.className='pl-tabs';
+  wrap.innerHTML='<div class="pl-tl" role="tablist" aria-label="Seções da ficha">'+TABS.map(([k,l])=>'<button type="button" role="tab" id="'+id+'-t-'+k+'" aria-controls="'+id+'-p-'+k+'" aria-selected="'+(k==='historia')+'" tabindex="'+(k==='historia'?0:-1)+'" data-pltab="'+k+'">'+l+'</button>').join('')+'</div>'
+   +TABS.map(([k])=>'<div class="pl-pane" role="tabpanel" id="'+id+'-p-'+k+'" aria-labelledby="'+id+'-t-'+k+'" tabindex="0"'+(k==='historia'?'':' hidden')+'></div>').join('');
+  for(const [k] of TABS){const pane=wrap.querySelector('#'+id+'-p-'+k);if(g[k].length)g[k].forEach(n=>pane.appendChild(n));else pane.innerHTML='<p class="muted">'+empty[k]+'</p>'}
+  const link=srcs.map(x=>x.querySelector('a[href]')).find(Boolean);
+  const foot=document.createElement('small');foot.className='pl-src muted';
+  foot.innerHTML='Fonte dos fatos: Leaguepedia (CC BY-SA 3.0)'+(link?' · <a href="'+h(link.getAttribute('href'))+'" target="_blank" rel="noopener noreferrer">página do jogador</a>':'')+'. Nota, potencial e atributos são estimativas simuladas do jogo.';
+  root.appendChild(wrap);root.appendChild(foot);
+ }
+ function plAct(t){const box=t.closest('.pl-tabs');if(!box)return;box.querySelectorAll('[role="tab"]').forEach(b=>{const on=b===t;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
+  box.querySelectorAll('.pl-pane').forEach(p=>{p.hidden=p.getAttribute('aria-labelledby')!==t.id})}
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pltab]');if(t)plAct(t)},true);
+ document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-pltab]');if(!t)return;const tabs=[...t.parentElement.querySelectorAll('[role="tab"]')];let i=tabs.indexOf(t);
+  if(e.key==='ArrowRight')i=(i+1)%tabs.length;else if(e.key==='ArrowLeft')i=(i-1+tabs.length)%tabs.length;else if(e.key==='Home')i=0;else if(e.key==='End')i=tabs.length-1;else return;
+  e.preventDefault();tabs[i].focus();plAct(tabs[i])});
  function careerHtml(p){
   const pct=(w,g)=>g>0?Math.round(w/g*100)+'%':'—',ym=d=>d?String(d).slice(0,7).replace('-','/'):'';
   const out=[],c=p.career,born=p.birthdate?String(p.birthdate).slice(0,10):'';
@@ -140,9 +175,10 @@
  // that title there: moves made inside the simulated career do not change it.
  window.NexusPlayerStory=id=>careerHtml({...(realOf(id)||{}),...(P[id]||{})});
  if(typeof profile==='function'){const baseProfile=profile;profile=function(id){baseProfile(id);const m=document.getElementById('modal');
-  if(!m||!m.open||m.querySelector('.ut-career'))return;const story=window.NexusPlayerStory(id);
+  if(!m||!m.open||m.querySelector('.pl-tabs'))return;const story=window.NexusPlayerStory(id);
   // owner 09/12 (02-MSG-063): the real story comes first, right under the name and country line, not at the end of the modal
-  if(story){const html='<h2 class="pl-story">História real</h2>'+story,anchor=m.children[1];if(anchor)anchor.insertAdjacentHTML('afterend',html);else m.insertAdjacentHTML('beforeend',html)}}}
+  if(story)m.insertAdjacentHTML('beforeend','<h2 class="pl-story">História real</h2>'+story);
+  tabify(m,2)}}
  // Ultimate Nexus (owner 09/12, 02-MSG-062): tapping a player's photo or name in the squad or in the pick list opens the same
  // real story, first thing in the modal. Picking a position (utpick) and Escalar/Titular stay as they were: only the photo and
  // the name are taken. It is a plain listener, not a data-a action, because the handler below swallows every "ut…" action.
@@ -150,13 +186,17 @@
   const p={...(realOf(c.id)||{}),...(P[c.id]||{})},st=window.NexusPlayerStory(c.id);
   m.innerHTML=`<div class="row">${avatar(p)}<h2>${h(p.name||c.id)}</h2><span class="spacer"></span>${btn('Fechar','close')}</div><p>${h(p.team?team(p.team):'Sem clube nos dados')} · ${h(p.country||'País não informado')} · ${h(role(c.role))} · nota da carta <b>${c.rating}</b> <em class="muted">(simulada)</em></p><h2 class="pl-story">História real</h2>${st||'<p class="muted">Sem história registrada nos dados para este jogador.</p>'}`;
   if(!m.open)m.showModal();m.querySelector('[data-a="close"]')?.focus()};
- document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.ut-squad .ut-card[data-uid] .ut-photo, .ut-squad .ut-card[data-uid] .ut-name');if(!t)return;
-  e.stopImmediatePropagation();e.preventDefault();storySheet(t.closest('.ut-card').dataset.uid)},true);
+ // A card opens its full sheet (the real story first, in tabs). In the squad only the photo and the name do it, so tapping elsewhere on a slot still picks the
+ // position; everywhere else (collection, lobby) the whole card does, except its own buttons. Enter/Space work on a focused card.
+ const openCard=(card,e)=>{if(!card||card.closest('#modal'))return false;e.stopImmediatePropagation();e.preventDefault();detail(card.dataset.uid);return true};
+ document.addEventListener('click',e=>{const card=e.target.closest&&e.target.closest('.ut-card[data-uid]');if(!card)return;const inner=e.target.closest('button,a,input,select,textarea,[data-a]');if(inner&&card.contains(inner))return;
+  if(card.closest('.ut-squad')&&!e.target.closest('.ut-photo,.ut-name'))return;openCard(card,e)},true);
+ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const card=e.target.classList&&e.target.classList.contains('ut-card')&&e.target.dataset.uid?e.target:null;if(card)openCard(card,e)},true);
  function detail(uid){const c=lastPack.find(x=>x.uid===uid)||(s.cards||[]).find(x=>x.uid===uid);const m=document.getElementById('modal');if(!c||!m)return;
   const p={...(realOf(c.id)||{}),...(P[c.id]||{})},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE',st=p.stats,age=(()=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)?Math.floor(a):null}catch(e){return null}})();
   const inSquad=Object.values(s.squad||{}).includes(uid),fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
   m.innerHTML=`<div class="ut-sheet" role="document"><div class="row">${card(c)}<div class="ut-sheet-id"><h2>${h(p.name||c.id)}</h2><p>${h(role(c.role))} · ${RLABEL[rar]} · nota da carta <b>${c.rating}</b> <em class="muted">(simulada)</em></p>
-   <p>${h(p.team?team(p.team):'Sem clube nos dados')} · ${h(p.country||'País não informado')}${age!=null?' · '+age+' anos':''}</p><p>${inSquad?'No seu squad':'Fora do squad'}</p>${p.photo?'':`<p class="muted">${h(utNote(p))}</p>`}</div><span class="spacer"></span>${btn('Fechar','close')}</div>
+   <p>${h(p.team?team(p.team):'Sem clube nos dados')} · ${h(p.country||'País não informado')}${age!=null?' · '+age+' anos':''}</p><p>${inSquad?'No seu squad':'Fora do squad'}</p>${p.photo?'':`<p class="muted">${h(utNote(p))}</p>`}<p class="ut-cmpbar">${inSquad?btn('Tirar do squad','utunassign',uid,'ghost'):btn('Escalar','utassign',uid,'primary')}</p></div><span class="spacer"></span>${btn('Fechar','close')}</div>
    ${st?`<h3>Desempenho real recente</h3><p class="ut-stats"><span>KDA ${fmt(st.kda,2)}</span><span>CS/min ${fmt(st.csm)}</span><span>Ouro/min ${fmt(st.gpm,0)}</span><span>Dano/min ${fmt(st.dpm,0)}</span><span>${st.games??'—'} jogos</span></p><small class="muted">Estatísticas reais (Leaguepedia, CC BY-SA). A nota da carta é uma simulação do jogo.</small>`:'<p class="muted">Sem estatísticas reais recentes nos dados.</p>'}</div>`;
   // attributes by lane with the source of the rating (ut-visual-cartas): the NEXUS heuristic from real stats,
   // normalised against the same position; shown with confidence and sample size, labelled as simulated
@@ -168,6 +208,7 @@
   // comparison (ut-visual-cartas): mark one card, open another and compare side by side
   const other=cmp&&cmp!==uid?(s.cards||[]).find(x=>x.uid===cmp)||lastPack.find(x=>x.uid===cmp):null;
   m.querySelector('.ut-sheet-id')?.insertAdjacentHTML('beforeend',`<p class="ut-cmpbar">${btn(cmp===uid?'Marcada para comparar':'Marcar para comparar','utcmp',uid,cmp===uid?'ghost':'')}${other?btn('Comparar com '+(P[other.id]?.name||other.id),'utcmpgo',uid,'primary'):''}</p>`);
+  tabify(m.querySelector('.ut-sheet'),1);
   if(!m.open)m.showModal();m.querySelector('[data-a="close"]')?.focus()}
  // rows of a two-card comparison: card values and real recent stats; the better side is marked, missing data stays '—'
  function compareRows(a,b){const pa=P[a.id]||{},pb=P[b.id]||{},sa=pa.stats||{},sb=pb.stats||{};
@@ -190,6 +231,8 @@
   else if(a==='utbreak'){if(stage!=='sealed')return;stage='shake';render();
    setTimeout(()=>{flash(null);stage='reveal';render()},900);return}
   else if(a==='utdetail'){detail(id);return}
+  else if(a==='utassign'){const c=(s.cards||[]).find(x=>x.uid===id);if(c){s.squad=s.squad||{};s.squad[c.role]=id;save();toast('Escalado: '+(P[c.id]?.name||c.id));detail(id)}return}
+  else if(a==='utunassign'){const c=(s.cards||[]).find(x=>x.uid===id);if(c&&s.squad&&s.squad[c.role]===id){delete s.squad[c.role];save();toast('Fora do squad');detail(id)}return}
   else if(a==='utcmp'){cmp=id;toast('Carta marcada: abra outra para comparar');detail(id);return}
   else if(a==='utcmpgo'){compare(cmp,id);return}
   else if(a==='utrevealall'){stage='reveal';walkShown=true;for(const c of lastPack)revealed.add(c.uid)}

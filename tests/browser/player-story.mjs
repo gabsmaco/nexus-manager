@@ -18,8 +18,8 @@ try{
  const order=()=>p.evaluate(()=>{const m=document.getElementById('modal');return [...m.children].map(x=>x.tagName+(x.className?'.'+String(x.className).split(' ')[0]:''))});
  // 1. career modal: story right after the name row and the country line
  await p.click('#nav button[data-id="roster"]');await p.waitForSelector('[data-a="profile"]');await p.click('[data-a="profile"]');await p.waitForSelector('#modal[open]');
- const o1=await order();assert.equal(o1[0],'DIV.row');assert.equal(o1[1],'P');assert.equal(o1[2],'H2.pl-story','story is the first section: '+JSON.stringify(o1.slice(0,6)));
- assert.ok(o1.indexOf('H2.pl-story')<o1.findIndex((x,i)=>i>2&&/^H3/.test(x))||!o1.some((x,i)=>i>2&&/^H3/.test(x)),'story comes before the other sections');
+ const o1=await order();assert.equal(o1[0],'DIV.row');assert.equal(o1[1],'P');assert.equal(o1[2],'DIV.pl-tabs','tabs come right after the header: '+JSON.stringify(o1.slice(0,6)));
+ assert.equal(await p.getAttribute('#modal [data-pltab="historia"]','aria-selected'),'true','História is the tab open first');assert.ok(await p.locator('#modal .pl-pane:not([hidden]) .pl-story, #modal .pl-pane:not([hidden]) .ut-career').count()>0,'the real story is inside the open tab');
  await p.click('#modal [data-a="close"]');
  // 2. Ultimate Nexus squad
  await p.evaluate(()=>{const E=NexusEngine,R=['top','jungle','mid','adc','sup'],pl=E.D.players;
@@ -28,13 +28,13 @@ try{
  await p.click('#nav button[data-id="cards"]');await p.click('[data-a="utab"][data-id="squad"]');await p.waitForSelector('.ut-slot .ut-card[data-uid]');
  const slots=await p.locator('.ut-slot.on').count();
  await p.click('.ut-slot:first-of-type .ut-photo');await p.waitForSelector('#modal[open]');
- const o2=await order();assert.equal(o2[2],'H2.pl-story','UT story first: '+JSON.stringify(o2));
+ const o2=await order();assert.equal(await p.locator('#modal .ut-sheet > .pl-tabs').count(),1,'UT sheet has tabs: '+JSON.stringify(o2));
  assert.equal(await p.locator('.ut-slot.on').count(),slots,'tapping the photo did not pick the position');
  await p.click('#modal [data-a="close"]');
  // 3. tapping elsewhere on the slot still picks the position, and the pick list opens the story by name
  await p.click('.ut-slot:first-of-type .ut-top');await p.waitForSelector('.ut-slot.on');
  await p.waitForSelector('.ut-pick .ut-card[data-uid] .ut-name');await p.click('.ut-pick .ut-card[data-uid] .ut-name');await p.waitForSelector('#modal[open]');
- assert.equal((await order())[2],'H2.pl-story','pick-list story first');await p.click('#modal [data-a="close"]');
+ assert.equal(await p.locator('#modal .ut-sheet > .pl-tabs').count(),1,'pick-list sheet has tabs');await p.click('#modal [data-a="close"]');
  assert.ok(await p.locator('.ut-pick [data-a="cardassign"]').count()>0,'Escalar/Titular are still there');
  assert.deepEqual(errs,[]);
  console.log('player-story: ok');

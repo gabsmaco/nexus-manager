@@ -1,16 +1,17 @@
-/* NEXUS — "Nova versão disponível" (02-MSG-066). The publish tool writes version.json next to the page (never cached).
-   The first read after the page opens is the version this tab runs; later reads (when the tab comes back to the front and
-   every 10 minutes while it is open) that differ show a small notice. It NEVER reloads by itself: the player taps
-   Recarregar (the game saves first) or Depois. Builds without version.json (local, tests) show nothing. */
+/* NEXUS — "Nova versão disponível" (02-MSG-066). The publish tool stamps the running version into the page
+   (<meta name="nexus-version">) and writes version.json next to it (never cached). When the tab comes back to the front and
+   every 10 minutes while it is open, version.json is read; if it differs from the stamped version a small notice appears.
+   It NEVER reloads by itself: the player taps Recarregar (the game saves first) or Depois.
+   Builds without the stamp (local, tests, CI) never read anything and show nothing. */
 (function(){
  'use strict';
- let loaded=null,shown=false;
+ const loaded=(document.querySelector('meta[name="nexus-version"]')||{}).content||'';
+ if(!loaded)return;
+ let shown=false;
  const read=async()=>{try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return null;const j=await r.json();return j&&typeof j.v==='string'&&j.v?j.v:null}catch(e){return null}};
  async function check(){
   if(shown||document.visibilityState==='hidden')return;
-  const v=await read();if(!v)return;
-  if(loaded===null){loaded=v;return}
-  if(v!==loaded)show();
+  const v=await read();if(v&&v!==loaded)show();
  }
  function show(){
   shown=true;const d=document.createElement('div');d.id='updateNotice';d.setAttribute('role','status');
@@ -25,5 +26,4 @@
  });
  document.addEventListener('visibilitychange',check);
  setInterval(check,10*60*1000);
- check();
 })();

@@ -12,7 +12,9 @@ const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),SITE='https://dom-
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NOTICE='Projeto de fã, sem afiliação nem licença da Riot Games ou dos clubes.';
 
-export function stamp(html,text){
+// version (optional): the running version, read by ui-update.js to tell when version.json moves on
+export function stamp(html,text,version){
+ if(version&&/^[0-9a-f]{4,40}$/.test(version)&&html.includes('</head>'))html=html.replace('</head>',()=>`<meta name="nexus-version" content="${version}"></head>`);
  const room='<style id="testStampRoom">body{padding-bottom:84px}</style>';
  const box=room+`<div id="testStamp" role="note" style="position:fixed;left:8px;bottom:8px;z-index:9999;max-width:min(92vw,520px);padding:6px 10px;border-radius:8px;background:#14090bee;border:1px solid #f1556a88;color:#f7eef0;font:12px/1.35 system-ui,sans-serif;cursor:pointer" title="toque para esconder" onclick="this.remove();document.getElementById('testStampRoom')?.remove()">${esc(text)}</div>`;
  return html.includes('</body>')?html.replace('</body>',()=>box+'</body>'):html+box;
@@ -58,7 +60,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  execFileSync(process.execPath,['build.mjs'],{cwd:tree,stdio:'ignore'});
  if(!withArt&&existsSync(join(dist,'logos'))&&readdirSync(join(dist,'logos')).length)throw new Error('escudos no pacote: publicação recusada (use --com-escudos só com ordem do titular)');
  const day=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Bahia',day:'2-digit',month:'2-digit'}).format(new Date());
- const index=join(dist,'index.html');writeFileSync(index,stamp(readFileSync(index,'utf8'),`TESTE ${day} · versão ${sha}${withArt?' + escudos e camisas':''}${withLogin?' + login Google':''} · projeto de fã, sem afiliação nem licença da Riot ou dos clubes${note?' · '+note:''}`));
+ const index=join(dist,'index.html');writeFileSync(index,stamp(readFileSync(index,'utf8'),`TESTE ${day} · versão ${sha}${withArt?' + escudos e camisas':''}${withLogin?' + login Google':''} · projeto de fã, sem afiliação nem licença da Riot ou dos clubes${note?' · '+note:''}`,sha));
  let guest=null;try{guest=JSON.parse(readFileSync(join(cache,'beta-access.json'),'utf8'))}catch{}
  if(withLogin){let c=null;try{c=loginConfig(JSON.parse(readFileSync(join(cache,'firebase-config.json'),'utf8')))}catch{}
   if(!c)throw new Error('login: falta .cache/firebase-config.json válido (apiKey, authDomain, projectId, appId)');

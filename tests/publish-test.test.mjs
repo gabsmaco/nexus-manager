@@ -4,6 +4,8 @@ import {stamp,onlinePage,oneLink,loginConfig} from '../tools/publish-test.mjs';
 assert.match(stamp('<body></body>','TESTE <x> · versão abc'),/versão abc<\/div><\/body>$/);
 assert.match(stamp('<body></body>','x'),/body\{padding-bottom:\d+px\}/,'the page keeps room so the stamp never covers the footer text');
 assert.doesNotMatch(stamp('<body></body>','<x>'),/<x>/,'the note is escaped');
+assert.match(stamp('<head></head><body></body>','x','abc1234'),/<meta name="nexus-version" content="abc1234"><\/head>/,'the running version is stamped for the update notice');
+assert.doesNotMatch(stamp('<head></head><body></body>','x'),/nexus-version/,'no version, no meta');assert.doesNotMatch(stamp('<head></head><body></body>','x','"><script>'),/nexus-version/,'only a hex version is stamped');
 const on=onlinePage('https://um-dois.trycloudflare.com','08/12, 09:20');
 assert.match(on,/href="https:\/\/um-dois\.trycloudflare\.com"/);assert.match(on,/código de convite/);assert.match(on,/sem afiliação/);
 for(const bad of [undefined,'https://example.com','javascript:alert(1)','https://a.trycloudflare.com"><script>']){

@@ -259,14 +259,16 @@ async function riotArtSwitch(){
   const after=await page.evaluate(()=>localStorage.getItem(store));
   return seen[0]==='confirm'&&seen[1]==='prompt'&&before&&after===before&&await page.evaluate(()=>typeof window.nexusWipeAll==='function');
  });
- await feature('Configurações: seções abrem e fecham (Conta e Nova carreira abertas por padrão)',async()=>{
+ await feature('Configurações: cada seção abre e fecha ao clicar no título',async()=>{
+  // earlier steps may have opened sections already, so the check is "a click flips it, a second click flips it back"
   await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#sandbox',{state:'attached',timeout:6000});await page.waitForTimeout(300);
-  const st=()=>page.evaluate(()=>[...document.querySelectorAll('#view > section.panel.org')].map(p=>({t:p.querySelector(':scope > .org-h').textContent.trim(),c:p.classList.contains('org-closed')})));
-  const a=await st();if(a.length<3||!a.some(x=>x.c)){console.log('  seções: nada recolhido',JSON.stringify(a));return false}
-  const idx=a.findIndex(x=>x.c);  await page.evaluate(i=>[...document.querySelectorAll('#view > section.panel.org')][i].querySelector(':scope > .org-h').click(),idx);await page.waitForTimeout(150);
-  const b=await st();const hs=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1);
-  await page.evaluate(()=>document.querySelectorAll('.org-closed>.org-h').forEach(h=>h.click()));
-  return b[idx].c!==a[idx].c&&hs;
+  const st=()=>page.evaluate(()=>[...document.querySelectorAll('#view > section.panel.org')].map(p=>p.classList.contains('org-closed')));
+  const flip=i=>page.evaluate(k=>[...document.querySelectorAll('#view > section.panel.org')][k].querySelector(':scope > .org-h').click(),i);
+  const a=await st();if(a.length<3){console.log('  seções: poucas',a.length);return false}
+  const k=a.length-1;await flip(k);await page.waitForTimeout(150);const b=await st();await flip(k);await page.waitForTimeout(150);const c=await st();
+  const fits=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1);
+  await openSettings();
+  return b[k]!==a[k]&&c[k]===a[k]&&fits;
  });
  await feature('Configurações: desligar a arte da Riot salva a carreira e usa monogramas',async()=>{
   const flip=async()=>{await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#riotart',{state:'attached'});await openSettings();await Promise.all([page.waitForEvent('load'),page.click('#riotart')]);await page.waitForSelector('#nav button[data-id="settings"]')};

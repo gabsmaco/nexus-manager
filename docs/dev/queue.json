@@ -593,9 +593,10 @@
    "id": "diag-local",
    "title": "Painel de diagnóstico local na demo (versão, sessões, backups, testes, desempenho via PerformanceObserver/LoAF)",
    "prio": 3,
-   "state": "pendente",
+   "state": "feito",
    "accept": "sem serviço novo nem instalação; amostragem limitada; baseline comparável",
-   "note": "7388612965"
+   "note": "7388612965",
+   "changedAt": "2026-12-09T14:11:13.660Z"
   },
   {
    "deps": [],

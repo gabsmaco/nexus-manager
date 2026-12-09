@@ -270,6 +270,14 @@ async function riotArtSwitch(){
   await openSettings();
   return b[k]!==a[k]&&c[k]===a[k]&&fits;
  });
+ await feature('Configurações: diagnóstico local mostra carga, cópias e erros, sem dados pessoais',async()=>{
+  await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#dgBox',{state:'attached',timeout:6000});await openSettings();
+  await page.click('#diagPanel [data-dg="refresh"]');await page.waitForFunction(()=>/Erros na página/.test(document.getElementById('dgBox').textContent),null,{timeout:6000});
+  const t=await page.locator('#dgBox').textContent();
+  const personal=await page.evaluate(()=>{try{const n=JSON.parse(localStorage.getItem('dom-account')).name;return !!n&&document.getElementById('dgBox').textContent.includes(n)}catch(e){return false}});
+  if(!/Carga da página/.test(t)||!/Cópias de segurança: \d+/.test(t)||/@/.test(t)||personal){console.log('  diagnóstico: '+t.slice(0,300));return false}
+  return true;
+ });
  await feature('Configurações: desligar a arte da Riot salva a carreira e usa monogramas',async()=>{
   const flip=async()=>{await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#riotart',{state:'attached'});await openSettings();await Promise.all([page.waitForEvent('load'),page.click('#riotart')]);await page.waitForSelector('#nav button[data-id="settings"]')};
   const art=()=>page.evaluate(()=>String(window.NexusChampionIcon).includes('ddragon'));

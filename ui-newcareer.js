@@ -6,7 +6,7 @@
 (()=>{
  if(typeof render!=='function'||typeof s==='undefined'||typeof store==='undefined')return;
  let raw=null;try{raw=localStorage.getItem(store)}catch(e){}
- let placeholder=s,active=!raw,fromReset=false,pick=null,region='',league='',q='';
+ let placeholder=s,active=!raw||!!window.NEXUS_SAVE_FUTURE,fromReset=false,pick=null,region='',league='',q='';
  const on=()=>active&&s===placeholder;
  window.NexusNewCareer={active:on};
  // League names that are the top tier of their region in 2026 (official structure: CBLOL, LCS, LEC, LCK, LPL, LCP).

@@ -3,6 +3,10 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Retomada (2026-12-08, 21h): `6dfbbbc` no site de teste e nos convidados
+- Circuito Desafiante com os 10 times inscritos (2 vagas na fonte); inscrição em time de base não tira jogador do principal. Regressão 118/118, Live Demo 63/63, CI verde.
+- Demais pendências: as do bloco abaixo, menos o Circuito Desafiante.
+
 ### Retomada (2026-12-08, 20h30): site de teste e convidados em `ee8df92`; demo privada em `4ce1084`; P1–P2 em 64 de 64
 - Entregue hoje: STORE-V2 etapa 3, DOM Arena 3D, ligas Tier 1 pelo elenco inscrito de 2026, conta na primeira entrada, telas sem rolagem lateral, escudo junto do nome. CI verde em `ee8df92`.
 - Demo privada: promoção interrompida por falta de memória; não reiniciar sem pedido do titular.

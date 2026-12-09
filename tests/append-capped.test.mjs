@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {appendCapped} from '../tools/append-capped.mjs';
+const d=mkdtempSync(join(tmpdir(),'cap-')),f=join(d,'sub','x.log');
+appendCapped(f,'um');appendCapped(f,'dois');assert.equal(readFileSync(f,'utf8'),'um\ndois\n','creates the folder and appends');
+for(let i=0;i<400;i++)appendCapped(f,'linha '+i+' '+'x'.repeat(40),2048);
+const t=readFileSync(f,'utf8');assert.ok(t.length<=2048+80,'stays bounded');assert.ok(t.endsWith('linha 399 '+'x'.repeat(40)+'\n'),'newest line kept');assert.ok(!t.startsWith('um'),'oldest dropped');
+assert.doesNotThrow(()=>appendCapped(join(d,'a\0b'),'x'),'never throws');
+rmSync(d,{recursive:true,force:true});console.log('append-capped: ok');

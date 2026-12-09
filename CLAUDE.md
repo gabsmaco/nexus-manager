@@ -87,7 +87,7 @@ Claude é o **líder técnico e integrador**. Este padrão vale para todo ciclo 
 - **Pedidos do titular:** auditar o GitHub continuamente para recuperar todos, inclusive os antigos ainda não implementados (`tools/pr-reviews.mjs`, `tools/git-audit.mjs`, fila).
 - **Sem duplicidade:** uma tarefa tem um único agente responsável (campo `aiWorking` da fila).
 - **Autonomia antes do titular:** procurar solução por conta própria antes de pedir intervenção. `needsOwner` só para decisão de identidade, direitos, despesa ou credencial pessoal.
-- **Registro:** decisões, implementações e evidências vão para o PR #1. O DOM MONITOR mostra a atividade real dos agentes (`tools/dev-status.mjs`), nunca simulada.
+- **Registro:** decisões, implementações e evidências vão para o PR #1. A telemetria local (`tools/dev-status.mjs`) é real, nunca simulada.
 - **Gemini indisponível** (cota, erro): registrar, não presumir parecer, seguir as tarefas seguras e não contratar upgrade.
 - Preservar as boas práticas de DBA e DEV, a VM DOM-HOMOLOG como standby, a segurança e o custo adicional zero.
 
@@ -112,7 +112,7 @@ O titular quer o mínimo de intervenção manual. Ele acompanha pelo DOM Monitor
 - **Boas práticas Oracle/SQL Server** aplicadas ao processo e ao jogo: baseline, gargalos, cache, paralelismo, concorrência, integridade, rastreabilidade, backup e recuperação. Medir antes e depois, sem métrica inventada (`tools/dom-tuning.mjs`).
 - **Aprender com erros:** todo problema recorrente vira regra preventiva e teste automatizado, e é registrado em `docs/dev/incidents.json`.
 - **Edição segura (CHATGPT-REVIEW 7432029775, 7433267802):** sem `node -e` nem `sed` complexos quando houver regex, barras invertidas, aspas, crases ou templates; usar o Edit, um script `.mjs` em arquivo ou heredoc com delimitador entre aspas. Conferir o trecho real antes de substituir (falha de correspondência não é necessariamente erro de escape). Depois: `node --check`, teste direcionado e `git diff` antes do commit, preservando LF/CRLF. Em pipelines, o código de saída real do processo prova o resultado, nunca um `grep`/`tail`.
-- **DOM Monitor sempre atual:** o que cada IA faz, por quê, próximos passos, problemas e evidências. Nova versão homologada fecha o monitor antigo e abre o atualizado (`tools/open-after-release.mjs`); a demo do jogo nunca é fechada.
+- **DOM Monitor removido (titular, 2026-12-09):** o painel, o guardião e o atalho de inicialização foram apagados (causavam janelas pretas de cmd no PC). Não recriar sem pedido. O estado dos agentes vai para o PR #1 e o CHECKPOINT. Nova versão homologada só abre a demo atualizada (`tools/open-after-release.mjs`); a demo do jogo nunca é fechada.
 - **"Precisa de você"** (o titular tem TDAH): só decisões que dependem dele. Cada uma mostra o que decidir, por que precisa dele, a recomendação das IAs, as opções, o impacto de não responder, o prazo (só se existir) e a confirmação de recebimento da resposta. Pendência respondível depois, sem se perder. Sem pendências: "Você não precisa fazer nada agora".
 - **Economia de tokens e GitHub:** documentação curta e indexada, histórico à parte, sem comentários repetitivos nem registro de conversas informais. Pedidos recreativos do titular ficam só na máquina local, fora do repositório e do PR.
 - **Preservar:** estabilidade do jogo, saves, histórico do Git, segurança do computador e rollback.

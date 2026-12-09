@@ -14,7 +14,7 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync,spawn} from 'node:child_process';
 import net from 'node:net';
 import {render,bodyHash} from './notion-mirror.mjs';
-import {appendCapped} from './dom-panel-keeper.mjs';
+import {appendCapped} from './append-capped.mjs';
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),C=join(ROOT,'.cache');
 export const PAGE=process.env.NOTION_MIRROR_PAGE||'42d5b5b97a2e81398c1bc19afc6a1f64';

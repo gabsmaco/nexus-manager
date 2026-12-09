@@ -12,7 +12,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const NOTICE='Projeto de fã, sem afiliação nem licença da Riot Games ou dos clubes.';
 
 export function stamp(html,text){
- const box=`<div id="testStamp" role="note" style="position:fixed;left:8px;bottom:8px;z-index:9999;max-width:min(92vw,520px);padding:6px 10px;border-radius:8px;background:#14090bee;border:1px solid #f1556a88;color:#f7eef0;font:12px/1.35 system-ui,sans-serif;cursor:pointer" title="toque para esconder" onclick="this.remove()">${esc(text)}</div>`;
+ const room='<style id="testStampRoom">body{padding-bottom:84px}</style>';
+ const box=room+`<div id="testStamp" role="note" style="position:fixed;left:8px;bottom:8px;z-index:9999;max-width:min(92vw,520px);padding:6px 10px;border-radius:8px;background:#14090bee;border:1px solid #f1556a88;color:#f7eef0;font:12px/1.35 system-ui,sans-serif;cursor:pointer" title="toque para esconder" onclick="this.remove();document.getElementById('testStampRoom')?.remove()">${esc(text)}</div>`;
  return html.includes('</body>')?html.replace('</body>',()=>box+'</body>'):html+box;
 }
 // One address for players: while guest access is on, the site itself offers the rooms and forwards /api to the tunnel.

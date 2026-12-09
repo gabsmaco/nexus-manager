@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {stamp,onlinePage,oneLink} from '../tools/publish-test.mjs';
 assert.match(stamp('<body></body>','TESTE <x> · versão abc'),/versão abc<\/div><\/body>$/);
+assert.match(stamp('<body></body>','x'),/body\{padding-bottom:\d+px\}/,'the page keeps room so the stamp never covers the footer text');
 assert.doesNotMatch(stamp('<body></body>','<x>'),/<x>/,'the note is escaped');
 const on=onlinePage('https://um-dois.trycloudflare.com','08/12, 09:20');
 assert.match(on,/href="https:\/\/um-dois\.trycloudflare\.com"/);assert.match(on,/código de convite/);assert.match(on,/sem afiliação/);

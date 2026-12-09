@@ -42,12 +42,12 @@
   if(reg){pts+=reg*2;parts.push({k:'regiao',label:`${reg} dupla(s) da mesma região`,pts:reg*2})}
   const score=Math.min(100,Math.round(pts*100/MAXPTS));return {score,bonus:Math.min(3,Math.floor(score/30)),parts,links,complete:sq.length===5,points:pts,max:MAXPTS};
  }
- // Only players with a photo exist in Ultimate Team (owner 2026-12-09). A saved card whose player has no photo leaves the collection and
+ // Ultimate Team eligibility (E.utEligible: photo, or team logo, or free agent with history; owner 2026-12-09). A saved card whose player is not eligible leaves the collection and
  // the squad but is NOT deleted: it waits in s.utNoPhoto and returns by itself when the photo arrives. Coins are not refunded.
  // With no photo hosted anywhere (tests, neutral build) nothing is hidden. Idempotent; tolerates saves without the field.
  function photoSync(s){
   if(!s||typeof s!=='object'||!Array.isArray(s.cards)||!(E.D.players||[]).some(p=>p.photo))return {hidden:0};
-  const ok=c=>{const p=c&&c.id!=null&&(E.P&&E.P[c.id]||(E.D.players||[]).find(x=>x.id===c.id));return !!(p&&p.photo)};
+  const ok=c=>{const p=c&&c.id!=null&&(E.P&&E.P[c.id]||(E.D.players||[]).find(x=>x.id===c.id));return !!(p&&E.utEligible(p))};
   const away=(Array.isArray(s.utNoPhoto)?s.utNoPhoto:[]).filter(c=>c&&typeof c==='object'&&c.uid!=null),have=new Set(s.cards.filter(c=>c&&c.uid!=null).map(c=>c.uid));
   const back=away.filter(c=>ok(c)&&!have.has(c.uid)),stay=away.filter(c=>!ok(c)),gone=s.cards.filter(c=>c&&!ok(c));
   if(!back.length&&!gone.length)return {hidden:stay.length};

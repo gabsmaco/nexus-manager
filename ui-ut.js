@@ -23,11 +23,26 @@
   for(let i=0;i<n;i++){const p=document.createElement('i');p.className='ut-spark';p.style.setProperty('--a',Math.round(i*360/n+Math.random()*12)+'deg');p.style.setProperty('--c',RCOL[rar]);p.setAttribute('aria-hidden','true');el.appendChild(p);setTimeout(()=>p.remove(),950)}}
  // the pack animation is on by default; the player chooses in Configurações (ui-packanim.js). Without that module: the system setting.
  const reduce=()=>window.NexusPackAnim?window.NexusPackAnim.skip():!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ // Avatar for a player without a portrait (owner 2026-12-09, 02-MSG-091/092): a neutral silhouette in the team shirt with the logo; a free agent uses the
+ // LAST team, labelled as such. Never a random photo and never a generated face; when the photo arrives it replaces this by itself.
+ const TMI=id=>id&&T[id]?T[id]:null;
+ const utNote=p=>{if(!p||p.photo)return '';const cur=TMI(p.team),last=!cur&&TMI(p.teamLast);return 'Retrato indisponível · '+(cur?'avatar do time '+(cur.name||cur.id):'agente livre'+(last?' (último time: '+(last.name||last.id)+')':''))};
+ const utBadge=p=>{if(!p||p.photo||TMI(p.team))return '';const last=TMI(p.teamLast);return '<small class="ut-free">Agente livre'+(last?' · ex-'+h(last.short||last.name||last.id):'')+'</small>'};
+ function utAvatar(p){
+  if(p&&p.photo)return avatar(p);
+  const tm=TMI(p?.team)||TMI(p?.teamLast),k=tm&&window.nexusKit?window.nexusKit(tm.name||tm.id):null,note=utNote(p);
+  const col=k&&k.from!=='generic'?` style="--k-a:${h(k.a)};--k-b:${h(k.b)};--k-c:${h(k.c)}"`:'';// no data: neutral grey, never a made-up club colour
+  const logo=tm&&tm.logo?`<img class="ut-logo" src="${h(tm.logo)}" alt="" loading="lazy" onerror="this.remove()">`:'';
+  const sil='<svg class="ut-sil" viewBox="0 0 100 100" aria-hidden="true"><path class="sh" d="M14 100C14 70 32 61 50 61s36 9 36 39z"/><circle class="hd" cx="50" cy="38" r="17"/><path class="cl" d="M40 61q10 11 20 0"/></svg>';
+  return `<span class="ut-ava${tm?'':' none'}" role="img" aria-label="${h(note)}" title="${h(note)}"${col}>${sil}${logo||(tm?'':`<span class="ut-pos">${ROLEICON[p?.role]||''}</span>`)}${logo?'':`<b class="ut-ini">${h(String(p?.name||'?').slice(0,2).toUpperCase())}</b>`}</span>`;
+ }
+ // a portrait that fails to load falls back to the same avatar (capture phase: image errors do not bubble)
+ document.addEventListener('error',e=>{const i=e.target,b=i&&i.tagName==='IMG'&&i.closest&&i.closest('.ut-photo[data-pid]');if(!b)return;const q={...(realOf(b.dataset.pid)||{}),...(P[b.dataset.pid]||{})};q.photo=null;b.innerHTML=utAvatar(q)},true);
  const teamTag=p=>{const t=T[p?.team];return t?(t.short||t.name.split(' ').map(w=>w[0]).join('').slice(0,4).toUpperCase()):'LIVRE'};
  function card(c,{flip=false,idx=0,act=''}={}){
   const p={...(realOf(c.id)||{}),...(P[c.id]||{})},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE';
   const face=`<div class="ut-face"><div class="ut-top"><b class="ut-ovr">${c.rating}</b><span class="ut-role" title="${h(role(c.role))}">${ROLEICON[c.role]||'•'}<small>${({top:"TOP",jungle:"JGL",mid:"MID",adc:"ADC",sup:"SUP"})[c.role]||h(String(c.role).toUpperCase())}</small></span></div>
-   <div class="ut-photo">${avatar(p)}</div><div class="ut-name">${h(p.name||c.id)}</div><div class="ut-meta"><span>${h(teamTag(p))}</span><span class="ut-rar"><i class="ut-gem" aria-hidden="true">${RGEM[rar]}</i>${RLABEL[rar]}</span></div>${act}</div>`;
+   <div class="ut-photo" data-pid="${h(c.id)}">${utAvatar(p)}</div><div class="ut-name">${h(p.name||c.id)}</div><div class="ut-meta"><span>${h(teamTag(p))}</span><span class="ut-rar"><i class="ut-gem" aria-hidden="true">${RGEM[rar]}</i>${RLABEL[rar]}</span></div>${utBadge(p)}${act}</div>`;
   return flip?`<button class="ut-card ut-${rar} ut-flip ${revealed.has(c.uid)?'open':''}" data-a="utreveal" data-id="${h(c.uid)}" style="--i:${idx}"><div class="ut-inner"><div class="ut-back"><span>DOM</span></div>${face}</div></button>`
    :`<div class="ut-card ut-${rar}"${c.uid?` data-uid="${h(c.uid)}"`:''}>${face}</div>`;
  }
@@ -141,7 +156,7 @@
   const p={...(realOf(c.id)||{}),...(P[c.id]||{})},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE',st=p.stats,age=(()=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)?Math.floor(a):null}catch(e){return null}})();
   const inSquad=Object.values(s.squad||{}).includes(uid),fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
   m.innerHTML=`<div class="ut-sheet" role="document"><div class="row">${card(c)}<div class="ut-sheet-id"><h2>${h(p.name||c.id)}</h2><p>${h(role(c.role))} · ${RLABEL[rar]} · nota da carta <b>${c.rating}</b> <em class="muted">(simulada)</em></p>
-   <p>${h(p.team?team(p.team):'Sem clube nos dados')} · ${h(p.country||'País não informado')}${age!=null?' · '+age+' anos':''}</p><p>${inSquad?'No seu squad':'Fora do squad'}</p></div><span class="spacer"></span>${btn('Fechar','close')}</div>
+   <p>${h(p.team?team(p.team):'Sem clube nos dados')} · ${h(p.country||'País não informado')}${age!=null?' · '+age+' anos':''}</p><p>${inSquad?'No seu squad':'Fora do squad'}</p>${p.photo?'':`<p class="muted">${h(utNote(p))}</p>`}</div><span class="spacer"></span>${btn('Fechar','close')}</div>
    ${st?`<h3>Desempenho real recente</h3><p class="ut-stats"><span>KDA ${fmt(st.kda,2)}</span><span>CS/min ${fmt(st.csm)}</span><span>Ouro/min ${fmt(st.gpm,0)}</span><span>Dano/min ${fmt(st.dpm,0)}</span><span>${st.games??'—'} jogos</span></p><small class="muted">Estatísticas reais (Leaguepedia, CC BY-SA). A nota da carta é uma simulação do jogo.</small>`:'<p class="muted">Sem estatísticas reais recentes nos dados.</p>'}</div>`;
   // attributes by lane with the source of the rating (ut-visual-cartas): the NEXUS heuristic from real stats,
   // normalised against the same position; shown with confidence and sample size, labelled as simulated

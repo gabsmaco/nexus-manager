@@ -24,8 +24,12 @@ function simulate(s,card=false,rng=Math.random){const rnd=n=>Math.floor(rng()*n)
 let _rb=null;function rarityBands(){const pl=D.players.filter(p=>R.includes(p.role)),sig=pl.length+':'+(pl[0]?.id||'');if(_rb&&_rb.sig===sig)return _rb;const rs=pl.map(p=>cl(rating(p),40,99)),n=rs.length||1,cut=f=>{let best=null,bd=9;for(const t of [...new Set(rs)].sort((a,b)=>b-a)){const share=rs.filter(x=>x>=t).length/n,d=Math.abs(share-f);if(d<bd){bd=d;best=t}}return best??99};_rb={sig,elite:cut(.07),ouro:cut(.25),prata:cut(.60)};return _rb}
 function rarityOf(r){const b=rarityBands();return r>=b.elite?'ELITE':r>=b.ouro?'OURO':r>=b.prata?'PRATA':'BRONZE'}
 function pack(s,rng=Math.random){const rnd=n=>Math.floor(rng()*n);if(!s.sandbox&&s.coins<500)return null;if(!s.sandbox)s.coins-=500;const pool=utPool(R);let out=[];for(let i=0;i<5;i++){let p=pool[rnd(pool.length)],base=rating(p), roll=rng(),special=roll<.035, r=cl(base+(special?8:0),40,99);let c={uid:(s.cardSeq=(Number(s.cardSeq)||0)+1).toString(36)+'-'+rnd(1e9),id:p.id,role:p.role,rating:r,rarity:special?'FLASH':rarityOf(r)};s.cards.push(c);out.push(c);}return out;}
-const utPool=roles=>{const ps=D.players.filter(p=>roles.includes(p.role));return D.players.some(p=>p.photo)?ps.filter(p=>p.photo):ps};
-g.NexusEngine={utPool,D,R,P,T,clubOf,rating,rarityOf,rarityBands,initial,player,lineup,assign,swap,price,sign,autoLine,chem,next,draft,train,simulate,pack,opponents,draftProfile,forecast};})(typeof window==='undefined'?globalThis:window);
+// Ultimate Team pool (owner 2026-12-09, 02-MSG-091/092): a player enters with a photo; OR without photo but with a current team that has a logo (shirt avatar);
+// OR a free agent (no team) with a recorded history. Out: no photo and no team logo/history. With no photo hosted anywhere (tests, neutral build) the rule is off.
+const hasHist=p=>!!(p&&((Array.isArray(p.history)&&p.history.length)||(Array.isArray(p.traj)&&p.traj.length)||(p.titles&&(Array.isArray(p.titles)?p.titles.length:typeof p.titles==='object'&&Object.keys(p.titles).length>0))));
+const utEligible=p=>{if(!p)return false;if(p.photo)return true;const t=p.team?T[p.team]:null;return t?!!t.logo:hasHist(p)};
+const utPool=roles=>{const ps=D.players.filter(p=>roles.includes(p.role));return D.players.some(p=>p.photo)?ps.filter(utEligible):ps};
+g.NexusEngine={utPool,utEligible,D,R,P,T,clubOf,rating,rarityOf,rarityBands,initial,player,lineup,assign,swap,price,sign,autoLine,chem,next,draft,train,simulate,pack,opponents,draftProfile,forecast};})(typeof window==='undefined'?globalThis:window);
 
 /* NEXUS 0.4.2 — original, abstract event simulator; no third-party bundles. */
 (function install(g){

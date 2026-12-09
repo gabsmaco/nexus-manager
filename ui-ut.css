@@ -187,3 +187,15 @@ button.ut-card{cursor:pointer}
 .ut-tl{margin:0;padding-left:18px;font-size:var(--fs-sm);display:grid;gap:3px}
 /* Ultimate Nexus: foto e nome do jogador abrem a historia real (ui-ut.js) */
 .ut-squad .ut-card[data-uid] .ut-photo,.ut-squad .ut-card[data-uid] .ut-name{cursor:pointer}
+
+/* Avatar sem retrato (02-MSG-091/092): silhueta neutra com a camisa do time; nunca foto aleatória nem rosto gerado */
+.ut-ava{position:relative;display:block;width:100%;height:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--panel) 80%,var(--line))}
+.ut-ava .ut-sil{position:absolute;inset:0;width:100%;height:100%}
+.ut-ava .hd{fill:color-mix(in srgb,var(--muted) 55%,var(--panel))}
+.ut-ava .sh{fill:var(--k-a,color-mix(in srgb,var(--muted) 40%,var(--panel)))}
+.ut-ava .cl{fill:none;stroke:var(--k-c,var(--line));stroke-width:3;stroke-linecap:round}
+.ut-ava .ut-logo{position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);height:26%;width:auto;max-width:40%;object-fit:contain;padding:2px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--white) 88%,transparent)}
+.ut-ava .ut-ini{position:absolute;left:0;right:0;top:70%;text-align:center;font:800 var(--fs-md) var(--font-display);color:var(--text);text-shadow:0 1px 2px var(--bg)}
+.ut-ava .ut-pos{position:absolute;left:50%;top:80%;transform:translate(-50%,-50%);width:22%;opacity:.85}
+.ut-ava .ut-pos svg{width:100%;height:auto}
+.ut-free{display:block;text-align:center;color:var(--muted);font-size:var(--fs-sm)}

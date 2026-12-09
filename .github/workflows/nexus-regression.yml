@@ -160,6 +160,8 @@ jobs:
       - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/rooms-open-lobby.mjs dist
       # first-run tutorial: one step at a time, skip, resume, "?" per screen, Ultimate Nexus mini tutorial, mobile 390 px
       - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/tutorial.mjs dist
+      # Ultimate Team avatar for players without portrait (team shirt + logo, free agent labelled, ineligible card hidden, failed photo falls back)
+      - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/ut-avatar.mjs dist
       - run: NEXUS_BROWSER=/usr/bin/google-chrome node live-demo/run.mjs --ci --matches 3 --speed 4
       - if: always()
         uses: actions/upload-artifact@v4

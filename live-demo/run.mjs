@@ -190,7 +190,8 @@ async function clickOnce(selector,{timeout=6000}={}){
  await pace(180);await page.mouse.down();await sleep(60);await page.mouse.up();
  await pace(450);
 }
-async function nav(id){await click(`#nav button[data-id="${id}"]`);await page.waitForFunction(i=>document.querySelector(`#nav button[data-id="${i}"]`)?.classList.contains('active'),id,{timeout:5000})}
+const openSettings=()=>page.evaluate(()=>document.querySelectorAll('.org-closed>.org-h').forEach(h=>h.click()));
+async function nav(id){await click(`#nav button[data-id="${id}"]`);await page.waitForFunction(i=>document.querySelector(`#nav button[data-id="${i}"]`)?.classList.contains('active'),id,{timeout:5000});if(id==='settings')await openSettings()}
 const game=fn=>page.evaluate(fn);
 async function toastText(){return (await page.textContent('#toast').catch(()=>''))||''}
 
@@ -250,8 +251,17 @@ async function inbox(){
  });
 }
 async function riotArtSwitch(){
+ await feature('Configurações: seções abrem e fecham (Conta e Nova carreira abertas por padrão)',async()=>{
+  await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#sandbox',{state:'attached',timeout:6000});await page.waitForTimeout(300);
+  const st=()=>page.evaluate(()=>[...document.querySelectorAll('#view > section.panel.org')].map(p=>({t:p.querySelector(':scope > .org-h').textContent.trim(),c:p.classList.contains('org-closed')})));
+  const a=await st();if(a.length<3||!a.some(x=>x.c)){console.log('  seções: nada recolhido',JSON.stringify(a));return false}
+  const idx=a.findIndex(x=>x.c);  await page.evaluate(i=>[...document.querySelectorAll('#view > section.panel.org')][i].querySelector(':scope > .org-h').click(),idx);await page.waitForTimeout(150);
+  const b=await st();const hs=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1);
+  await page.evaluate(()=>document.querySelectorAll('.org-closed>.org-h').forEach(h=>h.click()));
+  return b[idx].c!==a[idx].c&&hs;
+ });
  await feature('Configurações: desligar a arte da Riot salva a carreira e usa monogramas',async()=>{
-  const flip=async()=>{await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#riotart');await Promise.all([page.waitForEvent('load'),page.click('#riotart')]);await page.waitForSelector('#nav button[data-id="settings"]')};
+  const flip=async()=>{await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#riotart',{state:'attached'});await openSettings();await Promise.all([page.waitForEvent('load'),page.click('#riotart')]);await page.waitForSelector('#nav button[data-id="settings"]')};
   const art=()=>page.evaluate(()=>String(window.NexusChampionIcon).includes('ddragon'));
   const roster=()=>page.evaluate(()=>[...document.querySelectorAll('#nav button')].length);
   const before=await roster();
@@ -873,7 +883,7 @@ async function storage(){
  // ahead (after a backup), and can be switched off and on in Configurações
  await feature('Armazenamento: salvamento reforçado grava junto, recupera e liga/desliga',async()=>{
   const ready=()=>page.waitForFunction(()=>window.NexusSaveV2&&typeof s!=='undefined'&&s.team,null,{timeout:20000});
-  const flip=async()=>{await nav('settings');await page.waitForSelector('#savev2');await Promise.all([page.waitForEvent('load'),page.click('#savev2')]);await ready()};
+  const flip=async()=>{await nav('settings');await page.waitForSelector('#savev2',{state:'attached'});await openSettings();await Promise.all([page.waitForEvent('load'),page.click('#savev2')]);await ready()};
   const keep=await page.evaluate(()=>JSON.stringify(s));
   const wrote=await page.evaluate(async()=>{s.day+=1;save();await NexusSaveV2.idle();const x=await NexusSaveV2.read();return NexusSaveV2.on()&&!!x&&x.day===s.day&&x.team===s.team});
   await page.reload();await page.waitForFunction(()=>window.NexusSaveV2&&NexusSaveV2.check(),null,{timeout:20000});

@@ -518,6 +518,19 @@ async function ultimateTeam(){
   await click('[data-a="utab"][data-id="lobby"]');
   return ok&&await page.locator('.ut-hero').count()===1;
  });
+ await feature('Ultimate Nexus: animação de abrir pacote fica ligada mesmo com "reduzir movimento" no sistema; só some se o jogador pedir',async()=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  try{
+   await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#packAnimSel',{state:'attached',timeout:6000});
+   if(await page.locator('#packAnimSel').inputValue()!=='on')return false;
+   // back to the lobby tab first: a pack left sealed on screen hides the buy button
+   const open=async()=>{await nav('cards');if(await page.locator('[data-a="utab"][data-id="lobby"]').count())await click('[data-a="utab"][data-id="lobby"]');await page.evaluate(()=>{s.coins=Math.max(s.coins,1000);render()});await click('[data-a="pack"]');await pace(500)};
+   await open();const sealed=await page.locator('.ut-sealed[data-a="utbreak"]').count();
+   await page.evaluate(()=>NexusPackAnim.set('system'));await open();const skipped=!(await page.locator('.ut-sealed[data-a="utbreak"]').count())&&(await page.locator('.ut-pack .ut-flip').count())>0;
+   console.log('  animação de pacote: '+JSON.stringify({ligada_com_sistema_reduzido:sealed,seguir_sistema_pula:skipped}));
+   return sealed===1&&skipped;
+  }finally{await page.evaluate(()=>NexusPackAnim.set('on'));await page.emulateMedia({reducedMotion:null});await nav('cards')}
+ });
  await feature('Ultimate Team: química explicada e copa offline na DOM Arena com recompensa única por etapa',async()=>{
   await nav('cards');await page.evaluate(()=>{const b=document.querySelector('[data-a="utab"][data-id="lobby"]');if(b)b.click()});await pace(300);
   const panel=await page.evaluate(()=>({chem:!!document.querySelector('.ut-chem .ut-chem-bar'),steps:document.querySelectorAll('.ut-cup-steps li').length,play:!!document.querySelector('[data-a="dcup"],[data-a="dcupnew"]')}));
@@ -673,9 +686,14 @@ async function ultimateTeam(){
   const inArena=await page.evaluate(()=>({label:document.querySelector('.da-mode.ext')?.textContent||'',canvas:!!document.querySelector('.da-shell canvas')}));
   await pace(1500);await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});await pace(600);
   const after=await page.evaluate(()=>({n:(s.cardWins||0)+(s.cardLosses||0)}));
-  console.log('  batalha UT: '+JSON.stringify({label:inArena.label.slice(0,60),canvas:inArena.canvas,antes:before.n,depois:after.n}));
+  // "Nova partida" at the end stays in Ultimate Team (patch 49): it never leads to the Career draft
+  const foot=await page.evaluate(()=>({again:document.querySelectorAll('.da-shell [data-a="cardplay"]').length,career:document.querySelectorAll('.da-shell [data-a="go"]').length}));
+  let again=false;
+  if(foot.again&&!foot.career){await page.click('.da-shell [data-a="cardplay"]');await page.waitForSelector('.da-shell .da-mode.ext',{timeout:8000}).catch(()=>{});await pace(800);
+   again=await page.evaluate(b=>/ULTIMATE TEAM/.test(document.querySelector('.da-mode.ext')?.textContent||'')&&(s.cardWins||0)+(s.cardLosses||0)===b+2,before.n)}
+  console.log('  batalha UT: '+JSON.stringify({label:inArena.label.slice(0,60),canvas:inArena.canvas,antes:before.n,depois:after.n,novaPartida:foot,outra:again}));
   await nav('cards');
-  return /ULTIMATE TEAM/.test(inArena.label)&&inArena.canvas&&after.n===before.n+1;
+  return /ULTIMATE TEAM/.test(inArena.label)&&inArena.canvas&&after.n===before.n+1&&again;
  });
  await feature('Salas: janela de escolha de tática no relógio do servidor (teste local)',async()=>{
   // ut-online-sync step 3: after both Prontos, one deadline for both; no start while open; one final answer

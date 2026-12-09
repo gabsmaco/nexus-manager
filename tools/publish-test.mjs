@@ -5,6 +5,7 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync,rmSync,existsSync,readdirSync,copyFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
+import {vercelWith} from './web-headers.mjs';
 import {fileURLToPath} from 'node:url';
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),SITE='https://dom-manager-jogo.vercel.app';
@@ -64,7 +65,10 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   writeFileSync(join(dist,'login-config.js'),c)}
  mkdirSync(join(dist,'online'),{recursive:true});
  const one=oneLink(guest?.url);
- if(one){writeFileSync(join(dist,'vercel.json'),one.vercel);writeFileSync(join(dist,'rooms-config.js'),one.config)}
+ // security + cache headers always; the /api rewrite and rooms config only while guest access is on
+ writeFileSync(join(dist,'vercel.json'),JSON.stringify(vercelWith(one?JSON.parse(one.vercel):{})));
+ if(one)writeFileSync(join(dist,'rooms-config.js'),one.config);
+ writeFileSync(join(dist,'version.json'),JSON.stringify({v:sha}));
  writeFileSync(join(dist,'online','index.html'),one?one.online:onlinePage(guest?.url,''));
  if(dry){console.log('pacote pronto, sem publicar: '+dist);process.exit(0)}
  const vercel=args=>execFileSync('npx',['--offline','--yes','vercel@68.7.0',...args,'--scope','dombeyel-6868'],{cwd:dist,stdio:'ignore',shell:process.platform==='win32'});

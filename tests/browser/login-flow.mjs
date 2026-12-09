@@ -19,6 +19,7 @@ const stand=()=>{
   init:async()=>{if(L.getItem('fk-down'))throw code('down');const u=L.getItem('fk-user');return u?JSON.parse(u):null},
   signIn:async()=>{if(L.getItem('fk-block'))throw code('auth/popup-blocked');const u={uid:'u1',email:'treinador@example.com'};L.setItem('fk-user',JSON.stringify(u));return u},
   signOut:async()=>{L.removeItem('fk-user')},
+  isAdmin:async()=>L.getItem('fk-admin')==='1',
   nickname:async uid=>book()['u:'+uid]||null,
   claim:async(uid,name,key)=>{const b=book();if(b['k:'+key]&&b['k:'+key]!==uid)throw code('nick-taken');b['k:'+key]=uid;b['u:'+uid]={name,key};save(b)},
   deleteAccount:async()=>{L.removeItem('fk-user')},idToken:async()=>'t'}};
@@ -59,6 +60,14 @@ try{
  assert.equal(await p.evaluate(()=>document.querySelector('#view > section.panel').id),'accCard','account card is the first panel');
  await shot('3-conta');assert.match(await txt('#accCard'),/Coach Lume/);assert.match(await txt('#accCard'),/treinador@example\.com/);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true,'no horizontal overflow');
+ // 6b. owner-only Sandbox (02-MSG-074): hidden for a regular account, shown for the account marked as owner
+ const sbHidden=()=>p.evaluate(()=>{const e=document.getElementById('sandbox');return !!e&&(e.closest('label')||e.parentElement).hidden&&e.disabled});
+ await p.waitForFunction(()=>{const e=document.getElementById('sandbox');return !!e&&(e.closest('label')||e.parentElement).hidden},null,{timeout:6000});
+ assert.equal(await sbHidden(),true,'Sandbox is hidden for a regular account');
+ await p.evaluate(()=>localStorage.setItem('fk-admin','1'));await p.reload();await p.waitForSelector('#nav button[data-id="settings"]');
+ await p.click('#nav button[data-id="settings"]');await p.waitForSelector('#sandbox',{state:'attached'});
+ await p.waitForFunction(()=>{const e=document.getElementById('sandbox');return !!e&&!(e.closest('label')||e.parentElement).hidden&&!e.disabled},null,{timeout:6000});
+ await p.evaluate(()=>localStorage.removeItem('fk-admin'));
  // 7. Sair -> gate again; the career is kept on the device
  await p.click('#accCard [data-lg="signout"]');await p.waitForSelector('#loginGate [data-lg="google"]');
  assert.equal(await p.evaluate(()=>!!localStorage.getItem(store)),true,'the save is kept');

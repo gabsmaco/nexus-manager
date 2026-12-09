@@ -29,6 +29,8 @@
   async signOut(){const f=await sdk();await f.A.signOut(f.auth)},
   // nickname book: nicknames/{key} -> {uid,name}; users/{uid} -> {name,key}. Rules in firebase/firestore.rules.
   async nickname(uid){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'users',uid));return d.exists()?{name:d.data().name,key:d.data().key}:null},
+  // owner-only functions: admins/{uid} exists only for the owner's account (created in the Firebase console; rules allow reading one's own)
+  async isAdmin(uid){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'admins',uid));return d.exists()},
   async claim(uid,name,key){const {F,db}=await store();
    await F.runTransaction(db,async tx=>{
     const uref=F.doc(db,'users',uid),nref=F.doc(db,'nicknames',key);
@@ -53,6 +55,7 @@
   onChange:cb=>{listeners.push(cb)},
   signIn:async()=>{const u=await D.signIn();cur=u;return u},
   signOut:async()=>{await D.signOut();cur=null},
+  isAdmin:uid=>D.isAdmin?D.isAdmin(uid):Promise.resolve(false),
   nickname:uid=>D.nickname(uid),claim:(uid,n,k)=>D.claim(uid,n,k),
   deleteAccount:()=>D.deleteAccount(),idToken:()=>D.idToken?D.idToken():Promise.resolve(null),
   // user-facing text for the errors the sign-in and nickname calls can raise

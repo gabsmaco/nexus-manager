@@ -30,6 +30,11 @@ service cloud.firestore {
         && request.resource.data.key is string
         && request.resource.data.key.matches('^[a-z0-9]{3,16}$');
     }
+    // admins/{uid}: marks the owner's account; created by hand in the Firebase console, never by the app
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

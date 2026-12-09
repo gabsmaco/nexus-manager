@@ -3,7 +3,7 @@
 // adds /online: a fixed, shareable address with a page that leads to the current rooms tunnel.
 //   node tools/publish-test.mjs "o que mudou"      (--dry builds without publishing)
 import {execFileSync} from 'node:child_process';
-import {readFileSync,writeFileSync,mkdirSync,rmSync,existsSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,rmSync,existsSync,readdirSync,copyFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -37,15 +37,17 @@ ${ok?`<a class="go" href="${url}">Entrar nas salas</a>`:'<p><strong>As salas est
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
- const dry=process.argv.includes('--dry'),note=process.argv.slice(2).find(a=>a!=='--dry')||'';
+ const dry=process.argv.includes('--dry'),withArt=process.argv.includes('--com-escudos'),note=process.argv.slice(2).find(a=>!a.startsWith('--'))||'';
  const git=(...a)=>execFileSync('git',a,{cwd:ROOT,encoding:'utf8'}).trim();
  const sha=git('rev-parse','--short','HEAD'),cache=join(ROOT,'.cache'),tree=join(cache,'publish-tree'),dist=join(tree,'dist');
  rmSync(tree,{recursive:true,force:true});mkdirSync(tree,{recursive:true});
  git('archive','--format=tar','-o',join(cache,'publish-tree.tar'),'HEAD');execFileSync('tar',['-xf','../publish-tree.tar'],{cwd:tree});
+ // crests and shirts (local, git-ignored) go only when the owner asked for them on the run: --com-escudos (owner order 09/12)
+ if(withArt&&existsSync(join(ROOT,'logos'))){mkdirSync(join(tree,'logos'),{recursive:true});for(const f of readdirSync(join(ROOT,'logos')).filter(f=>/.(webp|png)$/.test(f)))copyFileSync(join(ROOT,'logos',f),join(tree,'logos',f))}
  execFileSync(process.execPath,['build.mjs'],{cwd:tree,stdio:'ignore'});
- if(existsSync(join(dist,'logos'))&&readdirSync(join(dist,'logos')).length)throw new Error('escudos no pacote: publicação recusada');
+ if(!withArt&&existsSync(join(dist,'logos'))&&readdirSync(join(dist,'logos')).length)throw new Error('escudos no pacote: publicação recusada (use --com-escudos só com ordem do titular)');
  const day=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Bahia',day:'2-digit',month:'2-digit'}).format(new Date());
- const index=join(dist,'index.html');writeFileSync(index,stamp(readFileSync(index,'utf8'),`TESTE ${day} · versão ${sha} · projeto de fã, sem afiliação nem licença da Riot ou dos clubes${note?' · '+note:''}`));
+ const index=join(dist,'index.html');writeFileSync(index,stamp(readFileSync(index,'utf8'),`TESTE ${day} · versão ${sha}${withArt?' + escudos e camisas':''} · projeto de fã, sem afiliação nem licença da Riot ou dos clubes${note?' · '+note:''}`));
  let guest=null;try{guest=JSON.parse(readFileSync(join(cache,'beta-access.json'),'utf8'))}catch{}
  mkdirSync(join(dist,'online'),{recursive:true});
  const one=oneLink(guest?.url);

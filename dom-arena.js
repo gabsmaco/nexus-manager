@@ -409,6 +409,8 @@
   return M;
  }
  const keyOf=r=>r?r.day+':'+r.opponent+':'+r.kills+':'+r.enemy:'';
+ // TV mode (owner 02-MSG-086, Fase A): synchronised room matches and the Ultimate battle are a broadcast: no play/pause, speed buttons, seek bar, markers or "Rever".
+ const tvMode=()=>!!(external&&(external.sync||external.tv));
  function arenaView(mode){
   askVersion();
   const m=ensure(),r=m?.r;
@@ -419,7 +421,7 @@
   return `<section class="da-shell">${head}
    <div class="da-score" id="domArenaScore"></div>
    <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map${tilt?' tilt':''}"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
-   <div class="da-controls">${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%;--row:${x.row}" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span> ${btn('Câmera de destaque','dahl')} ${btn('Inclinar mapa','datilt')} ${btn('Som','dasound')} ${btn('Habilidades','dafx')} ${window.NexusAnim3D?btn('Visão 3D (protótipo)','da3d').replace('<button','<button'+(window.NexusGfx&&!window.NexusGfx.current().three?' hidden':'')):''} ${window.NexusGfx?`<label class="da-gfx">Gráficos <select id="domArenaGfx" aria-label="Qualidade gráfica (só apresentação; não altera a partida)">${window.NexusGfx.PRESETS.map(p=>`<option value="${p}"${window.NexusGfx.read().preset===p?' selected':''}>${{auto:'Auto ('+window.NexusGfx.current().effective+')',economico:'Econômico',baixo:'Baixo',medio:'Médio',alto:'Alto'}[p]}</option>`).join('')}</select></label>`:''} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):(r.external?(r.day==='ut'?btn('Nova partida','cardplay'):btn(r.backLabel||'Voltar','daextclose')):btn('Nova partida','go','pickban'))}</div>
+   <div class="da-controls">${tvMode()?'<span class="da-tvnote" role="note">Transmissão ao vivo: sem pausar, acelerar nem pular.</span>':`${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%;--row:${x.row}" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span>`} ${btn('Câmera de destaque','dahl')} ${btn('Inclinar mapa','datilt')} ${btn('Som','dasound')} ${btn('Habilidades','dafx')} ${window.NexusAnim3D?btn('Visão 3D (protótipo)','da3d').replace('<button','<button'+(window.NexusGfx&&!window.NexusGfx.current().three?' hidden':'')):''} ${window.NexusGfx?`<label class="da-gfx">Gráficos <select id="domArenaGfx" aria-label="Qualidade gráfica (só apresentação; não altera a partida)">${window.NexusGfx.PRESETS.map(p=>`<option value="${p}"${window.NexusGfx.read().preset===p?' selected':''}>${{auto:'Auto ('+window.NexusGfx.current().effective+')',economico:'Econômico',baixo:'Baixo',medio:'Médio',alto:'Alto'}[p]}</option>`).join('')}</select></label>`:''} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):(r.external?(r.day==='ut'?btn('Nova partida','cardplay'):btn(r.backLabel||'Voltar','daextclose')):btn('Nova partida','go','pickban'))}</div>
    <ul class="da-legend" aria-label="Legenda do mapa"><li><i class="b"></i>${r.external?'Anfitrião':'Seu time'} (azul)</li><li><i class="r"></i>${r.external?'Convidado':'Adversário'} (vermelho)</li><li><b>▲</b>Torre</li><li><b>○</b>Inibidor</li><li><b>◆</b>Nexus</li><li><i class="baron"></i>Barão</li><li><i class="drag"></i>Dragão</li><li>Personagem = campeão com o retrato; caído = morto até renascer</li><li>Cinza = estrutura destruída</li></ul>
    <div class="da-feed" id="domArenaFeed"></div>
    <small class="da-legal">Retratos de campeões: Riot Games Data Dragon, conforme a política de conteúdo de fãs de League of Legends. DOM Esports Manager não é endossado pela Riot Games. Trajetórias entre zonas são interpoladas; posições por minuto e eventos vêm do motor. Fotos de jogadores: acervo autorizado do projeto.</small></section>`;
@@ -436,7 +438,7 @@
   if(!b&&e.target.closest?.('.da-tlw')&&e.target.id!=='domArenaSeek'){let best=null,bd=8;for(const m of document.querySelectorAll('.da-tl .da-mk')){const r=m.getBoundingClientRect(),dd=Math.hypot(e.clientX-(r.x+r.width/2),e.clientY-(r.y+r.height/2));if(dd<=bd){bd=dd;best=m}}b=best}
   if(!b||!b.dataset.a.startsWith('da'))return;
   e.stopImmediatePropagation();if(!M)return;const a=b.dataset.a;
-  if(external?.sync&&['daplay','daspeed','daseek'].includes(a)){hud();return}// synchronised: nobody speeds up, pauses or skips
+  if(tvMode()&&['daplay','daspeed','daseek'].includes(a)){hud();return}// synchronised: nobody speeds up, pauses or skips
   if(a==='daplay'){if(clock>=M.duration){seek(0);playing=true}else playing=!playing}
   else if(a==='daspeed')speed=Number(b.dataset.id)||1;
   else if(a==='daseek'){const j=window.NexusArenaModel.jumpTo(b.dataset.id,{clock,duration:M.duration,playing});if(j){seek(j.clock);playing=j.playing;if(window.__domArena)Object.assign(window.__domArena,{t:clock,done:j.done,playing})}}// timeline marker: jump to 4 s before the moment (paused stays paused)
@@ -448,7 +450,7 @@
   else if(a==='da3d'){const host=document.querySelector('.da-map');if(host&&window.NexusAnim3D){const on=window.NexusAnim3D.toggle(host,window.NexusArena.scene);try{localStorage.setItem('nexus-3d',on?'on':'off')}catch(e){}}}
   hud();
  },true);
- document.addEventListener('input',e=>{if(e.target.id==='domArenaSeek'&&M){if(external?.sync){e.target.value=String(Math.floor(clock));return}seek(Number(e.target.value));hud()}});
+ document.addEventListener('input',e=>{if(e.target.id==='domArenaSeek'&&M){if(tvMode()){e.target.value=String(Math.floor(clock));return}seek(Number(e.target.value));hud()}});
  // graphics preset: saved apart from the save; Econômico closes an open 3D view; the match clock never changes
  document.addEventListener('change',e=>{if(e.target.id!=='domArenaGfx'||!window.NexusGfx)return;const g=window.NexusGfx.save({preset:e.target.value});
   if(!g.three&&window.NexusAnim3D?.active())window.NexusAnim3D.unmount();

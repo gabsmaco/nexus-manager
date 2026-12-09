@@ -277,7 +277,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  const r=E.simulate(s,true);if(r.error){toast(r.error);return}
  const say=()=>toast((r.win?'Vitória':'Derrota')+' · '+r.kills+' : '+r.enemy);
  const ok=window.NexusArena.openExternal({day:'ut',opponent:'IA',label:'ULTIMATE TEAM · batalha contra IA (amistoso offline)',backLabel:'Voltar ao Ultimate Nexus',backPage:'cards',
-  win:r.win,kills:r.kills,enemy:r.enemy,minutes:r.minutes,report:r.report,draft:r.draft||null,onEnd:say});
+  win:r.win,kills:r.kills,enemy:r.enemy,minutes:r.minutes,report:r.report,draft:r.draft||null,tv:true,autoplay:true,onEnd:say});
  if(typeof save==='function')save();
  if(!ok){say();if(typeof render==='function')render();return}
  page='arena';if(typeof render==='function')render();

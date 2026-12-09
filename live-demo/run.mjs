@@ -251,6 +251,14 @@ async function inbox(){
  });
 }
 async function riotArtSwitch(){
+ await feature('Configurações: apagar todos os saves pede duas confirmações e, sem digitar APAGAR, não apaga nada',async()=>{
+  await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#wipe-panel',{state:'attached',timeout:6000});await openSettings();
+  const before=await page.evaluate(()=>localStorage.getItem(store));
+  const seen=[];const onDlg=d=>{seen.push(d.type())};page.on('dialog',onDlg);
+  await page.click('#wipe-panel [data-wipe]');await page.waitForTimeout(400);page.off('dialog',onDlg);
+  const after=await page.evaluate(()=>localStorage.getItem(store));
+  return seen[0]==='confirm'&&seen[1]==='prompt'&&before&&after===before&&await page.evaluate(()=>typeof window.nexusWipeAll==='function');
+ });
  await feature('Configurações: seções abrem e fecham (Conta e Nova carreira abertas por padrão)',async()=>{
   await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#sandbox',{state:'attached',timeout:6000});await page.waitForTimeout(300);
   const st=()=>page.evaluate(()=>[...document.querySelectorAll('#view > section.panel.org')].map(p=>({t:p.querySelector(':scope > .org-h').textContent.trim(),c:p.classList.contains('org-closed')})));

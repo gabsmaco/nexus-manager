@@ -14,6 +14,7 @@ try{
  const errs=[];
  const open=async()=>{const c=await b.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(LAB);
   await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&window.DomRooms,null,{timeout:30000});
+  if(await p.locator('#nav .dm-more').count())await p.click('#nav .dm-more');// staged menu: Salas lives under "Mais" on a young career
   await p.click('#nav button[data-id="rooms"]');await p.waitForSelector('.rm-hero');return p};
  const login=async(p,u,pin)=>{await p.fill('#rmUser',u);await p.fill('#rmPin',pin);await p.click('[data-a="rmlogin"]');await p.waitForSelector('.rm-banner >> text=conectado como')};
  const a=await open(),c=await open();

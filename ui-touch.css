@@ -30,3 +30,15 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
  .da-head .da-mode{flex:1 1 100%}
  .da-head>small{flex:1 1 100%}
 }
+
+/* Arquivo em português (ui-filepick.js) e menu escalonado (ui-menu-lite.js) */
+.fp{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fp-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+body.menu-lite .nav[data-more]{display:none}
+body.menu-lite .dm-group.dm-empty{display:none}
+body.menu-lite:has(.tut-card) .nav[data-more]{display:flex}
+body.menu-lite:has(.tut-card) .dm-group.dm-empty{display:flex}
+
+/* Termos explicados na primeira vez (ui-terms.js) */
+.term-hint{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 var(--s-3,12px);padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r-md);background:var(--panel);color:var(--text);font-size:var(--fs-md)}
+.term-hint span{flex:1 1 240px}

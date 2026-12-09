@@ -105,7 +105,7 @@
  function next(s){const c=migrate(s);if(!c.done)return {error:'A copa atual ainda está em andamento.'};c.cup++;c.stage=0;c.done=false;return {cup:c.cup}}
  // Pack odds computed from the real draw (E.pack): a uniform pick among catalogue players with a position, 3.5% Flash
  // (+8), otherwise the rarity follows the rating bands. Per card, in percent; recomputed from the live catalogue.
- const FLASH=.035,band=r=>r>=85?'ELITE':r>=75?'OURO':r>=65?'PRATA':'BRONZE';
+ const FLASH=.035,band=r=>E.rarityOf(r);
  function odds(){
   const pool=(E.D.players||[]).filter(p=>R.includes(p.role)),n=pool.length||1,c={FLASH:0,ELITE:0,OURO:0,PRATA:0,BRONZE:0};
   for(const p of pool)c[band(Math.max(40,Math.min(99,E.rating(p))))]++;
@@ -134,7 +134,7 @@
  function rescue(s){const need=missing(s);if(!need.length)return {error:'Seu elenco não precisa de carta gratuita agora.'};
   if(!Array.isArray(s.cards))s.cards=[];if(!s.squad||typeof s.squad!=='object')s.squad={};const given=[];
   for(const r of need){const p=E.D.players.filter(x=>x.role===r).map(x=>[E.rating(x),String(x.id),x]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1))[0];if(!p)continue;
-   const rating=p[0],c={uid:'free-'+r,id:p[2].id,role:r,rating,rarity:rating>=85?'ELITE':rating>=75?'OURO':rating>=65?'PRATA':'BRONZE',free:true};
+   const rating=p[0],c={uid:'free-'+r,id:p[2].id,role:r,rating,rarity:E.rarityOf(rating),free:true};
    s.cards.push(c);s.squad[r]=c.uid;given.push(c)}
   return {given}}
  function recycle(s,sig){

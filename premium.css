@@ -290,3 +290,15 @@ button.primary[disabled]{opacity:.45}
 /* provisional original patterns (not the clubs' real designs): plain / pinstripes / chest band */
 .avatar>.kit.p1:not(.art){background-image:repeating-linear-gradient(90deg,transparent 0 9px,color-mix(in srgb,var(--k-c,transparent) 55%,transparent) 9px 12px),linear-gradient(180deg,var(--k-a,transparent),color-mix(in srgb,var(--k-a,transparent) 72%,var(--black)))}
 .avatar>.kit.p2:not(.art){background-image:linear-gradient(180deg,transparent 0 34%,color-mix(in srgb,var(--k-c,transparent) 70%,transparent) 34% 50%,transparent 50%),linear-gradient(180deg,var(--k-a,transparent),color-mix(in srgb,var(--k-a,transparent) 72%,var(--black)))}
+
+/* Camisa com mais detalhe (desenho original, nao e a camisa real de nenhum clube): gola, costuras do ombro, sombra lateral, barra e escudo maior.
+   Usa as cores do clube (--k-a base, --k-c detalhe); so desenha onde a camisa ja foi encaixada na foto (data-fit). */
+.avatar>.kit:not(.art)::before{content:"";position:absolute;inset:0;pointer-events:none;
+ background:
+  radial-gradient(ellipse 21% 45% at 50% 0,transparent 86%,var(--k-c,transparent) 88% 99%,transparent 100%),
+  linear-gradient(118deg,transparent 0 22%,var(--k-c,transparent) 22% 24.5%,transparent 24.5%),
+  linear-gradient(-118deg,transparent 0 22%,var(--k-c,transparent) 22% 24.5%,transparent 24.5%),
+  linear-gradient(90deg,color-mix(in srgb,var(--black) 34%,transparent),transparent 20%,transparent 80%,color-mix(in srgb,var(--black) 34%,transparent)),
+  linear-gradient(180deg,transparent 52%,color-mix(in srgb,var(--black) 26%,transparent)),
+  linear-gradient(180deg,transparent 88%,var(--k-c,transparent) 88% 93%,transparent 93%)}
+.avatar.avatar>.kit:not(.art)>img{left:56%;top:30%;height:46%;max-width:28%}

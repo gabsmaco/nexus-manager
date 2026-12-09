@@ -62,6 +62,7 @@ jobs:
           node tests/pack-anim.test.mjs
           node tests/owner.test.mjs
           node tests/logs.test.mjs
+          node tests/logs-cleanup.test.mjs
           node tests/store-v2.test.mjs
           node tests/engine-audit.test.mjs
           node tests/career-jobs.test.mjs

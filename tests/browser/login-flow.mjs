@@ -21,7 +21,8 @@ const stand=()=>{
   signOut:async()=>{L.removeItem('fk-user')},
   isAdmin:async()=>L.getItem('fk-admin')==='1',
   nickname:async uid=>book()['u:'+uid]||null,
-  claim:async(uid,name,key)=>{const b=book();if(b['k:'+key]&&b['k:'+key]!==uid)throw code('nick-taken');b['k:'+key]=uid;b['u:'+uid]={name,key};save(b)},
+  claim:async(uid,name,key,t)=>{const b=book();if(b['k:'+key]&&b['k:'+key]!==uid)throw code('nick-taken');b['k:'+key]=uid;const prev=b['u:'+uid]||{};const tt=t&&t.terms?t:prev;b['u:'+uid]={name,key,terms:tt.terms||'',termsAt:tt.termsAt||''};save(b)},
+  acceptTerms:async(uid,terms,at)=>{const b=book();b['u:'+uid]={...(b['u:'+uid]||{}),terms,termsAt:at};save(b)},
   logPut:async(id,d)=>{const a=JSON.parse(L.getItem('fk-logs')||'{}');a[id]=d;L.setItem('fk-logs',JSON.stringify(a))},
   logDel:async u=>{const a=JSON.parse(L.getItem('fk-logs')||'{}');let n=0;for(const k of Object.keys(a))if(a[k].uid===u){delete a[k];n++}L.setItem('fk-logs',JSON.stringify(a));return n},
   deleteAccount:async()=>{L.removeItem('fk-user')},idToken:async()=>'t'}};
@@ -41,7 +42,16 @@ try{
  await p.waitForFunction(()=>/bloqueou a janela/.test(document.getElementById('loginGate').innerText));
  await p.evaluate(()=>localStorage.removeItem('fk-block'));
  // 3. sign in -> nickname step; invalid and taken nicknames are refused inline
- await p.click('[data-lg="google"]');await p.waitForSelector('#lgNick');
+ await p.click('[data-lg="google"]');
+ // 3a. first sign-in: terms screen BEFORE the nickname; nothing is logged until "Aceitar e continuar"
+ await p.waitForSelector('[data-lg="accept"]');assert.match(await txt('#loginGate'),/Ao continuar, você aceita os Termos e a Política de Privacidade/);
+ assert.equal(await p.locator('#loginGate a[href="privacidade.html"][target="_blank"]').count(),1,'link para a página curta');
+ assert.equal(await p.evaluate(()=>window.NexusLog&&window.NexusLog.enabled()),false,'logs desligados antes do aceite');
+ await p.evaluate(()=>{window.NexusLog.event('career-start');return window.NexusLog.flush()});
+ assert.equal(await p.evaluate(()=>localStorage.getItem('fk-logs')),null,'nada gravado antes do aceite');
+ assert.equal(await p.locator('#lgNick').count(),0,'o apelido só vem depois do aceite');
+ await shot('1b-termos');await p.click('[data-lg="accept"]');await p.waitForSelector('#lgNick');
+ const tk=await p.evaluate(()=>JSON.parse(localStorage.getItem('dom-terms')));assert.equal(tk.v,'2026-12-09');assert.equal(tk.uid,'u1');assert.match(tk.at,/^\d{4}-\d\d-\d\dT/);
  assert.match(await txt('#loginGate'),/Como você quer ser chamado/);
  for(const [v,re] of [['ab',/pelo menos 3 caracteres/],['merda10',/não é permitido/],['Coach.Mazu',/não está disponível/]]){
   await p.fill('#lgNickIn',v);await p.click('#lgNick button[type="submit"]');
@@ -87,6 +97,13 @@ try{
  // 7. Sair -> gate again; the career is kept on the device
  await p.click('#accCard [data-lg="signout"]');await p.waitForSelector('#loginGate [data-lg="google"]');
  assert.equal(await p.evaluate(()=>!!localStorage.getItem(store)),true,'the save is kept');
+ // 7b. same account signs in again: the accepted version is remembered, so no terms screen and no nickname question
+ await p.click('[data-lg="google"]');await p.waitForFunction(()=>!document.getElementById('loginGate'),null,{timeout:8000});
+ // 7c. an account with a nickname but no acceptance on record (older account): terms screen, then straight in
+ await p.evaluate(()=>{localStorage.removeItem('dom-terms');const b=JSON.parse(localStorage.getItem('fk-book'));b['u:u1'].terms='';b['u:u1'].termsAt='';localStorage.setItem('fk-book',JSON.stringify(b))});
+ await p.reload();await p.waitForSelector('[data-lg="accept"]');assert.equal(await p.locator('#lgNick').count(),0,'não pergunta o apelido de novo');
+ await p.click('[data-lg="accept"]');await p.waitForFunction(()=>!document.getElementById('loginGate'),null,{timeout:8000});
+ assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('fk-book'))['u:u1'].terms),'2026-12-09','aceite gravado na conta existente');
  // 8. login service down on a device that never signed in: retry message, not a blank page
  await p.evaluate(()=>{localStorage.setItem('fk-down','1');localStorage.removeItem('dom-account')});await p.reload();
  await p.waitForFunction(()=>/Não foi possível falar com o login/.test(document.getElementById('loginGate')?.innerText||''));

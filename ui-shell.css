@@ -277,6 +277,8 @@ img.teamlogo,img.bd-crest,.da-team>img{filter:drop-shadow(0 0 1px var(--dom-cres
 .lgn-body .primary{padding:var(--sp-2) var(--sp-3);font-size:var(--fs-md);cursor:pointer}
 .lgn-err{min-height:1.2em;color:var(--dom-alert-pink);font-size:var(--fs-xs)}
 .lgn-small{display:block;color:var(--muted);font-size:var(--fs-xs)}
+.lgn-list{text-align:left;margin:var(--sp-2) 0;padding-left:1.25rem;font-size:var(--fs-sm,var(--fs-xs))}
+.lgn-list li{margin:var(--sp-1,4px) 0}
 .acc-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin:var(--sp-2) 0}
 /* Aviso de nova versão (ui-update.js) */
 #updateNotice{position:fixed;right:var(--sp-2);bottom:var(--sp-2);z-index:95;display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:12px;background:var(--surface-1);box-shadow:0 8px 28px color-mix(in srgb,var(--black) 55%,transparent)}

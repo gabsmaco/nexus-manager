@@ -28,27 +28,41 @@
   async signIn(){const f=await sdk();const r=await f.A.signInWithPopup(f.auth,new f.A.GoogleAuthProvider());return pub(r.user)},
   async signOut(){const f=await sdk();await f.A.signOut(f.auth)},
   // nickname book: nicknames/{key} -> {uid,name}; users/{uid} -> {name,key}. Rules in firebase/firestore.rules.
-  async nickname(uid){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'users',uid));return d.exists()?{name:d.data().name,key:d.data().key}:null},
+  async nickname(uid){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'users',uid));return d.exists()?{name:d.data().name,key:d.data().key,terms:d.data().terms||'',termsAt:d.data().termsAt||''}:null},
+  // acceptance of the terms (version + date) lives on users/{uid}; merged so the nickname fields are untouched
+  async acceptTerms(uid,terms,at){const {F,db}=await store();await F.setDoc(F.doc(db,'users',uid),{terms,termsAt:at},{merge:true})},
   // owner-only functions: admins/{uid} exists only for the owner's account (created in the Firebase console; rules allow reading one's own)
   async isAdmin(uid){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'admins',uid));return d.exists()},
   // private diagnostics (ui-logs.js): logs/{uid__yyyymmdd__kind}; rules let a player write/read/delete only their own, the owner read all
   async logPut(id,data){const {F,db}=await store();await F.setDoc(F.doc(db,'logs',id),data)},
   async logDel(uid){const {F,db}=await store();const q=await F.getDocs(F.query(F.collection(db,'logs'),F.where('uid','==',uid)));
    for(let i=0;i<q.docs.length;i+=400){const b=F.writeBatch(db);q.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}return q.docs.length},
-  async claim(uid,name,key){const {F,db}=await store();
+  // 30-day cleanup: the real one is tools/logs-cleanup.mjs (local, daily). This is a silent reserve: a player removes their own expired documents.
+  async logPrune(uid){const {F,db}=await store();const q=await F.getDocs(F.query(F.collection(db,'logs'),F.where('uid','==',uid)));
+   const old=q.docs.filter(d=>{const e=d.data().exp;return e&&typeof e.toMillis==='function'&&e.toMillis()<Date.now()});
+   for(let i=0;i<old.length;i+=400){const b=F.writeBatch(db);old.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}return old.length},
+  async claim(uid,name,key,t){const {F,db}=await store();
    await F.runTransaction(db,async tx=>{
     const uref=F.doc(db,'users',uid),nref=F.doc(db,'nicknames',key);
     const u=await tx.get(uref),n=await tx.get(nref);
     if(n.exists()&&n.data().uid!==uid)throw fail('nick-taken','Esse apelido não está disponível.');
     const old=u.exists()?u.data().key:null;
     if(old&&old!==key)tx.delete(F.doc(db,'nicknames',old));
-    tx.set(nref,{uid,name});tx.set(uref,{name,key});
+    // the acceptance is kept when the nickname changes (set() replaces the whole document)
+    const prev=u.exists()?u.data():{},tt=t&&t.terms?t:prev,doc={name,key};
+    if(tt.terms){doc.terms=tt.terms;doc.termsAt=tt.termsAt||''}
+    tx.set(nref,{uid,name});tx.set(uref,doc);
    })},
   async deleteAccount(){const f=await sdk(),u=f.auth.currentUser;if(!u)throw fail('no-user');
-   const {F,db}=await store();const d=await F.getDoc(F.doc(db,'users',u.uid));
-   // the account is deleted first: it needs a recent sign-in, and nothing is removed if that fails
+   const {F,db}=await store();
+   // 1) recent sign-in first (Google popup), so deleting the login cannot fail halfway. 2) Firestore data while still signed in:
+   // the rules need request.auth, which is gone after the account is deleted. 3) the login itself, last.
+   await f.A.reauthenticateWithPopup(u,new f.A.GoogleAuthProvider());
+   const d=await F.getDoc(F.doc(db,'users',u.uid));
+   await this.logDel(u.uid);
+   if(d.exists())await F.deleteDoc(F.doc(db,'nicknames',d.data().key));
+   await F.deleteDoc(F.doc(db,'users',u.uid));
    await f.A.deleteUser(u);
-   try{if(d.exists())await F.deleteDoc(F.doc(db,'nicknames',d.data().key));await F.deleteDoc(F.doc(db,'users',u.uid))}catch(e){}
   },
   async idToken(){const f=await sdk();return f.auth.currentUser?f.auth.currentUser.getIdToken():null}
  };
@@ -60,9 +74,10 @@
   signIn:async()=>{const u=await D.signIn();cur=u;return u},
   signOut:async()=>{await D.signOut();cur=null},
   isAdmin:uid=>D.isAdmin?D.isAdmin(uid):Promise.resolve(false),
-  LOG_KINDS:['career-start','pack-open','ut-match','room-create','room-join','load','savefail','login-fail','err0','err1','err2','err3','err4','err5','err6','err7'],
+  LOG_KINDS:['career-start','pack-open','ut-match','room-create','room-join','load','savefail','err0','err1','err2','err3','err4','err5','err6','err7'],
   logPut:(id,data)=>D.logPut?D.logPut(id,data):Promise.resolve(),logDel:uid=>D.logDel?D.logDel(uid):Promise.resolve(0),
-  nickname:uid=>D.nickname(uid),claim:(uid,n,k)=>D.claim(uid,n,k),
+  logPrune:uid=>D.logPrune?D.logPrune(uid):Promise.resolve(0),
+  nickname:uid=>D.nickname(uid),claim:(uid,n,k,t)=>D.claim(uid,n,k,t),acceptTerms:(uid,t,at)=>D.acceptTerms?D.acceptTerms(uid,t,at):Promise.resolve(),
   deleteAccount:()=>D.deleteAccount(),idToken:()=>D.idToken?D.idToken():Promise.resolve(null),
   // user-facing text for the errors the sign-in and nickname calls can raise
   explain(e){const c=e&&e.code||'';

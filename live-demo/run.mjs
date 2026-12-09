@@ -278,6 +278,10 @@ async function riotArtSwitch(){
   await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#sandbox',{state:'attached',timeout:6000});
   return await page.evaluate(()=>!document.getElementById('logsPanel')&&!!window.NexusLog&&window.NexusLog.enabled()===false&&window.NexusLog.pending()===0);
  });
+ await feature('Privacidade: a página curta dos termos abre e diz o que coleta, por quanto tempo e como apagar a conta',async()=>{
+  const t=await page.evaluate(async()=>{const r=await fetch('privacidade.html');return r.ok?await r.text():''});
+  return /O que o jogo coleta/.test(t)&&/30 dias/.test(t)&&/Apagar conta e dados de login/.test(t)&&/conteúdo do seu save/.test(t);
+ });
  await feature('Configurações: diagnóstico local mostra carga, cópias e erros, sem dados pessoais',async()=>{
   await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#dgBox',{state:'attached',timeout:6000});await openSettings();
   await page.click('#diagPanel [data-dg="refresh"]');await page.waitForFunction(()=>/Erros na página/.test(document.getElementById('dgBox').textContent),null,{timeout:6000});

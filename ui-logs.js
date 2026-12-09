@@ -13,7 +13,9 @@
  const q=Object.create(null);let writes=0,timer=null;
  const gated=()=>!!window.NEXUS_LOGIN;
  const off=()=>{try{return localStorage.getItem(OFF)==='1'}catch(e){return false}};
- const enabled=()=>gated()&&!off();
+ // nothing is queued or sent before the player accepted the current terms (ui-login.js; the Firestore rule checks it too)
+ const consented=uid=>{const L=window.NexusLogin;return !!(L&&L.accepted&&L.accepted(uid))};
+ const enabled=()=>gated()&&!off()&&consented();
  const version=()=>String((document.querySelector('meta[name="nexus-version"]')||{}).content||'local').slice(0,20);
  const day=()=>new Date().toISOString().slice(0,10).replace(/-/g,'');
  // messages can carry addresses, file paths, e-mails and long numbers: strip them, keep it short
@@ -26,10 +28,17 @@
  }
  function jsError(prefix,msg){const m=clean(msg)||'erro';event(bucket(m),prefix+m)}
  function counters(){let c=null;try{c=JSON.parse(localStorage.getItem(DAYKEY))}catch(e){}if(!c||c.d!==day()||typeof c.n!=='object'||!c.n)c={d:day(),n:{}};return c}
+ // 30-day cleanup: the real one is the owner's local script (tools/logs-cleanup.mjs, daily). This is a silent reserve: once a day each
+ // device removes its own account's expired documents. Cheap: one small query per day, errors ignored.
+ const PRUNE='dom-logs-prune';
+ function prune(A,uid){let last='';try{last=localStorage.getItem(PRUNE)||''}catch(e){}if(last===day())return;
+  try{localStorage.setItem(PRUNE,day())}catch(e){}
+  if(A.logPrune)Promise.resolve(A.logPrune(uid)).catch(()=>{})}
  async function flush(){
   const A=window.NexusAuth;if(!enabled()||!A||!A.logPut||!Object.keys(q).length)return 0;
   let u=A.user&&A.user();if(!u&&A.init){try{u=await A.init()}catch(e){u=null}}
-  if(!u||!u.uid)return 0;
+  if(!u||!u.uid||!consented(u.uid))return 0;
+  prune(A,u.uid);
   const kinds=A.LOG_KINDS||[],c=counters(),exp=new Date(Date.now()+30*864e5),jobs=[];let sent=0;
   for(const k of Object.keys(q)){
    const e=q[k];if(!kinds.includes(k)){delete q[k];continue}
@@ -54,7 +63,7 @@
  const ID='logsPanel';
  function panel(){
   const s=document.createElement('section');s.className='panel';s.id=ID;
-  s.innerHTML='<h3>Privacidade e diagnóstico</h3><p class="muted">Para corrigir erros e entender o desempenho, o jogo registra erros do jogo (sem dados do seu save), falhas de login (só o código), versão, tempo de carregamento e ações-chave (iniciar carreira, abrir pacote, partida do Ultimate Team, sala). Nunca registra senha, e-mail, apelido, o conteúdo do seu save nem o que você digita. Só o titular do jogo vê, e os registros expiram em 30 dias.</p><label><input type="checkbox" id="logsOn"> Enviar registros de erro e uso</label><div class="acc-actions"><button type="button" data-lg2="del">Apagar meus registros agora</button></div><p class="muted" id="logsMsg" role="status" aria-live="polite"></p>';
+  s.innerHTML='<h3>Privacidade e diagnóstico</h3><p class="muted">Para corrigir erros e entender o desempenho, o jogo registra erros do jogo (sem dados do seu save), falhas ao salvar, versão, tempo de carregamento e ações-chave (iniciar carreira, abrir pacote, partida do Ultimate Team, sala). Nunca registra senha, e-mail, apelido, o conteúdo do seu save nem o que você digita. Só o titular do jogo vê, e os registros expiram em 30 dias.</p><label><input type="checkbox" id="logsOn"> Enviar registros de erro e uso</label><div class="acc-actions"><button type="button" data-lg2="del">Apagar meus registros agora</button></div><p class="muted" id="logsMsg" role="status" aria-live="polite"></p>';
   s.querySelector('#logsOn').checked=!off();return s;
  }
  function ensure(){
@@ -78,9 +87,6 @@
   }catch(x){if(m)m.textContent='Não foi possível apagar agora. Tente de novo mais tarde.'}
  });
  window.NexusLog={event,flush,enabled,pending:()=>Object.keys(q).length,_t:{clean,bucket,day,MAP,MAXW}};
- // sign-in failures: only the error code. Nobody is signed in yet, so it is kept in memory and goes out after the next successful sign-in
- function wrapSignIn(){const A=window.NexusAuth;if(!A||!A.signIn||A.signIn.__dl)return;const o=A.signIn;
-  const w=async function(){try{return await o.apply(this,arguments)}catch(e){event('login-fail',(e&&e.code)||'erro');throw e}};w.__dl=1;A.signIn=w}
- function start(){wrapSave();wrapSignIn();ensure();const v=document.getElementById('view');if(v)new MutationObserver(ensure).observe(v,{childList:true})}
+ function start(){wrapSave();ensure();const v=document.getElementById('view');if(v)new MutationObserver(ensure).observe(v,{childList:true})}
  if(document.readyState==='loading'||document.readyState==='interactive')document.addEventListener('DOMContentLoaded',start);else start();
 })();

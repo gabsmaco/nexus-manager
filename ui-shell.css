@@ -268,3 +268,13 @@ img.teamlogo,img.bd-crest,.da-team>img{filter:drop-shadow(0 0 1px var(--dom-cres
  body.dm-h .nav.dm-nav i{display:grid}body.dm-h .nav.dm-nav span{display:block;font-size:var(--fs-xs);white-space:nowrap;line-height:1.1}}
 @media (max-width:560px){body.dm-h .nav.dm-nav{position:relative}body.dm-h .nav.dm-nav .dm-badge{position:absolute;top:0;right:8px;margin:0}}
 @media (max-width:560px){body.dm-h .nav.dm-nav[data-id="settings"] span{display:block}}
+/* Entrada com Google (ui-login.js): usa a caixa do menu inicial, mais estreita */
+.lgn-gate .dsm-box{width:min(520px,92vw)}
+.lgn-body{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-2);margin:var(--sp-2) auto var(--sp-1);text-align:center}
+.lgn-body h2{margin:0;color:var(--text-strong)}
+.lgn-body p{margin:0;color:var(--muted)}
+.lgn-body input{padding:var(--sp-2);text-align:center;font-size:var(--fs-md)}
+.lgn-body .primary{padding:var(--sp-2) var(--sp-3);font-size:var(--fs-md);cursor:pointer}
+.lgn-err{min-height:1.2em;color:var(--dom-alert-pink);font-size:var(--fs-xs)}
+.lgn-small{display:block;color:var(--muted);font-size:var(--fs-xs)}
+.acc-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin:var(--sp-2) 0}

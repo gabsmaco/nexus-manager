@@ -1,6 +1,6 @@
 // The test-site extras: version stamp and the /online page that only ever links a Quick Tunnel.
 import assert from 'node:assert/strict';
-import {stamp,onlinePage,oneLink} from '../tools/publish-test.mjs';
+import {stamp,onlinePage,oneLink,loginConfig} from '../tools/publish-test.mjs';
 assert.match(stamp('<body></body>','TESTE <x> · versão abc'),/versão abc<\/div><\/body>$/);
 assert.match(stamp('<body></body>','x'),/body\{padding-bottom:\d+px\}/,'the page keeps room so the stamp never covers the footer text');
 assert.doesNotMatch(stamp('<body></body>','<x>'),/<x>/,'the note is escaped');
@@ -15,3 +15,7 @@ assert.equal(JSON.parse(one.vercel).rewrites[0].destination,'https://um-dois.try
 assert.match(one.config,/NEXUS_ROOMS_API="\/api"/);assert.match(one.online,/url=\//);
 for(const bad of [undefined,'https://example.com','https://a.trycloudflare.com/x"'])assert.equal(oneLink(bad),null);
 console.log('publish-test: ok');
+const fbc={apiKey:'k',authDomain:'x-1.firebaseapp.com',projectId:'x-1',appId:'1:2:web:3',measurementId:'G-X',storageBucket:'x-1.firebasestorage.app'};
+assert.match(loginConfig(fbc),/^window\.NEXUS_LOGIN=\{firebase:\{.*\}\};\n$/);assert.doesNotMatch(loginConfig(fbc),/measurementId|G-X/,'analytics is not shipped');
+assert.equal(loginConfig({...fbc,authDomain:'evil.example.com'}),null,'only a firebaseapp.com auth domain');assert.equal(loginConfig({...fbc,appId:''}),null);assert.equal(loginConfig(null),null);
+console.log('publish-test login: ok');

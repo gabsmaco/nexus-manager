@@ -1,0 +1,70 @@
+// Sign-in flow in a real browser with a stand-in for Google/Firebase (the real popup cannot be automated):
+// gate on first open (page inert behind it) -> popup blocked message -> Entrar com Google -> nickname step
+// (too short, offensive, taken by someone else, valid) -> career selector -> reload keeps the session -> Configurações
+// shows the account card on top -> Sair brings the gate back -> login service down shows a retry message.
+// The stand-in is injected by this test only (window.NEXUS_LOGIN.driver); shipped builds carry no simulated mode.
+// Usage: NEXUS_BROWSER=<edge|chrome> NEXUS_PLAYWRIGHT=<playwright-core index.mjs> node tests/browser/login-flow.mjs [dist]
+import http from 'node:http';import assert from 'node:assert/strict';
+import {readFileSync,existsSync,statSync} from 'node:fs';import {join,extname,resolve,normalize,sep} from 'node:path';import {pathToFileURL} from 'node:url';
+const {chromium}=await import(pathToFileURL(process.env.NEXUS_PLAYWRIGHT||'playwright-core').href).catch(()=>import('playwright-core'));
+const dist=resolve(process.argv[2]||'dist');
+const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/')p='/index.html';const f=normalize(join(dist,p));if(!f.startsWith(dist+sep)||!existsSync(f)||!statSync(f).isFile()){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':M[extname(f)]||'application/octet-stream'});r.end(readFileSync(f))});
+await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));
+const stand=()=>{
+ const L=localStorage,book=()=>JSON.parse(L.getItem('fk-book')||'{}'),save=b=>L.setItem('fk-book',JSON.stringify(b));
+ if(!L.getItem('fk-book'))save({'k:coachmazu':'someone-else'});
+ const code=c=>Object.assign(new Error(c),{code:c});
+ window.NEXUS_LOGIN={driver:{
+  init:async()=>{if(L.getItem('fk-down'))throw code('down');const u=L.getItem('fk-user');return u?JSON.parse(u):null},
+  signIn:async()=>{if(L.getItem('fk-block'))throw code('auth/popup-blocked');const u={uid:'u1',email:'treinador@example.com'};L.setItem('fk-user',JSON.stringify(u));return u},
+  signOut:async()=>{L.removeItem('fk-user')},
+  nickname:async uid=>book()['u:'+uid]||null,
+  claim:async(uid,name,key)=>{const b=book();if(b['k:'+key]&&b['k:'+key]!==uid)throw code('nick-taken');b['k:'+key]=uid;b['u:'+uid]={name,key};save(b)},
+  deleteAccount:async()=>{L.removeItem('fk-user')},idToken:async()=>'t'}};
+};
+const b=await chromium.launch({executablePath:process.env.NEXUS_BROWSER,headless:true});
+try{
+ const p=await b.newPage({viewport:{width:1366,height:768}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.addInitScript(stand);const url='http://127.0.0.1:'+srv.address().port+'/';
+ const txt=sel=>p.locator(sel).first().innerText();
+ const shot=n=>process.env.NEXUS_SHOTS?p.screenshot({path:join(process.env.NEXUS_SHOTS,n+'.png')}):null;
+ // 1. first open: gate, page inert behind it
+ await p.goto(url);await p.waitForSelector('#loginGate [data-lg="google"]');
+ await shot('1-entrar');assert.match(await txt('#loginGate'),/Entre para jogar/);assert.match(await txt('#loginGate'),/sem afiliação com a Riot/);
+ assert.equal(await p.evaluate(()=>document.querySelector('main').inert),true,'page is inert behind the gate');
+ // 2. popup blocked: clear message, button available again
+ await p.evaluate(()=>localStorage.setItem('fk-block','1'));await p.click('[data-lg="google"]');
+ await p.waitForFunction(()=>/bloqueou a janela/.test(document.getElementById('loginGate').innerText));
+ await p.evaluate(()=>localStorage.removeItem('fk-block'));
+ // 3. sign in -> nickname step; invalid and taken nicknames are refused inline
+ await p.click('[data-lg="google"]');await p.waitForSelector('#lgNick');
+ assert.match(await txt('#loginGate'),/Como você quer ser chamado/);
+ for(const [v,re] of [['ab',/pelo menos 3 caracteres/],['merda10',/não é permitido/],['Coach.Mazu',/não está disponível/]]){
+  await p.fill('#lgNickIn',v);await p.click('#lgNick button[type="submit"]');
+  await p.waitForFunction(r=>new RegExp(r).test(document.querySelector('#loginGate .lgn-err').innerText),re.source);
+ }
+ // 4. valid nickname -> gate closes -> career selector (no club, money or career before this point)
+ await shot('2-apelido');await p.fill('#lgNickIn','Coach Lume');await p.click('#lgNick button[type="submit"]');
+ await p.waitForSelector('.nc-pick');assert.equal(await p.locator('#loginGate').count(),0);
+ assert.equal(await p.evaluate(()=>document.querySelector('main').inert),false);
+ const acc=await p.evaluate(()=>JSON.parse(localStorage.getItem('dom-account')));
+ assert.equal(acc.name,'Coach Lume');assert.equal(acc.uid,'u1');assert.equal(acc.verified,true);
+ // 5. reload keeps the session: no gate, no nickname question
+ await p.reload();await p.waitForSelector('.nc-pick');assert.equal(await p.locator('#loginGate').count(),0);
+ // 6. start a career, then the account card sits on top of Configurações
+ await p.selectOption('#ncregion','Brazil');await p.click('[data-a="ncteam"][data-id="paiN Gaming"]');await p.click('[data-a="ncgo"]');
+ await p.waitForFunction(()=>!document.querySelector('.nc-pick')&&typeof s!=='undefined'&&s.team);
+ await p.click('#nav button[data-id="settings"]');await p.waitForSelector('#accCard');
+ assert.equal(await p.evaluate(()=>document.querySelector('#view > section.panel').id),'accCard','account card is the first panel');
+ await shot('3-conta');assert.match(await txt('#accCard'),/Coach Lume/);assert.match(await txt('#accCard'),/treinador@example\.com/);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true,'no horizontal overflow');
+ // 7. Sair -> gate again; the career is kept on the device
+ await p.click('#accCard [data-lg="signout"]');await p.waitForSelector('#loginGate [data-lg="google"]');
+ assert.equal(await p.evaluate(()=>!!localStorage.getItem(store)),true,'the save is kept');
+ // 8. login service down on a device that never signed in: retry message, not a blank page
+ await p.evaluate(()=>{localStorage.setItem('fk-down','1');localStorage.removeItem('dom-account')});await p.reload();
+ await p.waitForFunction(()=>/Não foi possível falar com o login/.test(document.getElementById('loginGate')?.innerText||''));
+ assert.deepEqual(errs,[]);
+ console.log('login-flow: ok');
+}finally{await b.close();srv.close()}

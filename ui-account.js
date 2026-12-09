@@ -12,7 +12,7 @@
  function write(name){const n=clean(name);if(n.length<3)return false;
   try{localStorage.setItem(KEY,JSON.stringify({v:1,name:n,createdAt:read()?.createdAt||new Date().toISOString()}));return true}catch(e){return false}}
  const noCareer=()=>window.NexusNewCareer.active()&&!get(store);
- const needs=()=>!direct&&!read()&&noCareer();
+ const needs=()=>!direct&&!window.NEXUS_LOGIN&&!read()&&noCareer(); // with Google sign-in on, ui-login.js owns the first screen
  window.NexusAccount={name:()=>read()?.name||'',needs};
  const form=(id,label,value)=>`<form id="${id}" class="acc-form" novalidate><label for="${id}Name">Apelido de treinador</label><input id="${id}Name" name="apelido" maxlength="20" autocomplete="nickname" value="${h(value)}"><button type="submit" class="primary">${label}</button><p class="acc-msg" role="alert"></p></form>`;
  const previous=render;
@@ -21,7 +21,7 @@
   const v=document.getElementById('view');if(!v)return;
   if(needs()&&page!=='rooms'){const t=document.getElementById('pageTitle');if(t)t.textContent='Criar conta';
    v.innerHTML=`<div class="nc acc"><section class="nc-hero"><span class="nc-eyebrow">Bem-vindo ao DOM Esports Manager</span><h1>Crie sua conta</h1><p>Escolha um apelido e depois o clube da sua carreira. A conta fica guardada neste aparelho.</p>${form('accnew','Criar conta','')}</section></div>`;return}
-  if(page==='settings'&&!noCareer()&&!document.getElementById('accedit'))v.insertAdjacentHTML('beforeend',`<section class="panel" id="accPanel"><h2>Conta</h2>${form('accedit',read()?'Salvar apelido':'Criar conta',read()?.name||'')}</section>`)};
+  if(page==='settings'&&!window.NEXUS_LOGIN&&!noCareer()&&!document.getElementById('accedit'))v.insertAdjacentHTML('beforeend',`<section class="panel" id="accPanel"><h2>Conta</h2>${form('accedit',read()?'Salvar apelido':'Criar conta',read()?.name||'')}</section>`)};
  document.addEventListener('submit',e=>{const f=e.target;if(!f||(f.id!=='accnew'&&f.id!=='accedit'))return;e.preventDefault();
   if(!write(f.elements.apelido.value)){f.querySelector('.acc-msg').textContent='Use de 3 a 20 caracteres.';return}
   if(f.id==='accnew')render();else toast('Conta salva.')},true);

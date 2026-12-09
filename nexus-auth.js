@@ -1,0 +1,70 @@
+/* NEXUS — sign-in with Google through Firebase Authentication (owner order 2026-12-09; design approved by the owner).
+   Only active when the build carries window.NEXUS_LOGIN (login-config.js, written at publish time from the owner's local
+   Firebase web config; the repository never carries it). Without it the game keeps the local nickname account.
+   The SDK is loaded from Google's CDN only when login is on; Firestore only when a nickname is claimed. Analytics is not
+   loaded. The browser keeps the session (Firebase default), so closing and reopening the page does not ask again.
+   NEXUS_LOGIN.driver is a test seam: the browser tests pass a stand-in with the same methods. */
+(function(){
+ 'use strict';
+ const cfg=window.NEXUS_LOGIN;
+ if(!cfg)return;
+ const V='11.0.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
+ let fb=null,fs=null,cur=null,listeners=[],ready=null;
+ const fail=(code,msg)=>Object.assign(new Error(msg||code),{code});
+ async function sdk(){
+  if(fb)return fb;
+  try{const [app,auth]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js')]);
+   const a=app.initializeApp(cfg.firebase);fb={A:auth,auth:auth.getAuth(a),app:a};return fb}
+  catch(e){throw fail('sdk-unavailable','Não foi possível carregar o login.')}
+ }
+ async function store(){
+  if(fs)return fs;const f=await sdk();
+  try{const F=await import(B+'firebase-firestore.js');fs={F,db:F.getFirestore(f.app)};return fs}
+  catch(e){throw fail('sdk-unavailable','Não foi possível carregar o login.')}
+ }
+ const pub=u=>u?{uid:u.uid,email:u.email||''}:null;
+ const real={
+  init(){return ready||(ready=sdk().then(f=>new Promise(ok=>{let first=true;f.A.onAuthStateChanged(f.auth,u=>{cur=pub(u);listeners.forEach(cb=>cb(cur));if(first){first=false;ok(cur)}})})))},
+  async signIn(){const f=await sdk();const r=await f.A.signInWithPopup(f.auth,new f.A.GoogleAuthProvider());return pub(r.user)},
+  async signOut(){const f=await sdk();await f.A.signOut(f.auth)},
+  // nickname book: nicknames/{key} -> {uid,name}; users/{uid} -> {name,key}. Rules in firebase/firestore.rules.
+  async nickname(uid){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'users',uid));return d.exists()?{name:d.data().name,key:d.data().key}:null},
+  async claim(uid,name,key){const {F,db}=await store();
+   await F.runTransaction(db,async tx=>{
+    const uref=F.doc(db,'users',uid),nref=F.doc(db,'nicknames',key);
+    const u=await tx.get(uref),n=await tx.get(nref);
+    if(n.exists()&&n.data().uid!==uid)throw fail('nick-taken','Esse apelido não está disponível.');
+    const old=u.exists()?u.data().key:null;
+    if(old&&old!==key)tx.delete(F.doc(db,'nicknames',old));
+    tx.set(nref,{uid,name});tx.set(uref,{name,key});
+   })},
+  async deleteAccount(){const f=await sdk(),u=f.auth.currentUser;if(!u)throw fail('no-user');
+   const {F,db}=await store();const d=await F.getDoc(F.doc(db,'users',u.uid));
+   // the account is deleted first: it needs a recent sign-in, and nothing is removed if that fails
+   await f.A.deleteUser(u);
+   try{if(d.exists())await F.deleteDoc(F.doc(db,'nicknames',d.data().key));await F.deleteDoc(F.doc(db,'users',u.uid))}catch(e){}
+  },
+  async idToken(){const f=await sdk();return f.auth.currentUser?f.auth.currentUser.getIdToken():null}
+ };
+ const D=cfg.driver||real;
+ window.NexusAuth={
+  enabled:true,
+  init:()=>D.init(),user:()=>cur,
+  onChange:cb=>{listeners.push(cb)},
+  signIn:async()=>{const u=await D.signIn();cur=u;return u},
+  signOut:async()=>{await D.signOut();cur=null},
+  nickname:uid=>D.nickname(uid),claim:(uid,n,k)=>D.claim(uid,n,k),
+  deleteAccount:()=>D.deleteAccount(),idToken:()=>D.idToken?D.idToken():Promise.resolve(null),
+  // user-facing text for the errors the sign-in and nickname calls can raise
+  explain(e){const c=e&&e.code||'';
+   if(c==='auth/popup-blocked')return 'O navegador bloqueou a janela do Google. Libere pop-ups para este site e tente de novo.';
+   if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return 'A janela do Google foi fechada. Toque em Entrar com Google para tentar de novo.';
+   if(c==='auth/network-request-failed')return 'Sem conexão com a internet. Confira a rede e tente de novo.';
+   if(c==='auth/unauthorized-domain')return 'Este endereço ainda não foi autorizado no login. Avise quem mantém o jogo.';
+   if(c==='auth/requires-recent-login')return 'Por segurança, saia, entre de novo com o Google e repita.';
+   if(c==='auth/too-many-requests')return 'Muitas tentativas. Espere um pouco e tente de novo.';
+   if(c==='nick-taken')return 'Esse apelido não está disponível. Tente outro.';
+   if(c==='permission-denied'||c==='failed-precondition'||c==='unavailable'||c==='sdk-unavailable')return 'Não foi possível verificar o apelido agora.';
+   return 'Algo deu errado. Tente de novo.'}
+ };
+})();

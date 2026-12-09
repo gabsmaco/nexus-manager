@@ -23,6 +23,15 @@ export function oneLink(url){
   config:'window.NEXUS_ROOMS_API="/api";window.NEXUS_ROOMS_LAB=false;window.NEXUS_ROOMS_AUTH="convite";\n',
   online:'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><a href="/">DOM Esports Manager</a>'};
 }
+// Google sign-in (owner order 2026-12-09): login-config.js carries the Firebase WEB config, which the owner keeps in
+// .cache/firebase-config.json (git-ignored). Analytics (measurementId) is dropped on purpose.
+export function loginConfig(cfg){
+ const need=['apiKey','authDomain','projectId','appId'];
+ if(!cfg||need.some(k=>typeof cfg[k]!=='string'||!cfg[k]))return null;
+ if(!/^[a-z0-9-]+\.firebaseapp\.com$/.test(cfg.authDomain)||!/^[a-z0-9-]+$/.test(cfg.projectId))return null;
+ const fb={};for(const k of [...need,'storageBucket','messagingSenderId'])if(typeof cfg[k]==='string')fb[k]=cfg[k];
+ return 'window.NEXUS_LOGIN={firebase:'+JSON.stringify(fb)+'};\n';
+}
 // only a Quick Tunnel address is ever linked
 export function onlinePage(url,when){
  const ok=/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url||'');
@@ -38,7 +47,7 @@ ${ok?`<a class="go" href="${url}">Entrar nas salas</a>`:'<p><strong>As salas est
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
- const dry=process.argv.includes('--dry'),withArt=process.argv.includes('--com-escudos'),note=process.argv.slice(2).find(a=>!a.startsWith('--'))||'';
+ const dry=process.argv.includes('--dry'),withArt=process.argv.includes('--com-escudos'),withLogin=process.argv.includes('--com-login'),note=process.argv.slice(2).find(a=>!a.startsWith('--'))||'';
  const git=(...a)=>execFileSync('git',a,{cwd:ROOT,encoding:'utf8'}).trim();
  const sha=git('rev-parse','--short','HEAD'),cache=join(ROOT,'.cache'),tree=join(cache,'publish-tree'),dist=join(tree,'dist');
  rmSync(tree,{recursive:true,force:true});mkdirSync(tree,{recursive:true});
@@ -48,8 +57,11 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  execFileSync(process.execPath,['build.mjs'],{cwd:tree,stdio:'ignore'});
  if(!withArt&&existsSync(join(dist,'logos'))&&readdirSync(join(dist,'logos')).length)throw new Error('escudos no pacote: publicação recusada (use --com-escudos só com ordem do titular)');
  const day=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Bahia',day:'2-digit',month:'2-digit'}).format(new Date());
- const index=join(dist,'index.html');writeFileSync(index,stamp(readFileSync(index,'utf8'),`TESTE ${day} · versão ${sha}${withArt?' + escudos e camisas':''} · projeto de fã, sem afiliação nem licença da Riot ou dos clubes${note?' · '+note:''}`));
+ const index=join(dist,'index.html');writeFileSync(index,stamp(readFileSync(index,'utf8'),`TESTE ${day} · versão ${sha}${withArt?' + escudos e camisas':''}${withLogin?' + login Google':''} · projeto de fã, sem afiliação nem licença da Riot ou dos clubes${note?' · '+note:''}`));
  let guest=null;try{guest=JSON.parse(readFileSync(join(cache,'beta-access.json'),'utf8'))}catch{}
+ if(withLogin){let c=null;try{c=loginConfig(JSON.parse(readFileSync(join(cache,'firebase-config.json'),'utf8')))}catch{}
+  if(!c)throw new Error('login: falta .cache/firebase-config.json válido (apiKey, authDomain, projectId, appId)');
+  writeFileSync(join(dist,'login-config.js'),c)}
  mkdirSync(join(dist,'online'),{recursive:true});
  const one=oneLink(guest?.url);
  if(one){writeFileSync(join(dist,'vercel.json'),one.vercel);writeFileSync(join(dist,'rooms-config.js'),one.config)}

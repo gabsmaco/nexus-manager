@@ -2,7 +2,18 @@
 // both sides get the same result and replay). Runs in the Linux lab job too (rooms-lab).
 import assert from 'node:assert/strict';
 import {sanitize} from '../server/rooms-server.mjs';
-import {measure,report} from '../tools/rooms-capacity.mjs';
+import {measure,report,sameReplay} from '../tools/rooms-capacity.mjs';
+// 0. replay comparison: the shared presentation clock may differ between two requests (a busy inline server answers seconds apart),
+// but the match itself may not. Measured 09/12: 3 of 150 inline pairs differed only in `presentation` and `report`.
+{const base={draft:{a:1},minutes:30},ev=n=>Array.from({length:n},(_,i)=>({t:i,k:'x'}));
+ const at=(t,revealed,n,rep)=>({...base,presentation:{t,revealed},report:rep,events:ev(n)});
+ assert.ok(sameReplay(at(138,false,5,['a']),at(139,false,6,['a','b'])),'relógios diferentes, mesma partida');
+ assert.ok(sameReplay(at(10,false,3,['a']),at(10,false,3,['a'])),'iguais');
+ assert.ok(!sameReplay({...at(10,false,3,['a']),minutes:31},at(10,false,3,['a'])),'minutos diferentes é divergência de verdade');
+ assert.ok(!sameReplay({...at(10,false,3,['a']),draft:{a:2}},at(10,false,3,['a'])),'draft diferente é divergência de verdade');
+ const bad=at(12,false,4,['a']);bad.events[1]={t:1,k:'y'};assert.ok(!sameReplay(bad,at(13,false,5,['a'])),'eventos que não são prefixo uns dos outros divergem');
+ assert.ok(!sameReplay({...base,winner:'A',kills:[1,2],presentation:{t:1,revealed:true},report:['a'],events:[]},{...base,winner:'B',kills:[1,2],presentation:{t:1,revealed:true},report:['a'],events:[]}),'vencedor diferente diverge');
+ assert.ok(!sameReplay(null,at(1,false,1,[])))}
 // 1. sanitize: secrets never reach a log line
 {const tok='a'.repeat(64);
  const s=sanitize(`falha com Bearer ${tok} pin=1234abc token:"xyz" senha=segredo email ana.b@exemplo.com.br sessão ${'0f'.repeat(20)}\n\u0007linha`);

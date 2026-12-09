@@ -55,7 +55,10 @@
    ${online()&&tp().feedback?`<div class="rm-box rm-feedback"><h3>Enviar sugestão ao titular</h3><p class="muted">Fica só no computador do titular, com seu apelido e o horário. Nada mais é coletado.</p>
     <label>Tipo <select id="rmFbCat"><option value="bug">Erro</option><option value="jogabilidade">Jogabilidade</option><option value="visual">Visual</option><option value="ideia">Ideia</option><option value="outro">Outro</option></select></label>
     <textarea id="rmFbText" maxlength="1000" rows="3" placeholder="O que aconteceu ou o que você sugere?"></textarea> ${btn('Enviar sugestão','rmfeedback')}</div>`:''}
-   <div class="rm-box"><h3>Salas públicas abertas</h3>${pub.length?`<ul class="rm-list">${pub.map(r=>`<li><b>${h(r.code)}</b> · anfitrião ${h(r.host)} · expira em ${mmss(r.expiresAt-Date.now())} ${btn('Abrir','rmopen',r.id)}</li>`).join('')}</ul>`:'<p class="muted">Nenhuma sala pública aberta.</p>'}</div>
+   <div class="rm-box"><h3>Salas abertas</h3>${pub.length?`<ul class="rm-list rm-open">${pub.map(r=>{
+    // 02-MSG-069: who made it, format, seats, how long it has been waiting; one tap to enter (own rooms open instead)
+    const waited=Math.max(0,(K.TTL?.open||30*60e3)-(r.expiresAt-Date.now()));
+    return `<li><b>${h(r.host)}</b> · sala ${h(r.code)} · amistoso BO1 · <span title="vagas">${r.guest?2:1}/2</span> · aberta há ${mmss(waited)} ${r.host===me()?btn('Abrir','rmopen',r.id):btn('Entrar','rmenter',r.id,'primary')}</li>`}).join('')}</ul>`:'<p class="muted">Nenhuma sala aberta agora. Crie uma e espere um adversário.</p>'}</div>
   </section>`;
  }
  function side(r,who,label){const snap=r.snapshots[who];return `<div class="rm-side rm-${who}"><small>${label}</small><b>${h(r[who]||'Vaga aberta')}</b>${snap&&snap.locked?'<em>Pronto (elenco travado; revelado quando os dois confirmarem)</em>':snap?`<em>Pronto (elenco travado) · ${TACT[snap.tactic]}</em><ol>${K.ROLES.map(x=>`<li>${ROLE[x]} · ${h(E.P[snap.lineup[x].id]?.name||snap.lineup[x].id)} ${snap.lineup[x].rating}</li>`).join('')}</ol>`:(r[who]?'<em>Escolhendo elenco</em>':'')}</div>`}
@@ -76,7 +79,8 @@
  function roomView(r){
   const left=r.expiresAt-Date.now(),mine=r.host===me(),test=tp().kind==='local';
   let body='';
-  if(r.state==='open')body=`<p>${r.visibility==='private'?`Código da sala: <b class="rm-code">${h(r.code)}</b> · `:''}Expira em ${mmss(left)} sem oponente.</p>
+  if(r.state==='open')body=`<p>${mine?'<b>Aguardando adversário…</b> ':''}${r.visibility==='private'?`Código da sala: <b class="rm-code">${h(r.code)}</b> · `:''}Expira em ${mmss(left)} sem oponente.</p>
+   ${!mine&&online()&&r.visibility==='public'&&r.host!==me()?`<p>${btn('Entrar na sala','rmenter',r.id,'primary')}</p>`:''}
    ${mine?`<label>Convidar usuário <input id="rmInvite" placeholder="apelido"></label> ${btn('Convidar','rminvite')}${r.invited?` <small>convite pendente: ${h(r.invited)}</small>`:''}`:''}
    ${test?`<p class="rm-test">${btn('Teste local: convidado entra','rmguestjoin')}</p>`:''}`;
   if(r.state==='full'){const done=!!r.snapshots[mine?'host':'guest'];
@@ -146,6 +150,8 @@
    else if(a==='rmjoin'){const c=(document.getElementById('rmCode')?.value||'').trim().toUpperCase();
     if(tp().joinCode){const x=await out(tp().joinCode(c));if(x.room){current=x.room.id;pick={}}}
     else{const r=tp().byCode(c);if(!r)msg='Código não encontrado.';else{const x=await out(tp().join(r.id,me(),c));if(x.room)current=r.id}}}
+   else if(a==='rmenter'){const r=tp().get(id)||tp().listPublic().find(x=>x.id===id);if(r&&r.host===me()){current=id;pick={}}
+    else{const x=await out(tp().join(id,me(),r?.visibility==='public'?undefined:r?.code));if(x.room){current=id;pick={}}else if(online())await tp().refresh()}}
    else if(a==='rmaccept'){const r=tp().get(id);const x=await out(tp().join(id,me(),r?.code));if(x.room){current=id;pick={}}}
    else if(a==='rmdecline'){await out(tp().decline(id,me()));if(online())await tp().refresh()}
    else if(a==='rminvite'){await out(tp().invite(current,me(),(document.getElementById('rmInvite')?.value||'').trim().toLowerCase()))}

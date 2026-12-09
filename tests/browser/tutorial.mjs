@@ -30,6 +30,12 @@ const next=async p=>{await p.click('[data-tut="next"]');await p.waitForTimeout(2
 try{
  // 1) automated browser: no auto start without ?tutorial=1 (so the other browser tests are never blocked)
  {const p=await open({width:1280,height:800},'');await p.waitForTimeout(1500);assert.equal(await p.$('.tut-card'),null,'sem ?tutorial=1 nao abre sozinho em navegador automatizado');await p.context().close()}
+ // 1b) not over the login gate (beta, 09/12): while the login panel (#lgTitle) is up the tutorial waits; it opens once the player is in
+ {const c=await br.newContext({viewport:{width:1280,height:800}}),p=await c.newPage();
+  await p.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{const b=document.createElement('b');b.id='lgTitle';b.textContent='login';document.body.appendChild(b)})});
+  await p.goto(base+'?start=paiN%20Gaming&tutorial=1',{waitUntil:'load'});await p.waitForSelector('#nav button[data-id="home"]');await p.waitForTimeout(2500);
+  assert.equal(await p.$('.tut-card'),null,'tutorial nao abre por cima do login');
+  await p.evaluate(()=>document.getElementById('lgTitle').remove());await p.waitForSelector('.tut-card',{timeout:8000});await c.close()}
  // 2) first run
  const p=await open({width:1280,height:800},'&tutorial=1');
  await p.waitForSelector('.tut-card',{timeout:6000});

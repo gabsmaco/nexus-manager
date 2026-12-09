@@ -73,7 +73,7 @@
   const hooks=[],AUTO=(()=>{try{if(Q==='1')sessionStorage.setItem('dom-tutorial-auto','1');return !navigator.webdriver||sessionStorage.getItem('dom-tutorial-auto')==='1'}catch(e){return !navigator.webdriver}})();
   const q=s=>document.querySelector(s);
   const pick=t=>{const a=Array.isArray(t)?t:[t];for(const s of a){const el=q(s);if(el)return el}return null};
-  const ready=()=>!document.documentElement.dataset.boot&&q('#nav .nav[data-id="home"]')&&!q('[data-a="ncgo"]')&&!q('#view .nc');
+  const ready=()=>!document.documentElement.dataset.boot&&q('#nav .nav[data-id="home"]')&&!q('[data-a="ncgo"]')&&!q('#view .nc')&&!q('#lgTitle');// not over the login gate: the tutorial starts after the player has signed in
   const vis=el=>{if(!el)return null;const r=el.getBoundingClientRect();return r.width>2&&r.height>2?r:null};
   const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const page=()=>{const a=q('#nav .nav.active')||q('#nav .nav[aria-current="page"]');return a?a.dataset.id:null};

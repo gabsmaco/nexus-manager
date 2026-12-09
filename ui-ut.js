@@ -28,7 +28,7 @@
   const face=`<div class="ut-face"><div class="ut-top"><b class="ut-ovr">${c.rating}</b><span class="ut-role" title="${h(role(c.role))}">${ROLEICON[c.role]||'•'}<small>${({top:"TOP",jungle:"JGL",mid:"MID",adc:"ADC",sup:"SUP"})[c.role]||h(String(c.role).toUpperCase())}</small></span></div>
    <div class="ut-photo">${avatar(p)}</div><div class="ut-name">${h(p.name||c.id)}</div><div class="ut-meta"><span>${h(teamTag(p))}</span><span class="ut-rar"><i class="ut-gem" aria-hidden="true">${RGEM[rar]}</i>${RLABEL[rar]}</span></div>${act}</div>`;
   return flip?`<button class="ut-card ut-${rar} ut-flip ${revealed.has(c.uid)?'open':''}" data-a="utreveal" data-id="${h(c.uid)}" style="--i:${idx}"><div class="ut-inner"><div class="ut-back"><span>DOM</span></div>${face}</div></button>`
-   :`<div class="ut-card ut-${rar}">${face}</div>`;
+   :`<div class="ut-card ut-${rar}"${c.uid?` data-uid="${h(c.uid)}"`:''}>${face}</div>`;
  }
  const squadCards=()=>R.map(r=>s.cards.find(c=>c.uid===s.squad?.[r])||null);
  const ovr=()=>{const xs=squadCards().filter(Boolean).map(c=>c.rating);return xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.length):0};
@@ -122,7 +122,18 @@
  // that title there: moves made inside the simulated career do not change it.
  window.NexusPlayerStory=id=>careerHtml({...(realOf(id)||{}),...(P[id]||{})});
  if(typeof profile==='function'){const baseProfile=profile;profile=function(id){baseProfile(id);const m=document.getElementById('modal');
-  if(!m||!m.open||m.querySelector('.ut-career'))return;const story=window.NexusPlayerStory(id);if(story)m.insertAdjacentHTML('beforeend','<h2 class="pl-story">História real</h2>'+story)}}
+  if(!m||!m.open||m.querySelector('.ut-career'))return;const story=window.NexusPlayerStory(id);
+  // owner 09/12 (02-MSG-063): the real story comes first, right under the name and country line, not at the end of the modal
+  if(story){const html='<h2 class="pl-story">História real</h2>'+story,anchor=m.children[1];if(anchor)anchor.insertAdjacentHTML('afterend',html);else m.insertAdjacentHTML('beforeend',html)}}}
+ // Ultimate Nexus (owner 09/12, 02-MSG-062): tapping a player's photo or name in the squad or in the pick list opens the same
+ // real story, first thing in the modal. Picking a position (utpick) and Escalar/Titular stay as they were: only the photo and
+ // the name are taken. It is a plain listener, not a data-a action, because the handler below swallows every "ut…" action.
+ const storySheet=uid=>{const c=(s.cards||[]).find(x=>x.uid===uid),m=document.getElementById('modal');if(!c||!m)return;
+  const p={...(realOf(c.id)||{}),...(P[c.id]||{})},st=window.NexusPlayerStory(c.id);
+  m.innerHTML=`<div class="row">${avatar(p)}<h2>${h(p.name||c.id)}</h2><span class="spacer"></span>${btn('Fechar','close')}</div><p>${h(p.team?team(p.team):'Sem clube nos dados')} · ${h(p.country||'País não informado')} · ${h(role(c.role))} · nota da carta <b>${c.rating}</b> <em class="muted">(simulada)</em></p><h2 class="pl-story">História real</h2>${st||'<p class="muted">Sem história registrada nos dados para este jogador.</p>'}`;
+  if(!m.open)m.showModal();m.querySelector('[data-a="close"]')?.focus()};
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.ut-squad .ut-card[data-uid] .ut-photo, .ut-squad .ut-card[data-uid] .ut-name');if(!t)return;
+  e.stopImmediatePropagation();e.preventDefault();storySheet(t.closest('.ut-card').dataset.uid)},true);
  function detail(uid){const c=lastPack.find(x=>x.uid===uid)||(s.cards||[]).find(x=>x.uid===uid);const m=document.getElementById('modal');if(!c||!m)return;
   const p={...(realOf(c.id)||{}),...(P[c.id]||{})},rar=ORDER.includes(c.rarity)?c.rarity:'BRONZE',st=p.stats,age=(()=>{try{const a=E.playerAge?.(p,s);return Number.isFinite(a)?Math.floor(a):null}catch(e){return null}})();
   const inSquad=Object.values(s.squad||{}).includes(uid),fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';

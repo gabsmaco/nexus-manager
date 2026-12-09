@@ -184,3 +184,5 @@ button.ut-card{cursor:pointer}
 .ut-career h3{margin:8px 0 2px;font-size:var(--fs-sm);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .ut-facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;font-size:var(--fs-sm)}
 .ut-tl{margin:0;padding-left:18px;font-size:var(--fs-sm);display:grid;gap:3px}
+/* Ultimate Nexus: foto e nome do jogador abrem a historia real (ui-ut.js) */
+.ut-squad .ut-card[data-uid] .ut-photo,.ut-squad .ut-card[data-uid] .ut-name{cursor:pointer}

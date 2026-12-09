@@ -149,6 +149,8 @@ jobs:
       - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/update-notice.mjs dist
       # Google sign-in as the first screen, with a stand-in for Google/Firebase injected by the test only
       - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/login-flow.mjs dist
+      # real story first in the player modal and from the Ultimate Nexus squad (photo or name)
+      - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/player-story.mjs dist
       - run: NEXUS_BROWSER=/usr/bin/google-chrome node live-demo/run.mjs --ci --matches 3 --speed 4
       - if: always()
         uses: actions/upload-artifact@v4

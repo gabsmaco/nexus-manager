@@ -26,6 +26,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões e
 - Ligas: os times das seis ligas principais usam os elencos inscritos em 2026; cada temporada tem todos os participantes; o filtro de ligas lista só quem disputou (inclui o Circuito Desafiante).
 - Conta: na primeira entrada o jogador cria a conta (apelido, guardada no aparelho) e começa sem carreira; depois escolhe o clube.
 - Telas: a página se ajusta à altura da janela (até 72%) e o menu não rola para o lado; o escudo aparece junto do nome do time nas telas e na camisa.
+- Camisas: onde houver a imagem local do uniforme do clube, ela substitui o desenho (não vai ao site de teste).
+- Um endereço só para jogar: as salas online funcionam dentro do próprio site.
 
 ### Adicionado e corrigido (2026-12-07)
 - **Identidade:** visual rubro-negro, ícones novos na Central, no menu e nas posições; "Ultimate Team" passa a "Ultimate Nexus" nas telas (66ca4c1, 2f8789e).

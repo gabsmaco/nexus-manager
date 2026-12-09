@@ -1,6 +1,6 @@
 // The test-site extras: version stamp and the /online page that only ever links a Quick Tunnel.
 import assert from 'node:assert/strict';
-import {stamp,onlinePage} from '../tools/publish-test.mjs';
+import {stamp,onlinePage,oneLink} from '../tools/publish-test.mjs';
 assert.match(stamp('<body></body>','TESTE <x> · versão abc'),/versão abc<\/div><\/body>$/);
 assert.doesNotMatch(stamp('<body></body>','<x>'),/<x>/,'the note is escaped');
 const on=onlinePage('https://um-dois.trycloudflare.com','08/12, 09:20');
@@ -8,4 +8,9 @@ assert.match(on,/href="https:\/\/um-dois\.trycloudflare\.com"/);assert.match(on,
 for(const bad of [undefined,'https://example.com','javascript:alert(1)','https://a.trycloudflare.com"><script>']){
  const p=onlinePage(bad,'');assert.match(p,/desligadas/);assert.doesNotMatch(p,/class="go"|<script/);
 }
+// one link: only a Quick Tunnel is ever forwarded to
+const one=oneLink('https://um-dois.trycloudflare.com');
+assert.equal(JSON.parse(one.vercel).rewrites[0].destination,'https://um-dois.trycloudflare.com/api/:path*');
+assert.match(one.config,/NEXUS_ROOMS_API="\/api"/);assert.match(one.online,/url=\//);
+for(const bad of [undefined,'https://example.com','https://a.trycloudflare.com/x"'])assert.equal(oneLink(bad),null);
 console.log('publish-test: ok');

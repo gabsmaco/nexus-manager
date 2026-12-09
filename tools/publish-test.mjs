@@ -15,6 +15,13 @@ export function stamp(html,text){
  const box=`<div id="testStamp" role="note" style="position:fixed;left:8px;bottom:8px;z-index:9999;max-width:min(92vw,520px);padding:6px 10px;border-radius:8px;background:#14090bee;border:1px solid #f1556a88;color:#f7eef0;font:12px/1.35 system-ui,sans-serif;cursor:pointer" title="toque para esconder" onclick="this.remove()">${esc(text)}</div>`;
  return html.includes('</body>')?html.replace('</body>',()=>box+'</body>'):html+box;
 }
+// One address for players: while guest access is on, the site itself offers the rooms and forwards /api to the tunnel.
+export function oneLink(url){
+ if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url||''))return null;
+ return {vercel:JSON.stringify({rewrites:[{source:'/api/:path*',destination:url+'/api/:path*'}]}),
+  config:'window.NEXUS_ROOMS_API="/api";window.NEXUS_ROOMS_LAB=false;window.NEXUS_ROOMS_AUTH="convite";\n',
+  online:'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><a href="/">DOM Esports Manager</a>'};
+}
 // only a Quick Tunnel address is ever linked
 export function onlinePage(url,when){
  const ok=/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url||'');
@@ -41,11 +48,13 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const index=join(dist,'index.html');writeFileSync(index,stamp(readFileSync(index,'utf8'),`TESTE ${day} · versão ${sha} · projeto de fã, sem afiliação nem licença da Riot ou dos clubes${note?' · '+note:''}`));
  let guest=null;try{guest=JSON.parse(readFileSync(join(cache,'beta-access.json'),'utf8'))}catch{}
  mkdirSync(join(dist,'online'),{recursive:true});
- writeFileSync(join(dist,'online','index.html'),onlinePage(guest?.url,guest?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Bahia',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(guest.at)):''));
+ const one=oneLink(guest?.url);
+ if(one){writeFileSync(join(dist,'vercel.json'),one.vercel);writeFileSync(join(dist,'rooms-config.js'),one.config)}
+ writeFileSync(join(dist,'online','index.html'),one?one.online:onlinePage(guest?.url,''));
  if(dry){console.log('pacote pronto, sem publicar: '+dist);process.exit(0)}
  const vercel=args=>execFileSync('npx',['--offline','--yes','vercel@68.7.0',...args,'--scope','dombeyel-6868'],{cwd:dist,stdio:'ignore',shell:process.platform==='win32'});
  vercel(['link','--yes','--project','dom-manager-jogo']);vercel(['deploy','--prod','--yes']);
  let live=false;for(let i=0;i<20&&!live;i++){live=(await fetch(SITE+'/?v='+sha+i).then(r=>r.text())).includes('versão '+sha);if(!live)await new Promise(r=>setTimeout(r,3000))}
  rmSync(tree,{recursive:true,force:true});rmSync(join(cache,'publish-tree.tar'),{force:true});
- console.log(live?`no ar: ${sha}\n  jogo: ${SITE}\n  salas online: ${SITE}/online`:'publicado, mas a versão nova ainda não apareceu');
+ console.log(live?`no ar: ${sha}\n  jogo${one?' e salas (um link só)':''}: ${SITE}`:'publicado, mas a versão nova ainda não apareceu');
 }

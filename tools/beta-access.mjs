@@ -6,12 +6,12 @@
 //   node tools/beta-access.mjs start | stop | status | invite <apelido> | revoke <apelido>
 import {spawn,execFileSync} from 'node:child_process';
 import {existsSync,mkdirSync,openSync,readFileSync,writeFileSync,rmSync,cpSync} from 'node:fs';
-import {join,dirname} from 'node:path';
+import {join,dirname,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import https from 'node:https';
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),CACHE=join(ROOT,'.cache'),PORT=8787;
-const STATE=join(CACHE,'beta-access.json'),DB=join(CACHE,'rooms-beta.sqlite'),SITE='.cache/beta-site',CRESTS=join(CACHE,'beta-escudos');
+const STATE=join(CACHE,'beta-access.json'),DB=join(CACHE,'rooms-beta.sqlite'),SITE='.cache/beta-site',CRESTS=join(CACHE,'beta-escudos'),SHIRTS=join(CACHE,'beta-camisas');
 const CLOUDFLARED=['C:/Program Files (x86)/cloudflared/cloudflared.exe','C:/Program Files/cloudflared/cloudflared.exe'];
 
 export const tunnelUrl=log=>(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/.exec(String(log))||[null])[0];
@@ -50,7 +50,7 @@ function buildSite(){
  rmSync(tree,{recursive:true,force:true});mkdirSync(tree,{recursive:true});
  execFileSync('git',['archive','--format=tar','-o',join(CACHE,'beta-tree.tar'),'HEAD'],{cwd:ROOT});
  execFileSync('tar',['-xf','../beta-tree.tar'],{cwd:tree});
- if(existsSync(CRESTS))cpSync(join(ROOT,'logos'),join(tree,'logos'),{recursive:true});
+ if(existsSync(CRESTS))cpSync(join(ROOT,'logos'),join(tree,'logos'),{recursive:true,filter:src=>existsSync(SHIRTS)||!basename(src).startsWith('kit-')});
  execFileSync(process.execPath,['build.mjs'],{cwd:tree,stdio:'ignore'});
  rmSync(join(ROOT,SITE),{recursive:true,force:true});cpSync(join(tree,'dist'),join(ROOT,SITE),{recursive:true});
  rmSync(tree,{recursive:true,force:true});rmSync(join(CACHE,'beta-tree.tar'),{force:true});return sha;
@@ -89,8 +89,8 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   // new game screens for guests without changing the address (the page files are read on each request); a change in
   // the server itself still needs stop + start
   else if(cmd==='refresh'){const s=state();if(!s)throw new Error('o acesso está desligado');
-   if(who==='--escudos'){mkdirSync(CACHE,{recursive:true});writeFileSync(CRESTS,new Date().toISOString())}else if(who==='--sem-escudos')rmSync(CRESTS,{force:true});
-   s.build=buildSite();writeFileSync(STATE,JSON.stringify(s));console.log('Jogo dos convidados atualizado para '+s.build+(existsSync(CRESTS)?', COM escudos.':', sem escudos.'))}
+   for(const [name,file] of [['escudos',CRESTS],['camisas',SHIRTS]]){if(process.argv.includes('--'+name)){mkdirSync(CACHE,{recursive:true});writeFileSync(file,new Date().toISOString())}else if(process.argv.includes('--sem-'+name))rmSync(file,{force:true})}
+   s.build=buildSite();writeFileSync(STATE,JSON.stringify(s));console.log('Jogo dos convidados atualizado para '+s.build+(existsSync(CRESTS)?', COM escudos':', sem escudos')+(existsSync(CRESTS)&&existsSync(SHIRTS)?' e camisas.':', sem camisas.'))}
   else if(cmd==='status'){const s=state(),on=s&&ours(s.tunnel,'cloudflared.exe')&&ours(s.server,'node.exe');console.log(on?`LIGADO (versão ${s.build}): ${s.url}`:'DESLIGADO')}
   else if((cmd==='invite'||cmd==='revoke')&&who){
    const {openStore,createInvite,revokeInvites}=await import('../server/rooms-server.mjs');mkdirSync(CACHE,{recursive:true});const db=openStore(DB);

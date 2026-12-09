@@ -853,6 +853,12 @@ async function storage(){
   const r=await page.evaluate(()=>({crests:document.querySelectorAll('#view .tl-i').length,side:document.documentElement.scrollWidth-window.innerWidth,settings:(document.querySelector('#nav button[data-id="settings"]')?.getBoundingClientRect().width||0)>20}));
   const ok=r.crests>0&&r.side<=1&&r.settings;if(!ok)console.log('  telas: '+JSON.stringify(r));return ok;
  });
+ // owner's request of 08/12: real shirts. They exist only where the local pictures exist (never in CI).
+ await feature('Elenco: camisa real do time quando o arquivo local existe',async()=>{
+  await nav('roster');await page.waitForTimeout(1200);
+  const r=await page.evaluate(()=>({files:(window.NEXUS_KIT_FILES||[]).length,list:Array.isArray(window.NEXUS_KIT_FILES),mine:[...document.querySelectorAll('#view .avatar>.kit[data-art]')].filter(k=>(window.NEXUS_KIT_FILES||[]).includes(k.dataset.art)).length,art:document.querySelectorAll('#view .avatar>.kit.art').length}));
+  console.log('  camisas: '+JSON.stringify(r));return r.list&&(r.mine===0||r.art>0);
+ });
  await feature('Armazenamento: cópia de segurança e restauração',async()=>{
   await nav('settings');
   await page.evaluate(()=>NexusStore.backup(store,'Cópia da demo',JSON.stringify(s)));

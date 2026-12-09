@@ -52,7 +52,7 @@ if (portraitPack) {
 // UI falls back to its own monograms. Mitigation for the PI gate, not its approval. The default build is unchanged.
 const PI_NEUTRAL=process.argv.includes("--pi-neutro")||process.env.NEXUS_PI_NEUTRO==="1";
 if(PI_NEUTRAL){await rm("dist/photos",{recursive:true,force:true});await rm("dist/logos",{recursive:true,force:true});media.length=0;console.log("NEXUS: build neutra a PI: sem retratos, escudos nem arte de campeão de terceiros.")}
-await writeFile("dist/media-hosted.js","window.NEXUS_HOSTED_MEDIA="+JSON.stringify(media)+";"+(PI_NEUTRAL?"window.NEXUS_PI_NEUTRAL=true;":"")+"\n");
+await writeFile("dist/media-hosted.js","window.NEXUS_HOSTED_MEDIA="+JSON.stringify(media)+";window.NEXUS_KIT_FILES="+JSON.stringify(media.filter(p=>p.startsWith("logos/kit-")))+";"+(PI_NEUTRAL?"window.NEXUS_PI_NEUTRAL=true;":"")+"\n");
 console.log("NEXUS: "+media.length+" imagens autorizadas incluídas.");
 // DOM PROTECTION (P0): pre-publication gate. dist/ is what Vercel and the private demo serve: any credential or
 // private key in it aborts the build (exit 1), so nothing with a secret is ever distributed. Values are never printed.

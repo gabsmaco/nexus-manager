@@ -3,6 +3,11 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Retomada (2026-12-08, noite): beta no ar em `be9741d` (site, convidados e demo privada)
+- Um link só para jogar: o site de teste oferece as salas e encaminha `/api` ao PC do titular. Se o túnel mudar (`beta-access start`), publicar o site de novo.
+- Camisas do CBLOL (8) e 7 escudos novos: locais; no acesso dos convidados por ordem do titular; site de teste sem imagens de clube até ele responder.
+- Falta: camisas das outras ligas (pelas fotos dos jogadores), login com Google (aguarda o projeto Firebase).
+
 ### Retomada (2026-12-08, 21h): `6dfbbbc` no site de teste e nos convidados
 - Circuito Desafiante com os 10 times inscritos (2 vagas na fonte); inscrição em time de base não tira jogador do principal. Regressão 118/118, Live Demo 63/63, CI verde.
 - Demais pendências: as do bloco abaixo, menos o Circuito Desafiante.

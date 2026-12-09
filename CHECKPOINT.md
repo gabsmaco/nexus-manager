@@ -3,6 +3,13 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Retomada (2026-12-09, 16h30): beta no ar em `c180a47` (login, escudos, camisas, aceite dos termos, logs)
+- Entregue: Sandbox só do dono (02-MSG-074), logs privados com aceite antes de qualquer gravação (02-MSG-076), `privacidade.html`, patches 48/49, interruptor da animação do pacote, "Apagar conta" na ordem certa. Regressão 127/127, Live Demo 71/71, CI verde.
+- Limpeza de 30 dias: `tools/logs-cleanup.mjs` (conta de serviço, chave fora do Git e do Drive) + `tools/logs-cleanup-schedule.ps1`. `--check` e `--dry` passaram; **Agendador não registrado**: a chave `5ea47d37` foi exposta (02-MSG-077) e o titular decide trocar ou manter.
+- Medido: site 3,06 MB na 1ª visita e 0,01 MB na 2ª (entrada); salas, modo normal: 200 pares simultâneos sem erro (p95 19 s). Modo em linha: "replay divergente" a partir de 50 pares, causa não investigada. Túnel grátis não medido.
+- Reconferência das MSG-045 a 064: `docs/handoff` não guarda; resumo em 07-REUNIAO-013 (Drive). Abertos: logos de ligas e dados de elenco pela PandaScore, times faltantes (Dignitas, Disguised, DetonatioN FocusMe, Leviatan) e ligas menores, camisas das demais ligas, teste de carga completo (CPU/memória, partidas isoladas, túnel).
+- Titular: colar as regras novas do Firestore e criar `admins/<UID>`; apagar o arquivo SEGREDO da PandaScore do Drive e gerar token novo; decidir a chave de serviço. Painel local de custo e sessões aguarda OK sobre custo em tempo e tokens.
+
 ### Retomada (2026-12-08, noite): beta no ar em `be9741d` (site, convidados e demo privada)
 - Um link só para jogar: o site de teste oferece as salas e encaminha `/api` ao PC do titular. Se o túnel mudar (`beta-access start`), publicar o site de novo.
 - Camisas do CBLOL (8) e 7 escudos novos: locais; no acesso dos convidados por ordem do titular; site de teste sem imagens de clube até ele responder.

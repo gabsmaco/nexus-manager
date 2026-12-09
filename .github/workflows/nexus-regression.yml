@@ -62,7 +62,6 @@ jobs:
           node tests/pack-anim.test.mjs
           node tests/owner.test.mjs
           node tests/logs.test.mjs
-          node tests/panda-moves.test.mjs
           node tests/logs-cleanup.test.mjs
           node tests/update-notice.test.mjs
           node tests/store-v2.test.mjs

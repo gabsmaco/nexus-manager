@@ -22,6 +22,8 @@ const stand=()=>{
   isAdmin:async()=>L.getItem('fk-admin')==='1',
   nickname:async uid=>book()['u:'+uid]||null,
   claim:async(uid,name,key)=>{const b=book();if(b['k:'+key]&&b['k:'+key]!==uid)throw code('nick-taken');b['k:'+key]=uid;b['u:'+uid]={name,key};save(b)},
+  logPut:async(id,d)=>{const a=JSON.parse(L.getItem('fk-logs')||'{}');a[id]=d;L.setItem('fk-logs',JSON.stringify(a))},
+  logDel:async u=>{const a=JSON.parse(L.getItem('fk-logs')||'{}');let n=0;for(const k of Object.keys(a))if(a[k].uid===u){delete a[k];n++}L.setItem('fk-logs',JSON.stringify(a));return n},
   deleteAccount:async()=>{L.removeItem('fk-user')},idToken:async()=>'t'}};
 };
 const b=await chromium.launch({executablePath:process.env.NEXUS_BROWSER,headless:true});
@@ -68,6 +70,20 @@ try{
  await p.click('#nav button[data-id="settings"]');await p.waitForSelector('#sandbox',{state:'attached'});
  await p.waitForFunction(()=>{const e=document.getElementById('sandbox');return !!e&&!(e.closest('label')||e.parentElement).hidden&&!e.disabled},null,{timeout:6000});
  await p.evaluate(()=>localStorage.removeItem('fk-admin'));
+ // 6c. private diagnostics (02-MSG-076): panel present with login, key actions reach the log as counters, off switch stops, delete clears
+ await p.waitForSelector('#logsPanel',{timeout:6000});await p.evaluate(()=>document.querySelectorAll('.org-closed>.org-h').forEach(h=>h.click()));assert.match(await txt('#logsPanel'),/Nunca registra senha, e-mail, apelido/);
+ await p.evaluate(()=>window.NexusLog.event('career-start'));await p.evaluate(()=>window.NexusLog.flush());
+ const logs=await p.evaluate(()=>JSON.parse(localStorage.getItem('fk-logs')||'{}'));const ks=Object.keys(logs);
+ assert.ok(ks.some(k=>/^u1__\d{8}__career-start$/.test(k)),'career-start counter written: '+ks.join(','));
+ assert.doesNotMatch(JSON.stringify(logs),/treinador@|Coach Lume/,'no e-mail or nickname in the log');
+ await p.uncheck('#logsOn');await p.evaluate(()=>localStorage.removeItem('fk-logs'));
+ await p.evaluate(()=>window.NexusLog.event('pack-open'));await p.evaluate(()=>window.NexusLog.flush());
+ assert.equal(await p.evaluate(()=>localStorage.getItem('fk-logs')),null,'nothing sent when switched off');
+ await p.check('#logsOn');await p.evaluate(()=>{window.NexusLog.event('pack-open');return window.NexusLog.flush()});
+ assert.ok(await p.evaluate(()=>/pack-open/.test(localStorage.getItem('fk-logs')||'')),'sends again after switching back on');
+ await p.click('#logsPanel [data-lg2="del"]');await p.waitForFunction(()=>/foram apagados/.test(document.getElementById('logsMsg').textContent),null,{timeout:6000});
+ assert.equal(await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('fk-logs')||'{}')).length),0,'delete clears the account logs');
+ await p.check('#logsOn');
  // 7. Sair -> gate again; the career is kept on the device
  await p.click('#accCard [data-lg="signout"]');await p.waitForSelector('#loginGate [data-lg="google"]');
  assert.equal(await p.evaluate(()=>!!localStorage.getItem(store)),true,'the save is kept');

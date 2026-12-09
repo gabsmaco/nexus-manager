@@ -274,6 +274,10 @@ async function riotArtSwitch(){
   await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#sandbox',{state:'attached',timeout:6000});
   return await page.locator('#sandbox').evaluate(el=>!(el.closest('label')||el.parentElement).hidden&&!el.disabled);
  });
+ await feature('Configurações: registros de diagnóstico só existem com login; na demo local não há painel nem envio',async()=>{
+  await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#sandbox',{state:'attached',timeout:6000});
+  return await page.evaluate(()=>!document.getElementById('logsPanel')&&!!window.NexusLog&&window.NexusLog.enabled()===false&&window.NexusLog.pending()===0);
+ });
  await feature('Configurações: diagnóstico local mostra carga, cópias e erros, sem dados pessoais',async()=>{
   await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#dgBox',{state:'attached',timeout:6000});await openSettings();
   await page.click('#diagPanel [data-dg="refresh"]');await page.waitForFunction(()=>/Erros na página/.test(document.getElementById('dgBox').textContent),null,{timeout:6000});

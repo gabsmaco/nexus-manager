@@ -158,6 +158,8 @@ jobs:
       - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/player-story.mjs dist
       # open rooms like a lobby: create public, list with seats and time, one-tap Entrar, cancel leaves the list
       - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/rooms-open-lobby.mjs dist
+      # first-run tutorial: one step at a time, skip, resume, "?" per screen, Ultimate Nexus mini tutorial, mobile 390 px
+      - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/tutorial.mjs dist
       - run: NEXUS_BROWSER=/usr/bin/google-chrome node live-demo/run.mjs --ci --matches 3 --speed 4
       - if: always()
         uses: actions/upload-artifact@v4

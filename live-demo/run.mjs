@@ -259,6 +259,13 @@ async function riotArtSwitch(){
   const after=await page.evaluate(()=>localStorage.getItem(store));
   return seen[0]==='confirm'&&seen[1]==='prompt'&&before&&after===before&&await page.evaluate(()=>typeof window.nexusWipeAll==='function');
  });
+ await feature('Tutorial: abre, avança um passo, pula com Esc, deixa o chip de continuar e o botão ? da tela',async()=>{
+  await page.evaluate(()=>window.nexusTutorial.start());await page.waitForSelector('.tut-card',{timeout:4000});
+  const t0=await page.textContent('.tut-card h3');await page.click('[data-tut="next"]');await page.waitForTimeout(500);
+  const t1=await page.textContent('.tut-card h3');await page.keyboard.press('Escape');await page.waitForTimeout(300);
+  const chip=!!(await page.$('.tut-chip'));await page.click('[data-tut="dismiss"]');await page.evaluate(()=>localStorage.removeItem('dom-tutorial-v2'));
+  return t0==='Bem-vindo ao DOM!'&&t1==='Central'&&chip&&!!(await page.$('.tut-q'));
+ });
  await feature('Configurações: cada seção abre e fecha ao clicar no título',async()=>{
   // earlier steps may have opened sections already, so the check is "a click flips it, a second click flips it back"
   await page.click('#nav button[data-id="settings"]');await page.waitForSelector('#sandbox',{state:'attached',timeout:6000});await page.waitForTimeout(300);

@@ -107,10 +107,11 @@
    "deps": [
     "bridge-pareamento"
    ],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "accept": "auditoria sem erros; nenhum fato inventado",
-   "rollback": "reverter"
+   "rollback": "reverter",
+   "changedAt": "2026-12-09T00:10:50.147Z"
   },
   {
    "id": "bridge-pareamento",

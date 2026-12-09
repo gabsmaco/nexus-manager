@@ -47,3 +47,12 @@ const c=S.compare(['lp:A','lp:B','lp:A','lp:X','lp:C'],ok);assert.equal(c.people
 assert.equal(S.compare('x',ok).people.length,0);assert.deepEqual(J(S.teams(ok)),['Time X']);
 assert.ok(S.query({}).length>50,'shipped base has the collected people');}
 console.log('staff-base ok');
+
+// same wiki page written with a lower-case first letter: one person, old id still resolves; other case pairs stay apart
+{const h=(team,from,to)=>({team,role:'analyst',from,to});
+ const mk=(id,hist)=>({id,nick:id.slice(3),roles:['analyst'],status:'DESCONHECIDO',history:hist});
+ const d=S.samePage({schema:1,people:{'lp:abc':mk('lp:abc',[h('X','2022-01-01','2023-01-01')]),'lp:Abc':mk('lp:Abc',[h('Y','2024-01-01',null)]),'lp:De':mk('lp:De',[]),'lp:dE':mk('lp:dE',[])}});
+ assert.deepEqual(Object.keys(d.people).sort(),['lp:Abc','lp:De','lp:dE']);
+ assert.equal(S.byId('lp:abc',d),d.people['lp:Abc']);assert.equal(d.people['lp:Abc'].history.map(x=>x.team).join(),'X,Y');
+ assert.equal(S.people(S.data).filter(p=>p.nick.toLowerCase()==='lanterninho').length<=1,true);}
+console.log('staff same page: ok');

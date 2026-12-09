@@ -33,7 +33,7 @@
   const ask=Math.round(E.staffWage(skill)*(rival?1.15:1)/100)*100;
   const release=p.status==='EMPREGADO'?ask*8:0;
   const base={pid,nick:p.nick,status:p.status,team:p.team||null,role,label:E.staffRoles[role],skill,ask,release,rival,signing:ask*2,effect:E.staffEffect(role,skill)};
-  if(hiredReal(s).some(m=>m.person===pid))return {...base,ok:false,reason:'Já está na sua comissão.'};
+  if(hiredReal(s).some(m=>S.byId(m.person)===p))return {...base,ok:false,reason:'Já está na sua comissão.'};
   if(!['LIVRE_CONFIRMADO','EMPREGADO'].includes(p.status))return {...base,ok:false,reason:p.status==='DESCONHECIDO'?'Situação desconhecida: sem informação não significa livre, então não há proposta.':'Situação não permite proposta.'};
   const o=migrate(s).offers[pid];
   if(o&&o.status==='recusada'&&fin(s.day)-o.day<WAIT)return {...base,ok:false,reason:`Proposta recusada recentemente; nova proposta a partir do dia ${o.day+WAIT}.`,offer:o};

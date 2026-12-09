@@ -9,7 +9,21 @@
  const ATTR={experience:'Experiência',draft:'Estratégia e draft',analysis:'Análise de adversário',training:'Treino e desenvolvimento',management:'Comunicação e gestão'};
  const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o),day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v),https=u=>typeof u==='string'&&/^https:\/\//.test(u);
  const empty=()=>({schema:1,updatedAt:null,people:{}});
- const DATA=isObj(root.NEXUS_STAFF_DATA)?root.NEXUS_STAFF_DATA:empty();
+ // MediaWiki ignores the case of a title's first letter: "lp:abc" and "lp:Abc" are one wiki page, so one person.
+ // The capitalised id stays; the other becomes an alias so saved careers still resolve it. Other case differences
+ // (Shaquinn/ShaQuinn) are different pages and stay apart.
+ const pageId=id=>String(id).replace(/^lp:(.)/,(m,c)=>'lp:'+c.toUpperCase());
+ function samePage(data){
+  if(!isObj(data?.people))return data;
+  const people={...data.people},aliases={};
+  for(const [id,p] of Object.entries(data.people)){
+   const to=pageId(id),q=people[to];if(to===id||!isObj(p)||!isObj(q)||!Array.isArray(p.history)||!Array.isArray(q.history))continue;
+   people[to]={...q,roles:[...new Set([...(q.roles||[]),...(p.roles||[])])],history:[...p.history,...q.history].sort((a,b)=>String(a?.from).localeCompare(String(b?.from)))};
+   delete people[id];aliases[id]=to;
+  }
+  return {...data,people,aliases};
+ }
+ const DATA=samePage(isObj(root.NEXUS_STAFF_DATA)?root.NEXUS_STAFF_DATA:empty());
  // Returns a list of problems; never throws (corrupted input is reported, not fatal).
  function validate(data){
   const out=[];if(!isObj(data)||!isObj(data.people))return ['people ausente'];
@@ -33,7 +47,7 @@
   return out;
  }
  const people=(data=DATA)=>isObj(data?.people)?Object.values(data.people).filter(isObj):[];
- const byId=(id,data=DATA)=>isObj(data?.people?.[id])?data.people[id]:null;
+ const byId=(id,data=DATA)=>{const k=data?.aliases?.[id]||id;return isObj(data?.people?.[k])?data.people[k]:null};
  // Only confirmed free agents can be offered a contract without a club negotiation.
  const freeAgents=(data=DATA)=>people(data).filter(p=>p.status==='LIVRE_CONFIRMADO');
  function unit(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1274126177);return ((h^(h>>>16))>>>0)/4294967296}
@@ -71,5 +85,5 @@
   return {people:list,best};
  }
  const teams=(data=DATA)=>[...new Set(people(data).map(p=>p.team).filter(Boolean))].sort();
- root.NexusStaff={ROLES,STATUS,ATTR,data:DATA,validate,people,byId,freeAgents,attributes,empty,query,compare,teams};
+ root.NexusStaff={ROLES,STATUS,ATTR,data:DATA,validate,people,byId,freeAgents,attributes,empty,query,compare,teams,samePage};
 })(typeof window!=='undefined'?window:globalThis);

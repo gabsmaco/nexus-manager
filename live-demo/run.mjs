@@ -787,9 +787,10 @@ async function ultimateTeam(){
    await a.click('[data-a="daextclose"]');await b.click('[data-a="daextclose"]');
    await a.waitForSelector('.rm-result:not(.rm-live)',{timeout:60000});await b.waitForSelector('.rm-result:not(.rm-live)',{timeout:60000});
    const ra=await a.evaluate(()=>DomRooms.room().result),rb=await b.evaluate(()=>DomRooms.room().result);
-   const ta=await a.locator('.rm-result:not(.rm-live) b').textContent(),tb=await b.locator('.rm-result:not(.rm-live) b').textContent();
+   const ta=await a.locator('.rm-result:not(.rm-live) b').first().textContent(),tb=await b.locator('.rm-result:not(.rm-live) b').first().textContent();// first <b> = Vitória/Derrota (the result card now also has the score in a second <b>)
    await a.screenshot({path:join(out,'salas-online-a.png')});await b.screenshot({path:join(out,'salas-online-b.png')});
-   const ok=JSON.stringify(ra)===JSON.stringify(rb)&&new Set([ta,tb]).size===2;
+   const rematch=await a.locator('[data-a="rmrematch"]').count()+await b.locator('[data-a="rmrematch"]').count();// S2: only the host sees Revanche (the guest gets a hint); both see Voltar às salas on the result screen
+   const ok=JSON.stringify(ra)===JSON.stringify(rb)&&new Set([ta,tb]).size===2&&rematch===1;
    console.log('  salas online: '+ta+' × '+tb+' · '+ra.kills.join('×')+' · '+ra.minutes+' min');return ok;
   }finally{if(c1)await c1.close();if(c2)await c2.close();if(lab)await new Promise(ok=>lab.close(ok));if(db)db.close()}
  });

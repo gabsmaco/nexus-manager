@@ -2343,6 +2343,86 @@
    "bloco": "C",
    "origem": "MSG-118/120",
    "note": "Conferir fonte, sem mudar o rótulo"
+  },
+  {
+   "id": "m124-1-tatica-preset-diferenca",
+   "prio": 4,
+   "title": "Tática = preset + diferença, mesmos parâmetros para os dois lados (resolve E0)",
+   "accept": "(a) 300 partidas espelho trocando lados: azul 47–53% com táticas iguais; (b) hash de 300 partidas do modo simples igual ao anterior; (c) cada tática documentada com o que muda de concreto (prioridade de objetivo, janela de rotação, agressividade de gank, visão)",
+   "deps": [
+    "bugs-a3-kit-helper-unico"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "bloco": "E",
+   "origem": "MSG-124",
+   "note": "E0 (3657d36) já cobre (a) 48–51% e (b) vermelho balanced idêntico 120/120; falta (c) e a forma preset+diferença. Implementação própria a partir da especificação, sem copiar código do BRASFC/FUT (sem licença, MSG-121). Nada entra antes do Bloco A."
+  },
+  {
+   "id": "m124-2-golden-hash-motor",
+   "prio": 4,
+   "title": "Impressão digital de partidas: hash de resultado+eventos de N sementes fixas rodado no CI",
+   "accept": "qualquer refatoração/otimização mantém o hash; falha com mudança de comportamento",
+   "deps": [
+    "bugs-a3-kit-helper-unico"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "bloco": "E",
+   "origem": "MSG-124",
+   "note": "Formalizar o que determinism.test.mjs já faz parcialmente. Implementação própria a partir da especificação, sem copiar código do BRASFC/FUT (sem licença, MSG-121). Nada entra antes do Bloco A."
+  },
+  {
+   "id": "m124-3-estatistica-so-de-eventos",
+   "prio": 4,
+   "title": "Auditar HUD, pós-jogo, 'Por que perdi?' e MVP: toda métrica deve derivar de evento do motor",
+   "accept": "lista de métricas não derivadas de evento + correção ou rótulo 'estimado'",
+   "deps": [
+    "bugs-a3-kit-helper-unico"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "bloco": "E",
+   "origem": "MSG-124",
+   "note": "Mesma regra pedida pelo ChatGPT. Implementação própria a partir da especificação, sem copiar código do BRASFC/FUT (sem licença, MSG-121). Nada entra antes do Bloco A."
+  },
+  {
+   "id": "m124-4-treinador-ia-visivel",
+   "prio": 5,
+   "title": "Treinador IA que só vê o que um treinador veria: plano pré-jogo pelas tendências do usuário (3 jogos) e leitura a cada 5 min com um ajuste por avaliação",
+   "accept": "determinístico; decisões no relatório; 'Por que perdi?' cita o ajuste; nunca lê atributo oculto nem ganha bônus",
+   "deps": [
+    "bugs-a3-kit-helper-unico"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "bloco": "E",
+   "origem": "MSG-124",
+   "note": "Adaptabilidade por perfil via sorteio determinístico (hash do estado). Implementação própria a partir da especificação, sem copiar código do BRASFC/FUT (sem licença, MSG-121). Nada entra antes do Bloco A."
+  },
+  {
+   "id": "m124-5-curva-forca-vitoria",
+   "prio": 4,
+   "title": "Medir e publicar a curva diferença de rating → % de vitória em 300 espelhos e comparar com dados reais (N2)",
+   "accept": "curva em docs/dev/AI-BALANCE.md; explica ou corrige o caso 4×29 com 71×76",
+   "deps": [
+    "bugs-a3-kit-helper-unico"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "bloco": "E",
+   "origem": "MSG-124",
+   "note": "Teste certo para S4. Implementação própria a partir da especificação, sem copiar código do BRASFC/FUT (sem licença, MSG-121). Nada entra antes do Bloco A."
   }
  ]
 }

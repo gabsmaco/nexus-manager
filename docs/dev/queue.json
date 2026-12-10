@@ -2355,13 +2355,14 @@
    "deps": [
     "bugs-a3-kit-helper-unico"
    ],
-   "state": "pendente",
+   "state": "em-andamento",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "E",
    "origem": "MSG-124",
-   "note": "E0 (3657d36) já cobre (a) 48–51% e (b) vermelho balanced idêntico 120/120; falta (c) e a forma preset+diferença. Implementação própria a partir da especificação, sem copiar código do BRASFC/FUT (sem licença, MSG-121). Nada entra antes do Bloco A."
+   "note": "(a) e (b) já atendidos pelo E0 (espelho 48-51%, vermelho balanced idêntico 120/120); (c) feito agora: docs/dev/TACTICS.md. Falta só a forma \"preset + diferença\" no código (refatoração opcional, protegida pelo golden hash).",
+   "changedAt": "2026-12-10T09:26:35.352Z"
   },
   {
    "id": "m124-2-golden-hash-motor",

@@ -461,10 +461,10 @@ async function transferTalks(){
   return ok;
  });
  // owner's decision 2026-12-04 (7412804513): Showtana's reports are IMPRENSA (shape the 2027 start), always labelled with source
- await feature('Mercado: relato de imprensa (Showtana) rotulado como projeção 2027, com fonte',async()=>{
+ await feature('Mercado: relato de imprensa rotulado como não confirmado, com validade e sem o nome do jornalista na tela',async()=>{
   await nav('market');
-  const st=await page.evaluate(()=>{const li=[...document.querySelectorAll('.mk-radar li')].find(x=>/Trymbi/.test(x.textContent));return {li:!!li,label:li?.querySelector('.mk-st')?.textContent||'',src:/Showtana/.test(li?.textContent||''),rumorsKept:[...document.querySelectorAll('.mk-radar .mk-st')].some(x=>/Rumor|Não verificado/.test(x.textContent))}});
-  if(!(st.li&&/Imprensa/.test(st.label)&&st.src)){console.log('  imprensa: '+JSON.stringify(st));return false}
+  const st=await page.evaluate(()=>{const li=[...document.querySelectorAll('.mk-radar li')].find(x=>/Trymbi/.test(x.textContent));return {li:!!li,label:li?.querySelector('.mk-st')?.textContent||'',src:/imprensa/.test(li?.textContent||'')&&/válido até \d\d\/\d\d\/\d{4}/.test(li?.textContent||'')&&!/Showtana/.test(document.querySelector('.mk-radar')?.outerHTML||''),rumorsKept:[...document.querySelectorAll('.mk-radar .mk-st')].some(x=>/Rumor|Não verificado/.test(x.textContent))}});
+  if(!(st.li&&/Não confirmado/.test(st.label)&&st.src)){console.log('  imprensa: '+JSON.stringify(st));return false}
   return true;
  });
  await feature('Mercado lote 2: filtros combinados (idade, overall, ordenação) com total real e sem recriar a busca',async()=>{

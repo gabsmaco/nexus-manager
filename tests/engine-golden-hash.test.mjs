@@ -17,5 +17,5 @@ for(const tc of TAC){const h=createHash('sha256');
   const snaps=g.report&&g.report.snapshots;h.update(JSON.stringify([g.win,g.kills,g.enemy,g.minutes,g.error||null,g.report&&g.report.feed,snaps&&snaps[snaps.length-1]]))}
  got[tc]=h.digest('hex').slice(0,32)}
 const file=new URL('./golden/engine-golden.json',import.meta.url);
-if(process.argv.includes('--update')||!existsSync(file)){writeFileSync(file,JSON.stringify(got,null,1)+'\n');console.log('engine-golden-hash: gravado',got)}
-else{const want=JSON.parse(readFileSync(file,'utf8'));for(const tc of TAC)assert.equal(got[tc],want[tc],'impressão digital do motor mudou na tática '+tc+' (mudança de comportamento? se for de propósito: --update e justifique)');console.log('engine-golden-hash: ok (100 partidas)')}
+if(process.argv.includes('--update')){writeFileSync(file,JSON.stringify(got,null,1)+'\n');console.log('engine-golden-hash: gravado',got)}
+else{assert.ok(existsSync(file),'tests/golden/engine-golden.json nao existe: a impressao digital do motor nao pode ser recriada em silencio (use --update de proposito, em commit separado)');const want=JSON.parse(readFileSync(file,'utf8'));for(const tc of TAC)assert.equal(got[tc],want[tc],'impressão digital do motor mudou na tática '+tc+' (mudança de comportamento? se for de propósito: --update e justifique)');console.log('engine-golden-hash: ok (100 partidas)')}

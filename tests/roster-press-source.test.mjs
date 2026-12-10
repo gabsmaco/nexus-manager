@@ -7,5 +7,6 @@ for(const s of Object.values(w.NEXUS_ROSTER_DATA.seasons))for(const rg of Object
  assert.ok(e.source.url||/sem URL/i.test(e.source.name),'sem URL e sem aviso: '+e.id)}
 assert.ok(n>0,'há entradas de imprensa para checar');
 const ui=fs.readFileSync(new URL('../ui-market.js',import.meta.url),'utf8');
-assert.ok(ui.includes("' · fonte: '")&&ui.includes('Imprensa (projeção 2027)'),'a interface mostra rótulo e fonte');
+assert.ok(ui.includes("' · fonte: '")&&ui.includes('Não confirmado · imprensa')&&ui.includes('válido até'),'a interface mostra rótulo "não confirmado", fonte genérica e validade');
+assert.ok(ui.includes("e.status==='IMPRENSA'?'imprensa'"),'a tela não imprime o nome do jornalista de relatos de imprensa (o dado guarda a fonte)');
 console.log('roster-press-source ok ('+n+' entradas)');

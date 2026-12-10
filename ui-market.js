@@ -5,7 +5,9 @@
 (()=>{
 const V=window.NEXUS_VIEWS=window.NEXUS_VIEWS||{};
 const ROLE={top:'Topo',jungle:'Selva',mid:'Meio',adc:'Atirador',sup:'Suporte'},rn=r=>ROLE[r]||role(r);
-const ST={CONFIRMADO:'Confirmado',IMPRENSA:'Imprensa (projeção 2027)',REPORTADO:'Reportado',RUMOR:'Rumor',NAO_VERIFICADO:'Não verificado'};
+// press reports (status IMPRENSA) are shown as 'não confirmado', with a validity date (30 days after publication) and WITHOUT the journalist's name (owner order via MSG-137 Lote C; the name stays in the data for traceability)
+const pressValid=e=>{const d=String(e.source?.published||'');if(!/^d{4}-d{2}-d{2}$/.test(d))return '';const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+30);const iso=t.toISOString().slice(0,10);return ' · válido até '+iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4)};
+const ST={CONFIRMADO:'Confirmado',IMPRENSA:'Não confirmado · imprensa',REPORTADO:'Reportado',RUMOR:'Rumor',NAO_VERIFICADO:'Não verificado'};
 const PAGE=50;
 // Reactive search (7389087781): filters as you type, accent/case-insensitive, AND with position, situation and region;
 // only the list is redrawn, so the input keeps focus and cursor. Situation: "livre" = no club in this career
@@ -36,7 +38,7 @@ function radar(){
  const list=N.entries('2027','Brazil').filter(e=>e&&e.status!=='CONFIRMADO').slice().reverse().slice(0,10);
  if(!list.length)return '';
  return `<section class="mk-side-card"><div class="mk-side-h"><b>Radar CBLOL 2027</b><span class="mk-badge nv">Dados reais · não verificados</span></div>
- <ul class="mk-radar">${list.map(e=>`<li><span class="mk-dir ${e.direction==='saida'?'out':'in'}">${e.direction==='saida'?'Saída':'Entrada'}</span><div><b>${h(e.player)}</b><small>${h(e.team)}${e.role&&ROLE[e.role]?' · '+ROLE[e.role]:''}${e.effective?' · '+fmtDay(e.effective):''}${/^Leaguepedia/.test(e.source?.name||'')?'':' · fonte: '+h(String(e.source?.name||'não informada').split(/[,(]/)[0].trim())}</small></div>${e.source?.url?`<a href="${h(e.source.url)}" target="_blank" rel="noopener" title="${h(e.source?.name||'')}">${h(ST[e.status]||e.status)}</a>`:`<span class="mk-st" title="${h(e.source?.name||'')}">${h(ST[e.status]||e.status)}</span>`}</li>`).join('')}</ul>
+ <ul class="mk-radar">${list.map(e=>`<li><span class="mk-dir ${e.direction==='saida'?'out':'in'}">${e.direction==='saida'?'Saída':'Entrada'}</span><div><b>${h(e.player)}</b><small>${h(e.team)}${e.role&&ROLE[e.role]?' · '+ROLE[e.role]:''}${e.effective?' · '+fmtDay(e.effective):''}${/^Leaguepedia/.test(e.source?.name||'')?'':' · fonte: '+(e.status==='IMPRENSA'?'imprensa'+h(pressValid(e)):h(String(e.source?.name||'não informada').split(/[,(]/)[0].trim()))}</small></div>${e.source?.url?`<a href="${h(e.source.url)}" target="_blank" rel="noopener" title="${h(e.status==='IMPRENSA'?'Relato de imprensa, não confirmado oficialmente':e.source?.name||'')}">${h(ST[e.status]||e.status)}</a>`:`<span class="mk-st" title="${h(e.status==='IMPRENSA'?'Relato de imprensa, não confirmado oficialmente':e.source?.name||'')}">${h(ST[e.status]||e.status)}</span>`}</li>`).join('')}</ul>
  <small class="mk-note">Fontes: Leaguepedia (CC BY-SA) e imprensa identificada (rumor, rotulado). Não altera sua carreira; só conta como confirmado com anúncio oficial do clube ou da liga.</small></section>`;
 }
 function aiMoves(){

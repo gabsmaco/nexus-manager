@@ -2,13 +2,14 @@ name: NEXUS offline regression
 on:
   push:
     branches: [v0.4.2-match-engine]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 20  # suite takes 6-9 min; runner speed varies (3b76a9e hit 10 min on a docs-only commit)
+    timeout-minutes: 45  # every tests/*.test.mjs run through tools/regress.mjs: about 17 min on the dev machine, runner speed varies
     env:
       # Every suite peaks under 250 MB locally; a leak now fails as a clear out-of-memory error instead of killing the runner.
       NODE_OPTIONS: --max-old-space-size=1536
@@ -18,118 +19,12 @@ jobs:
           fetch-depth: 0  # full history: secret scan of every commit (DOM PROTECTION)
       - name: Secret scan (whole history, values masked)
         run: node tools/secret-scan.mjs history
+      - name: Full offline regression (EVERY tests/*.test.mjs, nothing is left out by a hand-kept list)
+        run: node tools/regress.mjs
       - run: |
           for f in engine.js career-growth.js draft-phase.js champion-art.js match-report.js ut-contracts.js app.js premium.js ui-career.js ui-draft-phase.js dom-arena.js ratings.js draft-planner.js leaguepedia-adapter.js ui-home.js ui-roster.js ui-market.js ui-league.js roster-base.js staff-base.js ui-staff.js staff-market.js league-base.js academy.js ui-academy.js trials.js ui-trials.js; do node --check "$f" || exit 1; done
           node tools/dev-queue.mjs check
-          node tests/leaguepedia.test.mjs
-          node tests/ratings.test.mjs
-          node tests/draft.test.mjs
-          node tests/season.test.mjs
-          node tests/ai-market.test.mjs
-          node tests/fearless.test.mjs
-          node tests/growth-sponsors.test.mjs
-          node tests/draft-phase.test.mjs
-          node tests/match-engine.test.mjs
-          node tests/save-size.test.mjs
-          node tests/arena-model.test.mjs
-          node tests/lab-vm.test.mjs
-          node tests/inbox.test.mjs
-          node tests/inbox-actions.test.mjs
-          node tests/sim-long.test.mjs
-          node tests/career-stress.test.mjs
-          node tests/home-stage.test.mjs
-          node tests/ut-visual.test.mjs
-          node tests/icons.test.mjs
-          node tests/rooms-backup.test.mjs
-          node tests/token-codemod.test.mjs
-          node tests/capture-clean.test.mjs
-          node tests/ut-defense.test.mjs
-          node tests/alert-log.test.mjs
-          node tests/ut-opening.test.mjs
-          node tests/ut-rescue.test.mjs
-          node tests/rooms-exposure.test.mjs
-          node tests/challenge-ui.test.mjs
-          node tests/player-relations.test.mjs
-          node tests/crest-slug.test.mjs
-          node tests/draft-stress.test.mjs
-          node tests/beta-access.test.mjs
-          node tests/publish-test.test.mjs
-          node tests/nickname.test.mjs
-          node tests/web-headers.test.mjs
-          node tests/diag.test.mjs
-          node tests/watchdog.test.mjs
-          node tests/ut-rarity.test.mjs
-          node tests/pack-anim.test.mjs
-          node tests/owner.test.mjs
-          node tests/logs.test.mjs
-          node tests/logs-cleanup.test.mjs
-          node tests/update-notice.test.mjs
-          node tests/store-v2.test.mjs
-          node tests/engine-audit.test.mjs
-          node tests/career-jobs.test.mjs
-          node tests/store-v2-ui.test.mjs
-          node tests/anim3d-art.test.mjs
-          node tests/roster-apply.test.mjs
-          node tests/beta-status.test.mjs
-          node tests/determinism.test.mjs
-          node tests/store.test.mjs
-          node tests/staff.test.mjs
-          node tests/transfer-talks.test.mjs
-          node tests/rosters.test.mjs
-          node tests/roster-sync.test.mjs
-          node tests/staff-base.test.mjs
-          node tests/staff-sync.test.mjs
-          node tests/staff-market.test.mjs
-          node tests/league-base.test.mjs
-          node tests/catalog-audit.test.mjs
-          node tests/events-sync.test.mjs
-          node tests/mem-guard.test.mjs
-          node tests/dev-tools.test.mjs
-          node tests/teams-sync.test.mjs
-          node tests/academy.test.mjs
-          node tests/monitor.test.mjs
-          node tests/pr-reviews.test.mjs
-          node tests/pr-post.test.mjs
-          node tests/session-trace.test.mjs
-          node tests/ut-contracts.test.mjs
-          node tests/pr-assets.test.mjs
-          node tests/pi-neutral.test.mjs
 
-          node tests/v1-season.test.mjs
-          node tests/rooms-ui.test.mjs
-          node tests/roster-audit.test.mjs
-          node tests/roster-snapshot.test.mjs
-          node tests/tournament-players-sync.test.mjs
-          node tests/visual-gate.test.mjs
-          node tests/boot-shell.test.mjs
-          node tests/token-lint.test.mjs
-          node tests/token-contrast.test.mjs
-          node tests/private-demo.test.mjs
-          node tests/ip-inventory.test.mjs
-          node tests/dev-turbo.test.mjs
-          node tests/trials.test.mjs
-          node tests/visual-audit.test.mjs
-          node tests/vacancy.test.mjs
-          node tests/ut-cup.test.mjs
-          node tests/ut-photo.test.mjs
-          node tests/notion-mirror.test.mjs
-          node tests/notion-sync.test.mjs
-          node tests/anim-timeline.test.mjs
-          node tests/graphics-settings.test.mjs
-          node tests/open-after-release.test.mjs
-          node tests/append-capped.test.mjs
-          node tests/dom-tuning.test.mjs
-          node tests/live-stream.test.mjs
-          node tests/roster-gaps.test.mjs
-          node tests/roster-projection.test.mjs
-          node tests/market-filters.test.mjs
-          node tests/action-audit.test.mjs
-          node tests/gemini-relay.test.mjs
-          node tests/secret-scan.test.mjs
-          node tests/git-audit.test.mjs
-          node tests/wikidata-media.test.mjs
-          node tests/ai-window.test.mjs
-          node tests/sem-reserva.test.mjs
           node tools/audit-catalog.mjs
           node --check tools/sync-staff.mjs
           node --check tools/sync-rosters.mjs
@@ -203,19 +98,3 @@ jobs:
         with:
           node-version: '24'
       - run: node --version && uname -a
-      - run: node tests/rooms-server.test.mjs
-      - run: node tests/rooms-invite.test.mjs
-      - run: node tests/match-screen-unified.test.mjs
-      - run: node tests/club-sheet.test.mjs
-      - run: node tests/challenges.test.mjs
-      - run: node tests/engine-calibration.test.mjs
-      - run: node tests/rooms-online.test.mjs
-      - run: node tests/rooms-capacity.test.mjs
-      - run: node tests/rooms-pool.test.mjs
-      - run: node tests/anti-tamper.test.mjs
-      - run: node tests/acervo.test.mjs
-      - run: node tests/media-lootmarket.test.mjs
-      - run: node tests/ai-failover.test.mjs
-      - run: node tests/lp-logo-catalog.test.mjs
-      - run: node tests/audit-status.test.mjs
-      - run: node tests/map-lab.test.mjs

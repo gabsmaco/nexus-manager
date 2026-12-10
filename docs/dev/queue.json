@@ -2028,11 +2028,12 @@
    "id": "bugs-c-p3-11",
    "bloco": "C",
    "prio": 5,
-   "state": "bloqueado",
+   "state": "substituido",
    "blockedBy": "aguardando liberação do titular (MSG-108/114): só o Bloco A foi liberado",
    "origem": "MSG-114 (P3-11)",
    "title": "P3-11 e-mail em texto claro na interface",
-   "accept": "e-mail mascarado; teste; sem publicar até regressão verde e ordem direta do Gabriel; produção proibida"
+   "accept": "e-mail mascarado; teste; sem publicar até regressão verde e ordem direta do Gabriel; produção proibida",
+   "note": "MSG-139: filtro de e-mail descartado pelo titular"
   },
   {
    "risk": "médio",
@@ -2157,17 +2158,18 @@
   {
    "risk": "alto",
    "rollback": "reverter o commit",
-   "needsOwner": "decisão do titular: não é para o Claude Code decidir (MSG-108/114)",
+   "needsOwner": null,
    "changedAt": "2026-12-10T01:48:04.401Z",
    "deps": [],
    "id": "dec-r-cartas-repetidas",
    "bloco": "D",
    "prio": 6,
-   "state": "bloqueado",
+   "state": "pendente",
    "blockedBy": "decisão do titular: não é para o Claude Code decidir (MSG-108/114)",
    "origem": "MSG-108 (R)",
    "title": "Economia de cartas repetidas",
-   "accept": "decisão registrada pelo titular antes de qualquer trabalho"
+   "accept": "decisão registrada pelo titular antes de qualquer trabalho",
+   "note": "MSG-139: venda de carta repetida por menos APROVADA (reafirma MSG-133). Lote C/economia (P1-9): propor números com simulação ANTES de aplicar"
   },
   {
    "risk": "alto",
@@ -2490,7 +2492,7 @@
    "needsOwner": null,
    "bloco": "C",
    "origem": "MSG-132",
-   "note": "Não altera o jogo nem publica. Vídeo webm do Playwright exige baixar o ffmpeg (binário): só com aprovação; sem ela, só quadros JPEG. Um processo de navegador por vez, depois da matriz/regressão."
+   "note": "Não altera o jogo nem publica. Vídeo webm do Playwright exige baixar o ffmpeg (binário): só com aprovação; sem ela, só quadros JPEG. Um processo de navegador por vez, depois da matriz/regressão. · MSG-139: música = corte B (crescendo ~55 s), crédito \"Música: Soundridemusic\" no vídeo e no post"
   },
   {
    "id": "aposentado-volta-treinador-ou-jogador",
@@ -2498,13 +2500,13 @@
    "title": "Ídolo aposentado volta ao clube como treinador/analista OU como jogador (ficção rotulada, jogador do seu próprio universo simulado)",
    "accept": "mensagem na Caixa de entrada com duas respostas (aceitar/recusar) e destino treinador ou jogador; entra na Comissão técnica ou no elenco pelo mesmo ID, sem duplicar; determinístico; save antigo carrega; nenhuma declaração atribuída a pessoa real; teste e passo na Live Demo",
    "deps": [],
-   "state": "pendente",
+   "state": "substituido",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "C",
    "origem": "MSG-133 item 2",
-   "note": "Hoje só existe como CENA do trailer V4 (tools/trailer-compose.js, 4a2f6f5: \"MENSAGEM · ÍDOLO APOSENTADO DO CLUBE\", rotulada simulada/planejada) e como slides \"RECURSOS PLANEJADOS\" (Retorno de jogadores aposentados; Ex-jogadores virando treinadores). Não há aposentadoria no motor. Menor caminho: ao fim da carreira de um jogador do SEU elenco (idade/nota), o jogo gera a mensagem; treinador entra pelo mercado de staff, jogador volta pelo elenco. Ver também a fila \"aposentadoria\" (P5)."
+   "note": "MSG-139: decisão do titular, não precisa existir; fica só o que já existe (promote em staff-market.js, status APOSENTADO sem proposta)"
   },
   {
    "id": "salas-firebase-transporte",

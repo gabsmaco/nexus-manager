@@ -347,12 +347,15 @@ async function inboxChoice(){
  const target=await game(()=>(E.inbox(s).find(m=>m.choices&&m.choices.length&&!m.resolved)||{}).id);
  if(!target)return;
  await feature('Mensagens: responder com consequência',async()=>{
-  const before=await game(()=>E.inboxEffects(s).length+E.inboxPromises(s).length);
+  const before=await game(()=>E.inboxEffects(s).length+E.inboxPromises(s).length),lineup=await game(()=>JSON.stringify(s.lineup));
   await page.evaluate(id=>window.DomInboxOpen(id),target);
   await click('.ib-choice:not([disabled])');
   const after=await game(()=>E.inboxEffects(s).length+E.inboxPromises(s).length);
   const resolved=await page.evaluate(id=>E.inbox(s).concat(E.inbox(s,{view:'archived'})).find(m=>m.id===id)?.resolved,target);
-  return !!resolved&&after>before;
+  // a 'better player available' message answers by changing the lineup, not by creating an effect or a promise
+  const changed=after>before||await game(()=>JSON.stringify(s.lineup))!==lineup;
+  if(!resolved||!changed)console.log('  mensagem: '+JSON.stringify(await page.evaluate(id=>{const m=E.inbox(s).concat(E.inbox(s,{view:'archived'})).find(x=>x.id===id);return {id,kind:m?.kind||m?.type,subject:m?.subject||m?.title,choices:(m?.choices||[]).map(c=>c.id||c.label),resolved:m?.resolved,day:s.day}},target)));
+  return !!resolved&&changed;
  });
 }
 async function complex(){

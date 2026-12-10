@@ -10,6 +10,8 @@
  const ME='voce',GUEST='convidado-teste';
  // transport contract (the server will implement the same calls); local test = in-memory rooms of this page
  // resolved on first use. No URL switch: synthetic opponents exist only in test harnesses (CHATGPT-REVIEW 7398812487)
+ // the simulated local test (both sides in one browser) is a laboratory tool: it is offered only with ?lab=1 (Lote D); players never see it
+ const labMode=()=>{try{return /(?:^|[?&])lab=1(?:&|$)/.test(String(location.search||''))}catch(e){return false}};
  let _t=null;const tp=()=>_t||(_t=window.NexusRoomsTransport||(window.NEXUS_SALAS_LOCAL===true?{kind:'local',...K.memoryRooms()}:null));
  const LABEL={open:'Aberta',full:'Completa',ready:'Pronta',playing:'Jogando',done:'Concluída',cancelled:'Cancelada',expired:'Expirada'};
  const ROLE={top:'Topo',jungle:'Selva',mid:'Meio',adc:'Atirador',sup:'Suporte'};
@@ -124,7 +126,7 @@
  views.rooms=function(){
   const banner=`<div class="rm-banner">${tp()?tp().kind==='local'?'<b>Teste local</b> · os dois lados neste navegador · <b>não é multiplayer</b> · amistoso sem recompensa':`<b>${tp().lab?'Laboratório de salas':'Salas online'}</b> · servidor autoritativo${tp().lab?' local de teste (não publicado)':''} · amistoso sem recompensa${tp().user?` · conectado como <b>${h(tp().user)}</b> ${btn('Sair','rmlogout')}`:''}`:serverState()}</div>`;
   const r=room();
-  return `<section class="hero rm-hero"><div class="eyebrow">Modo de cartas · salas</div><h1>Salas</h1><p>Crie uma sala, convide um amigo e joguem um amistoso com os elencos travados.</p></section>${banner}${msg?`<p class="rm-msg" role="status">${h(msg)}</p>`:''}${tp()?(online()&&!tp().user?login():r?roomView(r):lobby()):`<div class="rm-box rm-next"><h3>O que fazer agora</h3><p>Enquanto o servidor oficial não existe, você pode testar o fluxo completo de salas neste navegador (os dois lados aqui, <b>não é multiplayer</b>, sem recompensa) ou montar seu elenco no Ultimate Nexus.</p>${btn('Abrir teste local de salas','rmlocalon','','primary')} ${btn('Ir para o Ultimate Nexus','go','cards')}</div>`}`;
+  return `<section class="hero rm-hero"><div class="eyebrow">Modo de cartas · salas</div><h1>Salas</h1><p>Crie uma sala, convide um amigo e joguem um amistoso com os elencos travados.</p></section>${banner}${msg?`<p class="rm-msg" role="status">${h(msg)}</p>`:''}${tp()?(online()&&!tp().user?login():r?roomView(r):lobby()):`<div class="rm-box rm-next"><h3>O que fazer agora</h3><p>${labMode()?'Enquanto o servidor oficial não existe, você pode testar o fluxo completo de salas neste navegador (os dois lados aqui, <b>não é multiplayer</b>, sem recompensa) ou montar seu elenco no Ultimate Nexus.':'Salas online ainda não estão disponíveis. Monte seu elenco no Ultimate Nexus e jogue contra a IA por enquanto.'}</p>${labMode()?btn('Abrir teste local de salas','rmlocalon','','primary')+' ':''}${btn('Ir para o Ultimate Nexus','go','cards')}</div>`}`;
  };
  if(typeof nav!=='undefined'&&Array.isArray(nav)&&!nav.some(x=>x[0]==='rooms'))nav.push(['rooms','⌂  Salas']);
  // actions: the local test answers synchronously, the server asynchronously; both go through the same code
@@ -142,7 +144,7 @@
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||!/^rm/.test(b.dataset.a))return;e.stopImmediatePropagation();
   const a=b.dataset.a,id=b.dataset.id;msg='';if(busy)return;
   const out=async x=>{x=await x;if(x&&x.error)msg=x.error;return x||{}};
-  if(a==='rmlocalon'){if(!tp())_t={kind:'local',...K.memoryRooms()};render();return}
+  if(a==='rmlocalon'){if(!labMode())return;if(!tp())_t={kind:'local',...K.memoryRooms()};render();return}
   if(!tp()){render();return}
   if(a==='rmsync'){const r=room();if(r&&tp()?.replay)openLive(r);return}
   if(a==='rmwatch'){const r=room();if(r&&liveOpen(r)){watched[r.id]=1;page='arena'}else{if(r)watched[r.id]=1;msg='Batalha indisponível para esta sala; o resultado foi liberado.'}render();return}

@@ -365,8 +365,8 @@
    <div class="da-team red"><b>${teamName(1)}</b>${logoOf(1)}</div>`;
   for(let i=0;i<2;i++){
    document.getElementById('domArenaSide'+i).innerHTML=[0,1,2,3,4].map(j=>{const st=playerState(i,j,clock),n=M.names[i][j],ic=window.NexusChampionIcon(n.champion),ph=M.photos[i][j];
-    return `<div class="da-row ${st.dead?'dead':''}"><div class="da-por">${ic?`<img src="${h(ic)}" alt="" onerror="this.remove()">`:''}<span>${h(champName(n.champion).slice(0,2))}</span><i>${st.level}</i></div>
-     <div class="da-info"><div class="da-name">${ph?`<img class="da-ph" src="${h(ph)}" alt="" data-fb="da-ph da-nophoto" data-i="${h(String(n.name||'?').slice(0,1))}" onerror="photoFail(this)">`:`<span class="da-ph da-nophoto" title="Sem retrato autorizado">${h(String(n.name||'?').slice(0,1))}</span>`}<b>${h(n.name)}</b><small>${h(champName(n.champion))}</small></div>
+    return `<div class="da-row ${st.dead?'dead':''}"><div class="da-por">${ic?`<img src="${h(ic)}" alt="" data-err="rm">`:''}<span>${h(champName(n.champion).slice(0,2))}</span><i>${st.level}</i></div>
+     <div class="da-info"><div class="da-name">${ph?`<img class="da-ph" src="${h(ph)}" alt="" data-fb="da-ph da-nophoto" data-i="${h(String(n.name||'?').slice(0,1))}" data-err="pf">`:`<span class="da-ph da-nophoto" title="Sem retrato autorizado">${h(String(n.name||'?').slice(0,1))}</span>`}<b>${h(n.name)}</b><small>${h(champName(n.champion))}</small></div>
      <div class="da-hp"><div style="width:${Math.round(st.hp*100)}%"></div></div>
      <div class="da-stats"><span>${st.k}/${st.d}/${st.a}</span><span>${money(st.gold)}</span>${st.dead?`<span class="da-resp">${st.respawnIn}s</span>`:''}</div>
      <div class="da-items">${[0,1,2,3,4,5].map(x=>st.items[x]?itemIcon(st.items[x]):'<span class="e"></span>').join('')}</div></div></div>`}).join('');

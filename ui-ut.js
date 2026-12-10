@@ -32,7 +32,7 @@
   if(p&&p.photo)return avatar(p);
   const tm=TMI(p?.team)||TMI(p?.teamLast),k=tm&&window.nexusKit?window.nexusKit(tm.name||tm.id):null,note=utNote(p);
   const col=k&&k.from!=='generic'?` style="--k-a:${h(k.a)};--k-b:${h(k.b)};--k-c:${h(k.c)}"`:'';// no data: neutral grey, never a made-up club colour
-  const logo=tm&&tm.logo?`<img class="ut-logo" src="${h(tm.logo)}" alt="" loading="lazy" onerror="this.remove()">`:'';
+  const logo=tm&&tm.logo?`<img class="ut-logo" src="${h(tm.logo)}" alt="" loading="lazy" data-err="rm">`:'';
   const sil='<svg class="ut-sil" viewBox="0 0 100 100" aria-hidden="true"><path class="sh" d="M14 100C14 70 32 61 50 61s36 9 36 39z"/><circle class="hd" cx="50" cy="38" r="17"/><path class="cl" d="M40 61q10 11 20 0"/></svg>';
   return `<span class="ut-ava${tm?'':' none'}" role="img" aria-label="${h(note)}" title="${h(note)}"${col}>${sil}${logo||(tm?'':`<span class="ut-pos">${ROLEICON[p?.role]||''}</span>`)}${logo?'':`<b class="ut-ini">${h(String(p?.name||'?').slice(0,2).toUpperCase())}</b>`}</span>`;
  }

@@ -109,8 +109,20 @@
    ${canLeave?btn(mine?'Cancelar sala':'Sair da sala','rmleave'):''}${btn('Voltar ao lobby','rmback')}</div>
    <div class="rm-sides">${side(r,'host','Anfitrião (azul)')}<span class="rm-vs">VS</span>${side(r,'guest','Convidado (vermelho)')}</div>${body}</section>`;
  }
+ // Real server state when no transport is active (plan 095-E): the page never pretends to be online. With NEXUS_ROOMS_API unset (production, neutral build) it says
+ // the server is not configured; with it set, one GET /health tells "desligado/inacessível" from "no ar, mas as salas online ainda não estão habilitadas neste endereço".
+ let probe=null;
+ function probeServer(){const A=window.NEXUS_ROOMS_API;if(typeof A!=='string'||probe)return;probe={state:'checking'};
+  const ctl=typeof AbortController==='function'?new AbortController():null,tm=ctl?setTimeout(()=>ctl.abort(),4000):0;
+  fetch(A+'/health',{signal:ctl?ctl.signal:undefined}).then(r=>{probe={state:r.ok?'up':'down'}}).catch(()=>{probe={state:'down'}}).then(()=>{clearTimeout(tm);if(document.querySelector('.rm-hero')&&typeof render==='function')render()})}
+ function serverState(){const A=window.NEXUS_ROOMS_API;
+  if(typeof A!=='string')return '<b>Servidor de salas ainda não configurado.</b> O multiplayer real (salas públicas e privadas, convites) depende do servidor autoritativo do beta. Nada aqui é simulado como online.';
+  probeServer();const st=probe&&probe.state;
+  if(st==='up')return '<b>O servidor de salas responde, mas as salas online ainda não estão habilitadas neste endereço.</b> Nada aqui é simulado como online; o teste local abaixo não é multiplayer.';
+  if(st==='down')return '<b>Servidor de salas desligado ou inacessível agora.</b> Ele roda no computador do dono do jogo e pode estar desligado. Nada aqui é simulado como online.';
+  return '<b>Verificando o servidor de salas…</b> Nada aqui é simulado como online.'}
  views.rooms=function(){
-  const banner=`<div class="rm-banner">${tp()?tp().kind==='local'?'<b>Teste local</b> · os dois lados neste navegador · <b>não é multiplayer</b> · amistoso sem recompensa':`<b>${tp().lab?'Laboratório de salas':'Salas online'}</b> · servidor autoritativo${tp().lab?' local de teste (não publicado)':''} · amistoso sem recompensa${tp().user?` · conectado como <b>${h(tp().user)}</b> ${btn('Sair','rmlogout')}`:''}`:'<b>Servidor de salas ainda não configurado.</b> O multiplayer real (salas públicas e privadas, convites) depende do servidor autoritativo do beta. Nada aqui é simulado como online.'}</div>`;
+  const banner=`<div class="rm-banner">${tp()?tp().kind==='local'?'<b>Teste local</b> · os dois lados neste navegador · <b>não é multiplayer</b> · amistoso sem recompensa':`<b>${tp().lab?'Laboratório de salas':'Salas online'}</b> · servidor autoritativo${tp().lab?' local de teste (não publicado)':''} · amistoso sem recompensa${tp().user?` · conectado como <b>${h(tp().user)}</b> ${btn('Sair','rmlogout')}`:''}`:serverState()}</div>`;
   const r=room();
   return `<section class="hero rm-hero"><div class="eyebrow">Modo de cartas · salas</div><h1>Salas</h1><p>Crie uma sala, convide um amigo e joguem um amistoso com os elencos travados.</p></section>${banner}${msg?`<p class="rm-msg" role="status">${h(msg)}</p>`:''}${tp()?(online()&&!tp().user?login():r?roomView(r):lobby()):`<div class="rm-box rm-next"><h3>O que fazer agora</h3><p>Enquanto o servidor oficial não existe, você pode testar o fluxo completo de salas neste navegador (os dois lados aqui, <b>não é multiplayer</b>, sem recompensa) ou montar seu elenco no Ultimate Nexus.</p>${btn('Abrir teste local de salas','rmlocalon','','primary')} ${btn('Ir para o Ultimate Nexus','go','cards')}</div>`}`;
  };

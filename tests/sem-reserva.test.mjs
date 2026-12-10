@@ -22,7 +22,9 @@ const totals=q=>Object.values(q.table).reduce((a,r)=>({w:a.w+r.wins,l:a.l+r.loss
 // 2. a real free agent covers the vacancy: no postponement
 {const s=E.initial('paiN Gaming');const op=E.next(s).id;wipeRole(s,op,'sup');
  assert.deepEqual(J(E.opponentGaps(s)),[],'free agent signed for the empty position');
- const sup=E.D.players.find(p=>p.role==='sup'&&E.clubOf(s,p.id)===op);assert.ok(sup&&!String(sup.id).startsWith('ai-'))}
+ // M4: looking does not hire; the hire is planned (real player) and the match commits it
+ const plan=E.vacancyMoves(s,op).find(m=>m.role==='sup');assert.ok(plan&&!String(plan.id).startsWith('ai-'));assert.notEqual(E.clubOf(s,plan.id),op,'not hired by looking');
+ E.coverVacancies(s,op);assert.equal(E.clubOf(s,plan.id),op)}
 // 3. no free agent: postponed twice (nothing changes), cancelled on the 3rd attempt (no result for the pair, round advances)
 {const s=E.initial('paiN Gaming');const q=s.season,op=E.next(s).id;wipeRole(s,op,'sup',{free:true});
  assert.deepEqual(J(E.opponentGaps(s)),['sup']);
@@ -38,7 +40,8 @@ const totals=q=>Object.values(q.table).reduce((a,r)=>({w:a.w+r.wins,l:a.l+r.loss
 // 4. AI vs AI with a short side and no free agent: cancelled, no points for either side
 {const s=E.initial('T1');const q=s.season;
  const nx=E.next(s).id,pair=q.rounds[q.round].find(p=>!p.includes(s.team)&&!p.includes(nx)&&p.every(Boolean));assert.ok(pair,'an AI fixture in this round');
- E.opponentGaps(s);wipeRole(s,pair[0],'mid',{free:true});assert.deepEqual(J(E.opponentGaps(s)),[],'next opponent complete');
+ E.coverVacancies(s,nx);// M4: settle the next opponent first (looking no longer does it)
+ wipeRole(s,pair[0],'mid',{free:true});assert.deepEqual(J(E.opponentGaps(s)),[],'next opponent complete');
  assert.ok(E.draft(s),'automatic draft for the user match');const r=E.simulate(s,false,()=>0.42);
  if(r.error)assert.fail('unexpected error: '+r.error);
  assert.ok(q.cancelled?.some(x=>x.a===pair[0]&&x.b===pair[1]),'AI fixture cancelled');

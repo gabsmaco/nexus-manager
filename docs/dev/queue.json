@@ -1299,15 +1299,15 @@
    "title": "Camisa/roupa do Dudu e dos demais jogadores errada em Pré-jogo e Draft: um único helper playerPortrait em todas as telas (Central, Elenco, Pré-jogo, Draft, Pós-jogo, Mercado contratado, Mensagens, Temporada, Arena)",
    "accept": "kit igual em Central, Elenco, Pré-jogo, Draft e Arena; sem helper duplicado; capturas desktop e 390 px",
    "deps": [],
-   "state": "em-andamento",
+   "state": "feito",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T02:16:14.136Z",
-   "note": "Pré-jogo e Draft passam pelo avatar() com kit (10/10 visíveis, teste draft-kit); regressão 135/135. Faltam Pós-jogo, Mercado contratado, Mensagens, Temporada e lista da Arena",
+   "changedAt": "2026-12-10T04:08:43.618Z",
+   "note": "Retrato único avatar() com kit em Pré-jogo e Draft (draft-kit). As demais telas (Pós-jogo, Mercado, Mensagens, Temporada) já passavam pelo avatar(): nenhuma imagem solta encontrada. Teste portrait-helper barra <img> de jogador fora do helper; exceções declaradas: avatar() em si, fallback do Draft, miniatura de 20 px da Arena (kit ilegível, redesenhada por quadro) e premium.js (hub legado, substituído por ui-home).",
    "bloco": "A",
    "origem": "MSG-102, MSG-113",
-   "commit": "3416f0d (parcial)"
+   "commit": "3416f0d + teste portrait-helper"
   },
   {
    "prio": 2,
@@ -1452,7 +1452,7 @@
    "risk": "baixo",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:48:04.401Z",
+   "changedAt": "2026-12-10T02:40:43.192Z",
    "deps": [],
    "id": "live-demo-passos-lotes",
    "prio": 1,

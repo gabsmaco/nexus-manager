@@ -12,7 +12,7 @@
  const STYLE={agressivo:'Agressivo',seguro:'Seguro',equilibrado:'Equilibrado'};
  const STEP_SECONDS=30;
  E.phasePaced=true;
- let roleSel=null,roleFilter='all',search='',timerOn=true,deadline=0,timerStep=-1,timerHandle=null;
+ let searchTimer=0,roleSel=null,roleFilter='all',search='',timerOn=true,deadline=0,timerStep=-1,timerHandle=null;
  // Match flow: {key,stage:'live'|'post'} for the match just played from this screen. Old matches are replays only.
  // Persisted in the save as s.matchFlow so leaving, reloading or importing resumes the same step. Tolerant of old
  // saves (absent) and corrupted values (dropped). The match result itself lives in s.history and is written once.
@@ -198,6 +198,8 @@
  },true);
  document.addEventListener('mouseover',e=>{const t=e.target.closest('.bd-tile,.bd-rec');const box=document.getElementById('bdAnalysis');if(!t||!box)return;
   const key=t.classList.contains('bd-rec')?t.querySelector('[data-a="pbrec"]')?.dataset.id?.split('|')[0]:t.dataset.id;if(key&&box.dataset.key!==key){box.dataset.key=key;box.innerHTML=analysisHtml(key)}});
- document.addEventListener('input',e=>{if(e.target.id!=='pbsearch')return;search=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById('pbsearch');if(el){el.focus();el.setSelectionRange(pos,pos)}});
+ document.addEventListener('input',e=>{if(e.target.id!=='pbsearch')return;search=e.target.value;const pos=e.target.selectionStart;
+  // M9: one render per pause in typing (the screen has ~160 champion buttons), not one per key; focus and caret are restored after it
+  clearTimeout(searchTimer);searchTimer=setTimeout(()=>{searchTimer=0;render();const el=document.getElementById('pbsearch');if(el){el.focus();el.setSelectionRange(pos,pos)}},150)});
  render();
 })();

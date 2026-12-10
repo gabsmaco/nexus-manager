@@ -157,20 +157,24 @@
   return ORDER[q.step][1]==="ban"?{key:aiBan(s,q.side)}:aiPick(s,q.side);
  };
  // Coach recommendations for the user's step, with reasons (comfort, counter, synergy, flex, denial).
+ // M6: the advice panels may not use the AI's hidden positions. Before the draft ends they work from what the user can infer:
+ // each enemy champion in its usual role, in pick order. The AI itself and the automatic pick are unchanged (match results).
+ function enemySeen(q){const real=q.picks[other(q.side)];if(q.step>=ORDER.length)return real;const used=new Set();
+  return real.map(p=>{const role=(C.get(p.key)?.roles||[]).find(r=>!used.has(r))||R.find(r=>!used.has(r));used.add(role);return {key:p.key,role}})}
  E.phaseRecommend=function(s,n=3){
   const q=state(s);if(!q||q.step>=ORDER.length||ORDER[q.step][0]!==q.side)return [];
   const type=ORDER[q.step][1],me=q.side,foe=other(me),no=blocked(s,q),mine=players(s,me),theirs=players(s,foe);
   const C2=k=>C.get(k),gamesOn=(p,c)=>Number((p?.pool||[]).find(x=>x[0]===c.name||x[0]===c.key)?.[1])||0;
   const out=[];
   if(type==="ban"){
-   const roles=openRoles(q,foe);
+   const used=new Set(enemySeen(q).map(p=>p.role)),roles=R.filter(r=>!used.has(r));
    for(const c of D.champions){if(no.has(c.key))continue;let best=null;
     for(const r of roles)if(c.roles.includes(r)){const v=comfort(theirs[r],c);if(!best||v>best.v)best={v,r}}
     if(!best)continue;
     out.push({key:c.key,score:best.v+(c.roles.filter(r=>roles.includes(r)).length-1)*.4,reasons:[`${theirs[best.r]?.name||'Adversário'} tem ${gamesOn(theirs[best.r],c)} jogos com ele`,...(c.roles.filter(r=>roles.includes(r)).length>1?['ameaça flex']:[])]});
    }
   }else{
-   const roles=openRoles(q,me),against=Object.fromEntries(q.picks[foe].map(p=>[p.role,p.key])),ownPicks=q.picks[me].map(p=>({c:C2(p.key),r:p.role}));
+   const roles=openRoles(q,me),against=Object.fromEntries(enemySeen(q).map(p=>[p.role,p.key])),ownPicks=q.picks[me].map(p=>({c:C2(p.key),r:p.role}));
    for(const c of D.champions){if(no.has(c.key))continue;
     for(const r of roles){if(!c.roles.includes(r))continue;
      const comf=comfort(mine[r],c),edge=against[r]?tools.laneEdge(c,C2(against[r]),r):0;
@@ -191,7 +195,7 @@
  // Matchup analysis of one champion against the current draft (for the analysis panel).
  E.phaseAnalyze=function(s,key){
   const q=state(s),c=C.get(key);if(!q||!c)return null;const me=q.side,foe=other(me);
-  const vs=q.picks[foe].map(p=>({key:p.key,role:p.role,edge:c.roles.includes(p.role)?tools.laneEdge(c,C.get(p.key),p.role):null}));
+  const over=q.step>=ORDER.length,vs=enemySeen(q).map(p=>({key:p.key,role:over?p.role:null,edge:c.roles.includes(p.role)?tools.laneEdge(c,C.get(p.key),p.role):null}));
   const with_=q.picks[me].map(p=>({key:p.key,synergy:tools.pair(c,C.get(p.key),c.roles[0],p.role)}));
   return {key,roles:c.roles.slice(),dmg:c.dmg,traits:{...(c.traits||{})},vs,with:with_};
  };

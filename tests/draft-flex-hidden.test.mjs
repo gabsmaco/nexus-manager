@@ -34,3 +34,23 @@ for(const side of ['blue','red']){
  while(!E.phaseInfo(s).done&&n++<80){const i=E.phaseInfo(s);if(i.yourTurn){const sg=E.phaseSuggest(s);E.phaseAct(s,sg.key,sg.role)}else{const x=E.phaseAIStep(s);if(x&&x.type==='pick'&&!E.phaseInfo(s).done&&x.role)leaked++}}
  E.phasePaced=false;assert.equal(leaked,0,'AI step leaked a role mid-draft')}
 console.log('draft-flex-hidden: ok');
+
+// advice panels: the same answer whatever the hidden AI positions are (M6, 2026-12-10)
+for(const side of ['blue','red']){
+ const s=career();E.phaseStart(s,side);const enemy=side==='blue'?'red':'blue';let checked=0,steps=0;
+ while(!E.phaseInfo(s).done&&steps++<60){
+  const q=s.phase;
+  if(q.picks[enemy].length>=2){
+   const keys=q.picks[side].map(p=>p.key).concat(q.picks[enemy].map(p=>p.key)),probe=E.D.champions.map(c=>c.key).find(k=>!keys.includes(k));
+   const before=JSON.stringify([E.phaseRecommend(s,8),E.phaseAnalyze(s,probe)]);
+   const original=q.picks[enemy].map(p=>p.role),turned=original.slice(1).concat(original[0]);
+   q.picks[enemy].forEach((p,i)=>p.role=turned[i]);
+   assert.equal(JSON.stringify([E.phaseRecommend(s,8),E.phaseAnalyze(s,probe)]),before,'advice must not depend on hidden positions ('+side+')');
+   q.picks[enemy].forEach((p,i)=>p.role=original[i]);
+   assert.ok(E.phaseAnalyze(s,probe).vs.every(v=>v.role===null),'no enemy position in the analysis mid-draft');checked++;
+  }
+  const sg=E.phaseSuggest(s);assert.ok(sg&&sg.key);assert.equal(E.phaseAct(s,sg.key,sg.role),'');
+ }
+ assert.ok(checked>0,'advice was checked with enemy picks on the board ('+side+')');
+}
+console.log('draft-flex-hidden advice ok');

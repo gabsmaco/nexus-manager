@@ -300,8 +300,10 @@
   if(external?.sync){const S=external.sync,tgt=syncTarget(S,performance.now(),M.duration);if(tgt>clock)clock=tgt;playing=clock<M.duration;if(clock>=M.duration&&S.revealed)finish()}
   else if(playing&&clock<M.duration){clock=Math.min(M.duration,clock+dt*speed*20);if(clock>=M.duration){playing=false;finish()}}
   // coach pause (UT cup): the match stops at the pause minute and cannot be skipped past it; see coachDue()
-  if(coachOpen&&external?.coach){clock=coachOpen*60;playing=false}// the pause cannot be skipped by seeking
-  if(external?.coach&&!coachOpen){const p=coachDue();if(p&&clock>=p*60){clock=p*60;playing=false;openCoach(p)}}
+  // the pause cannot be skipped by seeking to the middle; jumping to the very END ('pular') ends the match with no instruction and no more pauses
+  if(external?.coach){if(coachOpen&&clock>=M.duration){const el=document.getElementById('domArenaCoach');if(el)el.remove();coachOpen=0}
+   else if(coachOpen){clock=coachOpen*60;playing=false}
+   else if(clock<M.duration){const p=coachDue();if(p&&clock>=p*60){clock=p*60;playing=false;openCoach(p)}}}
   advanceEvents();
   const S=cv.width,g=cv.getContext('2d');
   if(!terrain||terrain.width!==S)terrain=drawTerrain(S);

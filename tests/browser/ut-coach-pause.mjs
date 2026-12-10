@@ -26,7 +26,7 @@ try{
  assert.ok(a.t>=600&&a.t<604,'pausou no minuto 10: '+a.t);assert.equal(a.playing,false);assert.deepEqual(a.btns,['balanced','aggressive','objectives','split','scaling']);assert.equal(a.role,'dialog');assert.ok(a.focus,'foco dentro do painel');
  assert.ok(!/\d\s*%/.test(a.text),'sem porcentagem enquanto a calibração não fecha: '+a.text);assert.match(a.text,/Sugestão do analista/);assert.match(a.text,/2 pausa\(s\) restante/);
  // seeking forward cannot skip the pause
- await p.evaluate(()=>window.NexusArena.seek(1500));await p.waitForTimeout(400);assert.ok((await p.evaluate(()=>window.__domArena.t))<604,'a pausa não pode ser pulada');
+ await p.evaluate(()=>window.NexusArena.seek(900));await p.waitForTimeout(400);assert.ok((await p.evaluate(()=>window.__domArena.t))<604,'a pausa não pode ser pulada');
  // the match is recomputed with the decision, stored in the save, and play resumes
  const before=await p.evaluate(()=>JSON.stringify(DomUtCup.coachState(s)));
  await p.click('#domArenaCoach button[data-id="aggressive"]');await p.waitForSelector('#domArenaCoach',{state:'detached'});

@@ -1388,6 +1388,26 @@ async function lotesBeta(){
   if(!/^#[0-9a-f]{6}$/i.test(r.mid)||r.ratio<4.5||!r.tile||!r.grad||r.gold){console.log('  paleta: '+JSON.stringify(r));return false}
   return true;
  });
+ await feature('Copa UT: pausa para falar com o coach (painel com 5 posturas, texto sem porcentagem, decisão guardada, pular até o fim)',async()=>{
+  await nav('cards');await click('[data-a="utab"][data-id="lobby"]');
+  if(await page.locator('[data-a="dcupnew"]').count())await click('[data-a="dcupnew"]');
+  if(await page.locator('[data-a="dcup"]').count())await click('[data-a="dcup"]');else if(await page.locator('[data-a="dcupwatch"]').count())await click('[data-a="dcupwatch"]');else{console.log('  coach: sem partida da copa para abrir');return false}
+  await page.waitForSelector('.da-shell .da-mode.ext',{timeout:8000});
+  if(await page.locator('[data-a="daplay"]').count())await click('[data-a="daplay"]');
+  await click('[data-a="daspeed"][data-id="8"]');
+  const shown=await page.waitForSelector('#domArenaCoach',{timeout:60000}).then(()=>true).catch(()=>false);
+  if(!shown){console.log('  coach: o painel de pausa não apareceu');return false}
+  const p=await page.evaluate(()=>({t:window.__domArena.t,playing:window.__domArena.playing,txt:document.getElementById('domArenaCoach').innerText,n:document.querySelectorAll('#domArenaCoach button[data-a="dacoach"]').length}));
+  if(p.n!==5||p.playing||p.t<600||/\d\s*%/.test(p.txt)||!/Sugestão do analista/.test(p.txt)){console.log('  coach: '+JSON.stringify(p));return false}
+  await pace(600);await click('#domArenaCoach button[data-id="aggressive"]');await page.waitForSelector('#domArenaCoach',{state:'detached',timeout:8000});
+  const d=await game(()=>({used:DomUtCup.coachState(s)?.used,tactic:DomUtCup.coachState(s)?.tactic,pending:!!DomUtCup.migrate(s).pending}));
+  if(d.used<1||d.tactic!=='aggressive'||!d.pending){console.log('  coach: '+JSON.stringify(d));return false}
+  // 'pular' to the end: the match ends with no further pause and the result is revealed once
+  await page.evaluate(()=>{const A=window.NexusArena;A.seek(A.state().duration)});await pace(900);
+  const e=await game(()=>({pending:!!DomUtCup.migrate(s).pending}));
+  if(e.pending||await page.locator('#domArenaCoach').count()){console.log('  coach: o fim não revelou ou o painel ficou aberto '+JSON.stringify(e));return false}
+  return true;
+ });
  await feature('Copa UT: o rival é um clube fictício e o nome não colide com nenhum jogador real',async()=>{
   const r=await page.evaluate(()=>{const N=window.NexusUtRivals;if(!N)return{err:'sem módulo'};const T=N.taken();const bad=[];for(let i=0;i<20;i++){const c=N.club('live|'+i,i%3);if(!c.fictional||c.nicks.length!==5||T.has(N.norm(c.name))||c.nicks.some(n=>T.has(N.norm(n))))bad.push(c.name)}return{bad,size:T.size}});
   if(r.err||r.bad.length){console.log('  rivais: '+JSON.stringify(r));return false}

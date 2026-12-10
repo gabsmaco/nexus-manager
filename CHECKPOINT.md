@@ -2,6 +2,12 @@
 Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a homologação), https://nexus-manager-sigma.vercel.app. PR #1.
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
+## 2026-12-10 17:30 · lote-v publicado no beta (f4c05c1)
+- Validação no SHA: regressão 166/166, Live Demo 82/82, 0 segredos. Volta: 531fe38. Chat ausente até 13/12: publicar só com ordem do titular.
+- save-version e arena-fidelity falhavam por teste desatualizado (formato 2 virou o atual; pausa do coach no minuto 10). Corrigidos.
+- Abertas: nav-inventory, smoke, store-v2 e pi-neutral-requests precisam de NEXUS_PLAYWRIGHT/playwright-core fora da pasta principal (não rodados); CI vermelho em v0.4.2-match-engine.
+- Pendentes da meta: M7, M3 completo, resto da M6, ocultar liga, treinador IA, Salas no Firebase, pausa-coach F2–F5, Lote Doc, monitor do Notion.
+
 ## 2026-12-10 · Lote T pronto para revisão (branch lote-t)
 - Beta no ar: d4c2a77. Aguardam revisão do chat: lote-m (59574ab) e lote-t.
 - Próximo: propostas e venda de jogadores (stash `vendas`), depois M7 e o restante da M6.

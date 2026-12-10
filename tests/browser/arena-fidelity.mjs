@@ -22,10 +22,13 @@ try{
  // M1: at the start of minute m the score shows the state of the LAST COMPLETED minute (snapshot m-2), never the end of minute m (snapshot m-1)
  const r=await p.evaluate(async()=>{const L=window.NexusArena.latest(),rep=L.report||L.rep||L,sn=rep.snapshots,out=[];
   const sum=(s,i)=>s&&s.positions?s.positions[i].reduce((n,x)=>n+(x.gold||0),0):0,k=v=>(Math.round(v/100)/10).toFixed(1)+'k';
-  for(const m of [3,6,10,15,20]){window.NexusArena.seek(m*60);await new Promise(r=>setTimeout(r,150));const shown=(document.getElementById('domArenaScore').innerText.match(/[0-9.,]+k ouro/g)||[])[0];out.push({m,shown,a:k(sum(sn[m-2],0))+' ouro',b:k(sum(sn[m-1],0))+' ouro'})}
+  for(const m of [3,6,8,10]){window.NexusArena.seek(m*60);await new Promise(r=>setTimeout(r,150));const shown=(document.getElementById('domArenaScore').innerText.match(/[0-9.,]+k ouro/g)||[])[0];out.push({m,shown,a:k(sum(sn[m-2],0))+' ouro',b:k(sum(sn[m-1],0))+' ouro'})}
   const withAt=rep.feed.filter(e=>e.text&&Number.isFinite(e.at)).length;
+  // the coach pause (minute 10 of the cup match) cannot be skipped: jumping past it comes back to it
+  window.NexusArena.seek(20*60);await new Promise(r=>setTimeout(r,400));out.pause=Math.floor(window.NexusArena.state().t/60);
   window.NexusArena.seek(125);await new Promise(r=>setTimeout(r,300));const sl=document.getElementById('domArenaSeek');
-  return {out,withAt,feedRole:document.getElementById('domArenaFeed').getAttribute('role'),live:document.getElementById('domArenaFeed').getAttribute('aria-live'),canvasRole:document.getElementById('domArenaCanvas').getAttribute('role'),valuetext:sl&&sl.getAttribute('aria-valuetext'),pressed:[...document.querySelectorAll('.da-controls [aria-pressed]')].length}});
+  return {pause:out.pause,out,withAt,feedRole:document.getElementById('domArenaFeed').getAttribute('role'),live:document.getElementById('domArenaFeed').getAttribute('aria-live'),canvasRole:document.getElementById('domArenaCanvas').getAttribute('role'),valuetext:sl&&sl.getAttribute('aria-valuetext'),pressed:[...document.querySelectorAll('.da-controls [aria-pressed]')].length}});
+ assert.equal(r.pause,10,'the clock stops at the coach pause');
  for(const x of r.out){assert.equal(x.shown,x.a,'minuto '+x.m+': placar deve mostrar o último minuto concluído ('+x.a+'), mostrou '+x.shown+' (fim do minuto seria '+x.b+')');assert.notEqual(x.a,x.b)}
  assert.ok(r.withAt>0,'o relatório traz o segundo exato (at) dos eventos de texto, que a Arena usa (M2)');
  assert.equal(r.feedRole,'log');assert.equal(r.live,'polite');assert.equal(r.canvasRole,'img');assert.match(r.valuetext||'',/^\d\d:\d\d de \d\d:\d\d$/);assert.ok(r.pressed>=4,'botões de alternância expõem aria-pressed: '+r.pressed);

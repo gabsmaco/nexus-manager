@@ -11,7 +11,7 @@ await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));
 const stand=()=>{const L=localStorage,j=k=>JSON.parse(L.getItem(k)||'null'),save=(k,v)=>L.setItem(k,JSON.stringify(v));
  if(!L.getItem('fk-seeded')){L.setItem('fk-seeded','1');const iso='2026-12-10T10:00:00.000Z';save('fk-user',{uid:'u1',email:'treinador@example.com'});save('fk-book',{'k:coachteste':'u1','u:u1':{name:'Coach Teste',key:'coachteste',terms:'2026-12-09',termsAt:iso}});save('dom-terms',{v:'2026-12-09',uid:'u1',at:iso});L.setItem('fk-admin','1');save('fk-td',{items:[],audit:[]})}
  window.NEXUS_LOGIN={driver:{init:async()=>j('fk-user'),signIn:async()=>j('fk-user'),signOut:async()=>{},isAdmin:async()=>L.getItem('fk-admin')==='1',nickname:async uid=>(j('fk-book')||{})['u:'+uid]||null,claim:async()=>{},acceptTerms:async()=>true,
-  logPut:async()=>{},logDel:async()=>0,deleteAccount:async()=>{},idToken:async()=>'t',takedownGet:async()=>j('fk-td')||{items:[],audit:[]},takedownSet:async d=>{if(L.getItem('fk-admin')!=='1')throw new Error('permission-denied');save('fk-td',d)}}}};
+  logPut:async()=>{},logDel:async()=>0,deleteAccount:async()=>{},idToken:async()=>'t',takedownGet:async o=>{L.setItem('fk-tdcalls',JSON.stringify((j('fk-tdcalls')||[]).concat([[L.getItem('fk-admin')==='1',!!o]])));return j('fk-td')||{items:[],audit:[]}},takedownSet:async d=>{if(L.getItem('fk-admin')!=='1')throw new Error('permission-denied');save('fk-td',d)}}}};
 const b=await chromium.launch({executablePath:process.env.NEXUS_BROWSER,headless:true});
 try{
  const ctx=await b.newContext({viewport:{width:1366,height:900}});await ctx.addInitScript(stand);const p=await ctx.newPage(),errs=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errs.push(e.message));
@@ -40,7 +40,11 @@ try{
  assert.equal(await p.evaluate(id=>NexusEngine.P[id].name,who.id),who.name,'restaurar devolve o nome original');assert.equal(await p.evaluate(id=>!!NexusEngine.P[id].photo,who.id),who.photo);
  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('fk-td')).items.length),0);assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('fk-td')).audit.length),2,'ocultar e restaurar ficam registrados');
  // non-owner: no panel (and a write is refused by the driver, as the rules do)
- await p.evaluate(()=>{localStorage.setItem('fk-admin','0')});await p.reload();await ready();await p.evaluate(()=>go('settings'));await p.waitForTimeout(1200);
+ await p.evaluate(()=>{localStorage.setItem('fk-admin','0');localStorage.removeItem('nexus-takedown-cache')});await p.reload();await ready();await p.evaluate(()=>go('settings'));await p.waitForTimeout(1200);
  assert.equal(await p.locator('#takedownPanel').count(),0,'quem não é o titular não vê o painel');
+ // the private document (reasons, audit) is requested ONLY by the owner: every call the page made as a non-owner asked for the public list only
+ const calls=await p.evaluate(()=>JSON.parse(localStorage.getItem('fk-tdcalls')||'[]'));
+ assert.ok(calls.some(([adm,o])=>adm&&o),'o titular pede o documento privado');assert.ok(calls.some(([adm])=>!adm),'houve leitura como jogador comum');
+ assert.ok(calls.filter(([adm])=>!adm).every(([,o])=>!o),'jogador comum nunca pede o documento privado: '+JSON.stringify(calls));
  assert.deepEqual(errs,[],'erros de pagina');console.log('takedown-panel: ok');
 }finally{await b.close();srv.close()}

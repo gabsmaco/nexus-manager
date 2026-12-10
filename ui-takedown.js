@@ -16,7 +16,7 @@
  async function refresh(force){
   if(!gated()||!window.NexusAuth||!NexusAuth.takedownGet)return;
   const c=readCache();if(!force&&c&&Date.now()-c.at<TTL)return;
-  try{const d=await NexusAuth.takedownGet();doc={items:X.normalize(d&&d.items),audit:Array.isArray(d&&d.audit)?d.audit:[]};writeCache(doc);applyNow()}catch(e){}
+  try{const d=await NexusAuth.takedownGet(!!(window.NexusOwner&&NexusOwner.is()));doc={items:X.normalize(d&&d.items),audit:Array.isArray(d&&d.audit)?d.audit:[]};writeCache(doc);applyNow()}catch(e){}
  }
  // search by name or id among players and teams
  function search(q){q=String(q||'').trim().toLowerCase();const D=data();if(!D||q.length<2)return [];const out=[];
@@ -48,7 +48,7 @@
  }
  const redraw=()=>{const el=document.getElementById('takedownPanel');if(el)el.innerHTML=panelHtml()};
  async function write(action,item){
-  try{const cur=await NexusAuth.takedownGet(),u=(NexusAuth.user&&NexusAuth.user())||(NexusAuth.init?await NexusAuth.init():null),r=X.change({items:cur&&cur.items,audit:cur&&cur.audit},action,item,u&&u.uid,Date.now());
+  try{const cur=await NexusAuth.takedownGet(true),u=(NexusAuth.user&&NexusAuth.user())||(NexusAuth.init?await NexusAuth.init():null),r=X.change({items:cur&&cur.items,audit:cur&&cur.audit},action,item,u&&u.uid,Date.now());
    if(r.error){msg=r.error;return redraw()}
    await NexusAuth.takedownSet(r.doc);doc=r.doc;writeCache(doc);msg=action==='hide'?'Oculto. Vale para quem abrir o jogo depois (cache de até 5 min).':'Restaurado.';applyNow();redraw()}
   catch(e){msg='Não foi possível gravar (a regra só aceita a conta do titular).';redraw()}

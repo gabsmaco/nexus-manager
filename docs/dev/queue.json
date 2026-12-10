@@ -2475,6 +2475,20 @@
    "bloco": "B",
    "origem": "MSG-128/129/130",
    "note": "Produção continua PROIBIDA. Trechos de remoção por licença das MSG-128/129 estão revogados pela MSG-130."
+  },
+  {
+   "id": "trailer-v5-capturas",
+   "prio": 3,
+   "title": "Capturas para o trailer v5 (MSG-132): carreira nova de teste, 1600x900, cenas: clubes, draft, mercado, Arena 3D (12+ quadros sem piscar), Por que perdi, Ultimate (pacote e carta rara), Temporada, Complexo; JPEG para a pasta assets-trailer do Drive + LEIAME",
+   "accept": "quadros sem dados pessoais nem texto de beta/debug, descartando quadros com piscada; LEIAME com ordem e commit",
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "rollback": "apagar os arquivos",
+   "needsOwner": null,
+   "bloco": "C",
+   "origem": "MSG-132",
+   "note": "Não altera o jogo nem publica. Vídeo webm do Playwright exige baixar o ffmpeg (binário): só com aprovação; sem ela, só quadros JPEG. Um processo de navegador por vez, depois da matriz/regressão."
   }
  ]
 }

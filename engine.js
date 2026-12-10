@@ -162,7 +162,7 @@ g.NexusEngine={utPool,utEligible,D,R,P,T,clubOf,rating,rarityOf,rarityBands,init
 function match(s,x,rng){
  const scores=[0,1].map(()=>({kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0,vision:0,inhibitors:0,ganks:0,invasions:0,rotations:0,retreats:0,recalls:0,contests:0,structureDamage:0,minionsSpawned:0,minionsLost:0,physicalDamage:0,magicDamage:0,mitigated:0}));
  const teams=[x.own,x.opp],picks=[x.blue,x.red],events=[],timeline=[];
- const tactics={balanced:{fight:1,vision:1,objective:1,push:1},aggressive:{fight:1.22,vision:.9,objective:.95,push:1.04},objectives:{fight:.88,vision:1.18,objective:1.22,push:1},split:{fight:.83,vision:1.02,objective:.92,push:1.27},scaling:{fight:.82,vision:1.04,objective:.98,push:.92}};
+ const tactics={balanced:{fight:1,vision:1,objective:1,push:1},aggressive:{fight:1.22,vision:.9,objective:.95,push:1},objectives:{fight:.97,vision:1.18,objective:1.3,push:1},split:{fight:.83,vision:1.02,objective:.92,push:1.04},scaling:{fight:.82,vision:1.04,objective:.98,push:.92}};
  const strat=[tactics[s.tactic]||tactics.balanced,tactics[s.redTactic]||tactics.balanced];// redTactic: only squadMatch sets it
  const roles=R;
  const rows=teams.map((ps,i)=>roles.map(r=>{

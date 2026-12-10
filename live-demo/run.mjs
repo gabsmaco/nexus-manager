@@ -1406,15 +1406,6 @@ async function lotesBeta(){
   await nav(id);const txt=await page.evaluate(()=>document.querySelector('#view')?.textContent||'');
   return /não configurad|verificando|desligado|inacessível|responde|online|salas/i.test(txt)&&!/conectado ao servidor oficial/i.test(txt);
  });
-}
-
-/* ---------- Reload the same tab when dist/ changes ---------- */
-let reloadPending=false,lastBuild=0;
-async function buildTime(){let t=0;for(const f of await readdir(dist))if(/\.(js|css|html)$/.test(f))t=Math.max(t,(await stat(join(dist,f))).mtimeMs);return t}
-async function applyReload(){
- reloadPending=false;stepName='recarregando novo build';
- try{commit=execSync('git rev-parse --short HEAD',{cwd:root}).toString().trim()}catch{}
- report.builds.push({at:new Date().toISOString(),commit});
  await feature('Contato: página com 4 assuntos prontos, e-mail do projeto montado por script, Copiar e-mail e créditos',async()=>{
   const p2=await page.context().newPage();
   try{
@@ -1426,6 +1417,15 @@ async function applyReload(){
    console.log('  contato: '+hrefs.length+' assuntos, copiar='+copy+', créditos='+cred);return ok4&&copy===1&&cred;
   }finally{await p2.close()}
  });
+}
+
+/* ---------- Reload the same tab when dist/ changes ---------- */
+let reloadPending=false,lastBuild=0;
+async function buildTime(){let t=0;for(const f of await readdir(dist))if(/\.(js|css|html)$/.test(f))t=Math.max(t,(await stat(join(dist,f))).mtimeMs);return t}
+async function applyReload(){
+ reloadPending=false;stepName='recarregando novo build';
+ try{commit=execSync('git rev-parse --short HEAD',{cwd:root}).toString().trim()}catch{}
+ report.builds.push({at:new Date().toISOString(),commit});
  await feature('Novo build: recarregar e manter save',async()=>{
   const before=await game(()=>JSON.stringify({team:s.team,day:s.day,history:s.history.length}));
   await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button[data-id]');

@@ -82,7 +82,7 @@
  function compute(inp){
   const own=Object.fromEntries(R.map(r=>{const x=inp.own?.[r],p=x&&P(x.id);return [r,p?{...p,role:r,overall:x.overall}:null]}));
   if(R.some(r=>!own[r]))return {error:'Jogador do squad ausente do catálogo atual.'};
-  const game=E.squadMatch({blue:own,red:rival(inp.cup,inp.stage,new Set(R.map(r=>inp.own[r].id))),blueTactic:inp.tactic||'balanced'},rngOf(inp.seed));
+  const game=E.squadMatch({blue:own,red:rival(inp.cup,inp.stage,new Set(R.map(r=>inp.own[r].id))),blueTactic:inp.tactic||'balanced',coachDecisions:(Array.isArray(inp.coach)?inp.coach:[]).map(d=>({t:d.t,side:0,tactic:d.tactic}))},rngOf(inp.seed));
   // item L: the rival is shown as a made-up club (display only; the engine already ran, so the result never changes). Absent module = old behaviour.
   return g.NexusUtRivals&&game&&!game.error?g.NexusUtRivals.apply(game,{cup:inp.cup,stage:inp.stage}):game;
  }
@@ -119,6 +119,23 @@
   if(g.win!==src.res.win||g.kills!==src.res.kills||g.enemy!==src.res.enemy)return {error:'O motor ou o catálogo mudou desde esta partida: o replay não seria a mesma partida.'};
   return {id:src.res.id,name:src.res.name,rivalOvr:src.res.rivalOvr??STAGES[src.res.stage]?.ovr,rival:g.rival||null,game:g,pending:!!(c.pending&&c.pending.id===src.res.id)};
  }
+ // Coach pauses (pausa-coach, UT slice): up to 2 per match, at minute >= 8 and at least 6 minutes apart. A decision recomputes the SAME match from the same seed
+ // with the posture changed from that minute on (the engine guarantees nothing before it changes). It is stored in the pending match, so reloading never undoes it
+ // and it cannot be re-rolled: one decision per pause. The pending result (win, score, reward) is updated; nothing is paid until reveal().
+ const COACH_MIN=8,COACH_GAP=6,COACH_MAX=2,COACH_TACTICS=['balanced','aggressive','objectives','split','scaling'];
+ function decide(s,t,tactic){
+  const c=migrate(s),p=c.pending;if(!p)return {error:'Não há partida da copa em andamento para dar instruções.'};
+  const used=Array.isArray(p.inp.coach)?p.inp.coach:[];
+  if(used.length>=COACH_MAX)return {error:'As duas pausas desta partida já foram usadas.'};
+  if(!COACH_TACTICS.includes(tactic))return {error:'Postura desconhecida.'};
+  if(!Number.isInteger(t)||t<COACH_MIN||t>60)return {error:'A pausa só vale a partir do minuto '+COACH_MIN+'.'};
+  if(used.length&&t<used[used.length-1].t+COACH_GAP)return {error:'Espere ao menos '+COACH_GAP+' minutos desde a última pausa.'};
+  const inp2={...p.inp,coach:[...used,{t,tactic}]},game=compute(inp2);if(game.error)return game;
+  const st=STAGES[p.res.stage];
+  p.inp=inp2;p.res={...p.res,win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,reward:game.win?st.win:LOSS};
+  return {id:p.res.id,name:p.res.name,rivalOvr:p.res.rivalOvr,rival:game.rival||null,game,pending:true,used:inp2.coach.length};
+ }
+ const coachState=s=>{const p=migrate(s).pending;return p?{used:(p.inp.coach||[]).length,max:COACH_MAX,min:COACH_MIN,gap:COACH_GAP,last:(p.inp.coach||[]).slice(-1)[0]?.t||0,tactic:(p.inp.coach||[]).slice(-1)[0]?.tactic||p.inp.tactic||'balanced'}:null};
  // play = start + reveal at once (programmatic use and older callers)
  function play(s){const a=start(s);if(a.error)return a;return reveal(s)}
  function next(s){const c=migrate(s);if(!c.done)return {error:'A copa atual ainda está em andamento.'};c.cup++;c.stage=0;c.done=false;return {cup:c.cup}}
@@ -163,5 +180,5 @@
   return {recycled:q.cards.length,coins:q.coins};
  }
  E.utChem=chem;
- g.DomUtCup={photoSync,together,chem,migrate,start,reveal,replay,play,next,odds,quote,recycle,values:()=>({...VALUE}),missing,rescue,stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
+ g.DomUtCup={photoSync,together,chem,migrate,start,reveal,replay,play,decide,coachState,next,odds,quote,recycle,values:()=>({...VALUE}),missing,rescue,stages:()=>STAGES.map(x=>({...x})),loss:LOSS};
 })(typeof window==='undefined'?globalThis:window);

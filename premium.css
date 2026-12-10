@@ -302,3 +302,5 @@ button.primary[disabled]{opacity:.45}
   linear-gradient(180deg,transparent 52%,color-mix(in srgb,var(--black) 26%,transparent)),
   linear-gradient(180deg,transparent 88%,var(--k-c,transparent) 88% 93%,transparent 93%)}
 .avatar.avatar>.kit:not(.art)>img{left:56%;top:30%;height:46%;max-width:28%}
+
+.da-map{position:relative}.da-coach{position:absolute;left:8px;right:8px;bottom:8px;z-index:5;line-height:1.4;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--text);border:1px solid var(--dom-border-muted)}.da-coach h3{margin:0 0 6px;font-size:1.05em}.da-coach p{margin:0 0 8px;font-size:.9em}.da-coach-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:8px}.da-coach-opts button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;min-height:44px}.da-coach-opts button span{font-size:.8em;opacity:.85}.da-coach-note{opacity:.8;font-size:.8em}

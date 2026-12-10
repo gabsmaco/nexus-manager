@@ -299,6 +299,9 @@
   const dt=Math.min(.1,(now-(lastFrame||now))/1000);lastFrame=now;
   if(external?.sync){const S=external.sync,tgt=syncTarget(S,performance.now(),M.duration);if(tgt>clock)clock=tgt;playing=clock<M.duration;if(clock>=M.duration&&S.revealed)finish()}
   else if(playing&&clock<M.duration){clock=Math.min(M.duration,clock+dt*speed*20);if(clock>=M.duration){playing=false;finish()}}
+  // coach pause (UT cup): the match stops at the pause minute and cannot be skipped past it; see coachDue()
+  if(coachOpen&&external?.coach){clock=coachOpen*60;playing=false}// the pause cannot be skipped by seeking
+  if(external?.coach&&!coachOpen){const p=coachDue();if(p&&clock>=p*60){clock=p*60;playing=false;openCoach(p)}}
   advanceEvents();
   const S=cv.width,g=cv.getContext('2d');
   if(!terrain||terrain.width!==S)terrain=drawTerrain(S);
@@ -329,6 +332,28 @@
   while(M.ev<M.events.length&&M.events[M.ev].t<=clock){const e=M.events[M.ev++];if(e.type==='kill')shown++;onEvent(e)}
   while(M.fallIdx<M.falls.length&&M.falls[M.fallIdx].t<=clock)onFall(M.falls[M.fallIdx++]);
  }
+
+ /* ---------- Coach pause (UT cup, pausa-coach): up to 2 per match at minute 10 and 20 (>= 8, 6 min apart). The advice is QUALITATIVE (no percentages: the estimate
+    model is not calibrated yet); the engine decides the result. A choice recomputes the same match from the same seed with the posture changed from that minute on. ---------- */
+ let coachOpen=0;
+ const COACH_TAC=[['balanced','Equilibrado','Mantém o plano, sem forçar lutas nem objetivos.'],['aggressive','Agressivo','Mais lutas e abates; menos visão e objetivos.'],['objectives','Objetivos','Prioriza dragões, Barão e visão; luta menos.'],['split','Split','Pressão nas rotas laterais; menos lutas em grupo.'],['scaling','Escala','Evita lutas agora para chegar forte ao fim da partida.']];
+ function coachDue(){const st=external.coach.state();if(!st||st.used>=st.max)return 0;const p=st.used===0?10:Math.max(20,st.last+st.gap);return M.duration>=(p+3)*60?p:0}
+ function coachAdvice(){const [a]=snapAt(clock),sc=window.NexusArenaModel.scoreAt(a,M.events,clock),d=(sc.gold[0]||0)-(sc.gold[1]||0),k=[0,1].map(i=>M.events.filter(e=>e.type==='kill'&&e.side===i&&e.t<=clock).length);
+  const gold=Math.abs(d)<1500?'O ouro está equilibrado':(d>0?'Você está à frente em ouro (+':'Você está atrás em ouro (-')+(Math.abs(d)>=1500?Math.round(Math.abs(d)/100)/10+' mil)':'');
+  const tip=d>=2500?['objectives','converta a vantagem em dragões, Barão e torres']:d<=-2500?['scaling','evite lutas agora e jogue para o fim da partida']:k[0]+2<k[1]?['split','evite lutas em grupo e abra pressão nas laterais']:k[0]>k[1]+2?['aggressive','aproveite a vantagem de abates para pressionar']:['balanced','sem sinal claro para mudar o plano'];
+  return {text:gold+'; abates '+k[0]+'×'+k[1]+'. Sugestão do analista: '+COACH_TAC.find(x=>x[0]===tip[0])[1]+' ('+tip[1]+').',tip:tip[0]}}
+ function openCoach(p){coachOpen=p;const host=document.querySelector('.da-map');if(!host){coachOpen=0;return}
+  const st=external.coach.state(),adv=coachAdvice(),cur=st.tactic||'balanced';
+  const el=document.createElement('div');el.id='domArenaCoach';el.className='da-coach';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','daCoachT');
+  el.innerHTML='<h3 id="daCoachT">Pausa para falar com o coach · minuto '+p+'</h3><p class="da-coach-adv">'+h(adv.text)+'</p><div class="da-coach-opts">'+COACH_TAC.map(([id,nm,ds])=>'<button type="button" data-a="dacoach" data-id="'+id+'" class="'+(id===adv.tip?'primary':'')+'"'+(id===cur?' aria-current="true"':'')+'><b>'+h(nm)+(id===cur?' (atual)':'')+(id===adv.tip?' · sugerido':'')+'</b><span>'+h(ds)+'</span></button>').join('')+'</div><p class="da-coach-note">'+(st.max-st.used)+' pausa(s) restante(s). Sugestão qualitativa a partir do placar de agora, sem porcentagem: o motor decide o resultado.</p>';
+  host.appendChild(el);const first=el.querySelector('button.primary')||el.querySelector('button');if(first)first.focus()}
+ function applyCoach(tac){const p=coachOpen;if(!p||!external?.coach)return;const x=external.coach.decide(p,tac);
+  if(x.error){try{toast(x.error)}catch(e){}return}
+  const g=x.game,keep=clock;external={...external,win:g.win,kills:g.kills,enemy:g.enemy,minutes:g.minutes,report:g.report,draft:g.draft};
+  const key=external.day+':'+external.opponent+':'+external.kills+':'+external.enemy;M=build(external);M.key=key;
+  // the match before the pause is identical (engine guarantee): skip what was already narrated, keep the clock, count the kills already shown
+  clock=keep;shown=0;while(M.ev<M.events.length&&M.events[M.ev].t<=clock){if(M.events[M.ev].type==='kill')shown++;M.ev++}while(M.fallIdx<M.falls.length&&M.falls[M.fallIdx].t<=clock)M.fallIdx++;
+  const el=document.getElementById('domArenaCoach');if(el)el.remove();coachOpen=0;playing=true;say(clock,'Instrução do coach: '+(COACH_TAC.find(t=>t[0]===tac)||[0,tac])[1]+'.','coach');hud()}
  function finish(){if(!M.finished){M.finished=true;if(external&&typeof external.onEnd==='function'&&!external.ended){external.ended=true;try{external.onEnd()}catch(e){}}sfx(M.r.win?'win':'lose');speak(M.r.win?'Vitória!':'Derrota.');say(M.duration,`FIM DE JOGO! ${M.r.win?(nickOf(0)||T[M.teams[0]]?.name||team(s.team))+' vence':(nickOf(1)?nickOf(1)+' vence':T[M.teams[1]]?T[M.teams[1]].name+' vence':'Vitória do adversário')} em ${Math.max(1,Math.round(M.duration/60))} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
  function seek(t){
   // Replay: rebuild derived state up to t without skipping any real event.
@@ -448,7 +473,8 @@
   if(!b||!b.dataset.a.startsWith('da'))return;
   e.stopImmediatePropagation();if(!M)return;const a=b.dataset.a;
   if(tvMode()&&['daplay','daspeed','daseek'].includes(a)){hud();return}// synchronised: nobody speeds up, pauses or skips
-  if(a==='daplay'){if(clock>=M.duration){seek(0);playing=true}else playing=!playing}
+  if(a==='dacoach'){applyCoach(b.dataset.id);return}
+  if(a==='daplay'){if(coachOpen)return;if(clock>=M.duration){seek(0);playing=true}else playing=!playing}
   else if(a==='daspeed')speed=Number(b.dataset.id)||1;
   else if(a==='daseek'){const j=window.NexusArenaModel.jumpTo(b.dataset.id,{clock,duration:M.duration,playing});if(j){seek(j.clock);playing=j.playing;if(window.__domArena)Object.assign(window.__domArena,{t:clock,done:j.done,playing})}}// timeline marker: jump to 4 s before the moment (paused stays paused)
   else if(a==='dahl')highlight=!highlight;

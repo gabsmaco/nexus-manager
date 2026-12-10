@@ -1283,14 +1283,15 @@
    "title": "Logo/escudo da paiN piscando no cabeçalho da DOM Arena, escuro sobre escuro (contraste < 4,5) e cabeçalho duplicado",
    "accept": "escudo sobre ladrilho do teamCrest com contraste >= 4,5; DOM do cabeçalho estável por 5 s (teste); sem duplicação",
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:48:04.401Z",
-   "note": "Liberado pelo titular (MSG-113, 09/12). Sem publicar até regressão verde e ordem direta do Gabriel; produção proibida. Um dos dois primeiros (logo piscando).",
+   "changedAt": "2026-12-10T02:16:14.135Z",
+   "note": "escudo recriado 0 vezes com a partida rodando (antes 60 em 6 s); ladrilho branco p/ logo escuro; teste arena-crest-stable; regressão 135/135",
    "bloco": "A",
-   "origem": "MSG-103, MSG-104, MSG-113 (P3-30)"
+   "origem": "MSG-103, MSG-104, MSG-113 (P3-30)",
+   "commit": "63844d5"
   },
   {
    "id": "bugs-a3-kit-helper-unico",
@@ -1298,14 +1299,15 @@
    "title": "Camisa/roupa do Dudu e dos demais jogadores errada em Pré-jogo e Draft: um único helper playerPortrait em todas as telas (Central, Elenco, Pré-jogo, Draft, Pós-jogo, Mercado contratado, Mensagens, Temporada, Arena)",
    "accept": "kit igual em Central, Elenco, Pré-jogo, Draft e Arena; sem helper duplicado; capturas desktop e 390 px",
    "deps": [],
-   "state": "pendente",
+   "state": "em-andamento",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:48:04.401Z",
-   "note": "Liberado pelo titular (MSG-113, 09/12). Sem publicar até regressão verde e ordem direta do Gabriel; produção proibida. Um dos dois primeiros (roupa do Dudu).",
+   "changedAt": "2026-12-10T02:16:14.136Z",
+   "note": "Pré-jogo e Draft passam pelo avatar() com kit (10/10 visíveis, teste draft-kit); regressão 135/135. Faltam Pós-jogo, Mercado contratado, Mensagens, Temporada e lista da Arena",
    "bloco": "A",
-   "origem": "MSG-102, MSG-113"
+   "origem": "MSG-102, MSG-113",
+   "commit": "3416f0d (parcial)"
   },
   {
    "prio": 2,

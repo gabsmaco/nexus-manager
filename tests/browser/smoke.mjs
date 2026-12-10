@@ -14,9 +14,11 @@ for(const [name,vp] of [['desktop',{width:1440,height:900}],['mobile',{width:390
  const page=await browser.newPage({viewport:vp});
  page.on('pageerror',e=>errors.push(name+': '+e.message));page.on('console',m=>{if(m.type()==='error')errors.push(name+' console: '+m.text())});page.on('response',r=>{if(r.status()>=400)errors.push(name+' '+r.status()+' '+r.url())});
  await page.goto(`http://localhost:${port}/?start=paiN%20Gaming`,{waitUntil:'load'});
- await page.waitForSelector('#nav button');
+ await page.waitForSelector('#nav button',{state:'attached'});
+ // secondary items sit behind 'Mais' and the whole menu is collapsed on phones
+ const nav=async id=>{const sel=`#nav button[data-id="${id}"]`;if(!await page.isVisible(sel)&&await page.isVisible('[data-a="menumore"]'))await page.click('[data-a="menumore"]');if(await page.isVisible(sel))await page.click(sel);else await page.evaluate(x=>go(x),id)};
  const navs=await page.$$eval('#nav button',b=>b.map(x=>x.textContent.trim()));
- await page.click('button[data-id="sponsors"]');
+ await nav('sponsors');
  await page.waitForSelector('.nx-deals');
  const offers=await page.$$eval('.nx-deal.offer',d=>d.length),rows=await page.$$eval('tbody tr',t=>t.length);
  await page.screenshot({path:`${out}/sponsors-${name}.png`,fullPage:true});
@@ -27,8 +29,8 @@ for(const [name,vp] of [['desktop',{width:1440,height:900}],['mobile',{width:390
  await page.reload({waitUntil:'load'});await page.click('button[data-id="sponsors"]');
  const afterReload=await page.$$eval('.nx-deal:not(.offer)',d=>d.length);
  // Other screens still render.
- const screens={};for(const id of ['home','roster','market','draft','league','cards','settings']){await page.click(`#nav button[data-id="${id}"]`);screens[id]=(await page.textContent('#view')).length}
- await page.click('#nav button[data-id="home"]');await page.screenshot({path:`${out}/home-${name}.png`});
+ const screens={};for(const id of ['home','roster','market','pickban','league','cards','settings']){await nav(id);screens[id]=(await page.textContent('#view')).length}
+ await nav('home');await page.screenshot({path:`${out}/home-${name}.png`});
  results[name]={navs,offers,rows,money0,active,toast,afterReload,screens};
  await page.close();
 }

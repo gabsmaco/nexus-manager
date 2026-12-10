@@ -31,7 +31,7 @@ try{
  await p.reload({waitUntil:'load'});await p.waitForFunction(()=>document.body.innerText.length>200);await p.waitForTimeout(500);
  assert.equal(await p.locator('#saveResetNotice').count(),0,'o aviso aparece uma vez só');assert.equal(await p.evaluate(()=>s.v),2);
  // a recent (v2) save opens as it is, with no notice
- await p.evaluate(()=>{s.day=5;save()});await p.reload({waitUntil:'load'});await p.waitForFunction(()=>document.body.innerText.length>200);await p.waitForTimeout(400);
+ await p.evaluate(()=>{const x=JSON.parse(JSON.stringify(NexusEngine.initial()));x.day=5;localStorage.setItem(store,JSON.stringify(x))});await p.reload({waitUntil:'load'});await p.waitForFunction(()=>document.body.innerText.length>200);await p.waitForTimeout(400);
  assert.equal(await p.evaluate(()=>s.day),5,'save v2 abre normalmente');assert.equal(await p.locator('#saveResetNotice').count(),0);
  // importing an OLD file is refused and does not replace the current career
  await p.evaluate(()=>go('settings'));await p.waitForSelector('#import',{state:'attached'});

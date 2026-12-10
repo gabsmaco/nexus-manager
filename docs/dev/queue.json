@@ -1413,16 +1413,18 @@
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:48:04.401Z",
+   "changedAt": "2026-12-10T04:20:27.603Z",
    "deps": [],
    "id": "bugs-a-p1-3",
    "bloco": "A",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "origem": "MSG-101/105 (P1-3)",
    "title": "P1-3 Knight, melhor que um titular, não entra na escalação (suavizado na MSG-105: o aviso \"Knight pede mais minutos\" vem tarde)",
    "accept": "jogador melhor aparece como sugestão de escalação e o aviso chega a tempo; teste; sem publicar até regressão verde e ordem direta do Gabriel; produção proibida",
-   "reconferir": true
+   "reconferir": true,
+   "commit": "P1-3",
+   "note": "Aviso imediato na Caixa de entrada: \"X (81) é melhor que Y (74)\" quando um reserva supera o titular da posição por 3+ pontos, com 1 clique para escalar (swap) ou manter; um aviso por vez (maior diferença), sem repetir para o mesmo par, resposta velha recusada se a escalação mudou. Teste inbox-better-bench (reprova sem a mudança); inbox, staff e determinism passam. A escalação automática pela comissão (Delegar escalação) já usava o melhor. Não conferido em navegador; regressão completa não rodada."
   },
   {
    "state": "pendente",

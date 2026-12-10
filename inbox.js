@@ -79,6 +79,12 @@
     if(others.length>14)lines.push(`… e mais ${others.length-14} no mercado.`);
     out.push({id:`market:${season}:digest`,day,cat:'market',fiction:true,subject:`Mercado da virada: ${others.length} ${others.length===1?'movimento':'movimentos'}`,
      body:`${mine.length?'Os movimentos do seu clube chegaram em mensagens separadas.':'Nenhum destes movimentos mexe no seu clube.'}\n${lines.join('\n')}\nTransferências simuladas pelo jogo, não são notícias reais.`,action:{page:'market',label:'Abrir mercado'}})}}
+  // P1-3: a reserve clearly better than the starter of his position (hired or grown) is flagged at once, with a one-click swap. At most one at a time (the largest gap).
+  {const gaps=[],onLine=new Set(Object.values(s.lineup||{}).filter(Boolean));for(const id of s.roster||[]){if(onLine.has(id))continue;const p=E.player(s,id),st=p&&E.player(s,s.lineup?.[p.role]);if(p&&st&&st.id!==p.id&&Number.isFinite(p.overall)&&Number.isFinite(st.overall)&&p.overall-st.overall>=3)gaps.push([p,st])}
+   gaps.sort((a,b)=>(b[0].overall-b[1].overall)||String(a[0].id).localeCompare(String(b[0].id)));
+   if(gaps.length){const [p,st]=gaps[0];out.push({id:'better:'+p.id+':'+st.id,day,cat:'staff',subject:p.name+' ('+p.overall+') é melhor que '+st.name+' ('+st.overall+')',
+    body:'A comissão aponta que '+p.name+', nota '+p.overall+', está acima de '+st.name+', nota '+st.overall+', na mesma posição. Notas simuladas pelo jogo. Você decide quem joga.',
+    choices:[{id:'swap',label:'Escalar '+p.name+' no lugar de '+st.name,hint:'Troca o titular agora; vale para as próximas partidas.'},{id:'keep',label:'Manter '+st.name+' por enquanto',hint:'Nada muda; o aviso não se repete para este par.'}]})}}
   // Interactive: a benched player asks for minutes every 4 matches (best reserve without an open promise).
   const played=(s.wins||0)+(s.losses||0),starters=new Set(Object.values(s.lineup||{}).filter(Boolean));
   const openFor=id=>(s.inbox?.promises||[]).some(p=>p.status==='open'&&p.player===id);
@@ -155,7 +161,10 @@
   const q=migrateInbox(s),m=q.items.find(x=>x.id===id);
   if(!m||m.resolved||!m.choices.some(c=>c.id===choice))return {ok:false,error:m&&m.resolved?'Mensagem já respondida.':'Opção inválida.'};
   const kind=kindOf(id),player=id.split(':')[1],played=(s.wins||0)+(s.losses||0),key='choice:'+id;
-  if(kind==='bench'){
+  if(kind==='better'){
+   const starter=id.split(':').slice(2).join(':'),p=E.player(s,player);
+   if(choice==='swap'){if(!p||!(s.roster||[]).includes(player)||s.lineup?.[p.role]!==starter)return {ok:false,error:'A escalação já mudou desde este aviso.'};s.lineup[p.role]=player}
+  }else if(kind==='bench'){
    if(choice==='promise')q.promises.push({id:'start:'+player+':'+played,kind:'start',player,made:s.day||1,untilMatch:played+3,untilDay:0,baseUntil:0,status:'open'});
    else effect(s,key,player,-3,'Explicação sobre a vaga');
   }else if(kind==='contract'){

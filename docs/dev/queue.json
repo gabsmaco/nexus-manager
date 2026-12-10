@@ -2445,6 +2445,36 @@
    "bloco": "E",
    "origem": "m124-4",
    "note": "Mudança de balanceamento do motor: afeta todos os resultados e saves em andamento só nas próximas partidas. Decisão de balanceamento (delegada aos Claudes)."
+  },
+  {
+   "id": "painel-remocao-admin",
+   "prio": 2,
+   "title": "Painel de ADMIN à parte para atender pedidos de remoção: ocultar/restaurar jogador, time, liga, logo, foto ou nome, sem apagar nada por conta própria",
+   "accept": "ocultar some em todas as telas (mercado, elenco, ligas, UT, draft, Arena, busca) com substituto neutro; save antigo carrega; partida roda; restaurar volta ao normal; sem login de admin não abre e a regra recusa escrita; console limpo; nenhum segredo no commit",
+   "deps": [
+    "limpeza-publica"
+   ],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit; a lista vazia deixa o jogo igual ao de hoje",
+   "needsOwner": null,
+   "bloco": "B",
+   "origem": "MSG-131",
+   "note": "Só ESCONDE sob pedido formal; por padrão nada é removido (MSG-130). Lista guardada em documento de configuração do Firestore (mesmo projeto do login, nexus-auth.js), leitura pública com cache curto, escrita só para a conta do Gabriel por regra (firebase/firestore.rules), mais auditoria (quem/quando/motivo). Aviso no painel: ocultar na interface não apaga o arquivo do servidor; opção \"remover do servidor\" só gera a lista de arquivos, executada pelo Claude Code com ordem do Gabriel."
+  },
+  {
+   "id": "limpeza-publica",
+   "prio": 1,
+   "title": "Limpeza pública do beta (MSG-128/129/130): só texto e interface de desenvolvimento (beta/teste/debug, jargão interno MSG-xx/TODO/undefined, erros técnicos) + aviso de projeto de fã, créditos, privacidade/termos, contato; NENHUM conteúdo do jogo removido",
+   "accept": "regressão verde; teste de palavras proibidas verde; aviso legal, créditos, privacidade e termos no ar; conferência em navegador; Salas online para estranhos escondidas ou rotuladas \"em breve\"; publicar só com ordem direta do Gabriel",
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "bloco": "B",
+   "origem": "MSG-128/129/130",
+   "note": "Produção continua PROIBIDA. Trechos de remoção por licença das MSG-128/129 estão revogados pela MSG-130."
   }
  ]
 }

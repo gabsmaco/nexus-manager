@@ -3,6 +3,12 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Retomada (2026-12-10): HEAD d8415d3, beta ainda em `ffefe14` (nada publicado; produção intocada)
+- Feito: Bloco A (logo da Arena sem piscar 63844d5; camisa no Pré-jogo e Draft 3416f0d, guarda portrait-helper 1f1f9ce), motor E0 3657d36 (tática nos dois lados), N1 5627be6 (não reproduzido, teste de guarda), E10 6c11264 (`at` no feed), P1-2 1df20e7, P1-1 a68dbc0, P1-16 a0f185d, P1-3 7a94a63. Notion: seção de 10/12 na Central do Projeto.
+- Gates: regressão completa 142/142 (908 s) no HEAD 7a94a63. Live Demo: 70 -> 75/76 (painel da demo oculto em headless; MENU_ALL nos navegadores extras; passos alinhados ao produto).
+- Não testado: Live Demo 76/76 (o passo de Salas foi ajustado depois da última rodada completa e não rodou de novo: a rodada foi encerrada por pressão de memória; só rodar de novo a pedido do titular); botão "Ir ao draft" (P1-16) e mensagem do P1-3 em navegador; vídeo do piscar (exigiria baixar o ffmpeg).
+- Monitor do Notion: não recriado (titular o removeu em 09/12). Registro manual.
+- Próximo: rodar a Live Demo e conferir os dois itens em navegador; depois publicar na beta só com a ordem do titular. Aguardam o titular: Blocos B e C (liberar) e Bloco D (Salas na beta, economia das cartas repetidas, data da produção, identidade visual). E1 a E9 (P4) depois.
 ### Retomada (2026-12-09, noite): beta em `409e934` (lotes 1A, 1B e 1C publicados; produção intocada)
 - Publicado no beta por ordem do titular (o Claude do chat revisa depois): tutorial, avatar do Ultimate sem foto (regra 091/092), ficha com abas, modo TV, celular e toque (alvos de 44 px, menu embaixo, manifest), "Por que perdi?", versão do save, menu escalonado ("Mais"), termos explicados, arquivo em português, Salas com o estado real do servidor, sem atributos inline, folga de rodada explicada.
 - Gates: regressão 132/132 (754 s); testes de navegador novos: ut-avatar, ut-ficha, ut-tv, touch, match-why, save-version, menu-lite, terms, img-fallback, rooms-honest, focus-visible, round-note. Token-lint sem regressão.

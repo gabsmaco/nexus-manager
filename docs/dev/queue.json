@@ -2163,13 +2163,13 @@
    "deps": [],
    "id": "dec-r-cartas-repetidas",
    "bloco": "D",
-   "prio": 6,
+   "prio": 1,
    "state": "pendente",
    "blockedBy": "decisão do titular: não é para o Claude Code decidir (MSG-108/114)",
    "origem": "MSG-108 (R)",
    "title": "Economia de cartas repetidas",
    "accept": "decisão registrada pelo titular antes de qualquer trabalho",
-   "note": "MSG-139: venda de carta repetida por menos APROVADA (reafirma MSG-133). Lote C/economia (P1-9): propor números com simulação ANTES de aplicar"
+   "note": "MSG-139: venda de carta repetida por menos APROVADA (reafirma MSG-133). Lote C/economia (P1-9): propor números com simulação ANTES de aplicar · 10/12: titular quer no beta de sábado cedo (prioridade 1)"
   },
   {
    "risk": "alto",
@@ -2402,7 +2402,7 @@
   },
   {
    "id": "m124-4-treinador-ia-visivel",
-   "prio": 5,
+   "prio": 1,
    "title": "Treinador IA que só vê o que um treinador veria: plano pré-jogo pelas tendências do usuário (3 jogos) e leitura a cada 5 min com um ajuste por avaliação",
    "accept": "determinístico; decisões no relatório; 'Por que perdi?' cita o ajuste; nunca lê atributo oculto nem ganha bônus",
    "deps": [
@@ -2414,7 +2414,7 @@
    "needsOwner": null,
    "bloco": "E",
    "origem": "MSG-124",
-   "note": "Matriz tática x tática medida (tools/tactic-matrix.mjs, docs/dev/tactic-matrix.json, AI-BALANCE.md). ACHADO: split vence todas (64-75%): tática dominante, então o contra-ataque do treinador seria sempre o mesmo. Antes de ligar o treinador, decidir o rebalanceamento do split (muda resultados; golden hash atualizado de propósito). Módulo do treinador ainda não escrito.",
+   "note": "Matriz tática x tática medida (tools/tactic-matrix.mjs, docs/dev/tactic-matrix.json, AI-BALANCE.md). ACHADO: split vence todas (64-75%): tática dominante, então o contra-ataque do treinador seria sempre o mesmo. Antes de ligar o treinador, decidir o rebalanceamento do split (muda resultados; golden hash atualizado de propósito). Módulo do treinador ainda não escrito. · 10/12: titular quer no beta de sábado cedo (prioridade 1)",
    "changedAt": "2026-12-10T10:57:39.835Z"
   },
   {
@@ -2451,7 +2451,7 @@
   },
   {
    "id": "painel-remocao-admin",
-   "prio": 2,
+   "prio": 1,
    "title": "Painel de ADMIN à parte para atender pedidos de remoção: ocultar/restaurar jogador, time, liga, logo, foto ou nome, sem apagar nada por conta própria",
    "accept": "ocultar some em todas as telas (mercado, elenco, ligas, UT, draft, Arena, busca) com substituto neutro; save antigo carrega; partida roda; restaurar volta ao normal; sem login de admin não abre e a regra recusa escrita; console limpo; nenhum segredo no commit",
    "deps": [
@@ -2463,7 +2463,7 @@
    "needsOwner": null,
    "bloco": "B",
    "origem": "MSG-131",
-   "note": "Só ESCONDE sob pedido formal; por padrão nada é removido (MSG-130). Lista guardada em documento de configuração do Firestore (mesmo projeto do login, nexus-auth.js), leitura pública com cache curto, escrita só para a conta do Gabriel por regra (firebase/firestore.rules), mais auditoria (quem/quando/motivo). Aviso no painel: ocultar na interface não apaga o arquivo do servidor; opção \"remover do servidor\" só gera a lista de arquivos, executada pelo Claude Code com ordem do Gabriel."
+   "note": "Só ESCONDE sob pedido formal; por padrão nada é removido (MSG-130). Lista guardada em documento de configuração do Firestore (mesmo projeto do login, nexus-auth.js), leitura pública com cache curto, escrita só para a conta do Gabriel por regra (firebase/firestore.rules), mais auditoria (quem/quando/motivo). Aviso no painel: ocultar na interface não apaga o arquivo do servidor; opção \"remover do servidor\" só gera a lista de arquivos, executada pelo Claude Code com ordem do Gabriel. · 10/12: titular quer no beta de sábado cedo (prioridade 1)"
   },
   {
    "id": "limpeza-publica",
@@ -2482,7 +2482,7 @@
   },
   {
    "id": "trailer-v5-capturas",
-   "prio": 3,
+   "prio": 1,
    "title": "Capturas para o trailer v5 (MSG-132): carreira nova de teste, 1600x900, cenas: clubes, draft, mercado, Arena 3D (12+ quadros sem piscar), Por que perdi, Ultimate (pacote e carta rara), Temporada, Complexo; JPEG para a pasta assets-trailer do Drive + LEIAME",
    "accept": "quadros sem dados pessoais nem texto de beta/debug, descartando quadros com piscada; LEIAME com ordem e commit",
    "deps": [],
@@ -2492,7 +2492,7 @@
    "needsOwner": null,
    "bloco": "C",
    "origem": "MSG-132",
-   "note": "Não altera o jogo nem publica. Vídeo webm do Playwright exige baixar o ffmpeg (binário): só com aprovação; sem ela, só quadros JPEG. Um processo de navegador por vez, depois da matriz/regressão. · MSG-139: música = corte B (crescendo ~55 s), crédito \"Música: Soundridemusic\" no vídeo e no post"
+   "note": "Não altera o jogo nem publica. Vídeo webm do Playwright exige baixar o ffmpeg (binário): só com aprovação; sem ela, só quadros JPEG. Um processo de navegador por vez, depois da matriz/regressão. · MSG-139: música = corte B (crescendo ~55 s), crédito \"Música: Soundridemusic\" no vídeo e no post · 10/12: titular quer no beta de sábado cedo (prioridade 1)"
   },
   {
    "id": "aposentado-volta-treinador-ou-jogador",
@@ -2510,7 +2510,7 @@
   },
   {
    "id": "salas-firebase-transporte",
-   "prio": 2,
+   "prio": 1,
    "title": "Salas online (amistoso sem recompensa) no Firebase já existente: transporte rooms-firebase.js, regras, commit-reveal, teste cruzado de navegadores",
    "accept": "2 contas/2 navegadores (emulador); resultado igual nos navegadores; sala só com ordem de estados válida; sem segredo no cliente; tela diz que é amistoso sem recompensa",
    "deps": [
@@ -2522,11 +2522,11 @@
    "needsOwner": "colar as novas regras no console do Firebase e publicar (1 passo); opcional App Check",
    "bloco": "D",
    "origem": "MSG-133 item 5",
-   "note": "Viabilidade em docs/dev/ROOMS-FIREBASE.md: viável só para amistoso; sem servidor autoritativo (Cloud Functions exige Blaze/cartão)."
+   "note": "Viabilidade em docs/dev/ROOMS-FIREBASE.md: viável só para amistoso; sem servidor autoritativo (Cloud Functions exige Blaze/cartão). · 10/12: titular quer no beta de sábado cedo (prioridade 1)"
   },
   {
    "id": "pausa-coach",
-   "prio": 2,
+   "prio": 1,
    "title": "Pausa para falar com o coach (MSG-134): 2 pausas por partida, 5 posturas com % estimado de vitória (tabela pré-calculada + modelo), decisão gravada, replay determinístico",
    "accept": "sem pausa: hash idêntico ao atual; mesma decisão no mesmo tick = mesmo resultado e recarregar não desfaz; a opção recomendada sobe o % em média e a estimativa bate com 200 partidas (erro reportado); limite e intervalo respeitados; navegador real: pausar, escolher, retomar, ver no Por que perdi?",
    "deps": [
@@ -2538,7 +2538,7 @@
    "needsOwner": null,
    "bloco": "C",
    "origem": "MSG-134",
-   "note": "Plano, método e esforço em docs/dev/COACH-PAUSE.md. Método do %: tabela pré-calculada do motor completo + modelo logístico, sem simulação ao vivo. 5 etapas (F1 decisões no motor, F2 tabela e calibração, F3 partida em duas fases, F4 Arena, F5 IA+Por que perdi+testes). Salas fora do escopo. | F1 FEITA: o motor aceita coachDecisions [{t,side,tactic}] (squadMatch e s.coachDecisions); sem decisão o resultado é idêntico (engine-golden-hash intacto); decisão vale do minuto t em diante; report.coach lista as aplicadas; teste engine-coach-decisions. Próximo: F2 (tabela do % e calibração, horas de CPU).",
+   "note": "Plano, método e esforço em docs/dev/COACH-PAUSE.md. Método do %: tabela pré-calculada do motor completo + modelo logístico, sem simulação ao vivo. 5 etapas (F1 decisões no motor, F2 tabela e calibração, F3 partida em duas fases, F4 Arena, F5 IA+Por que perdi+testes). Salas fora do escopo. | F1 FEITA: o motor aceita coachDecisions [{t,side,tactic}] (squadMatch e s.coachDecisions); sem decisão o resultado é idêntico (engine-golden-hash intacto); decisão vale do minuto t em diante; report.coach lista as aplicadas; teste engine-coach-decisions. Próximo: F2 (tabela do % e calibração, horas de CPU). · 10/12: titular quer no beta de sábado cedo (prioridade 1)",
    "changedAt": "2026-12-10T13:04:36.071Z"
   },
   {

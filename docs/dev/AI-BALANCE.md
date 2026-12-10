@@ -37,3 +37,8 @@ _Só relatório: nenhuma regra, peso ou dado foi alterado. Ruído esperado por c
 5. **Duração:** 36 min em média (27-46), 35 abates por partida, plausível.
 
 Reproduzir: `node tools/ai-balance.mjs --n 200 --md docs/dev/AI-BALANCE.md` (determinístico, cerca de 4 min).
+
+## Depois do E0 (tática valendo para os dois lados), mesmo método, `node tools/ai-balance.mjs --n 200`
+- **Espelho, 300 partidas por tática:** balanced 50,7%, aggressive 48,0%, objectives **49,3%** (antes 23,3%), split 50,0%, scaling 49,0%. Nenhuma com viés de lado detectável. A causa apontada na MSG-111 se confirmou: `rotate`, `fight`, `objective` e `pressure` liam só o lado azul.
+- **Média de vitória por tática do azul:** split 59%, aggressive 53%, scaling 51%, balanced 50%, objectives 36% (antes 62/49/37/45/34). A diferença entre a melhor e a pior caiu de 28 para 23 pontos, mas `split` segue forte e `objectives` fraco: isso é desenho de tática (E3 e E4), não mais assimetria de código.
+- **Nada existente muda:** com o vermelho em `balanced` (padrão da carreira), 120 de 120 partidas comparadas com o motor anterior saíram idênticas (resultado, abates, duração e eventos), e uma partida de carreira com a tática `objectives` também. Por isso `report.model` não foi alterado: só muda o resultado de quem usa uma tática do vermelho diferente de `balanced` (hoje só `squadMatch` e o relatório de equilíbrio). Teste: `tests/engine-tactic-symmetry.test.mjs`.

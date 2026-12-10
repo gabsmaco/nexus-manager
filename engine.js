@@ -252,7 +252,7 @@ function match(s,x,rng){
   for(let i=0;i<2;i++){
    const jg=rows[i][1],dragonDue=m>=5&&m-lastDragon>=(buffs.some(b=>b.soul)?6:4),baronDue=m>=20&&m-lastBaron>=5;
    const obj=baronDue?"riverTop":dragonDue?"riverBot":null;
-   const tactic=i?"balanced":s.tactic;
+   const tactic=i?(s.redTactic||"balanced"):s.tactic;
    const gankLane=["top","mid","bot"].map(z=>({z,v:laneLead(i,z)*.001+(rng()-.5)*1.8-(wards[1-i][z]>m?.5:0)})).sort((a,b)=>b.v-a.v)[0].z;
    let jungleGoal=jungle(i),gank=false,invade=false;
    if(obj&&rng()<(tactic==="objectives"?.92:.72))jungleGoal=obj;
@@ -318,10 +318,10 @@ function match(s,x,rng){
  // calibration (owner 7450186628, ChatGPT 7450261129): the team gap weighs .15 per fight (was .75). Dozens of fights per
  // game turned a 2-3 point gap into 75% wins and 8 points into 98%; now the simulated rate follows the engine forecast
  // (logistic, /9): 3 pts ~60%, 8 pts ~77%, 12 pts ~85% (96 games per gap, seeds fixed). Saves and stored results unchanged.
- function pressure(m,extra=0){let phase=m<15?"early":m<26?"mid":"late";let vision=cap((scores[0].vision-scores[1].vision)*.018,-.3,.3);let form=mean(Object.values(x.own).map(p=>p.form||0))*.025;let pace=s.tactic==="scaling"?(m<15?-.12:.15):0;return cap(sig(x.diff*.15+(x.a[phase]-x.b[phase])*.15+cap((scores[0].gold-scores[1].gold)/10000,-.52,.52)+vision+form+pace+extra),.18,.82)}
+ function pressure(m,extra=0){let phase=m<15?"early":m<26?"mid":"late";let vision=cap((scores[0].vision-scores[1].vision)*.018,-.3,.3);let form=mean(Object.values(x.own).map(p=>p.form||0))*.025;const paceOf=tc=>tc==="scaling"?(m<15?-.12:.15):0;let pace=paceOf(s.tactic)-paceOf(s.redTactic);return cap(sig(x.diff*.15+(x.a[phase]-x.b[phase])*.15+cap((scores[0].gold-scores[1].gold)/10000,-.52,.52)+vision+form+pace+extra),.18,.82)}
  function fight(m,t,kind){
   let aa=alive(0,t),bb=alive(1,t);if(!aa.length||!bb.length)return;const areas=zones.filter(z=>!z.endsWith("Base")&&((aa.some(j=>rows[0][j].zone===z)&&bb.some(j=>near(rows[1][j].zone,z)&&!rows[1][j].zone.endsWith("Base")))||(bb.some(j=>rows[1][j].zone===z)&&aa.some(j=>near(rows[0][j].zone,z)&&!rows[0][j].zone.endsWith("Base")))));if(!areas.length)return;const zone=areas[Math.floor(rng()*areas.length)];aa=aa.filter(j=>near(rows[0][j].zone,zone)&&!rows[0][j].zone.endsWith("Base"));bb=bb.filter(j=>near(rows[1][j].zone,zone)&&!rows[1][j].zone.endsWith("Base"));if(!aa.length||!bb.length)return;
-  let pool=[aa,bb],edge=pressure(m,Math.log(strat[0].fight)*.35+mean(R.map(r=>scaleAt(C.get(x.blue[r]),r,m)-scaleAt(C.get(x.red[r]),r,m)))*1.5);
+  let pool=[aa,bb],edge=pressure(m,(Math.log(strat[0].fight)-Math.log(strat[1].fight))*.35+mean(R.map(r=>scaleAt(C.get(x.blue[r]),r,m)-scaleAt(C.get(x.red[r]),r,m)))*1.5);
   const side=rng()<edge?0:1,other=1-side;
   const available=pool[side].filter(j=>rows[side][j].controlledUntil<=t&&!rows[side][j].returning);if(!available.length)return;const atk=sample(available,j=>{const p=rows[side][j];return (p.rating/70)*(p.style==="agressivo"?1.2:p.style==="seguro"?.85:1)*(1+tstat(side,j,"burst")*.09+tstat(side,j,"dps")*.09)*(1+p.items.length*.10)});
   const def=sample(pool[other],j=>{const p=rows[other][j],a=rows[side][atk],distance=p.zone===a.zone?1:.55;const vulnerable=1+1.8*(1-cap(p.hp/(1000+p.level*60),0,1));const carry=p.role==="adc"||p.role==="mid"?1.3:1;const frontline=1+tstat(other,j,"frontline")*.08+tstat(other,j,"mobility")*.05+p.items.length*.06;const screen=pool[other].some(k=>k!==j&&rows[other][k].zone===p.zone&&tstat(other,k,"peel")>=6)?1.25:1;return distance*vulnerable*carry/(frontline*screen)});
@@ -368,7 +368,7 @@ function match(s,x,rng){
    if(kind==="teamfight"&&rng()<.25)log(m,`Luta · ${killer.name} elimina ${d.name}`);
   }
  }
- function objective(m,t,type,amount){const z=type==="dragons"?"riverBot":"riverTop";const local=i=>alive(i,t).filter(j=>near(rows[i][j].zone,z)&&!rows[i][j].zone.endsWith("Base")).length;const a=local(0),b=local(1);if(!a&&!b)return false;if(a&&b){scores[0].contests++;scores[1].contests++}let p=pressure(m,(x.a.objective-x.b.objective)*.10+(a-b)*.25+((wards[0][z]>m?1:0)-(wards[1][z]>m?1:0))*.25+Math.log(strat[0].objective)*.5);const i=!b?0:!a?1:rng()<p?0:1;scores[i][type]++;if(type==="dragons"){if(buffs.some(b=>b.soul)){buffs[i].elderUntil=m+3;buffs[i].elders++;log(m,`Dragão Ancião · ${i?"Vermelho":"Azul"}`)}else{buffs[i].dragonStacks++;if(buffs[i].dragonStacks>=4){buffs[i].soul=true;log(m,`Alma do dragão · ${i?"Vermelho":"Azul"}`)}}}else if(type==="barons")buffs[i].baronUntil=m+4;else if(type==="heralds")buffs[i].heraldUntil=m+3;award(i,amount);log(m,`${{dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type]} · ${i?"Vermelho":"Azul"}`);return true}
+ function objective(m,t,type,amount){const z=type==="dragons"?"riverBot":"riverTop";const local=i=>alive(i,t).filter(j=>near(rows[i][j].zone,z)&&!rows[i][j].zone.endsWith("Base")).length;const a=local(0),b=local(1);if(!a&&!b)return false;if(a&&b){scores[0].contests++;scores[1].contests++}let p=pressure(m,(x.a.objective-x.b.objective)*.10+(a-b)*.25+((wards[0][z]>m?1:0)-(wards[1][z]>m?1:0))*.25+(Math.log(strat[0].objective)-Math.log(strat[1].objective))*.5);const i=!b?0:!a?1:rng()<p?0:1;scores[i][type]++;if(type==="dragons"){if(buffs.some(b=>b.soul)){buffs[i].elderUntil=m+3;buffs[i].elders++;log(m,`Dragão Ancião · ${i?"Vermelho":"Azul"}`)}else{buffs[i].dragonStacks++;if(buffs[i].dragonStacks>=4){buffs[i].soul=true;log(m,`Alma do dragão · ${i?"Vermelho":"Azul"}`)}}}else if(type==="barons")buffs[i].baronUntil=m+4;else if(type==="heralds")buffs[i].heraldUntil=m+3;award(i,amount);log(m,`${{dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type]} · ${i?"Vermelho":"Azul"}`);return true}
  let win=-1,minutes=60,lastDragon=0,lastBaron=0;
  for(let m=1;m<=60;m++){
   let t=m*60;waveStep(m);

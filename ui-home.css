@@ -17,8 +17,14 @@
 .v4-bug>div{display:flex;align-items:center;gap:7px;height:50px;padding:0 11px;font:900 16px var(--dm-cond);text-transform:uppercase;min-width:0}
 .v4-bug>div>*{transform:skewX(12deg)}
 .v4-bug .us{border-bottom:3px solid var(--team-accent,transparent)}
+/* teamCrest tile (MSG-094): white tile for dark or multicolour logos, tile tinted with the club base for light/neon logos */
+.tc{display:inline-flex;align-items:center;justify-content:center;border-radius:22%;padding:12%;box-sizing:border-box;box-shadow:0 1px 4px var(--shade-67)}
+.tc-white{background:var(--white)}
+.tc-tint{background:var(--tc-bg,var(--team-base,var(--surface-3)));border:1px solid var(--veil-10)}
+.tc>img,.tc>svg{max-width:100%;max-height:100%;object-fit:contain}
 .v4-bug span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:clamp(130px,22vw,260px)}
-.v4-bug .us{background:var(--dom-text-bright);color:#141111}.v4-bug .them{background:#231d1e;color:var(--white)}
+/* the club block carries the club brand gradient (MSG-094: top -> mid -> base, white text >= 4.5:1 on mid); without a palette it keeps the light block */
+.v4-bug .us{background:var(--dom-text-bright);color:#141111}.v4-bug .us{background:linear-gradient(160deg,var(--team-top,var(--dom-text-bright)),var(--team-mid,var(--dom-text-bright)) 45%,var(--team-base,var(--dom-text-bright)));color:var(--team-fg-mid,var(--white))}.v4-bug .us em:has(.tc){background:transparent;padding:0}.v4-bug .them{background:#231d1e;color:var(--white)}
 .v4-bug .mid{flex-direction:column;justify-content:center;gap:0;padding:0 10px;background:linear-gradient(135deg,var(--v4-gold),var(--v4-gold2));color:var(--dom-on-gold);font-size:10.5px;letter-spacing:2px}
 .v4-bug .mid b{font-size:19px;letter-spacing:1px}
 .v4-bug em{font-style:normal;flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font-size:11.5px}

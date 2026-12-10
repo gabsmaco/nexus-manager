@@ -33,6 +33,8 @@ Os seis ícones dos cartões de modo vêm de [game-icons.net](https://game-icons
 - Autor **lorc**: `castle`.
 - Autor **lorc**: `archery-target`, `cash`, `crossed-swords`, `envelope`, `magic-swirl`, `paw-print`, `shield-reflect`, `stone-tower`, `trade`.
 
-## Paletas por time (cores de identidade pública)
-- `team-kits-data.js` e `team-palette.js`: apenas fatos de cor (camisa, detalhe, escudo) escritos à mão a partir da identidade pública dos clubes. Nenhuma imagem, logo, arte de camisa ou patrocinador de terceiros no repositório; o contraste (mínimo 4,5:1) e a ausência de dourado são calculados e testados.
-- Crédito indicado pelo titular: **@ratotolol**, pela referência dos infográficos de elencos e identidade dos times que orienta esta camada. Os dados dele não foram copiados para o repositório; qualquer uso futuro dos infográficos passa por atribuição e pela regra de duas fontes independentes.
+## Paletas por time (cores)
+- Paletas inspiradas nas artes de **@ratotolol** (post "CBLOL 2027, janela de transferências", 09/12/2026), **medidas por nós** nos prints enviados pelo titular: só os valores hex dos 8 times do CBLOL (LOUD, paiN, LØS, FURIA, RED Canids, Fluxo W7M, Vivo Keyd, Leviatan). Nenhuma imagem, layout ou texto do post está no repositório.
+- As demais paletas são **derivadas por regra** (`team-palette.js`) da cor dominante do logo local, lido uma vez por `tools/team-palettes.mjs` (só no PC/CI; os logos não estão no Git). O arquivo `team-palettes-data.js` guarda só hex e o tipo de ladrilho. Sem cor de marca confiável (ou tom dourado), o time fica em grafite neutro.
+- As cores de camisa de `team-kits-data.js` são fatos de cor escritos à mão a partir da identidade pública dos clubes. Contraste mínimo de 4,5:1 e ausência de dourado são calculados e testados.
+- As paletas das artes são interpretação artística do autor, não necessariamente a identidade oficial do clube; os elencos listados nas artes não são usados aqui (ver item 5.1, só como rumor rotulado).

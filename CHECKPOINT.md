@@ -2,6 +2,11 @@
 Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a homologação), https://nexus-manager-sigma.vercel.app. PR #1.
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
+## 2026-12-10 noite · CI verde (569ac93) e beta em c0ba27e
+- GitHub Actions na lote-v: sucesso (regressão, salas, testes de navegador e Live Demo). v0.4.2-match-engine não foi alterada.
+- Beta: c0ba27e (volta: f4c05c1). Depois dele só mudaram testes, Live Demo e documentação.
+- Parte visível da M6 feita. Próximo: M3 completo, M7, ocultar liga, treinador IA, Salas no Firebase, pausa-coach F2–F5, Lote Doc, monitor do Notion.
+
 ## 2026-12-10 17:30 · lote-v publicado no beta (f4c05c1)
 - Validação no SHA: regressão 166/166, Live Demo 82/82, 0 segredos. Volta: 531fe38. Chat ausente até 13/12: publicar só com ordem do titular.
 - save-version e arena-fidelity falhavam por teste desatualizado (formato 2 virou o atual; pausa do coach no minuto 10). Corrigidos.

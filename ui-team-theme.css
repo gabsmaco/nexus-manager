@@ -1,0 +1,7 @@
+/* Career theme (MSG-142): the --br-* primitives do the accent work (see team-theme.js). Only the header gradient is added here;
+   the page background stays neutral dark. */
+html[data-team-theme] header{background:linear-gradient(100deg,var(--theme-mid,transparent),transparent 62%);border-bottom-color:var(--br-5);transition:border-color .2s}
+html[data-team-theme] .topbar{border-bottom-color:var(--br-5)}
+.nc-sheet.nc-themed{border-top:3px solid var(--nc-accent,var(--accent))}
+.nc-theme{color:var(--muted);margin:8px 0}
+@media (prefers-reduced-motion:reduce){html[data-team-theme] header{transition:none}}

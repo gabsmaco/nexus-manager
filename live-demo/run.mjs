@@ -1381,6 +1381,18 @@ async function cycle(){
 
 /* ---------- Lotes 1B/2 do beta: novos fluxos (CLAUDE.md: todo fluxo novo ganha passo) ---------- */
 async function lotesBeta(){
+ await feature('Tema da carreira: o clube com paleta medida pinta o acento; Configurações volta ao vermelho DOM e religa',async()=>{
+  await nav('home');
+  const state=()=>page.evaluate(()=>({theme:document.documentElement.dataset.teamTheme||'',br:getComputedStyle(document.documentElement).getPropertyValue('--br-1').trim(),themed:!!window.NexusTeamTheme?.vars(s.team),team:s.team}));
+  const a=await state();if(a.themed?a.theme!==a.team:a.theme!==''){console.log('  tema: '+JSON.stringify(a));return false}
+  await nav('settings');await page.waitForSelector('#teamTheme',{state:'attached',timeout:8000});
+  if(!await page.isVisible('#teamTheme [data-tt]'))await click('#teamTheme h3');
+  await click('[data-tt="off"]');const off=await state();
+  if(!await page.isVisible('#teamTheme [data-tt]'))await click('#teamTheme h3');
+  await click('[data-tt="on"]');const on=await state();
+  await nav('home');
+  return off.theme===''&&off.br==='#f25a6f'&&on.theme===a.theme;
+ });
  await feature('Paleta do clube: degradê e escudo em ladrilho na Central, contraste do texto >= 4,5',async()=>{
   await nav('home');
   const r=await page.evaluate(()=>{const cs=getComputedStyle(document.documentElement),P=window.NexusTeamPalette,mid=cs.getPropertyValue('--team-mid').trim(),us=document.querySelector('.v4-bug .us');

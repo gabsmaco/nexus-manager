@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08",
+ "at": "2026-12-10",
  "per": {
   "tokens.css": {
    "colors": 0,
@@ -10,31 +10,31 @@
    "fontPx": 9
   },
   "premium.css": {
-   "colors": 119,
+   "colors": 88,
    "fontPx": 43
   },
   "ui-broadcast.css": {
-   "colors": 63,
+   "colors": 43,
    "fontPx": 15
   },
   "ui-shell.css": {
-   "colors": 76,
+   "colors": 46,
    "fontPx": 17
   },
   "ui-inbox.css": {
-   "colors": 31,
+   "colors": 19,
    "fontPx": 10
   },
   "ui-complex.css": {
-   "colors": 20,
+   "colors": 16,
    "fontPx": 10
   },
   "ui-sim.css": {
-   "colors": 12,
+   "colors": 8,
    "fontPx": 13
   },
   "ui-store.css": {
-   "colors": 2,
+   "colors": 1,
    "fontPx": 3
   },
   "ui-talks.css": {
@@ -42,41 +42,45 @@
    "fontPx": 5
   },
   "ui-ut.css": {
-   "colors": 44,
+   "colors": 34,
    "fontPx": 12
   },
+  "ui-touch.css": {
+   "colors": 0,
+   "fontPx": 0
+  },
   "ui-home.css": {
-   "colors": 38,
+   "colors": 32,
    "fontPx": 17
   },
   "ui-roster.css": {
-   "colors": 20,
+   "colors": 14,
    "fontPx": 6
   },
   "ui-market.css": {
-   "colors": 7,
+   "colors": 1,
    "fontPx": 4
   },
   "ui-league.css": {
-   "colors": 7,
+   "colors": 1,
    "fontPx": 4
   },
   "ui-staff.css": {
-   "colors": 10,
+   "colors": 0,
    "fontPx": 10
   },
   "ui-redesign-01.css": {
    "colors": 0,
    "fontPx": 2
   },
-  "ui-touch.css": {
+  "ui-team-theme.css": {
    "colors": 0,
    "fontPx": 0
   }
  },
  "conflicts": {},
  "total": {
-  "colors": 491,
+  "colors": 345,
   "fontPx": 180
  },
  "unresolved": [

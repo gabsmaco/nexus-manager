@@ -38,8 +38,13 @@
   async isAdmin(uid){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'admins',uid));return d.exists()},
   // private diagnostics (ui-logs.js): logs/{uid__yyyymmdd__kind}; rules let a player write/read/delete only their own, the owner read all
   // takedown list (takedown.js): config/takedown, read by any signed-in player, written only by the owner's account (rules)
-  async takedownGet(){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'config','takedown'));return d.exists()?d.data():{items:[],audit:[]}},
-  async takedownSet(doc){const {F,db}=await store();await F.setDoc(F.doc(db,'config','takedown'),doc)},
+  // public doc: only kind/id/at (anyone, even without login, may read it); reasons and the audit trail live in config/takedown-private (owner only)
+  async takedownGet(){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'config','takedown'));const pub=d.exists()?d.data():{items:[]};
+   try{const p=await F.getDoc(F.doc(db,'config','takedown-private'));if(p.exists())return {items:Array.isArray(p.data().items)?p.data().items:pub.items,audit:p.data().audit||[]}}catch(e){/* not the owner: public list only */}
+   return {items:pub.items||[],audit:[]}},
+  async takedownSet(doc){const {F,db}=await store(),at=Date.now();
+   await F.setDoc(F.doc(db,'config','takedown'),{items:(doc.items||[]).map(i=>({kind:i.kind,id:i.id,at:i.at||0})),updatedAt:at});
+   await F.setDoc(F.doc(db,'config','takedown-private'),{items:doc.items||[],audit:doc.audit||[],updatedAt:at})},
   async logPut(id,data){const {F,db}=await store();await F.setDoc(F.doc(db,'logs',id),data)},
   async logDel(uid){const {F,db}=await store();const q=await F.getDocs(F.query(F.collection(db,'logs'),F.where('uid','==',uid)));
    for(let i=0;i<q.docs.length;i+=400){const b=F.writeBatch(db);q.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}return q.docs.length},

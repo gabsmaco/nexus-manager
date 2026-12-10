@@ -24,9 +24,13 @@ for(const n of ['<img src=x onerror=1>','a<b>c','  ','ab','x'.repeat(17),'Admin'
 // whatever the client accepts must also pass the rules (no valid player locked out)
 for(const n of ['Coach Mazu','Ayu','João_Silva','Pedro 10','Lucas.Top','Kaiser99','Amanda_Mid'])if(N.validate(n).ok)assert.equal(rulesAllow(n),true,'client-valid but refused by rules: '+n);
 // takedown list: any signed-in player reads, only the owner's account (admins/<uid>) writes, with a bounded shape
-{const tb=R.slice(R.indexOf('match /config/takedown'),R.indexOf('match /admins/{uid}'));
- assert.ok(tb.includes('allow read: if request.auth != null'));assert.ok(tb.includes('allow write: if request.auth != null'));
+{const tb=R.slice(R.indexOf('match /config/takedown'),R.indexOf('match /admins/{uid}')),pubB=tb.slice(0,tb.indexOf('match /config/takedown-private')),prvB=tb.slice(tb.indexOf('match /config/takedown-private'));
+ const pubCode=pubB.split(String.fromCharCode(10)).filter(x=>!x.trim().startsWith('//')).join(' ');
+ assert.ok(pubB.includes('allow read: if true'),'public list readable by guests');assert.ok(!/audit|reason/.test(pubCode),'public doc holds no audit/reason');
+ assert.ok(prvB.includes('allow read: if request.auth != null && exists(/databases/$(database)/documents/admins/'),'private doc: owner reads only');
+ assert.ok(tb.includes('allow write: if request.auth != null'));
  assert.ok(tb.includes('exists(/databases/$(database)/documents/admins/$(request.auth.uid))'),'write needs the admins/<uid> document');
  assert.ok(tb.includes("hasOnly(['items', 'audit', 'updatedAt'])"));assert.ok(tb.includes('items.size() <= 500'));assert.ok(tb.includes('audit.size() <= 200'));
- assert.ok(!/allow (read|write): if true/.test(R),'no open rule anywhere')}
+ const open=R.split(String.fromCharCode(10)).filter(x=>/allow (read|write): if true/.test(x));
+ assert.deepEqual(open.length,1,'the ONLY open rule is the public takedown list (read): '+open.join('|'));assert.ok(/allow read: if true/.test(open[0]),'and it is a read, never a write')}
 console.log('firestore-rules: ok');

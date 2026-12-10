@@ -10,9 +10,9 @@ Simulador de gestão de equipes de League of Legends, em português (pt-BR), fei
 - Notas, potencial, reputação e patrocínios são **simulados**; datas e vínculos reais vêm das fontes citadas.
 
 ## Para quem desenvolve
-Instruções de trabalho em `CLAUDE.md`; estado atual em `CHECKPOINT.md`; arquitetura em `ARCHITECTURE.md`; mapa de arquivos em `docs/dev/INDEX.md`. Não há `package.json`.
+Instruções de trabalho em `CLAUDE.md`; estado atual em `CHECKPOINT.md`; arquitetura em `ARCHITECTURE.md`; mapa de arquivos em `docs/dev/INDEX.md`; camadas e "onde mexer em cada coisa" em `docs/dev/MAPA-DO-CODIGO.md`. Não há `package.json`.
 ```sh
-for t in tests/*.test.mjs; do node "$t" || break; done   # testes offline (a regressão completa leva cerca de 17 min: node tools/regress.mjs)
+for t in tests/*.test.mjs; do node "$t" || break; done   # testes offline (a regressão completa leva cerca de 19 min em sequência ou 9 min com `node tools/regress.mjs --jobs 3`)
 node build.mjs                                           # gera dist/
 ```
 

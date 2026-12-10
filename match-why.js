@@ -27,12 +27,12 @@
   if(!win){
    for(const f of bad.slice(0,3))out.lines.push(f.text.charAt(0).toUpperCase()+f.text.slice(1)+'.');
    if(!out.lines.length)out.lines.push(Math.abs(r.kills-r.enemy)<=3?'O placar ficou parelho e os números não mostram uma diferença clara: foi uma derrota por pouca margem.':'Os números principais não apontam uma causa única.');
-   if(prob!=null)out.lines.push(prob>=55?`Antes da partida a estimativa dava ${prob}% de vitória ao seu time: foi um resultado abaixo do esperado.`:prob<=45?`Antes da partida a estimativa dava só ${prob}% de vitória ao seu time: o adversário era favorito.`:`Antes da partida a estimativa era equilibrada (${prob}%).`);
+   if(prob!=null)out.lines.push(prob>=70?`Antes da partida a estimativa dava ${prob}% de vitória ao seu time: foi um resultado abaixo do esperado (estimativa grosseira).`:prob<=30?`Antes da partida a estimativa dava só ${prob}% de vitória ao seu time: o adversário era favorito (estimativa grosseira).`:`Antes da partida a estimativa não apontava um favorito claro (${prob}%, estimativa grosseira: não calibrada contra o motor).`);
    out.tip=bad.length?bad[0].tip:'Confira o draft e a tática: com números tão próximos, pequenos ajustes decidem.';
   }else{
    for(const f of good.slice(0,3))out.lines.push(f.text.charAt(0).toUpperCase()+f.text.slice(1)+'.');
    if(!out.lines.length)out.lines.push('Vitória sem uma diferença grande nos números: o jogo foi decidido por pouca margem.');
-   if(prob!=null)out.lines.push(`A estimativa antes da partida era de ${prob}% para o seu time.`);
+   if(prob!=null)out.lines.push(`A estimativa antes da partida era de ${prob}% para o seu time (estimativa grosseira).`);
   }
   return out;
  }

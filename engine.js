@@ -412,6 +412,9 @@ function match(s,x,rng){
 }
   E.simulate=function(s,card=false,rng=Math.random){
     if(card)return cardBattle(s,rng);
+    // M5 (audit P1-6): with no rng supplied the match no longer uses Math.random. The seed comes from the career state (team, day, record, number of matches played, opponent),
+    // is stored in the save before the match and cleared after it, so reloading and replaying the same match gives the same result. The draft is NOT part of the seed (changing picks does not re-roll luck).
+    if(rng===Math.random){const seed=matchSeed(s);s.matchSeed=seed;rng=seededRng(seed)}
     {const op=enemyTeam(s);if(op&&E.coverVacancies)E.coverVacancies(s,op.id)}// M4: the opponent's vacancy is filled here (a real match), never by looking at the draft screen
     const x=context(s),picks=R.map(r=>x.blue[r]),excluded=blocked(s);
     if(R.some(r=>!x.own[r]))return {error:"Complete as cinco posições antes de jogar."};
@@ -423,8 +426,14 @@ function match(s,x,rng){
     for(const p of Object.values(x.own))s.form[p.id]=cap((s.form[p.id]||0)+(win?1:-1),-5,5);
     if(s.fearless)s.used=[...new Set([...(s.used||[]),...picks,...Object.values(x.red)])];
     if((s.wins+s.losses)%3===0)s.used=[];
-    s.draft={};s.bans=[];E.train(s);s.history.unshift(result);return result;
+    s.draft={};s.bans=[];E.train(s);s.history.unshift(result);s.matchSeed=null;return result;
   };
+  // FNV-1a over the identifying state, then mulberry32. A seed already stored for THIS match (same day and match count) is reused.
+  function matchSeed(s){const n=(s.history||[]).length,key=[s.team,s.day,s.wins,s.losses,n,enemyTeam(s)?.id||''].join('|');
+   const m=s.matchSeed;if(m&&typeof m==='object'&&m.key===key&&Number.isFinite(m.v))return m;
+   let h=2166136261;for(let i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return {key,v:h>>>0}}
+  E.matchRng=function(s){const seed=matchSeed(s);s.matchSeed=seed;return seededRng(seed)};
+  function seededRng(seed){let a=seed.v|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
   // Card battle against the AI on the shared engine (veredito 7396740069): the squad's cards (rating as overall) vs an
   // AI squad of real players drawn by rng, with the same difficulty range as before (72-87). Same rewards and counters.
   function cardBattle(s,rng){
@@ -605,6 +614,7 @@ function match(s,x,rng){
  E.next=function(s){const q=ensure(s);const m=activeSeries(s,q);if(m)return T[m.a===s.team?m.b:m.a];const pair=q.rounds.slice(q.round).flatMap(row=>row.filter(p=>p.includes(s.team)))[0];const id=pair?.find(id=>id!==s.team);return id?T[id]:next(s)};
  E.simulate=function(s,card=false,rng=Math.random){
   if(card)return simulate(s,true,rng);
+  if(rng===Math.random&&E.matchRng)rng=E.matchRng(s);// M5: the season also plays the round's AI fixtures with this rng, so it is seeded here, before anything changes
   const q=ensure(s);if(q.finished)return {error:"Temporada encerrada. Inicie a próxima temporada na aba Temporada."};
   if(q.phase==="playoffs"){
    const m=activeSeries(s,q);if(!m)return {error:"Não há série pendente."};

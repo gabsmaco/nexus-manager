@@ -56,7 +56,7 @@
    <div class="bd-tname red">${h(opp?.name||'Adversário')}</div>${crest(opp?.id)}</div>
    <div class="bd-lobbygrid"><div>${R.map(r=>card(lineup[r],r)).join('')}</div>
     <div class="bd-start"><div class="bd-duel" aria-hidden="true">${crest(s.team)}<span>VS</span>${crest(opp?.id)}</div><h2>Draft de torneio</h2><p>3 bans por lado, picks 1-2-2-1, mais 2 bans e os 4 últimos picks. A IA responde a cada escolha. Você tem ${STEP_SECONDS} s por decisão; ao zerar, o treinador escolhe por você.</p>
-     <div class="actions">${btn('Lado azul','pbstart','blue','primary')}${btn('Lado vermelho','pbstart','red')}${btn('Modo rápido: draft automático e simular','pbquick','blue','ghost')}</div>${E.lineup(s).length<5?'<p class="muted">Complete as cinco posições no Elenco antes do draft.</p>':''}</div>
+     <div class="actions">${btn('Lado azul','pbstart','blue','primary')}${btn('Lado vermelho','pbstart','red')}${btn('Modo rápido: draft automático e simular','pbquick','blue','ghost')}</div><p class="muted" id="pbSideNote">O lado vermelho muda só a ordem de bans e picks (a IA escolhe primeiro). Na DOM Arena e no relatório, o seu time continua aparecendo em azul.</p>${E.lineup(s).length<5?'<p class="muted">Complete as cinco posições no Elenco antes do draft.</p>':''}</div>
     <div>${R.map(r=>card(enemy[r]&&!String(enemy[r].id).startsWith('ai-')?{...enemy[r],photo:P[enemy[r].id]?.photo}:enemy[r],r)).join('')}</div></div></section>`+lastMatch();
  }
  function teamColumn(i,side){

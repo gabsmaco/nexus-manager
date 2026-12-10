@@ -1314,7 +1314,7 @@
    "changedAt": "2026-12-10T01:37:08.181Z",
    "id": "motor-e1-e9-macro",
    "title": "E1 a E9 (MSG-110), nesta ordem, uma etapa por vez: prioridade de onda na rotação, gatilhos de luta, split com custo, tática x composição, preparo de objetivo, troca de objetivos, visão, recall, arauto/grubs",
-   "accept": "por etapa: 300 partidas espelhadas por tática, kills/duração calibrados com dados reais do projeto, regressão verde, teste determinístico por gatilho, relatório em docs/dev",
+   "accept": "por etapa: 300 partidas espelhadas por tática, kills/duração calibrados com dados reais do projeto, regressão verde, teste determinístico por gatilho, relatório em docs/dev; N2 (MSG-112): comparar abates e duração do AI-BALANCE (34,9 e 36,4 min) com a média real do leaguepedia-data.js antes de calibrar as lutas por gatilho",
    "deps": [
     "motor-e10-registro-tempo"
    ],
@@ -1367,6 +1367,96 @@
    "prio": 3,
    "title": "Rivais fictícios da copa: memória de revanche (lembra o resultado anterior) e escudo desenhado só com formas e iniciais",
    "accept": "seed igual, mesmo rival; save antigo sem o campo migra; sem colisão com nomes reais; teste unitário e de navegador"
+  },
+  {
+   "id": "motor-n1-leitura-sem-efeito",
+   "prio": 2,
+   "state": "pendente",
+   "deps": [],
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:40:28.524Z",
+   "title": "N1 (MSG-112): forecast()/enemyDraft()/draft() chamam enemyPlayers -> E.coverVacancies, que altera o save (ownership, aiMarket.history, log). Confirmar com teste (estado antes/depois de E.forecast(s)); se mudar, mover a cobertura para o momento da partida",
+   "accept": "forecast e draft não alteram o save (comparação profunda antes/depois); a cobertura acontece em simulate; regressão verde; save antigo migra"
+  },
+  {
+   "id": "bugs-a1-p1-1-2-3",
+   "prio": 4,
+   "title": "Bloco A: P1-1, P1-2, P1-3 (MSG-101; P1-3 suavizado na MSG-105: o aviso \"Knight pede mais minutos\" vem tarde)",
+   "accept": "cada item reproduzido, corrigido com teste de navegador e captura antes/depois",
+   "deps": [],
+   "state": "bloqueado",
+   "blockedBy": "adiado - aguardando decisão do Gabriel (MSG-108; 05-PROMPT-105 mexeu só no Bloco E). Para ativar: mudar state para pendente; ordem de ataque A > B > C",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:40:28.524Z"
+  },
+  {
+   "id": "bugs-a2-p1-16-erro-motor-draft",
+   "prio": 4,
+   "title": "Bloco A: P1-16 \"ERRO DO MOTOR\" ao simular com draft interativo aberto: mostrar a causa e levar ao draft (MSG-105/108)",
+   "accept": "reproduzir com draft aberto; mensagem com causa e ação; teste de navegador",
+   "deps": [],
+   "state": "bloqueado",
+   "blockedBy": "adiado - aguardando decisão do Gabriel (MSG-108; 05-PROMPT-105 mexeu só no Bloco E). Para ativar: mudar state para pendente; ordem de ataque A > B > C",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:40:28.524Z"
+  },
+  {
+   "id": "bugs-a3-kit-helper-unico",
+   "prio": 4,
+   "title": "Bloco A: camisa/kit em todas as telas por um único helper playerPortrait (Pré-jogo e Draft; MSG-102)",
+   "accept": "kit igual em Central, Elenco, Pré-jogo, Draft e Arena; sem helper duplicado; capturas desktop e 390 px",
+   "deps": [],
+   "state": "bloqueado",
+   "blockedBy": "adiado - aguardando decisão do Gabriel (MSG-108; 05-PROMPT-105 mexeu só no Bloco E). Para ativar: mudar state para pendente; ordem de ataque A > B > C",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:40:28.524Z"
+  },
+  {
+   "id": "bugs-a4-arena-escudo",
+   "prio": 4,
+   "title": "Bloco A: DOM Arena com escudo escuro em tile escuro (contraste < 4,5), cabeçalho piscando e duplicado (MSG-103/104)",
+   "accept": "escudo sobre ladrilho do teamCrest com contraste >= 4,5; DOM do cabeçalho estável por 5 s (teste); sem duplicação",
+   "deps": [],
+   "state": "bloqueado",
+   "blockedBy": "adiado - aguardando decisão do Gabriel (MSG-108; 05-PROMPT-105 mexeu só no Bloco E). Para ativar: mudar state para pendente; ordem de ataque A > B > C",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:40:28.524Z"
+  },
+  {
+   "id": "bugs-b-ux-jogador-novo",
+   "prio": 5,
+   "title": "Bloco B: UX que confunde jogador novo (P2-17/18/19/24/25/26/27, P3-21/22/23; toast da Copa atrás do chip do tutorial) - detalhes na MSG-108",
+   "accept": "por item: reprodução, correção e teste; nada publicado sem ordem do Gabriel",
+   "deps": [],
+   "state": "bloqueado",
+   "blockedBy": "adiado - aguardando decisão do Gabriel (MSG-108; 05-PROMPT-105 mexeu só no Bloco E). Para ativar: mudar state para pendente; ordem de ataque A > B > C",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:40:28.524Z"
+  },
+  {
+   "id": "bugs-c-conteudo-consistencia",
+   "prio": 6,
+   "title": "Bloco C: conteúdo e consistência (P2-20 só com os 200 jogos do item O; cobertura de posições nos pacotes; P3-28/29/30/31/33/34/35) - detalhes na MSG-108",
+   "accept": "por item: reprodução, correção e teste",
+   "deps": [],
+   "state": "bloqueado",
+   "blockedBy": "adiado - aguardando decisão do Gabriel (MSG-108; 05-PROMPT-105 mexeu só no Bloco E). Para ativar: mudar state para pendente; ordem de ataque A > B > C",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:40:28.524Z"
   }
  ]
 }

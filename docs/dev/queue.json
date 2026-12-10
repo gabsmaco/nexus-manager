@@ -1427,18 +1427,20 @@
    "note": "Aviso imediato na Caixa de entrada: \"X (81) é melhor que Y (74)\" quando um reserva supera o titular da posição por 3+ pontos, com 1 clique para escalar (swap) ou manter; um aviso por vez (maior diferença), sem repetir para o mesmo par, resposta velha recusada se a escalação mudou. Teste inbox-better-bench (reprova sem a mudança); inbox, staff e determinism passam. A escalação automática pela comissão (Delegar escalação) já usava o melhor. Não conferido em navegador; regressão completa não rodada."
   },
   {
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:48:04.401Z",
+   "changedAt": "2026-12-10T04:36:30.872Z",
    "deps": [],
    "id": "notion-registro-progresso",
    "prio": 2,
    "title": "Notion: registrar o progresso dos lotes 1A a 3 e corrigir o monitor do Notion",
    "accept": "página do Notion com commit, gates e pendências de cada lote; sem dado pessoal nem segredo",
    "bloco": "infra",
-   "origem": "meta do titular"
+   "origem": "meta do titular",
+   "commit": "Notion 10/12",
+   "note": "Seção \"Hoje, 10/12\" gravada na Central do Projeto (Notion), só com fatos verificados e o que ficou sem confirmar. O monitor (\"Espelho ao vivo\") não foi corrigido porque o titular o removeu em 09/12 e o CLAUDE.md manda não recriar sem pedido; o registro é manual."
   },
   {
    "prio": 4,

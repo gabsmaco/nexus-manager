@@ -32,3 +32,7 @@ Os seis ícones dos cartões de modo vêm de [game-icons.net](https://game-icons
 - Autor **delapouite**: `bow-arrow`, `card-joker`, `checkered-flag`, `door`, `fast-forward-button`, `gps`, `sword-brandish`, `trophy-cup`, `whistle`.
 - Autor **lorc**: `castle`.
 - Autor **lorc**: `archery-target`, `cash`, `crossed-swords`, `envelope`, `magic-swirl`, `paw-print`, `shield-reflect`, `stone-tower`, `trade`.
+
+## Paletas por time (cores de identidade pública)
+- `team-kits-data.js` e `team-palette.js`: apenas fatos de cor (camisa, detalhe, escudo) escritos à mão a partir da identidade pública dos clubes. Nenhuma imagem, logo, arte de camisa ou patrocinador de terceiros no repositório; o contraste (mínimo 4,5:1) e a ausência de dourado são calculados e testados.
+- Crédito indicado pelo titular: **@ratotolol**, pela referência dos infográficos de elencos e identidade dos times que orienta esta camada. Os dados dele não foram copiados para o repositório; qualquer uso futuro dos infográficos passa por atribuição e pela regra de duas fontes independentes.

@@ -18,7 +18,7 @@ export const tunnelUrl=log=>(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/
 // what a stranger with the address must find: invitation sign-in on, no test login, no room data without a session
 export async function exposureCheck(base,get=fetch){
  const health=await get(base+'/api/health').then(r=>r.json()),rooms=(await get(base+'/api/rooms')).status;
- const test=(await get(base+'/api/test/login',{method:'POST',body:'{"user":"abc","pin":"1234"}'})).status;
+ const test=(await get(base+'/api/test/login',{method:'POST',headers:{'content-type':'application/json'},body:'{"user":"abc","pin":"1234"}'})).status;
  const outside=(await get(base+'/..%2f..%2fserver%2frooms-server.mjs')).status;
  const bad=[];if(health.auth!=='convite')bad.push('login: '+health.auth);if(rooms!==401)bad.push('salas sem sessão: '+rooms);
  if(test!==404)bad.push('login de teste: '+test);if(outside!==404&&outside!==400)/* 400: refused by the tunnel before reaching us */bad.push('arquivo fora do site: '+outside);return bad;

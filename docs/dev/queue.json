@@ -2371,13 +2371,14 @@
    "deps": [
     "bugs-a3-kit-helper-unico"
    ],
-   "state": "pendente",
+   "state": "feito",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "E",
    "origem": "MSG-124",
-   "note": "Formalizar o que determinism.test.mjs já faz parcialmente. Implementação própria a partir da especificação, sem copiar código do BRASFC/FUT (sem licença, MSG-121). Nada entra antes do Bloco A."
+   "note": "Teste engine-golden-hash: 100 partidas (20 sementes x 5 táticas, táticas dos dois lados), hash de resultado+feed+último snapshot em tests/golden/engine-golden.json. Mutação de teste (.35 -> .36) é detectada. Mudança de propósito: --update e justificar. Implementação própria, sem código do BRASFC.",
+   "changedAt": "2026-12-10T09:04:57.144Z"
   },
   {
    "id": "m124-3-estatistica-so-de-eventos",

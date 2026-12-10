@@ -30,7 +30,12 @@
   int('coins',0,1e9,0,'moedas');int('money',-1e12,1e12,0,'dinheiro');
   if(typeof s.team!=='string')s.team=String(s.team);
   // roster: strings that exist in P, no duplicates
-  const seen=new Set(),before=s.roster.length;s.roster=s.roster.filter(id=>typeof id==='string'&&(!P||own(P,id))&&!seen.has(id)&&seen.add(id));if(s.roster.length!==before)note('elenco: jogadores inexistentes ou repetidos removidos');
+  const seen=new Set(),gone=[],before=s.roster.length;
+  s.roster=s.roster.filter(id=>{if(typeof id!=='string')return false;if(P&&!own(P,id)){if(id.length<=60&&!gone.includes(id))gone.push(id);return false}return !seen.has(id)&&seen.add(id)});
+  // a player that is no longer in the data (id changed, left the base) is SEPARATED, not erased: s.missing keeps the id so it can be recovered; the original save is also copied by the caller
+  if(gone.length){const prev=Array.isArray(s.missing)?s.missing.filter(v=>typeof v==='string'):[];s.missing=[...new Set([...prev,...gone])].slice(-50);note('elenco: '+gone.length+' jogador(es) não existe(m) mais nesta versão dos dados e ficou(aram) separado(s): '+gone.slice(0,3).map(v=>v.replace(/[<>&"']/g,'')).join(', '))}
+  else if(s.roster.length!==before)note('elenco: entradas repetidas ou inválidas removidas');
+  if(own(s,'missing')&&!Array.isArray(s.missing))delete s.missing;
   for(const r of Object.keys(s.lineup)){const id=s.lineup[r];if(typeof id!=='string'||(P&&!own(P,id))){delete s.lineup[r];note('escalação: vaga sem jogador válido esvaziada')}}
   if(Array.isArray(s.lineup)){s.lineup={};note('escalação: formato inválido')}
   // attribute edits: only existing players, only finite numbers

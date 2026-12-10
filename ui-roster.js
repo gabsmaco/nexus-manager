@@ -10,13 +10,13 @@ const kv=(k,v,warn)=>`<div class="er-kv${warn?' warn':''}"><small>${k}</small><b
 function lane(r){
  const p=E.player(s,s.lineup[r]);
  if(!p)return `<div class="er-lane ghost"><small>${rn(r)}</small><span class="er-sil" aria-hidden="true"></span><b>Vaga aberta</b><em>Use “Titular” num jogador ou a auto escalação</em></div>`;
- return `<button class="er-lane" data-a="profile" data-id="${h(p.id)}" title="Abrir perfil"><small>${rn(r)}</small><span class="er-ph">${avatar(p)}</span><span class="er-ovr">${p.overall}</span><b>${h(p.name)}</b><span class="er-prof">Adaptação ${pct(p.prof)}% ${bar(p.prof,'teal')}</span></button>`;
+ return `<button class="er-lane" data-a="profile" data-id="${h(p.id)}" title="Abrir perfil"><small>${rn(r)}</small><span class="er-ph">${avatar(p)}</span><span class="er-ovr">${h(Math.round(+p.overall)||0)}</span><b>${h(p.name)}</b><span class="er-prof">Adaptação ${pct(p.prof)}% ${bar(p.prof,'teal')}</span></button>`;
 }
 function card(p,starter){
- const age=p.age==null?'':` · ${p.age} anos`;
+ const age=p.age==null?'':` · ${h(p.age)} anos`;
  const expiring=(p.daysLeft??999)<=30;
  return `<article class="er-card${starter?' on':''}">
-  <div class="er-head"><span class="er-mini">${avatar(p)}</span><div class="er-id"><b>${h(p.name)}</b><small>${rn(p.role)}${age}${starter?' · <em>titular</em>':''}</small></div><span class="er-big">${p.overall}<small>OVR</small></span></div>
+  <div class="er-head"><span class="er-mini">${avatar(p)}</span><div class="er-id"><b>${h(p.name)}</b><small>${rn(p.role)}${age}${starter?' · <em>titular</em>':''}</small></div><span class="er-big">${h(Math.round(+p.overall)||0)}<small>OVR</small></span></div>
   <div class="er-stats">
    <label>Potencial <b>${p.potential}</b>${bar(p.potential,'gold')}</label>
    <label>Adaptação <b>${pct(p.prof)}%</b>${bar(p.prof,'teal')}</label>

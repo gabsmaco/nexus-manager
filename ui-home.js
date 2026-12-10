@@ -111,7 +111,7 @@
    <div class="v4-low">
     <section class="hm-card"><div class="hm-mh"><h3>${h(info?.region||'Liga')}</h3>${btn('Tabela completa','go','league','hm-link')}</div><ul class="hm-tab"><li class="hd"><span>#</span><span></span><b>Time</b><em>V</em><em>D</em></li>${table||'<li class="muted">Sem jogos ainda.</li>'}</ul></section>
     <section class="hm-card"><div class="hm-mh"><h3>Agenda</h3><small>ordem das rodadas</small></div><ul class="hm-rounds">${rounds||'<li class="muted">Nada agendado.</li>'}</ul></section>
-    <section class="hm-card"><div class="hm-mh"><h3>Clube</h3>${btn('Escalação automática','autoline','','hm-link')}</div><ul class="v4-kv"><li><span>Campanha</span><b>${s.wins||0}V ${s.losses||0}D</b></li><li><span>Caixa</span><b>${s.sandbox?'∞':short(s.money)}</b></li><li><span>Reputação (simulada)</span><b>${rep!=null?rep:'—'}</b></li><li><span>Entrosamento</span><b>${chem!=null?chem+'%':'—'}</b></li></ul></section>
+    <section class="hm-card"><div class="hm-mh"><h3>Clube</h3>${btn('Escalação automática','autoline','','hm-link')}</div><ul class="v4-kv"><li><span>Campanha</span><b>${Math.trunc(+s.wins)||0}V ${Math.trunc(+s.losses)||0}D</b></li><li><span>Caixa</span><b>${s.sandbox?'∞':h(short(s.money))}</b></li><li><span>Reputação (simulada)</span><b>${rep!=null?rep:'—'}</b></li><li><span>Entrosamento</span><b>${chem!=null?chem+'%':'—'}</b></li></ul></section>
    </div>
   </div>
   <details class="hm-classic"><summary>Painel clássico (todas as ferramentas anteriores)</summary><div class="hm-classic-body"></div></details>`;

@@ -29,6 +29,12 @@ try{
  for(const [name,raw] of [['ilegivel','{nao e json'],['formato','{"v":1,"team":"x"}']]){
   const p=await open(()=>{});await p.evaluate(([k,v])=>localStorage.setItem(k,v),[await p.evaluate(()=>store),raw]);await p.reload({waitUntil:'load'});await p.waitForFunction(()=>document.body.innerText.length>200);
   const r=await p.evaluate(()=>({backup:localStorage.getItem(store+'-backup-invalido'),page:document.body.innerText.length}));assert.equal(r.backup,raw,name+': copia do original');assert.ok(r.page>200,name+': tela renderizada');await p.close()}
+ // 3. Sandbox save with day near the limit opens identical and fast; a player missing from the data is separated, not erased
+ {const p=await open(()=>{const s=JSON.parse(JSON.stringify(NexusEngine.initial()));s.sandbox=true;s.day=19999;s.money=7777777;s.roster=[...s.roster,'Jogador-que-saiu-da-base'];window.__keep=JSON.stringify({d:s.day,m:s.money,n:s.roster.length-1});localStorage.setItem(store,JSON.stringify(s));localStorage.setItem('__keep',window.__keep)});
+  const t0=Date.now();await p.reload({waitUntil:'load'});await p.waitForFunction(()=>document.body.innerText.length>200);const ms=Date.now()-t0;
+  const r=await p.evaluate(()=>({sb:s.sandbox,day:s.day,money:s.money,n:s.roster.length,miss:s.missing||[],keep:localStorage.getItem('__keep'),bk:!!localStorage.getItem(store+'-backup-original')}));
+  assert.equal(r.sb,true,'Sandbox continua');assert.equal(r.day,19999);assert.equal(r.money,7777777);assert.equal(JSON.stringify(r.miss),JSON.stringify(['Jogador-que-saiu-da-base']));assert.equal(r.n,JSON.parse(r.keep).n,'elenco igual ao original sem o ausente');assert.ok(r.bk,'copia do original');
+  console.log('save-malicious: abrir save com day 19999 levou '+ms+' ms (Edge headless, local)');assert.ok(ms<8000);await p.close()}
  assert.deepEqual(pageErrors,[],'erros de pagina: '+pageErrors.join(' || '));
  console.log('save-malicious: ok');
 } finally {await br.close();srv.close()}

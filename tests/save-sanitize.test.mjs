@@ -33,3 +33,11 @@ const real=Object.keys(P)[0];
 // 8. an old save without the new fields still opens (no invented fields)
 {const s=fresh();delete s.cardWins;delete s.cardLosses;delete s.coins;const r=SV.sanitize(s,{P});assert.ok(!('coins' in r.save));eq(r.changes,[])}
 console.log('save-sanitize: ok');
+// Review of the chat (Lote S): a player missing from the data is SEPARATED (s.missing) instead of erased; Sandbox opens identical; time to sanitize a big save
+{const s=fresh();s.roster=[real,'Jogador-que-saiu-da-base'];const r=SV.sanitize(s,{P});eq(r.save.roster,[real]);eq(r.save.missing,['Jogador-que-saiu-da-base']);assert.ok(r.changes.some(m=>m.includes('Jogador-que-saiu-da-base')),'o aviso diz quem foi separado');
+ const again=SV.sanitize(r.save,{P});eq(again.changes,[]);eq(again.save.missing,['Jogador-que-saiu-da-base'],'idempotente, sem duplicar');
+ const h=fresh();h.roster=['<b>x</b>'];assert.ok(!SV.sanitize(h,{P}).changes.join().includes('<'),'o aviso nao carrega HTML do save')}
+{const s=fresh();s.sandbox=true;s.money=2500000;s.coins=1500;const before=JSON.stringify(s),r=SV.sanitize(JSON.parse(JSON.stringify(s)),{P});assert.equal(JSON.stringify(r.save),before,'save em Sandbox abre igual');eq(r.changes,[]);
+ const viaJson=JSON.parse(JSON.stringify({...s,money:Infinity}));assert.equal(viaJson.money,null,'JSON nao guarda Infinity');const q=SV.sanitize(viaJson,{P}).save;assert.equal(q.sandbox,true);assert.equal(q.money,0)}
+{const s=fresh();s.day=19999;const t0=Date.now();for(let i=0;i<200;i++)SV.sanitize(JSON.parse(JSON.stringify(s)),{P});const ms=(Date.now()-t0)/200;console.log('sanitize com day 19999: '+ms.toFixed(2)+' ms por save');assert.ok(ms<50)}
+console.log('save-sanitize (revisao do chat): ok');

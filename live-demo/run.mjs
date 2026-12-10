@@ -522,7 +522,7 @@ async function ultimateTeam(){
   const pre=await page.evaluate(()=>({coins:s.coins,cards:s.cards.length}));
   await click('.ut-pack .ut-flip.open');await page.waitForSelector('dialog#modal[open] .ut-sheet',{timeout:4000});
   // Career sheet: shown whenever the real-data record of the opened player has career numbers.
-  if(!await page.evaluate(()=>{const n=document.querySelector('.ut-sheet-id h2')?.textContent;const r=(window.NEXUS_REAL?.players||[]).filter(p=>p.name===n);return !(r.length&&r.every(p=>Number.isFinite(p.career?.games)))||!!document.querySelector('.ut-sheet .ut-career h3')}))return false;
+  if(!await page.evaluate(()=>{const n=document.querySelector('.ut-sheet-id h2')?.textContent;const r=(window.NEXUS_REAL?.players||[]).filter(p=>p.name===n);return !(r.length&&r.every(p=>Number.isFinite(p.career?.games)))||!!document.querySelector('.ut-sheet .ut-facts, .ut-sheet .ut-stats, .ut-sheet .ut-tl')}))return false;
   const post=await page.evaluate(()=>({coins:s.coins,cards:s.cards.length,name:document.querySelector('#modal .ut-sheet h2')?.textContent,sim:/simulada/.test(document.querySelector('#modal').textContent),attrs:document.querySelectorAll('#modal .ut-attrs span').length}));
   await page.keyboard.press('Escape');await page.waitForTimeout(200);
   if(post.coins!==pre.coins||post.cards!==pre.cards||!post.name||!post.sim||post.attrs!==6||await page.evaluate(()=>document.getElementById('modal').open)||!await page.locator('.ut-pack .ut-flip').count()){console.log('  ut ficha:',JSON.stringify({pre,post}));return false}
@@ -770,8 +770,10 @@ async function ultimateTeam(){
    await a.waitForTimeout(4500);
    const [sa,sb]=await Promise.all([a.evaluate(()=>({t:window.__domArena?.t,done:window.__domArena?.done,tag:document.querySelector('.da-mode')?.textContent||''})),b.evaluate(()=>({t:window.__domArena?.t,done:window.__domArena?.done}))]);
    if(!/AO VIVO SINCRONIZADO/.test(sa.tag)||!(sa.t>0)||Math.abs(sa.t-sb.t)>SPEED*2||sa.done){console.log('  salas sincronizadas: '+JSON.stringify({sa,sb}));return false}
-   // the controls cannot speed it up: after 8x and pause the clock still follows the server
-   await a.click('[data-a="daspeed"][data-id="8"]');await a.click('[data-a="daplay"]');const t1=await a.evaluate(()=>window.__domArena.t);await a.waitForTimeout(1500);
+   // TV mode (02-MSG-086): the room match draws no speed/play/seek controls at all, only the note, and the clock keeps following the server
+   const ctl=await a.evaluate(()=>({btn:document.querySelectorAll('[data-a="daspeed"],[data-a="daplay"],[data-a="daseek"]').length,note:!!document.querySelector('.da-tvnote')}));
+   if(ctl.btn!==0||!ctl.note){console.log('  salas sincronizadas: controles na transmissão '+JSON.stringify(ctl));return false}
+   const t1=await a.evaluate(()=>window.__domArena.t);await a.waitForTimeout(1500);
    const t2=await a.evaluate(()=>window.__domArena.t);if(!(t2>t1)||t2-t1>SPEED*3){console.log('  salas sincronizadas: controle alterou o relógio '+t1+' → '+t2);return false}
    // 3rd client: the host rejoining from another session gets the same instant; someone outside the room gets nothing
    const tok=async(u,pin)=>(await (await fetch(API+'/test/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({user:u,pin})})).json()).token;
@@ -854,7 +856,7 @@ async function careerHome(){
   if(!withStory){console.log('  nenhum dos 5 titulares tem história real');return false}
   await page.evaluate(id=>document.querySelector(`.v4-squad .v4-p[data-a="profile"][data-id="${id}"]`).click(),withStory);// the cards overlap on purpose (fan); the hit-test above already covers Jogar/Simular
   await page.waitForSelector('dialog#modal[open]',{timeout:5000});
-  const ok=await page.locator('dialog#modal[open]').count()===1&&await page.locator('dialog#modal .ut-career').count()===1;
+  const ok=await page.locator('dialog#modal[open]').count()===1&&await page.locator('dialog#modal .pl-tabs').count()===1&&await page.locator('dialog#modal .ut-facts, dialog#modal .ut-stats, dialog#modal .ut-tl').count()>0;
   if(!ok)console.log('  perfil sem a história real do jogador');
   if(await page.locator('dialog#modal[open]').count())await click('dialog#modal [data-a="close"]');
   return ok;

@@ -14,7 +14,7 @@
   return `<svg class="nx-spark" viewBox="0 0 ${w} ${ht}" width="${w}" height="${ht}" role="img" aria-label="Evolução de ${xs[0]} para ${xs[xs.length-1]}"><polyline fill="none" stroke="${up?'var(--mint)':'#ff7a8a'}" stroke-width="2" points="${pts}"/></svg>`;
  }
  function deal(d,offer){
-  const days=offer?`expira no dia ${d.expires} · contrato de ${d.days} dias`:`até o dia ${d.until}`;
+  const days=offer?`expira no dia ${Math.trunc(+d.expires)||0} · contrato de ${Math.trunc(+d.days)||0} dias`:`até o dia ${Math.trunc(+d.until)||0}`;
   return `<div class="panel nx-deal ${offer?'offer':''}"><div class="eyebrow">${h(d.label)}</div><h3>${h(d.brand)}</h3>
    <div class="nx-terms"><span><b>${money(d.weekly)}</b><small>por semana</small></span><span><b>${money(d.win)}</b><small>por vitória</small></span><span><b>${money(d.title)}</b><small>por título</small></span></div>
    <small>${days}</small>${offer?`<div class="actions">${btn('Assinar','spaccept',d.id,'primary')}${btn('Recusar','spreject',d.id)}</div>`:''}</div>`;

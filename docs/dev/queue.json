@@ -2262,7 +2262,7 @@
   {
    "id": "S2-sala-resultado",
    "prio": 2,
-   "title": "Sala: tela de resultado própria (placar final, Voltar às salas, revanche)",
+   "title": "Sala: revanche (a tela de resultado, com placar, vencedor e Voltar às salas, já existe)",
    "accept": "verificado em navegador e teste automatizado",
    "deps": [],
    "state": "pendente",
@@ -2271,7 +2271,8 @@
    "needsOwner": null,
    "bloco": "B",
    "origem": "MSG-118/120",
-   "note": "Junto do Bloco B"
+   "note": "Feito: tela final da sala com apelidos, placar, vencedor, Rever na Arena e Voltar às salas (teste rooms-ui; falha sem a mudança). FALTA: revanche (nova sala com o mesmo oponente), que exige fluxo de sala/servidor; não foi visto em navegador.",
+   "changedAt": "2026-12-10T09:03:10.597Z"
   },
   {
    "id": "S3-arena-minutos",

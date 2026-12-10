@@ -65,6 +65,8 @@ for(const [tag,sq,title,detail] of cases){
  await p.click('rmplay');const r=p.room();assert.equal(r.state,'done');assert.equal(r.result.kills.length,2);assert.ok(r.result.minutes>0);
  assert.ok(r.result.report,'match report kept for the replay');
  await p.click('rmplay');assert.deepEqual(p.room().result,r.result,'repeat returns the same result');
+ // S2 (MSG-118): the final screen names both players, the score, the winner and offers Voltar às salas
+ await p.click('rmwatch');{const v=p.view(),x=p.room();assert.match(v,/class="rm-result rm-final"/);assert.match(v,/(vencedor)/);assert.ok(v.includes(x.host)&&v.includes(x.guest),'both nicknames');assert.ok(v.includes(x.result.kills[0]+' × '+x.result.kills[1]),'final score');assert.match(v,/data-a="rmback"[^>]*>Voltar às salas/)}
  assert.match(p.view(),/sem recompensa econômica/);assert.equal(JSON.stringify(s),before,'career save untouched');}
 
 // 4. non-local transport (stands in for the official server): no test buttons, and their actions are inert

@@ -2492,7 +2492,7 @@
    "needsOwner": null,
    "bloco": "C",
    "origem": "MSG-132",
-   "note": "Não altera o jogo nem publica. Vídeo webm do Playwright exige baixar o ffmpeg (binário): só com aprovação; sem ela, só quadros JPEG. Um processo de navegador por vez, depois da matriz/regressão. · MSG-139: música = corte B (crescendo ~55 s), crédito \"Música: Soundridemusic\" no vídeo e no post · 10/12: titular quer no beta de sábado cedo (prioridade 1)"
+   "note": "Não altera o jogo nem publica. Vídeo webm do Playwright exige baixar o ffmpeg (binário): só com aprovação; sem ela, só quadros JPEG. Um processo de navegador por vez, depois da matriz/regressão. · MSG-139: música = corte B (crescendo ~55 s), crédito \"Música: Soundridemusic\" no vídeo e no post · 10/12: titular quer no beta de sábado cedo (prioridade 1) · Destinatário das capturas: o Claude do chat (edição do vídeo é dele). Entrega: pasta + nota no canal com lista, commit de origem e método; capturar depois das entregas que mudam telas."
   },
   {
    "id": "aposentado-volta-treinador-ou-jogador",

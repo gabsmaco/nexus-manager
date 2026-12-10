@@ -346,6 +346,7 @@
 
  /* ---------- HUD ---------- */
  const money=n=>n>=1000?(n/1000).toFixed(1)+'k':String(n);
+ function put(el,html){if(el&&el._h!==html){el.innerHTML=html;el._h=html}}// MSG-117/119: no DOM write when nothing changed (paused/finished = zero mutations)
  function hud(){
   if(!document.getElementById('domArenaScore')||!M)return;
   const [,b]=snapAt(clock),mm=String(Math.floor(clock/60)).padStart(2,'0'),ss=String(Math.floor(clock%60)).padStart(2,'0');
@@ -367,14 +368,14 @@
    if(!cache||sc0.children.length!==3){sc0.innerHTML=scoreParts.join('');sc0._parts=scoreParts.slice()}
    else scoreParts.forEach((x,i)=>{if(cache[i]!==x){sc0.children[i].outerHTML=x;cache[i]=x}})}
   for(let i=0;i<2;i++){
-   document.getElementById('domArenaSide'+i).innerHTML=[0,1,2,3,4].map(j=>{const st=playerState(i,j,clock),n=M.names[i][j],ic=window.NexusChampionIcon(n.champion),ph=M.photos[i][j];
+   put(document.getElementById('domArenaSide'+i),[0,1,2,3,4].map(j=>{const st=playerState(i,j,clock),n=M.names[i][j],ic=window.NexusChampionIcon(n.champion),ph=M.photos[i][j];
     return `<div class="da-row ${st.dead?'dead':''}"><div class="da-por">${ic?`<img src="${h(ic)}" alt="" data-err="rm">`:''}<span>${h(champName(n.champion).slice(0,2))}</span><i>${st.level}</i></div>
      <div class="da-info"><div class="da-name">${ph?`<img class="da-ph" src="${h(ph)}" alt="" data-fb="da-ph da-nophoto" data-i="${h(String(n.name||'?').slice(0,1))}" data-err="pf">`:`<span class="da-ph da-nophoto" title="Sem retrato autorizado">${h(String(n.name||'?').slice(0,1))}</span>`}<b>${h(n.name)}</b><small>${h(champName(n.champion))}</small></div>
      <div class="da-hp"><div style="width:${Math.round(st.hp*100)}%"></div></div>
      <div class="da-stats"><span>${st.k}/${st.d}/${st.a}</span><span>${money(st.gold)}</span>${st.dead?`<span class="da-resp">${st.respawnIn}s</span>`:''}</div>
-     <div class="da-items">${[0,1,2,3,4,5].map(x=>st.items[x]?itemIcon(st.items[x]):'<span class="e"></span>').join('')}</div></div></div>`}).join('');
+     <div class="da-items">${[0,1,2,3,4,5].map(x=>st.items[x]?itemIcon(st.items[x]):'<span class="e"></span>').join('')}</div></div></div>`}).join(''));
   }
-  document.getElementById('domArenaFeed').innerHTML=narration.slice(0,7).map(n=>`<p class="${n.cls}"><em>${String(Math.floor(n.t/60)).padStart(2,'0')}:${String(Math.floor(n.t%60)).padStart(2,'0')}</em>${h(n.text)}</p>`).join('')||'<p class="muted">A partida vai começar…</p>';
+  put(document.getElementById('domArenaFeed'),narration.slice(0,7).map(n=>`<p class="${n.cls}"><em>${String(Math.floor(n.t/60)).padStart(2,'0')}:${String(Math.floor(n.t%60)).padStart(2,'0')}</em>${h(n.text)}</p>`).join('')||'<p class="muted">A partida vai começar…</p>');
   const sl=document.getElementById('domArenaSeek');if(sl&&document.activeElement!==sl){sl.max=M.duration;sl.value=Math.floor(clock)}
   document.querySelectorAll('[data-a="daplay"]').forEach(b=>b.textContent=playing?'⏸ Pausar':clock>=M.duration?'↺ Rever':'▶ Assistir');
   document.querySelectorAll('[data-a="daspeed"]').forEach(b=>b.classList.toggle('on',Number(b.dataset.id)===speed));

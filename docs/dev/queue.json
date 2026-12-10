@@ -1392,16 +1392,18 @@
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:48:04.401Z",
+   "changedAt": "2026-12-10T04:14:39.383Z",
    "deps": [],
    "id": "bugs-a-p1-2",
    "bloco": "A",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "origem": "MSG-101 (P1-2)",
    "title": "P1-2 o pacote inicial pode vir sem as 5 posições (o pacote 2 do teste cobriu SUP/ADC por sorte)",
    "accept": "pacote inicial garante as 5 posições; teste unitário determinístico e save antigo intacto (reconferir primeiro); sem publicar até regressão verde e ordem direta do Gabriel; produção proibida",
-   "reconferir": true
+   "reconferir": true,
+   "commit": "P1-2",
+   "note": "Primeiro pacote da coleção traz uma carta por posição (E.pack); pacotes seguintes seguem sorteio livre (196/200 sem as 5 posições). Teste ut-first-pack (200 sementes); ut-cup, ut-photo, ut-rarity, ut-rescue e determinism passam."
   },
   {
    "risk": "médio",

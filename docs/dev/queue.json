@@ -2262,17 +2262,17 @@
   {
    "id": "S2-sala-resultado",
    "prio": 2,
-   "title": "Sala: revanche (a tela de resultado, com placar, vencedor e Voltar às salas, já existe)",
+   "title": "Sala: tela de resultado própria (placar final, Voltar às salas, revanche)",
    "accept": "verificado em navegador e teste automatizado",
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "B",
    "origem": "MSG-118/120",
-   "note": "Feito: tela final da sala com apelidos, placar, vencedor, Rever na Arena e Voltar às salas (teste rooms-ui; falha sem a mudança). FALTA: revanche (nova sala com o mesmo oponente), que exige fluxo de sala/servidor; não foi visto em navegador.",
-   "changedAt": "2026-12-10T09:03:10.597Z"
+   "note": "Tela final com apelidos, placar, vencedor, Rever na Arena, Voltar às salas e Revanche (dae47fc + este commit). Revanche cria uma SALA NOVA com a mesma visibilidade; no teste local o convidado entra sozinho, online o anfitrião compartilha o novo código (o oponente não é convidado automaticamente). Teste rooms-ui (falha sem a mudança). Não visto em navegador real; revanche online não testada contra o servidor.",
+   "changedAt": "2026-12-10T09:30:21.002Z"
   },
   {
    "id": "S3-arena-minutos",

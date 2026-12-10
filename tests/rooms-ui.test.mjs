@@ -66,8 +66,10 @@ for(const [tag,sq,title,detail] of cases){
  assert.ok(r.result.report,'match report kept for the replay');
  await p.click('rmplay');assert.deepEqual(p.room().result,r.result,'repeat returns the same result');
  // S2 (MSG-118): the final screen names both players, the score, the winner and offers Voltar às salas
- await p.click('rmwatch');{const v=p.view(),x=p.room();assert.match(v,/class="rm-result rm-final"/);assert.match(v,/(vencedor)/);assert.ok(v.includes(x.host)&&v.includes(x.guest),'both nicknames');assert.ok(v.includes(x.result.kills[0]+' × '+x.result.kills[1]),'final score');assert.match(v,/data-a="rmback"[^>]*>Voltar às salas/)}
- assert.match(p.view(),/sem recompensa econômica/);assert.equal(JSON.stringify(s),before,'career save untouched');}
+ await p.click('rmwatch');{const v=p.view(),x=p.room();assert.match(v,/class="rm-result rm-final"/);assert.match(v,/(vencedor)/);assert.ok(v.includes(x.host)&&v.includes(x.guest),'both nicknames');assert.ok(v.includes(x.result.kills[0]+' × '+x.result.kills[1]),'final score');assert.match(v,/data-a="rmback"[^>]*>Voltar às salas/);assert.match(v,/data-a="rmrematch"/)}
+ assert.match(p.view(),/sem recompensa econômica/);assert.equal(JSON.stringify(s),before,'career save untouched');
+ // S2 rematch: a NEW room with the same visibility, never the finished one
+ {const old=p.room();await p.click('rmrematch');const n=p.room();assert.notEqual(n.id,old.id,'revanche = sala nova');assert.equal(n.visibility,old.visibility);assert.ok(['open','full'].includes(n.state),'sala nova: '+n.state);assert.ok(!n.result,'sala nova sem resultado');assert.equal(old.state,'done')}}
 
 // 4. non-local transport (stands in for the official server): no test buttons, and their actions are inert
 {const T={kind:'server',...K.memoryRooms()},p=page({flag:true,transport:T,s:{cards:[],squad:{},money:1000,coins:50,history:[]}});

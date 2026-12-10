@@ -113,13 +113,15 @@ async function openSession(){
  report.mediaRequests=0;ctx.on('request',r=>{if(/\/(photos|logos)\/|ddragon|data-dragon/i.test(r.url()))report.mediaRequests++});
  // start menu (ui-startmenu.js): marked as seen in every demo tab, except while its own step is testing it
  const MENU_SEEN=()=>{try{if(!sessionStorage.getItem("dom-menu-test"))sessionStorage.setItem("dom-menu-seen","1")}catch(e){}};await ctx.addInitScript(MENU_SEEN);
+// the staged menu (lot 1C) hides pages a young career has not unlocked; the scenario walks every page, so it plays as a veteran (own step tests the lite menu)
+const MENU_ALL=()=>{try{localStorage.setItem("dom-menu-all","1")}catch(e){}};await ctx.addInitScript(MENU_ALL);
  if(VP)await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#nx-demo{display:none!important}';document.head.appendChild(st)})});// harness panel would cover targets on small screens
  // --capture (capturas-limpas, Muse 7399413594 / ChatGPT 7399085826): clean HUD for the capture pack: the harness panel,
  // the fake cursor and the click ripples never appear in the screenshots (the test steps are the same)
  if(CAPTURE)await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.id='nx-capture';st.textContent='#nx-demo,#nx-cursor,.nx-ripple{display:none!important}';document.head.appendChild(st)})});
  // --video needs Playwright's ffmpeg binary (a download the owner has not authorized): without it, warn and run without video
  try{page=await ctx.newPage()}catch(e){if(!flag('video')||!/ffmpeg/i.test(String(e.message)))throw e;console.log('aviso: --video exige o ffmpeg do Playwright (não instalado); seguindo sem vídeo');await ctx.close();
-  ctx=await browser.newContext(VP?{viewport:vsize,deviceScaleFactor:VP.z}:{viewport:HEADLESS?vsize:null});await ctx.addInitScript(OVERLAY);await ctx.addInitScript(MENU_SEEN);page=await ctx.newPage()}
+  ctx=await browser.newContext(VP?{viewport:vsize,deviceScaleFactor:VP.z}:{viewport:HEADLESS?vsize:null});await ctx.addInitScript(OVERLAY);await ctx.addInitScript(MENU_SEEN);await ctx.addInitScript(MENU_ALL);page=await ctx.newPage()}
  page.on('pageerror',e=>logError('pageerror',e.message));
  page.on('console',m=>{if(m.type()==='error')logError('console',m.text())});
  page.on('dialog',d=>d.accept().catch(()=>{}));
@@ -1359,10 +1361,40 @@ async function cycle(){
  await transferTalks();
  await ultimateTeam();
  await careerHome();
+ await lotesBeta();
  await storage();
  await sidebar();
  await matchEntries();
  await saveReport();
+}
+
+/* ---------- Lotes 1B/2 do beta: novos fluxos (CLAUDE.md: todo fluxo novo ganha passo) ---------- */
+async function lotesBeta(){
+ await feature('Paleta do clube: degradê e escudo em ladrilho na Central, contraste do texto >= 4,5',async()=>{
+  await nav('home');
+  const r=await page.evaluate(()=>{const cs=getComputedStyle(document.documentElement),P=window.NexusTeamPalette,mid=cs.getPropertyValue('--team-mid').trim(),us=document.querySelector('.v4-bug .us');
+   return{mid,ratio:P&&mid?P.ratio('#ffffff',mid):0,tile:!!(us&&us.querySelector('.tc')),grad:us?/linear-gradient/.test(getComputedStyle(us).backgroundImage):false,gold:P&&mid?P.isGold(mid):true}});
+  if(!/^#[0-9a-f]{6}$/i.test(r.mid)||r.ratio<4.5||!r.tile||!r.grad||r.gold){console.log('  paleta: '+JSON.stringify(r));return false}
+  return true;
+ });
+ await feature('Copa UT: o rival é um clube fictício e o nome não colide com nenhum jogador real',async()=>{
+  const r=await page.evaluate(()=>{const N=window.NexusUtRivals;if(!N)return{err:'sem módulo'};const T=N.taken();const bad=[];for(let i=0;i<20;i++){const c=N.club('live|'+i,i%3);if(!c.fictional||c.nicks.length!==5||T.has(N.norm(c.name))||c.nicks.some(n=>T.has(N.norm(n))))bad.push(c.name)}return{bad,size:T.size}});
+  if(r.err||r.bad.length){console.log('  rivais: '+JSON.stringify(r));return false}
+  return true;
+ });
+ await feature('Temporada: a nota de folga só aparece quando a liga tem número ímpar de times',async()=>{
+  await nav('league');
+  const r=await page.evaluate(()=>{const q=NexusEngine.seasonInfo(s),note=window.NexusRoundNote?window.NexusRoundNote.text(q):null,shown=[...document.querySelectorAll('#view p[role=note]')].some(p=>/Folga/.test(p.textContent));return{byes:q.byes,note:!!note,shown}});
+  if(r.note!==r.shown||(r.byes&&r.byes.length>0)!==r.note){console.log('  folga: '+JSON.stringify(r));return false}
+  return true;
+ });
+ await feature('Salas: a tela diz o estado real do servidor (nunca finge estar online)',async()=>{
+  await page.evaluate(()=>{try{sessionStorage.setItem('dom-menu-more','1');localStorage.setItem('dom-menu-all','1')}catch(e){}render()});
+  const id=await page.evaluate(()=>{const b=[...document.querySelectorAll('#nav button')].find(x=>/salas/i.test(x.getAttribute('aria-label')||x.textContent));return b?b.dataset.id:null});
+  if(!id){console.log('  sem botão de Salas');return false}
+  await nav(id);const txt=await page.evaluate(()=>document.querySelector('#view')?.textContent||'');
+  return /não configurad|verificando|desligado|inacessível|responde|online|salas/i.test(txt)&&!/conectado ao servidor oficial/i.test(txt);
+ });
 }
 
 /* ---------- Reload the same tab when dist/ changes ---------- */

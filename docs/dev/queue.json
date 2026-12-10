@@ -1278,6 +1278,32 @@
    "needsOwner": null
   },
   {
+   "id": "bugs-a4-arena-escudo",
+   "prio": 2,
+   "title": "Bloco A: DOM Arena com escudo escuro em tile escuro (contraste < 4,5), cabeçalho piscando e duplicado (MSG-103/104)",
+   "accept": "escudo sobre ladrilho do teamCrest com contraste >= 4,5; DOM do cabeçalho estável por 5 s (teste); sem duplicação",
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:46:10.725Z",
+   "note": "Liberado pelo titular (MSG-113, 09/12). Sem publicar até regressão verde e ordem direta do Gabriel; produção proibida. Um dos dois primeiros (logo piscando)."
+  },
+  {
+   "id": "bugs-a3-kit-helper-unico",
+   "prio": 2,
+   "title": "Bloco A: camisa/kit em todas as telas por um único helper playerPortrait (Pré-jogo e Draft; MSG-102)",
+   "accept": "kit igual em Central, Elenco, Pré-jogo, Draft e Arena; sem helper duplicado; capturas desktop e 390 px",
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:46:10.725Z",
+   "note": "Liberado pelo titular (MSG-113, 09/12). Sem publicar até regressão verde e ordem direta do Gabriel; produção proibida. Um dos dois primeiros (roupa do Dudu)."
+  },
+  {
    "prio": 2,
    "state": "pendente",
    "risk": "alto",
@@ -1306,7 +1332,7 @@
    "note": "Entrou nas prioridades por pedido do titular (09/12). Sem publicar no beta antes de regressão verde e do AI-BALANCE refeito; produção continua proibida."
   },
   {
-   "prio": 3,
+   "prio": 4,
    "state": "pendente",
    "risk": "alto",
    "rollback": "reverter o commit; report.model sobe e saves/resultados guardados não mudam",
@@ -1382,55 +1408,29 @@
   },
   {
    "id": "bugs-a1-p1-1-2-3",
-   "prio": 4,
+   "prio": 3,
    "title": "Bloco A: P1-1, P1-2, P1-3 (MSG-101; P1-3 suavizado na MSG-105: o aviso \"Knight pede mais minutos\" vem tarde)",
    "accept": "cada item reproduzido, corrigido com teste de navegador e captura antes/depois",
    "deps": [],
-   "state": "bloqueado",
-   "blockedBy": "adiado - aguardando decisão do Gabriel (MSG-108; 05-PROMPT-105 mexeu só no Bloco E). Para ativar: mudar state para pendente; ordem de ataque A > B > C",
+   "state": "pendente",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:40:28.524Z"
+   "changedAt": "2026-12-10T01:46:10.725Z",
+   "note": "Bloco A liberado pelo titular; vem depois dos dois bugs visíveis. Liberado pelo titular (MSG-113, 09/12). Sem publicar até regressão verde e ordem direta do Gabriel; produção proibida."
   },
   {
    "id": "bugs-a2-p1-16-erro-motor-draft",
-   "prio": 4,
+   "prio": 3,
    "title": "Bloco A: P1-16 \"ERRO DO MOTOR\" ao simular com draft interativo aberto: mostrar a causa e levar ao draft (MSG-105/108)",
    "accept": "reproduzir com draft aberto; mensagem com causa e ação; teste de navegador",
    "deps": [],
-   "state": "bloqueado",
-   "blockedBy": "adiado - aguardando decisão do Gabriel (MSG-108; 05-PROMPT-105 mexeu só no Bloco E). Para ativar: mudar state para pendente; ordem de ataque A > B > C",
+   "state": "pendente",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:40:28.524Z"
-  },
-  {
-   "id": "bugs-a3-kit-helper-unico",
-   "prio": 4,
-   "title": "Bloco A: camisa/kit em todas as telas por um único helper playerPortrait (Pré-jogo e Draft; MSG-102)",
-   "accept": "kit igual em Central, Elenco, Pré-jogo, Draft e Arena; sem helper duplicado; capturas desktop e 390 px",
-   "deps": [],
-   "state": "bloqueado",
-   "blockedBy": "adiado - aguardando decisão do Gabriel (MSG-108; 05-PROMPT-105 mexeu só no Bloco E). Para ativar: mudar state para pendente; ordem de ataque A > B > C",
-   "risk": "médio",
-   "rollback": "reverter o commit",
-   "needsOwner": null,
-   "changedAt": "2026-12-10T01:40:28.524Z"
-  },
-  {
-   "id": "bugs-a4-arena-escudo",
-   "prio": 4,
-   "title": "Bloco A: DOM Arena com escudo escuro em tile escuro (contraste < 4,5), cabeçalho piscando e duplicado (MSG-103/104)",
-   "accept": "escudo sobre ladrilho do teamCrest com contraste >= 4,5; DOM do cabeçalho estável por 5 s (teste); sem duplicação",
-   "deps": [],
-   "state": "bloqueado",
-   "blockedBy": "adiado - aguardando decisão do Gabriel (MSG-108; 05-PROMPT-105 mexeu só no Bloco E). Para ativar: mudar state para pendente; ordem de ataque A > B > C",
-   "risk": "médio",
-   "rollback": "reverter o commit",
-   "needsOwner": null,
-   "changedAt": "2026-12-10T01:40:28.524Z"
+   "changedAt": "2026-12-10T01:46:10.725Z",
+   "note": "Bloco A liberado pelo titular; vem depois dos dois bugs visíveis. Liberado pelo titular (MSG-113, 09/12). Sem publicar até regressão verde e ordem direta do Gabriel; produção proibida."
   },
   {
    "id": "bugs-b-ux-jogador-novo",

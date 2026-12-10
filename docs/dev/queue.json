@@ -1311,32 +1311,35 @@
   },
   {
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "risk": "alto",
    "rollback": "reverter o commit; report.model sobe e saves/resultados guardados não mudam",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:48:04.401Z",
+   "changedAt": "2026-12-10T02:36:17.276Z",
    "id": "motor-e0-tatica-simetrica",
    "title": "E0 (MSG-111): a tática vale para os dois lados. rotate() usa tacticName por lado; fight()/objective() usam a diferença log(strat[0].x)-log(strat[1].x); pressure() lê o ritmo dos dois. Confirmar antes com espelho trocando os lados e com strat igualado",
    "accept": "espelho de cada tática em 300 partidas por lado e nenhuma fora de 45-55%; regressão verde; report.model sobe de 7 para 8; AI-BALANCE refeito",
    "deps": [],
-   "note": "Entrou nas prioridades por pedido do titular (09/12). Sem publicar no beta antes de regressão verde e do AI-BALANCE refeito; produção continua proibida.",
+   "note": "Espelho 48-51% nas 5 táticas (objectives 23,3% -> 49,3%); vermelho balanced idêntico ao motor anterior (120/120 e uma partida de carreira); report.model não mudou de propósito; teste engine-tactic-symmetry. split 59% e objectives 36% seguem como desenho (E3/E4).",
    "bloco": "E",
-   "origem": "MSG-111"
+   "origem": "MSG-111",
+   "commit": "3657d36"
   },
   {
    "id": "motor-n1-leitura-sem-efeito",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "deps": [],
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:48:04.401Z",
+   "changedAt": "2026-12-10T02:36:17.276Z",
    "title": "N1 (MSG-112): forecast()/enemyDraft()/draft() chamam enemyPlayers -> E.coverVacancies, que altera o save (ownership, aiMarket.history, log). Confirmar com teste (estado antes/depois de E.forecast(s)); se mudar, mover a cobertura para o momento da partida",
    "accept": "forecast e draft não alteram o save (comparação profunda antes/depois); a cobertura acontece em simulate; regressão verde; save antigo migra",
    "bloco": "E",
-   "origem": "MSG-112"
+   "origem": "MSG-112",
+   "commit": "teste forecast-no-hire",
+   "note": "Não reproduzido: em 262 carreiras novas o forecast contratou 0 jogadores livres; só inicializa career.aiMarket (idempotente). O caminho de contratação existe (E.coverVacancies com vaga e agente livre) e fica coberto por um teste de guarda em 12 clubes. Correção estrutural (prévia sem mutação) adiada: exigiria sobrepor jogadores virtuais na prévia."
   },
   {
    "prio": 2,

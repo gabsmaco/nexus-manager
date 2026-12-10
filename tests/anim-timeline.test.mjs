@@ -29,7 +29,7 @@ const d=T.deaths.flat()[0];if(d){const i=T.deaths.findIndex(x=>x.includes(d));as
 // nothing happens without an event: before the first kill everybody idles (movement is decided from positions)
 assert.ok([0,1].every(i=>[0,1,2,3,4].every(j=>A.clipAt(T,i,j,1).clip==='idle')));
 // objectives only from the engine's own lines
-assert.ok(T.objectives.every(o=>rep.feed.some(e=>e.t===o.t&&W.NexusArenaModel.objectiveOf(e.text))));
+assert.ok(T.objectives.every(o=>rep.feed.some(e=>(Number.isFinite(e.at)?e.at:e.t)===o.t&&W.NexusArenaModel.objectiveOf(e.text))));
 VM_MATH.random=rnd;
 // clip names of the two real models (as listed in their GLB files) map to our actions
 const diana=['diana_attack1.anm','diana_attack2.anm','diana_attack3.anm','diana_death.anm','diana_idle1.anm','diana_run.anm','diana_run_fast.anm','diana_spell1.anm','diana_spell2.anm','diana_spell3.anm','diana_spell4.anm'];

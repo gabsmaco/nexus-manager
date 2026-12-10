@@ -26,7 +26,7 @@
    for(const j of e.assists||[])acts[e.side*5+j].push({t:e.t,a:'attack',n:1+h32(e.t+':'+j)%2,from:e.t-ATTACK_WIN[0],to:e.t+ATTACK_WIN[1]});
   }
   for(const a of acts)a.sort((x,y)=>x.from-y.from);
-  const objectives=[];for(const e of feed){const o=AM()?.objectiveOf?.(e.text);if(o&&Number.isFinite(e.t))objectives.push({t:e.t,...o})}
+  const objectives=[];for(const e of feed){const o=AM()?.objectiveOf?.(e.text);const tt=Number.isFinite(e.at)?e.at:e.t;if(o&&Number.isFinite(tt))objectives.push({t:tt,...o})}
   return {acts,deaths:D,objectives};
  }
  // what slot (i side, j role) plays at second t; 'move' is decided by the renderer from the DOM Arena position

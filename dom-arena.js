@@ -51,7 +51,7 @@
   const killCounts=[0,0];
   for(const e of feed){
    if(e.type==='kill'){killCounts[e.side]++;events.push({...e,t:e.t})}
-   else if(e.text&&!/^First blood|^Luta ·/.test(e.text))events.push({t:e.m*60+30,type:'text',text:e.text,m:e.m});
+   else if(e.text&&!/^First blood|^Luta ·/.test(e.text))events.push({t:Number.isFinite(e.at)?e.at:e.m*60+30,type:'text',text:e.text,m:e.m});
   }
   events.sort((a,b)=>a.t-b.t);
   // Structure falls from snapshot diffs (real HP reaching zero).
@@ -70,11 +70,11 @@
   const start=zonePos(null,{top:'top',jungle:i?'redJungle':'blueJungle',mid:'mid',adc:'bot',sup:'bot'}[M.names[i][j].role],i,j);
   const A=t<60||!pa?start:zonePos(a,pa.zone,i,j),B=pb?zonePos(b,pb.zone,i,j):A;
   const e=ease(f);let x=A[0]+(B[0]-A[0])*e,y=A[1]+(B[1]-A[1])*e;
-  const d=deadAt(i,j,t),q=pb||pa||{};
+  const d=deadAt(i,j,t),q=pa||{},gold=pa&&pb&&Number.isFinite(pa.gold)&&Number.isFinite(pb.gold)?Math.round(pa.gold+(pb.gold-pa.gold)*f):(pa?.gold||0);// M1: nothing from the end of the current minute shows before it happens
   let hp=pa&&pb?(pa.hp/pa.maxHp)*(1-f)+(pb.hp/pb.maxHp)*f:1;
   if(d){const at=d.deathPos||(d.deathPos=[x,y]);const base=ANCHOR[i?'redBase':'blueBase'];
    if(t-d.t<3){x=at[0];y=at[1]}else{x=base[0]+(j-2)*.012;y=base[1]-(i?-.012:.012)*(j%2)}hp=0}
-  return {x,y,hp:Math.max(0,Math.min(1,hp)),dead:!!d,respawnIn:d?Math.ceil(d.until-t):0,level:q.level||1,gold:q.gold||0,...window.NexusArenaModel.kdaAt(M.feed,i,j,t),items:q.items||[]};
+  return {x,y,hp:Math.max(0,Math.min(1,hp)),dead:!!d,respawnIn:d?Math.ceil(d.until-t):0,level:q.level||1,gold,...window.NexusArenaModel.kdaAt(M.feed,i,j,t),items:q.items||[]};
  }
 
  /* ---------- Narration ---------- */
@@ -315,8 +315,8 @@
   const cx=Math.max(.5/cam.z,Math.min(1-.5/cam.z,cam.x)),cy=Math.max(.5/cam.z,Math.min(1-.5/cam.z,cam.y));
   g.translate(S/2,S/2);g.scale(cam.z,cam.z);g.translate(-cx*S,-cy*S);
   g.drawImage(terrain,0,0);
-  const [,snapB]=snapAt(clock);
-  structures(g,S,snapB);waves(g,S,snapB);
+  const [snapA]=snapAt(clock);// last completed minute: a tower or a wave count from the end of the current minute must not appear before its event
+  structures(g,S,snapA);waves(g,S,snapA);
   for(let i=0;i<2;i++)for(let j=0;j<5;j++){const st=playerState(i,j,clock);token(g,S,st.x,st.y,i,j,st,clock)}
   effects(g,S);g.restore();bannersDraw(g,S);
   if(clock>=M.duration){g.fillStyle='rgba(4,12,9,.78)';g.fillRect(0,S*.38,S,S*.2);g.fillStyle=M.winner===0?'#e15366':'#ff5d6c';g.font=`900 ${S*.07}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(M.r.win?'VITÓRIA':'DERROTA',S/2,S*.46);g.fillStyle='#e9eef9';g.font=`600 ${S*.025}px system-ui`;g.fillText(`${M.outcome.label} · ${M.r.kills} × ${M.r.enemy} · MVP ${M.rep.mvp||''}`,S/2,S*.53)}
@@ -351,7 +351,7 @@
  function put(el,html){if(el&&el._h!==html){el.innerHTML=html;el._h=html}}// MSG-117/119: no DOM write when nothing changed (paused/finished = zero mutations)
  function hud(){
   if(!document.getElementById('domArenaScore')||!M)return;
-  const [,b]=snapAt(clock),mm=String(Math.floor(clock/60)).padStart(2,'0'),ss=String(Math.floor(clock%60)).padStart(2,'0');
+  const [b]=snapAt(clock),mm=String(Math.floor(clock/60)).padStart(2,'0'),ss=String(Math.floor(clock%60)).padStart(2,'0');
   const k=[0,1].map(i=>M.events.filter(e=>e.type==='kill'&&e.side===i&&e.t<=clock).length);
   const sc=window.NexusArenaModel.scoreAt(b,M.events,clock),gold=sc.gold;
   const teamName=i=>h(nickOf(i)||T[M.teams[i]]?.name||(i?'Adversário':team(s.team)));
@@ -379,8 +379,10 @@
   }
   put(document.getElementById('domArenaFeed'),narration.slice(0,7).map(n=>`<p class="${n.cls}"><em>${String(Math.floor(n.t/60)).padStart(2,'0')}:${String(Math.floor(n.t%60)).padStart(2,'0')}</em>${h(n.text)}</p>`).join('')||'<p class="muted">A partida vai começar…</p>');
   const sl=document.getElementById('domArenaSeek');if(sl&&document.activeElement!==sl){sl.max=M.duration;sl.value=Math.floor(clock)}
+  if(sl){const mmss=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.floor(v%60)).padStart(2,'0');sl.setAttribute('aria-valuetext',mmss(clock)+' de '+mmss(M.duration));if(!sl.getAttribute('aria-label'))sl.setAttribute('aria-label','Posição da partida')}
   document.querySelectorAll('[data-a="daplay"]').forEach(b=>b.textContent=playing?'⏸ Pausar':clock>=M.duration?'↺ Rever':'▶ Assistir');
   document.querySelectorAll('[data-a="daspeed"]').forEach(b=>b.classList.toggle('on',Number(b.dataset.id)===speed));
+  for(const b of document.querySelectorAll('.da-controls [data-a="dahl"],.da-controls [data-a="dasound"],.da-controls [data-a="datilt"],.da-controls [data-a="dafx"],.da-controls [data-a="da3d"],.da-controls [data-a="daspeed"]'))b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
   const hl=document.querySelector('[data-a="dahl"]');if(hl)hl.classList.toggle('on',highlight);const sn=document.querySelector('[data-a="dasound"]');if(sn)sn.classList.toggle('on',sound);const fxb=document.querySelector('[data-a="dafx"]');if(fxb)fxb.classList.toggle('on',archFx&&!reducedMotion());const b3=document.querySelector('[data-a="da3d"]');if(b3)b3.classList.toggle('on',!!window.NexusAnim3D?.active());if(b3&&!b3.hidden&&!window.NexusAnim3D?.active()&&!window.__a3dAuto){window.__a3dAuto=1;let off=false;try{off=localStorage.getItem('nexus-3d')==='off'}catch(e){}const host=document.querySelector('.da-map');if(!off&&host)setTimeout(()=>{try{if(!window.NexusAnim3D.active()&&document.querySelector('.da-map')===host){window.NexusAnim3D.toggle(host,window.NexusArena.scene);b3.classList.add('on')}}catch(e){}},0)}
  }
 
@@ -427,10 +429,10 @@
   setTimeout(()=>{const cv=document.getElementById('domArenaCanvas');if(!cv)return;const w=Math.max(320,Math.min(cv.parentElement.clientWidth,820,window.innerHeight-250)),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);cv.style.width=cv.style.height=w+'px';terrain=null;if(!loopOn){loopOn=true;lastFrame=0;requestAnimationFrame(frame)}hud()},0);
   return `<section class="da-shell">${head}
    <div class="da-score" id="domArenaScore"></div>
-   <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map${tilt?' tilt':''}"><canvas id="domArenaCanvas" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
+   <div class="da-stage"><div class="da-side blue" id="domArenaSide0"></div><div class="da-map${tilt?' tilt':''}"><canvas id="domArenaCanvas" role="img" aria-label="Mapa 2D da partida"></canvas></div><div class="da-side red" id="domArenaSide1"></div></div>
    <div class="da-controls">${tvMode()?'<span class="da-tvnote" role="note">Transmissão ao vivo: sem pausar, acelerar nem pular.</span>':`${btn('▶ Assistir','daplay','','primary')} ${[.5,1,2,4,8].map(v=>btn(v+'x','daspeed',String(v))).join('')} <span class="da-tlw"><input type="range" id="domArenaSeek" min="0" max="${m.duration}" value="0" aria-label="Linha do tempo"><span class="da-tl" aria-label="Momentos da partida">${window.NexusArenaModel.timeline(m.events,m.falls,m.duration).map(x=>`<button type="button" class="da-mk ${x.kind} s${x.side}${x.n>2?' big':''}" style="left:${x.pct}%;--row:${x.row}" data-a="daseek" data-id="${x.t}" title="${String(Math.floor(x.t/60)).padStart(2,'0')}:${String(Math.floor(x.t%60)).padStart(2,'0')} · ${x.label}" aria-label="${x.label}"></button>`).join('')}</span></span>`} ${btn('Câmera de destaque','dahl')} ${btn('Inclinar mapa','datilt')} ${btn('Som','dasound')} ${btn('Habilidades','dafx')} ${window.NexusAnim3D?btn('Visão 3D (protótipo)','da3d').replace('<button','<button'+(window.NexusGfx&&!window.NexusGfx.current().three?' hidden':'')):''} ${window.NexusGfx?`<label class="da-gfx">Gráficos <select id="domArenaGfx" aria-label="Qualidade gráfica (só apresentação; não altera a partida)">${window.NexusGfx.PRESETS.map(p=>`<option value="${p}"${window.NexusGfx.read().preset===p?' selected':''}>${{auto:'Auto ('+window.NexusGfx.current().effective+')',economico:'Econômico',baixo:'Baixo',medio:'Médio',alto:'Alto'}[p]}</option>`).join('')}</select></label>`:''} ${mode==='live'?btn('Ver pós-jogo','mfpost','','primary'):(r.external?(r.day==='ut'?btn('Nova partida','cardplay'):btn(r.backLabel||'Voltar','daextclose')):btn('Nova partida','go','pickban'))}</div>
    <ul class="da-legend" aria-label="Legenda do mapa"><li><i class="b"></i>${r.external?'Anfitrião':'Seu time'} (azul)</li><li><i class="r"></i>${r.external?'Convidado':'Adversário'} (vermelho)</li><li><b>▲</b>Torre</li><li><b>○</b>Inibidor</li><li><b>◆</b>Nexus</li><li><i class="baron"></i>Barão</li><li><i class="drag"></i>Dragão</li><li>Personagem = campeão com o retrato; caído = morto até renascer</li><li>Cinza = estrutura destruída</li></ul>
-   <div class="da-feed" id="domArenaFeed"></div>
+   <div class="da-feed" id="domArenaFeed" role="log" aria-live="polite" aria-relevant="additions" aria-label="Narração da partida"></div>
    <small class="da-legal">Retratos de campeões: Riot Games Data Dragon, conforme a política de conteúdo de fãs de League of Legends. DOM Esports Manager não é endossado pela Riot Games. Trajetórias entre zonas são interpoladas; posições por minuto e eventos vêm do motor. Fotos de jogadores: acervo autorizado do projeto.</small></section>`;
  }
  // the career match just started from Partida plays here, live (one screen, owner 7439052752); otherwise a replay

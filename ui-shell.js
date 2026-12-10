@@ -8,6 +8,8 @@
  const GROUPS=[
   ['Carreira',['home','complex','inbox','roster','market','crew','sponsors']],
   ['Competição',['staff','pickban','arena','league']],
+  // after Competição on purpose: the keys 1-9 follow this order and Partida must keep one
+  ['Negócios',['sales']],
   ['Ultimate Nexus',['cards','rooms']],
   ['Desafios',['challenges']],
   ['Sistema',['settings']]];

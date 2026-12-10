@@ -21,6 +21,7 @@ try{
   await p.goto(base+'?start=paiN%20Gaming&tutorial=off',{waitUntil:'load'});await p.waitForSelector('#nav button[data-id="home"]',{state:'attached'});
   // a squad above the minimum of five, so offers exist
   await p.evaluate(()=>{const extra=NexusEngine.D.players.filter(x=>!x.team&&['top','jungle','mid','adc','sup'].includes(x.role)&&!s.roster.includes(x.id)).slice(0,3);for(const x of extra){s.money=50000000;E.sign(s,x.id)}save();go('sales')});
+  assert.ok(await p.evaluate(()=>DomShell.order().flatMap(([,x])=>x).indexOf('pickban')<9),'Partida keeps a number key');
   await p.waitForSelector('#salesRoster');assert.ok(await p.evaluate(()=>s.roster.length>5),'test squad above the minimum');
   const id=await p.locator('[data-sale="list"]').first().getAttribute('data-id');
   await p.fill('[data-ask="'+id+'"]','1000');await p.click('[data-sale="list"][data-id="'+id+'"]');assert.ok((await p.textContent('.sl-msg')).includes('entre 50% e 300%'),'silly price refused');

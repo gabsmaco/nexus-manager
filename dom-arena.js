@@ -352,17 +352,20 @@
   const k=[0,1].map(i=>M.events.filter(e=>e.type==='kill'&&e.side===i&&e.t<=clock).length);
   const sc=window.NexusArenaModel.scoreAt(b,M.events,clock),gold=sc.gold;
   const teamName=i=>h(T[M.teams[i]]?.name||(i?'Adversário':team(s.team)));
-  const logoOf=i=>T[M.teams[i]]?.logo?`<img src="${h(T[M.teams[i]].logo)}" alt="">`:(typeof crestSvg==='function'?`<span class="da-crest da-crest-svg">${crestSvg(M.teams[i])}</span>`:`<span class="da-crest">${h(mono(T[M.teams[i]]))}</span>`);
+  const logoOf=i=>T[M.teams[i]]?.logo?(window.NexusTeamPalette?window.NexusTeamPalette.crest(M.teams[i],`<img src="${h(T[M.teams[i]].logo)}" alt="">`):`<img src="${h(T[M.teams[i]].logo)}" alt="">`):(typeof crestSvg==='function'?`<span class="da-crest da-crest-svg">${crestSvg(M.teams[i])}</span>`:`<span class="da-crest">${h(mono(T[M.teams[i]]))}</span>`);
   const sec=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
   const obj=i=>`<span class="da-o" title="Torres derrubadas">▲ ${sc.towers[i]}</span><span class="da-o" title="Inibidores derrubados no total (${sc.inhibsDown[i]} abatidos agora; o motor os restaura)">○ ${sc.inhibs[i]}</span><span class="da-o drake" title="Dragões (acúmulo)">${'●'.repeat(sc.drakes[i])||'—'}${sc.soul[i]?' <b>ALMA</b>':''}</span><span class="da-o baron" title="Barões">◆ ${sc.barons[i]}</span>`
    +(sc.baronLeft[i]?`<span class="da-buff baron" title="Bônus do Barão ativo (motor)">Barão ${sec(sc.baronLeft[i])}</span>`:'')+(sc.elderLeft[i]?`<span class="da-buff elder" title="Bônus do Ancião ativo (motor)">Ancião ${sec(sc.elderLeft[i])}</span>`:'');
   const lead=sc.lead,share=gold[0]+gold[1]?Math.round(gold[0]/(gold[0]+gold[1])*1000)/10:50;
-  document.getElementById('domArenaScore').innerHTML=`<div class="da-team blue">${logoOf(0)}<b>${teamName(0)}</b></div>
-   <div class="da-mid"><div class="da-kills"><span class="blue">${k[0]}</span><em>${mm}:${ss}</em><span class="red">${k[1]}</span></div>
+  const scoreParts=[`<div class="da-team blue">${logoOf(0)}<b>${teamName(0)}</b></div>`,
+   `<div class="da-mid"><div class="da-kills"><span class="blue">${k[0]}</span><em>${mm}:${ss}</em><span class="red">${k[1]}</span></div>
    <div class="da-sub"><span>${money(gold[0])} ouro</span><span class="da-lead ${lead>0?'blue':lead<0?'red':''}">${lead?(lead>0?'◀ ':'')+money(Math.abs(lead))+(lead<0?' ▶':''):'ouro igual'}</span><span>${money(gold[1])} ouro</span></div>
    <div class="da-goldbar" role="img" aria-label="Divisão do ouro: azul ${share}%"><i style="width:${share}%"></i></div>
    <div class="da-objs"><span class="blue">${obj(0)}</span><span class="red">${obj(1)}</span></div></div>
-   <div class="da-team red"><b>${teamName(1)}</b>${logoOf(1)}</div>`;
+   `,`<div class="da-team red"><b>${teamName(1)}</b>${logoOf(1)}</div>`];
+  {const sc0=document.getElementById('domArenaScore'),cache=sc0._parts;
+   if(!cache||sc0.children.length!==3){sc0.innerHTML=scoreParts.join('');sc0._parts=scoreParts.slice()}
+   else scoreParts.forEach((x,i)=>{if(cache[i]!==x){sc0.children[i].outerHTML=x;cache[i]=x}})}
   for(let i=0;i<2;i++){
    document.getElementById('domArenaSide'+i).innerHTML=[0,1,2,3,4].map(j=>{const st=playerState(i,j,clock),n=M.names[i][j],ic=window.NexusChampionIcon(n.champion),ph=M.photos[i][j];
     return `<div class="da-row ${st.dead?'dead':''}"><div class="da-por">${ic?`<img src="${h(ic)}" alt="" data-err="rm">`:''}<span>${h(champName(n.champion).slice(0,2))}</span><i>${st.level}</i></div>

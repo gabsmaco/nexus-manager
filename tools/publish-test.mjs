@@ -46,7 +46,7 @@ main{max-width:440px}small{display:block;color:#b99aa0;font-size:12px;margin-top
 a{display:block;padding:16px;border-radius:12px;margin-top:14px;text-decoration:none;font-weight:800;color:#f7eef0;border:1px solid #f1556a66}a.go{background:linear-gradient(135deg,#e0243f,#8f1125);border:0;font-size:18px}a:focus-visible{outline:3px solid #fff}</style></head>
 <body><main><b class="k">DOM ESPORTS MANAGER</b><h1>Salas online</h1><p>Monte seu time e jogue contra um amigo.<br>Você precisa de um <strong>código de convite</strong>.</p>
 ${ok?`<a class="go" href="${url}">Entrar nas salas</a>`:'<p><strong>As salas estão desligadas agora.</strong></p>'}<a href="/">Jogar sozinho</a>
-<small>${ok?`Salas ligadas em ${esc(when)}. Se o botão não abrir, o computador anfitrião está desligado.<br>`:''}${NOTICE}</small></main></body></html>`;
+<small>${NOTICE}</small></main></body></html>`;
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
@@ -60,7 +60,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  execFileSync(process.execPath,['build.mjs'],{cwd:tree,stdio:'ignore'});
  if(!withArt&&existsSync(join(dist,'logos'))&&readdirSync(join(dist,'logos')).length)throw new Error('escudos no pacote: publicação recusada (use --com-escudos só com ordem do titular)');
  const day=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Bahia',day:'2-digit',month:'2-digit'}).format(new Date());
- const index=join(dist,'index.html');writeFileSync(index,stamp(readFileSync(index,'utf8'),`TESTE ${day} · versão ${sha}${withArt?' + escudos e camisas':''}${withLogin?' + login Google':''} · projeto de fã, sem afiliação nem licença da Riot ou dos clubes${note?' · '+note:''}`,sha));
+ const index=join(dist,'index.html');writeFileSync(index,stamp(readFileSync(index,'utf8'),`Projeto de fã, sem afiliação nem licença da Riot Games ou dos clubes · versão ${sha}`,sha));
  let guest=null;try{guest=JSON.parse(readFileSync(join(cache,'beta-access.json'),'utf8'))}catch{}
  if(withLogin){let c=null;try{c=loginConfig(JSON.parse(readFileSync(join(cache,'firebase-config.json'),'utf8')))}catch{}
   if(!c)throw new Error('login: falta .cache/firebase-config.json válido (apiKey, authDomain, projectId, appId)');

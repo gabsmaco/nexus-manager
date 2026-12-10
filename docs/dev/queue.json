@@ -1343,20 +1343,21 @@
   },
   {
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "risk": "alto",
    "rollback": "reverter o commit; report.model sobe e saves/resultados guardados não mudam",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:48:04.401Z",
+   "changedAt": "2026-12-10T02:40:21.788Z",
    "id": "motor-e10-registro-tempo",
    "title": "E10 (MSG-110): registrar o tempo t em objetivos e torres no relatório (só registro, não muda o resultado), elo com \"Por que perdi?\"",
    "accept": "resultado idêntico com e sem o registro; teste de determinismo; \"Por que perdi?\" cita o intervalo entre mortes e objetivo",
    "deps": [
     "motor-e0-tatica-simetrica"
    ],
-   "note": "Entrou nas prioridades por pedido do titular (09/12). Sem publicar no beta antes de regressão verde e do AI-BALANCE refeito; produção continua proibida.",
+   "note": "report.feed: eventos de texto ganham `at` (segundos absolutos, dentro do minuto). Só campo novo: 12/12 partidas idênticas ao motor anterior; teste feed-event-time.",
    "bloco": "E",
-   "origem": "MSG-110 (E10)"
+   "origem": "MSG-110 (E10)",
+   "commit": "E10"
   },
   {
    "risk": "médio",

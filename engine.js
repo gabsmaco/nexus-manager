@@ -171,7 +171,9 @@ function match(s,x,rng){
  }));
  const champions=rows.map(side=>side.map(p=>C.get(p.champion)));
  const feed=[];
- const log=(m,t)=>{events.push(`${m} min · ${t}`);feed.push({m,text:t})};
+ // E10 (MSG-110): text events also carry `at` (absolute seconds, the engine clock of the minute step that produced them) so "Por que perdi?" can say how long after a fight an objective fell. Only a new field: nothing reads it yet in the engine, no rng is touched, results are identical.
+ let tNow=0;
+ const log=(m,t)=>{events.push(`${m} min · ${t}`);feed.push({m,text:t,at:Math.round(tNow)})};
  const money=(i,j,n)=>{n=Math.max(0,Math.round(n));rows[i][j].gold+=n;scores[i].gold+=n};
  const award=(i,n)=>{let q=Math.floor(n/5);for(let j=0;j<5;j++)money(i,j,q+(j===0?n-q*5:0))};
  const random=(a,b)=>a+rng()*(b-a);
@@ -371,7 +373,7 @@ function match(s,x,rng){
  function objective(m,t,type,amount){const z=type==="dragons"?"riverBot":"riverTop";const local=i=>alive(i,t).filter(j=>near(rows[i][j].zone,z)&&!rows[i][j].zone.endsWith("Base")).length;const a=local(0),b=local(1);if(!a&&!b)return false;if(a&&b){scores[0].contests++;scores[1].contests++}let p=pressure(m,(x.a.objective-x.b.objective)*.10+(a-b)*.25+((wards[0][z]>m?1:0)-(wards[1][z]>m?1:0))*.25+(Math.log(strat[0].objective)-Math.log(strat[1].objective))*.5);const i=!b?0:!a?1:rng()<p?0:1;scores[i][type]++;if(type==="dragons"){if(buffs.some(b=>b.soul)){buffs[i].elderUntil=m+3;buffs[i].elders++;log(m,`Dragão Ancião · ${i?"Vermelho":"Azul"}`)}else{buffs[i].dragonStacks++;if(buffs[i].dragonStacks>=4){buffs[i].soul=true;log(m,`Alma do dragão · ${i?"Vermelho":"Azul"}`)}}}else if(type==="barons")buffs[i].baronUntil=m+4;else if(type==="heralds")buffs[i].heraldUntil=m+3;award(i,amount);log(m,`${{dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type]} · ${i?"Vermelho":"Azul"}`);return true}
  let win=-1,minutes=60,lastDragon=0,lastBaron=0;
  for(let m=1;m<=60;m++){
-  let t=m*60;waveStep(m);
+  let t=m*60;tNow=t;waveStep(m);
   for(let i=0;i<2;i++)for(let j=0;j<5;j++){
    let p=rows[i][j],c=champions[i][j];if(p.ready<=t&&p.hp<=0)p.hp=1000+p.level*60;
    let base=p.role==="sup"?1.5:p.role==="jungle"?5.5:6.8;
@@ -385,6 +387,7 @@ function match(s,x,rng){
   }
   rotate(m,t);
   if(m>=3){let rounds=m<14?5:m<24?6:7;for(let k=0;k<rounds;k++)if(rng()<.89)fight(m,t+k*7,m<15?"skirmish":"teamfight")}
+  tNow=t+55;// objectives and sieges resolve at the end of the minute step
   // Elemental dragons until a soul; afterwards only the Elder spawns (every 6 minutes).
   if(m>=5&&m-lastDragon>=(buffs.some(b=>b.soul)?6:5)&&rng()<.66&&objective(m,t+55,"dragons",350))lastDragon=m;
   if(m===15)objective(m,t+55,"heralds",450);

@@ -2,6 +2,11 @@
 
 Ordem definida pelo impacto no jogo e pelas lacunas em `FEATURE-COMPARISON.md`. Cada item só conta como concluído com teste executado e, quando houver interface, validação no navegador.
 
+## Situação em 2026-12-10 (beta c0ba27e)
+Entregue neste dia, com regressão e Live Demo: tema da carreira na cor do clube (7 clubes com paleta medida), escudos da DOM Arena no mesmo tamanho, propostas e venda de jogadores, conselhos do draft sem a posição secreta do adversário, CI verde.
+Aberto, nesta ordem: troca de lado completa no draft e na Arena (M3), Dragão e Barão (M7, risco alto, aviso antes), pausa do coach fases 2 a 5, treinador IA, ocultar liga, Salas pelo Firebase (precisa de projeto de teste ou emulador).
+Ideia a decidir pelo titular: propostas pelos nossos jogadores só de clubes do mesmo nível ou acima (hoje o comprador é sorteado entre todos).
+
 ## Concluído
 - [x] Fearless BO5 validado ponta a ponta (jogo 5 forçado, 50 campeões distintos) — `tests/fearless.test.mjs`
 - [x] Guarda de Fearless para bases com poucos campeões (demo)

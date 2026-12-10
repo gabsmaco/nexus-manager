@@ -2,6 +2,9 @@
 
 Atualizado em 2026-12-02, commit c8c4911 da branch `v0.4.2-match-engine`.
 
+## Atualização de 2026-12-10
+A matriz abaixo é de 2026-12-02. Mudou desde então, no NEXUS: **vender jogadores e receber propostas** (clubes e valores simulados, `player-sales.js`) e **tema na cor do clube** (`team-theme.js`). As demais linhas não foram reavaliadas contra a referência.
+
 ## Método e limites
 
 - **Referência analisada:** o pacote local `referencias/NEXUS_V12_*.zip` (6 arquivos, 16.109 entradas, ~263 MB), uma cópia do site de referência capturada em 2026-12-01. Ele traz HTML, bundles JS minificados (`manager`, `model`, `simWorker`, `main`), CSS, JSONs de dados (`snapshot`, `titles`, `rumores`, `x-posts`, `game/champions|pro|items|kits|skills`), 1.281 retratos, 212 logos, 15.150 arquivos de VFX, música, sons e fontes.

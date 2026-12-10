@@ -2469,13 +2469,14 @@
    "title": "Limpeza pública do beta (MSG-128/129/130): só texto e interface de desenvolvimento (beta/teste/debug, jargão interno MSG-xx/TODO/undefined, erros técnicos) + aviso de projeto de fã, créditos, privacidade/termos, contato; NENHUM conteúdo do jogo removido",
    "accept": "regressão verde; teste de palavras proibidas verde; aviso legal, créditos, privacidade e termos no ar; conferência em navegador; Salas online para estranhos escondidas ou rotuladas \"em breve\"; publicar só com ordem direta do Gabriel",
    "deps": [],
-   "state": "pendente",
+   "state": "em-andamento",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "B",
    "origem": "MSG-128/129/130",
-   "note": "Produção continua PROIBIDA. Trechos de remoção por licença das MSG-128/129 estão revogados pela MSG-130."
+   "note": "Feito: selo da página, textos das Salas, meta/preview, testes public-words e public-console (docs/dev/PUBLIC-CLEANUP.md). Falta: contato/denúncia (decisão do Gabriel), regras do Firebase (console do Gabriel), varredura de mais estados, auditoria no celular real. Nada do jogo removido.",
+   "changedAt": "2026-12-10T12:20:41.549Z"
   },
   {
    "id": "trailer-v5-capturas",

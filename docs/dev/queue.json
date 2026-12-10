@@ -2520,6 +2520,22 @@
    "bloco": "D",
    "origem": "MSG-133 item 5",
    "note": "Viabilidade em docs/dev/ROOMS-FIREBASE.md: viável só para amistoso; sem servidor autoritativo (Cloud Functions exige Blaze/cartão)."
+  },
+  {
+   "id": "pausa-coach",
+   "prio": 2,
+   "title": "Pausa para falar com o coach (MSG-134): 2 pausas por partida, 5 posturas com % estimado de vitória (tabela pré-calculada + modelo), decisão gravada, replay determinístico",
+   "accept": "sem pausa: hash idêntico ao atual; mesma decisão no mesmo tick = mesmo resultado e recarregar não desfaz; a opção recomendada sobe o % em média e a estimativa bate com 200 partidas (erro reportado); limite e intervalo respeitados; navegador real: pausar, escolher, retomar, ver no Por que perdi?",
+   "deps": [
+    "limpeza-publica"
+   ],
+   "state": "pendente",
+   "risk": "alto",
+   "rollback": "reverter o commit; sem pausa o jogo é igual ao de hoje",
+   "needsOwner": null,
+   "bloco": "C",
+   "origem": "MSG-134",
+   "note": "Plano, método e esforço em docs/dev/COACH-PAUSE.md. Método do %: tabela pré-calculada do motor completo + modelo logístico, sem simulação ao vivo. 5 etapas (F1 decisões no motor, F2 tabela e calibração, F3 partida em duas fases, F4 Arena, F5 IA+Por que perdi+testes). Salas fora do escopo."
   }
  ]
 }

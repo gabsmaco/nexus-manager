@@ -13,13 +13,16 @@ Ordem de carga em `index.html`, e o papel de cada arquivo:
 | Integração | `leaguepedia-data.js`, `leaguepedia-adapter.js`, `sync_leaguepedia.py` | Snapshot incremental, histórico por posição, proficiência |
 | Modelo | `ratings.js`, `draft-planner.js` | Notas por posição e amostra; draft por busca em feixe |
 | Motor | `engine.js` | Camadas empilhadas, cada uma embrulha a anterior: núcleo → motor de partida → carreira/economia → liga/playoffs → mercado de IA → guarda de capacidade Fearless |
+| Conta e online | `nexus-auth.js`, `ui-login.js`, `nickname.js`, `rooms-http.js`, `ui-rooms.js`, `takedown.js`, `server/rooms-server.mjs`, `firebase/firestore.rules` | Login Firebase, apelidos, Salas, logs privados e lista de ocultação. Detalhe em `docs/dev/MAPA-DO-CODIGO.md` e `SECURITY.md` |
 | Módulos de carreira | `career-growth.js` | Evolução por idade, potencial, reputação, patrocínios |
 | Interface | `app.js`, `premium.js`, `ui-career.js`, `style.css`, `premium.css` | Renderização por template string; `premium.js` substitui telas; módulos registram telas em `window.NEXUS_VIEWS` |
 
 ### Contratos entre camadas
 - `window.NexusEngine` (`E`) é a única API entre motor e interface. Cada camada guarda a função anterior (`const baseX=E.x`) e publica a nova.
 - O estado `s` é um objeto JSON simples. Cada subsistema tem um bloco versionado (`s.career`, `s.season`, `s.growth`, `s.sponsors`) com migração idempotente.
-- A aleatoriedade das partidas vem do parâmetro `rng`; evolução e patrocínio usam hash do estado (dia, time, jogador).
+- A aleatoriedade das partidas vem do parâmetro `rng`. Sem `rng`, `E.simulate` usa a semente da carreira (`E.matchRng`, guardada em `s.matchSeed` antes da partida e apagada depois; não usa `Math.random`). Evolução e patrocínio usam hash do estado (dia, time, jogador).
+- Olhar o draft ou o lobby nunca grava no save: `E.vacancyMoves` calcula a contratação do adversário sem gravar; só `E.simulate` a grava (`E.coverVacancies`).
+- A versão do save fica em `save-version.js`. Mudança que altera partidas sobe a versão; o save antigo é descartado (`save-reset.js`) com aviso, sem migração do formato antigo.
 
 ### Problemas conhecidos da arquitetura atual
 - `engine.js` (60 KB) e `app.js` têm linhas muito longas e densas: difíceis de revisar. Divida um pedaço por vez, sempre com teste antes.
@@ -51,7 +54,7 @@ server/ (futuro)    API autoritativa: contas, saves na nuvem, validação de ope
 2. Extrair camadas de `engine.js` para arquivos próprios, uma por commit, mantendo a mesma API `E` e os mesmos testes verdes.
 3. Introduzir ES modules com um bundler leve só no build (esbuild, gratuito), mantendo `dist/` estático.
 4. Saves com esquema versionado e exportação/importação assinada (detecção de adulteração local).
-5. **Backend gratuito** quando houver contas: Supabase (Postgres + Auth, plano gratuito) ou Cloudflare Workers + D1. O motor roda igual no servidor para validar resultados competitivos (o cliente envia ações, não resultados). Detalhes em `SECURITY.md` e `DEPLOYMENT.md`.
+5. **Backend gratuito** (hoje já em uso parcial: Firebase Auth e Firestore para login, apelidos, logs e lista de ocultação; Salas num servidor Node próprio). Para o modo competitivo autoritativo, ainda a decidir: Supabase (Postgres + Auth, plano gratuito) ou Cloudflare Workers + D1. O motor roda igual no servidor para validar resultados competitivos (o cliente envia ações, não resultados). Detalhes em `SECURITY.md` e `DEPLOYMENT.md`.
 6. Painel admin como app separado, com papéis (admin, dev, moderação, suporte) e trilha de auditoria.
 
 ### Necessidades futuras (não contratadas)

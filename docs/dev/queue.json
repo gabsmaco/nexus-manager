@@ -2542,29 +2542,29 @@
   {
    "id": "apoio-comunitario-decisao",
    "title": "Apoio voluntário só para manter o servidor: quando e como (decisão do Gabriel). Texto em docs/business/APOIO-COMUNITARIO.md; sem implementação.",
-   "prio": 0,
+   "prio": 3,
    "deps": [],
    "state": "pendente",
-   "risk": "",
-   "accept": "",
-   "rollback": "",
+   "risk": "baixo",
+   "accept": "Gabriel decide quando e como; o texto em docs/business/APOIO-COMUNITARIO.md continua valendo; nada é cobrado antes",
+   "rollback": "não há implementação para reverter",
    "changedAt": "2026-12-10T14:09:51.865Z",
-   "priority": "P2",
-   "needsOwner": true,
+   "needsOwner": "Gabriel",
    "note": "MSG-137 §1"
   },
   {
    "id": "apoio-politica-riot",
    "title": "Conferir a política da Riot sobre doações e monetização com conteúdo de terceiros antes de qualquer apoio.",
-   "prio": 0,
-   "deps": [],
+   "prio": 3,
+   "deps": [
+    "apoio-comunitario-decisao"
+   ],
    "state": "pendente",
-   "risk": "",
-   "accept": "",
-   "rollback": "",
+   "risk": "baixo",
+   "accept": "relatório curto com a política da Riot sobre doações e conteúdo de terceiros, com fonte e data",
+   "rollback": "não há implementação para reverter",
    "changedAt": "2026-12-10T14:09:51.866Z",
-   "priority": "P2",
-   "needsOwner": true,
+   "needsOwner": null,
    "note": "MSG-137 §1; só depois da decisão acima"
   }
  ]

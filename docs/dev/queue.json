@@ -2530,13 +2530,14 @@
    "deps": [
     "limpeza-publica"
    ],
-   "state": "pendente",
+   "state": "em-andamento",
    "risk": "alto",
    "rollback": "reverter o commit; sem pausa o jogo é igual ao de hoje",
    "needsOwner": null,
    "bloco": "C",
    "origem": "MSG-134",
-   "note": "Plano, método e esforço em docs/dev/COACH-PAUSE.md. Método do %: tabela pré-calculada do motor completo + modelo logístico, sem simulação ao vivo. 5 etapas (F1 decisões no motor, F2 tabela e calibração, F3 partida em duas fases, F4 Arena, F5 IA+Por que perdi+testes). Salas fora do escopo."
+   "note": "Plano, método e esforço em docs/dev/COACH-PAUSE.md. Método do %: tabela pré-calculada do motor completo + modelo logístico, sem simulação ao vivo. 5 etapas (F1 decisões no motor, F2 tabela e calibração, F3 partida em duas fases, F4 Arena, F5 IA+Por que perdi+testes). Salas fora do escopo. | F1 FEITA: o motor aceita coachDecisions [{t,side,tactic}] (squadMatch e s.coachDecisions); sem decisão o resultado é idêntico (engine-golden-hash intacto); decisão vale do minuto t em diante; report.coach lista as aplicadas; teste engine-coach-decisions. Próximo: F2 (tabela do % e calibração, horas de CPU).",
+   "changedAt": "2026-12-10T13:04:36.071Z"
   }
  ]
 }

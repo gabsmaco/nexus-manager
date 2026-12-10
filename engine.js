@@ -163,7 +163,9 @@ function match(s,x,rng){
  const scores=[0,1].map(()=>({kills:0,gold:2500,towers:0,dragons:0,barons:0,heralds:0,vision:0,inhibitors:0,ganks:0,invasions:0,rotations:0,retreats:0,recalls:0,contests:0,structureDamage:0,minionsSpawned:0,minionsLost:0,physicalDamage:0,magicDamage:0,mitigated:0}));
  const teams=[x.own,x.opp],picks=[x.blue,x.red],events=[],timeline=[];
  const tactics={balanced:{fight:1,vision:1,objective:1,push:1},aggressive:{fight:1.22,vision:.9,objective:.95,push:1},objectives:{fight:.97,vision:1.18,objective:1.3,push:1},split:{fight:.83,vision:1.02,objective:.92,push:1.04},scaling:{fight:.82,vision:1.04,objective:.98,push:.92}};
- const strat=[tactics[s.tactic]||tactics.balanced,tactics[s.redTactic]||tactics.balanced];// redTactic: only squadMatch sets it
+ const tacs=[s.tactic,s.redTactic];// current tactic of each side; redTactic: only squadMatch sets it. Coach decisions (s.coachDecisions) change it from a given minute on
+ const strat=[tactics[tacs[0]]||tactics.balanced,tactics[tacs[1]]||tactics.balanced];
+ const coachDec=(Array.isArray(s.coachDecisions)?s.coachDecisions:[]).filter(d=>d&&Number.isInteger(d.t)&&d.t>=1&&d.t<=60&&(d.side===0||d.side===1)&&tactics[d.tactic]).sort((a,b)=>a.t-b.t||a.side-b.side),coachApplied=[];
  const roles=R;
  const rows=teams.map((ps,i)=>roles.map(r=>{
   const c=C.get(picks[i][r]),p=ps[r];
@@ -255,7 +257,7 @@ function match(s,x,rng){
   for(let i=0;i<2;i++){
    const jg=rows[i][1],dragonDue=m>=5&&m-lastDragon>=(buffs.some(b=>b.soul)?6:4),baronDue=m>=20&&m-lastBaron>=5;
    const obj=baronDue?"riverTop":dragonDue?"riverBot":null;
-   const tactic=i?(s.redTactic||"balanced"):s.tactic;
+   const tactic=i?(tacs[1]||"balanced"):tacs[0];
    const gankLane=["top","mid","bot"].map(z=>({z,v:laneLead(i,z)*.001+(rng()-.5)*1.8-(wards[1-i][z]>m?.5:0)})).sort((a,b)=>b.v-a.v)[0].z;
    let jungleGoal=jungle(i),gank=false,invade=false;
    if(obj&&rng()<(tactic==="objectives"?.92:.72))jungleGoal=obj;
@@ -321,7 +323,7 @@ function match(s,x,rng){
  // calibration (owner 7450186628, ChatGPT 7450261129): the team gap weighs .15 per fight (was .75). Dozens of fights per
  // game turned a 2-3 point gap into 75% wins and 8 points into 98%; now the simulated rate follows the engine forecast
  // (logistic, /9): 3 pts ~60%, 8 pts ~77%, 12 pts ~85% (96 games per gap, seeds fixed). Saves and stored results unchanged.
- function pressure(m,extra=0){let phase=m<15?"early":m<26?"mid":"late";let vision=cap((scores[0].vision-scores[1].vision)*.018,-.3,.3);let form=mean(Object.values(x.own).map(p=>p.form||0))*.025;const paceOf=tc=>tc==="scaling"?(m<15?-.12:.15):0;let pace=paceOf(s.tactic)-paceOf(s.redTactic);return cap(sig(x.diff*.15+(x.a[phase]-x.b[phase])*.15+cap((scores[0].gold-scores[1].gold)/10000,-.52,.52)+vision+form+pace+extra),.18,.82)}
+ function pressure(m,extra=0){let phase=m<15?"early":m<26?"mid":"late";let vision=cap((scores[0].vision-scores[1].vision)*.018,-.3,.3);let form=mean(Object.values(x.own).map(p=>p.form||0))*.025;const paceOf=tc=>tc==="scaling"?(m<15?-.12:.15):0;let pace=paceOf(tacs[0])-paceOf(tacs[1]);return cap(sig(x.diff*.15+(x.a[phase]-x.b[phase])*.15+cap((scores[0].gold-scores[1].gold)/10000,-.52,.52)+vision+form+pace+extra),.18,.82)}
  function fight(m,t,kind){
   let aa=alive(0,t),bb=alive(1,t);if(!aa.length||!bb.length)return;const areas=zones.filter(z=>!z.endsWith("Base")&&((aa.some(j=>rows[0][j].zone===z)&&bb.some(j=>near(rows[1][j].zone,z)&&!rows[1][j].zone.endsWith("Base")))||(bb.some(j=>rows[1][j].zone===z)&&aa.some(j=>near(rows[0][j].zone,z)&&!rows[0][j].zone.endsWith("Base")))));if(!areas.length)return;const zone=areas[Math.floor(rng()*areas.length)];aa=aa.filter(j=>near(rows[0][j].zone,zone)&&!rows[0][j].zone.endsWith("Base"));bb=bb.filter(j=>near(rows[1][j].zone,zone)&&!rows[1][j].zone.endsWith("Base"));if(!aa.length||!bb.length)return;
   let pool=[aa,bb],edge=pressure(m,(Math.log(strat[0].fight)-Math.log(strat[1].fight))*.35+mean(R.map(r=>scaleAt(C.get(x.blue[r]),r,m)-scaleAt(C.get(x.red[r]),r,m)))*1.5);
@@ -374,7 +376,7 @@ function match(s,x,rng){
  function objective(m,t,type,amount){const z=type==="dragons"?"riverBot":"riverTop";const local=i=>alive(i,t).filter(j=>near(rows[i][j].zone,z)&&!rows[i][j].zone.endsWith("Base")).length;const a=local(0),b=local(1);if(!a&&!b)return false;if(a&&b){scores[0].contests++;scores[1].contests++}let p=pressure(m,(x.a.objective-x.b.objective)*.10+(a-b)*.25+((wards[0][z]>m?1:0)-(wards[1][z]>m?1:0))*.25+(Math.log(strat[0].objective)-Math.log(strat[1].objective))*.5);const i=!b?0:!a?1:rng()<p?0:1;scores[i][type]++;if(type==="dragons"){if(buffs.some(b=>b.soul)){buffs[i].elderUntil=m+3;buffs[i].elders++;log(m,`Dragão Ancião · ${i?"Vermelho":"Azul"}`)}else{buffs[i].dragonStacks++;if(buffs[i].dragonStacks>=4){buffs[i].soul=true;log(m,`Alma do dragão · ${i?"Vermelho":"Azul"}`)}}}else if(type==="barons")buffs[i].baronUntil=m+4;else if(type==="heralds")buffs[i].heraldUntil=m+3;award(i,amount);log(m,`${{dragons:"Dragão",barons:"Barão",heralds:"Arauto"}[type]} · ${i?"Vermelho":"Azul"}`);return true}
  let win=-1,minutes=60,lastDragon=0,lastBaron=0;
  for(let m=1;m<=60;m++){
-  let t=m*60;tNow=t;waveStep(m);
+  let t=m*60;tNow=t;for(const d of coachDec)if(d.t===m){tacs[d.side]=d.tactic;strat[d.side]=tactics[d.tactic];coachApplied.push({t:d.t,side:d.side,tactic:d.tactic})}waveStep(m);
   for(let i=0;i<2;i++)for(let j=0;j<5;j++){
    let p=rows[i][j],c=champions[i][j];if(p.ready<=t&&p.hp<=0)p.hp=1000+p.level*60;
    let base=p.role==="sup"?1.5:p.role==="jungle"?5.5:6.8;
@@ -404,7 +406,7 @@ function match(s,x,rng){
  if(timeline.at(-1)?.minute!==minutes)timeline.push({minute:minutes,blue:scores[0].gold,red:scores[1].gold});
  const mvp=rows[win].reduce((a,b)=>a.kills*3+a.assists-a.deaths+a.damage/250>b.kills*3+b.assists-b.deaths+b.damage/250?a:b).name;
  const clean=rows.map(side=>side.map(q=>{const armor=Math.round(resistance(q,"armor",C.get(q.champion))),magicResist=Math.round(resistance(q,"magicResist",C.get(q.champion)));const {ready,cd,hp,rating,xp,gear,shield,shieldUntil,controlledUntil,returning,...p}=q;return {...p,armor,magicResist}}));
- return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:7,reference:E.referenceSummary(),snapshots,structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x})),feed}};
+ return {win:win===0,kills:scores[0].kills,enemy:scores[1].kills,minutes,events,report:{...(coachApplied.length?{coach:coachApplied}:{}),blue:scores[0],red:scores[1],players:clean,timeline,enemyDraft:{...x.red},capped,mvp,tactic:s.tactic||"balanced",model:7,reference:E.referenceSummary(),snapshots,structures:structureSummary(),waves:waves.map(x=>({...x})),buffs:buffs.map(x=>({...x})),feed}};
 }
   E.simulate=function(s,card=false,rng=Math.random){
     if(card)return cardBattle(s,rng);
@@ -435,7 +437,7 @@ function match(s,x,rng){
   }
   // Shared engine for the card mode and, later, the authoritative server: two squads {role: player}, the same draft
   // planner and the same match() as the career. Pure (no save touched) and deterministic for a given rng.
-  E.squadMatch=function({blue,red,blueTactic="balanced",redTactic="balanced"}={},rng){
+  E.squadMatch=function({blue,red,blueTactic="balanced",redTactic="balanced",coachDecisions}={},rng){
     if(typeof rng!=="function")return {error:"rng obrigatório (partida determinística)."};
     if(R.some(r=>!blue?.[r]||!red?.[r]))return {error:"Complete as cinco posições antes de jogar."};
     const cand=plan(blue,new Set(),{},blueTactic);if(!cand)return {error:"Sem draft possível para o azul."};
@@ -443,7 +445,7 @@ function match(s,x,rng){
     const bp=plan(blue,new Set(Object.values(rp)),rp,blueTactic)||cand;
     const a=comp(bp,blue),b=comp(rp,red);
     const diff=(a.power-b.power)*.085+(a.comfort-b.comfort)*.14+(a.pair-b.pair)*.20+(Number(a.mix)-Number(b.mix))*.12+(E.chem(Object.values(blue))-E.chem(Object.values(red)))*.005;
-    const game=match({tactic:blueTactic,redTactic},{own:blue,opp:red,blue:bp,red:rp,a,b,diff},rng);
+    const game=match({tactic:blueTactic,redTactic,coachDecisions},{own:blue,opp:red,blue:bp,red:rp,a,b,diff},rng);
     return {...game,draft:{blue:{...bp},red:{...rp}}};
   };
 })(typeof window==='undefined'?globalThis:window);

@@ -1,7 +1,10 @@
 # Suporte
 
 ## Hoje
-O NEXUS ainda não tem contas nem servidor. O canal de suporte é o **GitHub Issues** do repositório:
+Atualizado em 2026-12-10: existe uma camada online opcional (login, Salas, logs privados), mas ainda **não há sistema de chamados dentro do jogo**. Os canais são:
+- **Contato do jogo:** `contato.html`, com quatro assuntos prontos: Feedback, Bug, Denúncia/Remoção e URGENTE. Pedido de remoção de foto, nome ou escudo: diga qual item e onde aparece; o titular oculta pelo painel de remoção e responde.
+- **Save de versão antiga:** não abre mais (o jogo avisa e começa uma carreira nova); não há recuperação. Isso vale para toda atualização que mude partidas.
+- **GitHub Issues** do repositório:
 - **Bug:** o que aconteceu, o que esperava, passos, navegador, versão (rodapé/menu lateral) e, se puder, o save exportado (Configurações → Exportar). O save não contém dados pessoais.
 - **Sugestão:** use o rótulo `sugestão`.
 - **Segurança:** nunca em issue pública; veja `SECURITY.md`.

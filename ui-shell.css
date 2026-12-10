@@ -285,3 +285,6 @@ img.teamlogo,img.bd-crest,.da-team>img{filter:drop-shadow(0 0 1px var(--dom-cres
 #updateNotice span{color:var(--text-strong);font-size:var(--fs-sm)}
 /* Diagnostico local (ui-diag.js) */
 .dg-box{margin:var(--sp-2) 0;padding:var(--sp-2);border:1px solid var(--line);border-radius:10px;background:var(--surface-0);color:var(--text-strong);font-size:var(--fs-xs);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+
+.td-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.td-row input[type=text],.td-row input:not([type]){flex:1 1 200px}.td-found,.td-list,.td-audit{margin:6px 0;padding-left:18px}.td-msg{font-weight:600}
+.td-panel{margin:12px 0;padding:14px 16px;border:1px solid var(--dom-border-muted);border-radius:12px}.td-panel h3{margin:0 0 6px}.td-panel h4{margin:12px 0 4px}

@@ -23,4 +23,10 @@ for(const n of ['Coach Mazu','Ayu','João_Silva','mid.lane','Zé-do-Top','Kaiser
 for(const n of ['<img src=x onerror=1>','a<b>c','  ','ab','x'.repeat(17),'Admin','Moderador Joao','Suporte Riot','merda','ñ$%','Jo\u0000ao','javascript:alert(1)'])assert.equal(rulesAllow(n),false,'rules must refuse: '+JSON.stringify(n));
 // whatever the client accepts must also pass the rules (no valid player locked out)
 for(const n of ['Coach Mazu','Ayu','João_Silva','Pedro 10','Lucas.Top','Kaiser99','Amanda_Mid'])if(N.validate(n).ok)assert.equal(rulesAllow(n),true,'client-valid but refused by rules: '+n);
+// takedown list: any signed-in player reads, only the owner's account (admins/<uid>) writes, with a bounded shape
+{const tb=R.slice(R.indexOf('match /config/takedown'),R.indexOf('match /admins/{uid}'));
+ assert.ok(tb.includes('allow read: if request.auth != null'));assert.ok(tb.includes('allow write: if request.auth != null'));
+ assert.ok(tb.includes('exists(/databases/$(database)/documents/admins/$(request.auth.uid))'),'write needs the admins/<uid> document');
+ assert.ok(tb.includes("hasOnly(['items', 'audit', 'updatedAt'])"));assert.ok(tb.includes('items.size() <= 500'));assert.ok(tb.includes('audit.size() <= 200'));
+ assert.ok(!/allow (read|write): if true/.test(R),'no open rule anywhere')}
 console.log('firestore-rules: ok');

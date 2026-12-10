@@ -37,6 +37,9 @@
   // owner-only functions: admins/{uid} exists only for the owner's account (created in the Firebase console; rules allow reading one's own)
   async isAdmin(uid){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'admins',uid));return d.exists()},
   // private diagnostics (ui-logs.js): logs/{uid__yyyymmdd__kind}; rules let a player write/read/delete only their own, the owner read all
+  // takedown list (takedown.js): config/takedown, read by any signed-in player, written only by the owner's account (rules)
+  async takedownGet(){const {F,db}=await store();const d=await F.getDoc(F.doc(db,'config','takedown'));return d.exists()?d.data():{items:[],audit:[]}},
+  async takedownSet(doc){const {F,db}=await store();await F.setDoc(F.doc(db,'config','takedown'),doc)},
   async logPut(id,data){const {F,db}=await store();await F.setDoc(F.doc(db,'logs',id),data)},
   async logDel(uid){const {F,db}=await store();const q=await F.getDocs(F.query(F.collection(db,'logs'),F.where('uid','==',uid)));
    for(let i=0;i<q.docs.length;i+=400){const b=F.writeBatch(db);q.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}return q.docs.length},
@@ -77,6 +80,7 @@
   signIn:async()=>{const u=await D.signIn();cur=u;return u},
   signOut:async()=>{await D.signOut();cur=null},
   isAdmin:uid=>D.isAdmin?D.isAdmin(uid):Promise.resolve(false),
+  takedownGet:()=>D.takedownGet?D.takedownGet():Promise.resolve({items:[],audit:[]}),takedownSet:doc=>D.takedownSet?D.takedownSet(doc):Promise.reject(new Error('indisponivel')),
   LOG_KINDS:['career-start','pack-open','ut-match','room-create','room-join','load','savefail','err0','err1','err2','err3','err4','err5','err6','err7'],
   logPut:(id,data)=>D.logPut?D.logPut(id,data):Promise.resolve(),logDel:uid=>D.logDel?D.logDel(uid):Promise.resolve(0),
   logPrune:uid=>D.logPrune?D.logPrune(uid):Promise.resolve(0),

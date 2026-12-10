@@ -2286,7 +2286,7 @@
    "needsOwner": null,
    "bloco": "A",
    "origem": "MSG-118/120",
-   "note": "Texto de fim usa os minutos do relógio da Arena (Math.round(duration/60)). Teste league-result-accessible. Não visto em navegador.",
+   "note": "Texto de fim usa os minutos do relógio da Arena (Math.round(duration/60)). Teste league-result-accessible. Conferido em navegador real (tests/browser/arena-s3-s6.mjs; a parte S3 do navegador não foi provada com falha sem a mudança, só o teste unitário).",
    "changedAt": "2026-12-10T08:41:14.257Z"
   },
   {
@@ -2329,7 +2329,7 @@
    "needsOwner": null,
    "bloco": "A",
    "origem": "MSG-118/120",
-   "note": "Vencedor com marcador V e rótulo Vitória/Derrota do seu time; o placar da partida não é guardado pela temporada, então não foi acrescentado. Teste league-result-accessible. Não visto em navegador.",
+   "note": "Vencedor com marcador V e rótulo Vitória/Derrota do seu time; o placar da partida não é guardado pela temporada, então não foi acrescentado. Teste league-result-accessible. Conferido em navegador real (tests/browser/arena-s3-s6.mjs; a parte S3 do navegador não foi provada com falha sem a mudança, só o teste unitário).",
    "changedAt": "2026-12-10T08:41:14.258Z"
   },
   {

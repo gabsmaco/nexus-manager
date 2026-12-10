@@ -13,9 +13,11 @@ const scenario=E=>{const s=E.initial('T1'),o=E.next(s);
  return {s,o}};
 {const E=load(),{s,o}=scenario(E);
  const before=new Set(E.D.players.filter(p=>E.clubOf(s,p)===o.id&&R.includes(p.role)).map(p=>p.role)).size;assert.equal(before,3);
- const ep=E.draftTools.enemyPlayers(s);
+ const snap=JSON.stringify(s),ep=E.draftTools.enemyPlayers(s);assert.equal(JSON.stringify(s),snap,'M4: olhar o draft nao grava o save');
  assert.equal(Object.values(ep).filter(p=>String(p.id).startsWith('ai-')).length,0,'nenhum jogador sintético');
- for(const r of R){const p=ep[r];assert.equal(p.role,r);assert.equal(E.clubOf(s,p),o.id);assert.ok(E.P[p.id],'jogador real do catálogo');assert.ok(!p.inactiveSince,'ativo')}
+ for(const r of R){const p=ep[r];assert.equal(p.role,r);assert.ok(E.clubOf(s,p)===o.id||E.vacancyMoves(s,o.id).some(m=>m.id===p.id),'do clube ou contratacao prevista');assert.ok(E.P[p.id],'jogador real do catálogo');assert.ok(!p.inactiveSince,'ativo')}
+ assert.equal(E.marketNews(s).filter(x=>x.kind==='vaga').length,0,'nada contratado so por olhar');
+ E.coverVacancies(s,o.id);// the real match (E.simulate) commits
  const moves=E.marketNews(s).filter(x=>x.kind==='vaga');assert.equal(moves.length,2);
  for(const mv of moves){const p=E.P[mv.id];assert.equal(p.region,'Coreia','prefere a região do clube');assert.ok(!s.roster.includes(mv.id),'nunca do elenco do usuário')}
  assert.match(s.log[0],/simulado/);
@@ -24,7 +26,7 @@ const scenario=E=>{const s=E.initial('T1'),o=E.next(s);
  // user's own club is never touched
  assert.equal(E.coverVacancies(s,s.team).length,0);
  // determinism: an independent run makes the same signings
- const E2=load(),b=scenario(E2);E2.draftTools.enemyPlayers(b.s);
+ const E2=load(),b=scenario(E2);E2.coverVacancies(b.s,b.o.id);
  assert.equal(JSON.stringify(E2.marketNews(b.s).filter(x=>x.kind==='vaga').map(x=>x.id)),JSON.stringify(moves.map(x=>x.id)));
  // a save without aiMarket (old save) is migrated, and a corrupted history is tolerated
  const c=scenario(E2);delete c.s.career.aiMarket;E2.coverVacancies(c.s,c.o.id);assert.ok(Array.isArray(c.s.career.aiMarket.history));

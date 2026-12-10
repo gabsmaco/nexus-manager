@@ -1,0 +1,7710 @@
+{
+ "schema": 1,
+ "generatedBy": "node tools/media-provenance-files.mjs",
+ "note": "Manifesto por arquivo. \"origem não documentada\" significa que o repositório não registra a fonte daquele arquivo; NÃO significa que seja ilegítimo. Nada foi removido ou ocultado. Pedidos de remoção: página de contato (assunto Denúncia/Remoção).",
+ "total": 1537,
+ "documentada": 1,
+ "naoDocumentada": 1536,
+ "porGrupo": {
+  "escudo": {
+   "total": 256,
+   "documentada": 1
+  },
+  "foto": {
+   "total": 6,
+   "documentada": 0
+  },
+  "retrato (pacote V12)": {
+   "total": 1275,
+   "documentada": 0
+  }
+ },
+ "items": [
+  {
+   "path": "logos/1tap-dino.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/3bl-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/7rex.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/9gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/9z-globant.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/absolved.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ancient-ones.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/anubis-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/anyone-s-legend.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/apex-mission-impossible.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/baam-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/bilibili-gaming-junior.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/bilibili-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/blue-otter-europe.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/blue-otter.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/bluewhites.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/bnk-fearx-youth.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/bnk-fearx.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/bohemian-guardians.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/bulldog-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/caldya-esport.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ccg-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/cgn-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/cita-kaizen.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/cloud9.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/colossal-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/contingent-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/conviction.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/croatian-flair-x-rlx.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/crystal-rose-french-team.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/ctbc-flying-oyster-academy.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ctbc-flying-oyster.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/cupid-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/deep-cross-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/detonation-focusme.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/devils-one-instreamly.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/dia-ozarox-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/dignitas.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/disguised.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/disruptors.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/dkb-xperion-nxt.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/dn-soopers-challengers.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/dn-soopers.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/docta-esports-club.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/dorado-gaming-black.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/dorado-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/dplus-kia-challengers.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/dplus-kia-youth.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/dplus-kia.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/edward-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ei-nerd-esports.png",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/eintracht-frankfurt.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/esprit-shonen.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/estral-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/falke-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/fluxo-w7m.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/flyquest.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/fnatic.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/forsaken-polish-team.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/frank-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/frites-esports-club.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/fuego.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/fukuoka-softbank-hawks-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/furia-youth.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/furia.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/g2-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/g2-nord.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/galions-sharks.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/galions.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/gam-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/gamespace-mediterranean-college-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/gd-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/gen-g.webp",
+   "group": "escudo",
+   "status": "documentada",
+   "fonte": "https://lol.fandom.com/wiki/Gen.G"
+  },
+  {
+   "path": "logos/giantx-itero.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/giantx.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/gng-amazigh.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/golden-lions.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/good-chi-sakura.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/grand-view-university.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ground-zero-academy.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ground-zero-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/guinea-pink.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/hanjin-brion-challengers.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/hanjin-brion.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/hanwha-life-esports-challengers.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/hanwha-life-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/hooligans.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ilha-das-lendas.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/intz.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/invictus-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/jd-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/jsk-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/kabum-ilha-das-lendas.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/karmine-corp-blue-stars.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/karmine-corp-blue.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/karmine-corp.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/kit-7rex.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-anyone-s-legend.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-bilibili-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-bnk-fearx.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-cloud9.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-ctbc-flying-oyster.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-deep-cross-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-detonation-focusme.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-disguised.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-dn-soopers.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-dplus-kia.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-edward-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-ei-nerd-esports.png",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-estral-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-fluxo-w7m.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-flyquest.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-fnatic.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-fukuoka-softbank-hawks-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-furia.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-g2-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-gam-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-gen-g.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-giantx.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-ground-zero-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-hanjin-brion.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-hanwha-life-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-intz.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-invictus-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-jd-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-kabum-ilha-das-lendas.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-karmine-corp.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-kiwoom-drx.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-kt-rolster.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-leviatan.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-lgd-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-lng-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-los.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-loud.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-lyon-2024-american-team.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-movistar-koi.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-mvk-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-natus-vincere.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-ninjas-in-pyjamas-cn.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-nongshim-redforce.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-pain-gaming-academy.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-pain-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-red-academy.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-red-canids.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-sentinels.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-shifters.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-shopify-rebellion.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-sk-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-t1.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-team-heretics.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-team-liquid.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-team-secret-whales.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-team-solid-brazilian-team.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-team-vitality.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-team-we.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-thundertalk-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-top-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-vivo-keyd-stars-academy.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-vivo-keyd-stars.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kit-weibo-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/kiwoom-drx-challengers.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/kiwoom-drx.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/kt-rolster-challengers.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/kt-rolster.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/lausanne-sport-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/league-cblol.png",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/league-lck.png",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/league-lcp.png",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/league-lcs.png",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/league-lec.png",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/league-lpl.png",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/league-manifest.json",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/leviatan.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/lgd-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/lille-esport.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/lit-team.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/lng-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/lodis-polish-team.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/los.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/loud.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/lua-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/lyon-2024-american-team.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/magaza-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/maryville-university.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/mental-rush.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/movistar-koi-fenix.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/movistar-koi.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/mt1-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/mvk-esports-academy.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/mvk-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/myth-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/natus-vincere.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ninjas-in-pyjamas-cn.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/no-need-orga.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/nongshim-esports-academy.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/nongshim-redforce.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/nrg.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/oh-my-god.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/one-more-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/only-the-family.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/oxygen-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/pain-gaming-academy.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/pain-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/panathinaikos-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/project-conquerors.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/red-academy.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/red-canids.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/regnum4games.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/rich-gang-norwegian-team.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/rmd-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/rossmann-centaurs.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ruddy-corporation.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/saigon-warriors.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/sentinels.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/shark-attack.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/shifters.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/shopify-rebellion.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/sk-gaming-avarosa.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/sk-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/skillcamp.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/sn-cybercore-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/solary.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/su-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/t1-esports-academy.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/t1.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/team-heretics.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/team-high-ground.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/team-liquid.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/team-phantasma.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/team-phoenix-turkish-team.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: sem imagem na Leaguepedia)"
+  },
+  {
+   "path": "logos/team-secret-whales.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/team-solid-brazilian-team.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/team-solid.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/team-vitality.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/team-we.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/teamorangegaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/the-secret-club.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/thundertalk-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/tln-pirates.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/top-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ub-alma-mater.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ucam-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/ultra-prime.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/university-of-mississippi.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/valerion.webp",
+   "group": "escudo",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "logos/verdant.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/vfb-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/vitality-rising-bees.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/vivo-keyd-stars-academy.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/vivo-keyd-stars.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/volda-e-sport.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/weibo-gaming.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/winthrop-university.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/wlgaming-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/zeu5-esports.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "logos/zyb-esport.webp",
+   "group": "escudo",
+   "status": "origem não documentada (a coleta falhou: HTTP 403)"
+  },
+  {
+   "path": "photos/boal.webp",
+   "group": "foto",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cariok.webp",
+   "group": "foto",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/crowdy.webp",
+   "group": "foto",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kael-kim-jin-hong.webp",
+   "group": "foto",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/namiru.webp",
+   "group": "foto",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/trigger-kim-eui-joo.webp",
+   "group": "foto",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/1116.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/13.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/1874.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/1jiang.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/1xn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/2274.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/369.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/3xa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/666-kieu-minh-huy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/694.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/abbedagge.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ablazeolive.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/abner.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/about.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/acheron-hu-ting-yeh.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ackerman-gabriel-aparicio.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/adam-adam-maanane.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/addusto.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aegis-gabriel-lemos.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aetinoth.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/afriibi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aggress1on.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/agurin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ahn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aikawa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aiming.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aisyl.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/akaje.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aki-mao-an.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/akre.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/alan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/alive.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/alocs.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aloned.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/alphari.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/alvaro-alvaro-fernandez.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/alves.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/andariel.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/andil.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/angel-xiang-tao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/anoker.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/anonymouss.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/anthrax.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/antonio.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aod.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aomine.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aoshi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/apa-eain-stearns.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/apoka.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/apollo-apollo-price.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aress.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/aria-lee-ga-eul.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ariana.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/arkhe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/armao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/array.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/arrietty.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/arrow.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/artemis-tran-quoc-hung.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/arvindir.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/asel.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ashlomailma.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/asseryo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/assum.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/attila.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/autoboost.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/autophil.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/avarice.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/avra.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/axelent.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ayu-andrey-saraiva.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/backlund.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/badlulu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bananiasty.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bao-jeong-hyeon-woo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/batuuu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/baymaxxx.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bbenj.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bdd.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/beellzy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/beenie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/beichuan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ben.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/benchima.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/benny-lien-hsiu-chi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/benvi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/berik.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/berserker-kim-min-cheol.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/beryl.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/beta32.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/betty.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bielzera.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bigkoro.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bigwei.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bin-chen-ze-bin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/biopanther.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bipi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/blaber.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/blacky.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/blidzy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bloodlust.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/blueberry.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/blueboar.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bluerzor.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bluffing.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bob-chang-shao-tzu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bobo-he-wen-bo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bobsik.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/boby.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/boc.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/boda.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bon0.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bonnie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/booki.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/booshi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/boukada.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bounty.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bradley.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/brance.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/brandao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/brayaron.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/breathe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/breezy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/brokenblade.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/buero.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bugi-bruno-nagata.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bulas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bull.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bulldog-lee-tae-young.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bulukaka.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/burdol.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/burntsanctuary.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/busio.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/bwipo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/byron.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cabochard.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/caliste.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/callian.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/callme.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/canario.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/canna.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/canyon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/capivara.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/caps.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/care.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/career.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/carim.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/carlsen.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/carzzy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cassianjo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/casting.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/castle-cho-hyeon-seong.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/catch-yun-sang-ho.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cavalo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/celo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ceo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ceos.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/charlington.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/charmander.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/chawy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/chelizi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/chelly-park-seung-jin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/chengz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cheoni.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/chieh.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/chika.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/choi-choi-sung-hyuk.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/chovy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/chryssey.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cicil.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ciel-tran-tien-thinh.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cieleta.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/citrus.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/clear-song-hyeon-min.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/clearlove.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/clicker.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/climber.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/closer-can-celik.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cloud-moon-hyeon-ho.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/clozer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cody-sun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cody.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/collamer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/colomblbl.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/comp.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/confia.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/contractz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/corejj.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/corgi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cosmic-charlotte-tranquillin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/courage-jeon-hyun-min.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cout.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cracker-lee-jeong-wook.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cracky.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/crazy-kim-jae-hee.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/crecre.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/creme.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/crisp.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cristal.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/croco.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/crownie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/crusher.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cryogen.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cube-dai-yi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cube-kim-chang-seong.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/curse-rai-yamada.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/curty.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cuteness.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cuzz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cvmax.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/cypher.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/czajek.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/czekolad.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/daeny.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/daglas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dajor.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/damage.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/damonte.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dan-dan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dan-daniel-hockley.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dande.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dandy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dani-daniel-gomez-martinez.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dante-carlos-januario.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dardoch.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dark-caua-gabriel.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/darkharvest.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/darkwings.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dayos.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/daystar.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ddahyuk.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ddoiv.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/deadly.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dekap.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/deleted.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/delicate.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/delight.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/deliverypanda.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/demonn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/denathor.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dengel.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/deokdam.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/despa1r.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/devost.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dhokla.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dhominik.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/diable.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/diamond-david-berube.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/diemdodo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dinai.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dioge-diogenes-barbosa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dionrray.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/diplex.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dire.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/disamis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/disgrace.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dizin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dizl.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/djoko.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dkl.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/doggo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/doinb.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dooly.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dooti.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dopil.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/doran-choi-hyeon-jun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/doran-eduardo-henrique.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/doss.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/drakehero.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/draktharr.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/drcalculus.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dreilix.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/driver.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dudu-lee-dong-ju.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/duduhh.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/duffman.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/duke-lee-ho-seong.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/duro.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dyenn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/dylan-falco.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/easyhoon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/easylove.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/eddie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/edgar.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/edo-park-jun-seok.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/effort.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/eika.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/elio.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/elk.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/elkinho.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/eltrico.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/elyoya.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/emi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/emo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/empyros.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/en.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/enatron.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/endless-xu-hao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/enga.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/enosh.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/envy-bruno-farias.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/envyy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/epic.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/eradan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/erdote.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/erha.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/escik.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ethe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/execute.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/exofeng.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/eyliph.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/f1re.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fakegod.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/faker.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fallen-viktor-kordanovski.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fara.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/farfetch.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fate-yoo-su-hyeok.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fbi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/feather.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/feisty.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/feng-chen-chun-feng.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/feng55.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fengyue.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fenrir-park-kang-jun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fetty.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fiesta-an-hyeon-seo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fisher-lee-jeong-tae.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fix.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/flakked.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/flandre.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/flauren.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fleshy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/flip-kim-sang-wook.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fofo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fooneses.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/frappii.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fresskowy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/frog-lee-min-hoi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/frost-matyas-matyus.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/frosty-jose-eduardo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/frozen-kim-tae-il.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fudge.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fury-lee-jin-yong.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/furyz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/fuuu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gaax.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gaio.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gakgos.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gala.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ganks.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/garden-seol-jeong-won.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/garih.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gatovisck.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gemini.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/genos-leonardo-macedo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gentlemanhero.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ggoong.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ghost-jang-yong-jun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/giaqui.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gideon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gilo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gine.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/giomatic.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gismo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/glopo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gloryy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/glupanda.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/goldc.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/goldenglue.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/good-boi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/goose-kerem-katilmis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gotoone.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/grabbz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/grevthar.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/griffin-raymond-griffin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/grizzly.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gru-pedro-nunes.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gryf.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gryffinn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/guardian-seong-tae-hyo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/guchi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/guigo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/guigs.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/guilhoto.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/guinzz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/guizzy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gumayusi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gury.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gusmer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/guti-moon-jeong-hwan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/guwon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/gwolfieg.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/haaland.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hachani.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hackali.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/haetae.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/haichao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hairost.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hakari.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hambak.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hanbyeol.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hang.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hankay.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hans-sama.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/harky.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/harp.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/harpoon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hasmed.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hasu7.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hauz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/haze-victor-macedo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hazel-costin-pestritu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/heartless.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hellombre.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/helper-kwon-yeong-jae.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/heng.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hermes-lin-you-ju.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/heroic.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/heru.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hidan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hidon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hieu3.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hirit.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hiro02.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hirotto.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hizto.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hollow-alexander-bachmann.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/holo-tsang-dek-lam.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/homme.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/honda.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hongq.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hongsuo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/honor.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hope-wang-jie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hotpie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hotpot.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/houndin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/howling.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hoya.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/huhi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/humanoid.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/humi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hummelu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hung-two.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hungrypanda.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/husha.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hustle-nguyen-uc-huy-2004.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hwichan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hy-phan-hoang-huy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hydra-raul-moreno-valero.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hylissang.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hype-byeon-jeong-hyeon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/hype-tran-huu-toan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/icarus-antoine-even.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ido.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ignar.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ilevi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/impact.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/independent.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/indra-gustavo-santos.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/inero.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/inflame.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/infoneral.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/inition.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/insanity.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/inspired.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/instinct-tony-ng.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/invokid.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/isdead.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/isles.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/isma.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ivama.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/iwdominate.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/j1n5.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/j3rkie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jackal-lee-su-min.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jackeylove.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jackies.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jackiewind.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jaehyuk.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jakobobbi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jandro.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/janus-eom-ye-jun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jarvis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jeppehou.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jeskla.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jezu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jiaqi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jiejie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jimien.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jinbeom.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jiwoo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jmz-joao-loureiro.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/joey.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jojo-gabriel-dzelme.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jojopyun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jokaa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/joker-cho-jae-eup.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jokerhan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jool.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jopa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/josedeodo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/juhan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jujutw0.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/juliera.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/julls.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jun-yoon-se-jun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jun1or.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/junhao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/junjia.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/jwei.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ka1ser.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kaiks.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kairi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kaiwing.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kakao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kakkun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kallesyn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kamikaze.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kamiloo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kanavi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kangin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/karis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/karni.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/karot.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kasai.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kati.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kaylem.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kaymin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kaze-lucas-fe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kazunn1.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/keduii.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/keel.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/keii.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/keine.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kellie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kellin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kemish.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kenai.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kennedy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kenvi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/keres.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/keria.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kerpp.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kerry.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/keshi-li-qing-hua.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/key-kim-han-gi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kheng.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/khutso.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kiari.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kiaya.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kice.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kick-joao-rosas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kiin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kikro.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kim-down.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kim-kim-jeong-soo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kingen.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kino.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kisee.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kisno.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kkoma.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kksh.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/klowny.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/knight-zhuo-ding.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/koala-lin-chih-chiang.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kofte.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kog.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kojima.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kolios.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/konseki.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kouke.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/koussay.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kozi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kraan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/krakeer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/krastyel.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kratos-dmitry-barboza.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kratos-ngo-uc-khanh.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kritias.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kryze.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kutcher.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kyeahoo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kyo-tong-bao-quoc.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/kzt.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/labrov.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lagega.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lancer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lantern.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lanterninho.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/laure-laureano-grasso.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lautaloval.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lazyfeel.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ldk.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/leaky.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/leave.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/leba.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/legolas-enzo-fornari.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/legolas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lehends.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/leleko.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lellis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lelouch-cristian-alexandrescu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/leny.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/leo-han-gyeo-re.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/leo-li-yu-ming.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/leo-s-man.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/leon-kevinn-leon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/leon-leon-anton.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/letone.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/levitate.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/levizin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/leza.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/liangchen.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/licorice.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lider.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/liet.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/life.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/light-wang-guang-yu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/likai.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/likii.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lilac-jeon-ho-jin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lilith.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lingwi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lira.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/liweier.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/loki-lee-sang-min.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lolo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lonely-han-gyu-joon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/looki.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/loopy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lospa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lost-joao-rodrigues.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lot.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lozer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lucid-choi-yong-hyeok.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lucky-luca-santos.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lucy-hyun-soo-hoon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/luke-pascal-schulth.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lukezy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lulas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lumi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lumos.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/luon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lure-shin-jae-yoon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lurox.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/luther.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/luuukz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/luvvee.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lvmao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lxz-chiu-liang-jung.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lyfaenia.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lyn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lyncas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lynkez.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/lyonz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/maathe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/macaquinho.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mack.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/maddogg9.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mafa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mago.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/magras.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mahonix.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/maizijian.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/makes.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/malrang.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/manaty.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/manel.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/manuelcap.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/maokai-yang-ji-song.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/maple-huang-yi-tang.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/marbirius.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/marble.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/marcv1.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/marth-julian-maletzky.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/marty-martin-dimitrov.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/maru-lee-sang-hun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/marvin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mash.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/massu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mata.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/matheuzin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/matias.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/matislaw.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/matsasu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/matt-matheus-mendonca.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/maxlore.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/maxschallah.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/maynter.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/medina.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/meech.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/megas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/meiko.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/meloncola.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/melzhet.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/memento.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/menq.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mercy9.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mersa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mg-lee-ji-hoon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/midnight.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/miella.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mihawk.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mihile.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mikyx.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/milica.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/minit.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/minous.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/minui.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mireu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/missing.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mission.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mithy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mitohara.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mni.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mnm-wong-ka-chun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mobility.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/moham.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/moita.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mokwaii.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/momo-sora-tobita.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/momochi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/monki.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/monoc.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/moonblack.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/moose-luciano-santos.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/morgan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/morttheus.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mowgli.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mudai.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/murilao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/museong.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/mxe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/myrtus.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/myrwn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/naak-nako.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/naau.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/naehyun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nafkelah.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nagne.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nahovsky.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/namgung.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nanashi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nanaue-phung-uc-tai.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nappy-michael-robert.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/naruterador.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nate.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nattynatt.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/naul.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/neephesto.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/neki.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nemesis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nern.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nero-otavio-augusto.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nestea.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/netuno.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nia-zou-guang-lu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nice-guy-ben.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nightslayer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nightwing.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/niket.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nikolex.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/niles-aiden-tidwell.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nilsog.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ninjakiwi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nio.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nisqy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nite-ardian-spahiu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/niuko.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/noah-oh-hyeon-taek.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/noname-zhou-qi-lin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nothing.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/notiko.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nova-park-chan-ho.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/noway-frederik-hinteregger.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/npc.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ntnt.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nuc.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nukeduck.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nukenin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nul1.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/nuna.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/obsess.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/obstinatus.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/oddeye.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/oddie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/odin-ju-yeong-dal.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/odoamne.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/okyu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/oleg-oleg-karkachev.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/omon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/on.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/oner.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/only35.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/orca-kuo-cheng-han.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/oscarinin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/overt1me.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/owlonsky.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/own3r-david-rodriguez-de-la-torre.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/oxala.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/p9.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pabu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pad.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/paduck.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/painter.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/paivaa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/palafox.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/panther-park-ji-ho.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/papiteero.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/parukia.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/parus.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pastao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pasu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/patron.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pauporter.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/paz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/peach.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/peco-bernardo-reis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pegaso.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/peka.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/perfect-lee-seung-min.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/perkz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/perry-perry-norman.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/peter-jeong-yoon-su.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/peyz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/philip-philip-zeng.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/photic.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/photon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/piccolo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/piero-kim-jung-hun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pilot-elvis-vergara.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pinga-roxa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/piqueos.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/planb.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pleata.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/poby.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pockus.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/politico.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pollu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/poohmandu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pop9.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/poppy-chang-po-hao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/potent.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pout.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/prage.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pretender.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/prime-olivier-payet.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/prodelta.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/protos.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/psycraw.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pungyeon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pyeonsik.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/pyosik.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/qats.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/quad.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/qualzy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/quantum-son-jeong-hwan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/quid.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/qwacker.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rabelo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ragner.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rahel.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/raider.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/raining-matus-mazur.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/raise.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/random-vinicius-krick.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rapidstar.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rapmonsters.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/raptor-jeon-eo-jin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rather.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ratis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rato-yuri-silva.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rayfarky.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rayito.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rayq.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/razork.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/razvan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rbow.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/re0.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/reaper-matheus-silva.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/reapered.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/redbert.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/refra1n.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/reignover.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/reis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rekkles.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/remix.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/renard.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/renewal-tom-carvalho.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/renye.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/renzhe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/reptile.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rest.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/retiveo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/reven-seong-sang-hyeon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/reversed.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rhilech.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rhuckz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rich-lee-jae-won.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rigby.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rigel-ao-van-tuan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rikk.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rikki.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rilski.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ripple.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/roamer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/robo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/robocop.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rodrigo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ronop.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rookie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rooster.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rosa-davi-luiz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rosielove.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/route.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rovex.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ruler.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rustysniper.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rwei.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ryan3.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rychly.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/rym.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ryu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ryujiyz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ryuk-david-hormann.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/saad.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/saber-song-dai-lin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sacre.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sahrii.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/saint-kang-sung-in.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sajed.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/saken.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/samd.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/samikin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/samkz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sanji-guilherme-brito.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sansan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sant.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sarkis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sarolu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/saroo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sasi-yan-rui.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/satto.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/saueressig.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/scamber.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/scarface-daniel-aitbelkacem.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/scartie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/scary-artur-queiroz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/scenari0.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/schramm.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/score.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/scout.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/scp.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/scuro.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sea-nova-jencakova.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/seany.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/seize.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/selenex.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/send0o.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/seneca.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sensation.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sephis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sereno-rafael-onyszko.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/serin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sero.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sertuss.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/setab.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sh0x.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shad0w.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shaka-vitor-beserra.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shakur.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shanks-mougar-mohamed-amine.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shanks.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shaoye.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sharvel.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shaves.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sheer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sheiden.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sheo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shere.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shiauc.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shibi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shiina.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shiku.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shine-shin-dong-wook.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shini.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shochi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shogo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shogun-nguyen-van-huy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/showmaker.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shunn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/shy-nicolas-loeblein.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/simpy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sin-yeon-hyeong-mo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sinatra.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sinian.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/siriuss.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/siroinai.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/siuloong.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/siwoo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/skeanz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/skewmond.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/skyk.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/skywalk.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/slayer-kim-jin-young.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sliezzan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/slowq.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/slowz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/small.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/smash-shin-geum-jae.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/smiley-ludvig-granquist.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/smooth-anthony-bonatto.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/snaker.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sniper.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/snok.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/soboro.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sofm.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sola.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/solid-nam-hyeon-seo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/solis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/solokill.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sonstar.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sotsy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/southwind.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sparda.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/spark-kang-byung-ryul.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/spawn-jake-tiberi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/spawn-trevor-kerr-taylor.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/spica.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/spirax.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sponge.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/spooder.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/spooky-miroslav-gochev.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/spookz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/srtty.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/srvenancio.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ssong.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ssumday.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/starlit.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/starry.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/steeelback.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/stefan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/steller.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/stepz-eloy-rodriguez.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sthe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/stifler-marcos-ramos.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/stiner.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/stoneses.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/stormax.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/stratospanda.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/strensh.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/striker-yanis-kella.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/strix-douglas-assis.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/stunt.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sty1e.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/suco.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/suga.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/summit.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sungmin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/supa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/supercleber.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sven-sven-olejnikow.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/swiffer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/swiss.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/swonzer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/sylvie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tabe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tactical.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/taeyoon-kim-tae-yoon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tahahy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tails.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/taki-inh-anh-tai.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tana.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tangyuan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tao-xu-hongtao-alessandro.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/targamas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tarzan-lee-seung-yong.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tatu-pedro-seixas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tayto.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tazaku.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/teacherma.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/techoteco.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/teddy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/telas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tempester.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tf-blade.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/th3antonio.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/thanatos-park-seung-gyu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/thayger.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/thehank.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/therock.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/theshy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/thinkcard.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/thomas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ti0ben.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tian.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tianzhen.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tico-tiago-borba.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tifa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/time-tiago-almeida.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/timr.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tinowns.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tiphat.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tiran.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/titan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tito.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tns.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tockers.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/toffe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tolkin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tom-im-jae-hyeon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tomio.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tomo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tomrio.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/toplop.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tq.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tracy-lin-hong-lin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tracyn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/trader-luan-almeida.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/trigo-matheus-trigo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/trymbi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tselin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tt-tran-quoc-thanh.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tt1.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tublas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tutsz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/twendddy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tyr.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tyrin-william-portugal.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/tyrion.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ucal.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/umi-nguyen-the-duong.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/unf0rgiven.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/uniboy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/unlucky-samuel-pereira.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/upset.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/urban.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ux.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/uzent.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vahvel.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/valenjin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/valiant-han-kang-hyun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vamir.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vampire.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/van1.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/varry.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/veidy.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/veignorem.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/velja.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/velthan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ventair.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vertigo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vespa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vicla.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vidal.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vin-tran-hoai-vinh.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vinboiz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vincenzo-ha-seung-min.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vinicin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vinite.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/viod-lu-fan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/viper-park-do-hyeon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/virtuso.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/visdom.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/viser1on.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vit-le-hoai-an.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vladi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/void-gabriel-oliveira.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/von-gabriel-barbosa.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vsta.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/vulcan-philippe-laflamme.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wachonbb.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wadi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wady.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wako.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/warhorse.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/warsor.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/way-han-gil.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wayne-hwang-seo-hyeon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wei-yan-yang-wei.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/weiwei.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/weizhe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/weltin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wenbo-yang-wen-bo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/whiteinn.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/whynot.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/will-william-cummins.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/willer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wink.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/winner-woo-joo-sung.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/winsome.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wizer.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/woldjo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/woody.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/woong-kim-sun-woong.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wulala.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/wunder.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xani.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xeonerr.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xero.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xerxe.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xiaobai.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xiaofang.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xiaohao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xiaohu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xiaolvbu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xiaoxia.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xiaoxiang-liao-yi-xiang.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xiaoxu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xiasu.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xicor.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xin-ye-shang-hsin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xixauxas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xkenzuke.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xns.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xoura.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xuhao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xun.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xyno.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/xzz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yakkey.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yamatocannon.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yampi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yashiro2.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/ycx.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yeon-sean-sung.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yike.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yohan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yondaime.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/young-young-choi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/youngjae.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yozan.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yskm.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yue-liu-yue.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yukino.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yume-chau-kim-bao.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yupps.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yusah.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yuuji.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/yuzhang.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zaitama.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zamudo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zay.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zazee.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zdz.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zeka-kim-geon-woo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zekas.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zeniv.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zeph.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zephyr-hwang-hyeok-su.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zest-kim-dong-min.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zeus.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zeyzal.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zhuo.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zicssi.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zika.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zilax.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zin.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zinie.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zkai.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zoelys.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zoen-enzo-ganino.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zoom.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zothve.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zuian.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zuko-nguyen-hoang-thai.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zven.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zyb.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zyko.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  },
+  {
+   "path": "photos/zynts.webp",
+   "group": "retrato (pacote V12)",
+   "status": "origem não documentada"
+  }
+ ]
+}

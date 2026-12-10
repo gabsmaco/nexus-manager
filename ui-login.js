@@ -26,7 +26,7 @@
   if(step==='signin')return head('Entre para jogar')+`<div class="lgn-body"><p>Use a sua conta Google. Se for a primeira vez, a conta é criada na hora.</p>${err()}
    <button type="button" class="primary" data-lg="google"${busy?' disabled':''}>${busy?'Abrindo o Google…':'Entrar com Google'}</button><small class="lgn-small">${esc(PRIVACY)}</small></div>`;
   if(step==='terms')return head('Antes de continuar')+`<div class="lgn-body"><h2>Termos e privacidade</h2>
-   <p>Ao continuar, você aceita os <a href="privacidade.html" target="_blank" rel="noopener">Termos e a Política de Privacidade</a>.</p>
+   <p>Ao continuar, você aceita os <a href="privacidade.html" target="_blank" rel="noopener">Termos e a Política de Privacidade</a>.</p><p class="muted"><small>Projeto de fã, não endossado pela Riot Games. League of Legends é marca da Riot Games, Inc. <a href="legal.html" target="_blank" rel="noopener">Créditos e aviso legal</a>.</small></p>
    <ul class="lgn-list"><li>O jogo usa o seu e-mail e o seu apelido; o apelido aparece para outros jogadores.</li><li>Depois do aceite, ele registra erros e ações-chave, sem o conteúdo do seu save. Os registros duram até 30 dias.</li><li>Você pode desligar o diagnóstico e apagar a conta em Configurações.</li></ul>${err()}
    <button type="button" class="primary" data-lg="accept"${busy?' disabled':''}>${busy?'Salvando…':'Aceitar e continuar'}</button>
    <button type="button" class="dsm-link" data-lg="out">Entrar com outra conta</button></div>`;

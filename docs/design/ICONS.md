@@ -3,7 +3,7 @@
 Conjunto próprio em `ui-icons.js` (`NexusIcons.svg(id, {label})`), desenhado para o projeto com geometria simples.
 
 - Padrão do menu: grade de 24 px, traço de 1,7, pontas arredondadas, `currentColor`.
-- Sem biblioteca e sem ativo de terceiros.
+- Conjunto próprio em geometria simples, **exceto os 5 ícones de posição (`role-*`)**, cujo traçado vem do game-icons.net (CC BY 3.0; ver `THIRD-PARTY-NOTICES.md`).
 
 **Acessibilidade:** com rótulo, o ícone vira imagem (`role="img"` + `aria-label`); sem rótulo, é decorativo (`aria-hidden`).
 

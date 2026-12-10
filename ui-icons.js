@@ -1,6 +1,6 @@
 /* NEXUS icons (queue icones-svg; 7412856080, 7416469565): one original SVG set for the game screens, in the same grid as
    the menu glyphs (24×24, 1.7 stroke, round caps, currentColor). Simple geometry drawn for this project; no library, no
-   third-party or competitor asset. A label makes the icon an image for screen readers; without one it is decorative.
+   competitor asset. EXCEPTION: the 5 position icons (role-*) use game-icons.net paths (CC BY 3.0, see THIRD-PARTY-NOTICES.md). A label makes the icon an image for screen readers; without one it is decorative.
    NexusIcons.svg(id, {label, cls, fill}) -> markup string; NexusIcons.ids -> every id (tested). */
 (function(g){
  const P={

@@ -5,7 +5,7 @@ Gerado por `node tools/ip-inventory.mjs --write` a partir do manifesto do build 
 | Ativo | Quantidade | Origem registrada | Situação |
 |---|---|---|---|
 | Código do motor e da interface | 87 arquivos publicados | original deste repositório (histórico Git) | autoria do projeto |
-| Design tokens (`tokens.css`) e ícones SVG (`ui-icons.js`, glifos do menu em `ui-shell.js`) | 1 folha de tokens; 21 ícones + glifos do menu | original deste repositório (desenho geométrico próprio; sem biblioteca, fonte de ícones ou ativo de terceiros) | autoria do projeto |
+| Design tokens (`tokens.css`) e ícones SVG (`ui-icons.js`, glifos do menu em `ui-shell.js`) | 1 folha de tokens; 21 ícones + glifos do menu | original deste repositório (desenho geométrico próprio), **exceto 5 ícones de posição `role-*` do game-icons.net (CC BY 3.0)** | autoria do projeto; crédito em `THIRD-PARTY-NOTICES.md` |
 | Nomes de campeões | 173 | Riot Games (League of Legends) | PI da Riot em jogo: **conflita com a política oficial** |
 | Imagens de campeões | carregadas em tempo real | Riot Data Dragon (`champion-art.js`) | PI da Riot em jogo: **conflita** |
 | Modelos 3D e animações de campeões (DOM ANIMATION ENGINE) | cache local fora do Git (.cache/models), só na demo privada | LeagueModelsGLB (código GPL-3.0; modelos © Riot Games); Khada sem API e com engenharia reversa proibida | PI da Riot em jogo: **conflita**; uso privado; nunca no repositório, no dist/ nem na Vercel; build pública usa figuras originais |

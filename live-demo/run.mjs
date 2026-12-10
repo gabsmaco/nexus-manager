@@ -1408,6 +1408,24 @@ async function lotesBeta(){
   if(e.pending||await page.locator('#domArenaCoach').count()){console.log('  coach: o fim não revelou ou o painel ficou aberto '+JSON.stringify(e));return false}
   return true;
  });
+ await feature('Aviso de save reiniciado: diálogo com "Entendi", aparece uma vez e some',async()=>{
+  const r=await page.evaluate(()=>{const R=window.NexusSaveReset;if(!R)return{err:'sem módulo'};const k='live-demo-aviso';localStorage.setItem(R.FLAG(k),'1');const d=R.show(k);
+   const dlg=document.getElementById('saveResetNotice');return{shown:!!dlg,title:dlg&&/reinicia as carreiras salvas/.test(dlg.innerText),btn:!!(dlg&&dlg.querySelector('[data-reset-ok]'))}});
+  if(r.err||!r.shown||!r.title||!r.btn){console.log('  aviso: '+JSON.stringify(r));return false}
+  await pace(500);await click('#saveResetNotice [data-reset-ok]');
+  const g2=await page.evaluate(()=>({gone:!document.getElementById('saveResetNotice'),flag:localStorage.getItem(window.NexusSaveReset.FLAG('live-demo-aviso'))}));
+  if(!g2.gone||g2.flag==='1'){console.log('  aviso: '+JSON.stringify(g2));return false}
+  return true;
+ });
+ await feature('Painel de remoção: ocultar um jogador troca o nome por "Atleta oculto" na tela e restaurar devolve',async()=>{
+  const r=await page.evaluate(()=>{const X=window.NexusTakedown,E=window.NexusEngine;if(!X||!E)return{err:'sem módulo'};const id=s.roster[0],nm=E.P[id].name;
+   const before=nm;
+   X.apply(E.D,[{kind:'player',id,reason:'demo',at:1}]);render();
+   const hidden=E.P[id].name;const txt=document.getElementById('view').innerText;const shown=/Atleta oculto/.test(txt)||hidden==='Atleta oculto';
+   X.apply(E.D,[]);render();return{before,hidden,shown,after:E.P[id].name}});
+  if(r.err||r.hidden!=='Atleta oculto'||r.after!==r.before){console.log('  remoção: '+JSON.stringify(r));return false}
+  return true;
+ });
  await feature('Copa UT: o rival é um clube fictício e o nome não colide com nenhum jogador real',async()=>{
   const r=await page.evaluate(()=>{const N=window.NexusUtRivals;if(!N)return{err:'sem módulo'};const T=N.taken();const bad=[];for(let i=0;i<20;i++){const c=N.club('live|'+i,i%3);if(!c.fictional||c.nicks.length!==5||T.has(N.norm(c.name))||c.nicks.some(n=>T.has(N.norm(n))))bad.push(c.name)}return{bad,size:T.size}});
   if(r.err||r.bad.length){console.log('  rivais: '+JSON.stringify(r));return false}

@@ -3,6 +3,12 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Retomada (2026-12-10, fim do dia): branch `lote-m`, HEAD 99f5e30; beta ainda em d8a974f (nada publicado; produção intocada)
+- Feito no Lote M (sem mudar o golden hash): M6 papéis flex da IA ocultos até o fim do draft (34bb0e5); M9 busca do draft com debounce de 150 ms (30eb25e); M4 olhar o draft não contrata nem grava (9d1b8b0); M5 semente por partida em `s.matchSeed` e texto do pós-jogo sem afirmar o que a previsão não sustenta (cf5e5ef); painel de remoção com leitura pública só de kind/id/at (8103769); save v2 com aviso "Entendi" (694e854); passos novos na Live Demo (99f5e30).
+- Gates: regressão completa sem cache 163/163 em 488,8 s (--jobs 3); Live Demo --ci 80/80, 0 erros de página; engine-golden-hash ok (100 partidas).
+- M5, calibração medida e NÃO aplicada: 60 estados x 20 partidas; previsão 41-69% contra taxa real 5-95%; erro fora da amostra 9,8 -> 11,0 pontos. Sem percentuais recalibrados no beta.
+- Não testado: regras do Firestore em emulador (sem Java); save v1 real de usuário; tempo de save perto do dia 20000.
+- Pendentes: M3 (lado vermelho), M7 (Dragão/Barão, risco alto, avisar o Gabriel antes), papéis flex em phaseRecommend/phaseAnalyze/aiPick, ocultar liga, treinador IA m124-4, Salas pelo Firebase, pausa-coach F2-F5, Lote Doc, Notion. Aguardam: 07-REVISAO-lote-m-APROVADO.md do chat e o Gabriel publicar as regras do Firebase (inclui config/takedown-private).
 ### Retomada (2026-12-10, tarde): HEAD e3b294d; beta em `d8a974f` (Lote A publicado, ordem MSG-125); produção intocada
 - Publicado na beta (Lote A, d8a974f): piscar da Arena (cabeçalho, cartões e log: 0 escritas no DOM com a Arena pausada), camisa no Pré-jogo/Draft, S3, S6, E0/N1/E10, toast, Ir ao draft, aviso "X é melhor que Y". Regressão 143/143 e navegador arena-idle-mutations/arena-crest-stable verdes antes de publicar.
 - Depois do Lote A (NÃO publicado, Bloco B/E): S1 apelidos na Sala aabe2d9 (navegador arena-room-nicknames), S2 parcial dae47fc (tela de resultado; falta revanche), S7 94b119a, m124-2 golden hash 32bb750, m124-5 curva de força 5c80b2c (AI-BALANCE.md), m124-3 auditoria de métricas ec9088b/e3b294d (METRICS-AUDIT.md). Regressão completa 145/145 (933 s) no HEAD ec9088b.

@@ -3,6 +3,12 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Lote M (2026-12-10; nada publicado)
+- Draft: a IA não revela mais o papel dos campeões escolhidos até o fim; a busca renderiza uma vez por pausa na digitação.
+- Draft/lobby: olhar o adversário não contrata mais o agente livre nem altera o save; a contratação acontece na partida.
+- Partidas sem semente explícita passam a usar uma semente da carreira, guardada no save (recarregar e jogar de novo dá o mesmo resultado). O pós-jogo só afirma "abaixo do esperado" ou "favorito" com estimativa de 70% ou mais / 30% ou menos e sempre chama de estimativa grosseira.
+- Painel do titular para ocultar jogador, time, foto ou escudo sob pedido (reversível, com auditoria). Lista pública só com tipo, id e data.
+- Saves de versão antiga não abrem mais: a carreira é descartada com um aviso que pede "Entendi", uma vez só.
 ### Corrigido e adicionado (2026-12-10; nada publicado, beta segue em ffefe14)
 - DOM Arena: o escudo do placar não pisca mais (era recriado ~10 vezes por segundo; agora só muda o que mudou) e fica no ladrilho branco para logos escuros.
 - Retrato único com a camisa do clube no Pré-jogo e no Draft; teste `portrait-helper` barra retrato de jogador fora do componente.

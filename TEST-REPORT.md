@@ -2,6 +2,15 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-10 (fim do dia): Lote M no HEAD 99f5e30
+Executado de verdade nesta máquina (Windows 11, Node 26.14.0, Edge headless via Playwright).
+- Regressão completa sem cache `node tools/regress.mjs --jobs 3`: **163/163** em 488,8 s. Antes dos commits M4/M5: 160/160 em 518,8 s.
+- Live Demo `--ci`: **80/80**, 0 erros de página.
+- `engine-golden-hash`: ok (100 partidas), inalterado por M4 e M5.
+- Testes novos: draft-peek-pure, match-seed (com controle negativo), draft-flex-hidden, browser/draft-search-debounce, browser/takedown-panel, takedown, firestore-rules (uma única regra aberta, de leitura), caso M5 em match-why.
+- Calibração da previsão: 60 estados x 20 partidas; erro fora da amostra 9,8 -> 11,0 pontos; não aplicada.
+- Não testado: regras do Firestore em emulador; save v1 real; tempo de save no dia ~20000.
+
 ## Atualização 2026-12-10: Bloco A, motor E0/N1/E10 e P1-1/2/3/16
 Executado de verdade nesta máquina (Windows 11, Node 26.14.0, Edge headless via Playwright).
 - Regressão completa `node tools/regress.mjs`: **142/142** em 908 s no HEAD 7a94a63.

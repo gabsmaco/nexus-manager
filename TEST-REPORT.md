@@ -2,6 +2,11 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## 2026-12-10 · Lote T (c. tema do clube)
+- Regressão completa sem cache 165/165 (558 s, DOP 3). Live Demo 81/81, 0 erros de página. secret-scan do dist 0 bloqueantes.
+- `tests/browser/team-theme.mjs` (paiN, LOUD, FURIA; desktop e celular) e `tests/browser/arena-crest-size.mjs` ok.
+- Não testado: contraste medido tela a tela no navegador (garantido por construção: mesma luminância do vermelho); Salas com servidor.
+
 ## Atualização 2026-12-10 (fim do dia): Lote M no HEAD 99f5e30
 Executado de verdade nesta máquina (Windows 11, Node 26.14.0, Edge headless via Playwright).
 - Regressão completa sem cache `node tools/regress.mjs --jobs 3`: **163/163** em 488,8 s. Antes dos commits M4/M5: 160/160 em 518,8 s.

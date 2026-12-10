@@ -2,6 +2,10 @@
 Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a homologação), https://nexus-manager-sigma.vercel.app. PR #1.
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
+## 2026-12-10 · Lote T pronto para revisão (branch lote-t)
+- Beta no ar: d4c2a77. Aguardam revisão do chat: lote-m (59574ab) e lote-t.
+- Próximo: propostas e venda de jogadores (stash `vendas`), depois M7 e o restante da M6.
+
 ## Estado atual (topo — atualizar a cada ciclo)
 ### Retomada (2026-12-10, fim do dia): branch `lote-m`, HEAD 99f5e30; beta ainda em d8a974f (nada publicado; produção intocada)
 - Feito no Lote M (sem mudar o golden hash): M6 papéis flex da IA ocultos até o fim do draft (34bb0e5); M9 busca do draft com debounce de 150 ms (30eb25e); M4 olhar o draft não contrata nem grava (9d1b8b0); M5 semente por partida em `s.matchSeed` e texto do pós-jogo sem afirmar o que a previsão não sustenta (cf5e5ef); painel de remoção com leitura pública só de kind/id/at (8103769); save v2 com aviso "Entendi" (694e854); passos novos na Live Demo (99f5e30).

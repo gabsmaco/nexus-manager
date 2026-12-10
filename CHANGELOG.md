@@ -2,6 +2,10 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
+## 2026-12-10 · Lote T: cor do clube na carreira (MSG-142) e escudo da Arena (MSG-141)
+- Os 8 clubes com paleta medida pintam destaque, cabeçalho, bordas e botões; os demais seguem no vermelho DOM. Opção em Configurações.
+- Os dois escudos do cabeçalho da DOM Arena têm o mesmo tamanho; o logo não vira mais um ponto num quadrado branco.
+
 ## [Não lançado] — 2026-12-02
 ### Lote M (2026-12-10; nada publicado)
 - Draft: a IA não revela mais o papel dos campeões escolhidos até o fim; a busca renderiza uma vez por pausa na digitação.

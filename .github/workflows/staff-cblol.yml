@@ -1,0 +1,37 @@
+name: CBLOL staff (Leaguepedia, unverified)
+# Runs only on request: a commit that changes staff-request.json on the experimental branch (one batch of at most 5
+# teams per request) or a manual dispatch once this file reaches main. Collected links are EMPREGADO with
+# verified:false or DESCONHECIDO; only reviewed entries (data.reviewed) are verified.
+on:
+  push:
+    branches: [v0.4.2-match-engine]
+    paths: [staff-request.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: leaguepedia-pilot
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/v0.4.2-match-engine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the transforms, then collect one batch
+        run: |
+          REF="$(node -e "const q=require('./staff-request.json');if(!/^[0-9]{4}$/.test(String(q.ref)))process.exit(2);console.log(q.ref)")" || { echo 'staff-request.json inválido'; exit 2; }
+          node tests/staff-base.test.mjs
+          node tests/staff-sync.test.mjs
+          node tools/sync-staff.mjs --ref "$REF" --write
+          node tests/staff-sync.test.mjs
+      - name: Commit the staff data only
+        run: |
+          git diff --quiet -- staff-data.js && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add staff-data.js
+          git commit -m 'Staff data: one Leaguepedia batch (unverified)'
+          git pull --rebase origin v0.4.2-match-engine
+          git push origin HEAD:refs/heads/v0.4.2-match-engine

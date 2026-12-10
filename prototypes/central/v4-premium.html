@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo V4 — DOM Premium (não funcional)</title>
+<style>
+/* DOM Premium V4 (static prototype). Combines: A's horizontal navigation, cinematic hub and mode selection;
+   B's editorial voice (news, interviews, rumours, labelled); C's player presentation, sports typography and
+   broadcast language. Original stage scene in SVG (light rigs, LED wall, crowd, haze) instead of flat panels.
+   Palette: night teal + gold + magenta accent, not uniform dark green. Light motion, off under reduced-motion. */
+:root{--ink:#f5f7fb;--mute:#a9b6c9;--gold:#ffc94d;--gold2:#ff9f1c;--mag:#ff3d8b;--teal:#19d3c5;--night:#070b16;--cond:"Bahnschrift","Segoe UI",system-ui,sans-serif;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--night);color:var(--ink);font-family:var(--cond);overflow-x:hidden}
+.proto{position:fixed;right:10px;top:66px;z-index:20;padding:5px 10px;border-radius:3px;background:#000c;color:var(--gold);font:600 11px system-ui}
+.app{position:relative;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:62px 1fr auto 34px;overflow:hidden}
+.app>*{min-width:0}
+/* Stage scene */
+.scene{position:absolute;inset:0;z-index:0}.scene svg{width:100%;height:100%;display:block}
+.beam{transform-origin:top center;animation:sweep 9s ease-in-out infinite alternate}
+.beam.b2{animation-duration:11s;animation-delay:-4s}.beam.b3{animation-duration:13s;animation-delay:-7s}
+@keyframes sweep{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.led{animation:led 6s linear infinite}@keyframes led{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+/* Top navigation */
+header{position:relative;z-index:5;display:flex;align-items:center;gap:30px;padding:0 32px;background:linear-gradient(180deg,#05080fcc,#05080f00)}
+.brand{display:flex;align-items:center;gap:10px;font:900 19px var(--cond);letter-spacing:5px}
+.brand svg{width:32px;height:32px}
+nav{display:flex;gap:2px;height:100%}
+nav a{display:flex;align-items:center;padding:0 15px;font:700 13px var(--cond);letter-spacing:2.5px;text-transform:uppercase;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer}
+nav a.on{color:#fff;border-color:var(--gold);background:linear-gradient(0deg,#ffc94d22,transparent)}
+nav a:hover{color:#fff}
+.hud{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:12px;color:var(--mute);letter-spacing:1px;text-transform:uppercase}
+.hud b{display:block;font:800 17px var(--cond);color:#fff;letter-spacing:.5px;text-transform:none}
+.hud .cash b{color:var(--gold)}
+.club{display:flex;align-items:center;gap:10px;padding:5px 12px 5px 5px;border-radius:40px;background:#ffffff10;border:1px solid #ffffff1a}
+.club i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 13px var(--cond);font-style:normal;color:#0b0f1a;background:linear-gradient(135deg,var(--gold),var(--gold2))}
+/* Main hub */
+main{position:relative;z-index:3;display:grid;grid-template-columns:400px 1fr 300px;gap:18px;padding:6px 32px 0}
+.left{padding-top:18px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 12.5px var(--cond);letter-spacing:5px;text-transform:uppercase;color:var(--teal)}
+.eyebrow:before{content:"";width:30px;height:3px;background:var(--teal)}
+h1{margin-top:10px;font:900 76px/.88 var(--cond);letter-spacing:-1px;text-transform:uppercase;text-shadow:0 10px 40px #0009}
+h1 span{display:block;background:linear-gradient(90deg,var(--gold),var(--mag));-webkit-background-clip:text;color:transparent}
+.bug{display:flex;margin-top:22px;width:max-content;transform:skewX(-12deg);box-shadow:0 18px 40px #000a}
+.bug>div{display:flex;align-items:center;gap:10px;height:56px;padding:0 18px;font:900 21px var(--cond);text-transform:uppercase}
+.bug>div>*{transform:skewX(12deg)}
+.bug .us{background:#f5f7fb;color:#0b0f1a}.bug .them{background:#151b2b;color:#fff}
+.bug .mid{flex-direction:column;justify-content:center;gap:0;padding:0 16px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1b1100;font-size:12px;letter-spacing:2px}
+.bug .mid b{font-size:20px;letter-spacing:1px}
+.bug em{font-style:normal;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:12px}
+.bug .us em{background:#0e3a4d;color:var(--gold)}.bug .them em{background:#2b3245;color:#fff}
+.meta{margin-top:12px;font-size:13px;color:var(--mute);letter-spacing:.5px}.meta b{color:#fff}
+.cta{display:flex;gap:12px;margin-top:20px}
+.cta button{height:56px;border:0;cursor:pointer;font:900 18px var(--cond);letter-spacing:4px;text-transform:uppercase;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);transition:transform .15s,filter .15s}
+.play{width:220px;background:linear-gradient(180deg,#ffd970,var(--gold2));color:#1b1100;box-shadow:0 0 34px #ff9f1c66}
+.sim{width:180px;white-space:nowrap;background:#ffffff16;color:#fff;backdrop-filter:blur(6px)}
+.cta button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.prob{margin-top:16px;width:380px}.prob div{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);letter-spacing:1px;text-transform:uppercase}
+.prob i{display:block;height:5px;margin-top:5px;border-radius:3px;background:#ffffff14;overflow:hidden}.prob i span{display:block;width:47%;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold))}
+/* Team group: overlapping portraits on diagonal team stripes */
+.squad{position:relative;height:100%;min-height:440px}
+.stripes{position:absolute;inset:0;overflow:hidden}
+.stripes i{position:absolute;top:-20%;width:46px;height:140%;transform:skewX(-24deg);background:linear-gradient(180deg,var(--mag),#ff3d8b00)}
+.stripes i:nth-child(1){left:22%;opacity:.55}.stripes i:nth-child(2){left:30%;width:18px;opacity:.4}.stripes i:nth-child(3){left:74%;width:28px;opacity:.35;background:linear-gradient(180deg,var(--teal),#19d3c500)}
+.p{position:absolute;bottom:0;width:190px;text-align:center;transition:transform .2s}
+.p img{display:block;width:100%;filter:drop-shadow(0 14px 22px #000b)}
+.p .tag{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:stretch;white-space:nowrap;box-shadow:0 8px 18px #0009}
+.p .tag b{display:grid;place-items:center;padding:0 9px;background:var(--gold);color:#1b1100;font:900 20px var(--cond)}
+.p .tag span{display:grid;align-content:center;padding:4px 10px;background:#0b0f1aee;text-align:left;font:800 14px/1.05 var(--cond);text-transform:uppercase;letter-spacing:.5px}
+.p .tag small{display:block;font:700 10px var(--cond);letter-spacing:2px;color:var(--teal)}
+.p:hover{transform:translateY(-6px)}
+.p.c{left:50%;transform:translateX(-50%);width:300px;z-index:3}.p.c:hover{transform:translateX(-50%) translateY(-6px)}
+.p.l1{left:2%;z-index:2;bottom:14px;width:240px}.p.r1{right:2%;z-index:2;bottom:14px;width:240px}
+.p.l2{left:-9%;z-index:1;bottom:70px;width:150px;opacity:.85}.p.r2{right:-9%;z-index:1;bottom:70px;width:150px;opacity:.85}
+.p.ghost .tag{bottom:auto;top:-6px}
+.p.l1 .tag{left:32%;bottom:64px}.p.r1 .tag{left:68%;bottom:64px}
+.p.ghost .sil{height:190px;display:grid;place-items:end center}
+.p.ghost .sil svg{width:120px;height:170px}
+.p.ghost .tag b{background:#2b3245;color:var(--mute)}
+.chem{position:absolute;left:50%;top:6px;transform:translateX(-50%);display:flex;gap:16px;padding:7px 16px;background:#0b0f1acc;border:1px solid #ffffff1a;border-radius:30px;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);white-space:nowrap;z-index:4}
+.chem b{color:#fff;font-size:14px;margin-left:4px}
+/* Right: editorial stack */
+.right{display:grid;gap:12px;align-content:start;padding-top:12px}
+.story{position:relative;overflow:hidden;border-radius:6px;background:#0d1426e6;border:1px solid #ffffff14;backdrop-filter:blur(8px)}
+.story .k{display:flex;justify-content:space-between;padding:10px 14px 0;font:700 10.5px var(--cond);letter-spacing:2px;text-transform:uppercase}
+.k .t1{color:var(--mag)}.k .t2{color:var(--teal)}.k .t3{color:var(--gold)}.k small{color:var(--mute);font-weight:600}
+.story h3{padding:6px 14px 4px;font:700 18px/1.2 var(--serif)}
+.story p{padding:0 14px 12px;font:13px/1.4 "Segoe UI",system-ui;color:var(--mute)}
+.story.feature{background:linear-gradient(160deg,#1a1036f0,#0d1426f0)}
+.story.feature .img{position:relative;height:118px;overflow:hidden;background:radial-gradient(circle at 70% 30%,#ff3d8b55,transparent 60%),#140c2a}
+.story.feature .img img{position:absolute;right:8px;bottom:-30px;height:170px}
+.story.feature .img q{position:absolute;left:14px;top:16px;width:170px;font:italic 700 17px/1.25 var(--serif);quotes:"“" "”"}
+.story .score{display:flex;align-items:center;gap:8px;margin:0 14px 12px;padding:6px 10px;background:#ffffff0b;border-radius:4px;font:800 13px var(--cond)}
+.story .score em{font-style:normal;padding:2px 8px;border-radius:3px;background:var(--teal);color:#04121a}
+/* Mode selector */
+.modes{position:relative;z-index:3;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;padding:10px 32px 12px}
+.mode{position:relative;height:104px;border-radius:6px;overflow:hidden;cursor:pointer;border:1px solid #ffffff16;background:#0d1426;transition:transform .18s,border-color .18s}
+.mode svg{position:absolute;inset:0;width:100%;height:100%}
+.mode div{position:absolute;left:12px;bottom:10px}
+.mode b{display:block;font:900 17px var(--cond);letter-spacing:2px;text-transform:uppercase;text-shadow:0 2px 8px #000}
+.mode small{font-size:11px;color:#d7deea;letter-spacing:.5px}
+.mode em{position:absolute;right:10px;top:10px;padding:2px 7px;border-radius:3px;font:800 10.5px var(--cond);font-style:normal;letter-spacing:1px;background:var(--mag);color:#fff}
+.mode:hover{transform:translateY(-3px);border-color:var(--gold)}
+/* Ticker */
+.ticker{position:relative;z-index:4;display:flex;align-items:center;overflow:hidden;background:#05080f;border-top:1px solid #ffffff14;font:700 12.5px var(--cond);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.ticker b{height:100%;display:grid;place-items:center;padding:0 16px;background:var(--mag);color:#fff;letter-spacing:3px}
+.ticker .run{display:flex;animation:tick 40s linear infinite}
+.ticker span{padding:0 22px;color:#d7deea}.ticker span i{font-style:normal;color:var(--gold);margin-right:8px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ded{position:absolute;right:32px;bottom:8px;z-index:4;font:italic 12px var(--serif);color:#ffffff66}
+@media (prefers-reduced-motion:reduce){.beam,.led,.ticker .run{animation:none}.cta button,.p,.mode{transition:none}}
+/* Mobile */
+@media (max-width:760px){
+ .app{grid-template-rows:auto auto auto 34px}
+ header{flex-wrap:wrap;gap:8px;padding:10px 14px}
+ nav{order:3;width:100%;overflow-x:auto;height:40px}nav a{padding:0 10px;font-size:12px}
+ .hud .date{display:none}
+ main{grid-template-columns:minmax(0,1fr);padding:6px 14px 0}.left,.squad,.right{min-width:0}.hud .club{display:none}.bug>div{height:48px;padding:0 12px;font-size:17px}.chem{font-size:10px;gap:6px;padding:6px 10px;white-space:normal;flex-wrap:wrap;justify-content:center;width:94%}
+ h1{font-size:54px}.prob{width:100%}
+ .cta button{flex:1;width:auto}
+ .squad{min-height:300px}.p.l1,.p.r1{width:140px;bottom:0}.p.c{width:190px}.p.l2,.p.r2{display:none}.p.l1{left:0}.p.r1{right:0}.p.l1 .tag,.p.r1 .tag{bottom:44px}
+ .p .tag b{font-size:16px}.p .tag span{font-size:12px}
+ .modes{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 14px}.proto{top:auto;bottom:40px}
+ .ded{display:none}
+}
+</style></head><body>
+<div class="proto">PROTÓTIPO V4 · não funcional · dados ilustrativos do save de teste</div>
+<div class="app">
+ <div class="scene" aria-hidden="true"><svg viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid slice">
+  <defs>
+   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1230"/><stop offset=".55" stop-color="#0b1a33"/><stop offset="1" stop-color="#05070f"/></linearGradient>
+   <radialGradient id="glowG" cx="50%" cy="58%" r="45%"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+   <radialGradient id="glowM" cx="18%" cy="30%" r="40%"><stop offset="0" stop-color="#ff3d8b" stop-opacity=".35"/><stop offset="1" stop-color="#ff3d8b" stop-opacity="0"/></radialGradient>
+   <radialGradient id="glowT" cx="85%" cy="25%" r="40%"><stop offset="0" stop-color="#19d3c5" stop-opacity=".28"/><stop offset="1" stop-color="#19d3c5" stop-opacity="0"/></radialGradient>
+   <linearGradient id="beamG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".5"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient>
+   <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1a33"/><stop offset="1" stop-color="#04060c"/></linearGradient>
+   <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.6" fill="#1d2a4a"/></pattern>
+   <linearGradient id="vign" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#05070f" stop-opacity=".92"/><stop offset=".38" stop-color="#05070f" stop-opacity=".25"/><stop offset=".72" stop-color="#05070f" stop-opacity=".1"/><stop offset="1" stop-color="#05070f" stop-opacity=".85"/></linearGradient>
+  </defs>
+  <rect width="1366" height="768" fill="url(#sky)"/>
+  <!-- truss and lighting rig -->
+  <g stroke="#2a3757" stroke-width="3" fill="none"><path d="M120 70H1246"/><path d="M120 84H1246"/><path d="M140 70l14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14 14-14 14 14"/></g>
+  <g class="beam" style="transform-box:fill-box"><polygon points="430,84 446,84 560,640 300,640" fill="url(#beamG)" opacity=".5"/></g>
+  <g class="beam b2" style="transform-box:fill-box"><polygon points="676,84 690,84 820,640 560,640" fill="url(#beamG)" opacity=".45"/></g>
+  <g class="beam b3" style="transform-box:fill-box"><polygon points="930,84 946,84 1060,640 820,640" fill="url(#beamG)" opacity=".4"/></g>
+  <g fill="#ffe7a1"><circle cx="438" cy="88" r="6"/><circle cx="683" cy="88" r="6"/><circle cx="938" cy="88" r="6"/><circle cx="260" cy="88" r="4" fill="#ff3d8b"/><circle cx="1110" cy="88" r="4" fill="#19d3c5"/></g>
+  <!-- LED wall -->
+  <g><rect x="390" y="150" width="586" height="250" rx="4" fill="#0c1430" stroke="#22305a" stroke-width="3"/>
+   <rect x="390" y="150" width="586" height="250" fill="url(#dots)" opacity=".8"/>
+   <g clip-path="inset(0)"><svg x="390" y="150" width="586" height="250" viewBox="0 0 586 250"><g class="led" opacity=".55"><path d="M0 200 C80 120 160 220 240 140 S400 60 480 150 S640 220 720 120 S880 80 960 160" stroke="#ff3d8b" stroke-width="5" fill="none"/><path d="M0 170 C90 90 170 190 250 110 S410 40 490 120 S650 190 730 90 S890 50 970 130" stroke="#19d3c5" stroke-width="3" fill="none"/></g>
+   <text x="293" y="138" text-anchor="middle" font-family="Bahnschrift" font-weight="900" font-size="64" fill="#ffffff" opacity=".08" letter-spacing="10">DOM ARENA</text></svg></g></g>
+  <rect width="1366" height="768" fill="url(#glowG)"/><rect width="1366" height="768" fill="url(#glowM)"/><rect width="1366" height="768" fill="url(#glowT)"/>
+  <!-- stage floor and crowd -->
+  <path d="M0 560 L1366 560 L1366 768 L0 768Z" fill="url(#floor)"/>
+  <path d="M280 560 L1086 560 L1180 610 L186 610Z" fill="#131f3d" stroke="#ffc94d55"/>
+  <g fill="#03050b">
+   <path d="M0 768V650c20-14 40-14 60 0s40-16 60-2 40-12 60 0 40-14 60 0 40-16 60-2 40-12 60 0 40-14 60 0 40-16 60-2 40-12 60 0 40-14 60 0 40-16 60-2 40-12 60 0 40-14 60 0 40-16 60-2 40-12 60 0 40-14 60 0 40-16 60-2 40-12 60 0 40-14 60 0 40-16 60-2 40-12 46 0V768Z"/>
+  </g>
+  <g fill="#ffe7a1" opacity=".7"><circle cx="210" cy="644" r="2"/><circle cx="530" cy="652" r="2"/><circle cx="860" cy="646" r="2"/><circle cx="1190" cy="650" r="2"/></g>
+  <rect width="1366" height="768" fill="url(#vign)"/>
+ </svg></div>
+
+ <header>
+  <div class="brand"><svg viewBox="0 0 40 40"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd970"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient></defs><path d="M20 2 36 9v12c0 9-7 15-16 17C11 36 4 30 4 21V9z" fill="#0b0f1a" stroke="url(#bg1)" stroke-width="2.5"/><text x="20" y="27" text-anchor="middle" font-family="Bahnschrift" font-weight="900" font-size="17" fill="url(#bg1)">D</text></svg>DOM</div>
+  <nav><a class="on">Início</a><a>Clube</a><a>Competição</a><a>Mercado</a><a>DOM Arena</a><a>Ultimate Team</a></nav>
+  <div class="hud"><div class="date">Temporada 1<b>31 dez</b></div><div class="cash">Caixa<b>R$ 2,50 mi</b></div><div class="club"><i>PG</i><div>paiN Gaming<b style="font-size:13px">8º · CBLOL</b></div></div></div>
+ </header>
+
+ <main>
+  <section class="left">
+   <span class="eyebrow">CBLOL · Rodada 1 de 14 · MD1</span>
+   <h1>Dia de<span>estreia</span></h1>
+   <div class="bug"><div class="us"><em>PG</em><span>paiN</span></div><div class="mid"><span>HOJE</span><b>VS</b></div><div class="them"><span>LOUD</span><em>LO</em></div></div>
+   <p class="meta"><b>8º</b> 0V 0D · adversário <b>7º</b> 0V 0D · forma do adversário não registrada</p>
+   <div class="cta"><button class="play">▷ Jogar</button><button class="sim">▷▷ Simular</button></div>
+   <div class="prob"><div><span>Chance estimada (simulação)</span><span>47%</span></div><i><span></span></i></div>
+  </section>
+
+  <section class="squad">
+   <div class="stripes"><i></i><i></i><i></i></div>
+   <div class="chem">Entrosamento<b>95%</b> · Titulares<b>3/5</b> · Elenco<b>descansado</b></div>
+   <div class="p l2 ghost"><div class="sil"><svg viewBox="0 0 120 170"><circle cx="60" cy="52" r="30" fill="#1b2440"/><path d="M8 170c4-50 26-72 52-72s48 22 52 72z" fill="#1b2440"/></svg></div><div class="tag"><b>—</b><span><small>Selva</small>Vaga</span></div></div>
+   <div class="p l1"><img src="../../dist/photos/boal.webp" alt="Boal"><div class="tag"><b>73</b><span><small>Topo</small>Boal</span></div></div>
+   <div class="p c"><img src="../../dist/photos/namiru.webp" alt="Namiru"><div class="tag"><b>74</b><span><small>Meio · destaque</small>Namiru</span></div></div>
+   <div class="p r1"><img src="../../dist/photos/ceos.webp" alt="Ceos"><div class="tag"><b>70</b><span><small>Suporte</small>Ceos</span></div></div>
+   <div class="p r2 ghost"><div class="sil"><svg viewBox="0 0 120 170"><circle cx="60" cy="52" r="30" fill="#1b2440"/><path d="M8 170c4-50 26-72 52-72s48 22 52 72z" fill="#1b2440"/></svg></div><div class="tag"><b>—</b><span><small>Atirador</small>Vaga</span></div></div>
+  </section>
+
+  <aside class="right">
+   <article class="story feature"><div class="k"><span class="t1">Entrevista · ficção</span><small>pré-jogo</small></div>
+    <div class="img"><q>Estreia é para mostrar quem somos.</q><img src="../../dist/photos/namiru.webp" alt=""></div>
+    <h3>Namiru promete um meio agressivo contra a LOUD</h3><p>Declaração fictícia gerada pelo jogo, não atribuída à pessoa real.</p></article>
+   <article class="story"><div class="k"><span class="t3">Rumor · não confirmado</span><small>mercado</small></div><h3>Clube sonda um caçador para a vaga aberta</h3></article>
+   <article class="story"><div class="k"><span class="t2">Diretoria</span><small>4 novas</small></div><h3>Kairo Banco Digital propõe parceria oficial</h3><p>Patrocinador fictício · resposta até a rodada 2</p></article>
+  </aside>
+ </main>
+
+ <section class="modes">
+  <div class="mode"><svg viewBox="0 0 200 104" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="m1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1550"/><stop offset="1" stop-color="#0d1426"/></linearGradient></defs><rect width="200" height="104" fill="url(#m1)"/><g transform="translate(120 14)"><path d="M10 10l18-10h24l18 10-8 18-8-4v56H26V24l-8 4z" fill="#ff3d8b" opacity=".85"/><text x="40" y="52" text-anchor="middle" font-family="Bahnschrift" font-weight="900" font-size="22" fill="#fff">7</text></g></svg><em>2 VAGAS</em><div><b>Elenco</b><small>Escalação e moral</small></div></div>
+  <div class="mode"><svg viewBox="0 0 200 104" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="m2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2a07"/><stop offset="1" stop-color="#0d1426"/></linearGradient></defs><rect width="200" height="104" fill="url(#m2)"/><g transform="translate(118 10) rotate(8)"><rect width="56" height="74" rx="3" fill="#f5efe0"/><path d="M8 14h40M8 24h40M8 34h28" stroke="#9a8a66" stroke-width="3"/><path d="M8 58c8-8 14 4 22-4" stroke="#1b4fd1" stroke-width="3" fill="none"/></g><path d="M150 92l30-40 6 4-30 40z" fill="#ffc94d"/></svg><div><b>Mercado</b><small>Sondagens e propostas</small></div></div>
+  <div class="mode"><svg viewBox="0 0 200 104" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="m3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#083b3a"/><stop offset="1" stop-color="#0d1426"/></linearGradient></defs><rect width="200" height="104" fill="url(#m3)"/><g transform="translate(100 20)"><path d="M10 40l30-16 30 16-30 16z" fill="#19d3c5"/><path d="M10 40v22l30 16V56z" fill="#0f8f86"/><path d="M70 40v22L40 78V56z" fill="#0b6e68"/><path d="M48 22l20-10 20 10-20 10z" fill="#ffc94d"/><path d="M48 22v14l20 10V32z" fill="#c9951f"/><path d="M88 22v14l-20 10V32z" fill="#a37814"/></g></svg><div><b>Complexo</b><small>Campus do clube</small></div></div>
+  <div class="mode"><svg viewBox="0 0 200 104" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="m4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2a4a"/><stop offset="1" stop-color="#0d1426"/></linearGradient></defs><rect width="200" height="104" fill="url(#m4)"/><g transform="translate(112 8)"><rect width="80" height="80" rx="6" fill="#123d2e"/><path d="M8 72L72 8" stroke="#5fb0ff" stroke-width="7" opacity=".7"/><path d="M8 8v64h64" stroke="#d9c38a" stroke-width="5" fill="none" opacity=".6"/><path d="M8 8h64v64" stroke="#d9c38a" stroke-width="5" fill="none" opacity=".6"/><circle cx="22" cy="58" r="5" fill="#5fb0ff"/><circle cx="40" cy="40" r="5" fill="#ffc94d"/><circle cx="58" cy="22" r="5" fill="#ff5d6c"/></g></svg><em>DOM</em><div><b>DOM Arena</b><small>Replays em 2D</small></div></div>
+  <div class="mode"><svg viewBox="0 0 200 104" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="m5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a1030"/><stop offset="1" stop-color="#0d1426"/></linearGradient><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd970"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient></defs><rect width="200" height="104" fill="url(#m5)"/><g transform="translate(130 12)"><rect x="-22" y="8" width="42" height="60" rx="4" fill="#19d3c5" transform="rotate(-16)"/><rect x="0" y="4" width="42" height="60" rx="4" fill="#ff3d8b" transform="rotate(-4)"/><rect x="18" y="4" width="42" height="60" rx="4" fill="url(#cg)" transform="rotate(10 18 4)"/></g></svg><div><b>Ultimate Team</b><small>Cartas originais</small></div></div>
+  <div class="mode"><svg viewBox="0 0 200 104" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="m6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d2a10"/><stop offset="1" stop-color="#0d1426"/></linearGradient></defs><rect width="200" height="104" fill="url(#m6)"/><g transform="translate(130 12)" fill="url(#cg)"><path d="M6 0h40v14c0 14-8 24-20 26C14 38 6 28 6 14z"/><path d="M0 4h8v8c-6 0-8-4-8-8zM52 4h-8v8c6 0 8-4 8-8z"/><rect x="20" y="40" width="12" height="12"/><rect x="10" y="52" width="32" height="8" rx="2"/></g></svg><div><b>Temporada</b><small>Tabela e agenda</small></div></div>
+ </section>
+
+ <div class="ticker"><b>NEXUS FEED</b><div class="run">
+  <span><i>Diretoria</i>Kairo Banco Digital propõe parceria oficial (fictício)</span><span><i>Comercial</i>Vértice Hardware quer o espaço da camisa (fictício)</span><span><i>Rumor</i>Clube sonda caçador para a vaga aberta · não confirmado</span><span><i>Liga</i>CBLOL começa hoje: 8 times, 14 rodadas</span>
+  <span><i>Diretoria</i>Kairo Banco Digital propõe parceria oficial (fictício)</span><span><i>Comercial</i>Vértice Hardware quer o espaço da camisa (fictício)</span><span><i>Rumor</i>Clube sonda caçador para a vaga aberta · não confirmado</span><span><i>Liga</i>CBLOL começa hoje: 8 times, 14 rodadas</span>
+ </div></div>
+ <span class="ded">Para o DOM</span>
+</div>
+</body></html>

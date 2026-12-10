@@ -1,0 +1,77 @@
+/* DOM design tokens: the single source of truth (docs/design/DESIGN.md). Loaded first.
+   Colour values are the ones the game already showed (premium.css won over style.css), so this change is visual-neutral.
+   New screens and refactors use these names; tools/token-lint.mjs keeps raw values from growing. */
+:root{
+ color-scheme:dark;
+ /* primitives (raw palette; components use the semantic names below when one fits) */
+ --white:#fff;--black:#000;--red:#ff5d6c;--blue:#4aa3ff;--aqua:#e15366;
+ /* surfaces */
+ --bg:#100d0e;--panel:#1a1616;--line:#3a2f31;
+ --surface-0:var(--bg);--surface-1:var(--panel);--surface-2:#241d1e;--surface-3:#2e2527;
+ /* text */
+ --text:#edf4f8;--muted:#96a7b5;--text-strong:var(--white);--text-dim:#8ea0b2;
+ /* brand and accents */
+ --accent:#e95367;--mint:#ec5065;--lime:#ec5065;--gold:#f25a6f;--teal:#c92339;
+ /* sides and states (blue/red only for teams and alerts) */
+ --side-blue:var(--blue);--side-red:var(--red);--ok:#5fe0a0;--warn:var(--gold);--danger:var(--red);--info:var(--blue);
+ /* focus */
+ --focus-ring:0 0 0 2px var(--bg),0 0 0 4px var(--accent);
+ /* type */
+ --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --font-display:"Bahnschrift SemiCondensed","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+ --fs-xs:11px;--fs-sm:13px;--fs-md:15px;--fs-lg:18px;--fs-xl:24px;--fs-2xl:32px;--fs-3xl:48px;
+ /* spacing (4 px grid), radius, elevation */
+ --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;
+ --r-sm:6px;--r-md:10px;--r-lg:16px;--r-pill:999px;
+ --shadow-1:0 2px 6px #0006;--shadow-2:0 8px 24px #0008;--shadow-glow:0 0 24px #e9536733;
+ /* motion */
+ --ease-out:cubic-bezier(.2,.8,.2,1);--dur-fast:.12s;--dur-med:.24s;--dur-slow:.48s;
+ /* layering */
+ --z-nav:20;--z-toast:50;--z-modal:60;
+}
+:root{/* DOM green identity: exact values already used by the components (2026-12-04), named by role; same rendering */
+ --dom-border:#31282a;--dom-border-strong:#2f5a46;--dom-border-muted:#403436;--dom-border-arena:#31282a;
+ --dom-surface-ink:#1c1718;--dom-surface-green:#141111;--dom-panel-night:#191415;--dom-night-0:#100d0e;--dom-night-1:#201a1b;
+ --dom-on-gold:#190205;--dom-gold-soft:#de7684;--dom-gold-bright:#f47b8b;--dom-alert-pink:#ff8fb8;
+ --dom-text-cool:#a9b6c9;--dom-text-sage:#b9cbc1;--dom-text-bright:#f5f7fb;
+}
+:root{/* design-tokens step 2 (2026-12-06): the raw colours repeated most across the components, named by role with their
+   exact values, so the codemod swaps them with an identical rendering. White veils by opacity (%), shades, accent veils. */
+ --veil-3:#ffffff08;--veil-4:#ffffff0a;--veil-5:#ffffff0d;--veil-6:#ffffff10;--veil-7:#ffffff12;--veil-8:#ffffff14;--veil-10:#ffffff1a;--veil-13:#ffffff22;
+ --shade-53:#00000088;--shade-67:#000000aa;
+ --gold-veil-33:#f25a6f55;--gold-veil-53:#f25a6f88;--lime-veil-40:#ec506566;--teal-veil-13:#c9233922;
+ --dom-text-sage-dim:#9fb5a8;--dom-text-sage-deep:#8fa89b;--dom-text-slate:#9fb3c8;--dom-text-slate-2:#9fb0c8;--dom-text-slate-dim:#6f8597;
+ --dom-ink-green:#141111;--dom-ink-lime:#0f0d0d;--dom-gold-pale:#f8adb7;--dom-orange:#ee2d47;
+}
+@media (prefers-reduced-motion:reduce){:root{--dur-fast:0s;--dur-med:0s;--dur-slow:0s}}
+/* keyboard focus always visible (zero specificity: components may refine it, never remove it) */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* crest outline on the dark UI (ui-shell.css: dark crests such as paiN stay readable) */
+:root{--dom-crest-edge:rgba(255,255,255,.6);--dom-crest-halo:rgba(255,255,255,.16)}
+:root{/* UT pack-opening animation (owner request, 2026-12-07): exact values named, same rendering */
+ --ut-c-ffc94d:#f25a6f;--ut-c-26365f:#26365f;--ut-c-0b1226:#1b1617;--ut-c-ffc94d55:#f25a6f55;--ut-c-ffc94d22:#f25a6f22;--ut-c-0008:#0008;--ut-c-8a5d12:#811b29;--ut-c-ffe9a8:#f8afb8;--ut-c-000:#000;--ut-c-ffc94d66:#f25a6f66;--ut-c-c3cede:#c3cede;--ut-c-fff:#fff;--ut-c-1c2b57:#3f3436;--ut-c-0d1530:#221b1c;--ut-c-050914:#0e0b0c;--ut-c-000b:#000b;--ut-c-ffc94d44:#f25a6f44;--ut-c-000c:#000c;--ut-c-ffc94d88:#f25a6f88;--ut-c-ffe9a855:#f8afb855;--ut-c-f2f6ff:#f2f6ff;--ut-c-ffc94dbb:#f25a6fbb;--ut-c-d2fb76cc:#ec5065cc;--ut-fs-13:13px}
+:root{/* rooms: retro lobby skin (owner request, 2026-12-07): exact values named, same rendering */
+ --rm-c-4a5942:#4a5942;--rm-c-2a3325:#302829;--rm-c-889180:#889180;--rm-c-ffb000:#ec1330;--rm-c-0008:#0008;--rm-c-0003:#0003;--rm-c-d8dede:#d8dede;--rm-c-5b6a52:#5b6a52;--rm-c-3f4b39:#3f4b39;--rm-c-000:#000;--rm-c-0009:#0009;--rm-c-ffcf3f:#f14d63;--rm-c-ff8a1f:#ee3049;--rm-c-2b1700:#280308;--rm-c-0006:#0006;--rm-c-4aa3ff:#4aa3ff;--rm-c-ff5a5a:#ff5a5a;--rm-c-7a2a00:#7a2a00;--rm-c-ff8a1f88:#ee304988;--rm-c-6a7a60:#6a7a60;--rm-c-e8eee0:#e8eee0;--rm-c-1c2418:#211b1c;--rm-c-ffe28a:#f693a0;--rm-c-7a4300:#710917}
+:root{/* rooms: retro lobby skin (owner request, 2026-12-07): exact values named, same rendering */
+ --rm-c-1d2f73:#1d2f73;--rm-c-101c4a:#32282a;--rm-c-ffd34d:#f25a6f;--rm-c-ff8a1f:#ee3049;--rm-c-3a56b8:#3a56b8;--rm-c-7fa2ff33:#7fa2ff33;--rm-c-eaf1ff:#eaf1ff;--rm-c-4b6fe0:#4b6fe0;--rm-c-2a46a6:#2a46a6;--rm-c-0a1440:#292123;--rm-c-fff:#fff;--rm-c-9bb8ff:#9bb8ff;--rm-c-4a2300:#44060e;--rm-c-fff3b0:#f9b6bf;--rm-c-26408f:#26408f;--rm-c-162a6b:#162a6b;--rm-c-8fb0ff:#8fb0ff;--rm-c-0a144088:#29212388;--rm-c-ff5fa2:#ff5fa2;--rm-c-7a1f00:#7a1f00;--rm-c-4aa3ff66:#4aa3ff66;--rm-c-ff5a5a66:#ff5a5a66;--rm-c-ffe28a:#f693a0;--rm-c-b8320a:#b8320a;--rm-c-6f93ff:#6f93ff;--rm-c-3555c9:#3555c9;--rm-c-cfe0ff:#cfe0ff;--rm-c-ffe066:#f47183;--rm-c-8fb0ff88:#8fb0ff88}
+
+/* Red and black theme (patch 16, preview branch): doubled :root so it wins over earlier definitions. */
+:root:root{--bg:#0c0b0b;--panel:#161313;--surface-2:#1d1919;--surface-3:#272122;--line:#372f30;
+--text:#f5f2f3;--muted:#b9acae;--text-dim:#ab9c9e;--accent:#f0304a;--mint:#ea8693;--lime:#ea8693;
+--dom-night-0:#0b090a;--dom-night-1:#191516;--dom-panel-night:#161313;--dom-surface-ink:#191516;--dom-surface-green:#161313;--dom-ink-green:#110e0e;--dom-ink-lime:#110e0e;
+--dom-border:#372f30;--dom-border-muted:#483d3f;--dom-border-strong:#5e5052;--dom-border-arena:#483d3f;
+--dom-text-sage:#ded8d9;--dom-text-sage-dim:#c7bdbf;--dom-text-sage-deep:#afa1a4;--dom-text-cool:#c7bdbf;--dom-text-slate:#c7bdbf;--dom-text-slate-2:#c7bdbf;--dom-text-slate-dim:#9c8b8e;}
+:root:root{--dom-theme-glow:#390e1488}
+
+:root{/* patch 21: kit and screen redesign colours named, same rendering */
+ --k21-fff:#fff;--k21-000:#000;--k21-0008:#0008;--k21-0009:#0009;--k29-000a:#000a;--k21-fff3:#fff3;--k21-f0485f:#f0485f;--k21-bf1a30:#bf1a30;--k21-ff8a9a66:#ff8a9a66;--k21-5a0a14:#5a0a14;--k21-c4182f40:#c4182f40;--k21-ffffff38:#ffffff38;--k21-c4182f66:#c4182f66;--k21-ffffff48:#ffffff48;--k21-1d1618:#1d1618;--k21-7d6a6e:#7d6a6e;--k21-3a2a2d:#3a2a2d;--k21-211718:#211718;--k21-130e0f:#130e0f;--k21-e4344d:#e4344d;--k21-e4344d22:#e4344d22;--k21-e4344d55:#e4344d55;--k21-ff8d9b:#ff8d9b;--k21-0e0a0b:#0e0a0b;--k21-2e2224:#2e2224;--k21-ff5a70:#ff5a70;--k21-a89a9d:#a89a9d;--k21-9a8c8f:#9a8c8f;--k21-1a1314:#1a1314;--k21-3a2d30:#3a2d30;--k21-d9c9cc:#d9c9cc;--k21-2f2326:#2f2326;--k21-181112:#181112;--k21-100b0c:#100b0c;--k21-1d1415:#1d1415;--k21-110c0d:#110c0d;--k21-7a1f2b:#7a1f2b;--k21-ff7d8e:#ff7d8e;--k21-0f0b0c:#0f0b0c;--k21-2a1f21:#2a1f21;--k21-0b0809:#0b0809;--k21-bba9ad:#bba9ad;--k21-2a1c1f:#2a1c1f;--k21-e8dadd:#e8dadd;--k21-241719:#241719;--k21-e4344d66:#e4344d66;--k21-8d7f82:#8d7f82;--k21-e4344d33:#e4344d33;--k21-8d7f8233:#8d7f8233;--k21-c9bcbf:#c9bcbf}
+
+:root{/* patch 22: arena frame */
+ --k22-2a1d20:#2a1d20;--k22-0b0809:#0b0809;--k22-000c:#000c;--k22-2f2326:#2f2326;--k22-1b1315:#1b1315;--k22-110c0d:#110c0d}
+
+:root{/* patch 24: flat headline colours */
+ --k24-fff:#fff;--k24-ff6b7f:#ff6b7f;--k24-ff5a70:#ff5a70}
+:root{/* patch 33: draft commission panel */
+ --k33-cfd3dc:#cfd3dc}
+/* DOM-REDESIGN-01 */
+:root{--rd-red:#e4344d;--rd-red-2:#b61f36;--rd-ink:#0f0b0c;--rd-line:#ffffff1c;--rd-1a0e11:#1a0e11;--rd-2b1218:#2b1218;--rd-ff8a98:#ff8a98;--rd-0b0909:#0b0909;--rd-e4344d30:#e4344d30;--rd-5a1624:#5a1624;--rd-241a1c:#241a1c;--rd-150f10:#150f10;--rd-2a0f17:#2a0f17;--rd-5b2a33:#5b2a33;--rd-e4344d14:#e4344d14;--rd-1d1516:#1d1516;--rd-140f10:#140f10;--rd-151011:#151011;--rd-ffffff30:#ffffff30;--rd-c9bfc1:#c9bfc1;--rd-fff:#fff;--rd-ffffff22:#ffffff22;--rd-efe7e8:#efe7e8;--rd-e4344d33:#e4344d33;--rd-e4344d22:#e4344d22;--rd-120d0e:#120d0e}

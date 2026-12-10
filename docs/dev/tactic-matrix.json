@@ -1,0 +1,42 @@
+{
+ "generated": "2026-12-10",
+ "games": 160,
+ "note": "win rate (%) of the ROW tactic against the COLUMN tactic, 2N games with sides swapped, equal squads (overall 78)",
+ "matrix": {
+  "balanced": {
+   "balanced": 38.8,
+   "aggressive": 46.3,
+   "objectives": 62.5,
+   "split": 39.4,
+   "scaling": 45.6
+  },
+  "aggressive": {
+   "balanced": 44.4,
+   "aggressive": 59.4,
+   "objectives": 50,
+   "split": 41.9,
+   "scaling": 42.5
+  },
+  "objectives": {
+   "balanced": 41.3,
+   "aggressive": 46.3,
+   "objectives": 48.8,
+   "split": 41.3,
+   "scaling": 49.4
+  },
+  "split": {
+   "balanced": 52.5,
+   "aggressive": 62.5,
+   "objectives": 60.6,
+   "split": 46.3,
+   "scaling": 55
+  },
+  "scaling": {
+   "balanced": 50,
+   "aggressive": 56.3,
+   "objectives": 55,
+   "split": 46.3,
+   "scaling": 46.3
+  }
+ }
+}

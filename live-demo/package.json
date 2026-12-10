@@ -1,0 +1,13 @@
+{
+  "name": "nexus-live-demo",
+  "private": true,
+  "description": "NEXUS Live Demo: visible browser automation of the game (local only, test saves).",
+  "type": "module",
+  "scripts": {
+    "demo": "node run.mjs --autostart",
+    "ci": "node run.mjs --ci"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

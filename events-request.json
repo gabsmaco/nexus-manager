@@ -1,0 +1,4 @@
+{
+  "events": ["2026 Season World Championship", "2026 Mid-Season Invitational", "2026 First Stand", "First Stand/2026"],
+  "note": "Cada alteração deste arquivo pede uma coleta (até 5 prefixos de OverviewPage) de inscrições por evento no CI. Pedido 3: internacionais de 2026 (as duas grafias possíveis do First Stand). Prefixo sem resultado fica como tentado (found 0), nunca preenchido."
+}

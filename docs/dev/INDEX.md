@@ -1,0 +1,217 @@
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 114c8e5)
+
+Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
+
+## Motor e lógica
+- `academy.js` (4 KB): Academy squad (CHATGPT-REVIEW 7362840088, P1). Wraps the public NexusEngine API; no engine core change.
+  - símbolos: `academyCallUp`, `academyInfo`, `academySendDown`, `initial`
+- `app.js` (22 KB)
+  - símbolos: `NEXUS_PHOTO_FAIL`
+- `arena-model.js` (4 KB): DOM Arena replay model: pure functions, no DOM. Turns an engine match result into the timeline the
+  - símbolos: `NexusArenaModel`
+- `build.mjs` (4 KB)
+  - símbolos: `NEXUS_HOSTED_MEDIA`
+- `career-growth.js` (11 KB): NEXUS — player development, club reputation and sponsorships.
+  - símbolos: `acceptSponsor`, `growthHistory`, `initial`, `player`, `rejectSponsor`, `reputation`, `simulate`, `sponsorInfo`, `train`
+- `champion-art.js` (1 KB): NEXUS — champion portrait URLs, shared by the draft and the DOM Arena.
+- `data-switch.js` (0 KB)
+  - símbolos: `NEXUS_DATA`
+- `dom-arena.js` (31 KB): DOM Arena — 2D visual match, dedicated to DOM.
+  - símbolos: `NEXUS_VIEWS`, `NexusArena`
+- `draft-phase.js` (11 KB): NEXUS — alternating tournament draft (bans and picks in official order).
+  - símbolos: `enemyDraft`, `phaseAI`, `phaseAct`, `phaseAnalyze`, `phaseAuto`, `phaseCancel`, `phaseInfo`, `phaseRecommend`, `phaseStart`, `phaseSuggest`, `simulate`
+- `draft-planner.js` (3 KB): NEXUS original bounded draft planner. Scores are simulation heuristics.
+- `engine.js` (61 KB): Original simulation engine. No TransferLoL executable code.
+  - símbolos: `aiMarket`, `assign`, `autoLine`, `clubOf`, `draft`, `enemyDraft`, `fearlessCapacity`, `finances`, `forecast`, `initial`, `marketNews`, `negotiate`, `newSeason`, `next`, `payDebt`, `player`, `quote`, `referenceSummary`, `release`, `renew`, `seasonInfo`, `setReferenceData`, `sign`, `simulate` (+1)
+- `inbox.js` (15 KB): NEXUS Inbox — phase 1: persistent per-save messages derived from real career events.
+  - símbolos: `inbox`, `inboxArchive`, `inboxRead`, `inboxRespond`, `newSeason`, `simulate`, `train`
+- `league-base.js` (9 KB): League participation, versioned by league and season (CHATGPT-REVIEW 7362840088, P1 competitive integrity).
+  - símbolos: `NexusLeagues`
+- `leaguepedia-adapter.js` (3 KB): Original data adapter; preserves existing career IDs and keeps unverified media separate.
+- `match-report.js` (3 KB): NEXUS — per-player match grades (0-10) and MVP. Original module, post-processes the match report.
+  - símbolos: `compactHistory`, `initial`, `migrateGrowth`, `simulate`
+- `media-apply.js` (0 KB): Attach only paths included in the validated static build manifest.
+- `nexus-store.js` (5 KB): NEXUS Store: one persistence layer for saves, with swappable adapters.
+- `photo-local.js` (6 KB): NEXUS local-only image library. No upload or external request.
+- `premium.js` (25 KB): NEXUS independent visual and interaction layer
+- `ratings.js` (2 KB): NEXUS original heuristic: role-relative, sample-shrunk ratings. Not scouting measurements.
+- `roster-base.js` (5 KB): NEXUS roster base: versioned rosters per season and region, with the evidence behind every entry.
+  - símbolos: `NexusRosters`
+- `sim-long.js` (7 KB): Delegation and long simulation. Training is never mandatory: each area can be handled by the coach
+  - símbolos: `advance`, `advanceStepper`, `delegate`, `setStop`
+- `staff-base.js` (7 KB): Real coaching-staff base (step 1 of the staff market, ROADMAP). Facts and gameplay are kept apart:
+  - símbolos: `NexusStaff`
+- `staff-market.js` (7 KB): Staff market, step 4 (ROADMAP): offers to real professionals from the staff base (NexusStaff), inside the user's
+- `staff.js` (10 KB): Club coaching staff (career). Only REAL professionals from the staff base can be hired (CHATGPT-REVIEW 7361781529):
+  - símbolos: `devBoost`, `fireStaff`, `hireStaff`, `removeLegacyStaff`, `simulate`, `staffActive`, `staffEffect`, `staffInfo`, `staffInstall`, `train`
+- `transfer-talks.js` (8 KB): Realistic market, phase 1: transfers in stages — inquiry -> club -> player -> registration.
+  - símbolos: `talkCancel`, `talkComplete`, `talkDemand`, `talkOfferClub`, `talkOfferPlayer`, `talkStart`, `talks`, `train`
+- `trials.js` (7 KB): Talent trials ("peneiras", ROADMAP P1 item 6). Wraps the public NexusEngine API; no engine core change.
+  - símbolos: `initial`, `trialClose`, `trialCost`, `trialInvite`, `trialMatch`, `trialOpen`, `trialRelease`, `trialShortlist`, `trialsInfo`
+
+## Interface
+- `ui-academy.js` (2 KB): Academy section on the Elenco page (P1). Shown only when the club has an Academy linked by a DOCUMENTED organisation
+  - símbolos: `NEXUS_VIEWS`
+- `ui-career.js` (5 KB): NEXUS — Sponsorships and squad development screen. Original UI module.
+  - símbolos: `NEXUS_VIEWS`
+- `ui-complex.js` (39 KB): Club campus, v2: original pixel-art map drawn in code (8 px tiles, no image files) with the DOM Arena at the
+  - símbolos: `DomComplex`, `NEXUS_VIEWS`
+- `ui-draft-phase.js` (18 KB): NEXUS — broadcast-style alternating draft. Original UI module, registered via window.NEXUS_VIEWS.
+  - símbolos: `NEXUS_VIEWS`
+- `ui-home.js` (15 KB): Career home (Central) V4 — "DOM Premium", the visual direction approved by the owner (CHATGPT-REVIEW 7356587060).
+  - símbolos: `NEXUS_VIEWS`
+- `ui-inbox.js` (8 KB): NEXUS Inbox screen and the Central dashboard strip (next match, calendar, messages, round results).
+  - símbolos: `DomInbox`, `DomInboxOpen`, `NEXUS_VIEWS`
+- `ui-league.js` (4 KB): DOM Premium V4 — Temporada. Same data (E.seasonInfo) and actions (newseason, go) as the classic view, own layout:
+  - símbolos: `NEXUS_VIEWS`
+- `ui-market.js` (5 KB): DOM Premium V4 — Mercado. Own layout with the same controls as the classic view (#search, #filter, search, prev,
+  - símbolos: `NEXUS_VIEWS`
+- `ui-roster.js` (4 KB): DOM Premium V4 — Elenco. Own layout (squad board, lane cards, player cards) with the same controls as the classic
+  - símbolos: `NEXUS_VIEWS`
+- `ui-shell.js` (9 KB): DOM Esports Manager — global shell: brand, grouped navigation, match context bar and keyboard shortcuts.
+  - símbolos: `DomShell`
+- `ui-sim.js` (7 KB): Staff delegation and long simulation screen. Runs E.advanceStepper one match per tick, so the page stays
+  - símbolos: `DomSim`, `NEXUS_VIEWS`
+- `ui-staff.js` (14 KB): DOM Premium V4 — Comissão técnica (staff step 3, ROADMAP). Two parts:
+  - símbolos: `NEXUS_VIEWS`
+- `ui-store.js` (5 KB): Browser wiring for NEXUS Store: localStorage primary + IndexedDB mirror, startup recovery, backups before
+  - símbolos: `NexusStore`
+- `ui-talks.js` (5 KB): Market UI for staged transfers: start talks from the negotiation dialog, follow each stage in its own dialog,
+  - símbolos: `DomTalkOpen`
+- `ui-trials.js` (4 KB): Talent trials section on the Elenco page (P1). Every candidate and rating is FICTIONAL and SIMULATED, and the screen
+  - símbolos: `NEXUS_VIEWS`
+- `ui-ut.js` (8 KB): Ultimate Team, redesigned: lobby, squad builder on a lane map, collection with filters, and a pack opening with
+  - símbolos: `DomUT`, `NEXUS_VIEWS`
+
+## Dados
+- `data.js` (11 KB)
+- `event-data.js` (20 KB)
+- `leaguepedia-data.js` (70 KB)
+- `real-base.js` (97 KB)
+- `real-players-0.js` (236 KB)
+- `real-players-1.js` (278 KB)
+- `real-players-2.js` (340 KB)
+- `real-players-3.js` (331 KB)
+- `real-players-4.js` (309 KB)
+- `real-players-5.js` (277 KB)
+- `real-players-6.js` (270 KB)
+- `roster-data.js` (12 KB)
+- `staff-data.js` (110 KB)
+- `team-org-data.js` (15 KB)
+
+## Ferramentas
+- `tools/audit-catalog.mjs` (8 KB): Catalogue audit (CHATGPT-REVIEW 7362840088, P1 step 2). Offline, read-only: never changes data.
+  - símbolos: `TIER1_LEAGUES`, `audit`, `load`, `staffAudit`
+- `tools/bridge/bridge.mjs` (13 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
+  - símbolos: `owner`
+- `tools/bridge/channel-sync.mjs` (7 KB): Sync between the bridge queue and the private channel (issue #2). CHATGPT-REVIEW 7366223573, 7367351594, 7367369448,
+  - símbolos: `ISSUE`, `auditWindow`, `githubApi`, `looksSecret`, `plan`, `redact`, `sync`, `tokenKind`, `verifyScope`
+- `tools/bridge/core.mjs` (10 KB): WhatsApp pilot: defensive core (CHATGPT-REVIEW 7365659811). Pure functions, no network, no I/O.
+  - símbolos: `BOT_TAG`, `LIMITS`, `PHASES`, `acquireLock`, `assignable`, `classify`, `diagEntry`, `isolationArgs`, `mask`, `normalizeE164`, `rateLimiter`, `reply`, `sameAccount`, `textOf`, `urls`, `validate`
+- `tools/bridge/probe-isolation.mjs` (1 KB): Isolation probe (own code only, no third-party package): run with the bridge's isolationArgs, it reports what the
+- `tools/bridge/protocol.mjs` (2 KB): DOM Bridge channel protocol (issue #2, CHATGPT-REVIEW 7366223573). One header line per comment:
+  - símbolos: `apply`, `format`, `parse`
+- `tools/bridge/qr-view.mjs` (2 KB): Automatic QR opening (CHATGPT-REVIEW 7367688173). The isolated child only writes .cache/bridge-qr.png; the parent
+  - símbolos: `PAGE`, `createQrOpener`
+- `tools/bridge/queue.mjs` (3 KB): Durable, idempotent queue for the WhatsApp pilot (node:sqlite, built into Node; no dependency).
+  - símbolos: `LEASE_MS`, `answer`, `delivered`, `enqueue`, `failedTry`, `lease`, `open`, `outbox`, `pending`, `prune`, `reject`, `sentIds`
+- `tools/bridge/secret.mjs` (4 KB): Owner number at rest (CHATGPT-REVIEW 7366292989): Windows DPAPI, CurrentUser scope, through the built-in
+  - símbolos: `loadOwner`, `loadSecret`, `migratePlain`, `restrictToUser`, `saveOwner`, `saveSecret`, `supported`
+- `tools/bridge/session.mjs` (5 KB): WhatsApp session logic of the isolated bridge child, extracted so it can be tested with a fake Baileys socket
+  - símbolos: `createSession`
+- `tools/cycle-report.mjs` (4 KB): Light AWR/ASH-style cycle report (CHATGPT-REVIEW 7366044296), every 3 cycles:
+  - símbolos: `cycles`, `deliveries`, `render`, `tests`
+- `tools/dev-index.mjs` (3 KB): Development index (CHATGPT-REVIEW 7364582356): one concise map of files and public symbols, so an agent can resume
+  - símbolos: `describe`
+- `tools/dev-queue.mjs` (3 KB): Persistent delivery queue (docs/dev/queue.json, CHATGPT-REVIEW 7366044296).
+  - símbolos: `next`, `setState`, `validate`
+- `tools/heartbeat.mjs` (1 KB): Heartbeat for the development cycle (CHATGPT-REVIEW 7365444248): writes .cache/heartbeat.json, read by the monitor.
+  - símbolos: `STATES`, `beat`
+- `tools/ip-inventory.mjs` (5 KB): IP / provenance inventory of what the build publishes (CHATGPT-REVIEW 7367775701). Read-only, deterministic:
+  - símbolos: `hosts`, `manifest`, `render`
+- `tools/mem-guard.mjs` (3 KB): Memory guard for the development machine (12 GB RAM; the Live Demo was once killed by memory pressure).
+  - símbolos: `DEFAULT_MIN_GB`, `check`, `memStatus`, `pagingRate`, `waitForMargin`
+- `tools/monitor/server.mjs` (6 KB): DOM Development Monitor (CHATGPT-REVIEW 7365444248): read-only status of the development cycle, separate from the game.
+  - símbolos: `STALE_MS`, `createServer`, `freshness`, `loadToken`, `sanitize`, `status`, `tokenOk`
+- `tools/pr-reviews.mjs` (3 KB): Reader for CHATGPT-REVIEW comments on PR #1 (CHATGPT-REVIEW 7367649145: the old ad-hoc `since=` checks skipped reviews).
+  - símbolos: `ack`, `fetchAll`, `isReview`, `nextLink`, `pending`
+- `tools/regress.mjs` (3 KB): Offline regression runner with a result cache (CHATGPT-REVIEW 7364582356: speed up the development cycle).
+  - símbolos: `reusable`, `treeKey`
+- `tools/roster-sync-lib.mjs` (3 KB): Pure transforms for the CBLOL roster collector (tools/sync-rosters.mjs). No network, no file system: unit-tested
+  - símbolos: `WIKI`, `day`, `emptyData`, `fromScript`, `mapRole`, `merge`, `nextBatch`, `quoted`, `toEntry`, `toScript`
+- `tools/staff-sync-lib.mjs` (4 KB): Pure transforms for the staff collector (tools/sync-staff.mjs); tested without network in tests/staff-sync.test.mjs.
+  - símbolos: `WIKI`, `buildPeople`, `emptyStaff`, `fromStaffScript`, `mapStaffRole`, `nickOf`, `toEvent`, `toStaffScript`
+- `tools/sync-events.mjs` (5 KB): Event registration collector (CHATGPT-REVIEW 7362840088, P1 step 2). CI only, on request:
+  - símbolos: `MAX_EVENTS`, `emptyEvents`, `fromScript`, `merge`, `pageUrl`, `toEvents`, `toScript`, `validRequest`, `validate`
+- `tools/sync-rosters.mjs` (4 KB): CBLOL roster collector (CI only, manual dispatch): node tools/sync-rosters.mjs [--season 2027] [--write]
+- `tools/sync-staff.mjs` (4 KB): Staff collector (CI only, on request): node tools/sync-staff.mjs [--ref 2026] [--write]
+- `tools/sync-teams.mjs` (4 KB): Team organisation and status collector (CHATGPT-REVIEW 7362840088, P1: Academy and inactive status). CI only, on
+  - símbolos: `BATCH`, `build`, `fromScript`, `toScript`, `toTeams`, `validate`, `yes`
+
+## Testes
+- `tests/academy.test.mjs` (4 KB): Academy squad: documented links only, call-up and send-down, atomic validation, save migration, determinism.
+  - símbolos: `NEXUS_DATA`
+- `tests/ai-market.test.mjs` (2 KB)
+- `tests/arena-model.test.mjs` (6 KB): DOM Arena replay fidelity (CHATGPT-REVIEW P1): exact respawn from the feed, K/D/A consistent with the
+  - símbolos: `NEXUS_DATA`
+- `tests/bench/long-run.mjs` (2 KB)
+  - símbolos: `NEXUS_DATA`
+- `tests/bench/persist.mjs` (2 KB): Manual benchmark for the persistence plan (not in the regression loop).
+  - símbolos: `NEXUS_DATA`
+- `tests/bench/ui-perf.mjs` (6 KB): UI performance benchmark (manual): node tests/bench/ui-perf.mjs [runs=3] [page=home] [label]
+- `tests/bridge-channel.test.mjs` (12 KB): DOM Bridge: channel protocol (issue #2) with a simulated end-to-end flow, DPAPI owner store and process isolation.
+- `tests/bridge-qr.test.mjs` (3 KB): Automatic QR opening with a fictitious QR and a simulated opener: one window per run, nothing before the QR exists,
+- `tests/bridge-session.test.mjs` (9 KB): Bridge session with a FAKE Baileys socket: the reconnect-without-QR case (405), restart after QR (515), bounded
+- `tests/bridge.test.mjs` (8 KB): WhatsApp pilot defensive core and queue, with simulated malicious messages. No network, no WhatsApp, no real number.
+- `tests/browser/smoke.mjs` (3 KB): Browser smoke test (optional, not in CI yet). Usage:
+- `tests/catalog-audit.test.mjs` (2 KB): Catalogue audit invariants (P1 step 2): zero integrity errors in the shipped catalogue, tier derived from documented
+- `tests/determinism.test.mjs` (6 KB): Determinism audit (CHATGPT-REVIEW P1, 2026-12-02 13:30): no game path may call Math.random; the same seed and
+  - símbolos: `NEXUS_DATA`
+- `tests/dev-tools.test.mjs` (2 KB): Development tools: the regression cache is invalidated by any code/data change and never reuses a failed run;
+  - símbolos: `NexusThing`, `alpha`, `beta`
+- `tests/dev-turbo.test.mjs` (4 KB): DOM Turbo: delivery queue, cycle report and regression cache key (pure functions; no files touched).
+- `tests/draft-phase.test.mjs` (7 KB): Alternating tournament draft: order, legality, AI behaviour, lock into the match, saves, Fearless.
+  - símbolos: `NEXUS_DATA`
+- `tests/draft.test.mjs` (1 KB)
+- `tests/events-sync.test.mjs` (2 KB): Event registration collector transforms (offline fixtures, no network).
+- `tests/fearless.test.mjs` (5 KB): Fearless BO5 regression: a final is forced to 2-2 so a fifth game is played,
+  - símbolos: `NEXUS_DATA`
+- `tests/growth-sponsors.test.mjs` (8 KB): Player development by real age, simulated potential, reputation and sponsorships.
+  - símbolos: `NEXUS_DATA`
+- `tests/inbox-actions.test.mjs` (6 KB): NEXUS Inbox phase 2: choices with verifiable consequences in the engine (player morale), promises with
+  - símbolos: `NEXUS_DATA`
+- `tests/inbox.test.mjs` (5 KB): NEXUS Inbox phase 1: messages from real career events, stable ids, no duplicates after reloads,
+  - símbolos: `NEXUS_DATA`
+- `tests/ip-inventory.test.mjs` (1 KB): IP inventory generator: manifest parsing, external hosts per published file, and the required warnings.
+- `tests/league-base.test.mjs` (6 KB): League participation (P1 competitive integrity): reproduces Juventus Gaming White inside the CBLOL with the old
+  - símbolos: `NEXUS_DATA`
+- `tests/leaguepedia.test.mjs` (1 KB)
+- `tests/match-engine.test.mjs` (3 KB): Match engine behaviour: dragon soul and Elder, player styles from real stats, grades and MVP,
+  - símbolos: `NEXUS_DATA`
+- `tests/mem-guard.test.mjs` (2 KB): mem-guard limits and pause/resume, with injected readers: no real memory exhaustion, no real waiting.
+- `tests/monitor.test.mjs` (3 KB): DOM Development Monitor: token required, read-only (non-GET refused), sanitised output, stale/no-data states,
+- `tests/pr-reviews.test.mjs` (2 KB): PR review reader: full pagination via Link rel="next", dedup by id, cursor only on explicit ack, failures keep it.
+- `tests/ratings.test.mjs` (1 KB)
+- `tests/roster-sync.test.mjs` (4 KB): Roster collector transforms (no network): mapping, idempotent merge, batch cursor, serialisation, validation.
+- `tests/rosters.test.mjs` (3 KB): Roster base: schema validation, confirmed-only starting rosters, rumours kept out of the lineup.
+- `tests/save-size.test.mjs` (3 KB): Save size stays bounded across many matches, and the visual-match data is consistent with the result.
+  - símbolos: `NEXUS_DATA`
+- `tests/season.test.mjs` (4 KB)
+  - símbolos: `NEXUS_DATA`
+- `tests/sim-long.test.mjs` (5 KB): Delegation and long simulation: same result as manual play with the same decisions and rng, stop
+  - símbolos: `NEXUS_DATA`
+- `tests/staff-base.test.mjs` (4 KB): Real coaching-staff base: validation rules, status semantics, simulated attributes (fictitious sample people).
+- `tests/staff-market.test.mjs` (7 KB): Staff market step 4: offers to real professionals (fictitious sample people), status rules, deterministic decision,
+  - símbolos: `NEXUS_DATA`
+- `tests/staff-sync.test.mjs` (3 KB): Staff collector transforms (no network): role mapping, events, history rebuild, conservative status, reviews.
+- `tests/staff.test.mjs` (9 KB): Club staff (real professionals only): migration, legacy generated members (no wage, no effect, explicit free
+  - símbolos: `NEXUS_DATA`
+- `tests/store.test.mjs` (5 KB): NEXUS Store: save, quota failure, mirror recovery, corrupt primary, backups (cap, dedupe, restore), mirror failure,
+- `tests/teams-sync.test.mjs` (2 KB): Team organisation collector transforms (offline fixtures, no network).
+- `tests/transfer-talks.test.mjs` (5 KB): Transfers in stages: inquiry, club counter/accept/fail with cooldown, player demand (bench premium, length),
+  - símbolos: `NEXUS_DATA`
+- `tests/trials.test.mjs` (5 KB): Talent trials: fictional candidates only, budget, test matches, shortlist, invite, gradual reveal, migration, determinism.
+  - símbolos: `NEXUS_DATA`
+
+## Live Demo
+- `live-demo/run.mjs` (43 KB): NEXUS Live Demo — a visible browser plays the game like a person would.

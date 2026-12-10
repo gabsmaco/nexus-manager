@@ -1,0 +1,44 @@
+# Auditoria de elencos — gerado por node tools/roster-audit.mjs em 2026-12-04 (HEAD 5c190f8); só leitura, nada é preenchido
+(sem região): 1/37 clubes com as 5 posições · sem lista de participantes documentada
+Asia Pacific: 8/22 clubes com as 5 posições · LCP 2026: 6 de 8 participantes incompletos
+  CTBC Flying Oyster (ausente do catálogo): vagas top, jungle, mid, adc, sup
+  Deep Cross Gaming: vagas top, sup
+  DetonatioN FocusMe (ausente do catálogo): vagas top, jungle, mid, adc, sup
+  Fukuoka SoftBank HAWKS gaming: vagas top
+  GAM Esports: vagas top, jungle, adc
+  Team Secret Whales: vagas sup
+Brazil: 7/35 clubes com as 5 posições · CBLOL 2026: 6 de 8 participantes incompletos
+  FURIA: vagas top, sup
+  Leviatan: vagas top, jungle, mid, adc, sup
+  LØS: vagas top, mid, sup
+  RED Canids: vagas adc
+  Vivo Keyd Stars: vagas top, mid, sup
+  paiN Gaming: vagas jungle, adc
+China: 7/16 clubes com as 5 posições · LPL 2026: 5 de 12 participantes incompletos
+  JD Gaming: vagas jungle, mid, adc
+  LGD Gaming: vagas sup
+  Ninjas in Pyjamas.CN: vagas top, jungle, mid, adc, sup
+  ThunderTalk Gaming: vagas top, jungle, mid, adc
+  Weibo Gaming: vagas top, jungle, adc, sup
+EMEA: 8/101 clubes com as 5 posições · LEC 2026: 9 de 10 participantes incompletos
+  Fnatic: vagas jungle, adc, sup
+  G2 Esports: vagas jungle, sup
+  GIANTX: vagas top, jungle, mid, adc, sup
+  Movistar KOI: vagas top, adc
+  Natus Vincere: vagas top, adc
+  Shifters: vagas top, jungle, adc
+  SK Gaming: vagas top, jungle, adc, sup
+  Team Heretics: vagas jungle, mid, sup
+  Team Vitality: vagas jungle, mid, adc, sup
+Korea: 8/20 clubes com as 5 posições · LCK 2026: 3 de 10 participantes incompletos
+  BNK FEARX: vagas sup
+  Kiwoom DRX: vagas top, jungle, mid, adc, sup
+  Nongshim RedForce: vagas mid, adc
+North America: 5/31 clubes com as 5 posições · LCS 2026: 7 de 8 participantes incompletos
+  Cloud9: vagas top, adc, sup
+  Dignitas (ausente do catálogo): vagas top, jungle, mid, adc, sup
+  Disguised (ausente do catálogo): vagas top, jungle, mid, adc, sup
+  FlyQuest: vagas top, mid, adc
+  Sentinels: vagas top
+  Shopify Rebellion: vagas top, jungle, mid, adc, sup
+  Team Liquid: vagas sup

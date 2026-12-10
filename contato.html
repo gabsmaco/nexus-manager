@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Contato, feedback e créditos · DOM Esports Manager</title>
+<style>
+ :root{color-scheme:dark}
+ body{margin:0;background:#0d0809;color:#eee6e6;font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif}
+ main{max-width:680px;margin:0 auto;padding:28px 20px 56px}
+ h1{font-size:1.5rem;margin:0 0 4px}h1 span{color:#e0364d}
+ h2{font-size:1.05rem;margin:26px 0 6px;color:#ff8a98}
+ p,li{margin:6px 0}ul{padding-left:1.2rem}small,.muted{color:#b9a9ab}a{color:#ff8a98}
+ .box{border:1px solid #3a2226;border-radius:10px;padding:12px 14px;background:#150d0f;margin:14px 0}
+ .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+ .btns a,.btns button{font:inherit;color:#fff;background:#8f1d2c;border:1px solid #c0394d;border-radius:8px;padding:9px 14px;text-decoration:none;cursor:pointer;min-height:44px;box-sizing:border-box}
+ .btns a:hover,.btns button:hover,.btns a:focus-visible,.btns button:focus-visible{background:#b02439;outline:2px solid #ff8a98}
+ .btns .urg{background:#5a0f1a}
+</style>
+</head>
+<body>
+<main>
+<h1>DOM <span>Esports Manager</span></h1>
+<p class="muted">Contato, feedback, denúncia e créditos</p>
+
+<div class="box"><p>Escolha o assunto e o seu programa de e-mail abre com a mensagem pronta. <b>Não escreva senhas nem dados pessoais</b> no texto. As mensagens são lidas pelo responsável do projeto.</p></div>
+
+<h2>Fale com a gente</h2>
+<div class="btns" id="ct" aria-label="Assuntos de contato">
+ <a data-s="Feedback" href="#">Feedback</a>
+ <a data-s="Bug" href="#">Reportar um bug</a>
+ <a data-s="Denúncia/Remoção" href="#">Denúncia ou pedido de remoção</a>
+ <a class="urg" data-s="URGENTE" href="#">Urgente</a>
+ <button type="button" id="cp">Copiar e-mail</button>
+</div>
+<p class="muted" id="msg" role="status"></p>
+<p><small>Pedido de remoção de conteúdo (foto, nome, escudo): use "Denúncia ou pedido de remoção" e diga qual item e onde aparece. Cada pedido é analisado e respondido.</small></p>
+
+<h2>Referências e créditos</h2>
+<ul>
+ <li><b>Dados de campeonatos e elencos:</b> <a href="https://lol.fandom.com/wiki/League_of_Legends_Esports_Wiki" target="_blank" rel="noopener">Leaguepedia</a>, licença <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. Os dados foram adaptados.</li>
+ <li><b>Calendário e resultados:</b> <a href="https://pandascore.co" target="_blank" rel="noopener">PandaScore</a>, conforme os termos do plano gratuito.</li>
+ <li><b>Ícones de campeões:</b> carregados da rede pública de dados da Riot (Data Dragon). Por isso o seu navegador contata servidores da Riot ao abrir o jogo.</li>
+ <li><b>Música:</b> Soundridemusic.</li>
+ <li><b>Notas, potencial, reputação e patrocínios</b> são simulados, não são fatos.</li>
+</ul>
+
+<h2>Aviso</h2>
+<p>Projeto de fã, gratuito e sem fins lucrativos. Sem afiliação, patrocínio ou licença da Riot Games ou dos clubes. League of Legends e as marcas citadas pertencem aos seus donos.</p>
+<p><a href="privacidade.html">Termos e Política de Privacidade</a> · <a href="./">Voltar ao jogo</a></p>
+</main>
+<script>
+(function(){
+ // the address is assembled here so it is not sitting as plain text in the HTML (less harvesting by robots)
+ var u=['dombeyel','gmail.com'],addr=u[0]+'@'+u[1];
+ var body='O que aconteceu:%0A%0ATela:%0A%0ANavegador:%0A%0A(Não escreva dados pessoais.)';
+ document.querySelectorAll('#ct a[data-s]').forEach(function(a){
+  a.href='mailto:'+addr+'?subject='+encodeURIComponent('[DOM Esports Manager] '+a.getAttribute('data-s'))+'&body='+body});
+ document.getElementById('cp').addEventListener('click',function(){
+  var m=document.getElementById('msg');
+  (navigator.clipboard?navigator.clipboard.writeText(addr):Promise.reject()).then(function(){m.textContent='E-mail copiado: '+addr},function(){m.textContent='Copie manualmente: '+addr})});
+})();
+</script>
+</body>
+</html>

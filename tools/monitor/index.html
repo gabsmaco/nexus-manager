@@ -1,0 +1,48 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#06120d">
+<link rel="manifest" href="/manifest.webmanifest"><title>DOM Development Monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#06120d;--card:#0c1f17;--line:#1d3a2c;--ink:#e7f3ec;--mute:#8fb3a1;--ok:#5fe0a0;--warn:#ffcf5c;--bad:#ff6b7a}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 12px 24px}
+h1{font-size:18px;margin:14px 0 2px}header small{color:var(--mute)}
+.grid{display:grid;gap:10px;margin-top:12px}@media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:0 0 8px;display:flex;justify-content:space-between}
+.b{font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid currentColor}.atual{color:var(--ok)}.antigo{color:var(--warn)}.sem{color:var(--bad)}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ffffff08}.kv b{font-variant-numeric:tabular-nums}
+ul{margin:0;padding-left:18px}li{margin:3px 0}code{font-size:12px;color:var(--mute)}
+#off{display:none;background:#3a1218;border:1px solid var(--bad);padding:8px;border-radius:8px;margin-top:10px}
+#login{display:none}#login input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0a1a13;color:var(--ink)}
+</style></head><body>
+<header><h1>DOM Development Monitor</h1><small id="gen">somente leitura · carregando…</small></header>
+<div id="off">Sem conexão com o monitor. Os dados abaixo são da última leitura e podem estar antigos.</div>
+<div id="login" class="card" style="margin-top:12px"><h2>Acesso</h2><p>Cole o token local (arquivo <code>.cache/monitor-token</code> no PC).</p><input id="tk" type="password" autocomplete="off" aria-label="Token"></div>
+<main class="grid" id="g"></main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(location.hash.startsWith('#t=')){sessionStorage.setItem('dmt',location.hash.slice(3));history.replaceState(null,'',location.pathname)}
+$('tk').onchange=e=>{sessionStorage.setItem('dmt',e.target.value.trim());load()};
+const badge=f=>`<span class="b ${f==='atual'?'atual':f==='antigo'?'antigo':'sem'}">${esc(f||'sem dado')}</span>`;
+const kv=(k,v)=>`<div class="kv"><span>${esc(k)}</span><b>${v==null||v===''?'—':esc(v)}</b></div>`;
+const when=t=>t?new Date(t).toLocaleString('pt-BR'):'—';
+function draw(d){
+ const h=d.heartbeat||{},t=d.tests||{},sy=d.system||{},r=d.repo||{},ld=d.liveDemo;
+ $('gen').textContent='somente leitura · atualizado '+when(d.generated);
+ $('g').innerHTML=`
+ <section class="card"><h2>Ciclo ${badge(h.fresh)}</h2>${kv('Estado',h.state)}${kv('Tarefa',h.task)}${kv('Ciclo',h.cycle)}${kv('Último heartbeat',when(h.at))}${h.next?.length?'<p style="margin:8px 0 2px;color:var(--mute)">Próximas</p><ul>'+h.next.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}</section>
+ <section class="card"><h2>Testes ${badge(t.fresh)}</h2>${kv('Regressão',t.count==null?null:(t.ok?'aprovada':'falhou')+' · '+t.count+' testes')}${kv('Duração',t.totalMs==null?null:(t.totalMs/1000).toFixed(1)+' s')}${kv('Quando',when(t.at))}${(t.slowest||[]).map(x=>kv(x.test,(x.ms/1000).toFixed(1)+' s')).join('')}${kv('Live Demo',ld&&ld.total?ld.passed+'/'+ld.total+' · '+when(ld.at):null)}</section>
+ <section class="card"><h2>Máquina ${badge('atual')}</h2>${kv('CPU',sy.cpuPct==null?null:sy.cpuPct+'%')}${kv('RAM disponível',sy.ramFreeGB+' de '+sy.ramTotalGB+' GB (piso '+sy.floorGB+' GB)')}${kv('Paginação',sy.pagingPerSec==null?'não medida':sy.pagingPerSec+' páginas/s · '+when(sy.pagingAt))}${kv('Disco livre',sy.disk?sy.disk.freeGB+' de '+sy.disk.totalGB+' GB':null)}</section>
+ <section class="card"><h2>Repositório</h2>${kv('Branch',r.branch)}${kv('HEAD',r.head)}<ul>${(r.commits||[]).map(c=>'<li><code>'+esc(c.hash)+'</code> '+esc(c.subject)+'</li>').join('')}</ul></section>
+ <section class="card"><h2>Cotas e contexto</h2>${kv('Tokens',d.quotas?.tokens)}${kv('Contexto',d.quotas?.context)}${kv('Uso do plano',d.quotas?.usage)}<p style="color:var(--mute);margin:6px 0 0">Mostrados só quando disponíveis; nunca estimados.</p></section>`;
+}
+let timer=null;
+async function load(){
+ const tk=sessionStorage.getItem('dmt');if(!tk){$('login').style.display='block';return}
+ try{const r=await fetch('/api/status',{headers:{Authorization:'Bearer '+tk},cache:'no-store'});
+  if(r.status===401){$('login').style.display='block';$('gen').textContent='token inválido';return}
+  const d=await r.json();$('login').style.display='none';$('off').style.display='none';localStorage.setItem('dmlast',JSON.stringify(d));draw(d);
+ }catch{$('off').style.display='block';const l=localStorage.getItem('dmlast');if(l)draw(JSON.parse(l))}
+}
+function schedule(){clearInterval(timer);if(!document.hidden){load();timer=setInterval(load,30000)}}
+document.addEventListener('visibilitychange',schedule);schedule();
+</script></body></html>

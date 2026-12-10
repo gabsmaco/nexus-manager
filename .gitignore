@@ -4,3 +4,16 @@ logos/
 .env*
 __pycache__/
 *.tmp
+referencias/
+node_modules/
+dist/
+live-demo/node_modules/
+live-demo/reports/
+live-demo/package-lock.json
+.cache/
+
+# design handoff: third-party inspiration stays local (may not be redistributable); manifests/definitions versioned
+design/handoff/*/inspiracao/
+# credenciais locais: nunca no repositorio (limpeza de logs, conta de servico)
+.dom-secrets/
+*-sa.json

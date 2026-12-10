@@ -40,7 +40,7 @@ function merge(D,S){
    }
    for(const c of hist.changes||[])for(const v of String(c.RolesIngame||"").split(/[;,]/)){const rr=role(v);if(playable(rr))rolesSeen.add(rr)}
    for(const v of String(row.RoleLast||"").split(/[;,]/)){const rr=role(v);if(playable(rr))rolesSeen.add(rr)}
-   p.leaguepedia={page:key,source:S.source,retrievedAt:S.retrievedAt,currentRole:r||null,currentTeam:page(row.Team)||null,retired:yes(row.IsRetired),roleGames:counts,documentedRoles:[...rolesSeen],rosterChanges:hist.changes||[],imageFile:page(row.Image)||null,image:S.images?.[page(row.Image)]||null};
+   p.leaguepedia={page:key,source:S.source,retrievedAt:row.retrievedAt||S.retrievedAt,currentRole:r||null,currentTeam:page(row.Team)||null,retired:yes(row.IsRetired),roleGames:counts,documentedRoles:[...rolesSeen],rosterChanges:hist.changes||[],imageFile:page(row.Image)||null,image:S.images?.[page(row.Image)]||null};
  }
  return {updated,added,conflicts};
 }

@@ -1,0 +1,17 @@
+{
+ "updated": "2026-12-09",
+ "note": "Entradas conferidas a mao (06-TRANSFERENCIAS-LOL-2027-global.md, Claude do chat). So muda o jogo o que cumprir a regra: status OFICIAL, 2027, destino explicito no catalogo, 1 fonte oficial (clube/liga) e 2 fontes de dominios distintos. Fonte agregadora (LoLNow, Sheep) nao conta como oficial. Rumor e leak so viram noticia rotulada.",
+ "entries": [
+  {"id":"t-g2-rooster","player":"Rooster","from":"Shifters","to":"G2 Esports","status":"OFICIAL","season":"2027","sources":[{"name":"LoLNow","url":"https://lolnow.gg/lol-2027-roster-changes/","official":false}]},
+  {"id":"t-g2-lyncas","player":"Lyncas","from":"Team Vitality","to":"G2 Esports","status":"OFICIAL","season":"2027","sources":[{"name":"LoLNow","url":"https://lolnow.gg/lol-2027-roster-changes/","official":false}]},
+  {"id":"t-g2-mikyx","player":"Mikyx","from":"SK Gaming","to":"G2 Esports","status":"OFICIAL","season":"2027","sources":[{"name":"LoLNow","url":"https://lolnow.gg/lol-2027-roster-changes/","official":false}]},
+  {"id":"t-koi-brokenblade","player":"BrokenBlade","from":"G2 Esports","to":"Movistar KOI","status":"OFICIAL","season":"2027","sources":[{"name":"LoLNow","url":"https://lolnow.gg/lol-2027-roster-changes/","official":false}]},
+  {"id":"t-kc-skewmond","player":"SkewMond","from":"G2 Esports","to":"Karmine Corp","status":"OFICIAL","season":"2027","sources":[{"name":"LoLNow","url":"https://lolnow.gg/lol-2027-roster-changes/","official":false}]},
+  {"id":"t-c9-corejj","player":"CoreJJ","from":"Team Liquid","to":"Cloud9","status":"OFICIAL","season":"2027","sources":[{"name":"LoLNow","url":"https://lolnow.gg/lol-2027-roster-changes/","official":false}]},
+  {"id":"t-drx-viper","player":"Viper","from":"Bilibili Gaming","to":"Kiwoom DRX","status":"OFICIAL","season":"2027","sources":[{"name":"Insider/Loadout","url":"https://theloadout.com/viper-joins-kiwoom-drx-with-scout-and-duro-after-worlds-win","official":false},{"name":"Inven Global","url":"https://www.invenglobal.com/articles/29576/kiwoom-drx-announces-signing-of-five-players-including-viper-and-scout","official":false}]},
+  {"id":"t-aiming-exit","player":"Aiming","from":"Kiwoom DRX","status":"OFICIAL","season":"2027","sources":[{"name":"Strafe","url":"https://www.strafe.com/news/read/lck-2027-transfer-market-tracker-all-moves/","official":false}]},
+  {"id":"r-lospa-sk","player":"Lospa","to":"SK Gaming","status":"LEAK","season":"2027","sources":[{"name":"Sheep Esports","url":"https://www.sheepesports.com/en/articles/lol-2026-offseason-live-tracker/en","date":"2026-11-01"}]},
+  {"id":"r-ceos-red","player":"Ceos","to":"RED Canids","status":"LEAK","season":"2027","sources":[{"name":"Sheep Esports","url":"https://www.sheepesports.com/en/articles/lol-2026-offseason-live-tracker/en","date":"2026-11-27"}]},
+  {"id":"r-zven-fq","player":"Zven","to":"FlyQuest","status":"LEAK","season":"2027","sources":[{"name":"Sheep Esports","url":"https://www.sheepesports.com/us/articles/sources-zven-set-to-join-flyquest-for-lcs-2027/en","date":"2026-10-19"}]}
+ ]
+}

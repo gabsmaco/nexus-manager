@@ -1,0 +1,15 @@
+{
+ "updated": "2026-12-09",
+ "source": {"author": "@ratotolol", "what": "artes 'CBLOL 2027, janela de transferencias' (X, 09/12/2026), 8 prints enviados pelo titular", "transcribedBy": "Claude do chat (MSG-094, trecho EXTRA)", "official": false},
+ "note": "Camada LEAK: lista o que as artes dizem, sem inferir direcao. A fonte do trecho NAO distingue chegada/saida para os 4 primeiros clubes (nome citado = presente na arte). Nada aqui muda elenco: so a regra de transferencias (OFICIAL, destino explicito, 1 fonte oficial + 2 dominios) move jogador. Selos individuais (OFICIAL/FONTES/NEGOCIA/EM DUVIDA) nao foram transcritos: 'nao informado'.",
+ "clubs": {
+  "Fluxo W7M": {"listed": [{"name": "Makes", "role": "top"}, {"name": "CarioK", "role": "jungle"}, {"name": "Brance", "role": "adc"}, {"name": "Telas", "role": "sup"}, {"name": "Sephis", "role": "staff"}], "stays": ["Cody"]},
+  "Vivo Keyd Stars": {"listed": [{"name": "Guigo"}, {"name": "Fuuu"}, {"name": "Morttheus"}, {"name": "Momochi"}, {"name": "Shini"}], "stays": ["Disamis"]},
+  "paiN Gaming": {"listed": [{"name": "STEPZ"}, {"name": "Rabelo"}, {"name": "Trymbi"}, {"name": "Smiley", "role": "head coach"}, {"name": "Maestro", "role": "diretoria"}, {"name": "brTT", "role": "diretoria"}], "stays": ["Boal", "Namiru"]},
+  "LOUD": {"listed": [{"name": "ceo", "role": "adc"}, {"name": "Croc", "role": "comissao"}, {"name": "Ti0ben", "role": "comissao"}], "stays": ["xyno", "Sinatra", "Kaze", "uZent"]},
+  "LØS": {"arriving": [{"name": "Howling"}, {"name": "FIESTA"}, {"name": "JoJo"}], "stays": ["Curse", "Duduhh", "Enatron"]},
+  "FURIA": {"listed": [{"name": "Feng", "role": "top"}, {"name": "fNb", "role": "top"}], "negotiating": [{"name": "frosty", "role": "sup"}]},
+  "RED Canids": {"arriving": [{"name": "Wayne"}], "openSlots": 2, "negotiating": [{"name": "Ceos"}]},
+  "Leviatan": {"openSlots": 5}
+ }
+}

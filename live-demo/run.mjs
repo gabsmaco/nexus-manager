@@ -1381,6 +1381,16 @@ async function cycle(){
 
 /* ---------- Lotes 1B/2 do beta: novos fluxos (CLAUDE.md: todo fluxo novo ganha passo) ---------- */
 async function lotesBeta(){
+ await feature('Vendas e propostas: colocar um jogador à venda e retirar da venda',async()=>{
+  await nav('sales');await page.waitForSelector('#salesRoster',{timeout:8000});
+  if(!await page.locator('[data-sale="list"]').count()){console.log('  vendas: elenco sem jogador para listar');return false}
+  const id=await page.locator('[data-sale="list"]').first().getAttribute('data-id');
+  await click('[data-sale="list"][data-id="'+id+'"]');
+  const on=await page.evaluate(i=>E.saleListed(s).some(l=>l.id===i),id);
+  await click('[data-sale="unlist"][data-id="'+id+'"]');
+  const off=await page.evaluate(i=>!E.saleListed(s).some(l=>l.id===i),id);
+  await nav('home');return on&&off;
+ });
  await feature('Tema da carreira: o clube com paleta medida pinta o acento; Configurações volta ao vermelho DOM e religa',async()=>{
   await nav('home');
   const state=()=>page.evaluate(()=>({theme:document.documentElement.dataset.teamTheme||'',br:getComputedStyle(document.documentElement).getPropertyValue('--br-1').trim(),themed:!!window.NexusTeamTheme?.vars(s.team),team:s.team}));

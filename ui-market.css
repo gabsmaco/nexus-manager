@@ -38,3 +38,12 @@
 .mk-f2{gap:6px}
 .mk-f2 select{flex:1 1 130px;height:36px;font-size:var(--fs-sm)}
 .mk-f2-note{grid-column:1/-1;display:block;margin-top:-2px}
+
+/* Sales and offers (owner request 2026-12-10) */
+.sl-wrap{display:grid;gap:var(--sp-4)}
+.sl-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2)}
+.sl-offer,.sl-row{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;justify-content:space-between;padding:var(--sp-3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2)}
+.sl-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
+.sl-ask{display:flex;gap:var(--sp-2);align-items:center}
+.sl-ask input{width:9em}
+.sl-msg{color:var(--text-strong);border-left:3px solid var(--accent);padding-left:var(--sp-3)}

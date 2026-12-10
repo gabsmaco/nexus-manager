@@ -520,6 +520,11 @@ function match(s,x,rng){
   if(!s.sandbox&&s.money<cost)return "Saldo insuficiente para rescisão.";
   debit(s,"Rescisão: "+P[id].name,cost);remove(s,id);s.log.unshift("Liberado: "+P[id].name);return ""
  };
+ // Sale of one of OUR players to another club (player-sales.js decides who offers what). The buying club pays the contract off, so there is no release cost.
+ E.sellPlayer=function(s,id,club,fee){migrate(s);if(!s.roster.includes(id))return "Jogador indisponível.";if(s.roster.length<=5)return "Elenco mínimo: mantenha ao menos cinco jogadores.";
+  if(!E.T||!E.T[club]||club===s.team)return "Clube comprador inválido.";if(!valid(fee,0,100000000))return "Valor inválido.";
+  remove(s,id);s.career.ownership[id]=club;if(!s.sandbox){s.money+=fee;s.career.earned+=fee;entry(s,"Venda: "+P[id].name,fee)}
+  s.log.unshift("Venda: "+P[id].name+" para "+(E.T[club].name||club));return ""};
  E.autoLine=function(s){migrate(s);for(const r of R){let best=s.roster.map(id=>E.player(s,id)).filter(p=>p?.role===r).sort((a,b)=>b.overall-a.overall)[0];if(!best){const pool=D.players.filter(p=>p.role===r&&!s.roster.includes(p.id)&&!club(s,p.id)).sort((a,b)=>E.rating(b)-E.rating(a));for(const p of pool){if(!E.sign(s,p.id)){best=E.player(s,p.id);break}}}if(best)E.assign(s,best.id)}};
  E.finances=function(s){const c=migrate(s);return {weekly:s.roster.reduce((sum,id)=>sum+(c.contracts[id]?.weekly||0),0),debt:c.debt,payDay:c.payDay,earned:c.earned,spent:c.spent,expiring:s.roster.filter(id=>c.contracts[id]?.until-s.day<=30).length,ledger:c.ledger}};
  E.payDebt=function(s){migrate(s);if(s.sandbox)return "Dívida não é cobrada no sandbox.";if(!s.career.debt)return "Sem dívida pendente.";const n=Math.min(Math.max(0,s.money),s.career.debt);if(!n)return "Saldo insuficiente.";debit(s,"Pagamento de dívida salarial",n);s.career.debt-=n;return ""};

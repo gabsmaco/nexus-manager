@@ -2388,14 +2388,14 @@
    "deps": [
     "bugs-a3-kit-helper-unico"
    ],
-   "state": "em-andamento",
+   "state": "feito",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "E",
    "origem": "MSG-124",
-   "note": "Auditoria por leitura de código em docs/dev/METRICS-AUDIT.md: tudo deriva de contadores/snapshots do motor; exceções: bônus de resultado nas notas e interpolação de vida/nível na Arena. Faltam: rotular o bônus, confirmar a origem de wards/vision.",
-   "changedAt": "2026-12-10T09:10:04.878Z"
+   "note": "METRICS-AUDIT.md: tudo deriva de contadores/snapshots do motor; bônus de resultado das notas agora rotulado; wards/vision confirmados como contadores da simulação; vida/nível interpolados entre snapshots (documentado). Não visto em navegador.",
+   "changedAt": "2026-12-10T09:25:41.626Z"
   },
   {
    "id": "m124-4-treinador-ia-visivel",

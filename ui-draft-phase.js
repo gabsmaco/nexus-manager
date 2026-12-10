@@ -37,7 +37,7 @@
   const side=(i,title)=>`<div><div class="eyebrow">${title}</div>${g[i].map(p=>`<div class="nx-grade" style="--g:${Math.max(0,Math.min(100,p.grade*10))}%"><span>${role(p.role)}</span><b>${h(p.name)}</b><small>${h(champ(p.champion)?.name||p.champion)} · ${STYLE[p.style]||''}</small><em class="${p.grade>=7.5?'hi':p.grade<5.5?'lo':''}">${p.grade.toFixed(1)}</em></div>`).join('')}</div>`;
   const obj=i=>[b[i]?.soul?'alma do dragão':'',b[i]?.elders?b[i].elders+'× Ancião':''].filter(Boolean).join(' · ');
   return `<section class="panel nx-last"><div class="row"><h3>Última partida · ${r.win?'Vitória':'Derrota'} ${r.kills} × ${r.enemy} contra ${h(r.opponent)}</h3><span class="spacer"></span>${window.NEXUS_VIEWS.arena&&r.report.feed?btn('Replay da partida (já disputada)','go','arena'):''}<span class="tag lime">MVP ${h(r.report.mvp)} · ${Number(r.report.mvpGrade).toFixed(1)}</span></div>
-   <small class="muted">${r.minutes} min${obj(0)?' · Azul: '+obj(0):''}${obj(1)?' · Vermelho: '+obj(1):''} · notas simuladas de 0 a 10</small><div class="nx-grades">${side(0,team(s.team))}${side(1,h(r.opponent))}</div></section>`;
+   <small class="muted">${r.minutes} min${obj(0)?' · Azul: '+obj(0):''}${obj(1)?' · Vermelho: '+obj(1):''} · notas simuladas de 0 a 10 (incluem um pequeno ajuste pelo resultado da partida)</small><div class="nx-grades">${side(0,team(s.team))}${side(1,h(r.opponent))}</div></section>`;
  }
 
  /* ---------- Series context ---------- */

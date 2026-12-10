@@ -13,7 +13,7 @@ Regra: "se não houve evento, não existe número". Leitura de código, sem exec
 | Previsão de resultado, potencial, reputação, patrocínio | simulados | sempre rotulados como simulados na interface |
 
 ## Ações
-1. Rotular na ficha de notas que o bônus de vitória/derrota entra no cálculo (pequeno, ainda por fazer).
-2. Abrir `wards`/`vision` no motor e confirmar a origem (pendente).
+1. FEITO: a ficha de notas (ui-draft-phase.js) diz que a nota inclui um pequeno ajuste pelo resultado.
+2. FEITO: `wards`/`vision` são contadores incrementados no laço da simulação (engine.js ~387, por sorteio determinístico do `rng` e prioridade de visão da tática); vêm do estado da simulação, não de dado externo.
 3. Mostrar "interpolado" no tooltip de vida/nível da Arena (opcional).
 Nenhum valor foi alterado nesta auditoria.

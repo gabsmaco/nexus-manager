@@ -116,9 +116,11 @@ g.NexusEngine={utPool,utEligible,D,R,P,T,clubOf,rating,rarityOf,rarityBands,init
   const sig=x=>1/(1+Math.exp(-x));
   const familiarity=(p,c)=>{const row=(p?.pool||[]).find(x=>x[0]===c.name||x[0]===c.key);return Math.min(5,Math.log1p(Math.max(0,Number(row?.[1])||0))*1.1)};
   const enemyTeam=s=>E.next(s);
-  function enemyPlayers(s){const op=enemyTeam(s);if(op&&E.coverVacancies)E.coverVacancies(s,op.id);// real free agent before any synthetic filler (7398812487)
+  // M4 (audit P1-4): PURE. It no longer hires the free agent that fills a vacancy (that write happened on every render of the draft/lobby);
+  // it computes the same hire (E.vacancyMoves) and overlays it, so what the draft shows is exactly what E.simulate will field after it commits (E.coverVacancies).
+  function enemyPlayers(s){const op=enemyTeam(s);const hired=new Set((op&&E.vacancyMoves?E.vacancyMoves(s,op.id):[]).map(m=>m.id));
  // no synthetic filler (elenco-2-sem-reserva-ia): an empty position is simply absent; the season layer postpones the match
- return Object.fromEntries(R.map(r=>{const p=D.players.filter(x=>E.clubOf(s,x)===op?.id&&x.role===r).sort((a,b)=>E.rating(b)-E.rating(a))[0];return [r,p?{...p,overall:E.rating(p)}:null]}).filter(([,p])=>p))}
+ return Object.fromEntries(R.map(r=>{const p=D.players.filter(x=>(hired.has(x.id)||E.clubOf(s,x)===op?.id)&&x.role===r).sort((a,b)=>E.rating(b)-E.rating(a))[0];return [r,p?{...p,overall:E.rating(p)}:null]}).filter(([,p])=>p))}
   // positions the next opponent still cannot field after trying a real free agent (E.coverVacancies)
   E.opponentGaps=function(s){const op=enemyTeam(s);if(!op)return [];const have=enemyPlayers(s);return R.filter(r=>!have[r])};
   function synergy(c,other){return (trait(c,"engage")*trait(other,"burst")+trait(c,"peel")*trait(other,"dps")+trait(c,"cc")*trait(other,"poke"))/120}
@@ -410,6 +412,7 @@ function match(s,x,rng){
 }
   E.simulate=function(s,card=false,rng=Math.random){
     if(card)return cardBattle(s,rng);
+    {const op=enemyTeam(s);if(op&&E.coverVacancies)E.coverVacancies(s,op.id)}// M4: the opponent's vacancy is filled here (a real match), never by looking at the draft screen
     const x=context(s),picks=R.map(r=>x.blue[r]),excluded=blocked(s);
     if(R.some(r=>!x.own[r]))return {error:"Complete as cinco posições antes de jogar."};
     if(picks.some(k=>!k)||new Set(picks).size!==5||R.some(r=>!C.get(x.blue[r])?.roles.includes(r)||excluded.has(x.blue[r])))return {error:"Draft inválido: confira posições, bans e Fearless."};
@@ -695,19 +698,26 @@ function match(s,x,rng){
  // synthetic player. Recorded in the save's ownership and in aiMarket.history (kind "vaga"), shown as simulated news.
  // Idempotent: once the role is filled nothing else happens; deterministic: rating, then id.
  const REG={Brazil:'Brasil',EMEA:'Europa','North America':'América do Norte',Korea:'Coreia',China:'China','Asia Pacific':'Pacífico'};
- E.coverVacancies=function(s,teamId){
+ // M4: the free agents a team WOULD hire for its empty positions. Reads only; the same rule coverVacancies applies.
+ E.vacancyMoves=function(s,teamId){
   if(!s||!teamId||teamId===s.team||!T[teamId])return [];
-  const c=E.migrateCareer(s);
-  if(!c.aiMarket||c.aiMarket.version!==1)c.aiMarket={version:1,lastSeason:0,budgets:Object.create(null),history:[]};
-  const m=c.aiMarket;if(!Array.isArray(m.history))m.history=[];
-  const club=p=>owns(c.ownership,p.id)?c.ownership[p.id]:p.team,mine=new Set(s.roster||[]),reg=REG[T[teamId].region],moves=[];
+  const own=s.career&&s.career.ownership&&typeof s.career.ownership==='object'?s.career.ownership:{};
+  const club=p=>owns(own,p.id)?own[p.id]:p.team,mine=new Set(s.roster||[]),reg=REG[T[teamId].region],moves=[];
   for(const role of R){
    if(D.players.some(p=>p.role===role&&club(p)===teamId))continue;
    const pool=D.players.filter(p=>p.role===role&&!p.inactiveSince&&!mine.has(p.id)&&club(p)==null),local=pool.filter(p=>p.region===reg);
    const pick=(local.length?local:pool).sort((a,b)=>E.rating(b)-E.rating(a)||String(a.id).localeCompare(String(b.id)))[0];
    if(!pick)continue;
-   c.ownership[pick.id]=teamId;moves.push({id:pick.id,from:null,to:teamId,role,fee:0,bonus:0,kind:'vaga',season:s.season?.number||1});
+   moves.push({id:pick.id,from:null,to:teamId,role,fee:0,bonus:0,kind:'vaga',season:s.season?.number||1});
   }
+  return moves;
+ };
+ E.coverVacancies=function(s,teamId){
+  if(!s||!teamId||teamId===s.team||!T[teamId])return [];
+  const c=E.migrateCareer(s);
+  if(!c.aiMarket||c.aiMarket.version!==1)c.aiMarket={version:1,lastSeason:0,budgets:Object.create(null),history:[]};
+  const m=c.aiMarket;if(!Array.isArray(m.history))m.history=[];
+  const moves=E.vacancyMoves(s,teamId);for(const mv of moves)c.ownership[mv.id]=teamId;
   if(moves.length){m.history=[...moves,...m.history].slice(0,100);if(Array.isArray(s.log))s.log.unshift('Mercado IA (simulado): '+(T[teamId].name||teamId)+' contratou '+moves.map(x=>x.id).join(', ')+' para posição vaga')}
   return moves;
  };

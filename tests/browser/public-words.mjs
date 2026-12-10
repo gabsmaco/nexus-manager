@@ -17,7 +17,7 @@ const base='http://127.0.0.1:'+srv.address().port+'/',br=await chromium.launch({
 try{
  const ctx=await br.newContext({viewport:{width:1280,height:800}});await ctx.addInitScript(()=>{try{localStorage.setItem('dom-menu-all','1')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
  await p.goto(base+'?start=paiN%20Gaming&tutorial=off',{waitUntil:'load'});await p.waitForSelector('#nav button[data-id="home"]');
- const BAD=/\bbeta\b|MSG-\d|\bTODO\b|\bundefined\b|\bnull\b|\bNaN\b|\[object|\bP[0-3]-\d+|Lote [A-C]\b|convidado-teste|\bdebug\b|em constru[cç][aã]o|\bdemo\b|\bLab\b/i;
+ const BAD=/\bbeta\b|MSG-\d|\bTODO\b|\bundefined\b|\bnull\b|\bNaN\b|\[object|\bP[0-3]-\d+|Lote [A-C]\b|convidado-teste|\bdebug\b|em constru[cç][aã]o|\bdemo\b|\bLab\b|\bpiloto\b|laborat[oó]rio|\bseed\b|experimental|ZIP V12|sint[eé]tic[ao]|Data Dragon/i;
  const ids=await p.evaluate(()=>[...new Set([...(typeof nav!=='undefined'?nav.map(x=>x[0]):[]),...Object.keys(window.NEXUS_VIEWS||{})])]);
  for(const s of ['Versão beta','MSG-12','undefined','convidado-teste'])assert.ok(BAD.test(s),'controle negativo: a regex precisa pegar '+s);
  const found=[];

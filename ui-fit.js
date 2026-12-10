@@ -1,10 +1,10 @@
 /* NEXUS — ajuste automatico a tela: se a pagina e mais alta que a janela, reduz a escala (zoom) o suficiente para
    caber sem rolagem (minimo 72%); o menu nunca fica mais largo que a janela (quebra em 2 linhas se precisar).
-   Desligar: localStorage nexus-fit = "off" ou ?fit=0. Nao altera dados nem regras. */
+   Agora vem DESLIGADO (ele encolhia a página e anulava o zoom do usuário, audit P1-13). Ligar: localStorage nexus-fit = "on" ou ?fit=1. Nao altera dados nem regras. */
 (function(){
  'use strict';
- let off=false;try{off=localStorage.getItem('nexus-fit')==='off'||/[?&]fit=0/.test(location.search)}catch(e){}
- if(off)return;
+ let on=false;try{on=(localStorage.getItem('nexus-fit')==='on'||/[?&]fit=1/.test(location.search))&&!/[?&]fit=0/.test(location.search)}catch(e){}
+ if(!on)return;
  // phone/touch (02-MSG-090): the page scrolls normally; shrinking it would take the touch targets below 44 px
  try{if(matchMedia('(pointer:coarse)').matches||innerWidth<700)return}catch(e){}
  const MIN=.72,root=document.documentElement;let z=1,raf=0,busy=false;

@@ -38,7 +38,7 @@
  /* ---------- Match model built from the report ---------- */
  let M=null,clock=0,playing=false,speed=1,highlight=true,sound=false,archFx=true,lastFrame=0,loopOn=false,shown=0;
  const fx=[],banners=[],narration=[];
- let tilt=true;try{tilt=localStorage.getItem('dom-arena-tilt')!=='0'}catch(e){}
+ let tilt=true;try{const tv=localStorage.getItem('dom-arena-tilt');tilt=tv===null?!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches):tv!=='0'}catch(e){}// no saved choice + reduced motion = flat map
  const sideName=i=>i?'Vermelho':'Azul';
  function build(r){
   const rep=r.report,snaps=rep.snapshots||[],feed=rep.feed||[];

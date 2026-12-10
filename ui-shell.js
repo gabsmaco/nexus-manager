@@ -64,7 +64,7 @@
  function shell(){
   const top=document.querySelector('.topbar');if(!top)return;
   if(!top.dataset.dm){top.dataset.dm='1';
-   top.innerHTML=`<div class="dm-brand">${MARK}<div><b>DOM</b><span>Esports Manager</span></div></div><div id="dmContext" class="dm-context"></div><div class="dm-tools"><button class="dm-help" data-a="dmhelp" title="Atalhos de teclado (?)" aria-label="Atalhos de teclado">?</button></div><div id="topnav" hidden></div>`;
+   top.innerHTML=`<button type="button" class="dm-brand" aria-label="Abrir o menu inicial do DOM Esports Manager">${MARK}<div><b>DOM</b><span>Esports Manager</span></div></button><div id="dmContext" class="dm-context"></div><div class="dm-tools"><button class="dm-help" data-a="dmhelp" title="Atalhos de teclado (?)" aria-label="Atalhos de teclado">?</button></div><div id="topnav" hidden></div>`;
    const side=document.querySelector('aside');
    if(side){side.querySelector('.brand')?.remove();const foot=side.querySelector('.sidefoot');
     // V4: horizontal navigation; the dedication moves to the page footer (discreet, always visible).
@@ -98,9 +98,10 @@
  const previous=render;
  render=function(){previous();shell()};
 
+ const scOff=()=>{try{return localStorage.getItem('dom-shortcuts')==='off'}catch(e){return false}};
  function help(){
   const m=$('modal');if(!m)return;const ids=flat();
-  m.innerHTML=`<div class="dm-shortcuts"><h3>Atalhos de teclado</h3><ul>${ids.slice(0,9).map((id,i)=>`<li><kbd>${i+1}</kbd>${h(label(id))}</li>`).join('')}<li><kbd>?</kbd>Mostrar atalhos</li><li><kbd>Esc</kbd>Fechar janela</li></ul><button class="primary" data-a="dmclose">Fechar</button></div>`;
+  m.innerHTML=`<div class="dm-shortcuts"><h3>Atalhos de teclado</h3><ul>${ids.slice(0,9).map((id,i)=>`<li><kbd>${i+1}</kbd>${h(label(id))}</li>`).join('')}<li><kbd>?</kbd>Mostrar atalhos</li><li><kbd>Esc</kbd>Fechar janela</li></ul><label class="dm-scopt"><input type="checkbox" id="dmSc" ${scOff()?'':'checked'}> Atalhos de teclado 1 a 9 ligados</label><button class="primary" data-a="dmclose">Fechar</button></div>`;
   if(!m.open)m.showModal();
  }
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -112,8 +113,22 @@
   const el=document.activeElement,typing=el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable);if(typing)return;
   if($('modal')?.open){if(e.key==='Escape')return;return}
   if(e.key==='?'){e.preventDefault();help();return}
-  if(/^[1-9]$/.test(e.key)){const id=flat()[+e.key-1];if(id&&id!==page){e.preventDefault();go(id)}}
+  if(/^[1-9]$/.test(e.key)){if(scOff())return;const id=flat()[+e.key-1];if(id&&id!==page){e.preventDefault();go(id)}}
  });
+ document.addEventListener('change',e=>{if(e.target&&e.target.id==='dmSc'){try{localStorage.setItem('dom-shortcuts',e.target.checked?'on':'off')}catch(err){}}});
+ // focus after render(): the app rebuilds #nav and #view (innerHTML), which destroys the focused control and sends the focus to <body>.
+ // Independent of how many wrappers render() has: remember the last focused control inside #nav/#view and, when it is removed from the page
+ // while nothing else has focus, put the focus back on its replacement (same id, data-a+data-id, data-id in the nav, or aria-label).
+ (function(){let last=null;
+  const desc=a=>({el:a,id:a.id||'',a:(a.dataset&&a.dataset.a)||'',i:(a.dataset&&a.dataset.id)||'',l:a.getAttribute('aria-label')||'',n:!!a.closest('#nav')});
+  document.addEventListener('focusin',e=>{const a=e.target;last=a&&a.closest&&a.closest('#nav,#view')&&a!==document.body?desc(a):null},true);
+  document.addEventListener('focusout',e=>{if(e.relatedTarget)last=null},true);
+  const restore=()=>{if(!last||last.el.isConnected||document.activeElement!==document.body)return;const k=last;last=null;
+   try{const root=document.getElementById(k.n?'nav':'view');if(!root)return;let el=k.id?document.getElementById(k.id):null;
+    if(!el){const q=[k.a&&k.i&&'[data-a="'+CSS.escape(k.a)+'"][data-id="'+CSS.escape(k.i)+'"]',k.i&&k.n&&'[data-id="'+CSS.escape(k.i)+'"]',k.a&&'[data-a="'+CSS.escape(k.a)+'"]',k.l&&'[aria-label="'+CSS.escape(k.l)+'"]'].filter(Boolean);for(const s of q){el=root.querySelector(s);if(el)break}}
+    if(el&&el.focus){el.focus({preventScroll:true});last=desc(el)}}catch(err){}};
+  const start=()=>{const o=new MutationObserver(()=>{if(last&&!last.el.isConnected)setTimeout(restore,0)});for(const id of ['nav','view']){const n=document.getElementById(id);if(n)o.observe(n,{childList:true,subtree:true})}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();
  try{shell()}catch(e){}
  window.DomShell={BRAND,SLOGAN,DEDICATION,order,label,collapsed:()=>collapsed};
 })();

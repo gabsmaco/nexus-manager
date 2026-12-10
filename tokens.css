@@ -11,9 +11,9 @@
  /* text */
  --text:#edf4f8;--muted:#96a7b5;--text-strong:var(--white);--text-dim:#8ea0b2;
  /* brand and accents */
- --accent:#e95367;--mint:#ec5065;--lime:#ec5065;--gold:#f25a6f;--teal:#c92339;
+ --accent:#e95367;--mint:#ec5065;--lime:#ec5065;--rubro:#f25a6f;--teal:#c92339;
  /* sides and states (blue/red only for teams and alerts) */
- --side-blue:var(--blue);--side-red:var(--red);--ok:#5fe0a0;--warn:var(--gold);--danger:var(--red);--info:var(--blue);
+ --side-blue:var(--blue);--side-red:var(--red);--ok:#5fe0a0;--warn:var(--rubro);--danger:var(--red);--info:var(--blue);
  /* focus */
  --focus-ring:0 0 0 2px var(--bg),0 0 0 4px var(--accent);
  /* type */
@@ -32,16 +32,16 @@
 :root{/* DOM green identity: exact values already used by the components (2026-12-04), named by role; same rendering */
  --dom-border:#31282a;--dom-border-strong:#2f5a46;--dom-border-muted:#403436;--dom-border-arena:#31282a;
  --dom-surface-ink:#1c1718;--dom-surface-green:#141111;--dom-panel-night:#191415;--dom-night-0:#100d0e;--dom-night-1:#201a1b;
- --dom-on-gold:#190205;--dom-gold-soft:#de7684;--dom-gold-bright:#f47b8b;--dom-alert-pink:#ff8fb8;
+ --dom-on-rubro:#190205;--dom-rubro-soft:#de7684;--dom-rubro-bright:#f47b8b;--dom-alert-pink:#ff8fb8;
  --dom-text-cool:#a9b6c9;--dom-text-sage:#b9cbc1;--dom-text-bright:#f5f7fb;
 }
 :root{/* design-tokens step 2 (2026-12-06): the raw colours repeated most across the components, named by role with their
    exact values, so the codemod swaps them with an identical rendering. White veils by opacity (%), shades, accent veils. */
  --veil-3:#ffffff08;--veil-4:#ffffff0a;--veil-5:#ffffff0d;--veil-6:#ffffff10;--veil-7:#ffffff12;--veil-8:#ffffff14;--veil-10:#ffffff1a;--veil-13:#ffffff22;
  --shade-53:#00000088;--shade-67:#000000aa;
- --gold-veil-33:#f25a6f55;--gold-veil-53:#f25a6f88;--lime-veil-40:#ec506566;--teal-veil-13:#c9233922;
+ --rubro-veil-33:#f25a6f55;--rubro-veil-53:#f25a6f88;--lime-veil-40:#ec506566;--teal-veil-13:#c9233922;
  --dom-text-sage-dim:#9fb5a8;--dom-text-sage-deep:#8fa89b;--dom-text-slate:#9fb3c8;--dom-text-slate-2:#9fb0c8;--dom-text-slate-dim:#6f8597;
- --dom-ink-green:#141111;--dom-ink-lime:#0f0d0d;--dom-gold-pale:#f8adb7;--dom-orange:#ee2d47;
+ --dom-ink-green:#141111;--dom-ink-lime:#0f0d0d;--dom-rubro-pale:#f8adb7;--dom-orange:#ee2d47;
 }
 @media (prefers-reduced-motion:reduce){:root{--dur-fast:0s;--dur-med:0s;--dur-slow:0s}}
 /* keyboard focus always visible (zero specificity: components may refine it, never remove it) */

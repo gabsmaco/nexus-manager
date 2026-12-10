@@ -65,6 +65,8 @@ async function saveReport(){
 /* ---------- Controls shared with the page overlay ---------- */
 const ctl={state:CI?'running':'idle',speed:Number(opt('speed',1)),restart:false,step:'',cycle:0};
 class Restart extends Error{}
+// headless/CI: nobody uses the control panel, and it sits bottom-right over the product (it covered the tutorial chip close button), so it is not drawn
+const HIDE_PANEL="(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#nx-demo{display:none!important}';document.head.appendChild(st)})})()";
 const OVERLAY=`(()=>{const boot=()=>{if(window.__nxDemo)return;window.__nxDemo=1;
  const css=document.createElement('style');css.textContent=\`
  #nx-cursor{position:fixed;left:0;top:0;width:22px;height:22px;pointer-events:none;z-index:2147483647;transform:translate(-3px,-2px);transition:none}
@@ -107,7 +109,7 @@ async function openSession(){
   else if(cmd==='restart'){ctl.restart=true;ctl.state='running'}else if(cmd?.startsWith('speed:'))ctl.speed=Number(cmd.slice(6))||1;
   status();
  });
- await ctx.addInitScript(OVERLAY);
+ await ctx.addInitScript(OVERLAY);if(HEADLESS)await ctx.addInitScript(HIDE_PANEL);
  // capturas-limpas: count third-party media requested during the run (portraits, crests, champion art); a capture pack
  // for external use needs 0 (the --pi-neutro build), and the report records it
  report.mediaRequests=0;ctx.on('request',r=>{if(/\/(photos|logos)\/|ddragon|data-dragon/i.test(r.url()))report.mediaRequests++});
@@ -121,7 +123,7 @@ const MENU_ALL=()=>{try{localStorage.setItem("dom-menu-all","1")}catch(e){}};awa
  if(CAPTURE)await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.id='nx-capture';st.textContent='#nx-demo,#nx-cursor,.nx-ripple{display:none!important}';document.head.appendChild(st)})});
  // --video needs Playwright's ffmpeg binary (a download the owner has not authorized): without it, warn and run without video
  try{page=await ctx.newPage()}catch(e){if(!flag('video')||!/ffmpeg/i.test(String(e.message)))throw e;console.log('aviso: --video exige o ffmpeg do Playwright (não instalado); seguindo sem vídeo');await ctx.close();
-  ctx=await browser.newContext(VP?{viewport:vsize,deviceScaleFactor:VP.z}:{viewport:HEADLESS?vsize:null});await ctx.addInitScript(OVERLAY);await ctx.addInitScript(MENU_SEEN);await ctx.addInitScript(MENU_ALL);page=await ctx.newPage()}
+  ctx=await browser.newContext(VP?{viewport:vsize,deviceScaleFactor:VP.z}:{viewport:HEADLESS?vsize:null});await ctx.addInitScript(OVERLAY);if(HEADLESS)await ctx.addInitScript(HIDE_PANEL);await ctx.addInitScript(MENU_SEEN);await ctx.addInitScript(MENU_ALL);page=await ctx.newPage()}
  page.on('pageerror',e=>logError('pageerror',e.message));
  page.on('console',m=>{if(m.type()==='error')logError('console',m.text())});
  page.on('dialog',d=>d.accept().catch(()=>{}));

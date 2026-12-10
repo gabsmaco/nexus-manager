@@ -2388,13 +2388,14 @@
    "deps": [
     "bugs-a3-kit-helper-unico"
    ],
-   "state": "pendente",
+   "state": "em-andamento",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "E",
    "origem": "MSG-124",
-   "note": "Mesma regra pedida pelo ChatGPT. Implementação própria a partir da especificação, sem copiar código do BRASFC/FUT (sem licença, MSG-121). Nada entra antes do Bloco A."
+   "note": "Auditoria por leitura de código em docs/dev/METRICS-AUDIT.md: tudo deriva de contadores/snapshots do motor; exceções: bônus de resultado nas notas e interpolação de vida/nível na Arena. Faltam: rotular o bônus, confirmar a origem de wards/vision.",
+   "changedAt": "2026-12-10T09:10:04.878Z"
   },
   {
    "id": "m124-4-treinador-ia-visivel",

@@ -17,5 +17,39 @@
   const why=shape(x,T);if(why)return {status:'invalid',v:x&&x.v||null,message:'Save inválido: '+why+'.'};
   return x.v===CURRENT?{status:'ok',v:CURRENT,message:''}:{status:'legacy',v:CURRENT,message:''};
  }
- g.NexusSaveVersion={CURRENT,check};
+ /* Lote S (MSG-137, audit P0-1/P0-2): TYPE validation of a save that passed check(). Pure and idempotent; returns {save, changes:[plain Portuguese]}.
+    Numbers become finite and bounded, ids that do not exist are dropped, shapes are forced. Nothing is invented: a bad value goes back to a neutral default
+    and is reported. ctx.P is the player table (ids); without it, id existence is not checked. */
+ const MAXDAY=20000,isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ function sanitize(x,ctx){
+  const P=ctx&&ctx.P,changes=[];const note=m=>{if(changes.length<40&&!changes.includes(m))changes.push(m)};
+  const s=x;
+  const int=(key,lo,hi,def,label)=>{const v=s[key];const n=typeof v==='number'?v:NaN;if(!Number.isFinite(n)){if(own(s,key)||key==='day'){s[key]=def;note(label+': valor inválido trocado por '+def)}return}
+   const t=Math.min(hi,Math.max(lo,Math.trunc(n)));if(t!==v){s[key]=t;note(label+': valor fora do limite ajustado')}};
+  int('day',1,MAXDAY,1,'dia');int('wins',0,100000,0,'vitórias');int('losses',0,100000,0,'derrotas');int('cardWins',0,100000,0,'vitórias de cartas');int('cardLosses',0,100000,0,'derrotas de cartas');
+  int('coins',0,1e9,0,'moedas');int('money',-1e12,1e12,0,'dinheiro');
+  if(typeof s.team!=='string')s.team=String(s.team);
+  // roster: strings that exist in P, no duplicates
+  const seen=new Set(),before=s.roster.length;s.roster=s.roster.filter(id=>typeof id==='string'&&(!P||own(P,id))&&!seen.has(id)&&seen.add(id));if(s.roster.length!==before)note('elenco: jogadores inexistentes ou repetidos removidos');
+  for(const r of Object.keys(s.lineup)){const id=s.lineup[r];if(typeof id!=='string'||(P&&!own(P,id))){delete s.lineup[r];note('escalação: vaga sem jogador válido esvaziada')}}
+  if(Array.isArray(s.lineup)){s.lineup={};note('escalação: formato inválido')}
+  // attribute edits: only existing players, only finite numbers
+  for(const id of Object.keys(s.edits)){const e=s.edits[id];if((P&&!own(P,id))||!isObj(e)){delete s.edits[id];note('edições: jogador inexistente ou formato inválido removido');continue}
+   for(const k of Object.keys(e))if(typeof e[k]!=='number'||!Number.isFinite(e[k])){delete e[k];note('edições: atributo inválido removido')}}
+  if(!isObj(s.roles))s.roles={};else for(const id of Object.keys(s.roles))if(typeof s.roles[id]!=='string')delete s.roles[id];
+  // cards: objects only; rating always a finite number
+  s.cards=s.cards.filter(k=>isObj(k));for(const k of s.cards)if(typeof k.rating!=='number'||!Number.isFinite(k.rating)){k.rating=0;note('cartas: nota inválida zerada')}
+  // staff: weekly must be a finite non-negative number (a negative one used to GIVE money, a missing one made money NaN)
+  const hired=isObj(s.staff)&&isObj(s.staff.hired)?s.staff.hired:null;
+  if(hired)for(const r of Object.keys(hired)){const m=hired[r];if(!isObj(m)){delete hired[r];continue}
+   if(typeof m.weekly!=='number'||!Number.isFinite(m.weekly)||m.weekly<0){m.weekly=0;note('comissão: salário inválido zerado')}else if(m.weekly>1e8){m.weekly=1e8;note('comissão: salário fora do limite ajustado')}
+   if(m.until!==undefined&&(typeof m.until!=='number'||!Number.isFinite(m.until)))delete m.until}
+  // sponsors and contracts: numeric fields finite
+  const fix=(o,keys,where)=>{if(!isObj(o))return;for(const k of keys)if(own(o,k)&&(typeof o[k]!=='number'||!Number.isFinite(o[k]))){o[k]=0;note(where+': número inválido zerado')}};
+  if(isObj(s.sponsors)){for(const l of ['active','offers'])if(Array.isArray(s.sponsors[l])){s.sponsors[l]=s.sponsors[l].filter(isObj);for(const d of s.sponsors[l])fix(d,['days','expires','until','weekly','win','bonus','signed'],'patrocínio')}else if(own(s.sponsors,l)){s.sponsors[l]=[];note('patrocínio: lista inválida')}}
+  if(isObj(s.career)&&isObj(s.career.contracts))for(const id of Object.keys(s.career.contracts)){const k=s.career.contracts[id];if(!isObj(k)||(P&&!own(P,id))){delete s.career.contracts[id];note('contratos: entrada inválida removida');continue}fix(k,['until','weekly','signed'],'contrato')}
+  for(const k of ['history','fixtures','log','bans','used'])if(own(s,k)&&!Array.isArray(s[k])){s[k]=[];note('lista inválida reiniciada: '+k)}
+  return {save:s,changes};
+ }
+ g.NexusSaveVersion={CURRENT,check,sanitize};
 })(typeof window!=='undefined'?window:globalThis);

@@ -17,7 +17,8 @@ const base='http://127.0.0.1:'+srv.address().port+'/',br=await chromium.launch({
 try{
  const p=await (await br.newContext({viewport:{width:1280,height:800}})).newPage();p.on('pageerror',e=>errs.push(e.message));
  await p.goto(base+'?start=paiN%20Gaming&tutorial=off',{waitUntil:'load'});await p.waitForSelector('#nav button[data-id="home"]');
- await p.evaluate(()=>{const R=['top','jungle','mid','adc','sup'];s.cards=R.map((r,i)=>({uid:'v'+i,id:NexusEngine.D.players.find(x=>x.role===r&&x.team&&x.photo||x.role===r&&x.team).id,role:r,rating:80,rarity:'O'}));s.squad=Object.fromEntries(R.map((r,i)=>[r,'v'+i]));s.sandbox=true;save();render()});
+// CI has no logos/ (git-ignored): a fixture crest stands in, only when no club has one
+ await p.evaluate(()=>{const T=NexusEngine.T;if(!Object.values(T).some(t=>t.logo))for(const t of Object.values(T))t.logo='icon.svg';const R=['top','jungle','mid','adc','sup'];s.cards=R.map((r,i)=>({uid:'v'+i,id:NexusEngine.D.players.find(x=>x.role===r&&x.team&&x.photo||x.role===r&&x.team).id,role:r,rating:80,rarity:'O'}));s.squad=Object.fromEntries(R.map((r,i)=>[r,'v'+i]));s.sandbox=true;save();render()});
  await p.click('#nav button[data-id="cards"]');await p.waitForSelector('[data-a="dcup"]');await p.click('[data-a="dcup"]');await p.waitForSelector('#domArenaScore');await p.waitForTimeout(500);
  if(await p.locator('[data-a="daplay"]').count())await p.click('[data-a="daplay"]');await p.waitForTimeout(500);
  const r=await p.evaluate(()=>new Promise(done=>{const el=document.getElementById('domArenaScore'),teamImgs=()=>[...el.querySelectorAll('.da-team img')];let first=teamImgs(),replaced=0,rec=0;const t0=window.__domArena?.t||0;

@@ -75,3 +75,20 @@ Vitória (%) da tática da LINHA contra a da COLUNA; elencos iguais (overall 78)
 | scaling | 50,0 | 53,1 | 63,1 | 32,5 | 46,3 |
 
 **Achado:** `split` (pressão lateral) vence todas as outras (64–75%) e só empata com ela mesma: é tática dominante depois do E0. Consequência para o treinador IA: o melhor contra-ataque a qualquer tática é sempre `split`, então um treinador "inteligente" escolheria sempre a mesma coisa, e a escolha tática do jogador deixa de ser uma decisão. Isso é um problema de balanceamento (multiplicador `push` 1,27 do split contra o custo de luta 0,83), não do treinador. Nada foi alterado no motor; mexer no `split` muda todos os resultados e exige atualizar o golden hash de propósito.
+
+### Depois do rebalanceamento do split (ff4cbe5 + c2e989d; 10/12)
+Mudança: `split` push 1,27 → 1,04; `objectives` fight 0,88 → 0,97. Mesma matriz (`tools/tactic-matrix.mjs 80`), dados novos em `docs/dev/tactic-matrix.json`:
+
+| linha  coluna | balanced | aggressive | objectives | split | scaling | média vs outras |
+|---|---|---|---|---|---|---|
+| balanced | 38,8 | 46,3 | 62,5 | 39,4 | 45,6 | 48,4 |
+| aggressive | 44,4 | 59,4 | 50,0 | 41,9 | 42,5 | 44,7 |
+| objectives | 41,3 | 46,3 | 48,8 | 41,3 | 49,4 | 44,6 |
+| split | 52,5 | 62,5 | 60,6 | 46,3 | 55,0 | **57,6** |
+| scaling | 50,0 | 56,3 | 55,0 | 46,3 | 46,3 | 51,9 |
+
+- **Alvo atendido:** nenhuma tática passa de 58% de média contra as outras (split caiu de 59–64% para 57,6%; antes do ajuste, de 64–75% por par). Contra pares isolados o split ainda passa de 58% (62,5% contra aggressive, 60,6% contra objectives), mas não contra todas; o ruído por célula é de cerca de ±8 pontos.
+- **Espelho (300 partidas por tática, `node tools/ai-balance.mjs --n 200`):** balanced 50,7%, aggressive 48,7%, objectives 49,3%, split 49,0%, scaling 49,0%, todos dentro de 47–53%, sem viés de lado.
+- **Média do azul contra todas:** split 53%, aggressive 52%, scaling 52%, balanced 49%, objectives 43%; diferença entre a melhor e a pior caiu de 23 para 10 pontos.
+- A diagonal da matriz (38,8–59,4) NÃO mede viés de lado: mistura elencos diferentes por par. O espelho acima é a medida certa.
+- Impressão digital do motor trocada de propósito em commit separado (c2e989d).

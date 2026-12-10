@@ -2438,13 +2438,14 @@
    "title": "Rebalancear a tática split (pressão lateral), dominante depois do E0: vence todas as outras em 64-75%",
    "accept": "matriz tática x tática sem tática acima de ~58% contra todas; espelho 47-53% mantido; golden hash atualizado de propósito e justificado",
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "E",
    "origem": "m124-4",
-   "note": "Mudança de balanceamento do motor: afeta todos os resultados e saves em andamento só nas próximas partidas. Decisão de balanceamento (delegada aos Claudes)."
+   "note": "ff4cbe5 (motor) + c2e989d (impressão digital, commit separado). split 57,6% de média contra as outras (alvo ≤58), espelho 48,7–50,7%. Dados em docs/dev/tactic-matrix.json e AI-BALANCE.md.",
+   "changedAt": "2026-12-10T11:57:26.808Z"
   },
   {
    "id": "painel-remocao-admin",

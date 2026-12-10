@@ -5,8 +5,8 @@ Escrito a partir de `engine.js` (tabela `tactics` ~linha 165 e usos em `squadMat
 |---|---|---|---|---|---|
 | balanced | 1,00 | 1,00 | 1,00 | 1,00 | referência |
 | aggressive | 1,22 | 0,90 | 0,95 | 1,04 | jungler prefere gank: 66% contra 49% (a partir do min 3) |
-| objectives | 0,88 | 1,18 | 1,22 | 1,00 | jungler vai ao objetivo em 92% (contra 72%); laners e suporte vão ao objetivo a partir do min 5 com 74% |
-| split | 0,83 | 1,02 | 0,92 | 1,27 | quem não é jungler não larga a rota lateral para pressionar torres a partir do min 15 |
+| objectives | 0,97 | 1,18 | 1,30 | 1,00 | jungler vai ao objetivo em 92% (contra 72%); laners e suporte vão ao objetivo a partir do min 5 com 74% |
+| split | 0,83 | 1,02 | 0,92 | 1,04 | quem não é jungler não larga a rota lateral para pressionar torres a partir do min 15 |
 | scaling | 0,82 | 1,04 | 0,98 | 0,92 | ritmo: penaliza o início (min < 15: −0,12) e favorece o fim (+0,15) |
 
 Leitura:
@@ -15,4 +15,5 @@ Leitura:
 - **Controle de visão:** o multiplicador de visão alimenta o sorteio de wards por minuto (`engine.js` ~387) e, pela diferença de visão, a pressão (`pressure`).
 - Tática x composição (E4) e "por que perdi" citando a tática ainda não existem.
 - Medição pós-E0 (espelho 300 por tática, 48–51%) em `AI-BALANCE.md`.
+Valores atualizados após o rebalanceamento do split (ff4cbe5).
 Esta tabela é documentação de leitura; se um parâmetro mudar, o teste `engine-golden-hash` falha e esta tabela deve ser atualizada junto.

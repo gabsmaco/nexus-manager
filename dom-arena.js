@@ -329,7 +329,7 @@
   while(M.ev<M.events.length&&M.events[M.ev].t<=clock){const e=M.events[M.ev++];if(e.type==='kill')shown++;onEvent(e)}
   while(M.fallIdx<M.falls.length&&M.falls[M.fallIdx].t<=clock)onFall(M.falls[M.fallIdx++]);
  }
- function finish(){if(!M.finished){M.finished=true;if(external&&typeof external.onEnd==='function'&&!external.ended){external.ended=true;try{external.onEnd()}catch(e){}}sfx(M.r.win?'win':'lose');speak(M.r.win?'Vitória!':'Derrota.');say(M.duration,`FIM DE JOGO! ${M.r.win?(T[M.teams[0]]?.name||team(s.team))+' vence':(T[M.teams[1]]?T[M.teams[1]].name+' vence':'Vitória do adversário')} em ${M.r.minutes} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
+ function finish(){if(!M.finished){M.finished=true;if(external&&typeof external.onEnd==='function'&&!external.ended){external.ended=true;try{external.onEnd()}catch(e){}}sfx(M.r.win?'win':'lose');speak(M.r.win?'Vitória!':'Derrota.');say(M.duration,`FIM DE JOGO! ${M.r.win?(T[M.teams[0]]?.name||team(s.team))+' vence':(T[M.teams[1]]?T[M.teams[1]].name+' vence':'Vitória do adversário')} em ${Math.max(1,Math.round(M.duration/60))} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
  function seek(t){
   // Replay: rebuild derived state up to t without skipping any real event.
   clock=Math.max(0,Math.min(M.duration,t));M.ev=0;M.fallIdx=0;M.lastKill=[];M.focus=null;M.finished=false;shown=0;M.abilities=0;fx.length=0;banners.length=0;narration.length=0;

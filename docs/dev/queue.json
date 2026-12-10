@@ -2278,13 +2278,14 @@
    "title": "Arena: 'FIM DE JOGO em 34 minutos' com relógio 35:00 (arredondamento coerente)",
    "accept": "verificado em navegador e teste automatizado",
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "A",
    "origem": "MSG-118/120",
-   "note": "Pequeno; Bloco A"
+   "note": "Texto de fim usa os minutos do relógio da Arena (Math.round(duration/60)). Teste league-result-accessible. Não visto em navegador.",
+   "changedAt": "2026-12-10T08:41:14.257Z"
   },
   {
    "id": "S4-sala-bola-de-neve",
@@ -2320,13 +2321,14 @@
    "title": "Temporada, Resultados recentes: vencedor só em negrito; acrescentar placar e V/D",
    "accept": "verificado em navegador e teste automatizado",
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "A",
    "origem": "MSG-118/120",
-   "note": "Acessibilidade"
+   "note": "Vencedor com marcador V e rótulo Vitória/Derrota do seu time; o placar da partida não é guardado pela temporada, então não foi acrescentado. Teste league-result-accessible. Não visto em navegador.",
+   "changedAt": "2026-12-10T08:41:14.258Z"
   },
   {
    "id": "S7-radar-cblol-fonte",

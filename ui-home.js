@@ -93,6 +93,7 @@
   const rounds=poRow||(info?.remaining||[]).slice(0,6).map((x,i)=>`<li class="${i===0?'next':''}"><small>Rodada ${x.round}</small>${lg(x.opponent,'md')}<b>${h(team(x.opponent))}</b>${i===0?'<em>Próxima</em>':''}</li>`).join('');
   const hero=op?`<span class="v4-eyebrow">${eyebrow}</span><h1 class="v4-h1">${Array.isArray(head)?`${h(head[0])}<span>${h(head[1])}</span>`:h(head)}</h1>
     <div class="v4-bug"><div class="us"><em class="v4-cr">${(typeof logo==="function"&&logo(s.team))||ini(s.team)}</em><span>${team(s.team)}</span></div><div class="mid"><span>Próxima</span><b>VS</b></div><div class="them"><span>${team(op.id)}</span><em class="v4-cr">${(typeof logo==="function"&&logo(op.id))||ini(op.id)}</em></div></div>
+    ${(()=>{const n=window.NexusRoundNote&&info?window.NexusRoundNote.text(info):'';return n?`<p class="v4-bye muted" role="note">${h(n)}</p>`:''})()}
     <p class="v4-meta"><b>${pos?pos+'º':'—'}</b> ${meRow?meRow.wins+'V '+meRow.losses+'D':''} · adversário <b>${opPos?opPos+'º':'—'}</b> ${opRow?opRow.wins+'V '+opRow.losses+'D':''} · ${tired?tired+' jogador(es) cansado(s)':'elenco descansado'}</p>
     ${ready?'':'<p class="v4-alert">Escalação incompleta: complete as cinco posições antes de jogar.</p>'}
     <div class="v4-cta">${ready?btn('▷  Jogar','go','pickban','v4-play')+btn('▷▷  Simular','pbquick','blue','v4-sim'):btn('Escalar time','go','roster','v4-play v4-fix')+'<button class="v4-sim ghosted" aria-disabled="true" disabled title="Complete as cinco posições para simular">▷▷  Simular</button>'}</div>

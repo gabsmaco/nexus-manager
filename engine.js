@@ -591,7 +591,7 @@ function match(s,x,rng){
   s.used=[];s.draft={};s.bans=[];settle(s,q,rng)
  }
  function activeSeries(s,q){return q.playoffs?.series.find(m=>!m.winner&&[m.a,m.b].includes(s.team))}
- E.seasonInfo=function(s){const q=ensure(s);return {phase:q.phase||(q.finished?"finished":"regular"),playoffs:q.playoffs||null,number:q.number,region:q.region,league:q.league||null,round:Math.min(q.round+1,q.rounds.length),total:q.rounds.length,finished:q.finished,standings:standings(q),results:q.results.slice(),archives:q.archives||[],remaining:q.rounds.slice(q.round).flatMap((pairs,i)=>pairs.filter(p=>p.includes(s.team)).map(p=>({round:q.round+i+1,opponent:p.find(id=>id!==s.team)})))}};
+ E.seasonInfo=function(s){const q=ensure(s);return {phase:q.phase||(q.finished?"finished":"regular"),playoffs:q.playoffs||null,number:q.number,region:q.region,league:q.league||null,round:Math.min(q.round+1,q.rounds.length),total:q.rounds.length,finished:q.finished,standings:standings(q),results:q.results.slice(),archives:q.archives||[],byes:q.rounds.slice(0,Math.min(q.round+1,q.rounds.length)).map((pairs,i)=>pairs.some(p=>p.includes(s.team))?0:i+1).filter(Boolean),remaining:q.rounds.slice(q.round).flatMap((pairs,i)=>pairs.filter(p=>p.includes(s.team)).map(p=>({round:q.round+i+1,opponent:p.find(id=>id!==s.team)})))}};
  E.initial=function(id){const s=initial(id);ensure(s);return s};
  E.next=function(s){const q=ensure(s);const m=activeSeries(s,q);if(m)return T[m.a===s.team?m.b:m.a];const pair=q.rounds.slice(q.round).flatMap(row=>row.filter(p=>p.includes(s.team)))[0];const id=pair?.find(id=>id!==s.team);return id?T[id]:next(s)};
  E.simulate=function(s,card=false,rng=Math.random){

@@ -3,6 +3,11 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Retomada (2026-12-10, tarde): HEAD e3b294d; beta em `d8a974f` (Lote A publicado, ordem MSG-125); produção intocada
+- Publicado na beta (Lote A, d8a974f): piscar da Arena (cabeçalho, cartões e log: 0 escritas no DOM com a Arena pausada), camisa no Pré-jogo/Draft, S3, S6, E0/N1/E10, toast, Ir ao draft, aviso "X é melhor que Y". Regressão 143/143 e navegador arena-idle-mutations/arena-crest-stable verdes antes de publicar.
+- Depois do Lote A (NÃO publicado, Bloco B/E): S1 apelidos na Sala aabe2d9 (navegador arena-room-nicknames), S2 parcial dae47fc (tela de resultado; falta revanche), S7 94b119a, m124-2 golden hash 32bb750, m124-5 curva de força 5c80b2c (AI-BALANCE.md), m124-3 auditoria de métricas ec9088b/e3b294d (METRICS-AUDIT.md). Regressão completa 145/145 (933 s) no HEAD ec9088b.
+- Não testado: Live Demo 76/76 (não iniciada: nota de memória do sistema); Ir ao draft, P1-3, S3, S6 e S2 em navegador real; S4 segue aberto (a curva não explica 4×29).
+- Pendentes: S2 revanche, m124-1 (tática preset+diferença, E0 cobre quase tudo), m124-4 (treinador IA). Aguardam o titular: ordem de publicar B/E, Bloco D. Monitor do Notion: não recriado (removido em 09/12).
 ### Retomada (2026-12-10): HEAD d8415d3, beta ainda em `ffefe14` (nada publicado; produção intocada)
 - Feito: Bloco A (logo da Arena sem piscar 63844d5; camisa no Pré-jogo e Draft 3416f0d, guarda portrait-helper 1f1f9ce), motor E0 3657d36 (tática nos dois lados), N1 5627be6 (não reproduzido, teste de guarda), E10 6c11264 (`at` no feed), P1-2 1df20e7, P1-1 a68dbc0, P1-16 a0f185d, P1-3 7a94a63. Notion: seção de 10/12 na Central do Projeto.
 - Gates: regressão completa 142/142 (908 s) no HEAD 7a94a63. Live Demo: 70 -> 75/76 (painel da demo oculto em headless; MENU_ALL nos navegadores extras; passos alinhados ao produto).

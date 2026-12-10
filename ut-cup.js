@@ -82,7 +82,9 @@
  function compute(inp){
   const own=Object.fromEntries(R.map(r=>{const x=inp.own?.[r],p=x&&P(x.id);return [r,p?{...p,role:r,overall:x.overall}:null]}));
   if(R.some(r=>!own[r]))return {error:'Jogador do squad ausente do catálogo atual.'};
-  return E.squadMatch({blue:own,red:rival(inp.cup,inp.stage,new Set(R.map(r=>inp.own[r].id))),blueTactic:inp.tactic||'balanced'},rngOf(inp.seed));
+  const game=E.squadMatch({blue:own,red:rival(inp.cup,inp.stage,new Set(R.map(r=>inp.own[r].id))),blueTactic:inp.tactic||'balanced'},rngOf(inp.seed));
+  // item L: the rival is shown as a made-up club (display only; the engine already ran, so the result never changes). Absent module = old behaviour.
+  return g.NexusUtRivals&&game&&!game.error?g.NexusUtRivals.apply(game,{cup:inp.cup,stage:inp.stage}):game;
  }
  // start: decides the stage once (no re-roll: the id goes to 'paid'), keeps it pending and returns the full engine game
  // for the DOM Arena; nothing about the outcome (coins, stage) changes until reveal().
@@ -96,7 +98,7 @@
   const game=compute(inp);if(game.error)return game;
   const st=STAGES[c.stage],res={id,cup:c.cup,stage:c.stage,name:st.name,win:game.win,kills:game.kills,enemy:game.enemy,minutes:game.minutes,reward:game.win?st.win:LOSS,chem:ch.score,seed:inp.seed,rivalOvr:st.ovr};
   c.paid.push(id);c.pending={id,inp,res};
-  return {id,name:st.name,rivalOvr:st.ovr,game};
+  return {id,name:st.name,rivalOvr:st.ovr,rival:game.rival||null,game};
  }
  // reveal: credits once (credited), records the result and advances the cup; repeating it changes nothing
  function reveal(s){
@@ -115,7 +117,7 @@
   if(!src)return {error:'Replay indisponível para esta partida.'};
   const g=compute(src.inp);if(g.error)return g;
   if(g.win!==src.res.win||g.kills!==src.res.kills||g.enemy!==src.res.enemy)return {error:'O motor ou o catálogo mudou desde esta partida: o replay não seria a mesma partida.'};
-  return {id:src.res.id,name:src.res.name,rivalOvr:src.res.rivalOvr??STAGES[src.res.stage]?.ovr,game:g,pending:!!(c.pending&&c.pending.id===src.res.id)};
+  return {id:src.res.id,name:src.res.name,rivalOvr:src.res.rivalOvr??STAGES[src.res.stage]?.ovr,rival:g.rival||null,game:g,pending:!!(c.pending&&c.pending.id===src.res.id)};
  }
  // play = start + reveal at once (programmatic use and older callers)
  function play(s){const a=start(s);if(a.error)return a;return reveal(s)}

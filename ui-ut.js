@@ -258,7 +258,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  const reveal=()=>{const r=DomUtCup.reveal(s);if(!r.error&&!r.already)shown(r);done();return r};
  // the DOM Arena plays the real engine report; its end (or 'pular') reveals and pays once
  const watch=x=>{if(x.error){toast(x.error);done();return}
-  const g=x.game,ok=window.NexusArena?.openExternal({day:'copa',opponent:'IA',label:`COPA UT · ${x.name} · contra IA de dificuldade sintética ${x.rivalOvr}`,backLabel:'Voltar ao Ultimate Nexus',backPage:'cards',
+  const g=x.game,ok=window.NexusArena?.openExternal({day:'copa',opponent:x.rival?x.rival.name:'IA',label:x.rival?`COPA UT · ${x.name} · contra ${x.rival.name} (clube fictício, ${x.rival.story}) · força ${x.rivalOvr}`:`COPA UT · ${x.name} · contra IA de dificuldade sintética ${x.rivalOvr}`,backLabel:'Voltar ao Ultimate Nexus',backPage:'cards',
    win:g.win,kills:g.kills,enemy:g.enemy,minutes:g.minutes,report:g.report,draft:g.draft,onEnd:x.pending===false?null:()=>{const r=DomUtCup.reveal(s);if(!r.error&&!r.already)shown(r);if(typeof save==='function')save()}});
   if(!ok){toast('DOM Arena indisponível: resultado revelado aqui.');if(x.pending!==false)reveal();else done();return}
   if(typeof save==='function')save();page='arena';if(typeof render==='function')render()};

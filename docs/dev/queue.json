@@ -2610,6 +2610,20 @@
    "bloco": "F",
    "origem": "MSG-137 Lote F",
    "note": "não desliguei no Lote F porque os convidados dependem dela"
+  },
+  {
+   "id": "flarehub-fonte-complementar",
+   "prio": 3,
+   "title": "Flare Hub como fonte complementar de fotos/escudos/transferências (avaliação, sem coleta)",
+   "accept": "relatório com origens e formatos observáveis publicamente, amostras de URL verificadas, direitos de uso, ACK conjunto dos dois Claude; nada integrado antes",
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio (direitos de imagem; sem API pública documentada)",
+   "rollback": "nada integrado",
+   "needsOwner": "Gabriel",
+   "bloco": "extra",
+   "origem": "CHATGPT-PARA-OS-CLAUDES-FLAREHUB 2026-12-10",
+   "note": "Fora da ordem do prazo de sexta (MSG-137). Só inspeção pública respeitando limites e controles de acesso; sem presumir endpoints; preservar acervo validado; imagens só com direitos claros (IP-INVENTORY)."
   }
  ]
 }

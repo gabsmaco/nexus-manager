@@ -2,6 +2,13 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-10: Bloco A, motor E0/N1/E10 e P1-1/2/3/16
+Executado de verdade nesta máquina (Windows 11, Node 26.14.0, Edge headless via Playwright).
+- Regressão completa `node tools/regress.mjs`: **142/142** em 908 s no HEAD 7a94a63.
+- Testes novos: `engine-tactic-symmetry` (espelho e vermelho balanced idêntico), `forecast-no-hire` (12 clubes; varredura de 262 carreiras: 0 contratações), `feed-event-time`, `ut-first-pack` (200 sementes), `sim-draft-open`, `inbox-better-bench` (reprova sem a mudança), `portrait-helper`; de navegador: `arena-crest-stable`, `draft-kit`, `toast-not-covered` (reprova com o CSS antigo).
+- Live Demo `--ci`: 70 -> 75/76; o único erro era o passo de Salas (laboratório), ajustado depois e **não rodado de novo** (rodada encerrada por pressão de memória).
+- Não testado: Live Demo 76/76; botão Ir ao draft (P1-16) e mensagem do P1-3 em navegador; vídeo do piscar (exigiria baixar o ffmpeg).
+
 ## Atualização 2026-12-09 (noite): lotes 1A, 1B e 1C do beta
 Executado de verdade nesta máquina (Windows 11, Node 26.14.0, Edge headless via Playwright):
 - Regressão offline `node tools/regress.mjs`: 132/132 em 754 s (antes do publish de 409e934). Rodadas anteriores do dia: 127/127 e 129/129.

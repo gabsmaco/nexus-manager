@@ -3,6 +3,13 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Corrigido e adicionado (2026-12-10; nada publicado, beta segue em ffefe14)
+- DOM Arena: o escudo do placar não pisca mais (era recriado ~10 vezes por segundo; agora só muda o que mudou) e fica no ladrilho branco para logos escuros.
+- Retrato único com a camisa do clube no Pré-jogo e no Draft; teste `portrait-helper` barra retrato de jogador fora do componente.
+- Motor: a tática vale para os dois lados (antes só o azul a lia; espelho 48-51% em todas). Com o vermelho em equilibrado os resultados são idênticos aos anteriores. Eventos do relatório ganharam `at` (segundos absolutos).
+- P1-2: o primeiro pacote da coleção traz uma carta por posição. P1-1: o aviso (toast) fica acima do chip do tutorial. P1-16: simular com o draft alternado aberto para como "Draft alternado em andamento" com o botão Ir ao draft, em vez de "Erro do motor". P1-3: aviso imediato na Caixa de entrada quando um reserva supera o titular da posição, com 1 clique para trocar.
+- Live Demo: painel de controle oculto em headless; passos alinhados ao produto (abas da ficha, modo transmissão sem controles).
+
 ### Adicionado (2026-12-09, noite)
 - Ultimate Team: avatar da camisa do time para quem não tem retrato; ficha do jogador com abas; batalha como transmissão (sem velocidade, barra nem Rever).
 - Celular e toque: alvos de 44 px, menu embaixo, manifest e ícones próprios, aviso de orientação na DOM Arena; o ajuste automático de escala não encolhe mais a página em toque.

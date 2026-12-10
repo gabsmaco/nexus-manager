@@ -26,7 +26,8 @@
  const icon=k=>window.NexusChampionIcon?.(k);
  const splash=k=>window.NexusChampionSplash?.(k);
  const por=(k,cls='')=>{const u=icon(k);return `<span class="bd-por ${cls}">${u?`<img src="${h(u)}" alt="" loading="lazy" data-err="rm">`:''}<b>${h((champ(k)?.name||k||'?').slice(0,2))}</b></span>`};
- const photo=p=>p?.photo?`<img class="bd-photo" src="${h(p.photo)}" alt="" data-fb="bd-photo bd-nophoto" data-i="${h((p?.name||'?').slice(0,1))}" data-err="pf">`:`<span class="bd-photo bd-nophoto" title="Sem retrato autorizado">${h((p?.name||'?').slice(0,1))}</span>`;
+ // one portrait for every screen (Bloco A, MSG-102): the shared avatar() carries the club kit over the photo, so the draft shows the same shirt as Central and Elenco
+ const photo=p=>p?.photo&&typeof avatar==='function'?`<span class="bd-photo bd-kit">${avatar(p)}</span>`:p?.photo?`<img class="bd-photo" src="${h(p.photo)}" alt="" data-fb="bd-photo bd-nophoto" data-i="${h((p?.name||'?').slice(0,1))}" data-err="pf">`:`<span class="bd-photo bd-nophoto" title="Sem retrato autorizado">${h((p?.name||'?').slice(0,1))}</span>`;
  const crest=id=>T[id]?.logo?`<img class="bd-crest" src="${h(T[id].logo)}" alt="">`:`<span class="bd-crest">${h((T[id]?.name||'?').slice(0,3).toUpperCase())}</span>`;
 
  /* ---------- Last match (grades) ---------- */

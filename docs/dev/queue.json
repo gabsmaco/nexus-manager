@@ -2420,13 +2420,14 @@
    "deps": [
     "bugs-a3-kit-helper-unico"
    ],
-   "state": "pendente",
+   "state": "feito",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "E",
    "origem": "MSG-124",
-   "note": "Teste certo para S4. Implementação própria a partir da especificação, sem copiar código do BRASFC/FUT (sem licença, MSG-121). Nada entra antes do Bloco A."
+   "note": "Curva medida e publicada em docs/dev/AI-BALANCE.md (tools/strength-curve.mjs). Comparação com dados reais fica no N2; S4 segue aberto (a curva não explica 4×29).",
+   "changedAt": "2026-12-10T09:09:32.865Z"
   }
  ]
 }

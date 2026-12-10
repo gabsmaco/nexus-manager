@@ -42,3 +42,23 @@ Reproduzir: `node tools/ai-balance.mjs --n 200 --md docs/dev/AI-BALANCE.md` (det
 - **Espelho, 300 partidas por tática:** balanced 50,7%, aggressive 48,0%, objectives **49,3%** (antes 23,3%), split 50,0%, scaling 49,0%. Nenhuma com viés de lado detectável. A causa apontada na MSG-111 se confirmou: `rotate`, `fight`, `objective` e `pressure` liam só o lado azul.
 - **Média de vitória por tática do azul:** split 59%, aggressive 53%, scaling 51%, balanced 50%, objectives 36% (antes 62/49/37/45/34). A diferença entre a melhor e a pior caiu de 28 para 23 pontos, mas `split` segue forte e `objectives` fraco: isso é desenho de tática (E3 e E4), não mais assimetria de código.
 - **Nada existente muda:** com o vermelho em `balanced` (padrão da carreira), 120 de 120 partidas comparadas com o motor anterior saíram idênticas (resultado, abates, duração e eventos), e uma partida de carreira com a tática `objectives` também. Por isso `report.model` não foi alterado: só muda o resultado de quem usa uma tática do vermelho diferente de `balanced` (hoje só `squadMatch` e o relatório de equilíbrio). Teste: `tests/engine-tactic-symmetry.test.mjs`.
+
+## Curva de força: diferença de rating → vitória (m124-5, MSG-124; 10/12)
+Medida no motor completo, `node tools/strength-curve.mjs 200` (elencos espelho, mesma tática "balanced" nos dois lados, 200 partidas por ponto, sementes fixas, cerca de 8 min). Azul = o time mais forte (overall 75 + diferença contra 75).
+
+| diferença de rating | partidas | vitória do azul | abates (azul × vermelho) | duração média |
+|---|---|---|---|---|
+| +0 | 200 | 53.5% | 17.9 × 16.2 | 36.4 min |
+| +2 | 200 | 57% | 18.8 × 15.5 | 36.2 min |
+| +4 | 200 | 66% | 19.7 × 14.6 | 36.1 min |
+| +6 | 200 | 64.5% | 20.8 × 14.4 | 36.3 min |
+| +8 | 200 | 74% | 22 × 12.8 | 36.1 min |
+| +10 | 200 | 84% | 23.5 × 11.3 | 35.9 min |
+| +15 | 200 | 89% | 25.7 × 9 | 35.2 min |
+
+Leitura (ruído: ±7 pontos por célula com 200 partidas, IC 95%):
+- **Diferença 0 dá 53,5%** para o azul: dentro do ruído de 50% (IC 47-60%), sem viés de lado detectável (coerente com o E0).
+- **Sensibilidade:** +4 de rating ≈ 66%, +8 ≈ 74%, +10 ≈ 84%, +15 ≈ 89%. Degrau não monótono em +6 (64,5%) é ruído. A curva é mais íngreme que a de referência citada na MSG-124 para outro jogo (+4 ≈ 61%, +8 ≈ 67%), mas são esportes e escalas de atributo diferentes; **não é comparável e não valida nem invalida nada**. A comparação que importa é com dados reais de LoL (N2), ainda por fazer.
+- **Duração quase não cai com a vantagem** (36,4 → 35,2 min em +15): o time forte não fecha o jogo mais cedo, só abate mais (25,7 × 9,0). Vantagem grande vira abates, não vitória rápida.
+- **Caso 4×29 (S4, elencos 71 × 76, diferença média +5):** a curva prevê cerca de 65% de vitória e cerca de 20 × 14 abates. Um 4 × 29 está muito fora disso: não é a força média que explica, e sim variância extrema de uma partida ou bola de neve numa composição específica. Para decidir, reproduzir o caso (elencos e sementes da sala) e medir a distribuição de diferença de abates; fica para o N2.
+- Nada foi alterado no motor.

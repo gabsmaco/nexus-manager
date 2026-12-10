@@ -2406,13 +2406,14 @@
    "deps": [
     "bugs-a3-kit-helper-unico"
    ],
-   "state": "pendente",
+   "state": "em-andamento",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "E",
    "origem": "MSG-124",
-   "note": "Adaptabilidade por perfil via sorteio determinístico (hash do estado). Implementação própria a partir da especificação, sem copiar código do BRASFC/FUT (sem licença, MSG-121). Nada entra antes do Bloco A."
+   "note": "Matriz tática x tática medida (tools/tactic-matrix.mjs, docs/dev/tactic-matrix.json, AI-BALANCE.md). ACHADO: split vence todas (64-75%): tática dominante, então o contra-ataque do treinador seria sempre o mesmo. Antes de ligar o treinador, decidir o rebalanceamento do split (muda resultados; golden hash atualizado de propósito). Módulo do treinador ainda não escrito.",
+   "changedAt": "2026-12-10T10:57:39.835Z"
   },
   {
    "id": "m124-5-curva-forca-vitoria",
@@ -2430,6 +2431,20 @@
    "origem": "MSG-124",
    "note": "Curva medida e publicada em docs/dev/AI-BALANCE.md (tools/strength-curve.mjs). Comparação com dados reais fica no N2; S4 segue aberto (a curva não explica 4×29).",
    "changedAt": "2026-12-10T09:09:32.865Z"
+  },
+  {
+   "id": "balance-split-dominante",
+   "prio": 3,
+   "title": "Rebalancear a tática split (pressão lateral), dominante depois do E0: vence todas as outras em 64-75%",
+   "accept": "matriz tática x tática sem tática acima de ~58% contra todas; espelho 47-53% mantido; golden hash atualizado de propósito e justificado",
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "bloco": "E",
+   "origem": "m124-4",
+   "note": "Mudança de balanceamento do motor: afeta todos os resultados e saves em andamento só nas próximas partidas. Decisão de balanceamento (delegada aos Claudes)."
   }
  ]
 }

@@ -62,3 +62,16 @@ Leitura (ruído: ±7 pontos por célula com 200 partidas, IC 95%):
 - **Duração quase não cai com a vantagem** (36,4 → 35,2 min em +15): o time forte não fecha o jogo mais cedo, só abate mais (25,7 × 9,0). Vantagem grande vira abates, não vitória rápida.
 - **Caso 4×29 (S4, elencos 71 × 76, diferença média +5):** a curva prevê cerca de 65% de vitória e cerca de 20 × 14 abates. Um 4 × 29 está muito fora disso: não é a força média que explica, e sim variância extrema de uma partida ou bola de neve numa composição específica. Para decidir, reproduzir o caso (elencos e sementes da sala) e medir a distribuição de diferença de abates; fica para o N2.
 - Nada foi alterado no motor.
+
+## Matriz tática x tática (m124-4, 10/12; `node tools/tactic-matrix.mjs 80`, dados em `docs/dev/tactic-matrix.json`)
+Vitória (%) da tática da LINHA contra a da COLUNA; elencos iguais (overall 78), 160 partidas por par com os lados trocados. Ruído por célula: cerca de ±8 pontos (IC 95%). A diagonal deveria dar 50%: sai entre 39% e 53%, o que mostra o tamanho do ruído e do efeito de composição dos elencos.
+
+| linha \ coluna | balanced | aggressive | objectives | split | scaling |
+|---|---|---|---|---|---|
+| balanced | 38,8 | 48,8 | 61,9 | 32,5 | 45,6 |
+| aggressive | 45,6 | 53,1 | 61,3 | 31,3 | 43,1 |
+| objectives | 39,4 | 35,0 | 48,8 | 21,3 | 46,3 |
+| split | 63,8 | 71,3 | 75,0 | 47,5 | 64,4 |
+| scaling | 50,0 | 53,1 | 63,1 | 32,5 | 46,3 |
+
+**Achado:** `split` (pressão lateral) vence todas as outras (64–75%) e só empata com ela mesma: é tática dominante depois do E0. Consequência para o treinador IA: o melhor contra-ataque a qualquer tática é sempre `split`, então um treinador "inteligente" escolheria sempre a mesma coisa, e a escolha tática do jogador deixa de ser uma decisão. Isso é um problema de balanceamento (multiplicador `push` 1,27 do split contra o custo de luta 0,83), não do treinador. Nada foi alterado no motor; mexer no `split` muda todos os resultados e exige atualizar o golden hash de propósito.

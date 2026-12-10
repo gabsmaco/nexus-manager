@@ -186,7 +186,7 @@ button:hover{transform:translateY(-1px)}button:active{transform:translateY(1px)}
 .avatar>.kit::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--k21-fff3),transparent)}
 
 /* ===== v5 polish: one button system, Patrocínios, Delegar e avançar, Partida (rubro-negro, no pastel) ===== */
-button.primary,.btn.primary{background:linear-gradient(180deg,#d9344c,var(--k21-bf1a30));color:var(--k21-fff);border:1px solid var(--k21-ff8a9a66);font-weight:800;letter-spacing:.3px;text-shadow:0 1px 0 var(--k21-5a0a14);box-shadow:0 6px 18px var(--k21-c4182f40),inset 0 1px 0 var(--k21-ffffff38);transition:transform .15s,box-shadow .15s,filter .15s}
+button.primary,.btn.primary{background:linear-gradient(180deg,var(--k21-d9344c),var(--k21-bf1a30));color:var(--k21-fff);border:1px solid var(--k21-ff8a9a66);font-weight:800;letter-spacing:.3px;text-shadow:0 1px 0 var(--k21-5a0a14);box-shadow:0 6px 18px var(--k21-c4182f40),inset 0 1px 0 var(--k21-ffffff38);transition:transform .15s,box-shadow .15s,filter .15s}
 button.primary:hover:not([disabled]){transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 9px 22px var(--k21-c4182f66),inset 0 1px 0 var(--k21-ffffff48)}
 button.primary[disabled]{opacity:.45}
 .avatar.nophoto{background-color:var(--k21-1d1618)!important}.avatar.nophoto>span{color:var(--k21-7d6a6e)}

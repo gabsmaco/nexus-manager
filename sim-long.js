@@ -60,7 +60,7 @@
   const max=Math.min(plan.maxMatches||4000,mode==='match'?1:4000);
   const out={played:0,wins:0,losses:0,seasons:0,stopped:null,detail:'',log:[],startDay:start.day,mode,years};
   let seenChoices=choicesPending(s),seenOffers=new Set(offers(s)),phase=E.seasonInfo(s).phase;
-  const finish=why=>{out.stopped=why;out.days=s.day-start.day;out.reason=why==='done'?'Período concluído':why==='cancelled'?'Cancelado pelo técnico':STOPS[why]||why;return true};
+  const finish=why=>{out.stopped=why;out.days=s.day-start.day;out.reason=why==='done'?'Período concluído':why==='cancelled'?'Cancelado pelo técnico':why==='draft'?'Draft alternado em andamento':STOPS[why]||why;return true};
   function tick(){
    if(out.stopped)return true;
    if(out.played>=max)return finish('done');
@@ -74,7 +74,7 @@
    }
    if(s.day>=untilDay)return finish('done');
    const r=step(s,rng);
-   if(r.error){out.detail=r.error;return finish('error')}
+   if(r.error){out.detail=r.error;return finish(/draft alternado/i.test(r.error)?'draft':'error')}// P1-16: an open interactive draft is not an engine error; it stops with its own reason and a way back to the draft
    out.played++;r.result.win?out.wins++:out.losses++;
    out.log.push(`Dia ${s.day} · ${r.result.win?'Vitória':'Derrota'} ${r.result.kills}×${r.result.enemy} contra ${E.T?.[r.result.opponent||'']?.name||r.result.opponent||'adversário'}${r.focus?' · treino: '+({rest:'descanso',role:'posição',mechanics:'mecânica'}[r.focus.focus]||r.focus.focus):''}`);
    if(out.log.length>60)out.log.shift();

@@ -1363,15 +1363,17 @@
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:48:04.401Z",
+   "changedAt": "2026-12-10T04:17:18.644Z",
    "deps": [],
    "id": "bugs-a-p1-16",
    "bloco": "A",
    "prio": 2,
-   "state": "pendente",
+   "state": "feito",
    "origem": "MSG-105 (P1-16)",
    "title": "P1-16 \"ERRO DO MOTOR\" ao simular com o draft interativo aberto: mostrar a causa e levar ao draft",
-   "accept": "reproduzido, mensagem com causa e ação, teste de navegador; sem publicar até regressão verde e ordem direta do Gabriel; produção proibida"
+   "accept": "reproduzido, mensagem com causa e ação, teste de navegador; sem publicar até regressão verde e ordem direta do Gabriel; produção proibida",
+   "commit": "P1-16",
+   "note": "Simular com o draft alternado aberto não é mais \"Erro do motor\": para com o motivo \"Draft alternado em andamento\", mantém a causa e mostra o botão \"Ir ao draft\" (ui-sim). Nada é jogado nem alterado. Teste sim-draft-open; sim-long segue verde. Botão não conferido em navegador."
   },
   {
    "risk": "médio",

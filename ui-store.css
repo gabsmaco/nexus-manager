@@ -48,3 +48,6 @@
 .tut-q:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .tut-tip{z-index:8999;right:16px;bottom:64px;left:auto;top:auto}
 @media (max-width:720px){.tut-tip{left:12px;right:12px;bottom:64px;width:auto}}
+/* P1-1 (MSG-101): the toast (bottom-right) was covered by the tutorial chip / "?" button (z-index 8999 against 5). It now sits above them and, while one of them is shown, moves up out of its way. */
+#toast{z-index:9000}
+body:has(.tut-chip) #toast,body:has(.tut-q) #toast{bottom:72px}

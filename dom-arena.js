@@ -329,7 +329,7 @@
   while(M.ev<M.events.length&&M.events[M.ev].t<=clock){const e=M.events[M.ev++];if(e.type==='kill')shown++;onEvent(e)}
   while(M.fallIdx<M.falls.length&&M.falls[M.fallIdx].t<=clock)onFall(M.falls[M.fallIdx++]);
  }
- function finish(){if(!M.finished){M.finished=true;if(external&&typeof external.onEnd==='function'&&!external.ended){external.ended=true;try{external.onEnd()}catch(e){}}sfx(M.r.win?'win':'lose');speak(M.r.win?'Vitória!':'Derrota.');say(M.duration,`FIM DE JOGO! ${M.r.win?(T[M.teams[0]]?.name||team(s.team))+' vence':(T[M.teams[1]]?T[M.teams[1]].name+' vence':'Vitória do adversário')} em ${Math.max(1,Math.round(M.duration/60))} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
+ function finish(){if(!M.finished){M.finished=true;if(external&&typeof external.onEnd==='function'&&!external.ended){external.ended=true;try{external.onEnd()}catch(e){}}sfx(M.r.win?'win':'lose');speak(M.r.win?'Vitória!':'Derrota.');say(M.duration,`FIM DE JOGO! ${M.r.win?(nickOf(0)||T[M.teams[0]]?.name||team(s.team))+' vence':(nickOf(1)?nickOf(1)+' vence':T[M.teams[1]]?T[M.teams[1]].name+' vence':'Vitória do adversário')} em ${Math.max(1,Math.round(M.duration/60))} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
  function seek(t){
   // Replay: rebuild derived state up to t without skipping any real event.
   clock=Math.max(0,Math.min(M.duration,t));M.ev=0;M.fallIdx=0;M.lastKill=[];M.focus=null;M.finished=false;shown=0;M.abilities=0;fx.length=0;banners.length=0;narration.length=0;
@@ -346,13 +346,15 @@
 
  /* ---------- HUD ---------- */
  const money=n=>n>=1000?(n/1000).toFixed(1)+'k':String(n);
+ // S1 (MSG-118): in a room match the sides carry the players' nicknames ("host × guest"), never "Adversário"/"voce"
+ function nickOf(i){const p=external&&external.external?String(external.opponent||'').split(' × '):null;return p&&p.length===2&&p[i]?p[i]:null}
  function put(el,html){if(el&&el._h!==html){el.innerHTML=html;el._h=html}}// MSG-117/119: no DOM write when nothing changed (paused/finished = zero mutations)
  function hud(){
   if(!document.getElementById('domArenaScore')||!M)return;
   const [,b]=snapAt(clock),mm=String(Math.floor(clock/60)).padStart(2,'0'),ss=String(Math.floor(clock%60)).padStart(2,'0');
   const k=[0,1].map(i=>M.events.filter(e=>e.type==='kill'&&e.side===i&&e.t<=clock).length);
   const sc=window.NexusArenaModel.scoreAt(b,M.events,clock),gold=sc.gold;
-  const teamName=i=>h(T[M.teams[i]]?.name||(i?'Adversário':team(s.team)));
+  const teamName=i=>h(nickOf(i)||T[M.teams[i]]?.name||(i?'Adversário':team(s.team)));
   const logoOf=i=>T[M.teams[i]]?.logo?(window.NexusTeamPalette?window.NexusTeamPalette.crest(M.teams[i],`<img src="${h(T[M.teams[i]].logo)}" alt="">`):`<img src="${h(T[M.teams[i]].logo)}" alt="">`):(typeof crestSvg==='function'?`<span class="da-crest da-crest-svg">${crestSvg(M.teams[i])}</span>`:`<span class="da-crest">${h(mono(T[M.teams[i]]))}</span>`);
   const sec=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
   const obj=i=>`<span class="da-o" title="Torres derrubadas">▲ ${sc.towers[i]}</span><span class="da-o" title="Inibidores derrubados no total (${sc.inhibsDown[i]} abatidos agora; o motor os restaura)">○ ${sc.inhibs[i]}</span><span class="da-o drake" title="Dragões (acúmulo)">${'●'.repeat(sc.drakes[i])||'—'}${sc.soul[i]?' <b>ALMA</b>':''}</span><span class="da-o baron" title="Barões">◆ ${sc.barons[i]}</span>`

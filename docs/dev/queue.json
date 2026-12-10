@@ -2250,13 +2250,14 @@
    "title": "Sala/Arena: usar o apelido do jogador (não 'Adversário'/'voce') no placar, fim de jogo e vencedor",
    "accept": "verificado em navegador e teste automatizado",
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "B",
    "origem": "MSG-118/120",
-   "note": "Junto do Bloco B (aguarda liberação do titular)"
+   "note": "Placar, cabeçalho e texto de fim da Arena usam os apelidos da sala (host × guest). Teste de navegador arena-room-nicknames (falha sem a mudança). Não publicado; Bloco B volta à regra normal (verde + ordem do titular).",
+   "changedAt": "2026-12-10T09:01:27.021Z"
   },
   {
    "id": "S2-sala-resultado",

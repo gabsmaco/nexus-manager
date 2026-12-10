@@ -1276,6 +1276,49 @@
    "accept": "uso real sem recuperação indevida; migração e volta atrás testadas",
    "changedAt": "2026-12-08T18:48:49.780Z",
    "needsOwner": null
+  },
+  {
+   "prio": 5,
+   "state": "bloqueado",
+   "blockedBy": "adiado pelo titular (MSG-108): Bloco E (motor) só quando o Gabriel retomar; nada disso é publicado por conta própria",
+   "risk": "alto",
+   "rollback": "reverter o commit; report.model sobe e saves/resultados guardados não mudam",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:36:00.888Z",
+   "id": "motor-e0-tatica-simetrica",
+   "title": "E0 (MSG-111): a tática vale para os dois lados. rotate() usa tacticName por lado; fight()/objective() usam a diferença log(strat[0].x)-log(strat[1].x); pressure() lê o ritmo dos dois. Confirmar antes com espelho trocando os lados e com strat igualado",
+   "accept": "espelho de cada tática em 300 partidas por lado e nenhuma fora de 45-55%; regressão verde; report.model sobe de 7 para 8; AI-BALANCE refeito",
+   "deps": []
+  },
+  {
+   "prio": 5,
+   "state": "bloqueado",
+   "blockedBy": "adiado pelo titular (MSG-108): Bloco E (motor) só quando o Gabriel retomar; nada disso é publicado por conta própria",
+   "risk": "alto",
+   "rollback": "reverter o commit; report.model sobe e saves/resultados guardados não mudam",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:36:00.888Z",
+   "id": "motor-e10-registro-tempo",
+   "title": "E10 (MSG-110): registrar o tempo t em objetivos e torres no relatório (só registro, não muda o resultado), elo com \"Por que perdi?\"",
+   "accept": "resultado idêntico com e sem o registro; teste de determinismo; \"Por que perdi?\" cita o intervalo entre mortes e objetivo",
+   "deps": [
+    "motor-e0-tatica-simetrica"
+   ]
+  },
+  {
+   "prio": 5,
+   "state": "bloqueado",
+   "blockedBy": "adiado pelo titular (MSG-108): Bloco E (motor) só quando o Gabriel retomar; nada disso é publicado por conta própria",
+   "risk": "alto",
+   "rollback": "reverter o commit; report.model sobe e saves/resultados guardados não mudam",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:36:00.888Z",
+   "id": "motor-e1-e9-macro",
+   "title": "E1 a E9 (MSG-110), nesta ordem, uma etapa por vez: prioridade de onda na rotação, gatilhos de luta, split com custo, tática x composição, preparo de objetivo, troca de objetivos, visão, recall, arauto/grubs",
+   "accept": "por etapa: 300 partidas espelhadas por tática, kills/duração calibrados com dados reais do projeto, regressão verde, teste determinístico por gatilho, relatório em docs/dev",
+   "deps": [
+    "motor-e10-registro-tempo"
+   ]
   }
  ]
 }

@@ -2337,13 +2337,14 @@
    "title": "Mercado, RADAR CBLOL: garantir fonte/licença do dado 'Imprensa (projeção)' (rotulado, ok)",
    "accept": "verificado em navegador e teste automatizado",
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "baixo",
    "rollback": "reverter o commit",
    "needsOwner": null,
    "bloco": "C",
    "origem": "MSG-118/120",
-   "note": "Conferir fonte, sem mudar o rótulo"
+   "note": "As 5 entradas IMPRENSA (paiN, 04/12) citam a fonte (Luis Showtana, relato do titular) e dizem \"sem URL registrada\"; a interface mostra o rótulo e a fonte. Teste roster-press-source. Pendência do titular: URL/prova da fonte, se houver; sem ela o dado segue rotulado, nunca verificado.",
+   "changedAt": "2026-12-10T09:02:30.000Z"
   },
   {
    "id": "m124-1-tatica-preset-diferenca",

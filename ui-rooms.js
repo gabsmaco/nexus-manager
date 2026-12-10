@@ -116,10 +116,10 @@
   const ctl=typeof AbortController==='function'?new AbortController():null,tm=ctl?setTimeout(()=>ctl.abort(),4000):0;
   fetch(A+'/health',{signal:ctl?ctl.signal:undefined}).then(r=>{probe={state:r.ok?'up':'down'}}).catch(()=>{probe={state:'down'}}).then(()=>{clearTimeout(tm);if(document.querySelector('.rm-hero')&&typeof render==='function')render()})}
  function serverState(){const A=window.NEXUS_ROOMS_API;
-  if(typeof A!=='string')return '<b>Servidor de salas ainda não configurado.</b> O multiplayer real (salas públicas e privadas, convites) depende do servidor autoritativo do beta. Nada aqui é simulado como online.';
+  if(typeof A!=='string')return '<b>Salas online em breve.</b> Jogar contra outra pessoa ainda não está disponível. Por enquanto, a carreira e o Ultimate Team rodam contra a IA. Nada aqui é simulado como online.';
   probeServer();const st=probe&&probe.state;
   if(st==='up')return '<b>O servidor de salas responde, mas as salas online ainda não estão habilitadas neste endereço.</b> Nada aqui é simulado como online; o teste local abaixo não é multiplayer.';
-  if(st==='down')return '<b>Servidor de salas desligado ou inacessível agora.</b> Ele roda no computador do dono do jogo e pode estar desligado. Nada aqui é simulado como online.';
+  if(st==='down')return '<b>Servidor de salas indisponível agora.</b> Tente de novo mais tarde. Nada aqui é simulado como online.';
   return '<b>Verificando o servidor de salas…</b> Nada aqui é simulado como online.'}
  views.rooms=function(){
   const banner=`<div class="rm-banner">${tp()?tp().kind==='local'?'<b>Teste local</b> · os dois lados neste navegador · <b>não é multiplayer</b> · amistoso sem recompensa':`<b>${tp().lab?'Laboratório de salas':'Salas online'}</b> · servidor autoritativo${tp().lab?' local de teste (não publicado)':''} · amistoso sem recompensa${tp().user?` · conectado como <b>${h(tp().user)}</b> ${btn('Sair','rmlogout')}`:''}`:serverState()}</div>`;

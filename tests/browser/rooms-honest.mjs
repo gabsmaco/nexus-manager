@@ -23,8 +23,8 @@ const banner=async(mode,name)=>{
  await p.evaluate(()=>go('rooms'));await p.waitForSelector('.rm-banner');await p.waitForTimeout(1500);
  const t=await p.textContent('.rm-banner');if(shots)await p.screenshot({path:join(shots,'salas-'+name+'.png')});await ctx.close();return t};
 try{
- assert.match(await banner('none','sem-api'),/ainda não configurado/);
- const d=await banner('down','desligado');assert.match(d,/desligado ou inacessível/);assert.ok(!/online\./.test(d.replace('Nada aqui é simulado como online.','')),'nao promete online');
+ assert.match(await banner('none','sem-api'),/Salas online em breve/);
+ const d=await banner('down','desligado');assert.match(d,/indisponível agora/);assert.ok(!/online\./.test(d.replace('Nada aqui é simulado como online.','')),'nao promete online');
  const u=await banner('up','no-ar');assert.match(u,/responde, mas as salas online ainda não estão habilitadas/);
  assert.deepEqual(errs,[]);console.log('rooms-honest: ok');
 }finally{await br.close();srv.close()}

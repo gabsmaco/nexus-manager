@@ -28,7 +28,7 @@ const valid=()=>({cards:cardsOk.map(c=>({...c})),squad:Object.fromEntries(cardsO
 
 // 1. no transport: says the server is not configured, offers nothing that looks online
 {const p=page({s:valid()});const v=p.view();
- assert.match(v,/Servidor de salas ainda não configurado/);assert.doesNotMatch(v,/data-a="rmcreate"/);assert.equal(p.kind(),null);
+ assert.match(v,/Salas online em breve/);assert.doesNotMatch(v,/data-a="rmcreate"/);assert.equal(p.kind(),null);
  assert.ok(p.nav.some(x=>x[0]==='rooms'),'Salas in the menu');}
 
 // 2. invalid squads are never filled in (CHATGPT-REVIEW 7398812487): 0-4 players, duplicated card, card not owned.
@@ -52,7 +52,7 @@ for(const [tag,sq,title,detail] of cases){
  await p.click('rmready');await p.click('rmtestsquad');assert.equal(p.room().snapshots.host,undefined,tag+': ready refused, nothing filled in');
  assert.equal(p.room().state,'full',tag);}
 // no URL switch for the synthetic opponent: ?salas=local alone gives the honest "no server" screen
-{const p=page({search:'?salas=local',s:valid()});assert.match(p.view(),/Servidor de salas ainda não configurado/);assert.equal(p.kind(),null);}
+{const p=page({search:'?salas=local',s:valid()});assert.match(p.view(),/Salas online em breve/);assert.equal(p.kind(),null);}
 
 // 3. local test, valid squad: confirmation, locked lineup, ready, immutable result, career save untouched
 {const s=valid(),before=JSON.stringify(s),p=page({flag:true,s});

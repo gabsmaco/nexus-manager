@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Test the transforms, then collect one batch
         run: |
           REF="$(node -e "const q=require('./staff-request.json');if(!/^[0-9]{4}$/.test(String(q.ref)))process.exit(2);console.log(q.ref)")" || { echo 'staff-request.json inválido'; exit 2; }
@@ -28,6 +28,8 @@ jobs:
           node tests/staff-sync.test.mjs
       - name: Commit the staff data only
         run: |
+          # gate (audit A3): scraped data is only committed if the real-data integrity test passes
+          node tests/data-integrity.test.mjs
           git diff --quiet -- staff-data.js && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

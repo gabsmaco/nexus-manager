@@ -25,6 +25,15 @@ import {randomBytes,createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {fileURLToPath} from 'node:url';
 import {dirname,join,normalize,extname,sep} from 'node:path';
+import {webHeaders} from '../tools/web-headers.mjs';
+// Lote F (audit A4): the same security headers the published site carries, Host/Origin checks and JSON-only bodies.
+export const SECURITY_HEADERS=Object.fromEntries(webHeaders()[0].headers.map(x=>[x.key.toLowerCase(),x.value]));
+const LOOPBACK=new Set(['127.0.0.1','localhost','[::1]','::1']);
+const extra=(k)=>String(process.env[k]||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+// Hosts the server answers to: loopback, the owner's quick tunnel and the beta site (the Vercel rewrite keeps the browser's Origin), plus NEXUS_ALLOWED_HOSTS.
+export const hostAllowed=host=>{const h=String(host||'').toLowerCase().replace(/:\d+$/,'');return !!h&&(LOOPBACK.has(h)||h.endsWith('.trycloudflare.com')||h.endsWith('.vercel.app')||extra('NEXUS_ALLOWED_HOSTS').includes(h))};
+// Browsers send Origin on cross-site POSTs: it must be the same host, loopback, the beta site or NEXUS_ALLOWED_ORIGINS (hosts). No Origin (curl, server to server) passes: it carries no ambient browser credentials here (every route needs a Bearer token).
+export const originAllowed=(origin,host)=>{if(!origin)return true;let o;try{o=new URL(origin).hostname.toLowerCase()}catch{return false}const h=String(host||'').toLowerCase().replace(/:\d+$/,'');return o===h||LOOPBACK.has(o)||o==='dom-manager-jogo.vercel.app'||extra('NEXUS_ALLOWED_ORIGINS').includes(o)};
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const ENGINE_FILES=['data.js','real-base.js',...Array.from({length:7},(_,i)=>'real-players-'+i+'.js'),'leaguepedia-data.js','leaguepedia-adapter.js','ratings.js','draft-planner.js','engine.js','ut-contracts.js'];
@@ -317,19 +326,22 @@ export function createServer({db,E,K,now=()=>Date.now(),show=K.SHOW,testAuth=fal
   res.on('error',()=>{});
   const send=(status,obj)=>{if(res.headersSent)return;const body=JSON.stringify(obj);res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','content-length':Buffer.byteLength(body)});res.end(body)};
   const url=new URL(req.url,'http://localhost');
+  if(!hostAllowed(req.headers.host)){req.resume();return send(421,{error:'host não permitido'})}
+  if(req.method!=='GET'&&req.method!=='HEAD'&&req.method!=='OPTIONS'&&!originAllowed(req.headers.origin,req.headers.host)){req.resume();return send(403,{error:'origem não permitida'})}
   // lab: serve the built page from the same origin (read-only, no directory listing, no traversal)
   if(staticDir&&req.method==='GET'&&!url.pathname.startsWith('/api/')){
-   if(url.pathname==='/rooms-config.js'){const b='window.NEXUS_ROOMS_API="/api";window.NEXUS_ROOMS_LAB='+(testAuth?'true':'false')+';window.NEXUS_ROOMS_AUTH='+(invites?'"convite"':testAuth?'"teste"':'null')+';\n';res.writeHead(200,{'content-type':MIME['.js'],'cache-control':'no-store'});return res.end(b)}
+   if(url.pathname==='/rooms-config.js'){const b='window.NEXUS_ROOMS_API="/api";window.NEXUS_ROOMS_LAB='+(testAuth?'true':'false')+';window.NEXUS_ROOMS_AUTH='+(invites?'"convite"':testAuth?'"teste"':'null')+';\n';res.writeHead(200,{...SECURITY_HEADERS,'content-type':MIME['.js'],'cache-control':'no-store'});return res.end(b)}
    let p;try{p=decodeURIComponent(url.pathname)}catch{return send(400,{error:'caminho inválido'})}
    if(p.endsWith('/'))p+='index.html';const full=normalize(join(staticDir,p));
    if(!full.startsWith(normalize(staticDir+sep))||!existsSync(full)||!statSync(full).isFile())return send(404,{error:'arquivo inexistente'});
-   res.writeHead(200,{'content-type':MIME[extname(full).toLowerCase()]||'application/octet-stream','x-content-type-options':'nosniff','cache-control':'no-store'});return res.end(readFileSync(full))}
+   res.writeHead(200,{...SECURITY_HEADERS,'content-type':MIME[extname(full).toLowerCase()]||'application/octet-stream','x-content-type-options':'nosniff','cache-control':'no-store'});return res.end(readFileSync(full))}
   const hit=routes.find(([m,re])=>m===req.method&&re.test(url.pathname));
   if(!hit){req.resume();return send(404,{error:'rota inexistente'})}
   let size=0,aborted=false;const chunks=[];
   req.on('error',()=>{aborted=true});
   req.on('data',c=>{if(aborted)return;size+=c.length;if(size>MAX_BODY){aborted=true;chunks.length=0;res.setHeader('connection','close');send(413,{error:'corpo grande demais'});req.resume();return}chunks.push(c)});
   req.on('end',()=>{if(aborted||res.writableEnded)return;let body={};
+   if(chunks.length&&!/^application\/json\b/i.test(String(req.headers['content-type']||'')))return send(415,{error:'content-type deve ser application/json'});
    if(chunks.length){try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return send(400,{error:'JSON inválido'})}}
    if(!body||typeof body!=='object'||Array.isArray(body))return send(400,{error:'corpo inválido'});
    const onErr=e=>{if(e instanceof HttpError)send(e.status,{error:e.message});

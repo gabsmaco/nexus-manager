@@ -14,7 +14,7 @@ jobs:
       # Every suite peaks under 250 MB locally; a leak now fails as a clear out-of-memory error instead of killing the runner.
       NODE_OPTIONS: --max-old-space-size=1536
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0  # full history: secret scan of every commit (DOM PROTECTION)
       - name: Secret scan (whole history, values masked)
@@ -35,8 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
       - run: node build.mjs
@@ -82,7 +82,7 @@ jobs:
       - run: NEXUS_BROWSER=/usr/bin/google-chrome NEXUS_PLAYWRIGHT=live-demo/node_modules/playwright-core/index.mjs node tests/browser/toast-not-covered.mjs dist
       - run: NEXUS_BROWSER=/usr/bin/google-chrome node live-demo/run.mjs --ci --matches 3 --speed 4
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: live-demo-report
           path: live-demo/reports/
@@ -93,8 +93,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
       - run: node --version && uname -a

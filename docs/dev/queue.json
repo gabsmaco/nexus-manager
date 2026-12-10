@@ -2566,6 +2566,48 @@
    "changedAt": "2026-12-10T14:09:51.866Z",
    "needsOwner": null,
    "note": "MSG-137 §1; só depois da decisão acima"
+  },
+  {
+   "id": "csp-enforcing-etapas",
+   "prio": 2,
+   "title": "CSP: tirar handlers inline (teste no-inline-handlers) e passar de Report-Only para enforcing em etapas, com coletor de relatos",
+   "accept": "jogo completo sem violações no console por uma sessão inteira; CSP enforcing; relatório chegando",
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "bloco": "F",
+   "origem": "MSG-137 Lote F",
+   "note": "não feito no Lote F: precisa de sessão de jogo real e de um destino para os relatórios"
+  },
+  {
+   "id": "coletores-abrem-pr",
+   "prio": 2,
+   "title": "Coletores da Leaguepedia abrem PR em vez de push direto",
+   "accept": "coletor cria PR com o relatório; nada entra na branch sem revisão",
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": "Gabriel",
+   "bloco": "F",
+   "origem": "MSG-137 Lote F",
+   "note": "hoje há o gate data-integrity antes do push; PR muda o fluxo do titular (ele aprova os PRs) e exige permissão de PR para o Actions"
+  },
+  {
+   "id": "starter-convidados-decisao",
+   "prio": 2,
+   "title": "/api/test/starter: hoje é o que dá cartas aos convidados da beta; desligar quebra o fluxo",
+   "accept": "decisão: manter só para convidados com nome claro (ex.: /api/invite/starter) ou trocar por outro mecanismo",
+   "deps": [],
+   "state": "pendente",
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "needsOwner": "Gabriel",
+   "bloco": "F",
+   "origem": "MSG-137 Lote F",
+   "note": "não desliguei no Lote F porque os convidados dependem dela"
   }
  ]
 }

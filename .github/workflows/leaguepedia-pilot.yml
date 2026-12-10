@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Validate Python and collect a bounded batch
         run: |
           node --check app.js
@@ -26,6 +26,8 @@ jobs:
           python3 sync_leaguepedia.py --limit 5 --write
       - name: Commit verified snapshot only
         run: |
+          # gate (audit A3): scraped data is only committed if the real-data integrity test passes
+          node tests/data-integrity.test.mjs
           git diff --quiet -- leaguepedia-data.js && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

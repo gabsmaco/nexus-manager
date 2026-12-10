@@ -3,6 +3,13 @@ Branch de trabalho: `v0.4.2-match-engine`. Produção: `main` (intocada até a h
 Histórico completo dos ciclos anteriores: [docs/history/CHECKPOINT-HISTORY.md](docs/history/CHECKPOINT-HISTORY.md). Índice de papéis e documentos: [docs/handoff/README.md](docs/handoff/README.md).
 
 ## Estado atual (topo — atualizar a cada ciclo)
+### Retomada (2026-12-09, noite): beta em `409e934` (lotes 1A, 1B e 1C publicados; produção intocada)
+- Publicado no beta por ordem do titular (o Claude do chat revisa depois): tutorial, avatar do Ultimate sem foto (regra 091/092), ficha com abas, modo TV, celular e toque (alvos de 44 px, menu embaixo, manifest), "Por que perdi?", versão do save, menu escalonado ("Mais"), termos explicados, arquivo em português, Salas com o estado real do servidor, sem atributos inline, folga de rodada explicada.
+- Gates: regressão 132/132 (754 s); testes de navegador novos: ut-avatar, ut-ficha, ut-tv, touch, match-why, save-version, menu-lite, terms, img-fallback, rooms-honest, focus-visible, round-note. Token-lint sem regressão.
+- Achados: (1) no beta `NEXUS_ROOMS_API="/api"` e `/api/health` responde, mas `rooms-http.js` só ativa em localhost, então as Salas nunca usam o servidor lá; ligar é decisão do titular. (2) `ui-fit.js` encolhia a página até 72% no celular; desligado em toque/estreito. (3) o tutorial abria por cima do login Google; corrigido.
+- Não testado: nada depois do login Google do beta (a automação não passa); CSP real (segue Report-Only); celular físico; Live Demo sem os passos novos e não executada neste ciclo; `nav-inventory.mjs` e `smoke.mjs` falham ao importar o Playwright (fora do CI).
+- Próximo: Lote 2 (I paletas e logos por time, L adversários fictícios da copa offline, 5.1 infográficos), Lote 3 (N desempenho em 4G lento, O 200 partidas da IA, só relatório). Fora do beta até ordem do titular: P (minuto a minuto, protótipo), Q (hospedagem das salas), R (economia e cartas repetidas), S.
+
 ### Retomada (2026-12-09, 16h30): beta no ar em `c180a47` (login, escudos, camisas, aceite dos termos, logs)
 - Entregue: Sandbox só do dono (02-MSG-074), logs privados com aceite antes de qualquer gravação (02-MSG-076), `privacidade.html`, patches 48/49, interruptor da animação do pacote, "Apagar conta" na ordem certa. Regressão 127/127, Live Demo 71/71, CI verde.
 - Limpeza de 30 dias: `tools/logs-cleanup.mjs` (conta de serviço, chave fora do Git e do Drive) + `tools/logs-cleanup-schedule.ps1`. `--check` e `--dry` passaram; **Agendador não registrado**: a chave `5ea47d37` foi exposta (02-MSG-077) e o titular decide trocar ou manter.

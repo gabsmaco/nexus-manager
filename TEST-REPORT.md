@@ -2,6 +2,14 @@
 
 Execução local em 2026-12-02, Windows 11, Node 26.14.0. Só está listado o que realmente rodou.
 
+## Atualização 2026-12-09 (noite): lotes 1A, 1B e 1C do beta
+Executado de verdade nesta máquina (Windows 11, Node 26.14.0, Edge headless via Playwright):
+- Regressão offline `node tools/regress.mjs`: 132/132 em 754 s (antes do publish de 409e934). Rodadas anteriores do dia: 127/127 e 129/129.
+- Navegador real contra `dist` local: ut-avatar, ut-ficha, ut-tv, touch, match-why, save-version, menu-lite, terms, img-fallback, rooms-honest, focus-visible (249 controles; autoteste: sem indicadores, 235 falhariam), round-note.
+- Unitários novos: match-why, save-version, no-inline-handlers, round-note, data-integrity.
+- Token-lint: 491 cores soltas e 180 font-size px, sem regressão.
+- NÃO rodou ou não passa: `tests/browser/nav-inventory.mjs` e `smoke.mjs` (falham ao importar o Playwright; já era assim, fora do CI); a automação não passa do login Google do beta, então o beta foi conferido só por versão, arquivos servidos e tela de login; Live Demo (`node live-demo/run.mjs --ci`) não foi executada neste ciclo; celular físico; CSP real.
+
 ## Atualização 2026-12-08
 - **Simulação longa (`tests/bench/long-run.mjs 20`, a2a9717):** sementes 2026 e 7: 255 s e 250 s, 349 e 347 partidas, save 1.226 KB e 1.206 KB, caixa final R$ 39,8 mi e R$ 40,3 mi, escalação e contratos íntegros.
 - **a766a7b e d62da7f:** CI reprovado (item "Configurações" sem nome no celular); corrigido em 5a243b3, CI verde.

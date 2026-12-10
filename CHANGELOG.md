@@ -3,6 +3,14 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões experimentais vivem na branch `v0.4.2-match-engine`.
 
 ## [Não lançado] — 2026-12-02
+### Adicionado (2026-12-09, noite)
+- Ultimate Team: avatar da camisa do time para quem não tem retrato; ficha do jogador com abas; batalha como transmissão (sem velocidade, barra nem Rever).
+- Celular e toque: alvos de 44 px, menu embaixo, manifest e ícones próprios, aviso de orientação na DOM Arena; o ajuste automático de escala não encolhe mais a página em toque.
+- Primeira experiência: tutorial passo a passo, menu escalonado com "Mais", termos explicados uma vez, botão de arquivo em português, "Por que perdi?" no pós-jogo.
+- Saves: versão do formato verificada; save de versão mais nova é preservado e avisado.
+- Salas mostram o estado real do servidor. Rodadas com folga são explicadas.
+- Segurança: imagens sem atributos inline (preparo para CSP rígida).
+- Testes: 12 de navegador e 5 unitários novos; relatório do servidor de salas.
 ### Adicionado e corrigido (2026-12-08)
 - Camisa do clube atual da carreira, com escudo, sobre as fotos dos jogadores.
 - Configurações: opção para desligar os retratos de campeões da Riot.

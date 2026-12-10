@@ -23,6 +23,8 @@ const run=async(vp,name)=>{
  const p=await (await br.newContext({viewport:vp})).newPage();p.on('pageerror',e=>errors.push(e.message));
  await p.goto(base+'?start=paiN%20Gaming',{waitUntil:'load'});await p.waitForSelector('#nav button[data-id="home"]');
  const ids=await p.evaluate(()=>{const E=NexusEngine,R=['top','jungle','mid','adc','sup'],ps=E.D.players.filter(x=>R.includes(x.role)),T=E.T;
+  // CI has no logos/ (git-ignored): a fixture crest stands in so the 'club with crest' cases still run
+  if(!Object.values(T).some(t=>t.logo)){const bare=ps.filter(x=>!x.photo&&x.team)[0]?.team;for(const [id,t] of Object.entries(T))if(id!==bare)t.logo='icon.svg'}
   const by=f=>ps.find(f);
   const photo=by(x=>x.photo&&x.team),kit=by(x=>!x.photo&&x.team&&T[x.team]?.logo),free=by(x=>!x.photo&&!x.team&&x.teamLast&&T[x.teamLast]?.logo),
    freeNoLogo=by(x=>!x.photo&&!x.team&&!(x.teamLast&&T[x.teamLast]?.logo)),bad=by(x=>!x.photo&&x.team&&!T[x.team]?.logo),

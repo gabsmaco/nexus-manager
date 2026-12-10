@@ -92,7 +92,8 @@
   const no=blocked(s,q);
   return {side:q.side,enemy:other(q.side),step:q.step,total:ORDER.length,done,turn:side,type,yourTurn:!done&&side===q.side,aiTurn:!done&&side!==q.side,
    bans:{blue:q.bans.blue.slice(),red:q.bans.red.slice()},
-   picks:{blue:q.picks.blue.map(p=>({...p})),red:q.picks.red.map(p=>({...p}))},
+   // M6 (audit P2-5): the AI's flex roles stay hidden until the draft ends (the screen promises it; the API used to hand them out)
+   picks:{blue:q.picks.blue.map(p=>({...p,role:!done&&'blue'!==q.side?null:p.role})),red:q.picks.red.map(p=>({...p,role:!done&&'red'!==q.side?null:p.role}))},
    openRoles:openRoles(q,q.side),available:D.champions.filter(c=>!no.has(c.key)).map(c=>c.key),log:q.log.slice()};
  };
  function apply(s,side,type,key,role){
@@ -120,7 +121,7 @@
  E.phaseAIStep=function(s){
   const q=state(s);if(!q||q.step>=ORDER.length)return null;const [side,type]=ORDER[q.step];if(side===q.side)return null;
   if(type==="ban"){const k=aiBan(s,side);if(!k)return null;const why=banWhy;apply(s,side,type,k);return {side,type,key:k,why}}
-  const p=aiPick(s,side);if(!p)return null;apply(s,side,type,p.key,p.role);return {side,type,key:p.key,role:p.role}
+  const p=aiPick(s,side);if(!p)return null;apply(s,side,type,p.key,p.role);return {side,type,key:p.key,role:s.phase.step>=ORDER.length?p.role:null}
  };
  // Commission scouting: each player's most played champions (games, win rate), from the pool data; nothing invented
  E.phaseScout=function(s,which){

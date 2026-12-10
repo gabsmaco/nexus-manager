@@ -18,10 +18,15 @@ try{
  const p=await ctx.newPage(),errs2=[];p.on('pageerror',e=>errs2.push(e.message));await p.goto(base+'?tutorial=off',{waitUntil:'load'});await p.waitForFunction(()=>document.body.innerText.length>200);await p.waitForSelector('#nav button[data-id]',{state:'attached'});await p.evaluate(()=>{document.getElementById('domStartMenu')?.remove()});
  // 1. brand is a button with a name
  const brand=await p.evaluate(()=>{const b=document.querySelector('.dm-brand');return b?{tag:b.tagName,label:b.getAttribute('aria-label')}:null});assert.equal(brand.tag,'BUTTON');assert.ok(/menu inicial/i.test(brand.label));
- // 2. focus survives render(): focus a nav button, activate it with the keyboard, focus must still be inside #nav on the same control
- const id=await p.evaluate(()=>{const b=[...document.querySelectorAll('#nav button[data-id]')].filter(x=>x.offsetWidth>0)[1];b.focus();return b.dataset.id||b.getAttribute('aria-label')});
- await p.keyboard.press('Enter');await p.waitForTimeout(400);
- const f=await p.evaluate(()=>{const a=document.activeElement;return {inNav:!!(a&&a.closest&&a.closest('#nav')),same:a?(a.dataset.id||a.getAttribute('aria-label')):null}});assert.equal(f.inNav,true,'foco voltou ao menu depois do render');assert.equal(f.same,id,'mesmo controle');
+ // 2. focus survives render(): render() rebuilds #view (innerHTML), which destroys the focused control. The test FORCES that (the old node must be gone,
+ //    otherwise it proves nothing; a negative control without the restore must fail) and then requires the focus on the replacement.
+ await p.goto(base+'?start=paiN%20Gaming&tutorial=off',{waitUntil:'load'});await p.waitForSelector('#nav button[data-id="home"]',{state:'attached'});await p.evaluate(()=>go('roster'));await p.waitForSelector('#view button[data-a]',{state:'attached'});await p.waitForTimeout(600);
+ const id=await p.evaluate(()=>{const b=[...document.querySelectorAll('#view button[data-a]')].filter(x=>x.offsetWidth>0&&x.dataset.a)[0];if(!b)return null;b.focus();return (b.dataset.a||'')+'|'+(b.dataset.id||'')});
+ assert.ok(id,'há um botão de ação na tela inicial para testar o foco');
+ const gone=await p.evaluate(()=>{const old=document.activeElement;render();return !old.isConnected});
+ assert.equal(gone,true,'render() precisa recriar a tela (o controle focado foi destruído), senão o teste é vazio');await p.waitForTimeout(400);
+ const f=await p.evaluate(()=>{const a=document.activeElement;return {inView:!!(a&&a.closest&&a.closest('#view')),same:a?((a.dataset.a||'')+'|'+(a.dataset.id||'')):null}});
+ assert.equal(f.inView,true,'foco voltou à tela depois do render');assert.equal(f.same,id,'mesmo controle');
  // 3. shortcuts: on by default, can be turned off
  const cur=()=>p.evaluate(()=>page);const before=await cur();await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press('3');await p.waitForTimeout(300);const on=await cur();assert.notEqual(on,before,'tecla 3 navega com atalhos ligados');
  await p.evaluate(()=>localStorage.setItem('dom-shortcuts','off'));const keep=await cur();await p.keyboard.press('2');await p.waitForTimeout(300);assert.equal(await cur(),keep,'com atalhos desligados a tecla 2 nao navega');await p.evaluate(()=>localStorage.removeItem('dom-shortcuts'));

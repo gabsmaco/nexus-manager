@@ -1278,47 +1278,95 @@
    "needsOwner": null
   },
   {
-   "prio": 5,
-   "state": "bloqueado",
-   "blockedBy": "adiado pelo titular (MSG-108): Bloco E (motor) só quando o Gabriel retomar; nada disso é publicado por conta própria",
+   "prio": 2,
+   "state": "pendente",
    "risk": "alto",
    "rollback": "reverter o commit; report.model sobe e saves/resultados guardados não mudam",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:36:00.888Z",
+   "changedAt": "2026-12-10T01:37:08.181Z",
    "id": "motor-e0-tatica-simetrica",
    "title": "E0 (MSG-111): a tática vale para os dois lados. rotate() usa tacticName por lado; fight()/objective() usam a diferença log(strat[0].x)-log(strat[1].x); pressure() lê o ritmo dos dois. Confirmar antes com espelho trocando os lados e com strat igualado",
    "accept": "espelho de cada tática em 300 partidas por lado e nenhuma fora de 45-55%; regressão verde; report.model sobe de 7 para 8; AI-BALANCE refeito",
-   "deps": []
+   "deps": [],
+   "note": "Entrou nas prioridades por pedido do titular (09/12). Sem publicar no beta antes de regressão verde e do AI-BALANCE refeito; produção continua proibida."
   },
   {
-   "prio": 5,
-   "state": "bloqueado",
-   "blockedBy": "adiado pelo titular (MSG-108): Bloco E (motor) só quando o Gabriel retomar; nada disso é publicado por conta própria",
+   "prio": 2,
+   "state": "pendente",
    "risk": "alto",
    "rollback": "reverter o commit; report.model sobe e saves/resultados guardados não mudam",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:36:00.888Z",
+   "changedAt": "2026-12-10T01:37:08.181Z",
    "id": "motor-e10-registro-tempo",
    "title": "E10 (MSG-110): registrar o tempo t em objetivos e torres no relatório (só registro, não muda o resultado), elo com \"Por que perdi?\"",
    "accept": "resultado idêntico com e sem o registro; teste de determinismo; \"Por que perdi?\" cita o intervalo entre mortes e objetivo",
    "deps": [
     "motor-e0-tatica-simetrica"
-   ]
+   ],
+   "note": "Entrou nas prioridades por pedido do titular (09/12). Sem publicar no beta antes de regressão verde e do AI-BALANCE refeito; produção continua proibida."
   },
   {
-   "prio": 5,
-   "state": "bloqueado",
-   "blockedBy": "adiado pelo titular (MSG-108): Bloco E (motor) só quando o Gabriel retomar; nada disso é publicado por conta própria",
+   "prio": 3,
+   "state": "pendente",
    "risk": "alto",
    "rollback": "reverter o commit; report.model sobe e saves/resultados guardados não mudam",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:36:00.888Z",
+   "changedAt": "2026-12-10T01:37:08.181Z",
    "id": "motor-e1-e9-macro",
    "title": "E1 a E9 (MSG-110), nesta ordem, uma etapa por vez: prioridade de onda na rotação, gatilhos de luta, split com custo, tática x composição, preparo de objetivo, troca de objetivos, visão, recall, arauto/grubs",
    "accept": "por etapa: 300 partidas espelhadas por tática, kills/duração calibrados com dados reais do projeto, regressão verde, teste determinístico por gatilho, relatório em docs/dev",
    "deps": [
     "motor-e10-registro-tempo"
-   ]
+   ],
+   "note": "Entrou nas prioridades por pedido do titular (09/12). Sem publicar no beta antes de regressão verde e do AI-BALANCE refeito; produção continua proibida."
+  },
+  {
+   "state": "em-andamento",
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:37:08.181Z",
+   "deps": [],
+   "id": "live-demo-passos-lotes",
+   "prio": 1,
+   "title": "Live Demo: passos dos fluxos novos (paleta, rival fictício, folga de rodada, Salas honestas) e rodar --ci",
+   "accept": "node live-demo/run.mjs --ci sai com 0 e os 4 passos aparecem como ok"
+  },
+  {
+   "state": "pendente",
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:37:08.181Z",
+   "deps": [],
+   "id": "notion-registro-progresso",
+   "prio": 2,
+   "title": "Notion: registrar o progresso dos lotes 1A a 3 e corrigir o monitor do Notion",
+   "accept": "página do Notion com commit, gates e pendências de cada lote; sem dado pessoal nem segredo"
+  },
+  {
+   "state": "pendente",
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:37:08.181Z",
+   "deps": [],
+   "id": "paleta-outros-contextos",
+   "prio": 3,
+   "title": "Paleta do time e teamCrest também na ficha da escolha de carreira, avatar do UT sem foto, Temporada e Mercado",
+   "accept": "captura desktop e 390 px por contexto, token-lint sem regressão, contraste >= 4,5, teste de navegador"
+  },
+  {
+   "state": "pendente",
+   "risk": "baixo",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "changedAt": "2026-12-10T01:37:08.181Z",
+   "deps": [],
+   "id": "rivais-revanche",
+   "prio": 3,
+   "title": "Rivais fictícios da copa: memória de revanche (lembra o resultado anterior) e escudo desenhado só com formas e iniciais",
+   "accept": "seed igual, mesmo rival; save antigo sem o campo migra; sem colisão com nomes reais; teste unitário e de navegador"
   }
  ]
 }

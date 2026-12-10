@@ -66,6 +66,8 @@ async function saveReport(){
 const ctl={state:CI?'running':'idle',speed:Number(opt('speed',1)),restart:false,step:'',cycle:0};
 class Restart extends Error{}
 // headless/CI: nobody uses the control panel, and it sits bottom-right over the product (it covered the tutorial chip close button), so it is not drawn
+// menu: show every page (the staged menu hides some), also in the extra browsers that the room steps open
+const MENU_ALL=()=>{try{localStorage.setItem("dom-menu-all","1")}catch(e){}};
 const HIDE_PANEL="(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#nx-demo{display:none!important}';document.head.appendChild(st)})})()";
 const OVERLAY=`(()=>{const boot=()=>{if(window.__nxDemo)return;window.__nxDemo=1;
  const css=document.createElement('style');css.textContent=\`
@@ -116,7 +118,7 @@ async function openSession(){
  // start menu (ui-startmenu.js): marked as seen in every demo tab, except while its own step is testing it
  const MENU_SEEN=()=>{try{if(!sessionStorage.getItem("dom-menu-test"))sessionStorage.setItem("dom-menu-seen","1")}catch(e){}};await ctx.addInitScript(MENU_SEEN);
 // the staged menu (lot 1C) hides pages a young career has not unlocked; the scenario walks every page, so it plays as a veteran (own step tests the lite menu)
-const MENU_ALL=()=>{try{localStorage.setItem("dom-menu-all","1")}catch(e){}};await ctx.addInitScript(MENU_ALL);
+await ctx.addInitScript(MENU_ALL);
  if(VP)await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#nx-demo{display:none!important}';document.head.appendChild(st)})});// harness panel would cover targets on small screens
  // --capture (capturas-limpas, Muse 7399413594 / ChatGPT 7399085826): clean HUD for the capture pack: the harness panel,
  // the fake cursor and the click ripples never appear in the screenshots (the test steps are the same)
@@ -740,7 +742,7 @@ async function ultimateTeam(){
    // ut-online-sync: a real shared presentation clock, fast for the demo (1 s lead, 40x: a 30-min match takes ~45 s)
    const SPEED=40;lab=S.createServer({db,E:SE,K:SK,testAuth:true,staticDir:dist,show:{lead:1000,speed:SPEED}});await new Promise(ok=>lab.listen(0,'127.0.0.1',ok));
    const LAB=`http://127.0.0.1:${lab.address().port}/?start=paiN%20Gaming`;
-   const open=async()=>{const c=await browser.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();await p.goto(LAB);
+   const open=async()=>{const c=await browser.newContext({viewport:{width:1440,height:900}});await c.addInitScript(MENU_ALL);const p=await c.newPage();await p.goto(LAB);
     await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&window.DomRooms,null,{timeout:30000});
     await p.click('#nav button[data-id="rooms"]');await p.waitForSelector('.rm-hero');return [c,p]};
    let a,b;[c1,a]=await open();[c2,b]=await open();
@@ -795,7 +797,7 @@ async function ultimateTeam(){
   try{
    const S=await import('../server/rooms-server.mjs');const {E:SE,K:SK}=S.loadEngine();db=S.openStore(':memory:');const code=S.createInvite(db,'convidado1');
    lab=S.createServer({db,E:SE,K:SK,invites:true,staticDir:dist});await new Promise(ok=>lab.listen(0,'127.0.0.1',ok));
-   c=await browser.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();await p.goto(`http://127.0.0.1:${lab.address().port}/?start=paiN%20Gaming`);
+   c=await browser.newContext({viewport:{width:1440,height:900}});await c.addInitScript(MENU_ALL);const p=await c.newPage();await p.goto(`http://127.0.0.1:${lab.address().port}/?start=paiN%20Gaming`);
    await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&window.DomRooms,null,{timeout:30000});
    await p.click('#nav button[data-id="rooms"]');await p.waitForSelector('.rm-hero');
    if(await p.locator('#rmUser').count())return false;// invitation mode asks for the code only
@@ -814,7 +816,7 @@ async function ultimateTeam(){
    const S=await import('../server/rooms-server.mjs');const {E:SE,K:SK}=S.loadEngine();db=S.openStore(':memory:');
    const codes={dono:S.createInvite(db,'dono'),rival:S.createInvite(db,'rival')};
    lab=S.createServer({db,E:SE,K:SK,invites:true,staticDir:dist});await new Promise(ok=>lab.listen(0,'127.0.0.1',ok));const url=`http://127.0.0.1:${lab.address().port}/?start=paiN%20Gaming`;
-   const open=async(code)=>{const c=await browser.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();await p.goto(url);
+   const open=async(code)=>{const c=await browser.newContext({viewport:{width:1440,height:900}});await c.addInitScript(MENU_ALL);const p=await c.newPage();await p.goto(url);
     await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&window.DomRooms,null,{timeout:30000});await p.click('#nav button[data-id="rooms"]');await p.waitForSelector('.rm-hero');
     await p.fill('#rmPin',code.toLowerCase());await p.click('[data-a="rmlogin"]');await p.waitForSelector('.rm-banner >> text=conectado como');
     // the starter pack: the lab hands every account the same 5 cards once (server-side, never from the browser)
@@ -847,7 +849,11 @@ async function careerHome(){
   // Real hit-test: the centre and the corners of Jogar/Simular and of each story must not be covered by a portrait.
   const covered=await page.evaluate(()=>{const bad=[];const toast=document.getElementById('toast');if(toast)toast.style.visibility='hidden';for(const el of document.querySelectorAll('.v4-play,.v4-sim,.v4-story,.v4-more')){el.scrollIntoView({block:'center'});const b=el.getBoundingClientRect();if(!b.width)continue;for(const [x,y] of [[b.left+b.width/2,b.top+b.height/2],[b.left+b.width*.15,b.top+b.height*.3],[b.right-b.width*.15,b.top+b.height*.3],[b.left+b.width*.15,b.bottom-b.height*.3],[b.right-b.width*.15,b.bottom-b.height*.3]]){const hit=document.elementFromPoint(x,y);if(hit&&!el.contains(hit))bad.push(el.className+' <- '+(hit.closest('.v4-p')?.className||hit.tagName))}}if(toast)toast.style.visibility='';scrollTo(0,0);return bad});
   if(covered.length){console.log('  sobreposição:',covered.slice(0,4).join('; '));return false}
-  await click('.v4-squad .v4-p.c[data-a="profile"]');
+  // the profile only shows a story for players that have real data (honest: no invented history), so open the first starter that has one
+  const withStory=await page.evaluate(()=>[...document.querySelectorAll('.v4-squad .v4-p[data-a="profile"]')].map(e=>e.dataset.id).find(id=>/ut-career/.test(window.NexusPlayerStory(id)||''))||null);
+  if(!withStory){console.log('  nenhum dos 5 titulares tem história real');return false}
+  await page.evaluate(id=>document.querySelector(`.v4-squad .v4-p[data-a="profile"][data-id="${id}"]`).click(),withStory);// the cards overlap on purpose (fan); the hit-test above already covers Jogar/Simular
+  await page.waitForSelector('dialog#modal[open]',{timeout:5000});
   const ok=await page.locator('dialog#modal[open]').count()===1&&await page.locator('dialog#modal .ut-career').count()===1;
   if(!ok)console.log('  perfil sem a história real do jogador');
   if(await page.locator('dialog#modal[open]').count())await click('dialog#modal [data-a="close"]');
@@ -866,7 +872,7 @@ async function careerHome(){
  // Playoffs: the agenda and the subtitle follow the club's open series (once "Nada agendado" and "MD1" here).
  // Separate browser context: isolated storage, the demo save is never touched.
  await feature('Central nos playoffs: agenda mostra a série e o formato MD3',async()=>{
-  const c2=await browser.newContext({viewport:{width:1440,height:900}});
+  const c2=await browser.newContext({viewport:{width:1440,height:900}});await c2.addInitScript(MENU_ALL);
   try{
    const p=await c2.newPage();const u=new URL(page.url());u.searchParams.set('start','paiN Gaming');u.searchParams.delete('trace');
    await p.goto(u.toString());await p.waitForFunction(()=>typeof s!=='undefined'&&s.team&&typeof E!=='undefined',null,{timeout:30000});

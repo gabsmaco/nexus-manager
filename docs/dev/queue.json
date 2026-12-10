@@ -1510,7 +1510,7 @@
    "rollback": "reverter o commit",
    "needsOwner": null,
    "changedAt": "2026-12-10T01:48:04.401Z",
-   "note": "Detalhado em: bugs-a-p1-1, bugs-a-p1-2, bugs-a-p1-3 (índice da MSG-114)."
+   "note": "Detalhado em: bugs-a-p1-1, bugs-a-p1-2, bugs-a-p1-3 (índice da MSG-114). Conferido em navegador real: tests/browser/inbox-better-bench.mjs."
   },
   {
    "id": "bugs-a2-p1-16-erro-motor-draft",
@@ -1518,12 +1518,12 @@
    "title": "Bloco A: P1-16 \"ERRO DO MOTOR\" ao simular com draft interativo aberto: mostrar a causa e levar ao draft (MSG-105/108)",
    "accept": "reproduzir com draft aberto; mensagem com causa e ação; teste de navegador",
    "deps": [],
-   "state": "pendente",
+   "state": "feito",
    "risk": "médio",
    "rollback": "reverter o commit",
    "needsOwner": null,
-   "changedAt": "2026-12-10T01:46:10.725Z",
-   "note": "Bloco A liberado pelo titular; vem depois dos dois bugs visíveis. Liberado pelo titular (MSG-113, 09/12). Sem publicar até regressão verde e ordem direta do Gabriel; produção proibida."
+   "changedAt": "2026-12-10T09:28:01.905Z",
+   "note": "a0f185d + conferido em navegador real: com o draft aberto a simulação para com \"Draft alternado em andamento\" (sem Erro do motor) e o botão Ir ao draft leva à tela do draft (tests/browser/sim-draft-button.mjs)."
   },
   {
    "id": "bugs-b-ux-jogador-novo",

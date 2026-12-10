@@ -1,92 +1,189 @@
-# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 114c8e5)
+# Índice de desenvolvimento (gerado por `node tools/dev-index.mjs`, commit 46d1d0f)
 
 Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decisões: `CHECKPOINT.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `docs/ENGINEERING-CHECKLIST.md`. Regressão com cache: `node tools/regress.mjs [--cached]`.
 
 ## Motor e lógica
 - `academy.js` (4 KB): Academy squad (CHATGPT-REVIEW 7362840088, P1). Wraps the public NexusEngine API; no engine core change.
   - símbolos: `academyCallUp`, `academyInfo`, `academySendDown`, `initial`
-- `app.js` (22 KB)
-  - símbolos: `NEXUS_PHOTO_FAIL`
-- `arena-model.js` (4 KB): DOM Arena replay model: pure functions, no DOM. Turns an engine match result into the timeline the
+- `ai-window.js` (8 KB): AI preseason transfer window (queue elenco-1-janela-ia, veredito 7399543277). Wraps the public NexusEngine API.
+  - símbolos: `aiWindow`, `newSeason`
+- `anim-timeline.js` (5 KB): NEXUS — DOM ANIMATION ENGINE, timeline layer (owner mission P1 2026-12-04 "DOM ANIMATION ENGINE / KHADA").
+  - símbolos: `NexusAnim`
+- `anim3d-art.js` (15 KB): NEXUS — DOM Arena 3D: original art in the style of a MOBA rift. Everything here is drawn with Three.js primitives
+- `app.js` (28 KB)
+  - símbolos: `NEXUS_PHOTO_FAIL`, `NEXUS_SAVE_FUTURE`, `NEXUS_SAVE_KEY`
+- `arena-model.js` (8 KB): DOM Arena replay model: pure functions, no DOM. Turns an engine match result into the timeline the
   - símbolos: `NexusArenaModel`
-- `build.mjs` (4 KB)
-  - símbolos: `NEXUS_HOSTED_MEDIA`
+- `boot.js` (1 KB): Single bootstrap (CHATGPT-REVIEW 7384436069). index.html already holds the definitive DOM shell and <html data-boot>;
+  - símbolos: `NEXUS_BOOTED`
+- `build.mjs` (7 KB)
+  - símbolos: `NEXUS_HOSTED_MEDIA`, `NEXUS_KIT_FILES`, `NEXUS_PI_NEUTRAL`
 - `career-growth.js` (11 KB): NEXUS — player development, club reputation and sponsorships.
   - símbolos: `acceptSponsor`, `growthHistory`, `initial`, `player`, `rejectSponsor`, `reputation`, `simulate`, `sponsorInfo`, `train`
-- `champion-art.js` (1 KB): NEXUS — champion portrait URLs, shared by the draft and the DOM Arena.
+- `career-jobs.js` (3 KB): Job offers between seasons (queue task carreira-mundial). When a season is over, up to three clubs of the same region
+  - símbolos: `acceptJob`, `jobOffers`
+- `challenges.js` (6 KB): Desafios semanais offline (queue desafios-semanais): one versioned, deterministic scenario per ISO week.
+- `champion-art.js` (2 KB): NEXUS — champion portrait URLs, shared by the draft and the DOM Arena.
 - `data-switch.js` (0 KB)
   - símbolos: `NEXUS_DATA`
-- `dom-arena.js` (31 KB): DOM Arena — 2D visual match, dedicated to DOM.
+- `dom-arena.js` (58 KB): DOM Arena — 2D visual match, dedicated to DOM.
   - símbolos: `NEXUS_VIEWS`, `NexusArena`
-- `draft-phase.js` (11 KB): NEXUS — alternating tournament draft (bans and picks in official order).
-  - símbolos: `enemyDraft`, `phaseAI`, `phaseAct`, `phaseAnalyze`, `phaseAuto`, `phaseCancel`, `phaseInfo`, `phaseRecommend`, `phaseStart`, `phaseSuggest`, `simulate`
+- `draft-phase.js` (14 KB): NEXUS — alternating tournament draft (bans and picks in official order).
+  - símbolos: `enemyDraft`, `phaseAI`, `phaseAIStep`, `phaseAct`, `phaseAnalyze`, `phaseAuto`, `phaseCancel`, `phaseComp`, `phaseInfo`, `phaseRecommend`, `phaseScout`, `phaseStart`, `phaseSuggest`, `simulate`
 - `draft-planner.js` (3 KB): NEXUS original bounded draft planner. Scores are simulation heuristics.
-- `engine.js` (61 KB): Original simulation engine. No TransferLoL executable code.
-  - símbolos: `aiMarket`, `assign`, `autoLine`, `clubOf`, `draft`, `enemyDraft`, `fearlessCapacity`, `finances`, `forecast`, `initial`, `marketNews`, `negotiate`, `newSeason`, `next`, `payDebt`, `player`, `quote`, `referenceSummary`, `release`, `renew`, `seasonInfo`, `setReferenceData`, `sign`, `simulate` (+1)
-- `inbox.js` (15 KB): NEXUS Inbox — phase 1: persistent per-save messages derived from real career events.
+- `engine.js` (75 KB): Original simulation engine. No TransferLoL executable code.
+  - símbolos: `aiMarket`, `assign`, `autoLine`, `clubOf`, `coverVacancies`, `draft`, `enemyDraft`, `fearlessCapacity`, `finances`, `forecast`, `initial`, `marketNews`, `matchRng`, `negotiate`, `newSeason`, `next`, `opponentGaps`, `payDebt`, `player`, `quote`, `referenceSummary`, `release`, `renew`, `seasonInfo` (+6)
+- `graphics-settings.js` (4 KB): NEXUS — graphics settings for the DOM Arena / UT LIVE BATTLE (owner request via CHATGPT-REVIEW 7429870876:
+  - símbolos: `NexusGfx`
+- `inbox.js` (19 KB): NEXUS Inbox — phase 1: persistent per-save messages derived from real career events.
   - símbolos: `inbox`, `inboxArchive`, `inboxRead`, `inboxRespond`, `newSeason`, `simulate`, `train`
 - `league-base.js` (9 KB): League participation, versioned by league and season (CHATGPT-REVIEW 7362840088, P1 competitive integrity).
   - símbolos: `NexusLeagues`
 - `leaguepedia-adapter.js` (3 KB): Original data adapter; preserves existing career IDs and keeps unverified media separate.
+- `login-config.js` (0 KB): NEXUS — sign-in configuration. Off here (local and test builds keep the local nickname account).
+  - símbolos: `NEXUS_LOGIN`
+- `market-filters.js` (3 KB): Market filters, batch 2 (queue: mercado-filtros-2). Pure helpers, reusable by any player list (market,
+  - símbolos: `NexusFilters`
 - `match-report.js` (3 KB): NEXUS — per-player match grades (0-10) and MVP. Original module, post-processes the match report.
   - símbolos: `compactHistory`, `initial`, `migrateGrowth`, `simulate`
-- `media-apply.js` (0 KB): Attach only paths included in the validated static build manifest.
-- `nexus-store.js` (5 KB): NEXUS Store: one persistence layer for saves, with swappable adapters.
+- `match-why.js` (5 KB): "Por que perdi?" (owner plan 095-B): 2-3 plain sentences built ONLY from numbers the match report already holds (gold at minute 15 and at th
+- `media-apply.js` (1 KB): Attach only paths included in the validated static build manifest.
+- `nexus-auth.js` (9 KB): NEXUS — sign-in with Google through Firebase Authentication (owner order 2026-12-09; design approved by the owner).
+  - símbolos: `NexusAuth`
+- `nexus-store-v2.js` (4 KB): STORE-V2, stage 1 (queue task store-v2): IndexedDB as the primary save, one transaction per write with compare-and-set
+- `nexus-store.js` (11 KB): NEXUS Store: one persistence layer for saves, with swappable adapters.
+- `nickname.js` (2 KB): NEXUS — trainer nickname rules (login, owner order 2026-12-09). Pure logic, no DOM, no network.
+  - símbolos: `NexusNickname`
 - `photo-local.js` (6 KB): NEXUS local-only image library. No upload or external request.
+- `player-relations.js` (3 KB): Career mode: will this player join THIS club? Two sources, both explained to the user:
+  - símbolos: `negotiate`, `relation`, `release`, `talkDemand`, `talkStart`
 - `premium.js` (25 KB): NEXUS independent visual and interaction layer
 - `ratings.js` (2 KB): NEXUS original heuristic: role-relative, sample-shrunk ratings. Not scouting measurements.
-- `roster-base.js` (5 KB): NEXUS roster base: versioned rosters per season and region, with the evidence behind every entry.
+- `rooms-config.js` (0 KB): NEXUS — rooms server configuration. The published build has NO rooms server: null keeps the HTTP transport off.
+  - símbolos: `NEXUS_ROOMS_API`
+- `rooms-http.js` (5 KB): NEXUS — HTTP transport for the Salas screen (beta-servidor-poc). Talks to the authoritative rooms server
+  - símbolos: `NEXUS_ROOMS_AUTH`, `NEXUS_ROOMS_LAB`, `NexusRoomsTransport`
+- `roster-apply.js` (3 KB): NEXUS — club rosters of the six Tier 1 leagues (owner's order of 2026-12-08: "os times corretos").
+- `roster-base.js` (6 KB): NEXUS roster base: versioned rosters per season and region, with the evidence behind every entry.
   - símbolos: `NexusRosters`
-- `sim-long.js` (7 KB): Delegation and long simulation. Training is never mandatory: each area can be handled by the coach
+- `roster-projection.js` (4 KB): NEXUS — projected starting rosters for a new 2027 career (owner's decision 2026-12-04, CHATGPT-REVIEW 7412804513):
+  - símbolos: `initial`
+- `roster-snapshot.js` (4 KB): NEXUS — dated roster snapshot (task elenco-0-dados, CHATGPT-REVIEW 7399543277).
+- `round-note.js` (1 KB): "Folga na rodada N" (plan 095-H): the round counter shows the NEXT round the player's team plays in, so after a bye it jumps ("rodada 3 de 1
+- `save-reset.js` (3 KB)
+- `save-version.js` (7 KB): Save format version (plan 100 / 1.1). The save carries v (today 1). This module only CLASSIFIES a parsed save, it never rewrites one:
+- `server/alert-log.mjs` (3 KB): Permanent BETA alert.log (owner order 7452605612): JSONL, append-only, rotated by size and by UTC day, bounded retention,
+  - símbolos: `clean`, `createAlertLog`, `scrub`
+- `server/match-pool.mjs` (3 KB): Worker-thread pool for room matches (beta-servidor-poc; measured in docs/dev/ROOMS-CAPACITY.md: synchronous matches
+  - símbolos: `createPool`, `defaultSize`
+- `server/rooms-server.mjs` (41 KB): NEXUS — authoritative rooms server, proof of concept (task beta-servidor-poc, CHATGPT-REVIEW 7399997911).
+  - símbolos: `FEEDBACK_CATS`, `INVITE_DAYS`, `NEXUS_DATA`, `NEXUS_ROOMS_API`, `NEXUS_ROOMS_AUTH`, `NEXUS_ROOMS_LAB`, `SCHEMA`, `SECURITY_HEADERS`, `backup`, `createInvite`, `createServer`, `grantCards`, `hostAllowed`, `listFeedback`, `loadEngine`, `openStore`, `originAllowed`, `revokeInvites`, `sanitize`, `starterPack`, `verifiedBackup`
+- `session-trace.js` (8 KB): DOM Session Trace (CHATGPT-REVIEW 7388250424, 7388271868; queue: session-trace).
+- `sim-long.js` (8 KB): Delegation and long simulation. Training is never mandatory: each area can be handled by the coach
   - símbolos: `advance`, `advanceStepper`, `delegate`, `setStop`
-- `staff-base.js` (7 KB): Real coaching-staff base (step 1 of the staff market, ROADMAP). Facts and gameplay are kept apart:
+- `staff-base.js` (8 KB): Real coaching-staff base (step 1 of the staff market, ROADMAP). Facts and gameplay are kept apart:
   - símbolos: `NexusStaff`
 - `staff-market.js` (7 KB): Staff market, step 4 (ROADMAP): offers to real professionals from the staff base (NexusStaff), inside the user's
+- `staff-photos.js` (1 KB): Staff portraits from the local collection, only with identity evidence. Generated by tools/visual-audit.mjs.
+  - símbolos: `NEXUS_STAFF_PHOTOS`, `NEXUS_STAFF_PHOTOS_LP`
 - `staff.js` (10 KB): Club coaching staff (career). Only REAL professionals from the staff base can be hired (CHATGPT-REVIEW 7361781529):
   - símbolos: `devBoost`, `fireStaff`, `hireStaff`, `removeLegacyStaff`, `simulate`, `staffActive`, `staffEffect`, `staffInfo`, `staffInstall`, `train`
+- `takedown.js` (6 KB)
+- `team-palette.js` (6 KB): Team palette (plan 100, item I): turns the plain colour facts of team-kits-data.js (shirt, trim, crest; no artwork, no logos) into
 - `transfer-talks.js` (8 KB): Realistic market, phase 1: transfers in stages — inquiry -> club -> player -> registration.
   - símbolos: `talkCancel`, `talkComplete`, `talkDemand`, `talkOfferClub`, `talkOfferPlayer`, `talkStart`, `talks`, `train`
+- `transfers-apply.js` (1 KB): NEXUS — transfer window 2027: applies the moves the rules of tools/transfers-apply.mjs let through (official, explicit destination,
 - `trials.js` (7 KB): Talent trials ("peneiras", ROADMAP P1 item 6). Wraps the public NexusEngine API; no engine core change.
   - símbolos: `initial`, `trialClose`, `trialCost`, `trialInvite`, `trialMatch`, `trialOpen`, `trialRelease`, `trialShortlist`, `trialsInfo`
+- `ut-contracts.js` (13 KB): NEXUS — card mode contracts v1 (ut-contratos). Original module, pure logic, no DOM and no save access.
+- `ut-cup.js` (16 KB): Ultimate Nexus batch (queue ut-lote-alto-impacto; 7387779684, GEMINI-UT-01):
+- `ut-rivals.js` (5 KB): Fictional rivals for the OFFLINE Ultimate cup (plan 100, item L; MSG-083). Only the cup: the weekly challenge keeps real teams.
+- `vendor/three/addons/libs/draco/gltf/draco_wasm_wrapper.js` (57 KB)
+- `vendor/three/addons/loaders/DRACOLoader.js` (14 KB)
+- `vendor/three/addons/loaders/GLTFLoader.js` (112 KB)
+- `vendor/three/addons/utils/BufferGeometryUtils.js` (32 KB)
+  - símbolos: `deepCloneAttribute`, `deinterleaveAttribute`, `deinterleaveGeometry`
+- `vendor/three/addons/utils/SkeletonUtils.js` (9 KB)
+- `vendor/three/three.core.min.js` (357 KB): * @license
+- `vendor/three/three.module.min.js` (331 KB): * @license
 
 ## Interface
 - `ui-academy.js` (2 KB): Academy section on the Elenco page (P1). Shown only when the club has an Academy linked by a DOCUMENTED organisation
   - símbolos: `NEXUS_VIEWS`
+- `ui-account.js` (3 KB): NEXUS — account and first entry (owner's request of 2026-12-08). A first-time player creates an account (a nickname,
+  - símbolos: `NexusAccount`
+- `ui-anim3d.js` (16 KB): NEXUS — DOM ANIMATION ENGINE, 3D view (prototype behind a flag: the "Visão 3D (protótipo)" button of the DOM Arena).
+  - símbolos: `NexusAnim3D`
 - `ui-career.js` (5 KB): NEXUS — Sponsorships and squad development screen. Original UI module.
   - símbolos: `NEXUS_VIEWS`
-- `ui-complex.js` (39 KB): Club campus, v2: original pixel-art map drawn in code (8 px tiles, no image files) with the DOM Arena at the
+- `ui-challenges.js` (5 KB): Desafios semanais (queue desafios-semanais): the week's scenario, the tactic choice, the result, a code that replays
+  - símbolos: `NEXUS_VIEWS`
+- `ui-complex.js` (40 KB): Club campus, v2: original pixel-art map drawn in code (8 px tiles, no image files) with the DOM Arena at the
   - símbolos: `DomComplex`, `NEXUS_VIEWS`
-- `ui-draft-phase.js` (18 KB): NEXUS — broadcast-style alternating draft. Original UI module, registered via window.NEXUS_VIEWS.
+- `ui-diag.js` (5 KB): NEXUS — local diagnostics panel in Configurações (queue diag-local). Everything is read from this browser and shown on
+  - símbolos: `NexusDiag`
+- `ui-draft-phase.js` (23 KB): NEXUS — broadcast-style alternating draft. Original UI module, registered via window.NEXUS_VIEWS.
   - símbolos: `NEXUS_VIEWS`
-- `ui-home.js` (15 KB): Career home (Central) V4 — "DOM Premium", the visual direction approved by the owner (CHATGPT-REVIEW 7356587060).
+- `ui-filepick.js` (2 KB): File inputs in Portuguese (plan 095-C): the browser's own "Choose File / No file chosen" follows the browser language, not the game's. Every
+- `ui-fit.js` (2 KB): NEXUS — ajuste automatico a tela: se a pagina e mais alta que a janela, reduz a escala (zoom) o suficiente para
+- `ui-home.js` (25 KB): Career home (Central) V4 — "DOM Premium", the visual direction approved by the owner (CHATGPT-REVIEW 7356587060).
   - símbolos: `NEXUS_VIEWS`
-- `ui-inbox.js` (8 KB): NEXUS Inbox screen and the Central dashboard strip (next match, calendar, messages, round results).
+- `ui-icons.js` (10 KB): NEXUS icons (queue icones-svg; 7412856080, 7416469565): one original SVG set for the game screens, in the same grid as
+- `ui-imgfallback.js` (1 KB): Image fallbacks without inline handlers (plan 095-F): <img data-err="rm"> removes a failed image, <img data-err="pf"> runs photoFail(img) (p
+- `ui-inbox.js` (9 KB): NEXUS Inbox screen and the Central dashboard strip (next match, calendar, messages, round results).
   - símbolos: `DomInbox`, `DomInboxOpen`, `NEXUS_VIEWS`
-- `ui-league.js` (4 KB): DOM Premium V4 — Temporada. Same data (E.seasonInfo) and actions (newseason, go) as the classic view, own layout:
+- `ui-jobs.js` (2 KB): Job offers on the Temporada screen, shown when the season is over. Accepting keeps a backup of the career first and
+- `ui-league.js` (5 KB): DOM Premium V4 — Temporada. Same data (E.seasonInfo) and actions (newseason, go) as the classic view, own layout:
   - símbolos: `NEXUS_VIEWS`
-- `ui-market.js` (5 KB): DOM Premium V4 — Mercado. Own layout with the same controls as the classic view (#search, #filter, search, prev,
+- `ui-leaguelogos.js` (3 KB): Logo da liga antes do nome da liga (CBLOL, LCK, LPL, LEC, LCP), so quando o arquivo logos/league-*.png existe no build.
+- `ui-login.js` (11 KB): NEXUS — sign-in as the first screen (owner order 2026-12-09, design approved in 02-MSG-070).
+  - símbolos: `NexusLogin`
+- `ui-logs.js` (8 KB): NEXUS — private diagnostics log (02-MSG-076). Only in builds with Google login on, and only for a signed-in player.
+  - símbolos: `NexusLog`
+- `ui-market.js` (12 KB): DOM Premium V4 — Mercado. Own layout with the same controls as the classic view (#search, #filter, search, prev,
   - símbolos: `NEXUS_VIEWS`
+- `ui-menu-lite.js` (3 KB): Staged menu for newcomers (plan 095-C): while the career is young (fewer than 3 played matches) the menu shows only Central, Elenco, Mercado
+- `ui-newcareer.js` (11 KB): Nova carreira (CHATGPT-REVIEW 7389029372, 7389062039): a first run with no valid save no longer starts at paiN.
+  - símbolos: `NexusClubSheet`, `NexusNewCareer`
+- `ui-owner.js` (3 KB): NEXUS — owner-only functions (02-MSG-074). In builds with Google login on, the Sandbox switch in Configurações (unlimited money,
+  - símbolos: `NexusOwner`
+- `ui-packanim.js` (3 KB): NEXUS — "Animação de abrir pacotes" in Configurações (02-MSG-072). The pack opening (sealed pack, shake, reveal) used to be
+  - símbolos: `NexusPackAnim`
+- `ui-rooms.js` (27 KB): NEXUS — Salas (lobby and room) over the card-mode contracts v1 (ut-contracts.js). Task beta-menu-lobby;
+  - símbolos: `DomRooms`, `NEXUS_SALAS_LOCAL`, `NEXUS_VIEWS`
 - `ui-roster.js` (4 KB): DOM Premium V4 — Elenco. Own layout (squad board, lane cards, player cards) with the same controls as the classic
   - símbolos: `NEXUS_VIEWS`
-- `ui-shell.js` (9 KB): DOM Esports Manager — global shell: brand, grouped navigation, match context bar and keyboard shortcuts.
+- `ui-settings-org.js` (2 KB)
+- `ui-shell.js` (38 KB): DOM Esports Manager — global shell: brand, grouped navigation, match context bar and keyboard shortcuts.
   - símbolos: `DomShell`
 - `ui-sim.js` (7 KB): Staff delegation and long simulation screen. Runs E.advanceStepper one match per tick, so the page stays
   - símbolos: `DomSim`, `NEXUS_VIEWS`
-- `ui-staff.js` (14 KB): DOM Premium V4 — Comissão técnica (staff step 3, ROADMAP). Two parts:
+- `ui-staff.js` (16 KB): DOM Premium V4 — Comissão técnica (staff step 3, ROADMAP). Two parts:
   - símbolos: `NEXUS_VIEWS`
-- `ui-store.js` (5 KB): Browser wiring for NEXUS Store: localStorage primary + IndexedDB mirror, startup recovery, backups before
-  - símbolos: `NexusStore`
+- `ui-startmenu.js` (4 KB): DOM start menu (queue beta-menu-lobby; 7397457042, 7396740069, Gemini 7397934619, Muse 7398544931):
+  - símbolos: `DomStartMenu`
+- `ui-store-v2.js` (4 KB): STORE-V2, stage 3: the transactional IndexedDB record is on for everyone and wins whenever it is AHEAD of the current
+  - símbolos: `NexusSaveV2`
+- `ui-store.js` (10 KB): Browser wiring for NEXUS Store: localStorage primary + IndexedDB mirror, startup recovery, backups before
+  - símbolos: `NexusStore`, `NexusStoreUI`
+- `ui-takedown.js` (7 KB)
+  - símbolos: `NexusTakedownUI`
 - `ui-talks.js` (5 KB): Market UI for staged transfers: start talks from the negotiation dialog, follow each stage in its own dialog,
   - símbolos: `DomTalkOpen`
+- `ui-teamlogos.js` (4 KB): Escudo do time em todo lugar em que o nome do time aparece.
+- `ui-terms.js` (3 KB): Hard terms explained the first time they show up (plan 095-D): LIVRE, notas de 0 a 10, entrosamento, potencial and Mensagens. One short, dis
 - `ui-trials.js` (4 KB): Talent trials section on the Elenco page (P1). Every candidate and rating is FICTIONAL and SIMULATED, and the screen
   - símbolos: `NEXUS_VIEWS`
-- `ui-ut.js` (8 KB): Ultimate Team, redesigned: lobby, squad builder on a lane map, collection with filters, and a pack opening with
-  - símbolos: `DomUT`, `NEXUS_VIEWS`
+- `ui-tutorial.js` (18 KB)
+- `ui-update.js` (2 KB): NEXUS — "Nova versão disponível" (02-MSG-066). The publish tool stamps the running version into the page
+- `ui-ut.js` (38 KB): Ultimate Nexus, redesigned: lobby, squad builder on a lane map, collection with filters, and a pack opening with
+  - símbolos: `DomUT`, `NEXUS_VIEWS`, `NexusPlayerStory`
+- `ui-wipe.js` (2 KB)
 
 ## Dados
 - `data.js` (11 KB)
 - `event-data.js` (20 KB)
-- `leaguepedia-data.js` (70 KB)
+- `leaguepedia-data.js` (93 KB)
 - `real-base.js` (97 KB)
 - `real-players-0.js` (236 KB)
 - `real-players-1.js` (278 KB)
@@ -95,123 +192,446 @@ Mapa curto para retomar sem reler o código. Não editar à mão. Estado e decis
 - `real-players-4.js` (309 KB)
 - `real-players-5.js` (277 KB)
 - `real-players-6.js` (270 KB)
-- `roster-data.js` (12 KB)
+- `relations-data.js` (1 KB)
+- `roster-data.js` (14 KB)
 - `staff-data.js` (110 KB)
+- `team-kits-data.js` (11 KB)
 - `team-org-data.js` (15 KB)
+- `team-palettes-data.js` (31 KB)
+- `tournament-players-data.js` (21 KB)
+- `transfers-data.js` (2 KB)
 
 ## Ferramentas
+- `tools/acervo.mjs` (8 KB): NEXUS — CREATIVE HUB: catálogo do acervo visual próprio, sem duplicatas, pronto para a biblioteca do Google Drive.
+  - símbolos: `MEDIA`, `THIRD_PARTY`, `VOLUMES`, `latestReport`, `manifestMd`, `mb`, `plan`, `sources`
+- `tools/action-audit.mjs` (3 KB): "No button without effect" (queue v1-roteiro-30min): every action a screen renders (btn('label','x') or
+  - símbolos: `audit`, `handled`, `rendered`, `uiFiles`
+- `tools/ai-balance.mjs` (6 KB): AI balance report (plan 100, item O): REPORT ONLY, changes nothing. Plays N deterministic AI-vs-AI matches on the shared engine (E.squadMatc
+  - símbolos: `NEXUS_DATA`
+- `tools/ai-failover.mjs` (7 KB): DOM AI FAILOVER (owner order; CHATGPT-REVIEW 7419584681, 7419366818): continuity when the Gemini API stops.
+  - símbolos: `FILE`, `MAX`, `begin`, `canCall`, `classify`, `fresh`, `lateAnswer`, `load`, `record`, `save`, `summary`, `takeover`
+- `tools/anim-models.mjs` (3 KB): DOM ANIMATION ENGINE: private local cache of champion models (owner mission P1, 2026-12-04).
+  - símbolos: `glbAnimations`, `isGlb`
+- `tools/append-capped.mjs` (1 KB): Append a line to a log file and keep it bounded: past `max` bytes only the newest half stays (cut at a line start).
+  - símbolos: `appendCapped`
 - `tools/audit-catalog.mjs` (8 KB): Catalogue audit (CHATGPT-REVIEW 7362840088, P1 step 2). Offline, read-only: never changes data.
   - símbolos: `TIER1_LEAGUES`, `audit`, `load`, `staffAudit`
-- `tools/bridge/bridge.mjs` (13 KB): WhatsApp pilot bridge (CHATGPT-REVIEW 7365501076, 7365581151, 7365659811). Separate process, no admin rights.
-  - símbolos: `owner`
-- `tools/bridge/channel-sync.mjs` (7 KB): Sync between the bridge queue and the private channel (issue #2). CHATGPT-REVIEW 7366223573, 7367351594, 7367369448,
-  - símbolos: `ISSUE`, `auditWindow`, `githubApi`, `looksSecret`, `plan`, `redact`, `sync`, `tokenKind`, `verifyScope`
-- `tools/bridge/core.mjs` (10 KB): WhatsApp pilot: defensive core (CHATGPT-REVIEW 7365659811). Pure functions, no network, no I/O.
-  - símbolos: `BOT_TAG`, `LIMITS`, `PHASES`, `acquireLock`, `assignable`, `classify`, `diagEntry`, `isolationArgs`, `mask`, `normalizeE164`, `rateLimiter`, `reply`, `sameAccount`, `textOf`, `urls`, `validate`
-- `tools/bridge/probe-isolation.mjs` (1 KB): Isolation probe (own code only, no third-party package): run with the bridge's isolationArgs, it reports what the
-- `tools/bridge/protocol.mjs` (2 KB): DOM Bridge channel protocol (issue #2, CHATGPT-REVIEW 7366223573). One header line per comment:
-  - símbolos: `apply`, `format`, `parse`
-- `tools/bridge/qr-view.mjs` (2 KB): Automatic QR opening (CHATGPT-REVIEW 7367688173). The isolated child only writes .cache/bridge-qr.png; the parent
-  - símbolos: `PAGE`, `createQrOpener`
-- `tools/bridge/queue.mjs` (3 KB): Durable, idempotent queue for the WhatsApp pilot (node:sqlite, built into Node; no dependency).
-  - símbolos: `LEASE_MS`, `answer`, `delivered`, `enqueue`, `failedTry`, `lease`, `open`, `outbox`, `pending`, `prune`, `reject`, `sentIds`
-- `tools/bridge/secret.mjs` (4 KB): Owner number at rest (CHATGPT-REVIEW 7366292989): Windows DPAPI, CurrentUser scope, through the built-in
-  - símbolos: `loadOwner`, `loadSecret`, `migratePlain`, `restrictToUser`, `saveOwner`, `saveSecret`, `supported`
-- `tools/bridge/session.mjs` (5 KB): WhatsApp session logic of the isolated bridge child, extracted so it can be tested with a fake Baileys socket
-  - símbolos: `createSession`
+- `tools/audit-status.mjs` (4 KB): Analysis progress for the DOM MONITOR (owner's order, 2026-12-04): each study (e.g. the LOLValue architecture audit)
+  - símbolos: `DIR`, `add`, `all`, `init`, `read`, `stage`, `view`
+- `tools/beta-access.mjs` (9 KB): BETA guest access by browser (task beta-acesso-navegador; owner's order of 2026-12-08): the rooms server listens only
+  - símbolos: `exposureCheck`, `publicGet`, `tunnelUrl`
+- `tools/boot-filmstrip.mjs` (6 KB): Boot evidence (CHATGPT-REVIEW 7384436069): does the first load ever paint the legacy interface?
+  - símbolos: `PROBE`, `SCENARIOS`, `verdict`
+- `tools/capture-pack.mjs` (6 KB): Curated pack of REAL game captures for the trailer/marketing work (COORDENACAO.md, DOM-MARKETING-01).
+  - símbolos: `cleanReport`, `featureOf`, `pick`, `screenOf`
+- `tools/career-stress.mjs` (5 KB): Career stress (CHATGPT-REVIEW 7418150333 item 3; queue motor-stress-temporadas): several seasons over seeds and clubs,
+  - símbolos: `NEXUS_DATA`, `__ids`, `check`, `lineupIds`, `loadEngine`, `runCareer`, `seedRng`
+- `tools/coach-model.mjs` (4 KB): pausa-coach F2 (first slice): fits a small logistic model "win % of the blue side now" on minute snapshots of full engine matches, and measu
+  - símbolos: `NEXUS_DATA`
 - `tools/cycle-report.mjs` (4 KB): Light AWR/ASH-style cycle report (CHATGPT-REVIEW 7366044296), every 3 cycles:
   - símbolos: `cycles`, `deliveries`, `render`, `tests`
+- `tools/data-sanitize-report.mjs` (5 KB): Lote C (MSG-137 item 3): READ-ONLY report on four data inconsistencies found by the audit. It changes NOTHING and removes NO player.
+- `tools/decision-effects.mjs` (8 KB): v1-decisoes: do the manager's decisions change results? Each decision is played as PAIRS: option A and option B
+  - símbolos: `decisions`, `markdown`, `measure`, `paired`
+- `tools/demo-launcher.mjs` (5 KB): DOM Esports Manager — launcher of the private offline demo (7388055807, 7388086599).
 - `tools/dev-index.mjs` (3 KB): Development index (CHATGPT-REVIEW 7364582356): one concise map of files and public symbols, so an agent can resume
   - símbolos: `describe`
-- `tools/dev-queue.mjs` (3 KB): Persistent delivery queue (docs/dev/queue.json, CHATGPT-REVIEW 7366044296).
-  - símbolos: `next`, `setState`, `validate`
+- `tools/dev-queue.mjs` (4 KB): Persistent delivery queue (docs/dev/queue.json, CHATGPT-REVIEW 7366044296).
+  - símbolos: `next`, `parse`, `preflight`, `setState`, `validate`
+- `tools/dev-status.mjs` (6 KB): Local development telemetry read by the DOM MONITOR (tools/dom-monitor.mjs; CHATGPT-REVIEW 7407917237 / 7407963996).
+  - símbolos: `DIR`, `EVENTS`, `JOBS`, `atomic`, `clean`, `event`, `jobEnd`, `jobStart`, `progress`, `readJobs`, `setGoal`, `setTask`
+- `tools/dom-tuning.mjs` (7 KB): DOM process tuning, the DBA way (DOM TEAM SYNC 7432414647, CHATGPT-REVIEW 7431964477): the owner authorised using
+  - símbolos: `eta`, `pct`, `tuningIntel`, `waitClass`
+- `tools/engine-audit.mjs` (5 KB): Match engine audit (owner's test of 08/12: "verifique se o motor e a lógica está correta"). Plays many matches with
+  - símbolos: `NEXUS_DATA`, `audit`, `load`, `problems`
+- `tools/engine-harness.mjs` (3 KB): Shared Node harness for engine studies (v1-decisoes, DOM MAP LAB): loads the game's own engine in an isolated vm
+  - símbolos: `DATA_FILES`, `ENGINE_FILES`, `NEXUS_DATA`, `ROOT`, `baseSave`, `clone`, `load`, `resolveRef`, `seed`
+- `tools/feature-poster.mjs` (6 KB): "Tudo o que o DOM vai ter": one-image overview of the BETA features with honest status labels.
+- `tools/gemini-relay.mjs` (17 KB): Gemini Developer API <-> PR #1 relay (CHATGPT-REVIEW 7417605873, 7417655434, 7417678549, 7417701319, 7417778357).
+  - símbolos: `API`, `FREE_MARK_REL`, `IMG`, `KEY_REL`, `LIMITS`, `briefingId`, `briefingProblems`, `imagePolicy`, `mimeOf`, `modelCandidates`, `parseAnswer`, `pauseOf`, `pickModel`, `request`, `reviewBody`, `validKey`, `vmAsk`, `vmCheck`, `vmModels`
+- `tools/git-audit.mjs` (10 KB): Full Git audit (owner's standing order, 2026-12-04): everything requested in PR #1 / the queue is checked against what
+  - símbolos: `EVERY_MS`, `TOPICS`, `audit`, `brokenRefs`, `decide`, `due`, `report`
+- `tools/gold-scan.mjs` (2 KB): Lote D (MSG-137 item 1): finds gold/yellow colours (hue 35-60, saturation > .35) in CSS/JS/HTML sources. Read-only; prints file:line and the
 - `tools/heartbeat.mjs` (1 KB): Heartbeat for the development cycle (CHATGPT-REVIEW 7365444248): writes .cache/heartbeat.json, read by the monitor.
   - símbolos: `STATES`, `beat`
-- `tools/ip-inventory.mjs` (5 KB): IP / provenance inventory of what the build publishes (CHATGPT-REVIEW 7367775701). Read-only, deterministic:
+- `tools/ip-inventory.mjs` (6 KB): IP / provenance inventory of what the build publishes (CHATGPT-REVIEW 7367775701). Read-only, deterministic:
   - símbolos: `hosts`, `manifest`, `render`
+- `tools/lab-vm.mjs` (13 KB): NEXUS — private Linux lab VM "DOM-HOMOLOG" (task lab-vm-homolog, CHATGPT-REVIEW 7399997911 / 7400012559).
+  - símbolos: `ISO`, `LAB_TESTS`, `SERVER_FILES`, `SPEC`, `VM`, `checkPlan`, `createPlan`, `postInstall`, `postInstallScript`
+- `tools/live-stream.mjs` (7 KB): NEXUS LIVE stream: relays the Chromium screencast (CDP Page.startScreencast) of the page the Live Demo is ALREADY
+  - símbolos: `LEVELS`, `allowed`, `createLiveStream`, `disabledReason`, `nextLevel`
+- `tools/logs-cleanup.mjs` (5 KB): Local 30-day cleanup of the private diagnostics log (02-MSG-076). Runs on the owner's PC from the Windows Task Scheduler; never part of the 
+  - símbolos: `SCOPE`, `cleanup`, `defaultSaPath`, `deleteDocs`, `getToken`, `listExpired`, `loadSa`, `makeJwt`
+- `tools/lp-logo-catalog.mjs` (12 KB): Leaguepedia crest catalogue (owner's order, 2026-12-04): the "Team Logo Profiles" category the owner exported
+  - símbolos: `FILE`, `SEED`, `crossTeams`, `loadTeams`, `norm`, `summarize`, `teamFromFile`, `validateSeed`
+- `tools/lp-media-apply.mjs` (3 KB): Converts the images fetched by tools/lp-media.mjs (.cache/lp-media/raw) to WebP at the paths the game already uses:
+- `tools/lp-media.mjs` (10 KB): Team crests and staff photos from the Leaguepedia API (owner's authorisation, 2026-12-04: "tudo isso você consegue via
+  - símbolos: `load`, `pageOf`, `readProv`, `slug`, `status`, `targets`
+- `tools/map-lab.mjs` (18 KB): DOM MAP LAB (owner's order, 2026-12-04): internal engineering panel for the match engine. Everything comes from the
+  - símbolos: `OUT`, `audit`, `checks`, `compare`, `diffAudits`, `evidence`, `html`, `play`, `study`, `trace`
+- `tools/media-lootmarket.mjs` (6 KB): Second crest source for the private build (CHATGPT-REVIEW 7419093367): github.com/lootmarket/esport-team-logos.
+  - símbolos: `approved`, `imageKind`, `loose`, `match`, `pickFile`
+- `tools/media-provenance-files.mjs` (3 KB): Lote L (MSG-137 item 6): per-file origin manifest for portraits and crests. READ-ONLY on the media: nothing is moved, hidden or removed.
 - `tools/mem-guard.mjs` (3 KB): Memory guard for the development machine (12 GB RAM; the Live Demo was once killed by memory pressure).
   - símbolos: `DEFAULT_MIN_GB`, `check`, `memStatus`, `pagingRate`, `waitForMargin`
 - `tools/monitor/server.mjs` (6 KB): DOM Development Monitor (CHATGPT-REVIEW 7365444248): read-only status of the development cycle, separate from the game.
   - símbolos: `STALE_MS`, `createServer`, `freshness`, `loadToken`, `sanitize`, `status`, `tokenOk`
-- `tools/pr-reviews.mjs` (3 KB): Reader for CHATGPT-REVIEW comments on PR #1 (CHATGPT-REVIEW 7367649145: the old ad-hoc `since=` checks skipped reviews).
-  - símbolos: `ack`, `fetchAll`, `isReview`, `nextLink`, `pending`
-- `tools/regress.mjs` (3 KB): Offline regression runner with a result cache (CHATGPT-REVIEW 7364582356: speed up the development cycle).
-  - símbolos: `reusable`, `treeKey`
+- `tools/notion-mirror.mjs` (6 KB): DOM Monitor -> Notion mirror (owner's final decision 7440028996: Notion is the only follow-up interface; no Tailscale).
+  - símbolos: `bodyHash`, `render`, `sanitize`
+- `tools/notion-sync.mjs` (7 KB): Token-free Notion mirror worker (owner, 2026-12-05: "tokens 100% for the game"; decision 7440028996).
+  - símbolos: `PAGE`, `call`, `replaceBody`, `rich`, `syncOnce`, `toBlocks`, `versions`
+- `tools/open-after-release.mjs` (2 KB): After a homologated update (regression, CI and Live Demo green, private demo promoted), open the updated private demo
+  - símbolos: `decide`
+- `tools/panda-audit.mjs` (5 KB): League audit against PandaScore (owner's order of 2026-12-08). Read only: writes a report to .cache/panda/ and changes
+- `tools/panda-league-logos.mjs` (3 KB): League logos from the PandaScore audit (owner order 2026-12-09: "use o do Panda"). Local only: files go to logos/ (git-ignored),
+  - símbolos: `kind`, `slug`
+- `tools/panda-roster-report.mjs` (2 KB): Before/after report of rosters from the PandaScore audit. READ ONLY: it changes nothing in the game.
+- `tools/perf-measure.mjs` (5 KB): Load performance on a slow phone (plan 100, item N): MEASURE ONLY, changes nothing. Serves dist/ locally, emulates slow 4G
+- `tools/pr-assets.mjs` (6 KB): Downloads the images the agents publish in PR #1 (Gemini/Muse design proposals, prototypes, visual definitions)
+  - símbolos: `HOSTS`, `MAX_BYTES`, `fileName`, `imageUrls`, `images`, `missionOf`, `plan`
+- `tools/pr-post.mjs` (4 KB): Posts a comment on PR #1 after a pre-publication check (GEMINI-REVIEW 7393455512, proposal 2): GitHub/OpenAI-style
+  - símbolos: `PREFIX`, `check`
+- `tools/pr-reviews.mjs` (5 KB): Reader for CHATGPT-REVIEW comments on PR #1 (CHATGPT-REVIEW 7367649145: the old ad-hoc `since=` checks skipped reviews).
+  - símbolos: `AGENTS`, `ack`, `agentOf`, `fetchAll`, `isReview`, `nextLink`, `pending`
+- `tools/private-demo.mjs` (10 KB): Private offline demo for the owner's daily playtest (7388055807, 7388086599). Not production, not the Live Demo.
+  - símbolos: `SHORTCUT`, `home`, `injectBadge`, `readCurrent`, `runningSha`, `toPrune`, `writeCurrent`
+- `tools/publish-test.mjs` (8 KB): Publishes the owner's TEST site (Vercel project dom-manager-jogo, authorised by the owner; never production):
+  - símbolos: `NEXUS_LOGIN`, `NEXUS_ROOMS_API`, `NEXUS_ROOMS_AUTH`, `NEXUS_ROOMS_LAB`, `loginConfig`, `oneLink`, `onlinePage`, `stamp`
+- `tools/regress.mjs` (7 KB): Offline regression runner with a result cache (CHATGPT-REVIEW 7364582356: speed up the development cycle).
+  - símbolos: `currentTreeKey`, `jobsArg`, `reusable`, `schedule`, `treeKey`
+- `tools/responsive-audit.mjs` (5 KB): Global responsiveness audit (owner priority 2, CHATGPT-REVIEW 7368164796): serves dist/ locally, opens ONE headless
+  - símbolos: `SIZES`, `measure`, `summarize`
+- `tools/rooms-backup.mjs` (6 KB): Rooms database backup catalogue (queue backup-externo; DBA reviews 7388339101, 7388390662, 7444065409 P1.3).
+  - símbolos: `catalog`, `defaults`, `drill`, `exportLogical`, `full`, `lastGood`
+- `tools/rooms-capacity.mjs` (9 KB): Measured capacity of the authoritative rooms server PoC (beta-servidor-poc acceptance: "capacidade medida").
+  - símbolos: `measure`, `report`, `sameReplay`
+- `tools/roster-audit.mjs` (2 KB): Roster coverage audit (CHATGPT-REVIEW 7398812487, 7398839433). Read-only: reports, never fills anything in.
+  - símbolos: `NEXUS_DATA`, `audit`
+- `tools/roster-gaps.mjs` (4 KB): Remaining roster gaps per Tier 1 league (elenco-0-dados, CHATGPT-REVIEW 7399543277): for every collected registration
+  - símbolos: `NEXUS_DATA`, `gaps`, `loadAll`, `report`, `status`
 - `tools/roster-sync-lib.mjs` (3 KB): Pure transforms for the CBLOL roster collector (tools/sync-rosters.mjs). No network, no file system: unit-tested
   - símbolos: `WIKI`, `day`, `emptyData`, `fromScript`, `mapRole`, `merge`, `nextBatch`, `quoted`, `toEntry`, `toScript`
+- `tools/secret-scan.mjs` (8 KB): DOM PROTECTION (P0): secret / sensitive-data scan of the WHOLE Git history (every blob reachable from any ref,
+  - símbolos: `ALLOW`, `RULES`, `SKIP_PATH`, `scanHistory`, `scanText`, `scanTree`, `summarize`
+- `tools/shots.mjs` (2 KB): Clean screenshots of nav views (no demo overlay), for visual review and the capture pack.
 - `tools/staff-sync-lib.mjs` (4 KB): Pure transforms for the staff collector (tools/sync-staff.mjs); tested without network in tests/staff-sync.test.mjs.
   - símbolos: `WIKI`, `buildPeople`, `emptyStaff`, `fromStaffScript`, `mapStaffRole`, `nickOf`, `toEvent`, `toStaffScript`
+- `tools/strength-curve.mjs` (2 KB): m124-5 (MSG-124): rating difference -> blue win rate, measured on the full engine (mirror squads, same tactic, fixed seeds).
+  - símbolos: `NEXUS_DATA`
 - `tools/sync-events.mjs` (5 KB): Event registration collector (CHATGPT-REVIEW 7362840088, P1 step 2). CI only, on request:
   - símbolos: `MAX_EVENTS`, `emptyEvents`, `fromScript`, `merge`, `pageUrl`, `toEvents`, `toScript`, `validRequest`, `validate`
 - `tools/sync-rosters.mjs` (4 KB): CBLOL roster collector (CI only, manual dispatch): node tools/sync-rosters.mjs [--season 2027] [--write]
 - `tools/sync-staff.mjs` (4 KB): Staff collector (CI only, on request): node tools/sync-staff.mjs [--ref 2026] [--write]
 - `tools/sync-teams.mjs` (4 KB): Team organisation and status collector (CHATGPT-REVIEW 7362840088, P1: Academy and inactive status). CI only, on
   - símbolos: `BATCH`, `build`, `fromScript`, `toScript`, `toTeams`, `validate`, `yes`
+- `tools/sync-tournament-players.mjs` (6 KB): Tournament players collector (elenco-0-dados, CHATGPT-REVIEW 7399543277). CI only, on request:
+  - símbolos: `MAX_PAGES`, `MAX_ROWS`, `emptyData`, `fromScript`, `merge`, `safeName`, `toPage`, `toScript`, `validRequest`, `validate`
+- `tools/tactic-matrix.mjs` (2 KB): m124-4 (MSG-124): measured tactic x tactic matrix on the full engine (blue plays row, red plays column; equal squads, fixed seeds).
+  - símbolos: `NEXUS_DATA`
+- `tools/team-palettes.mjs` (6 KB): Team palettes (plan 100, item I; MSG-094). RUNS ONLY ON THIS PC / CI: reads the local logos (logos/, never in git) once, in a headless brows
+- `tools/teaser-cine.js` (14 KB): DOM cinematic teaser composer (runs inside the recording page; loaded by tools/teaser.mjs --style cine).
+- `tools/teaser-show.js` (15 KB): DOM showcase teaser (tools/teaser.mjs --style show; owner feedback 2026-12-04): captions instead of narration, soft music,
+- `tools/teaser.mjs` (21 KB): DOM teaser (CHATGPT-REVIEW 7400833415 / 7400875892): 20-25 s, 16:9, real gameplay frames + original opening.
+- `tools/token-codemod.mjs` (3 KB): Redesign, token step 1 (git audit 2026-12-04: 885 raw colours / 268 px font sizes outside the tokens): replaces a raw
+  - símbolos: `normHex`, `rewrite`, `tokenMap`
+- `tools/token-lint.mjs` (5 KB): Design-token lint (CHATGPT-REVIEW 7385121579/7385149132): measures, per CSS file of the site, how many raw values
+  - símbolos: `compare`, `cssFiles`, `measure`, `scan`
+- `tools/trailer-compose.js` (29 KB): DOM trailer V4 composer (loaded by tools/trailer.mjs). Seven acts, ~90 s, captions only, original score.
+- `tools/trailer.mjs` (12 KB): DOM ESPORTS MANAGER — trailer V4 (owner brief 2026-12-04). Real gameplay of the current build + original motion graphics.
+  - símbolos: `NEXUS_SALAS_LOCAL`
+- `tools/transfers-apply.mjs` (5 KB): Transfer-window automation, step 1: the RULES that decide what may change a club by itself (02-MSG-081, owner order 2026-12-09).
+  - símbolos: `MAX_PER_RUN`, `NEXUS_DATA`, `NEXUS_TRANSFERS`, `classify`, `domain`, `loadCatalogue`, `render`
+- `tools/transfers-cross.mjs` (3 KB): Cross the roster arts of @ratotolol (docs/dev/infographic-rosters-2027.json, a LEAK layer) with the catalogue (plan 100, item 5.1; MSG-094).
+  - símbolos: `cross`
+- `tools/visual-audit.mjs` (8 KB): Visual coverage audit (DOM-TEASER-02 / CHATGPT-REVIEW 7400875892): EVERY record, no sampling.
+  - símbolos: `audit`, `loadData`, `lpStaffMap`, `packNames`, `readLpProv`, `report`, `staffPortraits`
+- `tools/visual-diff.mjs` (5 KB): Before/after screenshots for visual-neutral refactors (design tokens, CSS consolidation).
+  - símbolos: `NOISE_PX`, `VIEWS`, `diffInPage`
+- `tools/visual-gate.mjs` (6 KB): Permanent visual gate (CHATGPT-REVIEW 7367335257): per nav view, how many images are real and loaded, how many are
+  - símbolos: `NEXUS_PHOTO_FAIL`, `inventory`, `kindOf`, `summarize`
+- `tools/watchdog.mjs` (2 KB): Monitor watchdog (queue item "watchdog"): one local check of the development heartbeat, no loop, no network.
+  - símbolos: `judge`, `shouldAlert`
+- `tools/web-headers.mjs` (4 KB): Security and cache headers for the published site (02-MSG-066, owner order 2026-12-09: "boas práticas de acesso").
+  - símbolos: `CSP`, `vercelWith`, `webHeaders`
+- `tools/wikidata-media.mjs` (8 KB): Crests and staff photos from Wikidata + Wikimedia Commons (CHATGPT-REVIEW 7412540176: research authorised sources;
+  - símbolos: `LICENCE_OK`, `PERSON_DESC`, `TEAM_DESC`, `licenceOf`, `pick`, `realNameCheck`
 
 ## Testes
 - `tests/academy.test.mjs` (4 KB): Academy squad: documented links only, call-up and send-down, atomic validation, save migration, determinism.
   - símbolos: `NEXUS_DATA`
+- `tests/acervo.test.mjs` (3 KB): acervo: duplicatas por SHA-256 entram uma vez, material de terceiros nunca entra no pacote, origens ausentes são relatadas
+- `tests/action-audit.test.mjs` (2 KB): "No button without effect" (v1-roteiro-30min): every rendered action has a handler; the audit must also
+- `tests/ai-failover.test.mjs` (4 KB): DOM AI FAILOVER: circuit breaker states, global ceiling of 10, 429/permanent stop early, single probe, persistence,
 - `tests/ai-market.test.mjs` (2 KB)
-- `tests/arena-model.test.mjs` (6 KB): DOM Arena replay fidelity (CHATGPT-REVIEW P1): exact respawn from the feed, K/D/A consistent with the
+- `tests/ai-window.test.mjs` (7 KB): AI preseason window (elenco-1-janela-ia): budget/refusal, window once per season, Academy without eligible player,
   - símbolos: `NEXUS_DATA`
+- `tests/alert-log.test.mjs` (5 KB): alert.log (owner order 7452605612): JSONL, sanitized, rotated by size and day, retention bounded, write failure never throws,
+- `tests/anim-timeline.test.mjs` (5 KB): DOM ANIMATION ENGINE, timeline layer (owner mission P1 2026-12-04): every animation comes from the engine report,
+  - símbolos: `NEXUS_DATA`
+- `tests/anim3d-art.test.mjs` (2 KB): DOM Arena 3D: the scenery says what the match says (structures, nexus, monsters, lane front) and nothing before it happens.
+- `tests/anti-tamper.test.mjs` (5 KB): DOM PROTECTION (P0) — online anti-manipulation, played as a cheater against the authoritative rooms server.
+- `tests/append-capped.test.mjs` (1 KB)
+- `tests/arena-model.test.mjs` (12 KB): DOM Arena replay fidelity (CHATGPT-REVIEW P1): exact respawn from the feed, K/D/A consistent with the
+  - símbolos: `NEXUS_DATA`
+- `tests/audit-status.test.mjs` (1 KB): DOM MONITOR analysis progress: real percentage from stages only, deduplicated lists, strict ids and states.
 - `tests/bench/long-run.mjs` (2 KB)
   - símbolos: `NEXUS_DATA`
 - `tests/bench/persist.mjs` (2 KB): Manual benchmark for the persistence plan (not in the regression loop).
   - símbolos: `NEXUS_DATA`
 - `tests/bench/ui-perf.mjs` (6 KB): UI performance benchmark (manual): node tests/bench/ui-perf.mjs [runs=3] [page=home] [label]
-- `tests/bridge-channel.test.mjs` (12 KB): DOM Bridge: channel protocol (issue #2) with a simulated end-to-end flow, DPAPI owner store and process isolation.
-- `tests/bridge-qr.test.mjs` (3 KB): Automatic QR opening with a fictitious QR and a simulated opener: one window per run, nothing before the QR exists,
-- `tests/bridge-session.test.mjs` (9 KB): Bridge session with a FAKE Baileys socket: the reconnect-without-QR case (405), restart after QR (515), bounded
-- `tests/bridge.test.mjs` (8 KB): WhatsApp pilot defensive core and queue, with simulated malicious messages. No network, no WhatsApp, no real number.
+- `tests/beta-access.test.mjs` (1 KB): Guest access: the tunnel address is read from the log, and the exposure check passes only for an invitation-only server.
+- `tests/beta-status.test.mjs` (2 KB): BETA status doc: every test it cites exists and runs in CI; owner items stay open; the cited homologation exists.
+- `tests/boot-shell.test.mjs` (2 KB): Single bootstrap (7384436069): the first byte already carries the DOM shell; no legacy interface markup; the base
+- `tests/browser/a11y-lote-d.mjs` (5 KB): Lote D (MSG-137): accessibility. Brand is a real button; focus returns to the same control after render(); shortcuts 1-9 can be turned off; 
+- `tests/browser/anim3d-bench.mjs` (8 KB): DOM ANIMATION ENGINE: real measurement (owner mission P1): 2D map alone vs 3D view with original figures vs 3D with
+  - símbolos: `NEXUS_PRIVATE_MODELS`
+- `tests/browser/arena-crest-stable.mjs` (3 KB): "Logo piscando" (Bloco A, MSG-103/104): the DOM Arena header must NOT recreate the team crest <img> on every tick (it did ~10x per second:
+- `tests/browser/arena-fidelity.mjs` (4 KB): Lote M (MSG-137 M1/M2/M10): the Arena shows only what already happened (state of the last completed minute), text events use the exact engin
+- `tests/browser/arena-idle-mutations.mjs` (3 KB): MSG-119: with the Arena PAUSED, the header, the log (#domArenaFeed) and the player cards must receive zero DOM mutations (the log was rebuil
+- `tests/browser/arena-idle-state.mjs` (4 KB): Deterministic reproduction of the CI failure of 9add154 (Live Demo "Partida: notas e MVP"): a handler writes into
+- `tests/browser/arena-room-nicknames.mjs` (3 KB): S1 (MSG-118): a room match shows the players' nicknames in the Arena header and the end text, never "Adversário"/"voce".
+- `tests/browser/arena-s3-s6.mjs` (3 KB): S3 + S6 (MSG-118) in a real browser: the Arena end text says the minutes of the clock; Season "Resultados recentes" marks the winner with te
+- `tests/browser/contact-subjects.mjs` (2 KB): MSG-139: each of the four contact buttons opens a mailto to the contact address with the right subject; the owner's personal address appears
+- `tests/browser/draft-kit.mjs` (3 KB): Kit/camisa in Pre-jogo and Draft (Bloco A, MSG-102): every player portrait of the pre-game goes through the shared avatar(), so the club kit
+- `tests/browser/draft-search-debounce.mjs` (3 KB): M9: the draft search renders once per pause in typing, not once per key; focus and caret survive. Real browser.
+- `tests/browser/focus-visible.mjs` (4 KB): Keyboard focus is visible on every main screen (plan 095-G / 096-2): tabbing through Central, Elenco, Mercado, Partida, Ultimate, Salas and 
+- `tests/browser/img-fallback.mjs` (3 KB): Image fallbacks without inline handlers (plan 095-F), real browser: data-err="rm" removes a failed image, data-err="pf" calls photoFail; the
+- `tests/browser/inbox-better-bench.mjs` (3 KB): P1-3 (MSG-101/105) in a real browser: a reserve clearly better than the starter shows up in the Mensagens screen as "X é melhor que Y" and o
+- `tests/browser/league-logos.mjs` (3 KB): Real-browser proof for ui-leaguelogos.js: a league name that is exactly the whole text gets its logo (when the file is hosted),
+- `tests/browser/login-flow.mjs` (12 KB): Sign-in flow in a real browser with a stand-in for Google/Firebase (the real popup cannot be automated):
+  - símbolos: `NEXUS_LOGIN`
+- `tests/browser/match-why.mjs` (4 KB): Post-game "Por que perdi?" / "O que decidiu a partida" (plan 095-B) in a real browser, desktop and 390 px: after a quick match the block sho
+- `tests/browser/menu-lite.mjs` (7 KB): Staged menu + Portuguese file button (plan 095-C), real browser: a young career shows Central, Elenco, Mercado, Partida, Temporada, Ultimate
+- `tests/browser/nav-inventory.mjs` (2 KB): Read-only inventory of the live navigation (ux-dedup-nav): label, headings, shortcuts and action count per screen.
+- `tests/browser/pi-neutral-requests.mjs` (3 KB): pi-neutro build: browsing the main screens requests nothing outside the page and throws no page errors.
+- `tests/browser/player-story.mjs` (5 KB): Player's real story comes FIRST (owner 09/12, 02-MSG-062/063): in the career's player modal it sits right under the name
+- `tests/browser/public-console.mjs` (3 KB): Public clean-up (MSG-128 section 3): first visit (tutorial on, no ?tutorial=off) with a clean console, no failed request and no host outside
+- `tests/browser/public-words.mjs` (3 KB): Public clean-up (MSG-128/130): no development text visible on any screen. Visits every page the shell offers and fails on forbidden words
+- `tests/browser/rooms-honest.mjs` (3 KB): Salas tell the real server state (plan 095-E), real browser: no API configured -> "ainda nao configurado"; API configured and /health fails 
+  - símbolos: `NEXUS_ROOMS_API`, `NEXUS_ROOMS_AUTH`, `NEXUS_ROOMS_LAB`
+- `tests/browser/rooms-open-lobby.mjs` (4 KB): Open rooms like a game lobby (02-MSG-069): a signed-in player creates a PUBLIC room and waits ("Aguardando adversário…");
+- `tests/browser/round-note.mjs` (2 KB): "Folga na rodada N" (plan 095-H), real browser: a club whose league has a bye shows the note on Central and Temporada; a club without a bye 
+- `tests/browser/save-malicious.mjs` (5 KB): Lote S (MSG-137, audit P0-1/P0-2): a hostile or corrupted save in localStorage must not run code, must not crash, and must leave a copy of t
+- `tests/browser/save-reset.mjs` (6 KB): Owner decision 2026-12-10: a save from an older version is discarded in EVERY layer (localStorage, IndexedDB mirror), a new career opens, on
+- `tests/browser/save-version.mjs` (4 KB): Save version in a real browser (plan 100 / 1.1): a stored save from a NEWER format is not loaded, not overwritten, copied aside and announce
+- `tests/browser/sim-draft-button.mjs` (3 KB): P1-16 (MSG-105) in a real browser: simulating with the interactive draft open stops with its own reason and offers "Ir ao draft" (no engine 
 - `tests/browser/smoke.mjs` (3 KB): Browser smoke test (optional, not in CI yet). Usage:
+- `tests/browser/store-v2.mjs` (2 KB): STORE-V2 against a real IndexedDB (manual, like tests/browser/smoke.mjs):
+- `tests/browser/takedown-panel.mjs` (6 KB): painel-remocao-admin in a real browser with the login stand-in: the panel shows ONLY for the owner; hiding a player replaces name and photo 
+  - símbolos: `NEXUS_LOGIN`
+- `tests/browser/team-palette.mjs` (3 KB): Team palette (plan 100, item I), real browser: the club's variables are set on the page, change with the club, and the hero shows the accent
+- `tests/browser/terms.mjs` (4 KB): Terms explained the first time (plan 095-D), real browser: Mensagens, LIVRE, Entrosamento, Potencial and "notas de 0 a 10" each show one dis
+- `tests/browser/toast-not-covered.mjs` (3 KB): P1-1 (MSG-101): the toast must not be covered by the tutorial chip ("Continuar tutorial") nor by the "?" button. Real hit-test at the toast 
+- `tests/browser/touch.mjs` (4 KB): Touch targets (02-MSG-090 / 095-A): at 390 px with a touch device every button, select, tab and form control on the main screens is >= 44 px
+- `tests/browser/tutorial.mjs` (10 KB): Real-browser proof for ui-tutorial.js (02-MSG-083/084/085): first run, one step at a time, click outside does nothing, Esc skips and leaves 
+- `tests/browser/update-notice.mjs` (4 KB): "Nova versão disponível": the page carries its version (<meta name="nexus-version">, stamped at publish); when the tab comes back
+- `tests/browser/ut-avatar.mjs` (6 KB): Real-browser proof of the Ultimate Team avatar rule (02-MSG-091/092): a player WITHOUT portrait gets a neutral silhouette in the team shirt 
+- `tests/browser/ut-coach-pause.mjs` (5 KB): pausa-coach (UT cup): the Arena stops at minute 10, shows qualitative advice (no percentages) and the 5 postures; a choice recomputes the sa
+- `tests/browser/ut-ficha.mjs` (4 KB): Player sheet (02-MSG-088/089): a card in the Collection opens it; tabs Resumo | História | Estatísticas | Campeões with História open first;
+- `tests/browser/ut-rivals.mjs` (3 KB): Fictional cup rival (plan 100, item L), real browser: the cup match in the DOM Arena is against a made-up club (named in the header and on t
+- `tests/browser/ut-tv.mjs` (3 KB): TV mode (02-MSG-086 Fase A): the Ultimate battle in the DOM Arena has no play/pause, speed buttons (0.5x-8x), seek bar, markers or "Rever"; 
+- `tests/browser/wipe-saves.mjs` (4 KB): Real-browser proof of the "Apagar todos os saves" button (patch 45): starts a career, confirms the save and its
+- `tests/capture-clean.test.mjs` (1 KB): capturas-limpas (Muse 7399413594, ChatGPT 7399085826): an external capture pack only from a Live Demo run with a clean
+- `tests/career-jobs.test.mjs` (3 KB): Job offers: only after the season, deterministic; accepting keeps the world and the card mode, resets the old club,
+  - símbolos: `NEXUS_DATA`
+- `tests/career-stress.test.mjs` (2 KB): Career stress invariants (tools/career-stress.mjs) on synthetic states: each rule catches its own violation and a
 - `tests/catalog-audit.test.mjs` (2 KB): Catalogue audit invariants (P1 step 2): zero integrity errors in the shipped catalogue, tier derived from documented
+- `tests/challenge-ui.test.mjs` (2 KB): Weekly challenge screen (owner report 2026-12-07): fight first, result at the end, and the arena gets the challenge's
+- `tests/challenges.test.mjs` (3 KB): Desafios semanais offline: versioned deterministic scenario per ISO week, same code -> same match, separate save
+  - símbolos: `NEXUS_DATA`
+- `tests/club-sheet.test.mjs` (2 KB): clube-ficha (7389625476): one reusable club sheet. The new-career sheet opens read-only from the standings and the
+- `tests/contact-page.test.mjs` (3 KB): Public contact page (MSG-135/136): the project address is dombeyel@gmail.com, assembled by script (not plain in the HTML);
+- `tests/crest-slug.test.mjs` (1 KB): A team without a crest path in the source uses logos/<name>.webp only when the build has that file.
+- `tests/data-integrity.test.mjs` (4 KB): Real-data integrity (plan 100 / 1.2): the invariants the game and the Ultimate pool rule (MSG-092) rely on, so a bad data import fails in CI
+- `tests/data-sanitize-report.test.mjs` (1 KB): Lote C: the data report is READ-ONLY and its numbers are consistent (and match what the audit found for the two counts that share a definiti
+- `tests/decision-effects.test.mjs` (2 KB): v1-decisoes: the paired comparison is honest (statistics checked on known data) and reproducible (same seeds, same
 - `tests/determinism.test.mjs` (6 KB): Determinism audit (CHATGPT-REVIEW P1, 2026-12-02 13:30): no game path may call Math.random; the same seed and
   - símbolos: `NEXUS_DATA`
 - `tests/dev-tools.test.mjs` (2 KB): Development tools: the regression cache is invalidated by any code/data change and never reuses a failed run;
   - símbolos: `NexusThing`, `alpha`, `beta`
-- `tests/dev-turbo.test.mjs` (4 KB): DOM Turbo: delivery queue, cycle report and regression cache key (pure functions; no files touched).
-- `tests/draft-phase.test.mjs` (7 KB): Alternating tournament draft: order, legality, AI behaviour, lock into the match, saves, Fearless.
+- `tests/dev-turbo.test.mjs` (6 KB): DOM Turbo: delivery queue, cycle report and regression cache key (pure functions; no files touched).
+- `tests/diag.test.mjs` (2 KB): Local diagnostics: the text is built from a plain snapshot, says when the browser does not report something instead of
+- `tests/dom-tuning.test.mjs` (4 KB): Process tuning the DBA way (DOM TEAM SYNC 7432414647, 7432589601; CHATGPT-REVIEW 7432480961): comparable samples
+- `tests/draft-flex-hidden.test.mjs` (3 KB): M6 (audit P2-5): the AI flex roles are hidden from phaseInfo and phaseAIStep until the draft ends; the user own picks keep their role; at th
+  - símbolos: `NEXUS_DATA`
+- `tests/draft-peek-pure.test.mjs` (2 KB): M4 (audit P1-4): looking at the draft (E.draftTools.enemyPlayers, E.enemyDraft, E.phaseInfo) never writes the save; the vacancy hire is comm
+  - símbolos: `NEXUS_DATA`
+- `tests/draft-phase.test.mjs` (8 KB): Alternating tournament draft: order, legality, AI behaviour, lock into the match, saves, Fearless.
+  - símbolos: `NEXUS_DATA`
+- `tests/draft-stress.test.mjs` (2 KB): Fearless BO5 with a user who bans and picks at random: the draft must never run out of legal moves.
   - símbolos: `NEXUS_DATA`
 - `tests/draft.test.mjs` (1 KB)
+- `tests/engine-audit.test.mjs` (1 KB): A few matches through the engine audit: nothing impossible in the report, and a tampered report is caught.
+- `tests/engine-calibration.test.mjs` (2 KB): Engine calibration (owner 7450186628, ChatGPT 7450261129): a small strength gap must not decide the match on its own.
+- `tests/engine-coach-decisions.test.mjs` (3 KB): pausa-coach F1 (MSG-134): the engine accepts coach decisions {t (minute), side, tactic}. Without decisions nothing changes (engine-golden-ha
+  - símbolos: `NEXUS_DATA`
+- `tests/engine-golden-hash.test.mjs` (2 KB): m124-2 (MSG-124): golden fingerprint of the match engine. 20 fixed seeds x 5 tactics: the hash of result + minutes + feed + final snapshot
+  - símbolos: `NEXUS_DATA`
+- `tests/engine-tactic-symmetry.test.mjs` (3 KB): E0 (MSG-111): the tactic applies to BOTH sides. Before, rotate/fight/objective/pressure read only the blue side, so the same tactic gave the
+  - símbolos: `NEXUS_DATA`
 - `tests/events-sync.test.mjs` (2 KB): Event registration collector transforms (offline fixtures, no network).
 - `tests/fearless.test.mjs` (5 KB): Fearless BO5 regression: a final is forced to 2-2 so a fifth game is played,
   - símbolos: `NEXUS_DATA`
+- `tests/feed-event-time.test.mjs` (2 KB): E10 (MSG-110): text events in report.feed carry `at` (absolute seconds). Only a new field: result, kills, duration and events stay identical
+  - símbolos: `NEXUS_DATA`
+- `tests/firestore-rules.test.mjs` (4 KB): Lote F (MSG-137 item 1, audit A2): the nickname rules must be the REAL barrier (the client check is a convenience). No Firebase emulator her
+- `tests/forecast-no-hire.test.mjs` (2 KB): N1 (MSG-112): opening the forecast/draft preview must not hire a free agent for the rival nor change who owns whom. Measured on 262 fresh ca
+  - símbolos: `NEXUS_DATA`
+- `tests/gemini-relay.test.mjs` (10 KB): Gemini relay (tools/gemini-relay.mjs) with a mocked API: no network, no key. Key header (never in the URL), model
+- `tests/git-audit.test.mjs` (2 KB): Full Git audit (tools/git-audit.mjs): broken image references, status from facts, cadence. Offline (no token).
+- `tests/graphics-settings.test.mjs` (7 KB): Graphics settings (CHATGPT-REVIEW 7429870876, owner request): presets, conservative Auto, kept apart from the save,
 - `tests/growth-sponsors.test.mjs` (8 KB): Player development by real age, simulated potential, reputation and sponsorships.
   - símbolos: `NEXUS_DATA`
+- `tests/home-stage.test.mjs` (1 KB): Home stage: the centre spot prefers a starter with a real portrait; the overall shown is never changed by the photo.
+- `tests/icons.test.mjs` (3 KB): icones-svg (7412856080, 7416469565): one original SVG icon set replaces the typographic symbols on the game screens.
 - `tests/inbox-actions.test.mjs` (6 KB): NEXUS Inbox phase 2: choices with verifiable consequences in the engine (player morale), promises with
   - símbolos: `NEXUS_DATA`
-- `tests/inbox.test.mjs` (5 KB): NEXUS Inbox phase 1: messages from real career events, stable ids, no duplicates after reloads,
+- `tests/inbox-better-bench.test.mjs` (3 KB): P1-3 (MSG-101/105): a reserve clearly better than the starter of his position is flagged at once, with a one-click swap; no repeat after the
+  - símbolos: `NEXUS_DATA`
+- `tests/inbox.test.mjs` (7 KB): NEXUS Inbox phase 1: messages from real career events, stable ids, no duplicates after reloads,
   - símbolos: `NEXUS_DATA`
 - `tests/ip-inventory.test.mjs` (1 KB): IP inventory generator: manifest parsing, external hosts per published file, and the required warnings.
+- `tests/lab-vm.test.mjs` (3 KB): Lab VM plan (tools/lab-vm.mjs) without VirtualBox: only DOM-HOMOLOG, NAT only, forwards on 127.0.0.1, pinned ISO hash,
 - `tests/league-base.test.mjs` (6 KB): League participation (P1 competitive integrity): reproduces Juventus Gaming White inside the CBLOL with the old
   - símbolos: `NEXUS_DATA`
+- `tests/league-result-accessible.test.mjs` (1 KB): S6/S3 (MSG-118): winner is not only bold; Arena end text matches the clock.
 - `tests/leaguepedia.test.mjs` (1 KB)
+- `tests/live-stream.test.mjs` (5 KB): NEXUS LIVE stream relay (tools/live-stream.mjs) with a fake CDP session: no browser needed.
+- `tests/logs-cleanup.test.mjs` (5 KB): tools/logs-cleanup.mjs with a throwaway RSA key and a fake fetch: nothing here touches Google or any real credential.
+- `tests/logs.test.mjs` (7 KB): Private diagnostics (02-MSG-076): nothing leaves without login or when switched off; messages are cleaned; repeated errors become one
+- `tests/lp-logo-catalog.test.mjs` (3 KB): Leaguepedia crest catalogue: seed validation, file-name parsing, exact crossing with current and former names.
+- `tests/map-lab.test.mjs` (3 KB): DOM MAP LAB: a real match passes every rule; deliberately broken copies of it are caught rule by rule; two audits
+- `tests/market-filters.test.mjs` (4 KB): Market filters batch 2 (mercado-filtros-2): AND of filters, real total, unknown age/contract never pass,
+  - símbolos: `NEXUS_DATA`
 - `tests/match-engine.test.mjs` (3 KB): Match engine behaviour: dragon soul and Elder, player styles from real stats, grades and MVP,
   - símbolos: `NEXUS_DATA`
+- `tests/match-screen-unified.test.mjs` (2 KB): ux-dedup-nav (owner 7439052752): a single live-match screen. Partida never draws a second copy of the DOM Arena;
+- `tests/match-seed.test.mjs` (3 KB): M5 (audit P1-6): with no rng supplied the match is seeded from the career state; the seed is stored in the save before the match and cleared
+  - símbolos: `NEXUS_DATA`
+- `tests/match-why.test.mjs` (4 KB): "Por que perdi?": built only from report numbers; never invents a cause; real engine matches always yield 1-4 lines and no NaN/undefined.
+  - símbolos: `NEXUS_DATA`
+- `tests/media-lootmarket.test.mjs` (3 KB): media-lootmarket: only exact name matches download; approximate/ambiguous go to review; only real image bytes are kept
+- `tests/media-provenance-files.test.mjs` (2 KB): Lote L: the per-file provenance manifest covers EVERY crest/photo on disk (and the pack), removes nothing, and never calls an unknown origin
 - `tests/mem-guard.test.mjs` (2 KB): mem-guard limits and pause/resume, with injected readers: no real memory exhaustion, no real waiting.
 - `tests/monitor.test.mjs` (3 KB): DOM Development Monitor: token required, read-only (non-GET refused), sanitised output, stale/no-data states,
+- `tests/nickname.test.mjs` (1 KB): Trainer nickname rules (login): length, characters, offensive terms without the "Computador"/"Fagner" false positives,
+- `tests/no-gold.test.mjs` (1 KB): Lote D: the identity is red/black without gold (owner 2026-12-07). No gold/yellow colour in the interface sources and no token still named "
+- `tests/no-inline-handlers.test.mjs` (1 KB): Plan 095-F: no inline event-handler attributes (onerror=, onclick=...) in the game's HTML strings or index.html, so a strict CSP can be enab
+- `tests/no-small-fonts.test.mjs` (1 KB): Lote D: no font-size below 12px in the stylesheets (audit P1-14).
+- `tests/notion-mirror.test.mjs` (3 KB): Notion mirror of the DOM Monitor (owner's decision 7440028996): the page body never carries private addresses,
+- `tests/notion-sync.test.mjs` (3 KB): Token-free Notion worker: markdown -> one container block (<=2 levels), replace = append new + delete old,
+- `tests/open-after-release.test.mjs` (1 KB): open-after-release: never a duplicate window, never closes the demo in use, nothing below the memory floor.
+- `tests/owner.test.mjs` (2 KB): Owner-only Sandbox (02-MSG-074): without login the switch is untouched; with login it shows only for the owner's account and a
+- `tests/pack-anim.test.mjs` (2 KB): Pack animation switch (02-MSG-072): ON by default even when the system asks for reduced motion; off skips it; "system"
+- `tests/pi-neutral.test.mjs` (2 KB): PI-neutral build (pi-neutro): with NEXUS_PI_NEUTRAL the champion art makes no Data Dragon request and returns no
+- `tests/player-relations.test.mjs` (3 KB): Career relations: a documented dispute blocks the signing (with the reason and a public source), a soft one raises
+  - símbolos: `NEXUS_DATA`
+- `tests/portrait-helper.test.mjs` (1 KB): Dudu's kit (Bloco A, MSG-102/113): a player photo is drawn through the shared avatar() (club kit over the photo), never as a bare <img src=p
+- `tests/pr-assets.test.mjs` (3 KB): pr-assets: only GitHub-hosted attachment images from Gemini/Muse reviews are planned; versions never overwritten.
+- `tests/pr-post.test.mjs` (2 KB): Pre-publication check for PR comments (GEMINI-REVIEW 7393455512): secrets and personal data block the post.
 - `tests/pr-reviews.test.mjs` (2 KB): PR review reader: full pagination via Link rel="next", dedup by id, cursor only on explicit ack, failures keep it.
+- `tests/private-demo.test.mjs` (3 KB): Private demo (7388055807 / 7388086599): badge, pruning that never removes current / previous / open session,
+- `tests/publish-test.test.mjs` (2 KB): The test-site extras: version stamp and the /online page that only ever links a Quick Tunnel.
 - `tests/ratings.test.mjs` (1 KB)
+- `tests/rooms-backup.test.mjs` (3 KB): backup-externo: catalogued verified backups of the multiplayer database. Manifest lineage (id/parent/build/schema/SHA-256/
+- `tests/rooms-capacity.test.mjs` (3 KB): beta-servidor-poc: sanitized server logs and a measured concurrent run (every room executes its match exactly once,
+- `tests/rooms-exposure.test.mjs` (3 KB): BETA checklist: an invitation expires; behind a tunnel one stranger cannot exhaust everybody's sign-in limit; the
+- `tests/rooms-invite.test.mjs` (6 KB): Closed-pilot sign-in by invitation (replaces the removed Tailscale sign-in, owner's decision 7440028996):
+- `tests/rooms-lab-gate.test.mjs` (1 KB): Lote D (chat review): the simulated local test of Salas is a laboratory tool; players without ?lab=1 never get the button and the action ref
+- `tests/rooms-online.test.mjs` (8 KB): Two players, two isolated pages (the real ui-rooms.js + rooms-http.js), one authoritative server over real HTTP on
+  - símbolos: `NEXUS_ROOMS_LAB`
+- `tests/rooms-pool.test.mjs` (3 KB): beta-servidor-poc: room matches in a worker-thread pool. Same result as inline (determinism across threads), one
+- `tests/rooms-server-hardening.test.mjs` (3 KB): Lote F (MSG-137 item 2, audit A4): Host and Origin checks, JSON-only bodies and security headers on everything the rooms server serves.
+- `tests/rooms-server.test.mjs` (20 KB): Authoritative rooms server (PoC) end to end over real HTTP on 127.0.0.1, with SQLite on disk.
+- `tests/rooms-ui.test.mjs` (10 KB): Salas (ui-rooms.js) without a browser: honest banner without a server, invalid squad blocked, valid squad full flow
+  - símbolos: `NEXUS_DATA`
+- `tests/roster-apply.test.mjs` (3 KB): Club rosters follow the registered 2026 lineups; a league season has every participant; a saved career keeps its squad.
+  - símbolos: `NEXUS_DATA`
+- `tests/roster-audit.test.mjs` (1 KB): tools/roster-audit.mjs: reports vacant positions of documented participants and absent teams; never fills anything.
+- `tests/roster-gaps.test.mjs` (3 KB): elenco-0-dados: remaining roster gaps per league, and the incremental path for registered players missing from the
+  - símbolos: `NEXUS_DATA`, `NEXUS_LEAGUEPEDIA`
+- `tests/roster-press-source.test.mjs` (2 KB): S7 (MSG-118): every IMPRENSA entry of the CBLOL radar names its source and says when there is no URL; the market UI shows the source.
+- `tests/roster-projection.test.mjs` (5 KB): P0 paiN Gaming 2027 (CHATGPT-REVIEW 7412804513): press reports the owner declared trustworthy (IMPRENSA) shape the
+  - símbolos: `NEXUS_DATA`
+- `tests/roster-snapshot.test.mjs` (3 KB): roster-snapshot.js: dated rosters from documented stints; gaps stay null; nothing inferred or filled in.
 - `tests/roster-sync.test.mjs` (4 KB): Roster collector transforms (no network): mapping, idempotent merge, batch cursor, serialisation, validation.
 - `tests/rosters.test.mjs` (3 KB): Roster base: schema validation, confirmed-only starting rosters, rumours kept out of the lineup.
+- `tests/round-note.test.mjs` (2 KB): "Folga na rodada N" (plan 095-H): the engine reports the bye rounds, the note words them, and it never shows without a bye.
+  - símbolos: `NEXUS_DATA`
+- `tests/save-reset.test.mjs` (3 KB): Owner decision 2026-12-10: a save from an older version is discarded in every layer and the player reads one notice ("Entendi"); nothing els
+- `tests/save-sanitize.test.mjs` (5 KB): Lote S (MSG-137, audit P0-1/P0-2): sanitize() makes a hostile or corrupted save safe without inventing data.
+  - símbolos: `NEXUS_DATA`
 - `tests/save-size.test.mjs` (3 KB): Save size stays bounded across many matches, and the visual-match data is consistent with the result.
   - símbolos: `NEXUS_DATA`
+- `tests/save-version.test.mjs` (2 KB): Save version check (plan 100 / 1.1): classifies, never rewrites; a newer version is never imported or overwritten; reasons are specific.
 - `tests/season.test.mjs` (4 KB)
+  - símbolos: `NEXUS_DATA`
+- `tests/secret-scan.test.mjs` (3 KB): DOM PROTECTION: the secret scanner must catch real-looking credentials, keep values masked, allow only visibly
+- `tests/sem-reserva.test.mjs` (5 KB): elenco-2-sem-reserva-ia: no synthetic "Reserva IA" in the engine. An opponent that cannot field a position (no
+  - símbolos: `NEXUS_DATA`
+- `tests/session-trace.test.mjs` (3 KB): DOM Session Trace (queue: session-trace): allowlist only, never throws, bounded, NDJSON round trip, replay steps.
+- `tests/sim-draft-open.test.mjs` (2 KB): P1-16 (MSG-105): simulating (delegated) while the interactive draft is open is not an "engine error": it stops with its own reason, keeps th
   - símbolos: `NEXUS_DATA`
 - `tests/sim-long.test.mjs` (5 KB): Delegation and long simulation: same result as manual play with the same decisions and rng, stop
   - símbolos: `NEXUS_DATA`
-- `tests/staff-base.test.mjs` (4 KB): Real coaching-staff base: validation rules, status semantics, simulated attributes (fictitious sample people).
+- `tests/staff-base.test.mjs` (5 KB): Real coaching-staff base: validation rules, status semantics, simulated attributes (fictitious sample people).
 - `tests/staff-market.test.mjs` (7 KB): Staff market step 4: offers to real professionals (fictitious sample people), status rules, deterministic decision,
   - símbolos: `NEXUS_DATA`
 - `tests/staff-sync.test.mjs` (3 KB): Staff collector transforms (no network): role mapping, events, history rebuild, conservative status, reviews.
 - `tests/staff.test.mjs` (9 KB): Club staff (real professionals only): migration, legacy generated members (no wage, no effect, explicit free
   - símbolos: `NEXUS_DATA`
-- `tests/store.test.mjs` (5 KB): NEXUS Store: save, quota failure, mirror recovery, corrupt primary, backups (cap, dedupe, restore), mirror failure,
+- `tests/store-v2-ui.test.mjs` (4 KB): STORE-V2 wiring: first run copies the save; a record ahead of the current one is recovered after a backup; not when
+- `tests/store-v2.test.mjs` (3 KB): STORE-V2 core: compare-and-set between two writers, quota failure, damaged entry, idempotent import.
+- `tests/store.test.mjs` (21 KB): NEXUS Store: save, quota failure, mirror recovery, corrupt primary, backups (cap, dedupe, restore), mirror failure,
+- `tests/takedown.test.mjs` (4 KB): painel-remocao-admin: hiding is reversible, idempotent, never deletes, validates input, keeps ids, and produces an audit trail.
+- `tests/team-palette.test.mjs` (5 KB): Team palette (plan 100, item I): every club with kit data gets text and accent colours that read (>= 4.5:1), no gold accent, neutral kit for
 - `tests/teams-sync.test.mjs` (2 KB): Team organisation collector transforms (offline fixtures, no network).
+- `tests/token-codemod.test.mjs` (1 KB): token-codemod: swaps a raw colour for a token only when the value is identical, now also for hex with alpha (#rgba,
+- `tests/token-contrast.test.mjs` (2 KB): WCAG contrast of the design tokens (7386229064): text pairs used across the interface, computed from tokens.css.
+  - símbolos: `ratio`
+- `tests/token-lint.test.mjs` (2 KB): Design-token lint (7385121579/7385149132): raw values counted outside custom-property definitions; the real CSS never
+- `tests/tournament-players-sync.test.mjs` (3 KB): tools/sync-tournament-players.mjs transforms (no network): request limits, grouping, dedupe, validation.
 - `tests/transfer-talks.test.mjs` (5 KB): Transfers in stages: inquiry, club counter/accept/fail with cooldown, player demand (bench premium, length),
   - símbolos: `NEXUS_DATA`
+- `tests/transfers-apply.test.mjs` (2 KB)
+- `tests/transfers-cross.test.mjs` (1 KB): Infographic roster cross (plan 100, item 5.1): read-only, labelled non-official, never claims OFICIAL, covers every state.
+- `tests/transfers-game.test.mjs` (2 KB): The game side: a listed move happens only while the player is still at the expected club; nothing is created; rumors never move anyone.
+  - símbolos: `NEXUS_DATA`, `NEXUS_TRANSFERS`
 - `tests/trials.test.mjs` (5 KB): Talent trials: fictional candidates only, budget, test matches, shortlist, invite, gradual reveal, migration, determinism.
   - símbolos: `NEXUS_DATA`
+- `tests/ui-contrast.test.mjs` (2 KB): Lote D (MSG-137 item 2): contrast >= 4.5:1 measured from the real CSS values, not by eye. Complements token-contrast.test.mjs (tokens.css).
+- `tests/update-notice.test.mjs` (3 KB): "Nova versão disponível" (02-MSG-066, confirmed by owner order 02-MSG-075 item 5): it NEVER reloads by itself. The page reloads only
+- `tests/ut-contracts.test.mjs` (12 KB): Card mode contracts v1 (ut-contratos): validators, immutable snapshot, room state machine with private access,
+  - símbolos: `NEXUS_DATA`
+- `tests/ut-cup-coach.test.mjs` (4 KB): pausa-coach, UT slice: up to 2 pauses per cup match (minute >= 8, 6 minutes apart); a decision recomputes the same match with the posture ch
+  - símbolos: `NEXUS_DATA`
+- `tests/ut-cup.test.mjs` (9 KB): UT batch (ut-lote-alto-impacto): chemistry with explanation and low ceiling, offline cup on the shared engine,
+  - símbolos: `NEXUS_DATA`
+- `tests/ut-defense.test.mjs` (9 KB): UT online, asynchronous challenge (owner 7452103910; ChatGPT focus: server authority, idempotency, per-object
+- `tests/ut-first-pack.test.mjs` (2 KB): P1-2 (MSG-101): the first pack of a collection covers the 5 positions, so Escalação automática can fill a lineup without luck. Later packs a
+  - símbolos: `NEXUS_DATA`
+- `tests/ut-opening.test.mjs` (3 KB): UT pack opening and squad emblems (owner 05-PROMPT-009): the opening has stages (sealed, shake, reveal) with a flash,
+- `tests/ut-photo.test.mjs` (5 KB): Ultimate Team pool (owner 2026-12-09, 02-MSG-085/091/092): a player enters with a photo; OR without photo but with a current team that has a
+  - símbolos: `NEXUS_DATA`
+- `tests/ut-rarity.test.mjs` (2 KB): Pack rarity follows the real rating spread (patch 48): every rarity is reachable on the real catalogue, the odds screen and the draw agree, 
+  - símbolos: `NEXUS_DATA`
+- `tests/ut-rescue.test.mjs` (3 KB): UT recovery (owner report 2026-12-06): no card for a position and fewer coins than a pack = no way to play inside UT.
+  - símbolos: `NEXUS_DATA`
+- `tests/ut-rivals.test.mjs` (3 KB): Fictional rivals of the offline Ultimate cup (plan 100, item L): deterministic, never collide with real names, never change the result, hide
+  - símbolos: `NEXUS_DATA`
+- `tests/ut-visual.test.mjs` (4 KB): ut-visual-cartas: every rarity is recognisable without colour: distinct silhouette+border+texture signature and a
+- `tests/v1-season.test.mjs` (3 KB): v1-temporada (go/no-go BETA, 7397457042): a full season in 3 seeds x 3 clubs of different leagues runs without
+  - símbolos: `NEXUS_DATA`
+- `tests/vacancy.test.mjs` (3 KB): Incomplete opponents (queue adversario-incompleto; lineup integrity 7398812487; review 7401455598):
+  - símbolos: `NEXUS_DATA`
+- `tests/visual-audit.test.mjs` (4 KB): Visual batch (2026-12-04): staff portrait identity rule, audit counts, and opponents built from documented rosters.
+  - símbolos: `NEXUS_DATA`
+- `tests/visual-gate.test.mjs` (1 KB): Visual gate (7367335257): image classification and the pass rule (site images must never be broken; Data Dragon art is apart).
+- `tests/watchdog.test.mjs` (2 KB): Watchdog: a busy heartbeat that stops renewing is reported as stale; idle or finished beats are not; the alert fires
+- `tests/web-headers.test.mjs` (3 KB): Security and cache headers (02-MSG-066): vercel.json carries exactly what tools/web-headers.mjs builds, the security set is
+- `tests/wikidata-media.test.mjs` (3 KB): Wikidata/Commons media (tools/wikidata-media.mjs): identity by exact name + esports description; licence allowlist.
+- `tests/workflows-pinned.test.mjs` (1 KB): Lote F (audit A3): every third-party action is pinned by commit SHA (a moving tag could change under us) and no job asks for more than it ne
 
 ## Live Demo
-- `live-demo/run.mjs` (43 KB): NEXUS Live Demo — a visible browser plays the game like a person would.
+- `live-demo/run.mjs` (137 KB): NEXUS Live Demo — a visible browser plays the game like a person would.
+  - símbolos: `NEXUS_SALAS_LOCAL`

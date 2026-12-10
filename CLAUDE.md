@@ -9,7 +9,7 @@ Simulador próprio de gestão de equipes de League of Legends, em português (pt
 
 ## Comandos
 ```sh
-for t in tests/*.test.mjs; do node "$t" || break; done   # regressão offline, ~15 s
+for t in tests/*.test.mjs; do node "$t" || break; done   # regressão offline, ~19 min em sequência (~9 min com `node tools/regress.mjs --jobs 3`; vale para o beta só completa e sem cache)
 node tools/regress.mjs [--cached]                        # mesma regressão, com tempos; --cached só reaproveita se nenhum código/dado mudou
 node tools/dev-index.mjs                                 # regenera docs/dev/INDEX.md (mapa de arquivos e símbolos para retomar)
 node tools/dev-queue.mjs next                            # próxima tarefa segura da fila (docs/dev/queue.json); done/start/block <id>
@@ -28,7 +28,7 @@ Não há `package.json` nem passo de instalação. Python não é necessário lo
 ## Regras do projeto
 - **Branch:** trabalhe em `v0.4.2-match-engine`. `main` é produção: só recebe merge depois da homologação (ver `DEPLOYMENT.md`).
 - **Commits pequenos**, um assunto por commit, com testes que realmente rodaram. Nunca relatar teste como aprovado sem ter executado.
-- **Saves:** toda mudança de estado precisa de migração idempotente que tolere saves antigos e campos corrompidos (padrão: `migrateCareer`, `migrateGrowth`). Teste com save sem os campos novos.
+- **Saves (decisão do titular, 2026-12-10):** saves de versão antiga NÃO são mantidos. Mudança que altera partidas sobe a versão do save (`save-version.js`): o save antigo é descartado em todas as camadas (`save-reset.js`) e o jogador vê o aviso com "Entendi", uma vez. Não investir em migração do formato antigo. Continua valendo: save adulterado ou inválido da versão atual é saneado (`-backup-invalido`), e campo novo precisa tolerar save da versão atual sem ele (padrão: `migrateCareer`, `migrateGrowth`).
 - **Determinismo:** a lógica de jogo não deve usar `Math.random` diretamente; receba `rng` ou derive de hash do estado. Os testes dependem disso.
 - **Dados reais × simulados:** nunca invente fato histórico. Idade vem de `birthdate`; se faltar, o valor é `null`, não estimado. Notas, potencial, reputação e patrocínio são simulados e a interface diz isso.
 - **IDs, retratos e saves existentes são preservados.** O pacote `nexus-portraits.zip` tem SHA-256 fixado em `build.mjs`; não reenviar nem alterar.

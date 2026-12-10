@@ -1415,6 +1415,17 @@ async function applyReload(){
  reloadPending=false;stepName='recarregando novo build';
  try{commit=execSync('git rev-parse --short HEAD',{cwd:root}).toString().trim()}catch{}
  report.builds.push({at:new Date().toISOString(),commit});
+ await feature('Contato: página com 4 assuntos prontos, e-mail do projeto montado por script, Copiar e-mail e créditos',async()=>{
+  const p2=await page.context().newPage();
+  try{
+   await p2.goto(new URL('contato.html',page.url()).href,{waitUntil:'load'});
+   const hrefs=await p2.$$eval('#ct a[data-s]',as=>as.map(a=>decodeURIComponent(a.getAttribute('href'))));
+   const ok4=hrefs.length===4&&hrefs.every(h=>h.startsWith('mailto:dombeyel@gmail.com?subject=[DOM Esports Manager] '))&&['Feedback','Bug','Denúncia/Remoção','URGENTE'].every(s=>hrefs.some(h=>h.includes('] '+s+'&')));
+   const copy=await p2.locator('#cp').count(),cred=await p2.evaluate(()=>/Leaguepedia/.test(document.body.innerText)&&/Soundridemusic/.test(document.body.innerText));
+   await p2.screenshot({path:join(out,'contato.png')});
+   console.log('  contato: '+hrefs.length+' assuntos, copiar='+copy+', créditos='+cred);return ok4&&copy===1&&cred;
+  }finally{await p2.close()}
+ });
  await feature('Novo build: recarregar e manter save',async()=>{
   const before=await game(()=>JSON.stringify({team:s.team,day:s.day,history:s.history.length}));
   await page.reload({waitUntil:'load'});await page.waitForSelector('#nav button[data-id]');

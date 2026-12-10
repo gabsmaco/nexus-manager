@@ -3,7 +3,7 @@
 (function(){
  'use strict';
  if(!window.NexusStoreLib||typeof store==='undefined'||typeof s==='undefined')return;
- const L=window.NexusStoreLib,valid=x=>!!x&&x.v===1&&!!T[x.team]&&Array.isArray(x.roster);
+ const L=window.NexusStoreLib,valid=x=>!!x&&x.v===(window.NexusSaveVersion?window.NexusSaveVersion.CURRENT:2)&&!!T[x.team]&&Array.isArray(x.roster);
  let mirror=null;try{if(window.indexedDB)mirror=L.idbAdapter(window.indexedDB)}catch(e){mirror=null}
  const st=L.createStore({primary:L.localAdapter(localStorage),mirror,valid});
  window.NexusStore=st;

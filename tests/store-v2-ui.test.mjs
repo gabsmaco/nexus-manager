@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 const src=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 function memory(){const m=new Map();let queue=Promise.resolve();return {m,get:async k=>m.has(k)?structuredClone(m.get(k)):null,
  update(k,fn){const p=queue.then(()=>{const v=fn(m.has(k)?structuredClone(m.get(k)):null);if(v!==undefined)m.set(k,v)});queue=p.catch(()=>{});return p}}}
-const career=day=>({v:1,team:'A',roster:[],day});
+const career=day=>({v:2,team:'A',roster:[],day});
 // one "page load": the same disk (localStorage map + record db) can be opened again
 async function open(disk,{full=false,backupFails=false}={}){
  const ls=disk.ls,backups=[];

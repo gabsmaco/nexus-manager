@@ -9,7 +9,7 @@
  if(!window.NexusStoreV2||!window.NexusStore||typeof save!=='function')return;
  const FLAG='nexus-save-v2',get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},on=()=>get(FLAG)!=='0';
  const parse=t=>{try{return JSON.parse(t)}catch(e){return null}};
- const okSave=x=>!!x&&x.v===1&&!!T[x.team]&&Array.isArray(x.roster);
+ const okSave=x=>!!x&&x.v===(window.NexusSaveVersion?window.NexusSaveVersion.CURRENT:2)&&!!T[x.team]&&Array.isArray(x.roster);
  const current=()=>parse(get(store+':meta'))?.seq|0;
  let v2=null;try{if(window.indexedDB)v2=window.NexusStoreV2.createStoreV2({db:window.NexusStoreV2.idbDb(window.indexedDB),valid:x=>x.wrap===1&&okSave(x.save)})}catch(e){v2=null}
  let rev=0,seq=0,status='desligado',check='',chain=Promise.resolve();

@@ -1,4 +1,4 @@
-/* Career theme (MSG-142): the accent of the whole career follows the chosen club. Only the 8 clubs with a MEASURED palette are themed;
+/* Career theme (MSG-142): the accent of the whole career follows the chosen club. Only clubs with a MEASURED palette and a real hue on the crest are themed (7);
    every other club keeps the DOM red (no invented colour). The base stays neutral dark. Each --br-* primitive gets the club hue with the SAME
    relative luminance as the red it replaces, so every contrast the default theme has is preserved. Status colours never depend on this.
    Switch: localStorage 'nexus-team-theme' = 'off' (Configurações). Nothing is written to the save. */
@@ -16,7 +16,9 @@
  const hex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join('');
  // the club colour at the luminance of `like`; rounding never makes it darker than the original
  function match(h,s,like){const want=lum(rgb(like));let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(lum(fromHsl(h,s,m))<want)lo=m;else hi=m}return hex(fromHsl(h,s,hi))}
- function palette(name){const p=g.NexusTeamPalette&&g.NexusTeamPalette.brand(name);return p&&String(p.from).startsWith('medida')?p:null}
+ // FURIA stays on the DOM red (owner, 2026-12-10): its crest is black and white; the measured navy is the artist's reading, not the club colour
+ const NO_HUE=new Set(['FURIA']);
+ function palette(name){const p=g.NexusTeamPalette&&g.NexusTeamPalette.brand(name);return p&&!NO_HUE.has(name)&&String(p.from).startsWith('medida')?p:null}
  function vars(name){
   const p=palette(name);if(!p)return null;
   const k=hs(rgb(p.mid.toLowerCase())),h=k.h,s=Math.max(.45,Math.min(.75,k.s));

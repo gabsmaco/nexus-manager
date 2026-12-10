@@ -11,8 +11,8 @@ const TT=ctx.NexusTeamTheme,ratio=ctx.NexusTeamPalette.ratio,tokens=read('tokens
 const BRAND=declared(tokens);
 assert.equal(JSON.stringify(TT.BRAND),JSON.stringify(BRAND),'the module themes exactly the primitives declared in tokens.css');
 const themed=Object.keys(ctx.NEXUS_TEAM_PALETTES).filter(n=>TT.vars(n));
-assert.equal(themed.length,8,'exactly the measured clubs: '+themed);
-for(const n of ['LOUD','paiN Gaming','LØS','FURIA','RED Canids','Fluxo W7M','Vivo Keyd Stars','Leviatan'])assert.ok(themed.includes(n),n);
+assert.equal(themed.length,7,'exactly the measured clubs: '+themed);
+for(const n of ['LOUD','paiN Gaming','LØS','RED Canids','Fluxo W7M','Vivo Keyd Stars','Leviatan'])assert.ok(themed.includes(n),n);
 assert.equal(TT.vars('Bilibili Gaming'),null,'derived palettes are not themed');assert.equal(TT.vars('Nope'),null);
 const surfaces=['#100d0e','#1a1616','#241d1e','#2e2527','#0b090a','#ffffff','#190205','#141111'];
 for(const n of themed){const v=TT.vars(n);
@@ -27,6 +27,6 @@ const set=new Map(),el={dataset:{},style:{setProperty:(k,v)=>set.set(k,v),remove
 ctx.localStorage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};
 TT.apply('LOUD',el);assert.equal(set.size,BRAND.length+1);assert.equal(el.dataset.teamTheme,'LOUD');
 TT.apply('Bilibili Gaming',el);assert.equal(set.size,0,'a club without measured palette falls back to the DOM red');assert.ok(!('teamTheme' in el.dataset));
-TT.apply('FURIA',el);TT.setEnabled(false);TT.apply('FURIA',el);assert.equal(set.size,0,'switched off');
+TT.apply('FURIA',el);assert.equal(set.size,0,'FURIA keeps the DOM red');TT.apply('LOUD',el);TT.setEnabled(false);TT.apply('LOUD',el);assert.equal(set.size,0,'switched off');
 assert.equal(TT.seen(),false);TT.markSeen();assert.equal(TT.seen(),true);
 console.log('team-theme ok ('+themed.length+' clubs)');

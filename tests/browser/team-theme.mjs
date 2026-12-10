@@ -16,7 +16,7 @@ const read=p=>p.evaluate(()=>{const c=getComputedStyle(document.documentElement)
 const open=async(vw,vh,q)=>{const p=await (await br.newContext({viewport:{width:vw,height:vh}})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(base+q,{waitUntil:'load'});await p.waitForSelector('#nav button[data-id="home"]',{state:'attached'});return p};
 try{
  let status=null;const seenColors=new Set();
- for(const [vw,vh] of [[1280,800],[390,780]])for(const team of ['paiN Gaming','LOUD','FURIA']){
+ for(const [vw,vh] of [[1280,800],[390,780]])for(const team of ['paiN Gaming','LOUD','RED Canids']){
   const p=await open(vw,vh,'?start='+encodeURIComponent(team)+'&tutorial=off');
   const a=await read(p);assert.equal(a.theme,team);seenColors.add(a.br1);status??=a.status;assert.equal(a.status,status,'status colours identical in every theme');
   for(const pg of ['home','roster','market']){await p.evaluate(x=>go(x),pg);await p.waitForTimeout(500);if(shots)await p.screenshot({path:join(shots,`${team.split(' ')[0]}-${pg}-${vw}.png`)})}
@@ -42,7 +42,7 @@ try{
  // a player who already saw the line does not see it again in the next new career
  const cx=await br.newContext({viewport:{width:1280,height:800}});await cx.addInitScript(()=>localStorage.setItem('nexus-team-theme-seen','1'));
  p=await cx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(base+'?tutorial=off',{waitUntil:'load'});await p.waitForSelector('#nav button[data-id]',{state:'attached'});
- if(await p.locator('#accnew').count()){await p.fill('#accnewName','Teste');await p.click('#accnew button')}await p.waitForSelector('#ncregion');await p.selectOption('#ncregion','Brazil');await p.click('[data-a="ncteam"][data-id="FURIA"]');
+ if(await p.locator('#accnew').count()){await p.fill('#accnewName','Teste');await p.click('#accnew button')}await p.waitForSelector('#ncregion');await p.selectOption('#ncregion','Brazil');await p.click('[data-a="ncteam"][data-id="RED Canids"]');
  assert.equal(await p.locator('.nc-sheet.nc-themed').count(),1);assert.equal(await p.locator('.nc-theme').count(),0,'not repeated');await p.close();
  assert.deepEqual(errs,[],'page errors');console.log('team-theme browser: ok');
 }finally{await br.close();srv.close()}

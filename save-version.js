@@ -5,7 +5,8 @@
    invalid anything else, with the reason in plain Portuguese. Field-level migrations stay in migrateCareer & co (idempotent, tolerate corruption). */
 (function(g){
  'use strict';
- const CURRENT=1;
+ const CURRENT=2;// v2: careers saved by an older game are DISCARDED, not migrated (owner decision 2026-12-10); a tampered or invalid save still goes through sanitize/backup
+ const OLD_MESSAGE='Esta atualização reinicia as carreiras salvas.';
  function shape(x,T){if(!x||typeof x!=='object'||Array.isArray(x))return 'o arquivo não é um save do DOM';
   if(!x.team||(T&&!T[x.team]))return 'o clube do save não existe nesta versão dos dados';
   if(!Array.isArray(x.roster))return 'faltam os jogadores do elenco';if(!Array.isArray(x.cards))return 'falta a coleção de cartas';
@@ -15,7 +16,7 @@
    if(typeof x.v!=='number'||!Number.isFinite(x.v)||x.v<1||Math.floor(x.v)!==x.v)return {status:'invalid',v:null,message:'Save inválido: a versão do formato é desconhecida.'};
    if(x.v>CURRENT)return {status:'future',v:x.v,message:'Este save é de uma versão mais nova do jogo (formato '+x.v+'). Atualize a página para abri-lo; nada foi alterado. Se você começar uma nova carreira, uma cópia deste save fica guardada.'}}
   const why=shape(x,T);if(why)return {status:'invalid',v:x&&x.v||null,message:'Save inválido: '+why+'.'};
-  return x.v===CURRENT?{status:'ok',v:CURRENT,message:''}:{status:'legacy',v:CURRENT,message:''};
+  return x.v===CURRENT?{status:'ok',v:CURRENT,message:''}:{status:'old',v:Number.isFinite(x.v)?x.v:null,message:'Este arquivo é de uma versão anterior do jogo e não pode ser aberto. '+OLD_MESSAGE};
  }
  /* Lote S (MSG-137, audit P0-1/P0-2): TYPE validation of a save that passed check(). Pure and idempotent; returns {save, changes:[plain Portuguese]}.
     Numbers become finite and bounded, ids that do not exist are dropped, shapes are forced. Nothing is invented: a bad value goes back to a neutral default
@@ -56,5 +57,5 @@
   for(const k of ['history','fixtures','log','bans','used'])if(own(s,k)&&!Array.isArray(s[k])){s[k]=[];note('lista inválida reiniciada: '+k)}
   return {save:s,changes};
  }
- g.NexusSaveVersion={CURRENT,check,sanitize};
+ g.NexusSaveVersion={CURRENT,OLD_MESSAGE,check,sanitize};
 })(typeof window!=='undefined'?window:globalThis);

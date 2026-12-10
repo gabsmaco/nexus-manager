@@ -285,3 +285,5 @@ img.teamlogo,img.bd-crest,.da-team>img{filter:drop-shadow(0 0 1px var(--dom-cres
 #updateNotice span{color:var(--text-strong);font-size:var(--fs-sm)}
 /* Diagnostico local (ui-diag.js) */
 .dg-box{margin:var(--sp-2) 0;padding:var(--sp-2);border:1px solid var(--line);border-radius:10px;background:var(--surface-0);color:var(--text-strong);font-size:var(--fs-xs);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+
+.dm-reset-bk{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in srgb,var(--bg) 82%,transparent)}.dm-reset-box{max-width:460px;background:var(--surface-1,var(--bg));color:var(--text);border:1px solid var(--line,currentColor);border-radius:14px;padding:22px 24px}.dm-reset-box h2{margin:0 0 10px;font-size:1.25em}.dm-reset-box p{margin:0 0 16px;line-height:1.5;font-size:.95em}

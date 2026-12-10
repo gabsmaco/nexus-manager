@@ -2489,6 +2489,36 @@
    "bloco": "C",
    "origem": "MSG-132",
    "note": "Não altera o jogo nem publica. Vídeo webm do Playwright exige baixar o ffmpeg (binário): só com aprovação; sem ela, só quadros JPEG. Um processo de navegador por vez, depois da matriz/regressão."
+  },
+  {
+   "id": "aposentado-volta-treinador-ou-jogador",
+   "prio": 3,
+   "title": "Ídolo aposentado volta ao clube como treinador/analista OU como jogador (ficção rotulada, jogador do seu próprio universo simulado)",
+   "accept": "mensagem na Caixa de entrada com duas respostas (aceitar/recusar) e destino treinador ou jogador; entra na Comissão técnica ou no elenco pelo mesmo ID, sem duplicar; determinístico; save antigo carrega; nenhuma declaração atribuída a pessoa real; teste e passo na Live Demo",
+   "deps": [],
+   "state": "pendente",
+   "risk": "médio",
+   "rollback": "reverter o commit",
+   "needsOwner": null,
+   "bloco": "C",
+   "origem": "MSG-133 item 2",
+   "note": "Hoje só existe como CENA do trailer V4 (tools/trailer-compose.js, 4a2f6f5: \"MENSAGEM · ÍDOLO APOSENTADO DO CLUBE\", rotulada simulada/planejada) e como slides \"RECURSOS PLANEJADOS\" (Retorno de jogadores aposentados; Ex-jogadores virando treinadores). Não há aposentadoria no motor. Menor caminho: ao fim da carreira de um jogador do SEU elenco (idade/nota), o jogo gera a mensagem; treinador entra pelo mercado de staff, jogador volta pelo elenco. Ver também a fila \"aposentadoria\" (P5)."
+  },
+  {
+   "id": "salas-firebase-transporte",
+   "prio": 2,
+   "title": "Salas online (amistoso sem recompensa) no Firebase já existente: transporte rooms-firebase.js, regras, commit-reveal, teste cruzado de navegadores",
+   "accept": "2 contas/2 navegadores (emulador); resultado igual nos navegadores; sala só com ordem de estados válida; sem segredo no cliente; tela diz que é amistoso sem recompensa",
+   "deps": [
+    "limpeza-publica"
+   ],
+   "state": "pendente",
+   "risk": "alto",
+   "rollback": "desligar a flag das Salas; regras antigas",
+   "needsOwner": "colar as novas regras no console do Firebase e publicar (1 passo); opcional App Check",
+   "bloco": "D",
+   "origem": "MSG-133 item 5",
+   "note": "Viabilidade em docs/dev/ROOMS-FIREBASE.md: viável só para amistoso; sem servidor autoritativo (Cloud Functions exige Blaze/cartão)."
   }
  ]
 }

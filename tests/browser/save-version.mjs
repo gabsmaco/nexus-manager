@@ -18,7 +18,7 @@ try{
  await p.goto(base+'?start=paiN%20Gaming&tutorial=off',{waitUntil:'load'});await p.waitForSelector('#nav button[data-id="home"]');
  const key=await p.evaluate(()=>store);
  // a stored save from a newer format
- const future=JSON.stringify({v:2,team:'LOUD',roster:[],cards:[],lineup:{},edits:{},roles:{},marker:'do-futuro'});
+ const future=JSON.stringify({v:99,team:'LOUD',roster:[],cards:[],lineup:{},edits:{},roles:{},marker:'do-futuro'});
  await ctx.close();// a fresh browser profile: no IndexedDB mirror from the first page (the recovery system would otherwise restore it)
  const ctx2=await br.newContext({viewport:{width:1280,height:800}}),p2=await ctx2.newPage();p2.on('pageerror',e=>errs.push(e.message));
  await p2.addInitScript(([k,v])=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem(k,v)}},[key,future]);
@@ -26,7 +26,7 @@ try{
  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),future,'o save de formato novo nao foi sobrescrito');
  assert.equal(await p.evaluate(k=>localStorage.getItem(k+'-versao-mais-nova'),key),future,'copia guardada ao lado');
  assert.match(await p.evaluate(()=>document.getElementById('toast').textContent),/versão mais nova/);
- assert.equal(await p.evaluate(()=>window.NEXUS_SAVE_FUTURE.v),2);
+ assert.equal(await p.evaluate(()=>window.NEXUS_SAVE_FUTURE.v),99);
  // import: newer / malformed / wrong club
  const imp=async(obj)=>{await p.evaluate(()=>{document.getElementById('toast').textContent=''});await p.setInputFiles('#import',{name:'save.json',mimeType:'application/json',buffer:Buffer.from(typeof obj==='string'?obj:JSON.stringify(obj))});await p.waitForTimeout(500);return p.evaluate(()=>document.getElementById('toast').textContent)};
  await p.evaluate(()=>{const n=document.querySelector('#nav button[data-id="settings"]');n&&n.click()});await p.waitForTimeout(500);

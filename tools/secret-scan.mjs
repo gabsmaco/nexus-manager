@@ -37,6 +37,11 @@ export const ALLOW=[
  // concatenation, but history keeps these exact strings: allowed by exact value only, in that file only (see scanText)
  {rule:'url-credentials',path:/^tests\/secret-scan\.test\.mjs$/,re:/^https:\/\/admin:S3cr3tPassw0rd@db\.example\.net$/},
  {rule:'generic-secret-assignment',path:/^tests\/secret-scan\.test\.mjs$/,re:/^Qw8Er2Ty6Ui0Op4As8Df$/},
+ // Owner decision 2026-12-10: the Firebase WEB key is public by design (the browser needs it to sign in; access is limited by the
+ // Firestore rules and the allowed domains). Allowed ONLY when (1) the file is login-config.js and (2) the value has exactly the
+ // shape of that key. It covers only the two rules that flag it. Any other key or token, and this same key in any other file, still blocks.
+ {rule:'google-api-key',path:/(^|\/)login-config\.js$/,re:/^AIza[0-9A-Za-z_-]{35}$/},
+ {rule:'generic-secret-assignment',path:/(^|\/)login-config\.js$/,re:/^AIza[0-9A-Za-z_-]{35}$/},
 ];
 export const SKIP_PATH=/(^|\/)(node_modules|\.git)\//;
 const mask=v=>{const s=String(v);return s.length<=8?'*'.repeat(s.length):s.slice(0,4)+'…'+s.slice(-2)+' ('+s.length+')'};

@@ -301,7 +301,7 @@
   else if(playing&&clock<M.duration){clock=Math.min(M.duration,clock+dt*speed*20);if(clock>=M.duration){playing=false;finish()}}
   // coach pause (UT cup): the match stops at the pause minute and cannot be skipped past it; see coachDue()
   // the pause cannot be skipped by seeking to the middle; jumping to the very END ('pular') ends the match with no instruction and no more pauses
-  if(external?.coach){if(coachOpen&&clock>=M.duration){const el=document.getElementById('domArenaCoach');if(el)el.remove();coachOpen=0}
+  if(coachSrc()){if(coachOpen&&clock>=M.duration){const el=document.getElementById('domArenaCoach');if(el)el.remove();coachOpen=0}
    else if(coachOpen){clock=coachOpen*60;playing=false}
    else if(clock<M.duration){const p=coachDue();if(p&&clock>=p*60){clock=p*60;playing=false;openCoach(p)}}}
   advanceEvents();
@@ -337,26 +337,28 @@
 
  /* ---------- Coach pause (UT cup, pausa-coach): up to 2 per match at minute 10 and 20 (>= 8, 6 min apart). The advice is QUALITATIVE (no percentages: the estimate
     model is not calibrated yet); the engine decides the result. A choice recomputes the same match from the same seed with the posture changed from that minute on. ---------- */
+ let careerCoach=null;// live career match only; set by the draft screen, never for a replay
+ const coachSrc=()=>external?external.coach:(careerCoach&&M&&M.key===careerCoach.key?careerCoach:null);
  let coachOpen=0;
  const COACH_TAC=[['balanced','Equilibrado','Mantém o plano, sem forçar lutas nem objetivos.'],['aggressive','Agressivo','Mais lutas e abates; menos visão e objetivos.'],['objectives','Objetivos','Prioriza dragões, Barão e visão; luta menos.'],['split','Split','Pressão nas rotas laterais; menos lutas em grupo.'],['scaling','Escala','Evita lutas agora para chegar forte ao fim da partida.']];
- function coachDue(){const st=external.coach.state();if(!st||st.used>=st.max)return 0;const p=st.used===0?10:Math.max(20,st.last+st.gap);return M.duration>=(p+3)*60?p:0}
+ function coachDue(){const st=coachSrc().state();if(!st||st.used>=st.max)return 0;const p=st.used===0?10:Math.max(20,st.last+st.gap);return M.duration>=(p+3)*60?p:0}
  function coachAdvice(){const [a]=snapAt(clock),sc=window.NexusArenaModel.scoreAt(a,M.events,clock),d=(sc.gold[0]||0)-(sc.gold[1]||0),k=[0,1].map(i=>M.events.filter(e=>e.type==='kill'&&e.side===i&&e.t<=clock).length);
   const gold=Math.abs(d)<1500?'O ouro está equilibrado':(d>0?'Você está à frente em ouro (+':'Você está atrás em ouro (-')+(Math.abs(d)>=1500?Math.round(Math.abs(d)/100)/10+' mil)':'');
   const tip=d>=2500?['objectives','converta a vantagem em dragões, Barão e torres']:d<=-2500?['scaling','evite lutas agora e jogue para o fim da partida']:k[0]+2<k[1]?['split','evite lutas em grupo e abra pressão nas laterais']:k[0]>k[1]+2?['aggressive','aproveite a vantagem de abates para pressionar']:['balanced','sem sinal claro para mudar o plano'];
   return {text:gold+'; abates '+k[0]+'×'+k[1]+'. Sugestão do analista: '+COACH_TAC.find(x=>x[0]===tip[0])[1]+' ('+tip[1]+').',tip:tip[0]}}
  function openCoach(p){coachOpen=p;const host=document.querySelector('.da-map');if(!host){coachOpen=0;return}
-  const st=external.coach.state(),adv=coachAdvice(),cur=st.tactic||'balanced';
+  const st=coachSrc().state()||{},adv=coachAdvice(),cur=st.tactic||'balanced';
   const el=document.createElement('div');el.id='domArenaCoach';el.className='da-coach';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','daCoachT');
   el.innerHTML='<h3 id="daCoachT">Pausa para falar com o coach · minuto '+p+'</h3><p class="da-coach-adv">'+h(adv.text)+'</p><div class="da-coach-opts">'+COACH_TAC.map(([id,nm,ds])=>'<button type="button" data-a="dacoach" data-id="'+id+'" class="'+(id===adv.tip?'primary':'')+'"'+(id===cur?' aria-current="true"':'')+'><b>'+h(nm)+(id===cur?' (atual)':'')+(id===adv.tip?' · sugerido':'')+'</b><span>'+h(ds)+'</span></button>').join('')+'</div><p class="da-coach-note">'+(st.max-st.used)+' pausa(s) restante(s). Sugestão qualitativa a partir do placar de agora, sem porcentagem: o motor decide o resultado.</p>';
   host.appendChild(el);const first=el.querySelector('button.primary')||el.querySelector('button');if(first)first.focus()}
- function applyCoach(tac){const p=coachOpen;if(!p||!external?.coach)return;const x=external.coach.decide(p,tac);
+ function applyCoach(tac){const p=coachOpen,src=coachSrc();if(!p||!src)return;const x=src.decide(p,tac);
   if(x.error){try{toast(x.error)}catch(e){}return}
-  const g=x.game,keep=clock;external={...external,win:g.win,kills:g.kills,enemy:g.enemy,minutes:g.minutes,report:g.report,draft:g.draft};
-  const key=external.day+':'+external.opponent+':'+external.kills+':'+external.enemy;M=build(external);M.key=key;
+  const g=x.game,keep=clock;if(external)external={...external,win:g.win,kills:g.kills,enemy:g.enemy,minutes:g.minutes,report:g.report,draft:g.draft};
+  const now=latest(),key=keyOf(now);M=build(now);M.key=key;if(!external)careerCoach.key=key;
   // the match before the pause is identical (engine guarantee): skip what was already narrated, keep the clock, count the kills already shown
   clock=keep;shown=0;while(M.ev<M.events.length&&M.events[M.ev].t<=clock){if(M.events[M.ev].type==='kill')shown++;M.ev++}while(M.fallIdx<M.falls.length&&M.falls[M.fallIdx].t<=clock)M.fallIdx++;
   const el=document.getElementById('domArenaCoach');if(el)el.remove();coachOpen=0;playing=true;say(clock,'Instrução do coach: '+(COACH_TAC.find(t=>t[0]===tac)||[0,tac])[1]+'.','coach');hud()}
- function finish(){if(!M.finished){M.finished=true;if(external&&typeof external.onEnd==='function'&&!external.ended){external.ended=true;try{external.onEnd()}catch(e){}}sfx(M.r.win?'win':'lose');speak(M.r.win?'Vitória!':'Derrota.');say(M.duration,`FIM DE JOGO! ${M.r.win?(nickOf(0)||T[M.teams[0]]?.name||team(s.team))+' vence':(nickOf(1)?nickOf(1)+' vence':T[M.teams[1]]?T[M.teams[1]].name+' vence':'Vitória do adversário')} em ${Math.max(1,Math.round(M.duration/60))} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
+ function finish(){if(!external&&M&&careerCoach&&M.key===careerCoach.key)careerCoach=null;if(!M.finished){M.finished=true;if(external&&typeof external.onEnd==='function'&&!external.ended){external.ended=true;try{external.onEnd()}catch(e){}}sfx(M.r.win?'win':'lose');speak(M.r.win?'Vitória!':'Derrota.');say(M.duration,`FIM DE JOGO! ${M.r.win?(nickOf(0)||T[M.teams[0]]?.name||team(s.team))+' vence':(nickOf(1)?nickOf(1)+' vence':T[M.teams[1]]?T[M.teams[1]].name+' vence':'Vitória do adversário')} em ${Math.max(1,Math.round(M.duration/60))} minutos${M.outcome.capped?' por desempate (nenhum Nexus caiu)':''}. MVP: ${M.rep.mvp||'—'}.`,'big');if(M.outcome.capped)banner(M.duration,'DESEMPATE AOS 60 MIN',M.winner);blip(520,.2)}}
  function seek(t){
   // Replay: rebuild derived state up to t without skipping any real event.
   clock=Math.max(0,Math.min(M.duration,t));M.ev=0;M.fallIdx=0;M.lastKill=[];M.focus=null;M.finished=false;shown=0;M.abilities=0;fx.length=0;banners.length=0;narration.length=0;
@@ -495,6 +497,6 @@
   const b3=document.querySelector('[data-a="da3d"]');if(b3)b3.hidden=!g.three;const o=e.target.querySelector('option[value="auto"]');if(o)o.textContent='Auto ('+window.NexusGfx.current().effective+')'});
  // read-only view of the match for other renderers (3D): clock, names/champions and the arena's own positions
  const scene=()=>M?{t:clock,duration:M.duration,playing,speed,names:M.names,report:M.rep,pos:(i,j,t)=>playerState(i,j,t??clock),anchor:ANCHOR,falls:M.falls,events:M.events,nexusDown:M.outcome.nexusDestroyed?1-M.winner:null,logos:[0,1].map(i=>T[M.teams[i]]?.logo||null)}:null;
- window.NexusArena={terrain:S=>drawTerrain(S),lanes:LANES,anchor:ANCHOR,scene,openExternal,openSync,syncTarget,syncLag:SYNC_LAG,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
+ window.NexusArena={terrain:S=>drawTerrain(S),lanes:LANES,anchor:ANCHOR,scene,openExternal,openSync,syncTarget,syncLag:SYNC_LAG,closeExternal,external:()=>!!external,seek:t=>{if(M){seek(t);hud()}},setCoach:x=>{careerCoach=x||null;coachOpen=0;if(careerCoach)careerCoach.key=keyOf(latest())},state:()=>window.__domArena,view:arenaView,key:keyOf,latest:()=>latest(),
   live:()=>{const m=ensure();if(m){seek(0);playing=true;window.__domArena={t:0,duration:m.duration,playing:true,speed,shownKills:0,totalKills:m.events.filter(e=>e.type==='kill').length,narration:0,done:false}}return !!m},stop:()=>{playing=false}};
 })();

@@ -12,8 +12,14 @@
  function card(scn,title){return `<div class="ch-team"><small>${title}</small><b>${h(title==='Você'?scn.own:scn.opp)}</b><ul>${Object.entries(title==='Você'?scn.lineup:scn.oppLineup).map(([r,id])=>`<li><span>${ROLE[r]}</span>${h(P(id)?.name||id)}</li>`).join('')}</ul></div>`}
  // the fight comes first: open the arena with the CHALLENGE's two teams (never the career club); the result card only
  // appears when the match ends there, or when the player asks to see it without watching.
+ // two instructions per challenge match, only while it is being watched for the first time
+ function coach(scn,cur){const list=()=>cur.coach||[];return {
+   state:()=>cur.seen?null:{used:list().length,max:2,gap:6,last:list().length?list()[list().length-1].t:0,tactic:list().length?list()[list().length-1].tactic:tactic},
+   decide(t,tac){const next=[...list(),{t,tactic:tac}],r=C.play(scn,{tactic,coach:next});if(r.error)return r;Object.assign(cur,r,{coach:next});
+    const d=load(),a=d.attempts[cur.week];if(a){Object.assign(a,{win:r.win,kills:r.kills,enemy:r.enemy});store(d)}
+    return {game:{...r,report:{...r.report,teams:[scn.own,scn.opp]}}}}}}
  function watch(){const scn=C.scenario(last.week),cur=last;
-  const ok=window.NexusArena?.openExternal({day:'desafio '+cur.week,opponent:scn.opp,label:'DESAFIO SEMANAL · '+cur.week,backLabel:'Voltar ao desafio',backPage:'challenges',
+  const ok=window.NexusArena?.openExternal({day:'desafio '+cur.week,opponent:scn.opp,label:'DESAFIO SEMANAL · '+cur.week,backLabel:'Voltar ao desafio',backPage:'challenges',coach:cur.seen||replay?null:coach(scn,cur),
    win:cur.win,kills:cur.kills,enemy:cur.enemy,minutes:cur.minutes,report:{...cur.report,teams:[scn.own,scn.opp]},draft:cur.draft,onEnd:()=>{cur.seen=true}});
   if(!ok){cur.seen=true;msg='Replay indisponível agora.';return false}page='arena';return true}
  views.challenges=function(){

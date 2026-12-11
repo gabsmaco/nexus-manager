@@ -38,10 +38,10 @@
   const own=mine[Math.floor(rng()*mine.length)];
   return {version,week,own:own.id,opp:opp.id,ownStr:own.str,oppStr:opp.str,lineup:Object.fromEntries(R.map(r=>[r,own.five[r].id])),oppLineup:Object.fromEntries(R.map(r=>[r,opp.five[r].id])),
    goal:`Vença com ${own.id} (força simulada ${own.str}) contra ${opp.id} (${opp.str}). Você escolhe a tática.`}}
- function play(scn,{tactic}={}){
+ function play(scn,{tactic,coach}={}){
   if(!scn||scn.error)return {error:scn?.error||'cenário inválido'};if(!TACTICS.includes(tactic))return {error:'tática inválida'};
   const T=teams(),own=T.find(t=>t.id===scn.own),opp=T.find(t=>t.id===scn.opp);if(!own||!opp)return {error:'equipes do cenário fora dos dados atuais'};
-  const g2=E.squadMatch({blue:own.five,red:opp.five,blueTactic:tactic,redTactic:'balanced'},rngOf(fnv('jogo:'+scn.version+':'+scn.week+':'+tactic)));if(g2.error)return g2;
+  const g2=E.squadMatch({blue:own.five,red:opp.five,blueTactic:tactic,redTactic:'balanced',coachDecisions:(coach||[]).map(d=>({t:d.t,side:0,tactic:d.tactic}))},rngOf(fnv('jogo:'+scn.version+':'+scn.week+':'+tactic)));if(g2.error)return g2;
   return {win:!!g2.win,kills:g2.kills,enemy:g2.enemy,minutes:g2.minutes,report:g2.report,draft:g2.draft}}
  const code=(scn,tactic)=>scn&&!scn.error&&TACTICS.includes(tactic)?`${scn.version}.${scn.week}.${tactic}`:null;
  function parse(c){const m=/^(\d+)\.(\d{4}-W\d{2})\.([a-z]+)$/.exec(String(c||'').trim());if(!m)return {error:'código inválido'};

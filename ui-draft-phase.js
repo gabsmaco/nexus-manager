@@ -168,7 +168,23 @@
  }
 
  /* ---------- Actions ---------- */
- document.addEventListener('click',e=>{
+ /* Coach pause in the career match: the match is already in the calendar, so an instruction restores the state from before
+   it and plays it again with the same seed plus the instruction (identical until that minute). If ANYTHING else changed in
+   the career since then, there is no pause: nothing the player did can be lost. */
+function careerCoach(before){
+ if(!before)return null;const decisions=[];let stamp=null;
+ const print=()=>JSON.stringify(s);setTimeout(()=>{stamp=print()},0);
+ const same=()=>stamp!==null&&print()===stamp;
+ const restore=x=>{for(const k of Object.keys(s))delete s[k];Object.assign(s,structuredClone(x))};
+ return {state:()=>same()?{used:decisions.length,max:2,gap:6,last:decisions.length?decisions[decisions.length-1].t:0,tactic:decisions.length?decisions[decisions.length-1].tactic:before.tactic}:null,
+  decide(t,tactic){
+   if(!same())return {error:'A carreira mudou depois do início da partida: a ordem não pode mais ser aplicada.'};
+   const after=structuredClone(s),next=[...decisions,{t,side:0,tactic}];restore(before);s.coachDecisions=next;
+   const h0=s.history.length,res=E.simulate(s);delete s.coachDecisions;
+   if(res?.error||s.history.length<=h0){restore(after);return {error:res?.error||'Não foi possível aplicar a ordem.'}}
+   decisions.push(next[next.length-1]);save();stamp=print();return {game:true}}}
+}
+document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
   if(!['pbstart','pbpick','pbrole','pbauto','pbcancel','pbarena','pbquick','pbfilter','pbrec','pbtimer','pbskip','mfpost','mfnext','mfreplay'].includes(a))return;
   e.stopImmediatePropagation();let msg='';flow=loadFlow();
@@ -177,8 +193,8 @@
    if(busy)return;
    if(a==='pbquick'){if(E.lineup(s).length<5){toast('Complete as cinco posições no Elenco antes da partida.');return}if(!E.phaseInfo(s)){flow=null;storeFlow();E.phaseStart(s,id||'blue')}E.phaseAuto(s)}
    const i=E.phaseInfo(s);if(!i||!i.done){toast('Conclua o draft antes de iniciar a partida.');render();return}
-   busy=true;try{const h0=s.history.length,res=E.simulate(s);if(res?.error)toast(res.error);else if(s.history.length>h0){save(); /* no result toast: the score is revealed by the match itself */const r=window.NexusArena?.latest?.();
-     if(r&&window.NEXUS_VIEWS.arena){flow={key:window.NexusArena.key(r),stage:a==='pbquick'?'post':'live'};if(a==='pbarena')window.NexusArena.live()}}}finally{busy=false;storeFlow()}
+   busy=true;try{const h0=s.history.length,before=a==='pbarena'?structuredClone(s):null,res=E.simulate(s);if(res?.error)toast(res.error);else if(s.history.length>h0){save(); /* no result toast: the score is revealed by the match itself */const r=window.NexusArena?.latest?.();
+     if(r&&window.NEXUS_VIEWS.arena){flow={key:window.NexusArena.key(r),stage:a==='pbquick'?'post':'live'};if(a==='pbarena'){window.NexusArena.setCoach?.(careerCoach(before));window.NexusArena.live()}else window.NexusArena.setCoach?.(null)}}}finally{busy=false;storeFlow()}
    if(a==='pbquick'&&flow&&page!=='pickban'){go('pickban');return} // quick play from the Central shows the post-game
    if(a==='pbarena'&&flow&&flow.stage==='live'){go('arena');return} // the live match opens in the DOM Arena
    render();return}

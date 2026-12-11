@@ -13,7 +13,7 @@ const E=c.window.NexusEngine,W=c.window.NexusWhy;assert.ok(W);
 // M5: the forecast is not calibrated (held-out error 11 points, range 41-69% vs real 5-95%), so a loss is never called "below expectation" unless the gap is clear
  {const base={win:false,kills:10,enemy:25,report:rep};const txt=p=>W.explain({...base,prob:p},'A').lines.join(' ');
  assert.ok(!/abaixo do esperado/.test(txt(60))&&!/era favorito/.test(txt(60)),'60% does not claim anything');assert.ok(/abaixo do esperado/.test(txt(75)));assert.ok(/era favorito/.test(txt(25)));
- assert.ok(/grosseira/.test(txt(50)),'always labelled as rough')}
+ assert.ok(/cerca de 50%/.test(txt(50)),'always worded as approximate');assert.ok(!/grosseira|calibrad|motor/.test(txt(50)+txt(80)+txt(20)),'no developer wording on screen')}
  assert.match(o.lines.join(' '),/Barão/);assert.ok(!/morreu/.test(o.lines.join(' ')),'only the 3 largest gaps are shown');assert.match(o.lines.join(' '),/60%/);assert.ok(o.tip.length>10);
  // only gold separates the teams: it is named, with the early-game tip
  {const g1={teams:['A','B'],blue:{gold:50000,towers:5,dragons:2,barons:1,vision:70},red:{gold:52000,towers:5,dragons:2,barons:1,vision:70},snapshots:[{minute:15,blue:19000,red:21500}],players:[[],[]]};

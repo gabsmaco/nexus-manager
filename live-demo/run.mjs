@@ -1218,6 +1218,7 @@ async function playMatch(){
  await feature('Partida: simulação',async()=>{
   const h0=await game(()=>s.history.length),t=Date.now();
   await click('[data-a="pbarena"]');
+  await page.evaluate(()=>window.NexusArena?.setCoach?.(null));// pause covered by its own step
   await page.waitForFunction(n=>s.history.length>n,h0,{timeout:15000});
   const ms=Date.now()-t;report.perf.lastMatchMs=ms;report.perf.maxMatchMs=Math.max(report.perf.maxMatchMs||0,ms);
   const r=await game(()=>s.history[0]);report.matches++;played=true;
@@ -1304,6 +1305,7 @@ async function playMatch(){
   if(!/Pré-jogo/.test(await page.textContent('.mf-steps li.on')||''))return false;
   // A match cannot start without a completed draft.
   await page.evaluate(()=>{const b=document.createElement('button');b.dataset.a='pbarena';document.body.append(b);b.click();b.remove()});
+  await page.evaluate(()=>window.NexusArena?.setCoach?.(null));// pause covered by its own step
   if(await game(()=>s.history.length)!==n0)return false;
   // The menu entry is a replay: labelled and paused.
   await nav('arena');await page.waitForSelector('#domArenaCanvas',{timeout:6000});await pace(400);
@@ -1384,6 +1386,17 @@ async function cycle(){
 
 /* ---------- Lotes 1B/2 do beta: novos fluxos (CLAUDE.md: todo fluxo novo ganha passo) ---------- */
 async function lotesBeta(){
+ await feature('Carreira: pausa para falar com o coach no minuto 10 e a ordem entra na partida',async()=>{
+  await nav('pickban');if(await page.locator('[data-a="pbcancel"]').count())await click('[data-a="pbcancel"]');
+  await page.evaluate(()=>{E.autoLine(s);E.phaseStart(s,'blue');E.phaseAuto(s);render()});await nav('home');await nav('pickban');
+  if(!await page.locator('[data-a="pbarena"]').count()){console.log('  coach carreira: draft não ficou pronto');return false}
+  const n=await page.evaluate(()=>s.history.length);await click('[data-a="pbarena"]');await page.waitForSelector('#domArenaScore',{timeout:15000});
+  if(await page.locator('[data-a="daspeed"][data-id="8"]').count())await click('[data-a="daspeed"][data-id="8"]');
+  const open=await page.waitForSelector('#domArenaCoach',{timeout:90000}).then(()=>true,()=>false);if(!open){console.log('  coach carreira: sem pausa');return false}
+  await click('[data-a="dacoach"][data-id="scaling"]');await pace(600);
+  const r=await page.evaluate(()=>({h:s.history.length,c:s.history[0]?.report?.coach?.length||0}));await page.evaluate(()=>{window.NexusArena.setCoach(null);window.NexusArena.seek(window.__domArena.duration)});await nav('home');
+  return r.h===n+1&&r.c===1;
+ });
  await feature('Vendas e propostas: colocar um jogador à venda e retirar da venda',async()=>{
   await nav('sales');await page.waitForSelector('#salesRoster',{timeout:8000});
   if(!await page.locator('[data-sale="list"]').count()){console.log('  vendas: elenco sem jogador para listar');return false}

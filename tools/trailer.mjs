@@ -33,15 +33,20 @@ try{
  await fresh(team);
  const neutral=await page.evaluate(()=>(window.NEXUS_HOSTED_MEDIA||[]).length===0);manifest.piNeutral=neutral;
  const shot=async(q=82)=>(await page.screenshot({type:'jpeg',quality:q})).toString('base64');
- const nav=async v=>{const b=page.locator(`#nav button[data-id="${v}"]`);if(!await b.count())return false;await b.click();await sleep(900);await page.evaluate(()=>window.scrollTo(0,0));return true};
+ const nav=async v=>{const b=page.locator(`#nav button[data-id="${v}"]`);if(!await b.count())return false;if(!await b.isVisible()&&await page.isVisible('[data-a="menumore"]'))await page.click('[data-a="menumore"]');if(await b.isVisible())await b.click();else await page.evaluate(x=>go(x),v);await sleep(900);await page.evaluate(()=>window.scrollTo(0,0));return true};
  const F={},T={};
  // career screens (real), in the order of the montage
+ // what is new: the same Central in two other clubs' colours, and the sales screen with a player listed
+ for(const [key,club] of [['themeA','LOUD'],['themeB','Leviatan']]){const p2=await (await browser.newContext({viewport:{width:W,height:H}})).newPage();
+  await p2.goto(base+'/?start='+encodeURIComponent(club)+'&tutorial=off',{waitUntil:'load'});await p2.waitForSelector('#nav button[data-id="home"]',{state:'attached'});
+  await p2.evaluate(()=>{E.autoLine(s);go('home')});await sleep(1500);F[key]=(await p2.screenshot({type:'jpeg',quality:82})).toString('base64');await p2.close()}
+ await page.evaluate(()=>{E.autoLine(s);const id=s.roster.find(x=>!Object.values(s.lineup).includes(x))||s.roster[0];E.saleList(s,id,E.saleValue(s,id));save();go('sales')});await sleep(900);F.sales=await shot();
  for(const v of ['home','complex','crew','market','roster','staff','sponsors','inbox','league']){if(await nav(v)){if(v==='roster'&&await page.evaluate(()=>E.lineup(s).length)<5)await page.click('[data-a="autoline"]').catch(()=>{});await sleep(400);F[v]=await shot()}else manifest.limits.push('tela ausente: '+v)}
  // Ultimate Team: a real pack (names, ratings, rarities from the game state), then the squad, chemistry and cup
  await nav('cards');await page.evaluate(()=>{s.coins=Math.max(s.coins||0,5000);render()});
  await page.click('[data-a="pack"]');await sleep(700);
  T.pack=await page.evaluate(()=>s.cards.slice(-5).map(c=>{const p=E.D.players.find(x=>x.id===c.id)||{};return {name:p.name||p.id||c.id,team:p.team||'',role:c.role,rating:c.rating,rarity:c.rarity}}));
- if(await page.locator('[data-a="utrevealall"]').count())await page.click('[data-a="utrevealall"]');await sleep(800);F.packOpen=await shot();
+ if(await page.locator('[data-a="utrevealall"]').count())await page.click('[data-a="utrevealall"]');await sleep(3500);F.packOpen=await shot();
  // real portrait of each pack card: the same <img> the game renders on the card (photos/ acervo); none -> no portrait
  const pics=await page.evaluate(async()=>{const out={};for(const b of document.querySelectorAll('.ut-flip[data-id]')){const im=b.querySelector('.ut-photo img');if(!im||!im.src)continue;
   try{const bl=await (await fetch(im.src)).blob();out[b.dataset.id]=await new Promise(o=>{const r=new FileReader();r.onload=()=>o(r.result);r.readAsDataURL(bl)})}catch{}}return out});
@@ -66,8 +71,8 @@ try{
  await fresh(matchTeam);
  await nav('pickban');if(await page.locator('[data-a="pbcancel"]').count())await page.click('[data-a="pbcancel"]');
  await page.click('[data-a="pbstart"][data-id="blue"]');F.draft=[];
- for(let g=0;g<60;g++){const st=await page.evaluate(()=>{const i=E.phaseInfo(s);return i&&{done:i.done,you:i.yourTurn}});if(!st||st.done)break;if(!st.you){await sleep(200);continue}
-  await page.click('.nx-tile.sug');await sleep(350);F.draft.push(await shot(80))}
+ for(let g=0;g<150;g++){const st=await page.evaluate(()=>{const i=E.phaseInfo(s);return i&&{done:i.done,you:i.yourTurn}});if(!st||st.done)break;if(!st.you){const sk=page.locator('[data-a="pbskip"]');if(await sk.count())await sk.click().catch(()=>{});await sleep(250);continue}
+  await page.click('.nx-tile.sug');await sleep(350);if(await page.locator('[data-a="pbrole"]').count()){await page.click('[data-a="pbrole"]');await sleep(350)}F.draft.push(await shot(80))}
  await sleep(600);F.draft.push(await shot(80));
  await page.click('[data-a="pbarena"]');await page.waitForSelector('#domArenaCanvas',{timeout:15000});
  const rep=await page.evaluate(()=>{const x=s.history[0],r=x.report||{};return {opponent:x.opponent,kills:x.kills,enemy:x.enemy,win:x.win,minutes:x.minutes,

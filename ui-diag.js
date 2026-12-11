@@ -5,12 +5,19 @@
    helping; it carries no nickname, e-mail or save content. */
 (function(){
  'use strict';
- const ID='diagPanel',stat={long:0,worst:0,frames:0,errors:0,source:''};
+ const ID='diagPanel',stat={long:0,worst:0,frames:0,errors:0,source:'',top:[]};
+ // the three worst frames: screen, script file, function and time. File and function names only, never page content.
+ function note(e){
+  const x=(e.scripts||[]).slice().sort((a,b)=>b.duration-a.duration)[0],file=x?String(x.sourceURL||'').split('?')[0].split('/').pop():'';
+  const who=x?((file||'página')+' · '+(x.sourceFunctionName||String(x.invoker||'').split('/').pop()||'código')):'desenho da tela (sem script identificado)';
+  stat.top.push({ms:Math.round(e.duration),where:typeof page==='string'?page:'abertura',who:who.slice(0,90)});stat.top.sort((a,b)=>b.ms-a.ms);stat.top.length=Math.min(3,stat.top.length)}
  // long frames: the newer long-animation-frame entries when the browser has them, otherwise long tasks
  try{const types=PerformanceObserver.supportedEntryTypes||[],t=types.includes('long-animation-frame')?'long-animation-frame':types.includes('longtask')?'longtask':'';
-  if(t){stat.source=t;new PerformanceObserver(l=>{for(const e of l.getEntries()){stat.long++;if(e.duration>stat.worst)stat.worst=Math.round(e.duration)}}).observe({type:t,buffered:true})}}catch(e){}
+  if(t){stat.source=t;new PerformanceObserver(l=>{for(const e of l.getEntries()){stat.long++;if(e.duration>stat.worst)stat.worst=Math.round(e.duration);note(e)}}).observe({type:t,buffered:true})}}catch(e){}
  addEventListener('error',()=>{stat.errors++});addEventListener('unhandledrejection',()=>{stat.errors++});
  const mb=n=>Number.isFinite(n)?(n/1048576).toFixed(n<10485760?1:0)+' MB':'—',ms=n=>Number.isFinite(n)?Math.round(n)+' ms':'—';
+ // the engine tokens come last in a user agent ('... Safari/537.36 Edg/158'): pick the real browser, not the first match
+ const browserName=ua=>{for(const k of ['Edg','OPR','Firefox','Chrome','Safari']){const m=String(ua).match(new RegExp(k+'\\/[\\d.]+'));if(m)return m[0].replace('Edg/','Edge/').replace('OPR/','Opera/')}return String(ua).slice(0,60)};
  // pure: rows from a plain snapshot (so the text can be tested without a browser)
  function rows(d){
   return [
@@ -18,6 +25,7 @@
    ['Navegador',d.browser||'—'],['Tela',d.screen||'—'],
    ['Carga da página',d.nav?`DOM pronto ${ms(d.nav.dcl)} · carga completa ${ms(d.nav.load)}`:'—'],
    ['Quadros longos',d.long.source?`${d.long.count} desde que a página abriu · pior ${ms(d.long.worst)} (${d.long.source})`:'este navegador não informa'],
+   ...(d.long.top||[]).map((t,i)=>[(i+1)+'º pior travamento',`${ms(t.ms)} na tela ${t.where}: ${t.who}`]),
    ['Memória do JavaScript',d.heap!=null?mb(d.heap):'este navegador não informa'],
    ['Armazenamento do navegador',d.storage?`${mb(d.storage.usage)} de ${mb(d.storage.quota)}`:'este navegador não informa'],
    ['Tamanho do save (aprox.)',d.save!=null?mb(d.save):'sem save'],
@@ -26,8 +34,8 @@
  }
  const text=d=>'DOM Esports Manager · diagnóstico local\n'+rows(d).map(([k,v])=>k+': '+v).join('\n')+'\n(Sem apelido, e-mail nem conteúdo do save.)';
  async function collect(){
-  const d={version:(document.querySelector('meta[name="nexus-version"]')||{}).content||'',errors:stat.errors,long:{source:stat.source,count:stat.long,worst:stat.worst}};
-  try{d.browser=(navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari|OPR)\/[\d.]+/g)||[navigator.userAgent.slice(0,60)]).slice(-2).join(' ')}catch(e){}
+  const d={version:(document.querySelector('meta[name="nexus-version"]')||{}).content||'',errors:stat.errors,long:{source:stat.source,count:stat.long,worst:stat.worst,top:stat.top.slice()}};
+  try{d.browser=browserName(navigator.userAgent)}catch(e){}
   try{d.screen=`${innerWidth}×${innerHeight} (tela ${screen.width}×${screen.height}, escala ${devicePixelRatio})`}catch(e){}
   try{const n=performance.getEntriesByType('navigation')[0];if(n)d.nav={dcl:n.domContentLoadedEventEnd,load:n.loadEventEnd}}catch(e){}
   try{if(performance.memory)d.heap=performance.memory.usedJSHeapSize}catch(e){}
@@ -53,7 +61,7 @@
   if(b.dataset.dg==='copy'){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(x){}
    if(typeof toast==='function')toast(ok?'Diagnóstico copiado.':'Selecione o texto da caixa e copie.')}
  });
- window.NexusDiag={rows,text,collect};
+ window.NexusDiag={rows,text,collect,browserName};
  function start(){ensure();const v=document.getElementById('view');if(v)new MutationObserver(ensure).observe(v,{childList:true})}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
